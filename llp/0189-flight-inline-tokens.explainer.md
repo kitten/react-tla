@@ -110,7 +110,7 @@ covers full bytewise fragmentation and cuts crossing row boundaries.
 
 ## Rulings
 
-The [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) scope is one matrix row eligible for **bounded** credit only:
+The checked scope is one matrix row eligible for **bounded** credit only:
 13 exact scalar roots (including both Booleans, both zero signs and both
 infinities), one 417-byte array containing a fresh plain record and
 dense array with those same leaves, and one record with an escaped text

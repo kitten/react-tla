@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React client useDeferredValue
-**Date:** 2026-12-17
 
 ## Intent and status
 
@@ -94,7 +93,7 @@ for both hosts and the pinned fault controls.
 
 ## R-170
 
-Q69 checked bound. The original model reached 17 and 5 distinct states
+Checked bound. The original model reached 17 and 5 distinct states
 for the full and alternate profiles. R-174 supersedes the render-only
 observation of publications.
 

@@ -107,7 +107,7 @@ can run independently.
 
 ## R-346
 
-Q69 checked bound under Q4. PluginEntry visits 48 distinct states
+Checked bound. PluginEntry visits 48 distinct states
 and RuntimeEntry visits 12. Five mutants fail. Each source and mode
 replays two transforms and two package traces, rejecting one alteration
 per trace and an extra conditional Hook call on the falsy control. The two equal inputs followed by a change distinguish
@@ -115,14 +115,14 @@ reuse from unconditional retention.
 
 ## R-347
 
-INTENDED under Q4. Malformed AST JSON fails native deserialization.
+INTENDED. Malformed AST JSON fails native deserialization.
 Conditional Hooks fail validation and the configured threshold controls
 propagation. Outside render, the client reaches a null dispatcher and
 the server lacks the internals containing H. Both throw TypeError.
 
 ## R-348
 
-REACT-BUG under Q4. With no outputMode override the deprecated
+REACT-BUG. With no outputMode override the deprecated
 noEmit option specifies analysis without code generation. The
 JavaScript plugin resolves lint mode locally, then tests the original
 option when deciding whether to insert the result. The annotated
@@ -131,7 +131,7 @@ them. Explicit lint mode suppresses them in both plugins.
 
 ## R-349
 
-UNDOCUMENTED under Q4. Target 30 is rejected by the JavaScript
+UNDOCUMENTED. Target 30 is rejected by the JavaScript
 plugin before rendering. The Rust plugin passes the unannotated
 array function through unchanged. This result gives no evidence that
 the Rust backend can generate code for that target.

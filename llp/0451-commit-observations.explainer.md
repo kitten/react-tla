@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-[Q108](0003-sources-and-rulings.explainer.md#q108) permits independent
-consumer observations. The joint ticket below now supplies the bounded CommitTicket profile.
+A caller can check the commit observations independently. The joint ticket below now supplies the bounded CommitTicket profile.
 The library remains responsible for how it obtains a ticket and schedules
 work. Import `react-tla/environments/commit-observation.tla` alongside
 ReconcilerContract, StrictModeContract and ActivityContract.
@@ -110,7 +109,7 @@ attachment on each. Replay adds callbacks without a second host commit.
 ## R-383
 
 INTENDED at the original bounds. **The internal-only scope and previous
-audit exemption are superseded by [Q114 and Q115](0458-joint-profiles.guide.md).**
+audit exemption are superseded by [joint profiles and exact matching](0458-joint-profiles.guide.md).**
 The six public groups each identify one module, two checked bounds, an
 observer, projections and required premises. StoreTransitionTicket and
 CommitTicket exercise step projections. HydrationOwnership, StoreAttempts,

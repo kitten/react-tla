@@ -1,6 +1,6 @@
 ---- MODULE DOMHydrationEventContract ----
 
-(* The Plan 8 successful boundary completion exposes its closed set.
+(* Successful hydration of a boundary exposes its closed set.
    The slot is a single mouse replay slot for one target container. *)
 Notified(host, boundary) == boundary \in host.closed
 

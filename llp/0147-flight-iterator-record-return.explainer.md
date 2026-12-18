@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Extend [LLP 0145](0145-flight-iterator-scalar-return.explainer.md)
 at React `f732f2ad70f3334c7631b4cf7da413b0471521ea` from a scalar
@@ -24,7 +24,7 @@ correspondence. B5 applies the publication block lemma of
 B6 and B7 reuse LLP 0145 B6 and B7.
 
 Checked credit is limited to the profiles recorded in B9–B10. The general
-family correspondence remains open under Q62.
+family correspondence remains open under all-order coverage.
 
 ## Behaviour
 
@@ -261,7 +261,7 @@ LLP 0145 gives the historical model and production commands.
 `BoundedCompletion` checks joint transport and owed-site completion.
 The two exclusion properties support the mixed and delayed-attachment
 reachability controls. The
-[bounded check and pinned replay](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148)
+[bounded check and pinned replay](0145-flight-iterator-scalar-return.explainer.md#finite-verification-finite-ruling-for-llps-0145-0147-and-0148)
 give the exact inputs, service premises and limits of this evidence.
 
 ### B10: Bounded byte slicing for this return profile
@@ -341,9 +341,9 @@ B9 and B10, for the bounded controller and slicing checks. The every-size extens
 
 ## Rulings
 
-[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
-counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
-and no Q66 claim.
+the surplus-read and late-pipe failures each remain one exact
+counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
+and no proof reuse claim.
 
 ## Verification and completion
 
@@ -360,12 +360,12 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Lo
 
 In the following fixture strings, each `\u002f` denotes one slash.
 
-## Q69 finite ruling for terminal callbacks after two direct text yields
+## Finite verification finite ruling for terminal callbacks after two direct text yields
 
-This Q69 ruling closes one cell of the shared LLP 0145/0147/0148
+This checked-bound ruling closes one cell of the shared LLP 0145/0147/0148
 family: **attachments and callbacks**, at ordinal three only, for the
-three exact [direct-text yield and return profiles](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148).
-This is separate from the [ordinal-two record-yield ruling](0154-flight-iterator-record-yields-long-text-return.explainer.md#q69-finite-ruling-for-callbacks-on-successful-record-yield-returns)
+three exact [direct-text yield and return profiles](0145-flight-iterator-scalar-return.explainer.md#finite-verification-finite-ruling-for-llps-0145-0147-and-0148).
+This is separate from the [ordinal-two record-yield ruling](0154-flight-iterator-record-yields-long-text-return.explainer.md#finite-verification-finite-ruling-for-callbacks-on-successful-record-yield-returns)
 for LLPs 0152–0154. The earlier terminal, surplus and completion
 evidence does not itself prove callback delivery.
 
@@ -450,6 +450,6 @@ program. It adds no claim for other payloads or hint programs,
 arbitrary byte partitions or wire generation, other sites' delivery
 or settlement, transport liveness, cross-cell or cross-reader
 reentry, throwing listeners, rejecting or blocked results,
-development, renderer composition or Q61, or a Q60 cutoff.
+development, renderer composition or decoded convergence, or a cutoff.
 
-See [Q69 finite ruling for LLPs 0145, 0147 and 0148](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148).
+See [finite verification finite ruling for LLPs 0145, 0147 and 0148](0145-flight-iterator-scalar-return.explainer.md#finite-verification-finite-ruling-for-llps-0145-0147-and-0148).

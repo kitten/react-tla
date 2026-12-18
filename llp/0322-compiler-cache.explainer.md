@@ -118,7 +118,7 @@ budget.
 
 ## R-143
 
-Plan 14a, Q69. COMPILER CACHE. Everystate exhausted 166 primary,
+correspondence, finite verification. COMPILER CACHE. Everystate exhausted 166 primary,
 53 alternate and 8 zero-budget caller states. The primary permits
 two attempts with two rows of width two and two input values under
 the copy-on-write policy. The alternate uses three rows and one

@@ -1,6 +1,6 @@
 ---- MODULE ConcurrentUpdatesClassSelectionRefinement ----
 \* Checks that L1 ConcurrentUpdates refines L0 UpdateQueueClassSelection
-\* without modifying ConcurrentUpdates.tla or LaneSelection.tla under Q76.
+\* without modifying ConcurrentUpdates.tla or LaneSelection.tla under class-selection refinement.
 EXTENDS ConcurrentUpdates
 
 Reserved == IF Idle THEN {} ELSE selected

@@ -129,7 +129,7 @@ the installed reflection entry directly.
 
 ## Rulings
 
-The driver records R-248–R-250 under [Q4](0003-sources-and-rulings.explainer.md#q4).
+The driver records R-248–R-250.
 The pin is `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. React 19.3.1
 uses reconciler 0.34.0. Both run in development and production.
 
@@ -144,7 +144,7 @@ the previous branch.
 
 ## R-248
 
-Q69 checked bound. HydrationEntry exhausts 112 states for four targets
+Checked bound. HydrationEntry exhausts 112 states for four targets
 and seven calls or controls per target. The single item and both kinds
 of marker are ready. Blocked retries, lanes and arbitrary event streams
 remain outside this check. ReflectionEntry exhausts 14 states for one

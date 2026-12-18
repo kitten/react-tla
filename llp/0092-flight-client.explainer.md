@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React Flight webpack Node client
-**Date:** 2026-12-05
 
 ## Intent and status
 
@@ -153,7 +152,7 @@ The leaf makes no eventual delivery or wire-equivalence claim.
 ## Model
 
 `MaxSlots`, `Values`, `Escaped`, and explorer-only `MaxEvents` are
-constants configured under [Q48](0003-sources-and-rulings.explainer.md#q48). Neither the public relation nor its
+constants configured with explicit bounds. Neither the public relation nor its
 alphabet consults `MaxEvents`. The internal parser abstracts one
 in-progress newline row as binary prefix, zero or more continuation
 pieces and final delimiter. `MaxPieces` bounds this exploration
@@ -206,8 +205,7 @@ See [round evidence](0092-flight-client.explainer.md#conformance) and
 
 ## R-080
 
-Plan 9 round 2, 2026-12-05 (Q4). INTENDED, ruled by the round 2
-implementer. Normal Node Flight end does not discard a complete model
+INTENDED. Normal Node Flight end does not discard a complete model
 that has not yet initialized. An absent strong promise reference rejects
 with a connection-closed error, whether subscribed before end or first
 encountered during post-end root parsing. The fixtures
@@ -219,7 +217,7 @@ before the separately captured child row. The rules for existing and
 later-allocated chunks are in
 `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
 and `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`.
-No gate allowance or upstream filing.
+No gate allowance.
 
 ## Conformance
 
@@ -259,7 +257,7 @@ model. Each of the four public replays visits 36 distinct states, and each
 of the two internal replays visits 48. Both the repository checker and
 TLC 1.7.4 passed the six replays and rejected the missing-end and
 premature-result controls. The separate `pnpm flight server` run passed
-the six round 1 replays and rejected its truncated control.
+the six server replays and rejected its truncated control.
 
 The focused run of the repository model and mutant checker passed four
 configurations and caught eight mutations. The alternate configuration
@@ -276,14 +274,14 @@ all eight mutations.
 | Caller at zero explorer budget | 21 | 13 | 0 |
 
 The full `pnpm check` run passed 122 configurations and caught 405
-mutants. Comparison with the exact round 1 baseline retained all 515
+mutants. Comparison with the exact server baseline retained all 515
 previous checks and added exactly the 12 focused results above.
 `pnpm test` passed 88 tests. LLP references and pairing checked 425
 references and 378 properties across 42 LLPs. The checker self-test
 passed 20 controls and the existing leaf-mutant suite passed 176 checks.
 
 The read-only `pnpm check gate --source both --mode both --host both`
-completed with 10,504 rows matching the exact round 1 gate row for row
+completed with 10,504 rows matching the exact server gate row for row
 apart from wall time. It recorded 8,376 passes, eight expected failures
 under R-002, 2,120 skips, zero unexpected failures, zero unused allowances
 and zero snapshot drift. R-002 covered eight render-adjustment retention
@@ -292,7 +290,7 @@ witnesses, one per source, mode and host combination.
 ## Corrective client runs
 
 This follow-up starts at `3f6affbc94777a7f5873440808fc9ace9e2512dc`
-and keeps the [round 2 evidence](0092-flight-client.explainer.md#conformance) intact.
+and keeps the [client evidence](0092-flight-client.explainer.md#conformance) intact.
 The caller contract, explorer bounds, React pin and webpack Node
 binding are unchanged.
 
@@ -316,11 +314,11 @@ The rebuilt pin passed four public and two private replays, and all
 three replay controls were rejected by both the repository checker and
 TLC 1.7.4. Each public replay reached 36 distinct states and each
 private replay reached 48. Both checkers passed the four client
-configurations and caught all nine client model mutants. The round 1
+configurations and caught all nine client model mutants. The server
 server replay regression passed six replays and rejected its truncated
 control.
 
-### Q68 post-completion sweep
+### Source correspondence post-completion sweep
 
 The bounded checks and their controls are paired with
 [LLP 0092](0092-flight-client.explainer.md).

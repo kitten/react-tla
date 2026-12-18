@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Pinned Flight webpack Node main transport and client (Q18, Q48)
+**Systems:** Pinned Flight webpack Node main transport and client (Node webpack, explicit configuration)
 
 ## Intent and status
 
 This draft records finite regression evidence (F) for an abstract
 DEV/production comparison. It models fixed registrations and explicitly
 matched ordinary steps. It does not establish React callback-order
-equality, source correspondence, or a Q60 bound.
+equality, source correspondence, or a justified bound.
 
 ## Behaviour
 
@@ -201,9 +201,9 @@ only the named data:
 
 ## Rulings
 
-[Q62](0003-sources-and-rulings.explainer.md#q62) has no qualified pass, and this LLP
-gives no Q60 cutoff for it. Q64 and Q65 each remain one exact counted
-FAIL. The model bounds and profiles are in the configs only (Q48).
+All-order coverage has no qualified pass, and this LLP
+gives no cutoff for it. the surplus-read and late-pipe failures each remain one exact counted
+FAIL. The model bounds and profiles are in the configs only (explicit configuration).
 
 ## Verification and completion
 

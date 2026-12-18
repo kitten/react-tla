@@ -147,8 +147,7 @@ pnpm check \
 
 The archived replay at `04437cff` used
 `04437cff:docs/support/flight-demand-render/replay.mjs` with
-`NODE_ENV=production` and `--b12-callbacks` (archived before `docs/` was emptied
-under Q81; on `HEAD` the replay script lives at
+`NODE_ENV=production` and `--b12-callbacks` (in the current checkout the replay script lives at
 `conformance/flight/flight-demand-render/replay.mjs`).
 
 The zero and mixed graphs exhausted 9,336 and 22,194 distinct

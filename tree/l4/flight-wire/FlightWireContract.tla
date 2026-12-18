@@ -12,15 +12,15 @@ ASSUME Atoms # {} /\ DollarAtoms \subseteq Atoms
 VARIABLES wire, events
 Children == 1..Branches
 Slots == 0..Branches
-\* Independent string-valued slots only. This is not the Q18 value graph.
-\* The full round-trip contract does not promise shared backing buffers (Q52)
-\* or that a shared ordinary record remains shared (Q53).
-\* Under Q53 (R-090), repeated successful top-level object-stream plain-array
+\* Independent string-valued slots only. This is not the Flight value graph.
+\* The full round-trip contract does not promise shared backing buffers
+\* or that a shared ordinary record remains shared.
+\* Under ordinary-record projection (R-090), repeated successful top-level object-stream plain-array
 \* items may lose only their shared identity when the authored walk supplies
 \* no independent ordinary-model address for that array. Item boundaries,
 \* order, content, completion and all other identity comparisons still apply.
-\* Q54 uses generic Error-as-data content in production, not in development.
-\* Q54 also permits omission of own enumerable string-keyed fields set to
+\* Error and field projection uses generic Error-as-data content in production, not in development.
+\* Error and field projection also permits omission of own enumerable string-keyed fields set to
 \* undefined on plain records (R-087), not array positions or values.
 \* This slice observes none of those qualifications. OrderIndependent is unchanged.
 Inputs == [Slots -> Atoms]

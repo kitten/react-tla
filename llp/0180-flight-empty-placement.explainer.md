@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** pinned webpack Node main production server walk, object streams, regular queue and client parser (Q18)
+**Systems:** pinned webpack Node main production server walk, object streams, regular queue and client parser (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 row for native ArrayBuffer, typed views and DataView has a second
@@ -28,7 +28,7 @@ does not use EOF. Keep these results apart:
 - **Checked step (B2, B3).** An inductive invariant over the server
   push order. It holds for one step from every state of a local
   universe. Nine direct mutants of the live operators fail it.
-- **Candidate Q60 lift (B4).** A proposed projection of wider step
+- **Candidate cutoff argument lift (B4).** A proposed projection of wider step
   violations into the checked universe.
 - **Client composition (B5).** The proposed framing correspondence uses
   a later byte to complete the empty row before the owner row completes.
@@ -269,7 +269,7 @@ Prose-only.
 - **Revival.** The type and window of a zero-length view after
   dispatch stay with LLPs 0097 and 0099.
 
-No producer row closes. Q62 is unchanged.
+No producer row closes. All-order coverage is unchanged.
 
 ### B7: Direct ArrayBuffer items in successful async iterables
 
@@ -326,13 +326,13 @@ close-row typing clause of PlacementRole and by the pinned C append.
 
 
 The archived `FlightEmptyItemProof.tla` states `BinaryAppend`,
-`CloseAppend`, `LaterClose` and `NextByte`. Under Q69 it is historical
+`CloseAppend`, `LaterClose` and `NextByte`. At the checked bounds, it is historical
 evidence and supplies no every-size credit.
 
 The mixed-word framing before the comma, installation of the stream
 controller, FIFO, and progress to done are separate premises. This
 does not relate stream items to FlightDefinitionPublication, whose
-ID is instead a fresh definition slot. No Q62 or coverage change.
+ID is instead a fresh definition slot. No all-order coverage or coverage change.
 
 ### B8: Bounded delivered items and terminal demand
 
@@ -382,7 +382,7 @@ Stutters are allowed. Safety is checked without fairness, so it includes
 permanent producer, transport or demand stalls. This is a boundary
 schedule space, not a claim that every schedule is reachable in a
 particular Node host. Its independent run-level identity and completion
-observations have no Q60 cutoff argument. B4 reduces a different local
+observations have no cutoff argument. B4 reduces a different local
 property and B7 supplies only the local next-byte reduction.
 
 The pinned correspondence probe captures actual server bytes, installs
@@ -556,10 +556,10 @@ counts. The standard checker verifies the named controls at count two:
 
 ## Rulings
 
-Q1–Q68 are unchanged. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B4. Q59 is not used. No Q61 lift is
-made. Q64 and Q65 stay the two counted failures.
+Pinned React build–source correspondence are unchanged. Cutoff argument governs B4. Historical proof policy is not used. No decoded convergence lift is
+made. the surplus-read and late-pipe failures stay the two counted failures.
 
-### Q69 ruling for B8
+### Checked-bound ruling for B8
 
 Resolve only direct empty ArrayBuffer item and undefined terminal
 delivery with demand in the exact one-stream, one-reader, one- and
@@ -572,7 +572,7 @@ buffers, definitions and ordinary own-slot placements, non-undefined
 returns, failure, abort, EOF-dependent dispatch, DEV, and host write
 backpressure or reachability. Root and start installation, native
 buffers, stable bytes and FIFO are premises. This ruling does not
-close row 52 or Q62 and does not modify the existing placement or
+close row 52 or all-order coverage and does not modify the existing placement or
 length-framing evidence.
 
 ## Verification and completion
@@ -609,7 +609,7 @@ pnpm exec node scripts/check-flight-empty-item-source.mjs "$local_react_checkout
 ```
 
 The same ranges select different statements at the newer pin.
-The separate proof run remains historical under Q69.
+The separate proof run remains historical beyond the checked profiles.
 
 
 For B8, use the local pinned React build (with matching `built.sha`)

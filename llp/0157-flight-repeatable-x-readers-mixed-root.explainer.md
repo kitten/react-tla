@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** webpack Node main Flight at React `f732f2ad70f3334c7631b4cf7da413b0471521ea` (Q18), with conditional development transfers
+**Systems:** webpack Node main Flight at React `f732f2ad70f3334c7631b4cf7da413b0471521ea` (Node webpack), with conditional development transfers
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B10
 composes single-shot iterator fields with the Promise, collection, Date
@@ -36,7 +36,7 @@ Dates with the specified ordinary and Blob fields.
 B1–B22 explain proposed source transfers under the stated premises and
 representation bounds. B9 checks three abstract call programs. B23–B29
 cite fixed-program evidence with their own observation and service
-bounds. Q62 remains unmet, with no qualified pass or Q60 cutoff.
+bounds. All-order coverage remains unmet, with no qualified pass or cutoff.
 
 ## Behaviour
 
@@ -276,7 +276,7 @@ It requires the pending clause only at step boundaries. B9 omits wakes.
 
 **Bounds.** Require `t ≤ 2^32 - 1` and `L + 1 ≤ 2^32 - 1` at every
 append before the latch, for the combined demand of all readers of the
-handle, as in LLP 0130 B3. Neither bound is a Q60 cutoff.
+handle, as in LLP 0130 B3. Neither bound is a cutoff.
 
 ### B5: Outcomes and identity
 
@@ -329,7 +329,7 @@ wrapper identity. This LLP applies these statements as they stand. It
 adds no ruling and does not use R-087 for wrappers.
 
 **Exact dependency.** If a ruling put the identity of a returned chunk
-or wrapper, or the own `value` member of a wrapper, into the Q63
+or wrapper, or the own `value` member of a wrapper, into the post-rejection service
 observation, then relation 3 would make the surplus calls of an `X`
 with two or more readers schedule-sensitive. The class would then have
 to exclude programs in which two readers of one `X` both make a call
@@ -491,7 +491,7 @@ missing premise. The list is not complete.
 - **Ordinary Rejecting `X` beside other fields, and rejecting
   generators.** An order fact for E, in the error queue, against
   regular rows of other handles and of the ordinary part, and a bridge
-  for the error path under the flag. Q64 stays the one counted FAIL
+  for the error path under the flag. Surplus-read failure stays the one counted FAIL
   for its exact input.
 - **Blob leaves in `X` outcomes.** The source proposals are in
   [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) for
@@ -559,7 +559,7 @@ Prose-only.
 - **Assumed.** The premises of LLP 0156 B11 and B12, the array bounds
   of B4, a call program that is fixed by the author (B1 item 5), and
   service of each reader's demand, subscription and observation. These
-  premises restrict the source argument. Q62 retains its own legal schedules.
+  premises restrict the source argument. All-order coverage retains its own legal schedules.
 
 Each class inherits the B4 representation bounds and the B6 service
 premises for its admitted calls.
@@ -617,7 +617,7 @@ With `r = 2` and ledgers off, `MX1` is inside the class defined by
 LLP 0130 B1. The proposed corollary targets any finite `r` and the
 pinned flag-on build. It does not cover
 Blob leaves (LLP 0130 B1 admits them, B1 item 1 here does not),
-Ordinary Rejecting `X` or the Q64 input, which stay as LLP 0130 and
+Ordinary Rejecting `X` or the surplus-read failure input, which stay as LLP 0130 and
 LLP 0134 B7 state them. The `FlightRepeatableReaders` profiles all
 have a second handle, so no model run checks `MX1`.
 
@@ -859,13 +859,13 @@ ruling.
   Promise-result Blob fields, Dates and registry symbols of LLP 0156
   B33 and B34 in the roots of B15 and B16.
 - **Ordinary Rejecting `X`.** B13 does not check the development error
-  path. Q64 stays a counted FAIL.
+  path. Surplus-read failure stays a counted FAIL.
 - **Other iterables.** An iterable outside DX: the read of item 3 can
   run authored code or forward debug data.
 - **Other profiles.** Replay, a debug channel, a `startTime` option,
   the patched build, authored console calls, authored ledger use,
   failure, abort and release builds, as in LLP 0126 B9.
-- **Renderer lift.** No LLP 0162 lift to development and no Q61 claim.
+- **Renderer lift.** No LLP 0162 lift to development and no decoded convergence claim.
   `RJ` of LLP 0162 B3 is the first missing fact.
 
 ### B14: Development mixed roots for any positive reader count, `MXR`, `MXR-P`, `MXR1` and `MXR1-P`
@@ -940,7 +940,7 @@ facts about one `X` controller and its readers, so they apply to the
    result object (B5 relation 1).
 5. **Guards.** `r` and each count of calls are finite (B1 item 5). The
    bounds of B4 apply to the combined demand of all `r` readers, with
-   `L` the largest cursor or the write index. Neither bound is a Q60
+   `L` the largest cursor or the write index. Neither bound is a cutoff argument
    cutoff.
 6. **Late service.** The B13 late-service cases explain the proposed extension to arbitrary finite reader counts; late service beyond the recorded profiles remains open. A new reader after the last `C` or EOF reads only the
    shared variables of the handle. A closed controller does not reach
@@ -1151,7 +1151,7 @@ come only from the server walk.
    are the cross-handle calls of LLP 0156 B6.
 7. **Guards.** Each `ri` and each count of calls are finite (B1
    item 5). The bounds of B4 apply to each `X` handle for the combined
-   demand of its own readers. Neither bound is a Q60 cutoff.
+   demand of its own readers. Neither bound is a cutoff.
 8. **Late service.** The proposed late-service transfer uses B13 client item 6 for each handle and reader. A closed controller does not reach `createPendingChunk`
    (line 4208), a fast-path extra reads no response, and a resolved
    cell initializes with the response that its reason holds strongly.
@@ -2752,7 +2752,7 @@ shape and no ruling.
 - **Byte claims.** The bytes of a Date text without DS and the flush
   cuts are not claimed.
 
-### B23: Q69 bound for terminal and surplus calls at dispatch boundaries
+### B23: checked bound for terminal and surplus calls at dispatch boundaries
 
 In the main and alt profiles of B9, each issued designated terminal call
 selects the handle's terminal cell, shared across its readers. The cell
@@ -2776,7 +2776,7 @@ programs in repeatable main, and retained and late programs in alt.
 It observes the selected JavaScript chunk and initialized result,
 including the surplus wrapper's own `value` membership. This replay
 corroborates the dispatch-boundary projection for those timings.
-The [Q69 bound and runbook](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-measurements)
+The [checked bound and runbook](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-measurements)
 records the schedules and exclusions.
 
 [LLP 0156 B41](0156-flight-multiple-iterator-fields.explainer.md#b41-initialize-the-owed-results-in-four-fixed-mixed-root-programs)
@@ -2852,11 +2852,11 @@ selects A1 and B1 in main, and long-1 and short-1 in the alternate.
 The retained f1 chunk and its result object are shared, but the two
 native promises and their reaction obligations are distinct.
 
-### B28: Q69 attachment and callback bound for the repeatable site pairs
+### B28: finite verification attachment and callback bound for the repeatable site pairs
 
 Prose-only transfer of [LLP 0253](0253-flight-mixed-site-pair-callback-bound.explainer.md)
 to this LLP's exact ten-site main and seven-site alternate programs.
-The Q69 proposal uses exactly two passive top-level registrations at any
+Finite verification proposal uses exactly two passive top-level registrations at any
 issued pair of sites, including the same site twice. Each can be a direct
 listener or a native adoption. The direct listener performs the prescribed
 nested same-cell check and issues no demand. Passivity fixes the call
@@ -2969,11 +2969,11 @@ regressions, and B23 cites the dispatch-boundary ruling for its exact
 terminal and surplus fixtures. The general mixed-root and reader-count
 claims remain open.
 
-Q64 and Q65 keep their counted FAILs
-and allowances. Q62 remains open with no qualified pass. No Q66: B5
+the surplus-read and late-pipe failures keep their counted FAILs
+and allowances. All-order coverage remains open with no qualified pass. No proof reuse: B5
 applies the existing statement of LLP 0126 B1 on wrappers and states
 the exact dependency. B13–B22 make no ruling. The
-[decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) names the next question and the
 counted failures.
 
 ## Verification and completion
@@ -3077,7 +3077,7 @@ NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.m
 In that archived `9637fcccd3b7` checkout, the B29 serviced-alternate replay was
 run via `9637fcccd3b7:docs/support/flight-demand-render/serviced-list.mjs` with
 `NODE_ENV=production`, `"$PWD"`, `"$reports/serviced-alternate"`, and
-`alternate-callbacks` (archived before `docs/` was emptied under Q81; on `HEAD`
+`alternate-callbacks` (in the current checkout
 the script lives at `conformance/flight/flight-demand-render/serviced-list.mjs`).
 
 Use the [site-pair source replay at `9637fccc`](0253-flight-mixed-site-pair-callback-bound.explainer.md#replay-at-9637fccc).
@@ -3123,4 +3123,4 @@ row or grade.
 
 <!-- Ruling records -->
 
-See [Q69 finite ruling for mixed-root owed initialization](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization).
+See [finite verification finite ruling for mixed-root owed initialization](0156-flight-multiple-iterator-fields.explainer.md#finite-verification-finite-ruling-for-mixed-root-owed-initialization).

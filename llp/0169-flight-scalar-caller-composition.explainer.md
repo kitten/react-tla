@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** pinned webpack Node main production transport (Q18)
+**Systems:** pinned webpack Node main production transport (Node webpack)
 
 ## Intent and status
 
@@ -24,7 +24,7 @@ Keep three results apart:
 
 - **Checked step refinement (B3).** From every state of a local
   universe, each caller step ends in the abstract step of the mapped
-  start state, with the LLP 0165 operators. B4 describes a candidate Q60
+  start state, with the LLP 0165 operators. B4 describes a candidate cutoff argument
   reduction beyond that local universe.
 - **Modelled projection (B1–B2).** Each action names one source
   statement or one call. The binding is a hand reading of the pinned
@@ -33,7 +33,7 @@ Keep three results apart:
   and other kinds are not related to the source by this LLP.
 
 This LLP does not close a producer row or an iterator cell. It does not
-give Q62 coverage or a whole-source refinement. Status is Draft.
+give all-order coverage coverage or a whole-source refinement. Status is Draft.
 
 ## Behaviour
 
@@ -201,7 +201,7 @@ readings of the module text.
 
 The checked B3 universe includes all its admitted initial states,
 including unreachable ones. The proposed extension needs the maps
-above to preserve violations from larger inputs. That Q60 transfer
+above to preserve violations from larger inputs. That cutoff argument transfer
 remains open.
 
 ### B5: Limits and the open transfer
@@ -256,7 +256,7 @@ justify the applicable bound and relate the `imp` and `reg` labels. B3 does not 
 
 ## Invariants
 
-None. B3 is a step refinement for Q62 work, not a pass of the round-trip
+None. B3 is a step refinement for all-order coverage work, not a pass of the round-trip
 invariant.
 
 ## Model
@@ -293,7 +293,7 @@ Mutants, each caught by `CallerRefines`:
 
 ## Rulings
 
-None. This LLP uses [Q60](0003-sources-and-rulings.explainer.md#q60), Q62 and Q67 as ruled.
+None. This LLP uses cutoff argument, all-order coverage and executable verification as ruled.
 
 ## Verification and completion
 

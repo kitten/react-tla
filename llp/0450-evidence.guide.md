@@ -66,7 +66,7 @@ how each input drives the observer, why the model represents that code,
 which rows were projected and why the observer establishes the property.
 A matched declaration records that explanation's endpoints only. Compare
 each counterexample with an independent implementation branch and witness.
-Under [Q112](0003-sources-and-rulings.explainer.md#q112) the distinction matters.
+The warnings identify which inference needs further evidence.
 
 An unrelated accepted replay can change the evidence label from
 `model only` to `model + real trace replay`. Read
@@ -75,8 +75,7 @@ are advisory and leave the label, caveats, profile count and verdict unchanged.
 
 ## Resolve correspondence advisories
 
-Under [Q112](0003-sources-and-rulings.explainer.md#q112) each warning
-qualifies a particular inference. A passing grade is still a pass. Decide
+Each warning qualifies a particular inference. A passing grade is still a pass. Decide
 which observations to credit separately, following [R-379](#r-379).
 
 | Warning in the claim | What the evidence supports and how to resolve it |
@@ -98,14 +97,14 @@ property, copy and corruption errors. The [joint tests](../scripts/joint-consume
 distinguish a changed observer from a second bound. The
 [store example](../scripts/check-store-consumer.mjs) requires a clean
 manifest. An unresolved notice about an arbitrary combination remains
-subject to [Q115](0458-joint-profiles.guide.md). The table grants no
+subject to [exact-group audit](0458-joint-profiles.guide.md). The table grants no
 exception to that audit.
 
 ## Value alphabet
 
 <a id="b2"></a>
 
-[Q113](0457-trace-capture.guide.md#b2) standardizes tagged values for new captures.
+[trace codec](0457-trace-capture.guide.md#b2) standardizes tagged values for new captures.
 The legacy trace conversion preserves false and the empty string, merges
 signed zeros, maps NaN and 1.5 to the same empty record and throws on null
 and undefined. Literal marker strings such as `throws`, `unset` and `none`
@@ -132,7 +131,7 @@ replay for Safe. Changing the artifact or input schedule also warns. Declaring a
 property absent from the actual solver configuration is flagged even
 when the supplied text names it.
 The original verdict, evidence label, caveats and profile count retain their
-existing meanings. These correspondence findings are advisory. Q112 confirms this behavior.
+existing meanings. These correspondence findings are advisory.
 
 MODEL-CORRECTION in the original advisory. A spread copy without configuration
 lost the file association and escaped duplicate detection. A regression
@@ -145,7 +144,7 @@ reached 22 and 15 states with the same configuration text and different
 Cases substitutions. It incorrectly reported one bound and different
 model sources. Both checked substitutions now count. Repeating the same
 one warns about duplicate bounds. Changing the observation from active
-to committed still warns about different sources. Q112 leaves the
+to committed still warns about different sources. Advisory evidence leaves the
 verdict, label, profile count and caveats unchanged.
 
 ## R-380
@@ -154,7 +153,7 @@ INTENDED limit of the legacy trace domain. The internal tag experiment in
 `kit/trace-tags.mjs` distinguishes the tested values, references and marker
 strings and locates an unsupported symbol by field path. The original and
 signed-zero corruption encode differently after tagging. No existing word
-is rewritten or rejected by this experiment. [Q113](0457-trace-capture.guide.md#b2) subsequently adopted versioned tags for new captures and detects ambiguity in selected legacy fields.
+is rewritten or rejected by this experiment. [trace codec](0457-trace-capture.guide.md#b2) subsequently adopted versioned tags for new captures and detects ambiguity in selected legacy fields.
 
 ## R-381
 

@@ -91,7 +91,7 @@ the current helpers build.
 
 ## R-306
 
-Q69 checked bound under Q4. PostTask, NativeScheduler and MockControls
+Checked bound. PostTask, NativeScheduler and MockControls
 reached 40, six and seven distinct states respectively. Misrouting idle
 work, dropping the native binding and advancing suppressed time violate
 their assigned invariants. Each source and mode accepts ten postTask,
@@ -99,7 +99,7 @@ two native and one mock traces and rejects one change per trace.
 
 ## R-307
 
-INTENDED under Q4, driver ruling on B1–B3. The postTask adapter
+INTENDED, evidence for B1–B3. The postTask adapter
 suppresses host cancellation rejection and intentionally reports callback
 errors through a timer. The runner checks error identity. The native
 entry explicitly disables four unsupported methods. The mock's checked

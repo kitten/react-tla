@@ -153,7 +153,7 @@ and admits every subset in host order for each of two updates.
 
 ## Rulings
 
-The driver records R-205–R-208 under [Q4](0003-sources-and-rulings.explainer.md#q4).
+The driver records R-205–R-208.
 All observations were replayed against the uninstrumented pin
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1 with
 reconciler 0.34.0 in development and production. The two sources agree
@@ -171,7 +171,7 @@ incorrect observer calls.
 
 ## R-205
 
-Q69 checked bound. TestSelectors generated 76 states and exhausted 46
+Checked bound. TestSelectors generated 76 states and exhausted 46
 distinct states at depth six. Credit covers the given query paths and
 host inputs, rectangle pairs and commit words. Arbitrary trees, text
 normalization, browser focus and intersection delivery, and minimum

@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production client (Q18)
+**Systems:** pinned webpack Node main production client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 The demand and split models of
 [LLP 0151](0151-flight-iterator-record-yields.explainer.md) B12–B13
@@ -40,8 +40,8 @@ to delivery. B9 separates schedule-dependent order from observation
 equality. B10 gives the limits. B11 carries B2–B7 and B9 to `MX1` of
 LLP 0157 B12, one `X` field as the only root field.
 
-B1–B11 add no model, probe or ruling. B12 checks one mixed pair. It gives no Q60 cutoff and no
-Q62 qualified pass.
+B1–B11 add no model, probe or ruling. B12 checks one mixed pair. It gives no cutoff and no
+All-order coverage qualified pass.
 
 ## Behaviour
 
@@ -452,7 +452,7 @@ grant, the step that makes `o`, the trace order of registrations, or
 the order of grants across cells (B7). These are schedule facts. This
 LLP claims no order equality between schedules. It
 adds a delivery statement to the compared observation of the family,
-and it changes no Q63, Q64 or Q65 result.
+and it changes no post-rejection service, surplus-read failure or late-pipe failure result.
 
 ### B10: Limits
 
@@ -471,8 +471,8 @@ Prose-only. This LLP does not cover:
   them;
 - the internals of `finally` beyond the one registration of
   LLP 0141 B1;
-- a time bound, concrete reachability of a schedule, a Q60 cutoff or a
-  Q62 qualified pass.
+- a time bound, concrete reachability of a schedule, a cutoff or a
+  a pass for all arrival orders.
 
 ### B11: Corollary for one `X` as the only root field
 
@@ -604,9 +604,9 @@ LLP 0153 B11–B14 are read through B8 and are not changed.
 
 [R-108](0090-flight.explainer.md#r-108) records the one-cell notification profiles and [R-105](0090-flight.explainer.md#r-105) records exact successful iterator service profiles. The every-size callback claims described here remain open.
 
-[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
-counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
-and no Q66.
+the surplus-read and late-pipe failures each remain one exact
+counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
+and no proof reuse.
 
 ## Verification and completion
 

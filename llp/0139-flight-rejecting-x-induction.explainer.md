@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production client (Q18)
+**Systems:** pinned webpack Node main production client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0136](0136-flight-rejecting-x-flush.explainer.md) states three
 client rules of the abstract `FlightRejectingXFlush` model:
@@ -19,14 +19,14 @@ steps for finite sizes. B6 maps the
 abstract client to the pinned client indexing at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
-Under Q67–Q69, the general argument is prose evidence. Model-checking
+At the recorded bounds, the general argument is prose evidence. Model-checking
 evidence covers only the recorded profiles. A broader checked claim
-needs a Q60 cutoff, and finite acceptance without one needs an explicit
-Q69 ruling for that bound.
+needs a cutoff, and finite acceptance without one needs an explicit
+checked-bound ruling for that bound.
 
 The safety explanation describes the proposed observation law across abstract flush cuts. B5 separates the value of a serviced site from the obligation to service it. It does
 not show that a given cut or owed count is reachable by a concrete
-producer run (B2). It is not a Q60 reduction (B7). It adds no gate
+producer run (B2). It is not a cutoff argument reduction (B7). It adds no gate
 result and no ruling.
 
 ## Behaviour
@@ -243,7 +243,7 @@ empty and `rx = Len(W)`. B3 clause 5 gives E in `W`, so the client is
 closed, `itemsIn = N` and `Len(buf) = F + owed`. No cell is pending.
 The proposed complete-receipt correspondence would assign a settled result from the list above to each bound or done site, including calls after the first rejection
 of a reader, calls past the frontier and a late read after a done
-site. Nothing is dropped from the Q63 observation.
+site. Nothing is dropped from the post-rejection service observation.
 
 The proposed observation law also concerns incomplete dispatched prefixes. A final empty item with `owed ≥ 1` can have no concrete
 dispatch (LLP 0136 B5). In that case the candidate comparison uses the prefix that is dispatched.
@@ -322,15 +322,15 @@ the concrete run (B2).
 
 ### B7: Limits
 
-Prose-only. B3–B5 argue by induction for finite `N`, `DA` and `DB` in prose. It is not a Q60 reduction: it maps no violating legal
+Prose-only. B3–B5 argue by induction for finite `N`, `DA` and `DB` in prose. It is not a cutoff argument reduction: it maps no violating legal
 completing pair to a checked bound, and it claims no convergence
 verdict. The TLC profiles are regressions only.
 
-It does not extend Q64 or Q65. It does not cover development debug
+It does not extend surplus-read failure or late-pipe failure. It does not cover development debug
 rows, ledgers, non-scalar yields, the single-shot handle, abort, halt,
 close, tee or writables that fail the LLP 0135 host premises
 (LLP 0136 B7). It does not prove service, concrete reachability of a
-cut, or any Q62 obligation.
+cut, or any all-order coverage obligation.
 
 <a id="b8"></a>
 ### B8: Track how the reserved suffix moves the next stored item
@@ -396,8 +396,8 @@ closed test on enqueue and a rejection that overwrites an item.
 [R-108](0090-flight.explainer.md#r-108) records the exact checked profiles.
 The every-size extension remains open.
 
-Q64 and Q65 each remain one exact counted FAIL. Q62 remains open with no
-qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the
+the surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
+qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 applicable decisions.
 
 ## Verification and completion

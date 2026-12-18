@@ -517,7 +517,7 @@ does not establish eventual delivery.
 
 ## Rulings
 
-R-159 records the finite configuration accounting under [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence). R-129
+R-159 records the finite configuration accounting beyond the checked profiles. R-129
 gives finite-word credit to the trace template as instantiated by its
 runner. R-160 records a model error in the original callback
 expectation. At roots `a` and `c`, deletion of a single host child
@@ -670,7 +670,7 @@ is a finite R-129 comparison.
 
 ## R-159
 
-Plan 15, Q69. The DevTools hook primary profile permits two renderer
+DevTools, finite verification. The DevTools hook primary profile permits two renderer
 IDs, two payload tokens and four receives. Everystate exhausted 547
 distinct states. The alternate permits one renderer, three tokens and
 three receives and exhausted 123. The zero-budget caller checks the
@@ -685,7 +685,7 @@ renderer counts, root counts or callback histories.
 
 ## R-160
 
-Plan 15, MODEL-CORRECTION in the initial replay expectation. The single-host
+DevTools, MODEL-CORRECTION in the initial replay expectation. The single-host
 child at root a mounted with a commit alone. Removing it produced
 unmount, commit and post-commit in both pinned modes and host
 configurations, even without a user passive effect. The same sequence

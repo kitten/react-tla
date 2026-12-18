@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-[Q108](0003-sources-and-rulings.explainer.md#q108) authorizes a joint
-observation for libraries that read a store and wait for a resource.
+The profile checks a joint observation for libraries that read a store and wait for a resource.
 Capture the result the source actually settled with separately from
 the screen. An ordinary read-after-write invariant cannot detect a
 selector that skips hooks or a gate that stays closed after fulfillment.
@@ -62,7 +61,7 @@ retry schedule. It cannot count as a drain or establish permanent
 starvation. [LLP 0445](0445-transition-schedule.explainer.md) gives
 separate progress premises. Both StoreBoundaryEnvironment and
 TransitionSchedule retain the composition notice under
-[Q115](0458-joint-profiles.guide.md#b2).
+[exact-group audit](0458-joint-profiles.guide.md#b2).
 
 ## Sources
 
@@ -95,14 +94,14 @@ are checked with the same relation as controls.
 ## Verification and completion
 
 Run `pnpm check --only StoreBoundary` and
-`pnpm exec vitest run tree/l0/suspense/outcome-replay.test.mjs scripts/q108.test.mjs`.
+`pnpm exec vitest run tree/l0/suspense/outcome-replay.test.mjs scripts/consumer-extensions.test.mjs`.
 Run `pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs`
 in an installed consumer for a separately audited projection model with
 a changed-version witness, stale-text counterexample and release replay.
 
 ## R-372
 
-INTENDED under Q108. Consumers may use the named lifecycle and tree
+INTENDED within the public observation boundary. Consumers may use the named lifecycle and tree
 relations in [LLP 0331](0331-contract-catalogue.guide.md) and the joint
 observations above. The original development model compared an integer
 version to the store's string exception marker and left Boolean initial
@@ -114,7 +113,7 @@ of both builds. Each rejects an altered view, report and payload.
 
 Two further modelling errors in the verification material surfaced during
 integration. The archived examples in [LLP 0002](0002-using-llp-in-react-tla.guide.md)
-still tested the store module's pre-Q108 digest. Its added projection and
+still tested the store module's previous digest. Its added projection and
 hydration predicates change that digest from `7a419fc245eb` to
 `930141a5989e`. All three examples now check the updated file.
 The input survey in [LLP 0000 B4](0000-boundaries.explainer.md#b4)
@@ -122,7 +121,7 @@ also needed the new interrupt premise, as the link check demonstrated.
 
 The public Suspense event check also exposed a modelling mistake. An
 `unknown` kind could publish unready content from an empty screen
-because none of the four event implications applied. The Q108 caller
+because none of the four event implications applied. The consumer observation caller
 test failed on that event. `Allows` now checks the same five kinds as
 the explorer and the test accepts the fallback control.
 Restricting the check to those five kinds alone was also incorrect.

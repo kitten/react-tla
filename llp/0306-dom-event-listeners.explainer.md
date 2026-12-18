@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React DOM
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -111,7 +110,7 @@ order, other kinds, and callback identity outside the observation.
 
 ## R-115
 
-Plan 10a, Q69. FINITE DOM LISTENER INSTALLATION. Everystate 0.4.7
+Fabric, finite verification. FINITE DOM LISTENER INSTALLATION. Everystate 0.4.7
 exhausted 32 primary states, 8 alternate states and 4 fixed caller
 states for LLP 0306. The primary includes three element containers
 over two documents, one distinct direct target, two delegated and

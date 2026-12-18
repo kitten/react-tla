@@ -49,7 +49,7 @@ components once with x equal to 7.
 ## Rulings
 
 The driver records [R-333](#r-333) through [R-334](#r-334) under
-[Q4](0003-sources-and-rulings.explainer.md#q4).
+Evidence review.
 
 ## Verification and completion
 
@@ -63,7 +63,7 @@ and rejects three altered traces.
 
 ## R-333
 
-Q69 checked bound. CompilerHealth visits four states. The CLI from
+Checked bound. CompilerHealth visits four states. The CLI from
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` produces the same report
 in both modes. React and React DOM on that build and 19.3.1 produce
 the same single-render markup. The conditional Hook violates the
@@ -71,10 +71,9 @@ static rule regardless of its first render.
 
 ## R-334
 
-REACT-BUG under Q4. Other alone raises a Hooks CompileError with
+REACT-BUG. Other alone raises a Hooks CompileError with
 severity Error. The healthcheck's switch still uses older severity
 members such as InvalidReact. Its default throws before recording
 the failure, and the outer catch ignores it. The CLI loses the
 denominator entry in both modes. Keep the discrepancy live alongside
-the independent compiler assertion. See the
-[unfiled draft](../docs/support/react-bug-r334-draft.md).
+the independent compiler assertion.

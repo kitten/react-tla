@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0139](0139-flight-rejecting-x-induction.explainer.md) gives a
 prose induction for the client law of the abstract
@@ -22,14 +22,14 @@ model. The premises are weak fairness of the producer,
 flush and dispatch steps. Reader calls are demand and have no
 fairness. The prose argument uses a decreasing work measure. The proposed composition with LLP 0139 targets a settled, stable outcome at each issued call site.
 
-Under Q67–Q69, the general argument is prose evidence. Model-checking
+At the recorded bounds, the general argument is prose evidence. Model-checking
 evidence covers only the recorded profiles. A broader checked claim
-needs a Q60 cutoff, and finite acceptance without one needs an explicit
-Q69 ruling for that bound.
+needs a cutoff, and finite acceptance without one needs an explicit
+checked-bound ruling for that bound.
 
 The result is abstract. It maps each fairness premise to a concrete
 service premise (B6). It names one concrete framing exception, a final empty item after E, and describes the proposed service correspondence without that dispatch (B4, B5). It does not show that a given cut or owed count is
-reachable by a concrete run. Listener observation needs the separate correspondence proposed in [LLP 0141](0141-flight-observation-service.explainer.md). It is not a Q60 reduction. It adds no gate
+reachable by a concrete run. Listener observation needs the separate correspondence proposed in [LLP 0141](0141-flight-observation-service.explainer.md). It is not a cutoff argument reduction. It adds no gate
 result and no ruling.
 
 ## Behaviour
@@ -181,9 +181,9 @@ differently.
 
 | Kind | Model | Role in the source explanation | Pinned counterpart |
 |---|---|---|---|
-| Demand | `Call(r)` | No fairness. The proposed domain includes arbitrary finite call programs, including none | The reader's `next()` calls, which Q63 counts |
+| Demand | `Call(r)` | No fairness. The proposed domain includes arbitrary finite call programs, including none | The reader's `next()` calls, which post-rejection service counts |
 | Producer service | `Produce` | Weak fairness | Each yield reaction and the rejection run as promise jobs (LLP 0136 B6). This needs the authored generator to settle each `next` promise, a premise of LLP 0130 B6 |
-| Flush service | `Flush` | Weak fairness | A flush has three routes. (1) With a destination attached, `enqueueFlush` defers the flush to an immediate (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`, `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`), or pinged work flushes when it ends (`Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`). (2) With no destination yet, `enqueueFlush` schedules nothing. `pipe()` attaches the destination and flushes at once (`Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:210@f732f2ad70f3`, `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`). (3) A stop detaches the destination and keeps the rows. `drain` attaches it again and flushes (`Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:79@f732f2ad70f3`). So the premise needs a `pipe()` call, late or prompt (Q65), the host to run each scheduled immediate, and the `drain` of host premise 2 of LLP 0135. Server end, receipt and EOF give none of these. LLP 0135 B6 shows that every queued row is then accepted |
+| Flush service | `Flush` | Weak fairness | A flush has three routes. (1) With a destination attached, `enqueueFlush` defers the flush to an immediate (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`, `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`), or pinged work flushes when it ends (`Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`). (2) With no destination yet, `enqueueFlush` schedules nothing. `pipe()` attaches the destination and flushes at once (`Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:210@f732f2ad70f3`, `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`). (3) A stop detaches the destination and keeps the rows. `drain` attaches it again and flushes (`Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:79@f732f2ad70f3`). So the premise needs a `pipe()` call, late or prompt (late-pipe failure), the host to run each scheduled immediate, and the `drain` of host premise 2 of LLP 0135. Server end, receipt and EOF give none of these. LLP 0135 B6 shows that every queued row is then accepted |
 | Dispatch service | `Dispatch` | Weak fairness, or `DispatchServed` | Host premise 4 of LLP 0135 delivers the accepted bytes in order. LLP 0100 B1 dispatches each complete row. The exception is below |
 | Observation service | Not modelled | Not used | A registration on a settled cell with a matching function is notified once. LLP 0141 B10 describes this for every issued site, in its normal service domain, with successful initialization of model items and, for native promise assimilation, host job service |
 
@@ -213,15 +213,15 @@ of an owed count is shown only for the LLP 0138 author.
 ### B7: Limits
 
 Prose-only. B3–B5 give a prose argument for receipt and settlement for finite
-`N`, `DA` and `DB` with the two readers of the model. It is not a Q60
+`N`, `DA` and `DB` with the two readers of the model. It is not a cutoff argument
 reduction: it maps no violating legal completing pair to a checked
 bound and claims no convergence verdict. The TLC profiles are
 regressions only.
 
-It does not extend Q64 or Q65. It does not prove observation service;
+It does not extend surplus-read failure or late-pipe failure. It does not prove observation service;
 LLP 0141 B10 explains the proposed observation-service transfer under its own premises. It does not prove
 dispatch of a final empty owed item, concrete reachability of a cut or
-an owed count, or any Q62 obligation. It keeps the scope limits of
+an owed count, or any all-order coverage obligation. It keeps the scope limits of
 LLP 0136 B7: no development debug rows, ledgers, non-scalar yields,
 single-shot handle, abort, halt, close, tee or writables that fail the
 LLP 0135 host premises.
@@ -279,7 +279,7 @@ the two receipt properties, the invariant `CompleteSettles` and the
 liveness property `IssuedSettle`.
 
 The profiles use the constants of the established `FlightRejectingXFlush`
-profiles (Q48), so they reach the same states:
+profiles (explicit configuration), so they reach the same states:
 
 - **Main.** Three items, four calls on A and three on B, free host
   result. Owed counts 0 to 3 are reachable.
@@ -305,8 +305,8 @@ dispatch with no fairness.
 
 ## Rulings
 
-Q64 and Q65 each remain one exact counted FAIL. Q62 remains open with no
-qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the
+the surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
+qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 applicable decisions.
 
 ## Verification and completion

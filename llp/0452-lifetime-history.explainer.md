@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-[Q108](0003-sources-and-rulings.explainer.md#q108) admits lifetime
-observations. A pair of consecutive frames cannot detect a retired
+The public predicates check lifetime observations. A pair of consecutive frames cannot detect a retired
 token returning after an empty frame. Check the whole history. The
 library history in B4 is now the LifetimeHistory profile.
 

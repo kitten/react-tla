@@ -1866,7 +1866,7 @@
       "host": "Node Flight server and public stream client",
       "checks": {
         "positive": "Pinned or release wire observations match the in-scope string and native-wire expectations.",
-        "witness": "Production replays reproduce the Q64 third-call disagreement, Q65 late-pipe disagreement and R-096 alias outcomes. Both modes exercise the R-157 pin/release routing difference."
+        "witness": "Production replays reproduce the third-call disagreement, late-pipe disagreement and R-096 alias outcomes. Both modes exercise the R-157 pin/release routing difference."
       },
       "args": [
         [
@@ -1965,7 +1965,7 @@
     {
       "id": "r088-conformance",
       "script": "flight/host/r088-conformance.mjs",
-      "build": "Sealed Q54 artifact archive",
+      "build": "Sealed error-projection artifact archive",
       "modes": [
         "production"
       ],
@@ -1976,7 +1976,7 @@
         "negative": "Changed archived observations cause the expected conformance rejection."
       },
       "args": [
-        "sealed-q54-dir"
+        "sealed-errors-dir"
       ]
     },
     {

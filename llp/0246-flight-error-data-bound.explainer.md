@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, pinned webpack Node main Flight, production and development
+**Systems:** finite verification, pinned webpack Node main Flight, production and development
 
 ## Intent and status
 
@@ -93,7 +93,7 @@ Repeated demand observes the same root and constructor destinations.
 ## Sources
 
 [LLP 0093 B8](0093-flight-wire.explainer.md#b8-production-error-data-loses-its-authored-message)
-and the [Q54 replay](0093-flight-wire.explainer.md#q54-replay)
+and the [error and field projection replay](0093-flight-wire.explainer.md#error-and-field-projection-replay)
 supply the existing production redaction and development projection
 controls. At pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
 `ReactFlightServer.js` lines 5039–5109 place lookup and path registration
@@ -136,14 +136,14 @@ service assumption. The public replay checks actual serialization,
 revival, metadata and identities. It supplies concrete evidence for
 the word oracle and samples the byte partition space.
 
-No Q60 cutoff is claimed. Moving a first occurrence can change the
+No cutoff is claimed. Moving a first occurrence can change the
 ordinary home, the outline inventory and the observed identity
 partition. The finite model uses the exact writer recipes and does
 not model arbitrary JS execution or imply a serializer refinement.
 
 ## Rulings
 
-**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling.** Accept bounded producer and observed-role
+**Proposed checked-bound ruling.** Accept bounded producer and observed-role
 credit for the root, homed and aggregate-first authors in B1, at the
 pinned webpack Node main public API in both modes, under the projection
 in B2 and accepting FIFO/EOF service in B3. In development this

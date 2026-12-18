@@ -82,7 +82,7 @@ The renderer and Flight runs use development and production at
 
 ## R-318
 
-Q69 checked bound under Q4. The model exhausts 19 states. All five
+Checked bound. The model exhausts 19 states. All five
 mutants fail. Fourteen traces pass and fourteen controls fail after
 changing rerender identity, request restart or mounted inspection.
 Two calls distinguish occurrence from reuse. Two siblings distinguish

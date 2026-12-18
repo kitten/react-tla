@@ -7,7 +7,7 @@
 ## Intent and status
 
 Separate the ordinary call in [R-124](0000-boundaries.explainer.md#r-124)
-from inspection under [Q57](0003-sources-and-rulings.explainer.md#q57).
+from inspection within the optional DevTools scope.
 B1 runs without an inspector. B2 and B3 use the optional add-on.
 
 ## Behaviour
@@ -94,7 +94,7 @@ Fiber twice after mount and again after update, then unmounts.
 
 ## R-200
 
-Q69. DebugValue exhausted 26 distinct states. The three controls expose
+Finite verification. DebugValue exhausted 26 distinct states. The three controls expose
 production dispatch, loss of the formatter and eager formatting on update.
 Client and server exports and ordinary client calls agree on the pin and
 React 19.3.1 in development and production. DebugLabels exhausted 28

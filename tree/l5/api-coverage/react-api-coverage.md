@@ -26,7 +26,7 @@ instance. R-123 links the checked dispatcher profiles for server snapshots
 | `Children` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0315#b1 0315#b2 0315#b3 0325#b1 0419#b1 0419#b2 0419#b3 | Traversal, filtering, single-element validation and selected mapped key composition. See also R-134. | [R-146](../../../llp/0325-children-map-replacement.explainer.md#r-146) |
 | `Component` | I, C, F, D, P, TD, TP, FB | 0023#b1 0023#b2 0023#b3 0023#b4 0023#b5 0311#b1 0311#b2 0311#b3 0311#b4 0311#b5 0311#b6 0312#b1 0312#b2 0312#b3 0312#b4 0312#b5 0312#b6 0312#b7 0314#b1 0314#b2 0314#b3 0314#b4 0314#b5 0477#b1 0477#b2 0477#b3 0477#b4 | Class boundary behavior and the bounded class queue, lifecycle and commit profiles. R-131 through R-133 record the related profile limits. LLP 0477 checks synchronous commit errors in a separate caller. | [R-130](../../../llp/0311-class-update-queue.explainer.md#r-130) |
 | `Fragment` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0316#b1 0316#b2 0324#b1 0324#b2 0442#b4 | Normalization and selected lifetime observations. DOM Fragment refs and immediate-child listener delivery are checked. See also R-135. | [R-145](../../../llp/0324-dom-fragment-listeners.explainer.md#r-145) |
-| `Profiler` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0321#b1 0321#b2 | Callback phase, timing projection and effect order for ordinary mount and update. DevTools remains Plan 15. | [R-142](../../../llp/0321-profiler-commit.explainer.md#r-142) |
+| `Profiler` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0321#b1 0321#b2 | Callback phase, timing projection and effect order for ordinary mount and update. DevTools remains DevTools. | [R-142](../../../llp/0321-profiler-commit.explainer.md#r-142) |
 | `PureComponent` | I, C, F, D, P, TD, TP, FB | 0023#b1 0023#b2 0023#b3 0023#b4 0023#b5 0311#b1 0311#b2 0311#b3 0311#b4 0311#b5 0311#b6 0312#b1 0312#b2 0312#b3 0312#b4 0312#b5 0312#b6 0312#b7 0314#b1 0314#b2 0314#b3 0314#b4 0314#b5 0313#b1 0313#b2 | Class boundary behavior and the bounded class queue, lifecycle and commit profiles. Pure shallow comparison is checked for props and state. R-131 through R-133 record the related profile limits. | [R-130](../../../llp/0311-class-update-queue.explainer.md#r-130) |
 | `StrictMode` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0024#b1 0024#b2 0024#b3 0024#b4 0024#b5 0024#b6 | Development replay, effect ordering and store writes during mount replay. Layout write, update re-subscription, two readers during cleanup and reconnection, and a render-phase write. Production has ordinary lifecycle. | [R-184](../../../llp/0024-strict-mode.explainer.md#r-184) |
 | `Suspense` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b2 0020#b4 0020#b5 0020#b6 0044#b7 0076#b4 0442#b8 0446#b1 0448#b1 0448#b2 0448#b3 | Fallback, retained primary, retries and selected hydration. The stable-boundary profiles exclude keyed replacement. LLP 0442 B8 checks replacement separately, including during a transition. | — |
@@ -113,7 +113,7 @@ instance. R-123 links the checked dispatcher profiles for server snapshots
 | `Portal` | Flow | — | Static declaration | [R-125](../../../llp/0000-boundaries.explainer.md#r-125) |
 | `RefSetter` | Flow | — | Static declaration | [R-125](../../../llp/0000-boundaries.explainer.md#r-125) |
 
-## Renderer event surfaces (Q55)
+## Renderer event surfaces (renderer events)
 
 | API | Entries | LLP rules (with paired TLA) | Checked behavior or gap | Ruling |
 | --- | --- | --- | --- | --- |

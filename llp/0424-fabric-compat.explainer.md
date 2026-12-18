@@ -68,7 +68,7 @@ the shadow objects passed to completeRoot and all native commands.
 
 ## Rulings
 
-The driver records R-287 and R-288 under [Q4](0003-sources-and-rulings.explainer.md#q4).
+The driver records R-287 and R-288.
 
 ## Verification and completion
 
@@ -79,7 +79,7 @@ its named property. Each process accepts one trace and rejects three changes.
 
 ## R-287
 
-Q69 checked bound. FabricCompat exhausts 12 states in the two modes.
+Checked bound. FabricCompat exhausts 12 states in the two modes.
 The input includes one parent and one child on one surface, one changed
 attribute, two valid and two invalid commands and a single restart.
 

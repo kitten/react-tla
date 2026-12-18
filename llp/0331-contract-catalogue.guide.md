@@ -17,8 +17,8 @@ and separate from the internal shared-field boundary table in
 `ExternalStoreContract`, `SuspenseContract`, `TransitionsContract`, and
 `SuspenseTransitionsContract` from the initial library-contracts boundary, plus
 `UpdateQueueContract`, `StrictModeContract`, `RenderCommitContract`, and
-`ReconcilerContract` under Q75, and `ActivityContract`, `MemoContract` and
-`UseReducerContract` under Q107. Q108 admits the existing context, effects, refs, error boundary,
+`ReconcilerContract` in the public contract catalogue, and `ActivityContract`, `MemoContract` and
+`UseReducerContract` in the contract catalogue. Consumer observation admits the existing context, effects, refs, error boundary,
 hydration, render phase and child reconciliation contracts in place. It also admits child traversal, commit phase, context propagation, effect/ref windows and coherent identical store getters. Every other contract module, including
 `HostConfigContract`, is marked `not a library interface`.
 
@@ -104,7 +104,7 @@ hydration, render phase and child reconciliation contracts in place. It also adm
 Use `StoreBoundaryEnvironment` for the checked drained publication and Strict Mode
 store replay, or `TransitionSchedule` for pending and fallback frames and
 conditional progress. Both still require a caller coupling premise under
-[Q115](0003-sources-and-rulings.explainer.md#q115). Outside an exact
+Exact-group audit. Outside an exact
 [public group](0458-joint-profiles.guide.md), the audit retains the
 `multiContractComposition` notice. State what links the observations.
 
@@ -170,7 +170,7 @@ importer satisfies the scan for `PublishAny`. Neither `Env!PublishAny` nor
 | `UpdateQueueContract` | `Init`; `Submit(request, requestClass, prepared)`; `Publish(includedClasses, boundary, adjustments)`; `Calculate(adjustments)`; `AcknowledgeNoops(ids)`; `Behavior(step)` | Cannot detect a consumer model that silently omits Calculate or AcknowledgeNoops transitions: callers must model both or state the replacing premise.; Does not guarantee publication progress or lane-selection policy on its own, and does not couple with SuspenseTransitionsContract or StrictModeContract. |
 
 **StrictModeContract public interface change.**
-Under [Q105](0003-sources-and-rulings.explainer.md#q105), `Event` takes an
+Under StrictMode field, `Event` takes an
 eighth argument, `replayWindow`. Existing callers pass `SM!NoWindow`.
 Use `SM!Window(reader, outcome, value)` for a changed snapshot during
 mount replay. `Allows` checks the field and `Offer` also checks
@@ -188,7 +188,7 @@ for the instance and the neutral unmount trace.
 
 ## Standard consumer environments and class-selection module
 
-Alongside the twenty-three public contracts, sixteen reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). [Q90](0003-sources-and-rulings.explainer.md#q90) exports them under `react-tla/environments/*.tla`.
+Alongside the twenty-three public contracts, sixteen reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). Package exports exports them under `react-tla/environments/*.tla`.
 
 For queue traces, use `UpdateQueueClassSelection`. A direct instance of
 `UpdateQueueEnvironment` in the pristine trace module triggers a
@@ -210,7 +210,7 @@ The following environments supply shared actions and observations.
 
 For an interruptible reservation use class selection.
 
-- [UpdateQueueClassSelection](../public/environments/UpdateQueueClassSelection.tla) — a consumer class-selection relation over `UpdateQueueContract` with explicit attempt reservation (`ReserveAny` or `Reserve`, `Abort`, `Publish`) and entanglement premises (`P1` and `P2`, @ref LLP 0010#b9 and Q76). It is not a drop-in scheduling environment. Abort a deferred-only reservation if sync becomes outstanding before publication.
+- [UpdateQueueClassSelection](../public/environments/UpdateQueueClassSelection.tla) — a consumer class-selection relation over `UpdateQueueContract` with explicit attempt reservation (`ReserveAny` or `Reserve`, `Abort`, `Publish`) and entanglement premises (`P1` and `P2`, @ref LLP 0010#b9 and class-selection refinement). It is not a drop-in scheduling environment. Abort a deferred-only reservation if sync becomes outstanding before publication.
 
 ## Verification
 

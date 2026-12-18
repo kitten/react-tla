@@ -2,15 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node transport and client (Q18)
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Use one completion interface for ordinary text and binary definitions,
 direct values, and outlined constructor inputs. The source argument is
@@ -265,7 +264,7 @@ outline's constructor marker is not itself an identity certificate.
 | Object stream | Ready direct items and acyclic model items plug into LLP 0094's ordered tail and terminal rules. A direct enqueue still waits behind an earlier blocked item. | Extend producer/dispatcher coverage to mixed blocked item schedules, return-like metadata and broader legal placements. Current replay has direct items and a scalar model item, not every mixed tail. |
 | Byte stream | Ordinary completed values can be separate dependencies of models that also retain a byte-stream handle. | Compose LLP 0094's byte-prefix and BYOB relation with its own controller state. A `b` slice is not an ordinary row commit. Need proof of cross-channel scheduling and terminal interactions. |
 | Async iterator | The ordinary result certificate can supply an item or return model in LLP 0094's indexed-call rule. | Prove item/return dependency service for mixed generated sequences, queued calls and boundary terminal timing. A synchronous iterator outline does not prove this. |
-| Client module / bound reference | Their already ready values could be prerequisites if supplied with stable allocation and readiness certificates. Ordinary model arguments use the same graph. | Prove preload/require success and binding, argument waits, and identity under the Q18 manifest. The main wire's completion is insufficient. See LLP 0099's source inventory. |
+| Client module / bound reference | Their already ready values could be prerequisites if supplied with stable allocation and readiness certificates. Ordinary model arguments use the same graph. | Prove preload/require success and binding, argument waits, and identity under the Node webpack manifest. The main wire's completion is insufficient. See LLP 0099's source inventory. |
 | Debug sideband | LLP 0095's guarded independent diagnostics can be projected out where no required application slot depends on them. | Prove the guards for any new shared dependency and coordinate endpoint close and debug work. Main EOF does not discharge an independently served debug dependency. |
 
 Next, certify more producer role/installation obligations (especially
@@ -290,7 +289,7 @@ The cursor tests slice grouping and exact dispatch thresholds. Commit,
 end, demand and observation can interleave. Positive progress is finite
 (cursor, number of commits and one-shot bits strictly increase), making
 weak fairness of the combined next relation sufficient in this fixture.
-Under Q48 the main profile uses width 2 and a slice cap of 1. Alt uses
+With explicit bounds the main profile uses width 2 and a slice cap of 1. Alt uses
 width 5 and a cap of 4. The standalone zero profile uses width 0 and
 removes the slice cap. Here a slice ending at the binary header leaves
 the empty value undispatched. Advancing into the next row completes
@@ -306,10 +305,10 @@ The normal-form oracle is separate from the transition's selected inputs.
 
 ## Rulings
 
-Q1–Q54 and standing rulings are unchanged. Q52 continues to distinguish
-the view's byte window and identity from backing placement. Neither Q53
+Earlier assumptions and standing rulings are unchanged. Backing-buffer projection continues to distinguish
+the view's byte window and identity from backing placement. Neither ordinary-record projection
 nor R-087 licenses another identity or field loss. No new equivalence
-waiver is used for File name or lastModified. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
+waiver is used for File name or lastModified. Decoded convergence governs the separate final-tree implication.
 
 ## Verification and completion
 

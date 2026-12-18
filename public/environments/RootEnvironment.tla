@@ -1,5 +1,5 @@
 ---- MODULE RootEnvironment ----
-\* Standard React consumer environment for ReconcilerContract (Q89).
+\* Standard React consumer environment for ReconcilerContract.
 \* Uses only ReconcilerContract's admitted public relations
 \* (Init, Request, Publication, Layout, Passive, Paint, Behavior).
 EXTENDS Integers, Sequences, FiniteSets

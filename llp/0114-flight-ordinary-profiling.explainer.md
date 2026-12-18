@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Pinned Flight webpack Node development transport and client (Q18)
+**Systems:** Pinned Flight webpack Node development transport and client (Node webpack)
 
 ## Intent and status
 
@@ -343,7 +343,7 @@ run it again.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
 the counted failures. No public schedule restriction or release parity follows.
 [LLP 0116](0116-flight-ordinary-replay-profiling.explainer.md) covers scoped
 scalar-warning replay with inline timing. Ledgers, split routing, broader

@@ -3,7 +3,7 @@
 \* currentInstance: the attached instance, or "clear" when detached.
 \* mode: object ref, callback ref, imperative handle, or no ref.
 \* held: clear, the instance, or a handle. owed: cleanups not yet run.
-\* The tree order of attaches is Plan 4. This module has no fiber fields.
+\* Render and commit determine tree attachment order. This module has no fiber fields.
 EXTENDS Integers
 
 CONSTANTS Instances, Handles, InitialHandle

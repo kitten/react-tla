@@ -8,7 +8,7 @@
 \* row; this module states them for NF fields (LLP 0173 B9). The flush
 \* writes follow the Node capacity latch. LLP 0173 B11 reduces a
 \* violation of WaitCovered, WakeExact, ReleaseExact or RunAgrees at any
-\* NF to one at NF = 4 with three keys (a hand Q60 argument).
+\* NF to one at NF = 4 with three keys (a hand cutoff argument).
 EXTENDS Integers, Sequences, FiniteSets, TLC
 
 CONSTANTS Pool, \* registry symbol keys

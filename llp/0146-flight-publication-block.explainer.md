@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0145](0145-flight-iterator-scalar-return.explainer.md) B3 and B5
 describe two regular rows that one reaction queues. This LLP
@@ -410,9 +410,9 @@ content.
 
 ## Rulings
 
-[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
-counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
-and no Q66 claim.
+the surplus-read and late-pipe failures each remain one exact
+counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
+and no proof reuse claim.
 
 ## Verification and completion
 

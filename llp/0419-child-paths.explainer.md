@@ -117,7 +117,7 @@ Run `pnpm check --only ChildPaths` and
 
 ## R-266
 
-Q69 checked bound under Q4. The four words give 56 distinct states.
+Checked bound. The four words give 56 distinct states.
 Four mutants fail. Each development and production process at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1 accepts
 four traces and rejects four alterations. The induction uses the array
@@ -125,7 +125,7 @@ recurrence independently of these counts.
 
 ## R-267
 
-INTENDED under Q4. On both builds the pending child interrupts the
+INTENDED. On both builds the pending child interrupts the
 traversal and the failed child propagates its reason. The reader must
 retry explicitly after successful settlement. No failed read is
 credited as an empty result.

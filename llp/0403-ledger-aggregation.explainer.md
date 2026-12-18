@@ -124,7 +124,7 @@ and 31. It checks Set cardinality alongside membership, and distinguishes
 positive zero from negative zero before using 10 for undefined extrema.
 The client stream remains open separately from the finished server pipe.
 The replay uses the webpack Node binding with an empty manifest under
-[Q18](0003-sources-and-rulings.explainer.md#q18). The cited React tests
+Node webpack. The cited React tests
 describe common operations. No bundler integration is inferred.
 
 ## Rulings
@@ -142,7 +142,7 @@ the current Flight build stamp.
 
 ## R-209
 
-Q69 checked bound under Q4. The primary exhausted 264 distinct states
+Checked bound. The primary exhausted 264 distinct states
 and the alternate 72. Eight mutants exposed accepting NaN, premature
 resolution, an ignored bit, mask replacement, a last-write maximum,
 reversed minimum, loss of earlier set entries and inclusion of the
@@ -155,7 +155,7 @@ larger task graphs receive no credit here.
 
 ## R-210
 
-INTENDED under Q4, driver ruling. Load the unmodified React 19.3.1
+INTENDED. Load the unmodified React 19.3.1
 server entry in development and production and inspect the seven names
 in B1–B7. All seven are absent in both modes. The pinned experimental
 entry exposes all seven, consistent with the experimental feature flag.

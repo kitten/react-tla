@@ -18,5 +18,5 @@ relative to the upstream repository.
 | `packages/react-reconciler/src/ReactFiberRootScheduler.js:165,310,620` | Root scheduler's sync flush and microtask boundary. |
 | `packages/react-reconciler/src/ReactFiberWorkLoop.js:799–851` | Update-lane admission and transition precedence. |
 | `packages/react-dom-bindings/src/events/ReactDOMEventReplaying.js:152–310,386–515,572–599` | Clear/replace replay slots, clone and redispatch after unblocking, recheck the target, schedule retries. |
-| `packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:4736–4750` | Plan 8 hydration completion notifies blocked event replay. |
+| `packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:4736–4750` | hydration hydration completion notifies blocked event replay. |
 | `packages/react-dom-bindings/src/events/plugins/ChangeEventPlugin.js:35–64,271–333` | Register change dependencies, compare the tracked text value on input, and accumulate both synthetic phases. |

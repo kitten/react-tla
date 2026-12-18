@@ -112,7 +112,7 @@ The runs use development and production at
 
 ## R-316
 
-Q69 checked bound under Q4. The primary exhausts 47 states and the
+Checked bound. The primary exhausts 47 states and the
 alternate five. All nine mutants fail. The runs accept 32 traces
 and reject 34 changes to availability, visibility, context, pending
 text, callback order or marker time. Three list rows distinguish before, pending
@@ -121,7 +121,7 @@ nearest from recursive results. No larger cutoff is inferred.
 
 ## R-317
 
-Q4 INTENDED. Q49 distinguishes the pinned experimental list and
+Evidence review INTENDED. Build differences distinguishes the pinned experimental list and
 pinned WWW entries from the release package. On the pin, backwards
 reverses final row order while the legacy variant retains input order.
 The alternate checks entry absence and uncoordinated sibling behaviour.

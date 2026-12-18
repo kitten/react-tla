@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node main transport and client (Q18)
+**Systems:** Flight webpack Node main transport and client (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 The **closed-outline mixed DAG** family extends the production ordinary
 result argument in [LLP 0112](0112-flight-ordinary-end-to-end.explainer.md)
@@ -364,12 +364,12 @@ By LLP 0096's ordered prefix induction, no second key/member can collapse
 into a previous position. Each native insertion reuses the key, value
 or member allocation, without cloning it. This recovers iteration order
 and payload, not merely agreement between schedules. The binary
-backing placement projection stays exactly Q52/R-082. No projection is
+backing placement projection stays exactly R-082. No projection is
 used to erase a difference between completed decodes.
 
 ### Bounded sensitivity
 
-Under Q48 the abstract model covers two competing collection result
+With explicit bounds the abstract model covers two competing collection result
 owners and two further handle owners with equal scalar fulfillments.
 Either constructor can win first discovery, or root can supply earlier
 handles and array homes. The model counts first-visit handle charges
@@ -402,9 +402,9 @@ iteration. The failed premise is retained registration at the first
 constructor occurrence. The written admission test and observed alias
 partition stay in force for this case.
 
-Q62 still has no qualified pass. The source explanation describes all completing
-schedules for the named family and neither changes what is legal under Q62 nor
-supplies a cutoff or qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions)
+All-order coverage still has no qualified pass. The source explanation describes all completing
+schedules for the named family and neither changes what is legal under all-order coverage nor
+supplies a cutoff or qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
 records the counted failures.
 
 ## Verification and completion
@@ -509,7 +509,7 @@ abstracts complete row framing. It does not cover arbitrary byte cuts,
 alternate demand programs, other graphs or orders, empty native
 definitions, other native byte types or scalar families, or the full
 ordinary leaf inventory. It gives no cutoff, whole-row closure,
-scope-wide Q62 pass or change to the existing counted failures.
+scope-wide all-order coverage pass or change to the existing counted failures.
 
 ### Reproduction
 

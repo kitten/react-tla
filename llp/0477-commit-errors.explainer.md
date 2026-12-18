@@ -200,12 +200,11 @@ source and replay evidence beyond the ordinary effect lifecycle. With
 a middle setup failure both builds clean only the first new installation
 in that phase. With a middle cleanup failure both finish the old list
 and install all replacements on update. No allowance is required.
-The [unfiled documentation draft](../docs/support/react-docs-r412-draft.md)
-compares both throw sites with a three-effect reproduction.
+The three-effect reproduction compares both throw sites.
 
 ## R-413
 
-Q69 checked bound. The primary fixes the throw at slot two. The alternate
+Checked bound. The primary fixes the throw at slot two. The alternate
 selects the first or last slot of the same three. Both include class
 and ref failures. There are 30 and 46 inputs respectively, with 1,903
 generated and 1,873 distinct states, then 2,943 generated and 2,897

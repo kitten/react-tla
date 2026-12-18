@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node client and server (Q18)
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node client and server (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 An independent supplement to [LLP 0093 B11](0093-flight-wire.explainer.md#b11-committed-paths-and-object-stream-prefixes-refine-a-fixed-acyclic-graph).
 It separates wire receipt, value readiness, stream publication, and consumer
@@ -127,7 +126,7 @@ and [LLP 0110 B7](0110-flight-iterator-service.explainer.md#b7).
 
 - OBSERVED B7, `Source packages/react-client/src/ReactFlightClient.js:3980@bd1b10d8245d`.
 
-At the Q18 pin, `serializeReadableStream` writes the object-stream start and
+At the Node webpack pin, `serializeReadableStream` writes the object-stream start and
 queues a stop after the last producer read. Its read-error branch reports the
 stream task as errored. `serializeAsyncIterable` (server lines 1993–2100)
 selects the single-shot start tag when the iterable is its own iterator,
@@ -343,10 +342,10 @@ and consumes four bytes, exercising both the prefix and fill checks.
 
 ## Rulings
 
-No change to Q1–Q54, including Q48, or to the render domain in [Q61](0003-sources-and-rulings.explainer.md#q61). The two configs use constants for two versus three items and
+No change to Earlier assumptions, including explicit configuration, or to the render domain in decoded convergence. The two configs use constants for two versus three items and
 immediate versus independently delayed iterator return readiness. Both
 fully explore their finite states without an explorer budget. The
-separate Q48 byte configs change word length, byte values, row
+separate explicit configuration byte configs change word length, byte values, row
 boundaries and read capacities. The parser induction explains the proposed transfer beyond those instances. The byte configs establish only the recorded profiles.
 Conformance does not reorder rows, fabricate bytes, or measure React
 render/reveal history.
@@ -451,7 +450,7 @@ Remaining obligations include lifting the tail proviso or specifying its
 exact legal producer schedules, source-to-wire placement beyond these
 per-handle premises, rejected item/dependency models, active cancellation
 and request abort, incomplete/partial transport, multi-shot readers,
-BYOB cases outside the bounded byte-view scope above, and general Q18
+BYOB cases outside the bounded byte-view scope above, and general Node webpack
 decoded-graph convergence. This does not discharge
 any public final-tree obligation.
 
@@ -459,11 +458,10 @@ any public final-tree obligation.
 
 ## R-089
 
-Plan 9 round 3, Q54 standing instruction. INTENDED byte-stream slicing,
-ruled by the round 3 implementer. `ReactFlightServer.js:1878–1881`
+INTENDED byte-stream slicing. `ReactFlightServer.js:1878–1881`
 explicitly distinguishes byte streams, which may split or merge chunks,
 from object streams carrying Uint8Arrays. Observe concatenated bytes,
 BYOB support and terminal outcome, not byte-stream enqueue boundaries.
-The [Q54 replay](0093-flight-wire.explainer.md#q54-replay) sends one four-byte
+The [error and field projection replay](0093-flight-wire.explainer.md#error-and-field-projection-replay) sends one four-byte
 enqueue and receives two BYOB reads without losing or reordering bytes.
 Object-stream item order and boundaries remain observable.

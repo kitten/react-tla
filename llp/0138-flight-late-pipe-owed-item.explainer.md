@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18), Node v24.12.0 writable source
+**Systems:** pinned webpack Node main production transport and client (Node webpack), Node v24.12.0 writable source
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, discharge the
 whole-run obligation of
@@ -29,9 +29,9 @@ producer outcomes, the same demand program and the same writable
 configuration. Only the pipe time is different. Existing decisions
 already admit pipe time as a schedule parameter (B1). The two runs
 give different serviced `next()` outcomes. This LLP records that
-pair. [Q65](0003-sources-and-rulings.explainer.md#q65) puts both pipe times in scope and
-rules the pair a React bug at the pin. Q65 does not extend Q64 and does
-not advance Q62.
+pair. Late-pipe failure puts both pipe times in scope and
+rules the pair a React bug at the pin. Late-pipe failure does not extend surplus-read failure and does
+not advance all-order coverage.
 
 ## Behaviour
 
@@ -225,9 +225,9 @@ identity, timing or a surplus call after the first rejection. A
 `for await` loop on A gets `y1, null` and then the reason in Run P,
 and `y1` and then the reason in Run L.
 
-Q64 allows one audited pair, which differs on a serviced surplus call
+Surplus-read failure allows one audited pair, which differs on a serviced surplus call
 (LLP 0130 B8). This pair differs on the second item call of a reader,
-in the designated prefix. So it is not the Q64 pair.
+in the designated prefix. So it is not the surplus-read failure pair.
 
 ### B7: Which high-water marks admit the pair
 
@@ -312,8 +312,8 @@ A1 gives the full euro string. A2 gives null except under late
 pressure, when A2 rejects with the digest. At 65536 both pipe
 times give null. The empty-text pair changes only the second
 authored item, with the same position of the digest. The runner
-makes additional calls beyond the original Q65 program. Retain the
-original Q65 result and classify these calls separately.
+makes additional calls beyond the original late-pipe failure program. Retain the
+original late-pipe failure result and classify these calls separately.
 
 ## Boundary contract
 
@@ -382,12 +382,11 @@ not check them.
 
 ## Rulings
 
-Q64 remains one counted FAIL with its
-exact allowance. [Q65](0003-sources-and-rulings.explainer.md#q65)
+Surplus-read failure remains one counted FAIL with its
+exact allowance. Late-pipe failure
 puts late and prompt `pipe()` in scope as INV-WIRE schedules and
 rules the B6 disagreement a React bug at the pin. Only this audited
-case is allow-listed, as one counted FAIL. See the
-[local draft](../docs/support/react-bug-q65-draft.md). Q62 remains open
+case is allow-listed, as one counted FAIL. See [the observed outcomes](#b6). All-order coverage remains open
 with no qualified pass.
 
 ## Verification and completion
@@ -400,7 +399,7 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks the second position at thre
    `pnpm check pairing` in this checkout.
    The original source argument is archived at `07fdc1b8`, where the
    checker scripts are `pnpm check:llp-refs` and `pnpm check:pairing`.
-   [Q65 evidence record](../docs/support/react-bug-q65-draft.md#evidence).
+   late-pipe failure evidence record.
 2. **Checked abstract witnesses.**
 
    ```sh

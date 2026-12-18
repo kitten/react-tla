@@ -88,7 +88,7 @@ short lone unit, paired surrogate and ASCII inputs are route controls.
 
 ## R-157
 
-Plan 14c. REACT-BUG in React 19.3.1, corrected on refreshed
+correspondence. REACT-BUG in React 19.3.1, corrected on refreshed
 main. Encoding a nested string of 1,024 ASCII units followed by
 `U+D800` through a raw text row changes the last unit to `U+FFFD`.
 Public Node Flight reproduces this in development and production.
@@ -104,4 +104,4 @@ one observation, and a zero-budget caller. Everystate exhaustion
 reaches 9, 3, and 2 distinct states respectively. The three faults
 check the lossy route, the valid text route, and caller availability.
 Arbitrary string lengths, arbitrary malformed inputs, and debug-side
-emission are outside this finite checked bound.
+emission are outside this checked bound.

@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React PureComponent on client roots
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -118,7 +117,7 @@ no general equivalence result for JavaScript object shapes.
 
 ## R-132
 
-Plan 13, Q69. FINITE PURE COMPARISON. The primary checks eight
+package, finite verification. FINITE PURE COMPARISON. The primary checks eight
 enumerable-property pairs over two comparisons; the alternate
 checks four pairs over one comparison. Everystate exhausted 17
 primary, five alternate and three zero-budget caller states. Four

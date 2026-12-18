@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** webpack Node main Flight transport and client at React `f732f2ad70f3` (Q18)
+**Systems:** webpack Node main Flight transport and client at React `f732f2ad70f3` (Node webpack)
 
 ## Intent and status
 
 Executable evidence covers fixed authors, caller programs and service
 assumptions. Claims outside those bounds, including every-size claims,
-remain open under Q67–Q69. Verification and completion gives current
+remain open beyond the checked profiles. Verification and completion gives current
 model checks and the matching historical checkout.
 
 [LLP 0134](0134-flight-producer-word-certificate.explainer.md) admits
@@ -39,7 +39,7 @@ counters, word, flush, client and service.
 
 The source cases explain a proposed extension to arbitrary finite
 handle, item and call counts under B1. Checked credit is limited to
-the recorded profiles. Q62 remains unmet.
+the recorded profiles. All-order coverage remains unmet.
 
 ## Behaviour
 
@@ -430,7 +430,7 @@ real lengths and bytes, the dedupe map and the model root of B2, the
 abort signal, listeners and wakes, initialization of models, EOF and
 the ledger flag. B2–B7 and the family LLPs explain proposed transfers for these
 model omissions. A pass
-shows only that the finite profiles satisfy the rules. It is not a Q60
+shows only that the finite profiles satisfy the rules. It is not a cutoff argument
 bound, and its traces are not claimed concretely reachable.
 
 ### B9: Reuse of LLPs 0151–0155 for one handle
@@ -651,7 +651,7 @@ Prose-only.
   B26 for each outcome Date with one slot each, and DS only for byte
   claims. For B39 also the premises of `MRE1` or `MR1`, the Date
   premises of LLP 0159 B26 for each outcome Date with one slot each,
-  and DS only for byte claims. They restrict the argument, not Q62's
+  and DS only for byte claims. They restrict the argument, not all-order coverage's
   legal schedules.
 
 ### B12: The ledger flag bridge for the mixed input
@@ -1138,7 +1138,7 @@ debug destination and no authored ledger use.
 **Host effects.** As in LLP 0143 B9, this section makes no claim
 about what a host does with a dispatch. Two completed runs can differ
 in the time of each dispatch against the rows and in the host effects
-of the hints. This section does not decide whether INV-WIRE or Q61
+of the hints. This section does not decide whether INV-WIRE or decoded convergence
 includes them. [LLP 0162](0162-flight-final-tree-lift.explainer.md)
 B20 carries `KH` to the final tree of the container under host
 premises, with no claim on host effects.
@@ -1423,7 +1423,7 @@ this for host read code.
    LLP 0143 B7). Its position against the other rows is fixed only
    under a premise of step 5.
 
-**Host effects and Q61.** As in B13, this section makes no claim
+**Host effects and decoded convergence.** As in B13, this section makes no claim
 about what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B21 proposes carrying `MH`
 to the final tree for the container, with no claim on host effects.
@@ -1595,7 +1595,7 @@ and LLP 0158 B1–B9.
    (LLP 0157 B6 or LLP 0158 B8), with step 5 for close.
 8. **The dispatch list.** The dispatch correspondence to establish is exactly one dispatch per `Hcert` entry in order, using the cases of B14 step 8.
 
-**Host effects and Q61.** As in B14, this section makes no claim
+**Host effects and decoded convergence.** As in B14, this section makes no claim
 about what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B24 proposes carrying these
 classes to the final tree for the container, with no claim on host
@@ -1845,7 +1845,7 @@ the hint queue. By KR and LLP 0159 B19 item 6, no hint argument is a
 node of a tree. A ping and a hint write the shared flush flag, and
 step 3 shows that this changes only when a flush runs.
 
-**Host effects and Q61.** As in B14, this section makes no claim
+**Host effects and decoded convergence.** As in B14, this section makes no claim
 about what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B25 proposes carrying
 `MRFH` to the final tree for the container, through a slice transfer
@@ -2005,7 +2005,7 @@ the regular queue and the row size. With no tee, the tee pair counter
 that `queueAtomicPair` advances is read by no step of this request
 (LLP 0159 B20).
 
-**Host effects and Q61.** As in B16, this section makes no claim about
+**Host effects and decoded convergence.** As in B16, this section makes no claim about
 what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B26 proposes carrying
 `MRLH` to the final tree for the container, through `ST-F` with the
@@ -2154,7 +2154,7 @@ slots.
 and the hint path reads none that the `undefined` step writes: the
 task model, the row size and the slots of the copy.
 
-**Host effects and Q61.** As in B16, this section makes no claim about
+**Host effects and decoded convergence.** As in B16, this section makes no claim about
 what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B27 proposes carrying
 `MRUH` to the final tree for the container, through `ST-F` with the
@@ -2304,7 +2304,7 @@ special-number step reads no state that the hint path writes (step 3),
 and the hint path reads none that the special-number step writes: the
 task model, the row size and the slots of the copy.
 
-**Host effects and Q61.** As in B16, this section makes no claim about
+**Host effects and decoded convergence.** As in B16, this section makes no claim about
 what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B28 proposes carrying
 `MRSH` to the final tree for the container, through `ST-F` with the
@@ -2384,7 +2384,7 @@ members.
 **Disjointness.** The disjointness case uses B19 as a proposed comparison. The hint path reads
 and writes no list `E`, pair or row at `L`.
 
-**Host effects and Q61.** As in B16, this section makes no claim about
+**Host effects and decoded convergence.** As in B16, this section makes no claim about
 what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B29 proposes carrying
 `MRKH` to the final tree for the container, and puts the hint-free
@@ -2499,7 +2499,7 @@ BigInt step reads no state that the hint path writes (step 3), and the
 hint path reads none that the BigInt step writes: the task model, the
 row size and the slots of the copy.
 
-**Host effects and Q61.** As in B16, this section makes no claim about
+**Host effects and decoded convergence.** As in B16, this section makes no claim about
 what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B31 proposes carrying
 `MRIH` to the final tree for the container, and puts the hint-free
@@ -2588,7 +2588,7 @@ members.
 reads and writes no list `E`, pair or row at `L`, and the BigInt step
 at a key or a member reads no state that the hint path writes.
 
-**Host effects and Q61.** As in B16, this section makes no claim about
+**Host effects and decoded convergence.** As in B16, this section makes no claim about
 what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B32 carries
 `MRGH` to the final tree for the container, and puts the hint-free
@@ -2881,7 +2881,7 @@ the key set nor the hint queue. In addition to the scheduling overlap,
 a hint completion can read ledger state at 6103 and 6106. The
 declaration premise in step 2 keeps that completion read-only.
 
-**Host effects and Q61.** As in B16, this section makes no claim about
+**Host effects and decoded convergence.** As in B16, this section makes no claim about
 what a host does with a dispatch. No LLP 0162 lift is given for
 `MRAMQXD` or `MRAMQXDH`: the renderer identity reads stay undeclared,
 and the lift stays deferred. No new observation and no ruling.
@@ -6339,7 +6339,7 @@ ruling.
 - **Byte claims.** The bytes of a Date text without DS and the flush
   cuts are not claimed.
 
-### B40: Q69 bound for terminal and surplus calls at dispatch boundaries
+### B40: checked bound for terminal and surplus calls at dispatch boundaries
 
 In main and alternate of B8, each designated terminal
 call selects its own handle's terminal cell. It is pending before
@@ -6363,7 +6363,7 @@ reachability controls in both profiles under the dedicated runner.
 tags. The concrete replay tests object identity and own-property shape,
 including retained surplus versus a fresh fast-path result.
 
-The [Q69 bound and runbook](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-measurements)
+The [checked bound and runbook](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-measurements)
 give the exact native fixtures, source correspondence, checks and exclusions.
 Neither this rule nor the earlier abstract completion property checks
 initialization of every owed result. B41 checks that separately for fixed programs.
@@ -6374,7 +6374,7 @@ Use the exact main order of four f1 calls followed by three f2 calls,
 and the alternate order of three f1, two f2 and two f3 calls. One passive
 direct attachment is owed per issued site, also in issue order, through
 an independently serviced action. The two repeatable programs use the
-reader counts and order in the [finite evidence](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization).
+reader counts and order in the [finite evidence](0156-flight-multiple-iterator-fields.explainer.md#finite-verification-finite-ruling-for-mixed-root-owed-initialization).
 
 `FlightMixedOwed` configures the alternate authors (`Main = FALSE`).
 `FlightMixedOwedMain` instantiates `Main = TRUE`. In each module `.cfg`
@@ -6540,10 +6540,10 @@ TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairDelivery
 TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairCompleted
 TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairWitnessExcluded
 
-### B46: Q69 attachment and callback bound for the single-shot site pairs
+### B46: finite verification attachment and callback bound for the single-shot site pairs
 
 Prose-only transfer of [LLP 0253](0253-flight-mixed-site-pair-callback-bound.explainer.md)
-to this LLP's exact main and alternate programs. The Q69 proposal uses
+to this LLP's exact main and alternate programs. Finite verification proposal uses
 two registrations at any pair among the seven issued sites of each
 program, including the same
 site twice. Each can be a direct listener or a native adoption as
@@ -6791,9 +6791,9 @@ property scopes. [R-129](0004-conformance-and-verification.explainer.md#r-129) g
 trace rule at the words and projected steps supplied by the individual
 replay runners.
 
-The pin, Q1–Q65, R-087 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
-and allowances. Q62 remains unmet, with no qualified pass. No Q60 cutoff and no Q66. The
-[decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
+The pin, Earlier assumptions, R-087 and R-088 are unchanged. the surplus-read and late-pipe failures keep their counted FAILs
+and allowances. All-order coverage remains unmet, with no qualified pass. No cutoff and no proof reuse. The
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) names the next question and the
 counted failures.
 
 ## Verification and completion
@@ -6857,7 +6857,7 @@ NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.m
 In that archived `9637fcccd3b7` checkout, the B47 alternate-callbacks replay
 was run via `9637fcccd3b7:docs/support/flight-demand-render/serviced-list.mjs`
 with `NODE_ENV=production`, `"$PWD"`, `reports/alternate-callbacks`, and
-`alternate-callbacks` (archived before `docs/` was emptied under Q81).
+`alternate-callbacks`.
 
 At `9637fccc`, run the owed source replay in [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md#historical-pins)
 and the site-pair source replay in [LLP 0253](0253-flight-mixed-site-pair-callback-bound.explainer.md#replay-at-9637fccc).
@@ -6881,7 +6881,7 @@ correspondence. This evidence adds no gate grade.
 
 <!-- Ruling records -->
 
-## Q69 finite ruling for mixed-root owed initialization
+## Finite verification finite ruling for mixed-root owed initialization
 
 This ruling closes two bounded initialized-completion cells, for four fixed caller programs on the
 successful production authors at React `f732f2ad70f3`, with the
@@ -7007,7 +7007,7 @@ conformance.
 The checked scope is initialized owed completion for these two exact
 main/alternate pairs under the stated premises. Other caller programs,
 rejecting paths, native failures, cross-buffer behavior, callback order,
-composition and Q61 remain outside this evidence.
+composition and decoded convergence remain outside this evidence.
 
 ## Mixed iterator measurements
 
@@ -7072,16 +7072,16 @@ reader reuse in repeatable main. They corroborate the mapping, not every
 legal producer merge or the abstract fair-service result.
 
 No promotion of word/blocks/slicing, attachments/callbacks or
-composition/Q61. Whole-row dispatch omits arbitrary parser partitions,
+composition/decoded convergence. Whole-row dispatch omits arbitrary parser partitions,
 pressure and drain, and callback reentry inside a close or fill. There
 is no cross-schedule surplus identity guarantee. The bound does not
 cover non-iterator sibling families, more fields/readers or other
 programs, development, failed or partial responses, or LLPs 0158–0159.
-There is no Q60 cutoff and no new gate grade.
+There is no cutoff and no new gate grade.
 
 ## Mixed iterator slices
 
-This Q69 ruling closes the bounded word/blocks/slicing cells in
+This checked-bound ruling closes the bounded word/blocks/slicing cells in
 [LLP 0156 B43](0156-flight-multiple-iterator-fields.explainer.md#b43-landmark-slicing-of-the-captured-main-word)
 and [LLP 0157 B25](0157-flight-repeatable-x-readers-mixed-root.explainer.md#b25-landmark-slicing-of-the-captured-main-word).
 This is limited to the two exact main profiles from the
@@ -7158,12 +7158,12 @@ the single-shot profile.
 
 ## Mixed callback measurements
 
-This Q69 record is a bounded evidence slice, not a cell closure. It covers direct
+This finite verification record is a bounded evidence slice, not a cell closure. It covers direct
 production `then` at the first yield of f1, in the four exact successful
 [terminal/surplus fixtures](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-measurements) at React
 `f732f2ad70f3`. The source is the same experimental webpack Node main
 build, with ledgers on and no authored ledger use. There is no additional
-root field. The [owed-initialization evidence](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization)
+root field. The [owed-initialization evidence](0156-flight-multiple-iterator-fields.explainer.md#finite-verification-finite-ruling-for-mixed-root-owed-initialization)
 attaches at every call in the four fixed programs. This check instead
 owes three registrations at the selected yield only.
 
@@ -7212,7 +7212,7 @@ For the direct-only slice, other ordinals, callbacks on siblings or surplus cell
 cross-handle callbacks, native Promise assimilation and reactions,
 other caller orders, reentrant demand, rejecting paths and development
 remain outside this evidence. It adds no completion, raw slicing,
-composition or Q61 claim, no Q60 cutoff, and no gate grade.
+composition or decoded convergence claim, no cutoff, and no gate grade.
 
 ### Native adoption
 
@@ -7302,4 +7302,4 @@ listeners on siblings, other ordinal pairs (including simultaneous
 surplus adoptions), further reader programs and larger groups of
 adoptions. The bound does not address reentrant demand, rejection,
 development, arbitrary partitions or cross-buffer behavior, and
-does not extend composition or Q61.
+does not extend composition or decoded convergence.

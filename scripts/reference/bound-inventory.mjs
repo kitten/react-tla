@@ -128,7 +128,7 @@ function printBoundTable() {
         : property.id.includes('/class-lifecycle/') ? 'R-131'
         : property.id.includes('/class-reconciler/') ? 'R-133' : 'R-130')
       : (flight ? 'R-128' : 'R-127'));
-    const disposition = property.id.startsWith(boundaryModel + '#') ? 'R-093' : cutoff ? 'Q60: kind-wise injective renaming' :
+    const disposition = property.id.startsWith(boundaryModel + '#') ? 'R-093' : cutoff ? 'cutoff: kind-wise injective renaming' :
       checked.length ? family :
         fixture.length ? 'R-129' : controls.length ? 'R-128: expected violation' : 'OPEN';
     if (disposition === 'OPEN') throw Error(`Unresolved property: ${property.id}`);

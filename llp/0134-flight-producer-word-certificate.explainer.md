@@ -2,23 +2,23 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Generalize the [LLP 0107](0107-flight-ordinary-certificate.explainer.md)
 certificate from one family to a reusable composition rule at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The rule combines
 already audited family contracts in one response. It names
 occurrence roles, logical owners, endpoint order, reservations and
-framing, retained grants, terminal and service owners, and all Q63
+framing, retained grants, terminal and service owners, and all post-rejection service
 call observations. B7 then puts each fixed input in exactly one of
-three classes: the exact Q64 failure, covered, or open.
+three classes: the exact surplus-read failure failure, covered, or open.
 
 The proposed result is a cross-family closure. The token cases explain
 a candidate reservation bound across interleaved family walks. The
@@ -27,7 +27,7 @@ symbol definitions that arrive after the first reader. B9
 separates what this LLP explains from what it takes from the family
 LLPs and from what it assumes. The abstract model checks the rules with
 witnesses, premise and fault controls. Credit stays within those profiles
-in Model, and the broader Q62 correspondence remains open.
+in Model, and the broader all-order coverage correspondence remains open.
 
 ## Behaviour
 
@@ -138,8 +138,8 @@ no grant, no settlement and no observation.
 
 TLA tree/l4/flight-wire/FlightWordCertificate.tla#CompletedAgrees
 
-The proposed certificate correspondence compares completed runs against the certified observation, including the alias partition and every serviced call under Q63. The comparison target comes from B1,
-not from another run. Agreement of two completing schedules would follow from that correspondence for both runs. B5 makes no claim for the Q64 input or for an open
+The proposed certificate correspondence compares completed runs against the certified observation, including the alias partition and every serviced call under post-rejection service. The comparison target comes from B1,
+not from another run. Agreement of two completing schedules would follow from that correspondence for both runs. B5 makes no claim for the surplus-read failure input or for an open
 input.
 
 ### B6: Completion needs separate service
@@ -158,13 +158,13 @@ three classes in this order. The first class that applies is the
 result, so the classes are disjoint, and the last class takes every
 remaining input, so they are exhaustive.
 
-1. **Q64 failure.** The input is exactly the audited pair of
+1. **surplus-read failure failure.** The input is exactly the audited pair of
    [LLP 0130 B8](0130-flight-repeatable-iterator.explainer.md#b8-extra-call-service-is-schedule-sensitive-not-an-identity-loss)
-   and the [Q64 draft](../docs/support/react-bug-q64-draft.md): the
+   and the surplus-read failure draft: the
    root holds only the repeatable `X` field, the generator yields one
    ordinary scalar and then throws one ordinary reason with a fixed
    digest, the writable accepts every write, and reader A makes three
-   calls and reader B two. The existing Q64 allowance applies
+   calls and reader B two. The existing surplus-read failure allowance applies
    unchanged. This LLP adds no gate row and no evidence for it.
 2. **Covered.** The input is in the joint covered domain of the
    boundary contract, and its call program is admitted there. B5 describes the proposed comparison across legal completing schedules of that class, subject to the B9 premises. The
@@ -179,7 +179,7 @@ remaining input, so they are exhaustive.
    nor disagreement.
 
 Any other Ordinary Rejecting X input with a call beyond `t` is open,
-not Q64. Examples are other item counts or call counts, other root
+not surplus-read failure. Examples are other item counts or call counts, other root
 fields, Promises, symbols or collections in the same response, and
 other writables. A surplus call alone shows no discrepancy: a
 disagreement needs its own audited completed pair, and agreement
@@ -328,7 +328,7 @@ Prose-only. B8 rests on three kinds of support.
   contract: representable IDs and lengths, stable storage,
   successful allocation, the healthy writable of LLP 0135, complete
   FIFO delivery, and service of demand, grants and calls. These
-  restrict the source explanation, not Q62's legal schedules. No hint emission
+  restrict the source explanation, not all-order coverage's legal schedules. No hint emission
   and, when E exists, a writable that accepts every write are
   conditions of the covered domain. B7 decides them from the input
   and configuration, so they are not assumed here.
@@ -399,7 +399,7 @@ regular suffix. Also assume representable IDs and lengths, stable
 storage, successful allocation, the healthy writable of LLP 0135,
 complete FIFO delivery, and service of demand, grants and calls.
 These premises restrict the source explanation, not
-Q62's legal schedules.
+All-order coverage's legal schedules.
 
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B10 and
 B12, [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
@@ -427,11 +427,11 @@ Rejecting X stays as stated here.
 
 Each row is outside the joint domain. The second column is the first
 missing premise. The list is not complete. By B7 an input that is not
-Q64 and not covered is open, with or without a row here.
+Surplus-read failure and not covered is open, with or without a row here.
 
 | Open role | First missing premise |
 |---|---|
-| Ordinary Rejecting X with a call beyond `t`, other than the exact Q64 input | An audited completed pair for a disagreement, or a proof of agreement for that call program. The surplus call alone gives neither |
+| Ordinary Rejecting X with a call beyond `t`, other than the exact surplus-read failure input | An audited completed pair for a disagreement, or a proof of agreement for that call program. The surplus call alone gives neither |
 | Ordinary Rejecting X without a writable that accepts every write | A producer certificate when any loop in the flush that sees E can stop, including the import loop |
 | Two or more readers of one single-shot handle, or a rejecting single-shot generator | A call-program semantics across readers of one shared cursor, and a rejection certificate for `x` |
 | Hint emission during the request, outside the one synchronous hint site of [LLP 0142](0142-flight-ordinary-hints.explainer.md) | A hint queue inventory and its order against the other queues |
@@ -444,11 +444,11 @@ Q64 and not covered is open, with or without a row here.
 | Failing or canceled object streams, native byte streams and BYOB | The completed observation at different consumed cuts, and native demand service |
 | Lazy, thenable, weak and suspended component roles; Error as data | Role classification, writer and retention proofs and an alias certificate |
 | Blob and FormData shared identity, partial or resumable responses, interrupted transport | A constructor identity certificate, a partial lifecycle rule, and a designated observation for interrupted runs |
-| Module, argument, temporary reference and server element roles | Per-mode reachability and writer ownership within Q18 |
+| Module, argument, temporary reference and server element roles | Per-mode reachability and writer ownership within Node webpack |
 
-### Q64 failure
+### Surplus-read failure failure
 
-Only the exact input of B7 class 1 is the Q64 failure. Its pinned
+Only the exact input of B7 class 1 is the surplus-read failure failure. Its pinned
 frontier is `F = max(t, calls by each reader at the latch)`
 (LLP 0130 B7), and A's third call rejects or reads done, depending on
 the schedule (LLP 0130 B8). Its fidelity evidence is the
@@ -538,7 +538,7 @@ gates the `ASSUME`: without it reader B makes no call and the
 terminal is not a rejection, so reader A's cursor is the single
 cursor of a single-shot handle. The `ASSUME` admits only covered call
 programs, so the model cannot express a surplus call on a rejecting
-X, the Q64 input included. A debug outline reserves on the shared
+X, the surplus-read failure input included. A debug outline reserves on the shared
 counter and is written to its own endpoint. It checks the LLP 0109
 B1 accounting rule for the open development role. It does not put
 debug output in the covered production domain.
@@ -571,8 +571,8 @@ refused by the `ASSUME`. Each property has a fault control.
 
 ## Rulings
 
-Q64 remains one counted FAIL with its exact allowance. Q62 remains open with no
-qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted
+Surplus-read failure remains one counted FAIL with its exact allowance. All-order coverage remains open with no
+qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted
 failures.
 
 ## Verification and completion
@@ -606,10 +606,10 @@ Keep three results apart.
    and family LLPs. No model run checks this correspondence. Run
    `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive.
-3. **Gate grading.** Unchanged. The Q64 input stays the one counted
+3. **Gate grading.** Unchanged. The surplus-read failure input stays the one counted
    FAIL under its existing allowance, with the
    `FlightRejectingX` evidence of LLP 0130 B10
    (`scripts/flight/iterators/rejecting-x.sh`). Covered inputs add no
-   pass to the gate. Q62 has no all-orders proof or Q60-justified bound
-   for every open input. The full authored round trip and the Q61
+   pass to the gate. All-order coverage has no all-orders proof or justified bound
+   for every open input. The full authored round trip and the decoded convergence
    renderer correspondence remain separate.

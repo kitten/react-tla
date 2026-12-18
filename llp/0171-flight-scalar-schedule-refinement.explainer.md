@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** pinned webpack Node main production transport (Q18)
+**Systems:** pinned webpack Node main production transport (Node webpack)
 
 ## Intent and status
 
@@ -31,11 +31,11 @@ Keep four results apart:
   obligation. The checks remain finite evidence. No TLAPS proof is
   given.
 - **Bounded service (B10).** Completion is checked at one size, under
-  an explicit service premise. It has no Q60 bound.
+  an explicit service premise. It has no justified bound.
 - **Modelled projection (B1, B11).** Each action names a source
   segment. The binding and the overapproximations are hand readings.
 
-This LLP does not close a producer row, an iterator cell or Q62. Status
+This LLP does not close a producer row, an iterator cell or all-order coverage. Status
 is Draft.
 
 ## Behaviour
@@ -292,7 +292,7 @@ client decoder.
 
 ## Invariants
 
-None. B2–B8 are step conditions for Q62 work, not a pass of the
+None. B2–B8 are step conditions for all-order coverage work, not a pass of the
 round-trip invariant.
 
 ## Model
@@ -327,7 +327,7 @@ status test.
 
 ## Rulings
 
-None. This LLP uses [Q60](0003-sources-and-rulings.explainer.md#q60), Q62 and Q67 as ruled.
+None. This LLP uses cutoff argument, all-order coverage and executable verification as ruled.
 
 ## Verification and completion
 

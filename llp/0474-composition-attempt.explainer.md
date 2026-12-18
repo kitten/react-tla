@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-This is the second-wave attempt work for [Q116](0003-sources-and-rulings.explainer.md#q116)
+This is the second-wave attempt work for pair assessment
 and the seven measured pairs in the [assessment](0459-composition-assessment.guide.md)
 and [pair inventory](composition/pairs.tsv). The two finite callers reuse the
 component contracts. Source reading at the [React pin](../react.sha) and
@@ -224,7 +224,7 @@ publication before any mount offer exists. A torn two-slot sample would
 disable publication there. The enabledness check makes this stalled
 prefix observable even with deadlock checking off.
 
-KR's `SeenPublishes` is progress. Under [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111),
+KR's `SeenPublishes` is progress. Under conditional progress and weak fairness,
 the model uses `WF_vars(Next)` for its single serialized driver after external
 selection, stable store input and lack of competing work. On the seen path the
 recheck has already queued work independently of the progress check. A
@@ -337,13 +337,13 @@ one gap write, a new name, two simultaneous roots or overlapping commits.
 
 ## Rulings
 
-These are finite checks under [Q116](0003-sources-and-rulings.explainer.md#q116)
+These are finite checks under pair assessment
 with the credit limited to the configured callers as in
 [R-398](0476-composition-coverage.guide.md#r-398). The focused
 source observations below show the named order and outcomes for the tested
 programs. They do not establish all permitted schedules or new trace-template
 coverage under [R-129](0004-conformance-and-verification.explainer.md#r-129).
-[Q114 and Q115](0458-joint-profiles.guide.md) remain in force.
+[joint profiles and exact matching](0458-joint-profiles.guide.md) remain in force.
 
 The broader assessment residuals are source correspondence for arbitrary
 bailout and resumed/suspended unit shapes, changing selected batches and

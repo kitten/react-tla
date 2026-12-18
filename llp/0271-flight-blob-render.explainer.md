@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-Apply R-095 to the bounded Composition and [Q61](0003-sources-and-rulings.explainer.md#q61) cells of LLP 0158 B35
+Apply R-095 to the bounded Composition and decoded convergence cells of LLP 0158 B35
 and LLP 0159 B37 at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 Each program retains every returned iterator chunk and submits its
 complete list once in a serviced host continuation after the root
@@ -158,8 +158,7 @@ The recorded run used lock-matched offline artifacts for the React pin above,
 Everystate 0.4.7, and archived evidence commit `7f3295c9`:
 `7f3295c9:scripts/check-flight-blob-render.sh` for the model suite and
 `7f3295c9:docs/support/flight-blob-render/replay.mjs` (under
-`NODE_ENV=production`) for the pinned replay (archived before `docs/` was emptied
-under Q81; on `HEAD` the replay script lives at
+`NODE_ENV=production`) for the pinned replay (in the current checkout the replay script lives at
 `conformance/flight/flight-blob-render/replay.mjs`).
 
 | Profile | Generated states | Distinct states | Depth |

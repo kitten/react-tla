@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-[Q109 and Q113](0003-sources-and-rulings.explainer.md#decisions) extend
+Opt-in capture and a versioned trace codec extend
 [the recorder](0443-release-capture.guide.md#b1). A property that depends on
 cleanup needs evidence collected after the last drain. A property about
 `Object.is` needs the original identity of each payload. Choose the events

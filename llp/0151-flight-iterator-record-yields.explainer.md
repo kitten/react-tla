@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0150](0150-flight-iterator-record-yield.explainer.md) describes one
 fresh record yield with long text fields. Its B10 leaves two or more
@@ -31,9 +31,9 @@ correspondence, FIFO transport and demand. B9–B10 give the evidence
 and open cases. B11–B13 give the finite flush-to-certificate link
 and its concrete consumer through the terminal ordinal `M + 1`.
 
-This LLP advances Q62 coverage for this family only. The Q62 coverage
+This LLP advances all-order coverage coverage for this family only. The all-order coverage coverage
 requirement is still unmet. This LLP gives no qualified pass and no
-Q60 cutoff.
+cutoff.
 
 ## Behaviour
 
@@ -449,10 +449,10 @@ Prose-only. **Induction.** B2–B8 argue in prose for finite `M`, `N ≥ 1` and
 `pi ≥ 1`, in any order of text and record items, under the bounds and
 premises of B1. The argument uses the producer and decoder
 induction of B3 and B4.
-Under Q67–Q69, the general argument is prose evidence. Model-checking
+At the recorded bounds, the general argument is prose evidence. Model-checking
 evidence covers only the recorded profiles. A broader checked claim
-needs a Q60 cutoff, and finite acceptance without one needs an explicit
-Q69 ruling for that bound.
+needs a cutoff, and finite acceptance without one needs an explicit
+checked-bound ruling for that bound.
 
 **Finite regressions.** `pnpm check` runs the tree cfgs of three models:
 
@@ -698,7 +698,7 @@ definition pair carries one unit in the certificate.
 not show that I(a) or J(r) is inductive for every state, and no
 bounded induction check from arbitrary starting states is part of this
 LLP. It covers no unbounded number of items and is not a TLAPS proof.
-It supplies no Q60 bound. The concrete IDs, the item ordinals and
+It supplies no justified bound. The concrete IDs, the item ordinals and
 the dedupe map of the mapping come from the derivation, not from
 source. So the check links two models. It does not link either model
 to the pinned source. That link is the prose of B3 and B4.
@@ -802,8 +802,8 @@ B13 covers the terminal ordinal. A listener is a flag; no
 scheduling of `then` callbacks is modeled. Objects are counted, not
 built, so their content is the prose of B4. The text values are not
 modeled. This is a check of finite profiles. It is not unbounded, not a
-TLAPS proof and not a link to source. It supplies no Q60 bound and no
-Q62 qualified pass.
+TLAPS proof and not a link to source. It supplies no justified bound and no
+All-order coverage qualified pass.
 
 ### B13: The terminal ordinal on the block runs
 
@@ -981,7 +981,7 @@ The script also runs `done-missing-settlement` as a liveness control:
 - **Scope.** This is a check of finite profiles: three items, and four
   items with a lighter profile for liveness. It is not unbounded and
   not a TLAPS proof. It is not a link to source. The source facts are
-  prose. It supplies no Q60 bound and no Q62 qualified pass.
+  prose. It supplies no justified bound and no a pass for all arrival orders.
 
 ### B14: Callback delivery at a selected record yield
 
@@ -1029,11 +1029,11 @@ to 5, 6 and 7. Its model completion advances the grant count from one
 to two on early demand. Reusing the corresponding field of the first
 yield would preserve the string content.
 
-## Q69 bounded evidence for record yields
+## Finite verification bounded evidence for record yields
 
-**Q69 ruling.** The following checks close the listed dimensions only for the
+**checked-bound ruling.** The following checks close the listed dimensions only for the
 listed finite profiles, at their modeled seams. They do not establish
-a Q60 cutoff. The two record shapes with two and one long definition
+a cutoff. The two record shapes with two and one long definition
 fields exercise a multi-pair job, the next job's shifted IDs, and
 distinct item objects. The single-record profiles also exercise the
 LLP 0150 family. Use the exact generated configs from
@@ -1078,7 +1078,7 @@ chunk arrivals during a wake. The two client products are separate
 checks over the producer model, not a refinement between the products.
 Neither product directly checks runtime source traces.
 
-**Fairness scope.** The Q69 runner checks the transport model's
+**Fairness scope.** Finite verification runner checks the transport model's
 `Completes` (server close and receipt of the full submitted word),
 `YieldFair` and `YDrained` under `BlocksFairSpec` without demand.
 The certificate's separate `Completes` also requires initialized
@@ -1159,7 +1159,7 @@ stop, and the three terminal cases listed below. Removing transport
 service, demand service or the terminal call fails `DTerminates` on
 the adjacent-record profile. None of these runs use simulation.
 
-**Disposition.** The Q69 transport and controller evidence proposes
+**Disposition.** Finite verification transport and controller evidence proposes
 four bounded ledger cells, with no credit outside these profiles.
 The exact callback and renderer programs have separate evidence in
 B14 and LLP 0267.
@@ -1174,11 +1174,11 @@ B14 and LLP 0267.
   reservations through the close loop and fresh fast-path results.
 - **Completion** for transport drain, terminal completion and the two
   stated owed programs under their respective fairness.
-- **Attachments and callbacks** and **Composition and Q61** remain
+- **Attachments and callbacks** and **Composition and decoded convergence** remain
   open. The model checks flags and settled sites, not delivery or a
   renderer. The B10 exclusions still apply. No other hint sizes,
   record widths or orderings, call or attachment bounds, distinct
-  EOF event, return writer, or Q62 qualified pass is inferred.
+  EOF event, return writer, or a pass for all arrival orders is inferred.
 
 ## Boundary contract
 
@@ -1246,9 +1246,9 @@ profiles, witnesses, controls and mutants. B2–B8 give the prose argument.
 [R-109](0090-flight.explainer.md#r-109) records the configured
 `FlightPublicationBlocks` checks. The every-size extension remains open.
 
-[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
-counted FAIL. The Q62 coverage requirement is still unmet, with no
-qualified pass. No Q60 cutoff and no Q66 claim.
+the surplus-read and late-pipe failures each remain one exact
+counted FAIL. The all-order coverage coverage requirement is still unmet, with no
+qualified pass. No cutoff and no proof reuse claim.
 
 ## Verification and completion
 
@@ -1273,6 +1273,6 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Bo
    with `pnpm exec node` and `--record-yields` before the positional
    arguments. The source launcher needs `NODE_ENV=production` and
    the matching React artifacts described in the callback evidence.
-   The induction and Q69 transport verdicts are model checks. The
+   The induction and finite verification transport verdicts are model checks. The
    B14 production samples observe the separate callback boundary.
 3. **Gate grading.** Unchanged.

@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Round 4, Q18, Q68, webpack Node Flight result delivery
+**Systems:** Action, Node webpack, source correspondence, webpack Node Flight result delivery
 
 ## Intent and status
 
@@ -85,7 +85,7 @@ remain outside the result leg.
 ## Sources
 
 - The [runner](../scripts/flight/replies/action-result.mjs) and
-  [Round 4 evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) establish
+  [Action evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) establish
   the concrete source, receiver and completed observations.
 - [R-107](0090-flight.explainer.md#r-107) records the credited bound
   and public Node form correspondence gap.
@@ -115,7 +115,7 @@ projection at observation and abstracts away the parser and callable. Each abstr
 
 ## Rulings
 
-The model covers the existing finite result-leg bound in R-107. A [Q60](0003-sources-and-rulings.explainer.md#q60)
+The model covers the existing finite result-leg bound in R-107. A cutoff argument
 cutoff for additional records or schedules remains open.
 
 ## Verification and completion
@@ -138,7 +138,7 @@ observations violate the strict order required of a joint wait.
 actual traces only. Omitting an adjacent byte from a multibyte character
 can invalidate UTF-8. Shortening the record can remove an observed field
 or shift the byte cut. Keeping just the differing offset and its neighbours
-does not establish a Q60 reduction.
+does not establish a cutoff argument reduction.
 
 ### Historical profiles
 

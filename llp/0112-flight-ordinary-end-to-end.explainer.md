@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Pinned Flight webpack Node (Q18), with a separate Q61 renderer implication
+**Systems:** Pinned Flight webpack Node (Node webpack), with a separate decoded convergence renderer implication
 
 ## Intent and status
 
 Source correspondence explains the proposed ordinary end-to-end behavior.
 Checked credit is limited to the cited model properties, configurations
 and rulings. Broader claims, including every-size claims, remain open
-under Q67–Q69.
+beyond the checked profiles.
 
 The proposed production correspondence concerns arbitrary finite roots and fixed successful outcomes admitted by [LLP 0107](0107-flight-ordinary-certificate.explainer.md) in its ordinary main-only resource profile at `f732f2ad70f3334c7631b4cf7da413b0471521ea`. It would compare completed ordinary observations across legal completing schedules and separately match them to the authored graph projection. Both comparisons concern decoded data. B5 describes the proposed development transfer for the same authored instance, with opaque reference renaming. General source correspondence remains open.
 
@@ -35,7 +35,7 @@ distinct named allocations stay distinct. Compare scalars by SameValue
 and strings by code units. The binary observation uses the LLP 0097 window
 interface and fixed endianness, not transport-dependent storage placement.
 It does not compare arbitrary reads on .buffer, byteOffset or unused
-storage. Q52 is not a general waiver of those observations.
+storage. Backing-buffer projection is not a general waiver of those observations.
 
 ### B2: Proposed ordinary source correspondence
 
@@ -131,12 +131,12 @@ recipes with a preassigned identity for repeated nodes. Its target
 comparison includes content, presence, owners, fulfillment values and
 the admitted alias relation.
 
-For this round trip apply Q52/R-082 to the view-to-backing-buffer edge
+For this round trip apply R-082 to the view-to-backing-buffer edge
 only. Keep explicit buffer nodes and explicit aliases to a view, even
-when two views have equal windows. Q53/R-083's ordinary-record identity
+when two views have equal windows. R-083's ordinary-record identity
 qualification is not needed for this addressable fragment. It neither
 admits nonaddressable first visits into this source explanation nor weakens decoded
-pair comparison. Under Q54 use R-087 only for own enumerable string-keyed
+pair comparison. Under error and field projection use R-087 only for own enumerable string-keyed
 undefined fields of plain records. Error as data is absent here, so
 R-084's production redaction, R-085's development stack filtering and
 R-086's development empty-message diagnostic are not used. None of
@@ -145,7 +145,7 @@ completed decodes. No new loss or equivalence exception is inferred.
 
 ### B4: Pass only the certified observations to the renderer
 
-Prose-only. The proposed Q61 transfer would use the completed relation above
+Prose-only. The proposed decoded convergence transfer would use the completed relation above
 and LLP 0111's renderer correspondence to compare selected quiescent
 host trees under fixed component definitions, initial state, props,
 context, environment and external reads. The exact R-088 replay
@@ -258,7 +258,7 @@ Missing resource, ordinary writer, or diagnostic noninterference
 premises cannot be recovered from the opaque renaming. Module loading,
 action invocation and feature discovery are not part of the result.
 
-### B6: Check the allocation and result-owner obligations in Q48
+### B6: Check the allocation and result-owner obligations in explicit configuration
 
 TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#ContentOracle
 TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#AliasPartition
@@ -290,7 +290,7 @@ the finite producer and observed-role checks. This does not impose the archive's
 every schedule, and it does not turn a synthetic reordered replay into
 a producer execution.
 
-**Configuration and host cut.** The Q54 script selects pinned local
+**Configuration and host cut.** The error and field projection script selects pinned local
 webpack Node server/client CJS artifacts, verifies the built, DOM and
 Flight pin stamps and records the loaded hashes. At the archive commit,
 `pnpm build:flight` uses experimental `NODE_PROD`. The pinned
@@ -424,13 +424,13 @@ The resulting visible `main` contains `h1($🍐)`, `span(left)` and
 `span($right)` in that order, with no fallback left. Flight service
 alone does not imply that commit. There is no implication for the
 history root, active ledgers, other producers or builds, arbitrary
-logical reordering, or the remaining Q62 domain.
+logical reordering, or the remaining all-order coverage domain.
 
-The predecessor and R-088 seals and the Q54 live pair are provenance
+The predecessor and R-088 seals and the error and field projection live pair are provenance
 and controls, not enumeration of the admitted domain. The R-088
 certificate manifest digest is
 `fd807fa0347aac24b3a9a9f5694dea5dff024bde6e9bcf4c8fc841576d8d4edb`.
-B14 adds the Q69 exhaustive observation check for this exact seam.
+B14 adds the finite verification exhaustive observation check for this exact seam.
 
 ### B8: Reusing one ordinary Promise records an undeclared ledger edge
 
@@ -873,7 +873,7 @@ dirty unit. `Q3` would not be sent and record 2 would have no capture
 unit. `T` would then fulfill with `false` after normal EOF. This
 variant is the fixed no-write control below.
 
-**Q69 finite ruling.** Close the exact writing author above for pinned
+**finite verification finite ruling.** Close the exact writing author above for pinned
 experimental webpack Node production and ordinary FIFO service, with the
 no-write fixed-string author as a false-total control. This is not the
 `[p,d,t]` case. Model one root task, one capture task and one child
@@ -1305,7 +1305,7 @@ can refuse a large author before the representability bound. The source explanat
 does not derive when. The 4096-byte view is only a staging parameter,
 not an admission limit.
 
-**Finite model.** The Q48 model abstracts this queue argument over
+**Finite model.** The explicit configuration model abstracts this queue argument over
 finite batches. Each batch appends ledger rows and one regular row per
 completed task. Each host call accepts its bytes and samples `true` or
 `false`, the flag is sticky within a flush, and the trailing write
@@ -1391,7 +1391,7 @@ both primary commits.
 TLA tree/l4/flight-wire/FlightR088.tla#Primary
 TLA tree/l4/flight-wire/FlightR088.tla#Service
 
-**Q69 finite ruling.** Close only this exact pinned experimental webpack
+**finite verification finite ruling.** Close only this exact pinned experimental webpack
 Node production author and its B7/B5 observation and service contract.
 The bound is three model IDs, 67 FIFO bytes, two authored, distinct native
 Promise handles, and two successful primary commits. The word bound
@@ -1411,12 +1411,12 @@ pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 4 
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config tree/l4/flight-wire/manual-configs/FlightR088.swap.cfg "$model.tla"
 ```
 
-For the Q54 replay use the pre-refresh repository archive
-(`d5a96215^`) and lock-matched dependencies. Set `sealed_q54` to the
-verified Q54 report directory and run from the archive root:
+For the error and field projection replay use the pre-refresh repository archive
+(`d5a96215^`) and lock-matched dependencies. Set `sealed_errors` to the
+verified error and field projection report directory and run from the archive root:
 
 ```sh
-pnpm exec node scripts/check-flight-r088-conformance.mjs "$sealed_q54"
+pnpm exec node scripts/check-flight-r088-conformance.mjs "$sealed_errors"
 ```
 
 On everystate 0.4.7, safety and separate unsymmetrized liveness both
@@ -1439,7 +1439,7 @@ states queued, each finishing in under a second. Safety action coverage
 
 Every action fired. Park generates only terminal self-loops. Swapping the
 root's two strong references gives a `Roles` failure (exit 12) at root
-read. The conformance adapter verifies the Q54 seal and its two pinned
+read. The conformance adapter verifies the error and field projection seal and its two pinned
 production raw reports, and matches 35 observations per live run with
 native `everystate conform`. Fresh executions of the archived fixture
 with the existing stamped build also matched both sealed artifact hash
@@ -1497,13 +1497,13 @@ that demand.
 
 TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Service
 
-**Q69 finite ruling for B15.** Accept only the exact B9 and B10
+**finite verification finite ruling for B15.** Accept only the exact B9 and B10
 `[p, d, t]` authors on the pinned experimental webpack Node production
 path with ordinary successful Node and FIFO service. The bound is two
 model writers, five allocated IDs (including the type, total and rowless
 reuse unit), one bit ledger and foreign capture edge, zero or one
 synchronous write, and 80 or 103 bytes. These sizes follow from the two
-fixed words. There is no Q60 cutoff to other ledger kinds, multiple,
+fixed words. There is no cutoff to other ledger kinds, multiple,
 nested or before-discovery captures, async or cache writes, forwarded
 totals, stopped ledger lanes, abnormal close, development builds or
 renderer demand. B8 and B11–B14 are outside this ruling.
@@ -1826,7 +1826,7 @@ Pinned B13 source correspondence (also uses the B7 to B12 citations):
 
 ## Model
 
-The Q48 control abstracts the B2 commit expansions. One root publishes
+The explicit configuration control abstracts the B2 commit expansions. One root publishes
 repeated handles for two tasks and two sites for a local identity.
 Either task can first materialize the shared result. Its physical
 inline site is keyed by that task's reserved ID. The local and
@@ -1843,7 +1843,7 @@ hook, or the diagnostic host. Those correspondences remain source
 arguments in the cited LLPs.
 
 The B13 model `FlightCapturePressure` takes its batch shape, view size
-and write outcomes as Q48 constants. Row sizes are abstract bytes,
+and write outcomes as explicit configuration constants. Row sizes are abstract bytes,
 edge rows can be longer than a third of the view, and result rows can
 leave up to three bytes unused at a split. Main has three batches,
 three first-batch ledger rows and a four-byte view. Alt has four
@@ -1871,8 +1871,7 @@ written again without bound. The ledger bypass also violates
 
 ## Rulings
 
-Q64 remains a counted FAIL with its exact allowance. Q62 remains open without a
-qualified pass or round-wide cutoff. The [decision index](0003-sources-and-rulings.explainer.md#decisions)
+Surplus-read failure remains a counted FAIL with its exact allowance. Coverage of all arrival orders still lacks a cutoff. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
 records the counted failures. Proof priorities and possible observation
 decisions are tracked in the coverage ledger.
 
@@ -1899,7 +1898,7 @@ B10 notification citation from line 1807, the default thenable arm, to
 line 1849, which assigns the task model. They also replace B9's appeal
 to acceptance with the sub-4096 flush derivation.
 
-For the B11 Q69 ruling, run the standalone checker with lock-matched
+For the B11 checked-bound ruling, run the standalone checker with lock-matched
 dependencies:
 
 ```sh
@@ -1933,7 +1932,7 @@ after EOF, and already settled with all demands after EOF). The first
 two schedules feed one byte at a time, the third feeds the full buffer.
 Three altered traces are rejected for split handle, service before EOF
 and dispatch before the root LF. These are concrete schedules, not
-exhaustive execution of React. No TLC or TLAPS run is part of the Q69
+exhaustive execution of React. No TLC or TLAPS run is part of the finite verification
 ruling.
 
 For B12, use committed React blobs, the verified B11 seal (SHA256SUMS
@@ -2000,14 +1999,14 @@ control unconditional in alt and violates `AliasPartition`.
 
 ## R-088
 
-Plan 9, Q61. CONTRACT RULING on the render domain. Paired ordinary webpack
+Flight, decoded convergence. CONTRACT RULING on the render domain. Paired ordinary webpack
 Node producer executions publish the same authored settlements in opposite
 orders. The completed decoded values and history-free final DOM agree.
 With the same component definitions, initial state, props, context and
 environment, layout effects can instead retain reveal order and display
-`1,2` versus `2,1`. The [archived replay](0093-flight-wire.explainer.md#q54-replay)
+`1,2` versus `2,1`. The [archived replay](0093-flight-wire.explainer.md#error-and-field-projection-replay)
 covers the pin and React 19.3.1, development and production. INV-WIRE still
 requires completed decoded equality across all legal arrival orders. It
 requires equal final rendered trees with fixed render inputs only for
-renderers that do not retain delivery history. This is a Q61 ruling, not
-a Q54 wire-loss waiver or a Flight protocol bug.
+renderers that do not retain delivery history. This is a decoded convergence ruling, not
+a error and field projection wire-loss waiver or a Flight protocol bug.

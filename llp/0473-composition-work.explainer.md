@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-Discharge these [Q116](0003-sources-and-rulings.explainer.md#q116) pair
+Discharge these pair assessment pair
 obligations from the [assessment](0459-composition-assessment.guide.md) and its
 [pair inventory](composition/pairs.tsv) for the mappings below. The arguments
 are proofs about the stated action projections. The joint checks explore one
@@ -169,7 +169,7 @@ can open a skipped sync parent visit, including with deferred hook work
 pending.
 
 The checked specification admits stuttering. For conditional progress
-under [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111), assume
+under conditional progress and weak fairness, assume
 weak fairness of placement, reservation and resolution while enabled,
 immediate turns without a clock gate or suspension, finite input arrivals,
 delivery of any store change for which work is promised and eventual
@@ -411,8 +411,8 @@ the requisite bounds. The two profiles give no cutoff.
 
 ## Rulings
 
-[Q116](0003-sources-and-rulings.explainer.md#q116) applies at these
-mappings. The existing [Q114 and Q115](0458-joint-profiles.guide.md)
+Pair assessment applies at these
+mappings. The existing [joint profiles and exact matching](0458-joint-profiles.guide.md)
 profile and audit rules still apply. Neither profile changes the public
 surface or waives a consumer's composition notice.
 

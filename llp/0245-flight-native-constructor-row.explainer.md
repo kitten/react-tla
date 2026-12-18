@@ -2,8 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Q53, Q54, R-094, Q69, pinned webpack Node main production Flight
-**Date:** 2026-12-11
+**Systems:** ordinary-record projection, error and field projection, R-094, finite verification, pinned webpack Node main production Flight
 
 ## Intent and status
 
@@ -97,7 +96,7 @@ demand use the same bytes in separate construction windows. Each
 measured timestamp must fall inside its window. The checker binds the
 clock inputs to the two decimal readings and matches the full authored
 and received values, including the timestamp at each demand time.
-This checks the R-097 loss. Q54 gives no waiver for authored equality.
+This checks the R-097 loss. Error and field projection gives no waiver for authored equality.
 The R-096 alias discrepancy remains open.
 
 TLA tree/l4/flight-wire/FlightFileMetadata.tla#ReceiverName
@@ -150,7 +149,7 @@ The File observations remain separate. B3 retains the raw timestamps,
 the generated name and all entry contents. Authored name and lastModified
 remain part of the comparison under R-097.
 
-**[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) disposition.** The ordinary constructor row stays open
+**finite verification disposition.** The ordinary constructor row stays open
 for the R-096 alias discrepancy. B3 checks the receiver fields for the
 two authored metadata pairs. The existing fresh, metadata-projected
 evidence remains the LLP 0098 slice.
@@ -202,7 +201,7 @@ EOF coverage concerns clean complete delivery.
 
 ## R-096
 
-Plan 9 round 3, Q4 and R-094. REACT-BUG for the exact
+Flight wire, evidence review and R-094. REACT-BUG for the exact
 ordinary Blob/FormData completed pair in [LLP 0245](0245-flight-native-constructor-row.explainer.md).
 The pinned webpack Node production word is 243 bytes with SHA-256
 `8a392bf3b0add8abe3495008a00998db4673de4d855916f72cd37e660bfbc62a`.
@@ -217,14 +216,14 @@ that pair and its audited schedules.
 
 ## R-097
 
-Plan 9 round 3, Q4 and Q54. UNDOCUMENTED authored File
+UNDOCUMENTED authored File
 metadata loss and receive-time generation in the ordinary constructor
 path. The type and ordered bytes ride the wire. In the audited Node
 fixtures the FormData reader supplies name `blob` and a
 `lastModified` in the construction window, regardless of the two
 authored name and timestamp pairs. The receiver timestamps differ
 across completed runs of the same word. Retain the authored fields and
-the raw generated fields in the observations. Q54 gives no equivalence
+the raw generated fields in the observations. Error and field projection gives no equivalence
 waiver. The [LLP 0245 evidence](0245-flight-native-constructor-row.explainer.md)
 records this separately from R-096. B3 and R-182 check the receiver
 name, the generated clock, the retained authored fields and the payload
@@ -232,7 +231,7 @@ for the two audited pairs.
 
 ## R-182
 
-Q69 checked bound for receiver fields under Q4 and Q54. A single generated
+Checked bound for receiver fields and error and field projection. A single generated
 clock label erased the same-word disagreement required by R-097. The
 corrected primary crosses both fresh authors with early and late demand
 using the two LLP 0285 clock samples. It has 10 generated and 4 distinct
@@ -244,5 +243,5 @@ The pin and React 19.3.1 agree in both modes. Name becomes `blob`,
 lastModified differs from the authored value and the separated windows
 give different receiver timestamps. Both full literal comparisons fail,
 while the content projection agrees. Replaying the early result as the
-late observation is rejected. Q54 gives no equivalence waiver. R-096
+late observation is rejected. Error and field projection gives no equivalence waiver. R-096
 stays open.

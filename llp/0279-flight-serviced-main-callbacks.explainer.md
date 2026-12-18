@@ -144,8 +144,7 @@ pnpm check \
 
 The archived replay at `12758ec6` used
 `12758ec6:docs/support/flight-demand-render/serviced-list.mjs` with
-`NODE_ENV=production` and `main-callbacks` (archived before `docs/` was emptied
-under Q81; on `HEAD` the replay script lives at
+`NODE_ENV=production` and `main-callbacks` (in the current checkout the replay script lives at
 `conformance/flight/flight-demand-render/serviced-list.mjs`).
 
 Everystate 0.4.7 exhausts 342 states for single-shot main and 489 for

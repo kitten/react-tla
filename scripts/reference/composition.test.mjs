@@ -39,20 +39,20 @@ test('rejects silent removal, duplicate credit and references to an unchecked pr
   expect(() => checkComposition(unverified)).toThrow(/Unverified joint/);
 });
 
-test('requires a matched recorded ruling or decision for each exception', () => {
+test('requires a matched recorded ruling for each exception', () => {
   const input = copy();
   input.register.allow.push({ pair: 'AP', citation: 'R-999' });
   expect(() => checkComposition(input)).toThrow(/Invalid allowance/);
-  input.register.allow[0].citation = 'Q116';
+  input.register.allow[0].citation = 'R-398';
   expect(() => checkComposition(input)).toThrow(/Invalid allowance/);
-  edit(input, '0003', '| Q116 | <a id="q116"></a>', '$&<!-- composition-exception AP -->');
+  input.rulings.get('R-398').section += '<!-- composition-exception AP -->';
   expect(() => checkComposition(input)).toThrow(/Stale allowances/);
   const groups = input.register.families['0468'];
   groups.argument = groups.argument.split(' ').filter(id => id !== 'AP').join(' ');
   groups.remaining = 'AP';
-  edit(input, '0468', '| AP | argument |', '| AP | remaining | Q116');
+  edit(input, '0468', '| AP | argument |', '| AP | remaining | R-398');
   expect(checkComposition(input).remaining).toEqual(snapshot.register.allow.length + 1);
-  input.docs.get('0003').text = snapshot.docs.get('0003').text;
+  input.rulings.get('R-398').section = snapshot.rulings.get('R-398').section;
   expect(() => checkComposition(input)).toThrow(/Invalid allowance/);
   input.register.allow = [];
   expect(() => checkComposition(input)).toThrow(/Unruled pair AP/);

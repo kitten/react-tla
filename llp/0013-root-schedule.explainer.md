@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React reconciler, root schedule
-**Date:** 2026-12-02
 
 ## Intent and status
 
@@ -11,7 +10,7 @@ An update ensures a scheduling walk. A host microtask drain can run
 several walks, including a follow-up after a sync commit. The event's
 transition-lane claim controls which work the pinned experimental
 build flushes on the first walk. The same contract models both channels
-with the experimental cutoff set by Q49. The public contract models the schedule
+with the experimental cutoff set by build differences. The public contract models the schedule
 without fiber fields or a second task heap.
 
 ## Behaviour
@@ -88,7 +87,7 @@ together with a transition on one root. It restates the scheduler
 assumptions in @ref LLP 0005#b5 and does not contain a heap, a clock, or
 an expiration. The algorithm refines that contract. Discharge is one way.
 The scheduler leaf has already checked its boundary. This leaf assumes
-those guarantees. Under Q48, `Roots` is a constant set of root identities.
+those guarantees. With explicit bounds, `Roots` is a constant set of root identities.
 The standalone check takes its depth from `MaxSteps`. The imported
 behavior has no step limit. The alternate config checks that the depth
 guard remains open below its seven-step budget. A separate witness reaches
@@ -120,7 +119,7 @@ TLA tree/l0/root-schedule/TraceRootSchedule.tla#ScheduleTraceAccepted
 
 The claim is an input to the schedule, not inferred from the pending
 lane class or from which root is updated. The first walk consumes it.
-Under Q49, `ExperimentalCutoff` is a boolean contract constant reflecting
+Under build differences, `ExperimentalCutoff` is a boolean contract constant reflecting
 `enableDefaultTransitionIndicator`, which is `__EXPERIMENTAL__` in
 `ReactFeatureFlags.js:121@f732f2ad70f3`. With the eager-transition probe
 off, the pinned experimental build uses TRUE because
@@ -129,13 +128,13 @@ cutoff to DefaultLane. React 19.3.1 uses FALSE because it does not use
 that cutoff. Both values are checked and the replay uses this same
 contract for both sources.
 
-Under Q50 the FALSE domain excludes both gesture updates and callback
+Under gesture cutoff the FALSE domain excludes both gesture updates and callback
 outcomes that introduce a gesture update. React 19.3.1 has no gesture
 entry, and no graded build supports gestures without the cutoff. The
 pin, with TRUE, admits both actions. The contract checks the domain
 and reachability for both constant values. A release gesture replay
 is a declared capability skip, not evidence for a gesture rule under
-FALSE. Q51 names the two capabilities separately. `GestureTransitions`
+FALSE. Gesture admission names the two capabilities separately. `GestureTransitions`
 guards gesture inputs and callbacks. `FlushOrdinaryOnClaim` controls
 the claimed ordinary flush. Both are derived operators equal to the one
 channel constant, not independently configurable inputs.
@@ -284,7 +283,7 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#RequeuedOrdinaryWorkKeepsTask
 `RootScheduleWorkLoopComposition.tla` composes `RootScheduleContract` upward
 with `LaneSelection`, `SchedulerContract`, `ConcurrentUpdatesContract`,
 `StarvationContract`, and `ReconcilerContract` on one root without modifying
-`LaneSelection.tla`, `ConcurrentUpdates.tla`, or the Q76 class-selection
+`LaneSelection.tla`, `ConcurrentUpdates.tla`, or the class-selection refinement class-selection
 modules ([LLP 0010 B9](0010-update-queue.explainer.md#b9)). Updates enter
 `RootScheduleContract`, `LaneSelection`, `ConcurrentUpdatesContract`,
 `StarvationContract`, and `ReconcilerContract` together; a pending microtask
@@ -444,7 +443,7 @@ TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#Refine
 
 ## Invariants
 
-INV-STARVE is Plan 5 and is prose-only here. INV-ATOMIC is Plan 4 and is prose-only here.
+INV-STARVE is scheduler integration and is prose-only here. INV-ATOMIC is render and commit and is prose-only here.
 
 ## Model
 
@@ -652,7 +651,7 @@ can render a transition despite a null root task, and the tracked task
 that a sync pass in another callback leaves to restart the gesture. R-040 records the
 former model's omission of the scheduler-flush paths. B7 states
 the forward gesture rules.
-@ref LLP 0003#rulings is the process. [Q32](0003-sources-and-rulings.explainer.md#q32) is closed by the first gesture
+@ref LLP 0003#rulings is the process. Gesture observation is closed by the first gesture
 observation.
 
 ## Verification and completion
@@ -830,7 +829,7 @@ ordinary lane (32 or 8). The same difference holds for default work on
 r1 installed in a drain before the transition on r2.
 
 `checkScheduleTrace(fixture, trace, source)` grades all these cases through
-HostSchedule and the same RootScheduleContract, with the Q49 value for
+HostSchedule and the same RootScheduleContract, with the build differences value for
 that source. Replaying either channel with the other value fails. The
 gesture counterpart is skipped on release only because the gesture entry
 is absent.
@@ -860,7 +859,7 @@ exclusions do not describe all calls a React host can make.
 
 ## R-031
 
-Lane, 2026-12-02 (Q32). UNDOCUMENTED.
+UNDOCUMENTED.
 
 A gesture update on the pinned experimental build, development and
 production. Mount a concurrent root, then call
@@ -903,20 +902,20 @@ at the pin names `startGestureTransition`. The replay is
 
 ## R-032
 
-Root schedule, 2026-12-02. MODEL-CORRECTION.
+MODEL-CORRECTION.
 
 The general rule "the microtask flushes sync work only, and a gesture
 lane keeps one task" is too wide. After the gesture microtask, a discrete
 update on a second root renders the gesture state inside the next
 microtask and does not leave the task. The observation in R-031 stays
-UNDOCUMENTED. Q47 withdraws this rule. The contract now states the
+UNDOCUMENTED. Gesture coverage withdraws this rule. The contract now states the
 forward rule: the gesture's own microtask leaves the task, and the next
 microtask from a discrete update on the other root renders it. R-033
 supersedes that explanation of the trigger.
 
 ## R-033
 
-Root schedule, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 Affected rules and checks are LLP 0013 B7, `RootScheduleContract` and `HostSchedule`.
 
 The forward rule required an installed gesture task and a pure sync
@@ -945,7 +944,7 @@ microtask.
 
 ## R-034
 
-Root schedule, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 Affected rules and checks are LLP 0013 B7 and `HostSchedule`.
 
 On pinned development and production, a gesture on r1 and a default
@@ -963,12 +962,12 @@ to the experimental channel. The priority cutoff includes continuous
 as well as default work. React 19.3.1 does not render the continuous
 work during that microtask. It is replayed with the release behavior,
 not skipped. The gesture scenario still requires the missing gesture
-entry on 19.3.1. Q49 grades both channels through `RootScheduleContract` with
+entry on 19.3.1. Build differences grades both channels through `RootScheduleContract` with
 `ExperimentalCutoff` TRUE on the pin and FALSE on 19.3.1.
 
 ## R-035
 
-Root schedule, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 Affected rule and check are LLP 0013 B2 and `HostSchedule.NeverAccepted`.
 
 On the pin and 19.3.1 in development and production, default or
@@ -987,7 +986,7 @@ fails the same-root replay.
 
 ## R-036
 
-Root schedule, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
 
 On the experimental pin in development and production, queue a
@@ -1007,7 +1006,7 @@ prioritizes the gesture over ordinary work fails the replay.
 
 ## R-037
 
-Root schedule, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 Affected rules and checks are LLP 0013 B2 and B7 and `HostSchedule.NeverAccepted`.
 
 On the experimental pin, development and production with both hosts,
@@ -1029,7 +1028,7 @@ bypasses the scheduler's suspended-commit guard leaves a task and fails
 
 ## R-038
 
-Root schedule, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
 
 On the experimental pin, development and production with both hosts, queue
@@ -1047,8 +1046,7 @@ that suppresses this restart fails
 
 ## R-039
 
-Root schedule, 2026-12-03. REACT-BUG on the experimental pin only. Ruled
-under Q4 in Plan 3. This affects LLP 0013 B7 and the
+REACT-BUG on the experimental pin only. This affects LLP 0013 B7 and the
 `HostSchedule.NeverAccepted` check. The expected suspension boundary is
 COMMENTED. The scheduler replay and callback observations are OBSERVED.
 
@@ -1149,12 +1147,11 @@ commit without a new update, at two sites. The suspension path at
 cancels a tracked task only when a walk or the root's own task end
 reaches it. It cannot cancel a task that a commit already unlinked,
 and the sync pass inside a Scheduler run does not reach the root's
-tracked task. The forward contract models the observed behavior. A
-[draft upstream report](../docs/support/react-bug-r039-draft.md) is local only.
+tracked task. The forward contract models the observed behavior.
 
 ## R-040
 
-Root schedule, 2026-12-03. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
 
 The former model treated a null root callback as proof that there was
@@ -1183,7 +1180,7 @@ consume one callback per detached turn.
 
 ## R-043
 
-Root schedule, 2026-12-03. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 Affected rules and checks are LLP 0013 B3 and B8,
 `RootScheduleContract.RenderedGestureLeavesNoTask` and
 `HostSchedule.NeverAccepted`. All observations are from a temporary

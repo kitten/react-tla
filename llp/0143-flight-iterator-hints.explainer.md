@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Describe a candidate source composition at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Take the synchronous hint
@@ -32,7 +32,7 @@ would match client hint dispatches to LLP 0142 B2’s list, once each
 in order. The proposed priority correspondence puts hints before
 stream start under the
 accepting-writable or LLP 0142 byte premises. R-109 records the
-checked configurations. The broader Q62 transfer remains open.
+checked configurations. The broader all-order coverage transfer remains open.
 
 ## Behaviour
 
@@ -508,7 +508,7 @@ TLA tree/l4/flight-wire/FlightHintDemand.tla#FrameAgreement
 TLA tree/l4/flight-wire/FlightHintDemand.tla#OrdinalResults
 TLA tree/l4/flight-wire/FlightHintDemand.tla#OwedProgram
 
-At the bounded profile in the [Q69 ruling](0143-flight-iterator-hints.explainer.md#q69-ruling-for-llps-01430144),
+At the bounded profile in the [checked-bound ruling](0143-flight-iterator-hints.explainer.md#checked-bound-ruling-for-llps-01430144),
 replay the hinted slices and re-split slices side by side. The two
 client projections get the same call at each demand step but compute
 its readiness from their own parsed regular rows. An early call waits
@@ -643,8 +643,8 @@ content. It records row 0 if that chunk is not the content of the
 same pair. The model instantiates `FlightOrdinaryHints` with a pair
 as one row and with `Short` replaced by the byte bound. A ghost staged
 count follows the same flush with its hint rows erased. All bounds are
-constants with their values in the `.cfg` files. This follows the Q48
-convention. Q48 binds public contracts, and this model is not one.
+constants with their values in the `.cfg` files. This follows the explicit configuration
+convention. Explicit configuration binds public contracts, and this model is not one.
 
 The main profile has four calls with one repeat, so three certified
 hint rows of 7 bytes together and `View` 8. It has five regular
@@ -694,8 +694,8 @@ the rules.
 
 ## Rulings
 
-Q64 and Q65 each remain one exact counted FAIL. Q62 remains open with no
-qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the
+the surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
+qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 applicable decisions.
 
 ## Verification and completion
@@ -730,10 +730,10 @@ component and generator hint cases.
 
 <!-- Ruling records -->
 
-## Q69 ruling for LLPs 0143–0144
+## Checked-bound ruling for LLPs 0143–0144
 
 The evidence below closes four iterator ledger cells at the audited bound only.
-There is no Q60 cutoff. More rows, hints, byte categories or call sites
+There is no cutoff. More rows, hints, byte categories or call sites
 can introduce new cuts, completions or outstanding obligations.
 
 ### Exact scope
@@ -778,7 +778,7 @@ No claim about other byte partitions or exact byte counts follows
 from this check. The finite check does not cover nonempty yields, extra
 calls, writers, imports, multiple handles, failures, other hint sites,
 relationship of JS object identities, listener scheduling and delivery,
-reentrant callbacks or any renderer or Q61 claim.
+reentrant callbacks or any renderer or decoded convergence claim.
 
 ### Pinned-source correspondence
 
@@ -858,7 +858,7 @@ also passed, but its other profiles are not part of this ruling.
   before `C` and read after it, by the same ordinal check.
 - **Completion** is satisfied for the fixed three-call owed program
   by transport completion and demand liveness, including normal EOF.
-- **Attachments and callbacks** and **Composition and Q61** stay open.
+- **Attachments and callbacks** and **Composition and decoded convergence** stay open.
   The model is paired at the slice seam, but does not check a delivery
   or renderer composition.
 
@@ -874,4 +874,4 @@ concrete 4096-byte view. None of these checks extends the ruling to
 other hint lengths, cuts inside a longer remainder, or a second
 surplus call.
 
-See [Q69 finite ruling for iterator attachment and callback order](0126-flight-iterator-producer.explainer.md#q69-finite-ruling-for-iterator-attachment-and-callback-order).
+See [finite verification finite ruling for iterator attachment and callback order](0126-flight-iterator-producer.explainer.md#finite-verification-finite-ruling-for-iterator-attachment-and-callback-order).

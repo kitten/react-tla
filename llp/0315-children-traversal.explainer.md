@@ -113,7 +113,7 @@ segment disables the replay transition.
 
 ## R-134
 
-Plan 14a, Q69. CHILDREN TRAVERSAL AND IDENTITY MAP. Everystate
+correspondence, finite verification. CHILDREN TRAVERSAL AND IDENTITY MAP. Everystate
 exhausted 9 primary, 3 alternate and 3 zero-budget caller states.
 The primary allows two observations over four fixed inputs, and the
 alternate one observation over two of those inputs. The caller

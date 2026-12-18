@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** L1 render phase, commit phase, effects
-**Date:** 2026-12-03
 
 ## Intent and status
 
@@ -200,7 +199,7 @@ discard. No conformance exception is needed here.
 
 ## R-072
 
-Plan 4 review, 2026-12-03 (Q4). INTENDED. INV-ATOMIC originally ruled out
+INTENDED. INV-ATOMIC originally ruled out
 any partial host observation. In `render-commit/live-update`, a mounted
 two-node chain goes from `[0,0]` to `[1,1]`. The child's old layout
 cleanup reads `[0,1]` in mutation mode. In persistence it reads
@@ -218,7 +217,7 @@ Documentation gap. Atomic publication does not isolate layout cleanup during mut
 
 ## R-073
 
-Plan 4 review, 2026-12-03 (Q4). INTENDED. INV-EFFECTS said child before
+INTENDED. INV-EFFECTS said child before
 parent throughout a phase. In `render-commit/delete-subtree`, remove a
 mounted parent and one child in the same commit. The layout cleanup order
 is parent, child inside mutation and passive cleanup is also parent,

@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node main transport and client (Q18)
+**Systems:** Flight webpack Node main transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 The proposed correspondence maps ordinary root and strong Promise
 models to one authored result instance across legal generated words. This is a source explanation
@@ -93,7 +93,7 @@ service for demanded results. LLP 0100 framing must apply to **each** compared p
 including metadata. The ordinary main-only production resource profile
 below describes the candidate framing premises derived from the author.
 The concrete whole-word correspondence remains open.
-There is no separate cap on abstract graph size or FIFO partition count. These proof hypotheses do not redefine Q62's
+There is no separate cap on abstract graph size or FIFO partition count. These proof hypotheses do not redefine all-order coverage's
 legal schedules or its completed-pair quantifier.
 
 ## Sources
@@ -412,12 +412,12 @@ For the two ordinary text placements in LLP 0106, the fixed roles already bound
 IDs (root, at most one Promise task and one outline). The range check
 there reduces to the one outlined UTF-8 byte length, if present,
 without bounding model row size or partition count. This is a local
-proof decomposition, not a Q60 mapping of out-of-premise concrete
+proof decomposition, not a cutoff argument mapping of out-of-premise concrete
 pairs to smaller legal completing pairs.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
 the counted failures. The resource configurations and public fixtures supply
 bounded evidence. The whole-family comparison remains open. The preceding public
 accepted-abort SHA256SUMS digest is
@@ -460,4 +460,4 @@ direct empty occurrences, foreign blocked successors and lazy or
 cyclic writer debt, rejection/cancellation and their terminals,
 wider byte-controller and channel-close coupling, and module,
 argument, ledger and debug dependencies. Full authored round-trip
-and Q61 renderer correspondence remain separate.
+and decoded convergence renderer correspondence remain separate.

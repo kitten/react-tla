@@ -1,6 +1,6 @@
 ---- MODULE UpdateQueueEnvironment ----
 \* Standard React scheduling environment for UpdateQueueContract.
-\* Urgent requests share Sync (Q28); deferred requests use DeferredClasses (R-008).
+\* Urgent requests share Sync; deferred requests use DeferredClasses (R-008).
 EXTENDS Naturals, Sequences
 CONSTANTS InitialValue, Apply(_, _), DeferredClasses
 VARIABLES requests, acknowledged, value, calculations

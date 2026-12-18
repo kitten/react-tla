@@ -2,8 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node (Q18), ordered sequences and byte reads
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node (Node webpack), ordered sequences and byte reads
 
 ## Intent and status
 
@@ -167,7 +166,7 @@ demand or service guarantee.
 
 ## Boundary contract
 
-Fix the Q18 pin and binding/mode, a successful family input as in B1,
+Fix the Node webpack pin and binding/mode, a successful family input as in B1,
 and the transport, task and consumer premises in B2–B4. The proposed product projects each delivery, effect or read to a
 local step or stutter. Its open correspondence requires the completed
 projection to agree across admitted schedules, including differing
@@ -186,7 +185,7 @@ as individual records, or between this object stream and an iterator.
   [LLP 0102](0102-ordered-sequence-composition.explainer.md) and
   [LLP 0103](0103-flight-sequence-bridge.explainer.md) supply the ordinary
   framing, writer and ordered-effect certificates.
-- [Q62 coverage](0090-flight.explainer.md#wire-schedule-obligations) supplies the
+- [all-order coverage coverage](0090-flight.explainer.md#wire-schedule-obligations) supplies the
   abstract product and reduction criteria.
 
 ## Invariants
@@ -200,15 +199,15 @@ For byte safety the offset and queue invariant summarize any finite word.
 For object safety the next-ready owner rule summarizes the published
 prefix. Projecting onto each rule and interleaving local steps is a candidate
 reduction of product prefix safety. General producer words and concrete
-service remain open. The checks use the Q48 fixture constants. An adjacent-swap reduction
+service remain open. The checks use the explicit configuration fixture constants. An adjacent-swap reduction
 of general publication orders would still need proved connectivity of
 reachable orders and observation-preserving swaps that respect ownership,
 installation and service.
 
 ## Rulings
 
-Q1–Q61 and existing comparisons remain unchanged. Q62 has no qualified pass. The
-[decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures.
+A bounded pass does not establish all arrival orders. The
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures.
 
 ## Verification and completion
 
@@ -224,5 +223,5 @@ argument, ledger and debug-channel service and identity. An independently
 served endpoint needs its own close and dependency argument. A
 round-wide result is outside this family unless it covers every allowed
 completed pair or a violation-preserving bound is justified. A rendered
-result likewise requires the separate Q61 boundary and renderer
+result likewise requires the separate decoded convergence boundary and renderer
 correspondence.

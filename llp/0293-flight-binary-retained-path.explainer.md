@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, matrix row 52, pinned webpack Node main production
+**Systems:** finite verification, matrix row 52, pinned webpack Node main production
 
 ## Intent and status
 
@@ -127,14 +127,14 @@ Those configurations retain their authored families.
 
 ## Rulings
 
-Proposed finite [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) credit for this nested record path and the tested
+Proposed finite finite verification credit for this nested record path and the tested
 successful Promise schedule. The row-wide residual still requires
 matching every enabled pre-install name or reservation to its writer
 and client owner. Other cross-recipe and nested carriers, constructor
 inputs and dependent readers, other Promise/task retry schedules, and
 lazy, weak/status and ancillary lookup routes remain open. Any actual
 pending lookup of a fresh definition ID requires its own discharge.
-Row 52 and Q62 remain open.
+Row 52 and all-order coverage remain open.
 
 ## Verification and completion
 

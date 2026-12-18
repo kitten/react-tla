@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React reconciler, context
-**Date:** 2026-12-01
 
 ## Intent and status
 
@@ -50,7 +49,7 @@ uses 0, 1, and 2, where model equality agrees with Object.is.
 
 The revised bit records that the value read in this commit differs from the
 provider's previous committed value. It does not claim that React skipped
-calling the consumer. Decided [Q35](0003-sources-and-rulings.explainer.md#q35): the skip belongs with render. The model
+calling the consumer. Decided context read: the skip belongs with render. The model
 does not represent the propagation walk. The host replay checks its
 visible result when an unchanged inner provider bails out.
 
@@ -171,7 +170,7 @@ value differs from its previous committed value. Propagation that schedules
 a consumer under an unchanged nested provider is not part of this model.
 Suspense, dehydrated fragments, host transitions, and lanes are not either.
 
-`ContextContract` is the assumption a library imports. Decided Q48: the
+`ContextContract` is the assumption a library imports. Decided explicit configuration: the
 configuration sets `MaxFibers`, `Contexts`, `InitialContext`, `Values`, and
 `DefaultValue`. The initial context and default value must belong to their
 respective finite sets, and `MaxFibers` is a positive natural number.
@@ -216,7 +215,7 @@ must propagate the change to reach the consumer. The planted transform
 removes the lazy propagation call before the bailout's child-lane recheck,
 leaving the first reading at 1 and the second stale at 1 instead of 2.
 Element identity is a host replay input, not part of the model trace.
-Decided Q34: the algorithm and fixture bound stays three fibers. A React
+Decided three-fiber bound: the algorithm and fixture bound stays three fibers. A React
 tree with both an inner consumer and a following sibling consumer waits
 for L2.
 

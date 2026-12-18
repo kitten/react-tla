@@ -1,6 +1,6 @@
 ---------------------- MODULE FlightRejectingXInduction ----------------------
 \* LLP 0139 B3-B5 give a prose induction for Storage, ObservationLaw
-\* and OwedMatchesClient of FlightRejectingXFlush. Under Q67-Q69 these
+\* and OwedMatchesClient of FlightRejectingXFlush. Under finite verification these
 \* checks cover the strengthening on reachable states of fixed profiles.
 EXTENDS FlightRejectingXFlush
 

@@ -120,8 +120,7 @@ pnpm check \
 
 The archived replay at `cd92d356` used
 `cd92d356:docs/support/flight-demand-render/serviced-list.mjs` with
-`NODE_ENV=production` and `alternate-callbacks` (archived before `docs/` was
-emptied under Q81; on `HEAD` the replay script lives at
+`NODE_ENV=production` and `alternate-callbacks` (in the current checkout the replay script lives at
 `conformance/flight/flight-demand-render/serviced-list.mjs`).
 
 Each model exhausts 216 distinct states. Five registered controls catch

@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Derive a source correspondence in prose at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Take the certified
@@ -30,7 +30,7 @@ sizes and derives the byte bound there. This LLP does not compose
 hints with the iterator families of
 [LLP 0136](0136-flight-rejecting-x-flush.explainer.md) or LLP 0134.
 [LLP 0143](0143-flight-iterator-hints.explainer.md) composes it with
-one successful iterator of text yields. Q62 remains unmet.
+one successful iterator of text yields. All-order coverage remains unmet.
 
 ## Behaviour
 
@@ -372,7 +372,7 @@ B6). With the LLP 0107 service premises, the proposed comparison requires close,
 Prose-only. Keep three things separate:
 
 1. **Decoded observation.** The INV-WIRE completed decoded model and
-   the Q63 call outcomes. B4 and B6 explain the proposed preservation
+   the post-rejection service call outcomes. B4 and B6 explain the proposed preservation
    when hints are erased. The fixed profiles check `RegisteredCert`,
    `NoSlotWrite` and the other properties listed in
    [R-108](0090-flight.explainer.md#r-108). Preservation of the full
@@ -395,7 +395,7 @@ B7). Its order relative to regular rows is fixed only under a B5
 premise. This LLP makes no claim about what a host does with a
 dispatch, for example where a Fizz render puts a preload tag in its
 HTML. It does not decide whether INV-WIRE includes the dispatch list
-or its timing. Q1–Q65 and R-088 are unchanged.
+or its timing. Earlier assumptions and R-088 are unchanged.
 
 ### B9: Open branches and the exact open premise
 
@@ -638,7 +638,7 @@ with its own reservation. Host results are free unless `Accepting`
 holds. With `Short` the hint loop never samples `false` (the byte
 bound). `Dollar` and `Late` are outside the family and are used only
 by controls. All bounds are constants with their values in the `.cfg`
-files. This follows the Q48 convention. Q48 binds public contracts,
+files. This follows the explicit configuration convention. Explicit configuration binds public contracts,
 and this model is not one.
 
 The main profile has four calls with one repeat, three regular rows
@@ -656,10 +656,10 @@ mutants, two on the alt profile, break one property each.
 The model omits bytes, row lengths, the content of rows, the ordinary
 walk and decoder, and the dispatcher. B2–B7 and B10 give the
 source and flush arguments in prose.
-Under Q67–Q69, the general argument is prose evidence. Model-checking
+At the recorded bounds, the general argument is prose evidence. Model-checking
 evidence covers only the recorded profiles. A broader checked claim
-needs a Q60 cutoff, and finite acceptance without one needs an explicit
-Q69 ruling for that bound.
+needs a cutoff, and finite acceptance without one needs an explicit
+checked-bound ruling for that bound.
 
 `FlightOrdinaryHintsFlush` is the loop-level machine of B10. It has the
 same call program and regular rows, with `NRoot` of them queued by the
@@ -703,8 +703,8 @@ to the model inputs or steps and supply no React failure replay.
 [R-108](0090-flight.explainer.md#r-108) records the exact checked profiles.
 The every-size extension remains open.
 
-Q64 and Q65 each remain one exact counted FAIL. Q62 remains open with no
-qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the
+the surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
+qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 applicable decisions.
 
 ## Verification and completion

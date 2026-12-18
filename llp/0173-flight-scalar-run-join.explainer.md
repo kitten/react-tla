@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
@@ -60,7 +60,7 @@ Keep these results apart:
 
 B12 adds six concrete Node traces, including the distinct-key H wake.
 F, G and the two H configurations are fixed profiles. None closes a
-coverage unit, a producer row, an iterator cell or Q62. Status is
+coverage unit, a producer row, an iterator cell or all-order coverage. Status is
 Draft.
 
 ## Behaviour
@@ -564,7 +564,7 @@ caught, and StepPremises can also catch them. Only the third required
 NF = 4 and ReleaseExact in these runs. This demonstrates a witness
 size for that mutant, not sufficiency of a cutoff.
 
-**Finite observations.** These have no Q60 argument. `StepPremises`,
+**Finite observations.** These have no cutoff argument. `StepPremises`,
 `WireAgrees` and `NodeCapacity` are checked at `NF = 2` and `NF = 4`.
 `JoinRefines`, `SchedRefines` and `WakeWitness` are checked at
 `NF = 2` only.
@@ -627,7 +627,7 @@ under B2, B3 and B10 to the LLP 0165 response. B6 checks
 results, `WaitCovered` and `WakeExact` for the runs of H, with the Node
 latch. B11 checks `WaitCovered`, `WakeExact`, `ReleaseExact` and
 `RunAgrees` in the configured four-field profile.
-This is not a transfer of Q62 coverage. It does not hold for any input
+This is not a transfer of all-order coverage coverage. It does not hold for any input
 outside the checked profiles.
 
 ## Sources
@@ -656,7 +656,7 @@ outside the checked profiles.
 
 ## Invariants
 
-None. B4–B6, B8 and B9 are run checks in F, G and H for Q62 work, not
+None. B4–B6, B8 and B9 are run checks in F, G and H for all-order coverage work, not
 a pass of the round-trip invariant.
 
 ## Model
@@ -753,7 +753,7 @@ Mutants of `FlightScalarRunWake`, each caught by the property named:
 
 ## Rulings
 
-None. This LLP uses [Q60](0003-sources-and-rulings.explainer.md#q60), Q62 and Q67 as ruled.
+None. This LLP uses cutoff argument, all-order coverage and executable verification as ruled.
 
 ## Verification and completion
 

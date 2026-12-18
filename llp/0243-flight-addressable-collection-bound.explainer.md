@@ -1,13 +1,12 @@
-# Q69 bound for addressable Map and Set with positive binary windows
+# checked bound for addressable Map and Set with positive binary windows
 
 **Type:** Explainer
 **Status:** Draft
 **Systems:** Flight webpack Node, TLA+
-**Date:** 2026-12-11
 
 ## Intent and status
 
-Under [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence), bound the 312 phased producer schedules in the
+At the checked bounds, bound the 312 phased producer schedules in the
 [collection evidence](0243-flight-addressable-collection-bound.explainer.md#addressable-collection-measurements).
 They cover three registered-home shapes, independent Map and Set
 iteration reversals, both settlement orders, and thirteen binary kinds
@@ -76,7 +75,7 @@ alias-first cases are exercised by the concrete grant observations.
 
 ## Rulings
 
-The [proposed ruling and residuals](0243-flight-addressable-collection-bound.explainer.md#proposed-exact-q69-ruling)
+The [proposed ruling and residuals](0243-flight-addressable-collection-bound.explainer.md#proposed-exact-checked-bound-ruling)
 apply to the exact positive family under pinned production, FIFO delivery,
 normal EOF and fair service.
 
@@ -145,9 +144,9 @@ order, each followed by LF, is
 The replay verifies the build stamps and resolved production bundle hashes
 against the existing [pin manifest](../conformance/flight/flight-date-roundtrip/pin.json).
 
-### Proposed exact Q69 ruling
+### Proposed exact checked-bound ruling
 
-> Admit a finite Q69 producer witness and W bound in pinned webpack Node
+> Admit a finite finite verification producer witness and W bound in pinned webpack Node
 > production for precisely the 312 phased schedules above. Preserve the
 > ordered Map/Set constructors, their registered destinations and path
 > identities, and the thirteen binary kinds at the single 16-byte window size
@@ -159,9 +158,9 @@ against the existing [pin manifest](../conformance/flight/flight-date-roundtrip/
 > The transfer to arbitrary byte cuts remains proposed. This extends the
 > finite evidence for the LLP 0096/0097 addressable acyclic row. Retain the
 > LLP 0096 B3 and LLP 0117 B4 rulings, the bare-result admission boundary,
-> and existing Q62 outcomes.
+> and existing all-order coverage outcomes.
 
-Ordinary zero-width binary definitions remain open for this Q69 collection
+Ordinary zero-width binary definitions remain open for this finite verification collection
 family, including a transport cut immediately after the length comma and the
 resulting installation timing relative to later model rows and normal EOF.
 This applies to ArrayBuffer, typed arrays and DataView in the ordinary

@@ -2,7 +2,7 @@
 \* LLP 0173: one run-level join of the audited scalar steps at React
 \* f732f2ad70f3, for the fixed profiles F (NF = 1, NP = 1, exactly one
 \* registry symbol slot) and G (the same shape, both slots registry
-\* symbols). Neither is a Q60 bound. The request schedule is the LLP 0171 text, the
+\* symbols). Neither is a justified bound. The request schedule is the LLP 0171 text, the
 \* caller statements are the LLP 0169 text (with the LLP 0168 branch), and
 \* the client statements are the LLP 0172 text (with the LLP 0170 wake),
 \* each used through INSTANCE. The join adds only the transport (a FIFO

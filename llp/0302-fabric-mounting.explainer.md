@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React Native Fabric
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -145,7 +144,7 @@ require further evidence.
 
 ## R-111
 
-Plan 10, Q69. FINITE FABRIC PUBLICATION AND MOUNTING. Credit the
+Fabric, finite verification. FINITE FABRIC PUBLICATION AND MOUNTING. Credit the
 `DraftWellFormed`, `WholePublication`, `OfferedRevision`,
 `OrderedMount` and `MountedSnapshot` in [FabricSurface.cfg](../tree/l4/fabric/FabricSurface.cfg)
 and its [alternate](../tree/l4/fabric/FabricSurface.alt.cfg). Everystate

@@ -1,6 +1,6 @@
 ---- MODULE UpdateQueueClassSelection ----
 \* Consumer class-selection relation over UpdateQueueContract with explicit
-\* attempt reservation and entanglement premises under Q76.
+\* attempt reservation and entanglement premises under class-selection refinement.
 \*
 \* A stateless publication-time relation cannot both refine ConcurrentUpdates
 \* and reject deferred-over-sync tampered frames because ConcurrentUpdates
@@ -12,7 +12,7 @@
 \*   P1: entangled \subseteq (Pending \cap DeferredClasses) \ rootChoice
 \*   P2: rootChoice = {Sync} => entangled = {}
 \*
-\* Q76 covers PublishReserved only. Public Publish adds the Q108
+\* Class-selection refinement covers PublishReserved only. Public Publish adds the consumer observation
 \* preemption premise of LLP 0445 B2 for single-root interrupt replay.
 EXTENDS Naturals, Sequences, FiniteSets
 CONSTANTS InitialValue, Apply(_, _), DeferredClasses

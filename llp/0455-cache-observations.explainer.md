@@ -6,13 +6,11 @@
 
 ## Intent and status
 
-[Q110](0003-sources-and-rulings.explainer.md#q110) admits
-`CacheObservationEnvironment` for the conditions below. Q110a limits
+Use `CacheObservationEnvironment` under the conditions below. The profile limits
 reuse and discard or restore to bounded observational guarantees on
 the checked React pin and release. React may evict caches outside
 these conditions. A program relying on permanent cache retention
-needs an independent justification. Q110b limits the exception to
-[Q107](0003-sources-and-rulings.explainer.md#q107) to B3 and B4.
+needs an independent justification. Only B3 and B4 extend the public contract catalogue.
 [Default comparison](0317-memoization.explainer.md#b4-check-all-prop-identities-together-on-a-default-memo-row)
 keeps its own interface.
 
@@ -183,7 +181,7 @@ React observations before loading the public module for replay.
 
 ## R-390
 
-INTENDED under Q110, Q110a and Q110b. The primary and alternate
+INTENDED within these observation boundaries. The primary and alternate
 profiles reach 534 and 324 distinct states and catch eighteen mutants including the two B3 projection controls.
 On `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1,
 development and production each pass sixteen updates, three discarded

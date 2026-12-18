@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React class components at the pinned reconciler build
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -200,7 +199,7 @@ eventual delivery.
 
 ## R-130
 
-Plan 13, Q69. The class queue and updater run with a three-request
+package, finite verification. The class queue and updater run with a three-request
 primary alphabet (merge, functional append and force) and a two-request
 alternate (also object and functional replacement and a nullish result). Both cover
 two eligibility classes, an optional callback on each request, and

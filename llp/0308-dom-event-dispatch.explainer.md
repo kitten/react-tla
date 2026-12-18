@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React DOM
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -123,7 +122,7 @@ paths.
 
 ## R-117
 
-Plan 10a, Q69. FINITE DOM WRAPPER DISPATCH. Everystate 0.4.7
+Fabric, finite verification. FINITE DOM WRAPPER DISPATCH. Everystate 0.4.7
 exhausted 127 primary, 54 alternate and 15 caller states for LLP
 0308. The primary checks five fixture routes for one event, at
 most four native wrappers and at most two handlers per wrapper.

@@ -131,15 +131,15 @@ function checkPackageTable(llps, rulings) {
     const name = /^`([^`]+)`$/.exec(label)?.[1];
     assert.ok(pending.delete(name), `Unknown or duplicate package: ${label}`);
     assert.ok(source && disposition && !extra.length, `Malformed package row: ${name}`);
-    const refs = [...disposition.matchAll(/\b(R-\d{3}|Q\d{2})\b/g)].map(match => match[1]);
+    const refs = [...disposition.matchAll(/\b(R-\d{3}|LLP 0003)\b/g)].map(match => match[1]);
     for (const ref of refs) {
-      assert.ok(rulings.has(ref) || ['Q17', 'Q18', 'Q57', 'Q73'].includes(ref),
+      assert.ok(rulings.has(ref) || ref === 'LLP 0003',
         `Unknown package disposition: ${name} ${ref}`);
     }
     for (const [, rule] of disposition.matchAll(/\b(0\d{3})\b/g)) {
       assert.ok(llps.has(rule), `Unknown LLP in package disposition: ${name} ${rule}`);
     }
-    assert.ok(refs.length, `Missing ruling or decision for package: ${name}`);
+    assert.ok(refs.length, `Missing ruling or scope reference for package: ${name}`);
   }
   assert.deepEqual([...pending], [], 'Missing package coverage rows');
   return {packages: pinned.packages.length,

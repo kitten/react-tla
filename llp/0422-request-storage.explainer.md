@@ -95,7 +95,7 @@ FB replay uses Node and the current platform build.
 
 ## R-276
 
-Q69 checked bound under Q4. RequestStorage reached 96 distinct states
+Checked bound. RequestStorage reached 96 distinct states
 and rejects unconditional caller restoration. Each source and mode
 accepts twelve traces and rejects twelve foreign context substitutions.
 PrivateFizz reached 30 distinct states. Premature completion and dropped
@@ -104,14 +104,14 @@ release control and rejects one altered drain per trace.
 
 ## R-277
 
-INTENDED under Q4, driver ruling on B2 and B3. The FB server is a
+INTENDED, evidence for B2 and B3. The FB server is a
 private build. React 19.3.1 supplies no corresponding package in the
 harness or pull interface on its Node server. Its public string render
 succeeds. Only the pin exercises the private destination.
 
 ## R-278
 
-INTENDED under Q4, driver ruling on B1. The pinned Node and storage
+INTENDED, evidence for B1. The pinned Node and storage
 enabled edge forks explicitly capture caller context for a later ping.
 The release preserves the resolver context in this experiment. The
 difference concerns the visible enclosing store. Both deliver each

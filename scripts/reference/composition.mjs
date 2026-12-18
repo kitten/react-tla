@@ -121,11 +121,9 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
     assert.equal(targets.get(key)?.target, ref, 'Unchecked projection ' + ref);
   }
 
-  const decisions = new Map([...docs.get('0003').text.matchAll(/^\| (Q\d+[a-z]?) \| <a id="q\d+[a-z]?">.*$/gm)]
-    .map(([line, id]) => [id, line]));
   const open = new Map();
   for (const { pair, citation } of register.allow) {
-    const record = rulings.get(citation)?.section ?? decisions.get(citation);
+    const record = rulings.get(citation)?.section;
     assert(!open.has(pair) && record?.includes('<!-- composition-exception ' + pair + ' -->'),
       'Invalid allowance ' + pair + ' under ' + citation);
     open.set(pair, citation);
@@ -174,7 +172,7 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
         borrowed.delete(pair);
       }
       if (method === 'remaining') {
-        assert(open.has(pair) && detail.match(/\b(?:Q\d+[a-z]?|R-\d+)\b/g)?.includes(open.get(pair)), 'Unruled pair ' + pair);
+        assert(open.has(pair) && detail.match(/\bR-\d+\b/g)?.includes(open.get(pair)), 'Unruled pair ' + pair);
         open.delete(pair);
       }
       rows.set(pair, { number, method });

@@ -9,14 +9,14 @@
 Capture scripts and Vitest checks in this LLP run in the source checkout.
 The package contains the models and their configurations.
 
-[Q116](0003-sources-and-rulings.explainer.md#q116) asks for a shared-use
+Pair assessment asks for a shared-use
 claim for each measured pair in the [assessment](0459-composition-assessment.guide.md)
 and [inventory](composition/pairs.tsv). The claims here concern a single
 retained parent and completed operations, with explicit mutation and layout
 observations where specified. The joint checks use synthetic callers. The
 conditional arguments apply when the consumer can supply the indicated
 observations from one execution with a faithful adapter.
-[Q114 and Q115](0458-joint-profiles.guide.md) continue to govern public
+[joint profiles and exact matching](0458-joint-profiles.guide.md) continue to govern public
 admission and automatic discharge.
 
 ## Behaviour
@@ -510,7 +510,7 @@ also requires the actual visible offer. The LU property covers an
 already measured batch. Its model cannot force delivery to a still-live
 epoch. B9 states the local progress premises separately. These are
 external service conditions in the sense of
-[Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111).
+conditional progress and weak fairness.
 No search here uses scheduler, clock, browser, or strong fairness.
 
 ## Model
@@ -532,7 +532,7 @@ checks to React requires a separate trace binding at the same observations.
 
 ## Rulings
 
-The pair dispositions apply [Q116](0003-sources-and-rulings.explainer.md#q116)
+The pair dispositions apply pair assessment
 at the documented interfaces and observations. Source-equivalence for
 broader topology or service has its own evidence scope.
 

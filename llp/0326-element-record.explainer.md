@@ -142,7 +142,7 @@ The current `pnpm build react` already includes these entries.
 
 ## R-147
 
-Plan 14b, Q69. ELEMENT AND JSX RECORDS. Everystate exhausted 15
+correspondence, finite verification. ELEMENT AND JSX RECORDS. Everystate exhausted 15
 primary, 4 alternate and 3 zero-budget caller states. The primary
 checks two draws over seven fixed shapes, and the alternate one draw
 over three. The explicit caller covers the JSX spread key and the

@@ -6,13 +6,12 @@
 
 ## Intent and status
 
-[Q108](0003-sources-and-rulings.explainer.md#q108) admits the B1
-observations. B2 through B4 supply the conditional QueueSearch guarantee.
-The [Q115 audit](0458-joint-profiles.guide.md#b2) discharges the composition
+B1 specifies the public observations. B2 through B4 supply the conditional QueueSearch guarantee.
+The [exact-group audit](0458-joint-profiles.guide.md#b2) discharges the composition
 notice for one exact QueueSearch binding with a single queue, bounded
 arrivals and weakly fair host, clock and network service. Direct uses of
 ActionQueueEnvironment still need a coupling premise. See the separate
-[Q111 scheduler obligations](0456-scheduler-environment.explainer.md)
+[scheduler obligations](0456-scheduler-environment.explainer.md)
 for root selection, preemption and conditional progress.
 
 ## Behaviour
@@ -201,7 +200,7 @@ Use `development` in both places for that build.
 
 ## R-377
 
-INTENDED under Q108. The two Action bounds reach 15 and 21 distinct
+INTENDED within the public observation boundary. The two Action bounds reach 15 and 21 distinct
 states. Eight mutants cover ordered starts, predecessor transfer,
 terminal status, adjustment inclusion, acknowledgement, fold order
 and reported result. A continued failed cohort is a CALLER-CONTRACT-BREACH

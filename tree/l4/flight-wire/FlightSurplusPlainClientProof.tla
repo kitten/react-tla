@@ -1,6 +1,6 @@
 ---------------------- MODULE FlightSurplusPlainClientProof ----------------------
 \* LLP 0176 B12: apply the live plain prefix certificate to client safety.
-\* Q60: removing jobs or fields can shift row and definition IDs and change
+\* Cutoff argument: removing jobs or fields can shift row and definition IDs and change
 \* pressure cuts. No violation-preserving cutoff is known. Use the symbolic
 \* dispatch proof; finite profiles and witness controls are regressions.
 EXTENDS FlightSurplusPlainCompositionProof

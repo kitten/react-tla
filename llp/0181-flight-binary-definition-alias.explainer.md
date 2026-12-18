@@ -159,17 +159,17 @@ contents. Seventeen controls exercise the live operators.
 
 ## Rulings
 
-### Q69 ruling for B1–B4
+### Checked-bound ruling for B1–B4
 
 Accept only the four exact nonempty, two-definition, one-root and
 one-strong-Promise profiles in B1 under the stated source and FIFO seam.
 Require both safety invariants, conditional completion and all seventeen
-controls at this bound. There is no [Q60](0003-sources-and-rulings.explainer.md#q60) cutoff argument. Exclude other
+controls at this bound. There is no cutoff argument. Exclude other
 kinds, lengths, words, IDs, placements, inputs with mutations or effects,
 streams, other counts or shapes of handles and aliases, extra demand,
 abnormal close, host backpressure or reachability, and other builds or
 channels. This ruling does not change B8, the stopped ordinary empty
-Uint8Array extraction, row 52's overall status, or Q62.
+Uint8Array extraction, row 52's overall status, or all-order coverage.
 
 ## Verification and completion
 

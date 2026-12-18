@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React reconciler, root lanes
-**Date:** 2026-12-01
 
 ## Intent and status
 
@@ -59,8 +58,8 @@ lanes, then searches pinged lanes if that set is empty. Thus a higher
 pinged transition competing with a lower unsuspended transition can win
 in the symbolic model while React prefers the fresh lane. The suspended
 fixture observes one transition resuming after a ping. The leaf gives
-sync unconditional eligibility when pending ([Q33](0003-sources-and-rulings.explainer.md#q33)). Suspended sync belongs
-with suspense (Plan 5).
+sync unconditional eligibility when pending. Suspended sync belongs
+with suspense (scheduler integration).
 
 TLA tree/l0/lanes/Lanes.tla#suspendedNeedsPing
 
@@ -150,7 +149,7 @@ TLA tree/l0/lanes/LanesRefinement.tla#RefinesLaneSelection
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2232@f732f2ad70f3`
   is the work loop's effective set, which this leaf does not choose.
 - B7, DERIVED. `Source packages/react-reconciler/src/ReactFiberLane.js:243@f732f2ad70f3`
-  chooses lanes without consulting an expired set. INV-STARVE is Plan 5.
+  chooses lanes without consulting an expired set. INV-STARVE is scheduler integration.
 - B8, DERIVED (the trace is accepted by the model). The counter position
   in the wrap fixture is the cycle in
   `Source packages/react-reconciler/src/ReactFiberLane.js:720@f732f2ad70f3`.
@@ -158,12 +157,12 @@ TLA tree/l0/lanes/LanesRefinement.tla#RefinesLaneSelection
 
 ## Invariants
 
-INV-STARVE is Plan 5 and is prose-only here. An expired lane is state in
+INV-STARVE is scheduler integration and is prose-only here. An expired lane is state in
 B7, not a proof that the lane commits.
 
 ## Model
 
-`LaneSelection.tla` is the public selection contract. Decided Q48: the
+`LaneSelection.tla` is the public selection contract. Decided explicit configuration: the
 configuration supplies the sync identity and deferred identity set, whose
 size must equal `DeferredClassCount`. The primary check keeps `sync`,
 `d1` and `d2` as model values with `DeferredClassCount = 2`. The alternate
@@ -243,7 +242,7 @@ observation. A driver or seek failure is not mutant evidence.
 
 ## R-011
 
-Lane, 2026-12-02. MODEL-CORRECTION.
+MODEL-CORRECTION.
 
 On the pinned build, development, one render of an entangled hook queue
 clears every lane in that queue. `wrap-ten-lane-counter` renders lane 256
@@ -256,7 +255,7 @@ render lanes 2 then 256).
 
 ## R-012
 
-Lanes, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 Affected rules and checks are LLP 0011 B8, `TraceLanes.NeverAccepted`.
 
 The trace checker could infer an arbitrary entangled set from disappeared

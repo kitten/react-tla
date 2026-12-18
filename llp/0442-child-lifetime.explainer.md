@@ -193,7 +193,7 @@ Set both occurrences of `production` to `development` to check warnings.
 
 ## R-354
 
-Q69 checked bound. ChildLifetime checks 25 named words through four
+Checked bound. ChildLifetime checks 25 named words through four
 steps, 79 generated and distinct states. ChildLifetime.alt explores
 every pair of the 29 unique-key arrays of length zero through two
 over two keyed direct elements, two unkeyed function types and a hole,
@@ -205,7 +205,7 @@ no cutoff for arbitrary arrays, group rewrites or hydration histories.
 
 ## R-355
 
-Q69 checked bound. ChildLifetimeSuspense explores five actions over two
+Checked bound. ChildLifetimeSuspense explores five actions over two
 keys, with ready renders, urgent and transition suspensions and wakeups
 of outstanding requests. It reaches 6,715 generated and 4,543 distinct
 states and rejects nine mutants. Eight mutation-host traces replay per
@@ -215,7 +215,7 @@ after each request or wakeup. There is no cutoff for longer histories.
 
 ## R-356
 
-INTENDED under Q4. In development both builds warn on two siblings
+INTENDED. In development both builds warn on two siblings
 with the same explicit key and identify the behaviour as unsupported.
 Production omits that diagnostic. This observation provides no rule
 for which duplicate React will retain or remove. The model's rejection

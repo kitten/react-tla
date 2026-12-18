@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Extend [LLP 0143](0143-flight-iterator-hints.explainer.md) and
 [LLP 0144](0144-flight-generator-hints.explainer.md) at React
@@ -26,8 +26,8 @@ pressure, hint erasure and demand arguments.
 The result has the two parts of LLP 0143. The decoded observation,
 the iterator and its return value included, is that of the base
 input. The client hint dispatches are the certified list, once each,
-in order. This LLP advances Q62 coverage for this family only. It does
-not close Q62, give a qualified pass or supply a Q60 cutoff.
+in order. This LLP advances all-order coverage coverage for this family only. It does
+not close all-order coverage, give a qualified pass or supply a cutoff.
 
 ## Behaviour
 
@@ -360,7 +360,7 @@ and attachments with transport and controller service.
 `BoundedCompletion` checks joint transport and owed-site completion.
 The two exclusion properties support the mixed and delayed-attachment
 reachability controls. The
-[bounded check and pinned replay](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148)
+[bounded check and pinned replay](0145-flight-iterator-scalar-return.explainer.md#finite-verification-finite-ruling-for-llps-0145-0147-and-0148)
 give the exact inputs, service premises and limits of this evidence.
 
 ### B10: Bound byte slicing for the shared direct-text yield words
@@ -508,9 +508,9 @@ client cells and the dispatcher. B2–B7 explain the source behavior. Checked cr
 
 ## Rulings
 
-Q64 and Q65 each remain one exact
-counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
-and no Q66 claim. The [decision index](0003-sources-and-rulings.explainer.md#decisions) names the
+the surplus-read and late-pipe failures each remain one exact
+counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
+and no proof reuse claim. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) names the
 next question.
 
 ## Verification and completion
@@ -560,15 +560,15 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Re
 
 In the following fixture strings, each `\u002f` denotes one slash.
 
-## Q69 finite ruling for LLPs 0145, 0147 and 0148
+## Finite verification finite ruling for LLPs 0145, 0147 and 0148
 
 This ruling closes three bounded cells of the shared iterator-family row at the
 exact profiles below. The cells are terminal calls, surplus calls and
 completion. It does not close a producer row or the whole iterator
-family. Word/blocks/slicing and composition/Q61 stay open. The
-[separate callback ruling](0147-flight-iterator-record-return.explainer.md#q69-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields)
+family. Word/blocks/slicing and composition/decoded convergence stay open. The
+[separate callback ruling](0147-flight-iterator-record-return.explainer.md#finite-verification-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields)
 covers only terminal ordinal three.
-There is no Q60 cutoff claim.
+There is no cutoff claim.
 
 ### Profiles and properties
 
@@ -680,15 +680,15 @@ fairness or stop owing the terminal attachment. Safety and completion
 are registered separately with the tree suite and the controls name the
 configuration they mutate.
 
-See [Q69 finite ruling for terminal callbacks after two direct text yields](0147-flight-iterator-record-return.explainer.md#q69-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields).
+See [finite verification finite ruling for terminal callbacks after two direct text yields](0147-flight-iterator-record-return.explainer.md#finite-verification-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields).
 
 ## Text yield slices
 
-This Q69 ruling closes one bounded word/blocks/slicing cell shared by
+This checked-bound ruling closes one bounded word/blocks/slicing cell shared by
 LLPs 0145, 0147 and 0148. Use only the three existing five-call profiles
-of the [direct-text yield bound](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148), with
+of the [direct-text yield bound](0145-flight-iterator-scalar-return.explainer.md#finite-verification-finite-ruling-for-llps-0145-0147-and-0148), with
 React `f732f2ad70f3`, webpack Node production and one reader. This check
-does not extend terminal, surplus, callback, completion or Q61 claims.
+does not extend terminal, surplus, callback, completion or decoded convergence claims.
 
 The public `createFromNodeStream` replay checks decoded row bodies
 in addition to IDs, tags and order, using the row probe in the pinned

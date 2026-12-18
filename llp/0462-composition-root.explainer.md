@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-The [Q116](0003-sources-and-rulings.explainer.md#q116) root pilot binds a
+The pair assessment root pilot binds a
 completed render walk to one claimed commit, one root publication and its
 later layout, paint and attachments. It covers the seven root rows of the
 [assessment](0459-composition-assessment.guide.md) and its
@@ -245,9 +245,9 @@ model's separate clock and starvation claims do not transfer.
 
 ## Rulings
 
-[Q116](0003-sources-and-rulings.explainer.md#q116) covers the conditional
-composition claims above. [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111)
-govern the explicitly fair service. [Q114 and Q115](0458-joint-profiles.guide.md)
+Pair assessment covers the conditional
+composition claims above. conditional progress and weak fairness
+govern the explicitly fair service. [joint profiles and exact matching](0458-joint-profiles.guide.md)
 continue to govern joint disclosure and audit notices.
 
 ## Verification and completion

@@ -48,7 +48,7 @@ pnpm exec react-tla explain 'UpdateQueueContract#Publish'
 pnpm exec react-tla explain '0329#b1'
 pnpm exec react-tla explain 'SelectorStore#FreshSelection'
 pnpm exec react-tla explain R-001
-pnpm exec react-tla explain Q90
+
 pnpm exec react-tla explain key
 pnpm exec react-tla explain pin-refresh
 pnpm exec react-tla explain flight/pin-refresh
@@ -84,8 +84,8 @@ pnpm exec react-tla conformance --adapter ./adapter.mjs --adapter-version 19.3.1
 ```
 
 - Pass `--projection drained` with `--adapter` to grade `update-queue` checks by final drained value instead of intermediate concurrent frames.
-- A different runtime version never matches unless declared with `--adapter-version` ([LLP 0003 Q84](../../llp/0003-sources-and-rulings.explainer.md#q84)).
-- `lanes` is excluded from local adapters ([LLP 0003 Q78](../../llp/0003-sources-and-rulings.explainer.md#q78)).
+- A different runtime version never matches unless declared with `--adapter-version`.
+- `lanes` is excluded from local adapters.
 - `--source main`, `--strict` without `--adapter`, `noop`, and DOM/Fizz harness leaves require a source checkout with `pnpm build react` (see [LLP 0001](../../llp/0001-project-setup.guide.md#build-react)).
 
 ## Verify a library against a public contract
@@ -274,15 +274,15 @@ Follow the eleven consumer rules in [LLP 0002](../../llp/0002-using-llp-in-react
 
 ## Read rulings and provenance
 
-Look up any ruling ID or decision ID printed by `explain` or `conformance`:
+Look up any ruling ID printed by `explain` or `conformance`:
 
 ```sh
 pnpm exec react-tla explain R-002
 pnpm exec react-tla explain R-158
 ```
 
-- Read `Category` and [`Status`](../../llp/0003-sources-and-rulings.explainer.md#resolution-status) separately. For example, `explain R-092` shows a REACT-BUG with status EXTERNAL-FINDING. The React behavior was observed and a fix remains unverified. A MODEL-CORRECTION can be corrected or superseded.
-- Use `pnpm exec react-tla explain rulings` for JSON or `listRulings({ status: 'EXTERNAL-FINDING' })` from `react-tla/explain`. Follow each `evidence` anchor and check its scope before drawing conclusions.
+- Read `Category` and [`Status`](../../llp/0003-sources-and-rulings.explainer.md#resolution-status) separately. For example, `explain R-092` shows a REACT-BUG with status UPSTREAM-BUG. The React behavior was observed and a fix remains unverified. A MODEL-CORRECTION can be corrected or superseded.
+- Use `pnpm exec react-tla explain rulings` for JSON or `listRulings({ status: 'UPSTREAM-BUG' })` from `react-tla/explain`. Follow each `evidence` anchor and check its scope before drawing conclusions.
 - Provenance tags (`DOCUMENTED`, `TESTED`, `COMMENTED`, `OBSERVED`, `DERIVED`) and ruling categories are defined in [LLP 0003](../../llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source).
 - A passing conformance run (`clean: true`) can include allowed `FAIL` rows. The stderr summary and JSON `allowedFailureClasses` show the citation and witness counts by configuration. Compare `allowedFails` (rows) with `allowedWitnesses` (occurrences).
-- Mismatches on `COMMENTED`, `OBSERVED`, or `DERIVED` rules are not automatic React bugs; minimize and triage discrepancies by hand rather than filing upstream ([LLP 0003 Q23](../../llp/0003-sources-and-rulings.explainer.md#q23)).
+- Mismatches on `COMMENTED`, `OBSERVED`, or `DERIVED` rules are not automatic React bugs; minimize and triage discrepancies by hand rather than filing upstream.

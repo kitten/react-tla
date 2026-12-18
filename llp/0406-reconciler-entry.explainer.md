@@ -173,7 +173,7 @@ three error routes and the factory with portal construction.
 
 ## Rulings
 
-The driver records R-220–R-223 under [Q4](0003-sources-and-rulings.explainer.md#q4).
+The driver records R-220–R-223.
 The uninstrumented pin `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`
 and React 19.3.1 with reconciler 0.34.0 agree in each mode.
 
@@ -187,7 +187,7 @@ a missing report, portal traversal and a repeated strict warning.
 
 ## R-220
 
-Q69 checked bound. ReconcilerEntry exhausts 122 distinct states at
+Checked bound. ReconcilerEntry exhausts 122 distinct states at
 depth eight, starting in 30 states. Credit covers one concurrent root
 per experiment on the supporting mutation host with the mock scheduler,
 one marker and item at most, one class with two possible host children,

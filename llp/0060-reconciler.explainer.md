@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** L2 reconciler, one root
-**Date:** 2026-12-04
 
 ## Intent and status
 
@@ -188,7 +187,7 @@ Readings are acquired separately. The provider assignment is fixed by the
 tree and both consumers must show its admitted value. The subscription
 environment delivers store notification/version changes before sealing.
 The store reads published in the same frame must agree. Under R-001 and
-[Q6](0003-sources-and-rulings.explainer.md#q6), this does not require React to detect silent store changes.
+Store notification premise, this does not require React to detect silent store changes.
 
 TLA tree/l2/reconciler/Reconciler.tla#Coherent
 
@@ -227,7 +226,7 @@ TLA tree/l2/reconciler/TraceReconciler.tla#NeverAccepted
 
 `RootEnvironment.tla` packages a reusable React root consumer
 environment over `ReconcilerContract` with explicit finite bounds
-(`Payloads`, `StoreValues`, `MaxRequests`, and `MaxPublishes`, Q89). It
+(`Payloads`, `StoreValues`, `MaxRequests`, and `MaxPublishes`, standard environments). It
 handles request submission, keyed lifetime continuity and fresh
 generation token minting (`<<visible.id + 1, i>>`), coherent two-reader
 context and store observations, partial or batched acknowledgement

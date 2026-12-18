@@ -84,7 +84,7 @@ resolved files and check the selected development or production inputs.
 
 ## R-256
 
-Q69 checked bound under Q4. Six distinct states cover the initial state
+Checked bound. Six distinct states cover the initial state
 and all five samples. Four mutants fail. Headless Chromium 147.0.7727.15
 accepted one trace per development and production build of
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1.

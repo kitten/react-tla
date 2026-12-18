@@ -3,7 +3,7 @@
 \* ordinary DAG on the pinned webpack Node main transport. A hint row
 \* carries its call index and a regular row its push ordinal. The import,
 \* ledger, debug and error queues are empty in the family. LLP 0142
-\* B2-B7 give the general source argument in prose. Under Q67-Q69 these
+\* B2-B7 give the general source argument in prose. Under finite verification these
 \* checks cover fixed profiles.
 EXTENDS Naturals, Sequences
 

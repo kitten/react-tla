@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, combine
 [LLP 0104](0104-flight-byte-object-product.explainer.md)'s byte-side
@@ -16,7 +16,7 @@ contract with the finite single-shot iterator of
 [LLP 0126](0126-flight-iterator-producer.explainer.md) and
 [LLP 0128](0128-flight-iterator-blob-yields.explainer.md).
 This is a source correspondence for one response, not a new native
-capture or a reduction of all Plan 9 schedules.
+capture or a reduction of all Flight schedules.
 
 ## Behaviour
 
@@ -314,7 +314,7 @@ boundary remain open.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
 the counted failures.
 
 ## Verification and completion

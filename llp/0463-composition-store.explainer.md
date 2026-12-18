@@ -6,12 +6,12 @@
 
 ## Intent and status
 
-[Q116](0003-sources-and-rulings.explainer.md#q116) uses the pair keys in the
+Pair assessment uses the pair keys in the
 [assessment](0459-composition-assessment.guide.md) and
 [directional inventory](composition/pairs.tsv). The claims below apply to
 the stated callers and observations. A caller using React must separately
 establish the read, write, listener and commit mapping on the same execution.
-[Q114 and Q115](0458-joint-profiles.guide.md) retain their existing scope.
+[joint profiles and exact matching](0458-joint-profiles.guide.md) retain their existing scope.
 
 | Pair | Discharge | Claim |
 | --- | --- | --- |
@@ -273,7 +273,7 @@ divergence was observed. Regenerate the raw traces with the following command.
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-STORE_WIDTH_EVIDENCE=1 pnpm exec vitest run scripts/store-width > "$output/q117-store-width.log"
+STORE_WIDTH_EVIDENCE=1 pnpm exec vitest run scripts/store-width > "$output/store-width.log"
 ```
 
 TLA tree/l2/composition-store/StoreCut.tla#RootSteps

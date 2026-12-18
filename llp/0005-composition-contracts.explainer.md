@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** TLA+ tree and composition boundaries
-**Date:** 2026-12-01
 
 ## Intent and status
 
@@ -111,8 +110,8 @@ and limits credit to the tested words and configurations.
 
 ## Sources
 
-[Decisions](0003-sources-and-rulings.explainer.md#q7) Q7–Q10 state the composition checks.
-Q28 records the queue and lanes boundary.
+Decisions shared interfaces–shared specification state the composition checks.
+Class selection records the queue and lanes boundary.
 `Source packages/react-reconciler/src/ReactFiberConcurrentUpdates.js:189@f732f2ad70f3`
 is an example writer of shared fiber and ancestor lane fields.
 `Source packages/react-reconciler/src/ReactFiberLane.js:177@f732f2ad70f3`,
@@ -145,7 +144,7 @@ scheduler task, and the scheduler callback.
 ## Invariants
 
 List each resulting node's applicable backwards invariants in its LLP.
-INV-ATOMIC's R-003 qualification is Plan 4 and is prose-only here. INV-STARVE is Plan 5 and is prose-only here.
+INV-ATOMIC's R-003 qualification is render and commit and is prose-only here. INV-STARVE is scheduler integration and is prose-only here.
 
 ## Model
 

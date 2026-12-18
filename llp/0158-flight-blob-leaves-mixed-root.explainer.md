@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** webpack Node main production transport and client at the stated React revision (Q18)
+**Systems:** webpack Node main production transport and client at the stated React revision (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0127](0127-flight-iterator-blob-return.explainer.md) and
 [LLP 0128](0128-flight-iterator-blob-yields.explainer.md) describe the source cases for native Blob leaves in the outcomes of
@@ -44,8 +44,8 @@ the end of such paths or as the whole result of a Promise.
 B35–B37 add checked evidence for a finite single-shot slice of B12.
 B1–B34 explain proposed extensions to finite families with the
 placement, input and service premises stated for each class. It
-supplies no additional Q62 credit beyond the checked profiles in
-B35–B37. The general correspondence and a Q60 cutoff remain open.
+supplies no additional all-order coverage credit beyond the checked profiles in
+B35–B37. The general correspondence and a cutoff remain open.
 
 ## Behaviour
 
@@ -627,7 +627,7 @@ Prose-only.
   `ME1T` of LLP 0156 B38 and `MXE1T` and `MXE1T0` of LLP 0157 B21.
 - **Assumed.** The premises of LLP 0157 B11, the host read premise of
   B1 item 5, the bounds of B1 item 6 and B5, and service of each read
-  step, ping and batch. They restrict the argument, not Q62's legal
+  step, ping and batch. They restrict the argument, not all-order coverage's legal
   schedules.
 
 ### B12: Corollary for one iterator field
@@ -9144,7 +9144,7 @@ IDs are not claimed. No new outcome shape and no ruling.
 ### B33: Footprint table of Date, symbol and Blob leaves across the proposed positions
 
 Prose-only. B33 is an index lemma for source correspondence under the
-Q62 coverage requirement. It indexes the source cases of B1–B32. For three leaf kinds and five positions it restates the
+All-order coverage coverage requirement. It indexes the source cases of B1–B32. For three leaf kinds and five positions it restates the
 footprint that B1–B32 derive from the source at the pin, and it names
 the rule by which the steps of two owners meet at each shared location.
 Its scope is that of B1–B32: the pinned webpack Node main transport and
@@ -9153,8 +9153,8 @@ no temporary references (LLP 0156 B1 item 5), in the ledger-off profile
 of LLP 0134 and in the pinned build with the flag on and no authored
 ledger use. It has no failure, abort, malformed input, alias, hint,
 development step or renderer lift. It uses no build, probe, model or
-gate. It gives no Q60 bound, no claim for all orders and no qualified
-pass. The Q62 coverage requirement is still unmet.
+gate. It gives no justified bound, no claim for all orders and no qualified
+pass. The all-order coverage coverage requirement is still unmet.
 
 **Kinds.**
 
@@ -9604,7 +9604,7 @@ no ruling.
 ### B35: Check single-shot Blob outcomes with terminal and surplus demand
 
 [LLP 0271](0271-flight-blob-render.explainer.md) separately checks
-Composition and Q61 for its bounded serviced full-list submission
+Composition and decoded convergence for its bounded serviced full-list submission
 under R-095. Its retained chunks, actual registration and primary
 commit obligations belong to that program.
 
@@ -9679,7 +9679,7 @@ both paths. They quantify over logical row flush and receipt cuts and
 the permitted call and subscription cuts, including arbitrary cross-Blob
 ordering after each holder. The word permits different retry orders
 after read completion, without claiming that each such order is realized
-by the native ping batches (B3). This is a finite check, not a Q60
+by the native ping batches (B3). This is a finite check, not a cutoff argument
 projection or cutoff. Callback order and wake reentrancy, byte slicing
 and pressure, value/byte transport argument and composition equality
 remain outside the model, as do more fields or readers, more items or
@@ -10084,15 +10084,15 @@ B35–B37 check finite slices of B12. The prose composition uses
 order facts O1–O4 and per-handle results from LLPs 0127, 0128 and 0157.
 The checks cover neither the full `MB1` of B12 nor the proposed
 classes of B13–B32 and B34. B33 is a source-correspondence index.
-B33 and B34 remain open under Q67 pending checked formal evidence and
+B33 and B34 remain open under executable verification pending checked formal evidence and
 mutants.
 
 ## Rulings
 
 [R-105](0090-flight.explainer.md#r-105) records the fixed successful sequence profiles, including the two root-Blob cases. The wider Blob leaf compositions remain open.
 
-Q64 and Q65 keep their counted FAILs
-and allowances. Q62 remains open with no qualified pass. No Q66: B7
+the surplus-read and late-pipe failures keep their counted FAILs
+and allowances. All-order coverage remains open with no qualified pass. No proof reuse: B7
 applies the Blob observation of LLP 0128 B1 as it stands, and B12–B14
 use it for each leaf with no new observation. B15–B20 apply the
 Date observation of LLP 0126 B10 as it stands and make no ruling. B21
@@ -10114,7 +10114,7 @@ B22 applies and the Date observation of LLP 0133 B1 for a bare result,
 as they stand, and makes no ruling. B32 applies the observations that
 B22 applies and the symbol observation of LLP 0133 B4 for a bare
 result, as they stand, and makes no ruling. B33 and B34 make no
-ruling. The [decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
+ruling. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) names the next question and the
 counted failures.
 
 ## Verification and completion
@@ -10242,7 +10242,7 @@ native Blob yield, a distinct whole native Blob return, one reader,
 and no other fields. Both blobs have one positive read window in the
 primary profile and two in the alternate. Each read list ends in done.
 
-### Q69 finite ruling
+### Finite verification finite ruling
 
 | Iterator evidence cell | Bounded result |
 | --- | --- |
@@ -10256,7 +10256,7 @@ covers one selected ordinal at a time. The [separate slicing ruling](0158-flight
 covers six exact words and their landmarks. Composition remains open.
 No proof of arbitrary byte partitions, pressure, exact batch order,
 or equality of separate and composed runs is attempted. The profile
-adds no Q60 cutoff, no wider producer-role support and no Q61 lift.
+adds no cutoff, no wider producer-role support and no decoded convergence lift.
 It does not cover X, multiple handles/readers/items, mixed roots,
 Dates or other leaves, abnormal paths or other read cardinalities.
 
@@ -10310,7 +10310,7 @@ backpressure check.
 ## Outcome Blob slices
 
 [LLP 0158 B37](0158-flight-blob-leaves-mixed-root.explainer.md#b37-check-the-fixed-blob-outcome-words-at-positive-fifo-cuts)
-records the Q69 word/blocks/slicing ruling for the exact scope below, checked on base `dad1d84`.
+records the finite verification word/blocks/slicing ruling for the exact scope below, checked on base `dad1d84`.
 Use React `f732f2ad70f3`, production webpack Node, the single-shot
 root `{sequence: g}` without authored ledger use, and one whole Blob
 yield and a distinct whole Blob return. Each Blob has one positive
@@ -10450,7 +10450,7 @@ for that comparison. Everystate accepts 60 traces with zero hidden
 steps and rejects 16 altered traces for early delivery, a missing
 repeat, a wrong Blob owner and a reaction inside the wake.
 
-This does not extend the other Q69 cells, prove arbitrary byte
+This does not extend the other finite verification cells, prove arbitrary byte
 partitions or host scheduling, cover simultaneous observed ordinals
 or other callback programs, or transfer to other producer families,
-read counts, aliases, failures, development, composition or Q61.
+read counts, aliases, failures, development, composition or decoded convergence.

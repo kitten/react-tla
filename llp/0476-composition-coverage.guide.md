@@ -26,11 +26,11 @@ the exact bounded caller, property and conditions. Count a pair once even
 when several properties are involved. An argument proves the stated
 implication given the named caller premises. A joint row records finite
 exploration of the named caller. Neither changes the import audit.
-[Q115](0458-joint-profiles.guide.md) is unchanged.
+[exact-group audit](0458-joint-profiles.guide.md) is unchanged.
 
 ## R-398
 
-Q69 checked bound. Under [Q116](0003-sources-and-rulings.explainer.md#q116),
+Checked bound. Under pair assessment,
 credit the 21 new callers at both profiles in the
 [composition ledger](../conformance/composition-bound-evidence.ndjson).
 BR also reruns the two existing ErrorBoundariesReconcilerComposition
@@ -56,9 +56,8 @@ suite additionally exercises the witness tests. Use
 `pnpm check pairing` to verify reciprocal property links.
 
 An allowance is a register entry with one exact pair and a citation
-to a recorded ruling or decided question. The owning row must say
-remaining and cite the same decision. The ruling section or decision
-row itself must explicitly authorize that exact pair using the marker
+to a recorded ruling. The owning row must say remaining and cite the
+same ruling. The ruling section itself must explicitly authorize that exact pair using the marker
 `<!-- composition-exception XY -->` with its two-letter ID in place of XY. Missing, stale, duplicate and
 unruled exceptions fail. The conformance report retains its own separate
 per-failure adjudications. The [gate summary](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
@@ -74,7 +73,7 @@ never published that ref through the public ref protocol. EF also needs
 `RefProjection` to check the protocol itself. A proof lookup or a focused
 property slice must retain both sets and the caller's original premises.
 
-The Q116 source-coverage experiment examined the 85 joint rows at two
+The pair assessment source-coverage experiment examined the 85 joint rows at two
 profiles and both endpoints. Of 340 observations, 280 exercised endpoint
 expressions in the direct slice and 24 rejected a deliberately false
 endpoint predicate. The other 36 exercised the endpoint in the expanded
@@ -94,14 +93,14 @@ each pair-specific property implies both endpoint contracts.
 | CompositionWork#QueueMemoCut | MemoContract | MN | Hook, context and store work at the opening cut feed the memo props decision. |
 | CompositionResource#ReadyView | SuspenseTransitionsContract | NV TV | Completion and waiting obey the visibility relation for the active ticket. |
 
-Under Q118, the gate reconstructs 18 companion assignments for 16
+Under checker comparison, the gate reconstructs 18 companion assignments for 16
 pairs from this table and compares them to `companions` below. It checks
 the pair, endpoint, caller, local rule and both profiles for each one.
 The full configurations already run these nine properties and their
 [13 control cases](composition/controls.tsv). Adding them to the register
 changes no model, state bound, fairness assumption or public admission.
 
-To repeat the Q118 slice check, keep the original config's specification,
+To repeat the checker comparison slice check, keep the original config's specification,
 constants and constraints. Restrict its invariant and property declarations
 to the union of `properties` and `companions` for one pair, retaining their
 original categories. Run both profiles with one worker. On everystate
@@ -109,42 +108,6 @@ original categories. Run both profiles with one worker. On everystate
 counts, 618,937 and 396,057 summed across slices. Repeated callers count
 once per pair here. Matching search sizes checks the exploration only.
 The gate still runs the complete profiles and negative controls.
-
-## Re-estimate after commit and queue
-
-The [original estimate](0459-composition-assessment.guide.md#effort-and-release-scope)
-used an assumed six slots at 40–60 minutes per build round. At the
-pilot checkpoint, two implementation runs took 585 and 504 seconds
-from start to completion, including design, checks and writing. That
-is 0.30 thread-hours together, excluding independent review and
-integration. One solver worker per check gave the following replay.
-
-| Family | Pair arguments | Joint rows | Models | Distinct primary / alternate | Solver seconds | Controls caught |
-| --- | ---: | ---: | ---: | --- | --- | ---: |
-| [Commit](0460-composition-commit.explainer.md) | 1 | 7 | 1 | 28,874 / 11,258 | 1.5 / 0.5 | 13 |
-| [Queue](0461-composition-queue.explainer.md) | 1 | 5 | 1 | 3,160 / 3,448 | 0.2 / 0.2 | 15 |
-
-The queue caller reaches three submissions and up to three attempts,
-beyond the standalone samples. Commit reaches five commits and three
-host names. Both check the larger histories directly. Neither relies
-on saturation. The 14 pair assignments share these two models and
-their enabledness and projection checks. The rate is per family.
-Solver timings exclude staging the mutation copies.
-
-For the other 151 overlaps after the eight pilots, the publication
-proof handles 85. Seven more families cover the 66 data and protocol
-rows. The revised plan is two overlapping implementation rounds
-(eight and seven slots). Allow 10–20 minutes per implementation,
-including splits such as the two store models. That is 2.5–5
-thread-hours across 15 families. Allow two review rounds with
-eight slots for 5–10 minutes each (1.33–2.67 thread-hours) and one
-coordinator for 45–90 minutes including the common proof, controls,
-suite and gate (0.75–1.5 thread-hours). Total budget 4.58–9.17
-thread-hours for this conditional sweep. The coordinator overlaps
-both rounds. Confidence is moderate for model reuse and low for
-elapsed time given the two-family sample and possible review fixes.
-This estimate does not cover unrestricted combinations or larger
-runtime claims.
 
 ## Register
 

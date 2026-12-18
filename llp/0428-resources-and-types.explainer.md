@@ -106,7 +106,7 @@ The pin tests require the current helpers build.
 
 ## R-301
 
-Q69 checked bound under Q4. ResourceLRU reached 16 distinct states.
+Checked bound. ResourceLRU reached 16 distinct states.
 Suspending preload and evicting the most recent entry each violate
 their property. Per mode, two pin traces pass and four changed fetch
 or read controls fail. Both release invocations test R-302 and reject
@@ -114,7 +114,7 @@ two altered results.
 
 ## R-302
 
-INTENDED under Q4, driver ruling on B1 and B2. The published
+INTENDED, evidence for B1 and B2. The published
 `react-cache@2.0.0-alpha.1` declares peer React `^16.3.0-alpha.1`.
 With React 19.3.1, requiring the package throws TypeError while reading
 ReactCurrentOwner from absent legacy internals in both modes. This
@@ -123,7 +123,7 @@ creation. Only the private build from the pin exercises B1 and B2.
 
 ## R-303
 
-Q69 checked bound under Q4. TypePredicates reached 63 distinct states.
+Checked bound. TypePredicates reached 63 distinct states.
 The wrapper erasure and element admission mutants fail. Each source and
 mode accepts 24 traces and rejects 25 category or admission controls.
 The release uses `react-is@19.3.1`.

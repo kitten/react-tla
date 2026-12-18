@@ -2,8 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, pinned experimental Flight webpack Node development
-**Date:** 2026-12-11
+**Systems:** finite verification, pinned experimental Flight webpack Node development
 
 ## Intent and status
 
@@ -151,7 +150,7 @@ early and late demand programs.
 
 ## Rulings
 
-[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) closes one bounded ancillary-role matrix row
+Finite verification closes one bounded ancillary-role matrix row
 for the joint B1 family and B2 observations under B3 service. The bound
 covers eight authored words and both replay settings. Its role identity
 and ledger value apply across the admitted FIFO schedules. The pin and
@@ -161,7 +160,7 @@ ordinary outlined reference resolution for the configured dependencies.
 A temporary-reference lookup would require a different client boundary:
 the public webpack Node client passes `undefined` as the temporary
 reference set in `ReactFlightDOMClientNode.js:111`, even though the
-Node server accepts a set at lines 157 and 195. Q18's module-loading
+Node server accepts a set at lines 157 and 195. Node webpack's module-loading
 exclusion and the round-4 boundary for server actions still apply.
 Other ledgers, configurations, producer work orders and metadata
 projections would require their own writer and service correspondence.

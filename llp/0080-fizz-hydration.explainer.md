@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** L4 server/client pairing, DOM hydration
-**Date:** 2026-12-05
 
 ## Intent and status
 

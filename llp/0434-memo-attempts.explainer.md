@@ -111,7 +111,7 @@ The runs use development and production at
 
 ## R-321
 
-Q69 checked bound under Q4. Each configuration exhausts 29 states.
+Checked bound. Each configuration exhausts 29 states.
 Ten mutants fail. Forty traces pass and forty controls changing
 reuse, state retention or comparator order fail. Two lengths expose
 the shared prefix. One unsuccessful attempt on each side of first
@@ -120,7 +120,7 @@ No general cutoff is inferred.
 
 ## R-322
 
-Q4 UNDOCUMENTED. Equal common prefixes can survive invalid arity
+Evidence review UNDOCUMENTED. Equal common prefixes can survive invalid arity
 changes despite the development warnings. Adding a list warns and
 dropping it is silent. Both builds agree. B1 records the observed
 result for diagnosis only. It supplies no premise for changing
@@ -128,7 +128,7 @@ dependency shape in a program transformation.
 
 ## R-323
 
-Q4 INTENDED. The development gates in the hook and renderer sources
+Evidence review INTENDED. The development gates in the hook and renderer sources
 account for double invocation, refresh support and diagnostic output.
 Both modes preserve the first result of each computation and agree
 on committed cache lifetime in the suspended examples.

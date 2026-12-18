@@ -6,7 +6,7 @@
 
 ## R-415
 
-Q69 checked bound. Apply this ruling to the 296 entries under
+Checked bound. Apply this ruling to the 296 entries under
 [Pairing review rulings](0002-using-llp-in-react-tla.guide.md#pairing-review-rulings).
 Use the named config and the observed word or model property in each
 entry. If it supplies only a proposed extension, an unintegrated
@@ -32,7 +32,7 @@ property unchanged.
 Use the [property table](../conformance/bound-table.tsv) to identify the
 configured profiles and their own rulings. Preserve a stronger result if
 its proof applies to exactly that projection. For example, the
-[two-slot collision argument](0004-conformance-and-verification.explainer.md#q60-argument-for-one-observation-predicate)
+[two-slot collision argument](0004-conformance-and-verification.explainer.md#cutoff-argument-for-one-observation-predicate)
 concerns injective content renaming alone. A change in lane order, a new
 callback position or a new owner with the same value can change the next
 action even when the set of projected values stays fixed. Neither
@@ -52,7 +52,7 @@ govern the proposed stronger properties.
 | --- | --- | --- |
 | P1.05, .27 | Class inclusion after publication and the configured render choices. The disabled sync-only publication after acknowledging d1 still satisfies the old postcondition. | Availability of every input from a postcondition or one enabled choice. Check the guard for the actual prefix and adjustment domain. |
 | P1.17, .18 | [LogPrefix](../tree/l0/scheduler/TraceScheduler.tla) admits a short final log. Exact mock logs have their own runtime comparison. [WellTyped](../tree/l0/root-schedule/TraceRootSchedule.tla) uses the acceptance flag that the configured companion checks. | Final log equality from LogPrefix or standalone alphabet validation after acceptance has failed. |
-| P1.45 | [Allows](../public/contracts/SuspenseContract.tla) rejects unknown tags and permits only the exact initial idle observation. [The direct-caller control](../scripts/q108.test.mjs) checks both outcomes and their negative cases. | The event guard cannot establish the truth of a caller-supplied readiness sample. |
+| P1.45 | [Allows](../public/contracts/SuspenseContract.tla) rejects unknown tags and permits only the exact initial idle observation. [The direct-caller control](../scripts/consumer-extensions.test.mjs) checks both outcomes and their negative cases. | The event guard cannot establish the truth of a caller-supplied readiness sample. |
 | P1.55 | Noop can finish a construction-only word. Its commit comparison is separate. | Existence of a commit from a closed prefix. |
 | P1.56, .61 | [Test frames](../tree/l3/test/TraceTestHost.tla) compare a set and corresponding nodes. [Singleton frames](../tree/l3/dom/TraceDOMSingletons.tla) compare acquired keys to true bindings. | A duplicate entry preserves a set. Removing or adding a false entry preserves the acquired keys. Supply unique frame IDs and the complete binding domain if required. |
 
@@ -89,9 +89,9 @@ their stronger claims.
 ### Flight and the final tree
 
 [R-128](0004-conformance-and-verification.explainer.md#r-128) and the
-[Flight bound review](0090-flight.explainer.md#plan-14b-review-of-flight-checked-bounds)
+[Flight bound review](0090-flight.explainer.md#correspondence-review-of-flight-checked-bounds)
 govern each corresponding local limit in LLPs 0090–0300. Preserve
-[Q70](0003-sources-and-rulings.explainer.md#q70-plan-9-landing) including
+Flight scope including
 the enrolled failures. In particular, retain the following boundaries
 when a local table says a larger domain remains open.
 
@@ -105,20 +105,20 @@ when a local table says a larger domain remains open.
   the failing author from the domain.
 * F32–F50, F54–F56 and P5–P6 items 01–26. Keep actual terminal,
   surplus, reentrant and later submitted calls. The proposed fixed
-  rejecting ordinal in F34 is a different machine. Q63 retains the
-  serviced calls and Q64/Q65 retain the failing programs. The offset
+  rejecting ordinal in F34 is a different machine. Post-rejection service retains the
+  serviced calls and surplus-read failure/late-pipe failure retain the failing programs. The offset
   quotient in F41 applies to its three exact words. General producer,
   re-split, callback and renderer service need the same owner and work
   history. Equality of completed output does not imply equality of
   dispatch times.
 * P5–P6 items 27–43 and P8–P10 items 9–14. Keep byte offsets, reader
   mode, storage ownership, detachment and terminal history. In
-  [R-104 Row 70](0090-flight.explainer.md#r-104-row-70-plan-14b),
+  [R-104 Row 70](0090-flight.explainer.md#r-104-row-70-correspondence),
   enqueue can detach storage used by another retained view. The 105
   abstract orders and historical 243,750-state run give **no** landed
   model or public-path credit. Replies, invocation, form submission
   and the designated result keep separate evidence. Binding-specific
-  manifest resolution is excluded under Q18/Q73.
+  manifest resolution is excluded with Node webpack/shared Flight scope.
 * P8–P10 items 15–38. Source arguments about development fields,
   reader counts, Date identity and Blob allocation do not supply a
   shared execution of producer, framing, callback and final drain.
@@ -129,8 +129,8 @@ when a local table says a larger domain remains open.
   [R-095](0093-flight-wire.explainer.md#r-095) adds its exact serviced
   immutable-list programs. Exclude arbitrary registrations, unbounded
   recursion, host hint effects, optional read extensions and transfer
-  across builds. The [missing Q61 manifest](0162-flight-final-tree-lift.explainer.md#verification-and-completion)
-  earns no reproducibility credit from the different Q54 and iterator
+  across builds. The [missing decoded convergence manifest](0162-flight-final-tree-lift.explainer.md#verification-and-completion)
+  earns no reproducibility credit from the different error and field projection and iterator
   digests. The saved traces keep their own provenance.
 
 P1.41, F01, F28, F58 and P5–P6 item 41 are resolved by the reported
@@ -196,5 +196,5 @@ For subsequent local profiles the [catalogue](0331-contract-catalogue.guide.md)
 and [composition register](0476-composition-coverage.guide.md) identify
 the applicable premise sets. Unsupported words, wider callback counts,
 larger cohorts and arbitrary mixed schedules remain outside the
-respective checks. No pair disposition removes the Q115 notice on
+respective checks. No pair disposition removes the exact-group audit notice on
 another binding.

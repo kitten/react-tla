@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, certify an
 unkeyed synchronous iterable whose selected iterator is a different
@@ -246,7 +246,7 @@ encoding conversion or string chunks. Require full flush, receipt,
 normal non-partial end, a retained response or published root,
 successful root service and actual fresh-cursor drains through
 first done. No failed, interrupted or resumed runs are covered.
-These premises do not restrict Q62's schedule quantifier.
+These premises do not restrict all-order coverage's schedule quantifier.
 
 ## Sources
 
@@ -284,7 +284,7 @@ order, scalar data and the alias partition in both directions.
 
 The finite walk, reservation accounting, byte-framing composition,
 local patch argument and native cursor induction are a source explanation.
-There is no Q60 cutoff for that broader source claim.
+There is no cutoff for that broader source claim.
 
 [LLP 0131 B6](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)
 adds bounded shared model and public API evidence for three exact
@@ -296,11 +296,11 @@ and does not give first-seen object yields a home or extend B1–B5.
 
 ## Rulings
 
-Q69 records the six exact [B6 profiles](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)
+Finite verification records the six exact [B6 profiles](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)
 only. Both broader producer rows stay open.
 
-Q64 remains a counted FAIL with its exact allowance. Q62 is open without a
-qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted
+Surplus-read failure remains a counted FAIL with its exact allowance. All-order coverage is open without a
+qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted
 failures.
 
 ## Verification and completion

@@ -2,8 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) row 65, pinned webpack Node main Flight
-**Date:** 2026-12-12
+**Systems:** finite verification row 65, pinned webpack Node main Flight
 
 ## Intent and status
 

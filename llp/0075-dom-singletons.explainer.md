@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** L3 DOM, singletons
-**Date:** 2026-12-04
 
 ## Intent and status
 
@@ -171,7 +170,7 @@ public DOM/effect surface; only the pin replays host calls and bindings.
 
 ## R-077
 
-Plan 7 DOM singletons (Q4). INTENDED. Singleton release ends the
+INTENDED. Singleton release ends the
 association, not the document node's lifetime. An Activity hide releases
 its singleton, a reveal reacquires it in layout, and deleting a hidden
 singleton may release it again. A reveal may also update the attributes
@@ -184,4 +183,4 @@ calls agree with LLP 0075.
 `Source packages/react-reconciler/src/ReactFiberCommitWork.js:3044@f732f2ad70f3`
 and
 `Source packages/react-reconciler/src/ReactFiberCommitWork.js:3253@f732f2ad70f3`
-supply the hide and reveal paths. No gate allowance or upstream filing.
+supply the hide and reveal paths. No gate allowance.

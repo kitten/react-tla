@@ -65,7 +65,7 @@ support during ART initialization.
 
 ## Rulings
 
-The driver records [R-289](#r-289) under [Q4](0003-sources-and-rulings.explainer.md#q4).
+The driver records [R-289](#r-289).
 
 ## Verification and completion
 
@@ -77,7 +77,7 @@ alterations are rejected per mode and source.
 
 ## R-289
 
-Q69 checked bound. ARTSurface exhausts five states for the two paths
+Checked bound. ARTSurface exhausts five states for the two paths
 and four clicks. The source renderer at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` with ART 0.10.1 and the
 published React ART, React and React DOM 19.3.1 with ART 0.10.3 agree

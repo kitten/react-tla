@@ -100,7 +100,7 @@ The suite requires the current pin builds and Bun on PATH.
 
 ## R-275
 
-Q69 checked bound under Q4. FizzPlatforms reached 36 distinct states.
+Checked bound. FizzPlatforms reached 36 distinct states.
 Four mutants remove shell readiness, omit a module hint, lose the
 postponed token or reuse a nonce. Each fails its assigned invariant.
 Each source and mode accepts twelve traces and rejects twelve nonce

@@ -300,7 +300,7 @@ describe('Q84 react-tla CLI binary', () => {
     expect(explainHelp.stdout).toContain('API name');
     const cliExplainSpec = explainHelp.stdout.match(/react-tla explain (<[^>]+>)/)?.[1];
     expect(cliExplainSpec).toBe(
-      '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|PublicModule|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>',
+      '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|PublicModule|Flight-case-ID|conformance-check-ID|API|R-NNN|rulings|category|coverage|coverage/group|GNN|package>',
     );
     expect(checkHelp.stdout).toContain('react-tla explain <key>');
     expect(checkHelp.stdout).not.toContain('pnpm check');
@@ -312,7 +312,6 @@ describe('Q84 react-tla CLI binary', () => {
     for (const [key, expected] of [
       ['useState', 'API  useState'],
       ['R-001', 'Ruling  R-001'],
-      ['Q28', 'Decision  Q28'],
       ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],
     ]) {
       const result = spawnSync(binPath, ['explain', key], { encoding: 'utf8' });

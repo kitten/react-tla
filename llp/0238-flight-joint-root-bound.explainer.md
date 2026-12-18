@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Draft
 **Systems:** Pinned webpack Node Flight production server and main client
-**Date:** 2026-12-11
 
 ## Intent and status
 
@@ -155,16 +154,16 @@ can occur in the interposed-result order.
 
 ## Rulings
 
-Eligible for [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounded positive evidence only at Joint Root 9,
+Eligible for finite verification bounded positive evidence only at Joint Root 9,
 with these three words, FIFO row-prefix schedules and three demand
-programs. No whole-row eligibility or Q60 cutoff follows. In
+programs. No whole-row eligibility or cutoff follows. In
 particular, there is no coverage here for a symbol definition after
 its reader, other DAGs or constructor outline orders, shared Date
 allocation across slots, nested Promise discovery, binary or long
 text, other iterator outcomes or programs, the zero-iterator or
 repeatable cases, other modes or hosts, or backpressure. The pinned
 replay samples byte partitions and does not check arbitrary concrete
-schedules. No Q61 renderer lift, Q62 grade, or change to shared
+schedules. No decoded convergence renderer lift, all-order coverage grade, or change to shared
 decisions or counted failures follows.
 
 ## Verification and completion

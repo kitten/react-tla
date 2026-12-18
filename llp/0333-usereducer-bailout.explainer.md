@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React client useReducer
-**Date:** 2026-12-17
 
 ## Intent and status
 
@@ -173,7 +172,7 @@ for both hosts and the pinned fault controls.
 
 ## R-169
 
-Q69 checked bound. The original profiles covered 110 dispatch cases
+Checked bound. The original profiles covered 110 dispatch cases
 and eight mount cases, reaching 119 and 9 distinct states. R-173
 supersedes the mount evidence and the inferred Strict Mode ordering.
 
@@ -208,7 +207,7 @@ and React 19.3.1 agree on both hosts in both modes.
 
 ## R-359
 
-INTENDED under Q107. An audited consumer can compare a rewrite with
+INTENDED in the contract catalogue. An audited consumer can compare a rewrite with
 `Mount` and `Dispatch` without importing the explorer's variables or
 using the queue's kind identity as `Object.is`. The primary 122 states
 include all 110 dispatch cases and four ordinary mount cases under B5

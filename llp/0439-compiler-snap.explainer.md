@@ -57,7 +57,7 @@ the reporter without updating snapshots.
 ## Rulings
 
 The driver records [R-339](#r-339) through [R-340](#r-340) under
-[Q4](0003-sources-and-rulings.explainer.md#q4).
+Evidence review.
 
 ## Verification and completion
 
@@ -71,7 +71,7 @@ and rejects two altered traces.
 
 ## R-339
 
-Q69 checked bound. CompilerSnap visits three states for one valid App,
+Checked bound. CompilerSnap visits three states for one valid App,
 one syntax error and one absent input. The fixture worker and JavaScript
 plugin at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` agree across
 modes. React and React DOM from the source build and release 19.3.1

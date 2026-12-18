@@ -1,5 +1,5 @@
 #!/bin/sh
-# Q69 finite hint/text slice and demand profiles. Usage: $0 <new report dir>
+# Finite verification finite hint/text slice and demand profiles. Usage: $0 <new report dir>
 set -eu
 flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"

@@ -7,8 +7,7 @@
 ## Intent and status
 
 A version counter returned by a hook and the text computed by a selector
-are separate observations. Check both. [Q108](0003-sources-and-rulings.explainer.md#q108)
-admits the store events in [LLP 0019](0019-external-store.explainer.md)
+are separate observations. Check both. The public contract covers the store events in [LLP 0019](0019-external-store.explainer.md)
 and a standard environment for one registered reader. The caller still
 supplies getter results and the meaning of each snapshot token. This
 model does not extract a protocol from a library's source.
@@ -115,7 +114,7 @@ Use `development` in both places for the development build.
 
 ## R-365
 
-INTENDED under Q108. A prior publish-only claim over two tokens said
+INTENDED within the public observation boundary. A prior publish-only claim over two tokens said
 nothing about real delivery, subscription changes or a separate selector
 read. The environment checks those edges at 645 generated and 181
 distinct states. Seven mutants accept an incorrect read, yield on retry, approve a rejected

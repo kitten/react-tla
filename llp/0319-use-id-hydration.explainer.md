@@ -109,7 +109,7 @@ separation flags and rejects a deliberately mismatching hydration flag.
 
 ## R-140
 
-Plan 14a, Q69. USEID HYDRATION. Everystate exhausted 37 primary,
+correspondence, finite verification. USEID HYDRATION. Everystate exhausted 37 primary,
 5 alternate and 2 zero-budget caller states. Explore up to two
 distinct path/occurrence pairs per observation, drawn from three
 pairs and two prefixes in the primary, or two pairs and one prefix

@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Pinned Flight webpack Node development transport (Q18, Q48), Node v24.12.0 writable service
+**Systems:** Pinned Flight webpack Node development transport (Node webpack, explicit configuration), Node v24.12.0 writable service
 
 ## Intent and status
 
@@ -216,7 +216,7 @@ schedules.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
 the counted failures. These fixed successful authored words do not prove general
 decoded convergence for independent producer publication orders.
 

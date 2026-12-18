@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** External-store readers and the client work loop
-**Date:** 2026-12-04
 
 ## Intent and status
 
@@ -100,7 +99,7 @@ are owned by the render/commit contract. Submissions and receipts are
 owned by concurrent updates. Store checks take only current inputs.
 Dispatch establishes outstanding sync work before admission tests it.
 Review uses saved samples and current version, not a future publication.
-Mutation consumes the result and cannot affect admission (Q7, Q8).
+Mutation consumes the result and cannot affect admission (shared interfaces, assume–guarantee reasoning).
 
 ## Sources
 
@@ -133,7 +132,7 @@ replay actions can exceed those limits.
 ## Rulings
 
 [R-001](0019-external-store.explainer.md#r-001) classifies the leaf's observed
-silent-store tear as UNDOCUMENTED ([Q6](0003-sources-and-rulings.explainer.md#q6)). B4 requires notification of
+silent-store tear as UNDOCUMENTED. B4 requires notification of
 active readers and the synchronous-work handoff in B1.
 
 ## Verification and completion

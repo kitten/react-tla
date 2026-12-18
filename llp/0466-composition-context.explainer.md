@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-This [Q116](0003-sources-and-rulings.explainer.md#q116) pilot covers GJ, GR,
+This pair assessment pilot covers GJ, GR,
 GW, JM, JR and JW from the [pair inventory](composition/pairs.tsv) and
 [assessment](0459-composition-assessment.guide.md). It describes a bounded
 caller for one root with a fixed provider spine and a retained default-memo
@@ -201,7 +201,7 @@ Weak fairness of CommitContext and the Layout step framed by PilotNext
 would suffice to service those windows in this model. The two profiles run
 without any fairness conjunct or liveness property. No fairness of
 capture, arm, abort, any Scheduler turn, clock, or delivery is supplied.
-This uses the scope of [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111)
+This uses the scope of conditional progress and weak fairness
 and leaves the [scheduler premises](0456-scheduler-environment.explainer.md#b4)
 with the caller.
 
@@ -271,10 +271,10 @@ check. There is no search cutoff theorem.
 
 ## Rulings
 
-Q116 is the authority for this pilot. The argument and joint rows are
+Pair assessment is the authority for this pilot. The argument and joint rows are
 conditional discharges for this caller. The public catalogue and
 composition notices continue to follow
-[Q114 and Q115](0458-joint-profiles.guide.md). These pairs need no
+[joint profiles and exact matching](0458-joint-profiles.guide.md). These pairs need no
 additional ruling for the stated scope.
 
 ## Verification and completion

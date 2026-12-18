@@ -111,7 +111,7 @@ production at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React
 
 ## R-257
 
-Q69 checked bound under Q4. Sixteen distinct states exhaust the cyclic
+Checked bound. Sixteen distinct states exhaust the cyclic
 binary edit relation and the separate ten-step sequence. Three mutants
 fail. Each browser process accepts nine traces and rejects nine changes
 to change presence, edit order or crossing order. Runtime credit is
@@ -119,7 +119,7 @@ limited to the named histories.
 
 ## R-258
 
-Q69 checked bound under Q4. Both the scheduler and the bridge exhaust
+Checked bound. Both the scheduler and the bridge exhaust
 36 primary and 18 alternate states. Five mutants fail. Each public run
 and each of the two additional pinned probes accepts two traces and
 rejects swapped service order and a spurious replay after clearance.
@@ -129,8 +129,8 @@ for further events is assumed.
 
 ## R-259
 
-Q4 INTENDED. The experimental hydration-change flag selects eager
+Evidence review INTENDED. The experimental hydration-change flag selects eager
 commit service on the pin. With the flag off a normal-priority callback
 services the slot. The public release exhibits the latter ordering on
-both modes. Under Q49 the two configurations retain the observed split
+both modes. Under build differences the two configurations retain the observed split
 while preserving the same retained-boundary safety rules.

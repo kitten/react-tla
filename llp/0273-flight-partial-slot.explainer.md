@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, R-094, pinned webpack Node main Flight
+**Systems:** finite verification, R-094, pinned webpack Node main Flight
 
 ## Intent and status
 
@@ -72,7 +72,7 @@ the stable handle in the halted disposition it designated. A connection
 error remains in the probe record. Two successful observations for the
 same role can compare the outcome and the within-run identity relation
 even if their receipt cuts differ. Apparent agreement on a halted handle
-in the fulfilled role supplies no Q69 credit for its missing value.
+in the fulfilled role supplies no finite verification credit for its missing value.
 R-094 requires retaining both probes and an explicit end of the
 designated program. This program issues no outstanding await.
 
@@ -135,7 +135,7 @@ are outside this model.
 
 ## Rulings
 
-This is a [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) finite receiver and observation candidate for review.
+This is a finite verification finite receiver and observation candidate for review.
 An admitted Node producer bound still needs an exact author and normal
 end schedule with the configured client, and a correspondence from
 authored occurrences through task creation or reservation to the
@@ -158,7 +158,7 @@ The Node static result here exposes a `prelude` stream. A resumable
 claim would require an independently established producer entry point,
 continuation state, and a receiver lifecycle that preserves the handles
 through that continuation. The modeled normal EOF is irreversible.
-No Q60 cutoff or Q61 lift is asserted.
+No cutoff or decoded convergence lift is asserted.
 
 ## Verification and completion
 

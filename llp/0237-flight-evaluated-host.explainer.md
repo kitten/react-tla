@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** Flight webpack Node production, React DOM production
-**Date:** 2026-12-11
 
 ## Intent and status
 
@@ -82,7 +81,7 @@ The commit projection uses the decoded types, attribute value, and
 ordered leaf types and texts, omitting keys. The real DOM assertion
 after the pinned commit checks this projection. It does not infer a
 commit from EOF or from decoder success. This is a check of one fixed
-input and mount, not a new Q61 renderer theorem.
+input and mount, not a new decoded convergence renderer theorem.
 
 TLA tree/l4/flight-wire/FlightEvaluatedHost.tla#Observed
 
@@ -139,7 +138,7 @@ all abstract prefix progressions, not all concrete host schedules.
 
 ## Rulings
 
-This [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling records a slice only. R-088 is unchanged and the broader
+This checked-bound ruling records a slice only. R-088 is unchanged and the broader
 matrix row stays open. The bound is exactly two synchronous component
 calls, three fixed HTML host
 elements, the one 141-byte word and one fresh successful mount on this
@@ -190,7 +189,7 @@ and one after demand on the already-ended stream.
 
 ## R-099
 
-Plan 9 round 3, Q69. EVALUATED HOST AND LAZY CORRESPONDENCE.
+EVALUATED HOST AND LAZY CORRESPONDENCE.
 Close the row at the [LLP 0237 synchronous profile](0237-flight-evaluated-host.explainer.md)
 and the [LLP 0248 suspended profiles](0248-flight-evaluated-host-row.explainer.md#rulings).
 The suspended bound fixes one target under section or picture, using
@@ -201,5 +200,5 @@ history-free primary commit using the existing reads. The two demand
 regimes are early Suspense and bytewise first demand after EOF. The
 bridge audit reproduced 1,321 distinct states in each configuration,
 13 faults, 24 ordinary mounts, and 24 matched probe traces. R-088 and
-the Q66 freeze stay in force. Other context and renderer programs,
+the proof reuse freeze stay in force. Other context and renderer programs,
 deeper trees, and multiple or repeated suspensions remain open.

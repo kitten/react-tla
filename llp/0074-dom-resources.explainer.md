@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** L3 DOM, resources and hoistables
-**Date:** 2026-12-04
 
 ## Intent and status
 
@@ -209,7 +208,7 @@ so release rows check public behavior only. DOM has no persistence rows.
 
 ## R-076
 
-Plan 7 DOM resources (Q4). INTENDED. Raw document head is not an atomic
+INTENDED. Raw document head is not an atomic
 view of committed resource ownership and metadata placement. The
 `dom-resources/stylesheet-wait` fixture observes a preload hint and
 then an installed stylesheet while the previous body remains visible.
@@ -224,7 +223,7 @@ installs pending links before resumption.
 explicitly reattaches metadata in layout. LLP 0074 B3 checks the whole
 settled projection and does not treat raw head observations as publication.
 This does not change LLP 0073's ordinary mutation window or add a gate
-allowance. No upstream filing.
+allowance.
 
 ## R-422
 

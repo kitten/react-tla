@@ -132,7 +132,7 @@ tests require the current Flight stamp.
 
 ## R-228
 
-Q69 checked bound under Q4. Six scenarios in two modes give 54 distinct
+Checked bound. Six scenarios in two modes give 54 distinct
 states. All four mutants fail. Each runtime variant supplies six traces
 and rejects six changes to the amount, reset count or error count.
 One submission separates invocation, pending publication and settlement.
@@ -140,14 +140,14 @@ There is no cutoff for later submissions.
 
 ## R-229
 
-Q4 INTENDED. With the synchronous outside-transition request both
+Evidence review INTENDED. With the synchronous outside-transition request both
 development builds report one warning. Both production builds stay
 silent. All four retain 7 until the requested update commits. A managed
 non-form and an unmanaged form fail the host check in all four.
 
 ## R-230
 
-Q4 UNDOCUMENTED. With null as both the host context default and
+Evidence review UNDOCUMENTED. With null as both the host context default and
 `NotPendingTransition`, a null-action transition reaches pending, then
 reports a TypeError on reading `then` from null. There is no final idle
 layout read. Both renderers reproduce this in both modes. A non-null
@@ -156,7 +156,7 @@ This is a host configuration constraint for this profile.
 
 ## R-231
 
-Q69 checked bound under Q4. Two separate submissions with four destination
+Checked bound. Two separate submissions with four destination
 variants each exhaust 32 states and catch three mutants. All four builds
 accept the eight traces and reject each altered output. This gives Node
 evidence for B4's successful stateful postbacks, with no cutoff for
@@ -164,8 +164,8 @@ further forms, argument types or deliveries.
 
 ## R-232
 
-Q4 INTENDED. With the empty manifest required by
-[Q18](0003-sources-and-rulings.explainer.md#q18), `decodeAction` rejects
+Evidence review INTENDED. With the empty manifest required by
+Node webpack, `decodeAction` rejects
 both unknown action IDs on all four builds. The application supplies
 the local handler after public reply decoding. B4 gives no credit for
 bundler loading or a successful empty-manifest `decodeAction`.

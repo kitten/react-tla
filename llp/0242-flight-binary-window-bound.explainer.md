@@ -2,12 +2,12 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q18/Q69, row 52, pinned webpack Node main production
+**Systems:** Node webpack/finite verification, row 52, pinned webpack Node main production
 
 ## Intent and status
 
 Check two successful webpack Node production profiles for native
-ArrayBuffer and all twelve Q18 view kinds at React
+ArrayBuffer and all twelve Node webpack view kinds at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. One profile combines
 nonempty root definitions with direct empty iterator items. The other
 places a nonempty window in the successful result of one native Promise.
@@ -164,7 +164,7 @@ private parser state. Owned input and authored bytes are unmutated.
 - OBSERVED B5, `Source packages/react-server/src/ReactFlightServer.js:6559@bd1b10d8245d`.
 - OBSERVED B5, `Source packages/react-client/src/ReactFlightClient.js:3789@bd1b10d8245d`.
 
-- [LLP 0097](0097-flight-wire-binary.explainer.md) supplies the Q18 dispatch
+- [LLP 0097](0097-flight-wire-binary.explainer.md) supplies the Node webpack dispatch
   inventory and binary framing argument.
 - LLP 0180 B1 and B5 distinguish definitions from stream items and
   explain why the following input, not EOF, dispatches the empty row.
@@ -203,19 +203,19 @@ The shared checker registers each mutation against a single property.
 
 ## Rulings
 
-**Proposed finite [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling for row 52's producer and observed roles
+**Proposed checked-bound ruling for row 52's producer and observed roles
 at the 26 exact profiles in B1–B4.** Across all 13 kinds this supports
 the positive root definition and same-root alias, the direct positive
 one-Promise fulfillment via a fresh definition, and the supported empty
 iterator item role with successor input. Eligibility is for those
 placements within the pinned production main response and stated FIFO
-seam. Row 52 as a whole remains open. Q62 remains open.
+seam. Row 52 as a whole remains open. All-order coverage remains open.
 
 The open residual includes other ID naming and reservation routes,
 mixed kinds, other widths and counts, other Promise and item shapes,
 other stream roles, and host progress under backpressure. Ordinary empty
 definitions and provider-stopped paths are outside this work. This is a
-finite Q69 bound with no Q60 reduction.
+checked bound with no cutoff argument reduction.
 
 ## Verification and completion
 

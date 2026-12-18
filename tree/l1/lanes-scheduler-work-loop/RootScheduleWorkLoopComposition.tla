@@ -3,7 +3,7 @@
 \* Composes RootScheduleContract (L0) upward with LaneSelection (L0),
 \* SchedulerContract (L0), ConcurrentUpdatesContract (L1),
 \* StarvationContract (L1), and ReconcilerContract (L2) on one root,
-\* without modifying LaneSelection, ConcurrentUpdates, or the Q76 class-selection modules.
+\* without modifying LaneSelection, ConcurrentUpdates, or the class-selection refinement class-selection modules.
 \* Gesture suspended commits and multi-root inter-root ordering stay in
 \* RootScheduleContract alone because the upper contracts are single-root
 \* and have no gesture lane or suspended-commit state.

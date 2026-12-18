@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node transport (Q18)
+**Systems:** Flight webpack Node transport (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 Extend the resource argument in [LLP 0107](0107-flight-ordinary-certificate.explainer.md)
 to a proposed correspondence for ordinary development renders at
@@ -199,10 +199,10 @@ uniform correspondences. No release parity follows.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
 the counted failures. The environmental premise is a hypothesis for this source
-explanation, not a public exclusion, a new legal schedule condition, or a Q60
-cutoff. The Q48 model bounds and profiles are in the configs only.
+explanation, not a public exclusion, a new legal schedule condition, or a cutoff argument
+cutoff. The explicit configuration model bounds and profiles are in the configs only.
 
 ## Verification and completion
 

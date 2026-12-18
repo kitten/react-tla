@@ -2,8 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Q69, pinned experimental webpack Node development Flight
-**Date:** 2026-12-11
+**Systems:** finite verification, pinned experimental webpack Node development Flight
 
 ## Intent and status
 
@@ -172,7 +171,7 @@ outside the checked domain.
 
 ## Rulings
 
-The complete healthy main/debug producer row closes under [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) at the union of LLP 0239's exact greetings and LLP 0244 B1–B2's two
+The complete healthy main/debug producer row closes at the checked bounds, at the union of LLP 0239's exact greetings and LLP 0244 B1–B2's two
 joint profiles, for their checked FIFO deliveries, both replay settings
 and stated demand. Credit reaches authored endpoint ownership, host
 traversal, successful ordinary fulfillment, single-shot sequence yields

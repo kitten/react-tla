@@ -119,7 +119,7 @@ checks fair progress.
 
 ## Rulings
 
-R-244 fixes the bridge's scope under Q69.
+R-244 fixes the bridge's scope beyond the checked profiles.
 
 ## Verification and completion
 
@@ -131,7 +131,7 @@ and `pnpm build flight`. Pin tests require the current Flight build stamp.
 
 ## R-244
 
-Q69 checked bound under Q4. Each model reached 588 distinct states.
+Checked bound. Each model reached 588 distinct states.
 Seven mutants failed their named properties by closing early, granting
 the return at C, delaying the fourth result, losing a retained second item,
 appending across a hole,

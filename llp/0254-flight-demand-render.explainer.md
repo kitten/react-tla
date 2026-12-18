@@ -1,9 +1,8 @@
-# Flight demand and renderer composition at the finite Q69 bound
+# Flight demand and renderer composition at the checked bound
 
 **Type:** Explainer
 **Status:** Active
 **Systems:** Flight Node client, React DOM positional renderer
-**Date:** 2026-12-11
 
 ## Intent and status
 
@@ -128,7 +127,7 @@ continue to come from LLP 0162 B5–B7.
 
 Use the exact pinned successful profiles and transport premises in the
 [LLP 0126 bound](0126-flight-iterator-producer.explainer.md#single-shot-measurements) and
-[LLPs 0143–0144 bound](0143-flight-iterator-hints.explainer.md#q69-ruling-for-llps-01430144).
+[LLPs 0143–0144 bound](0143-flight-iterator-hints.explainer.md#checked-bound-ruling-for-llps-01430144).
 The hinted comparison uses the inert dispatcher, stable receipt and
 legal re-split premises there and observes the React container.
 Demand is independent of hint effects and prior settlements.
@@ -169,10 +168,10 @@ for final reads. It does not model Fiber's scheduling algorithm.
 
 ## Rulings
 
-The bounded Composition and [Q61](0003-sources-and-rulings.explainer.md#q61) cells for LLP 0126 and LLPs
+The bounded Composition and decoded convergence cells for LLP 0126 and LLPs
 0143–0144 are satisfied for this renderer, program and observation.
 Closure uses a direct bounded transfer with the existing renderer
-boundary and needs no optional Q61 lift. Wider programs, read sets,
+boundary and needs no optional decoded convergence lift. Wider programs, read sets,
 profiles, or renderer observations require separate evidence.
 
 ## Verification and completion
@@ -213,11 +212,11 @@ matching stamps. Recorded observations below refer to the original pin.
 
 ### Results by row
 
-| Bounded row | Direct result | Proposed disposition of Composition and Q61 |
+| Bounded row | Direct result | Proposed disposition of Composition and decoded convergence |
 | --- | --- | --- |
 | [LLP 0126 B12](0126-flight-iterator-producer.explainer.md#single-shot-measurements), zero and mixed | Six pairs. All 3 or 6 positions commit the expected primary tree in each policy, including both surplus positions. | Open. The `SU` carry does not cover independent demand after the root grant. The replay covers the two endpoint policies on three partitions and leaves intermediate demand and renderer-registration interleavings open. |
-| [LLPs 0143–0144](0143-flight-iterator-hints.explainer.md#q69-ruling-for-llps-01430144), three hint placements | Nine pairs. Empty yield, terminal and one surplus render in both policies. The landmark replay grants the yield at the successor byte, before the close dispatch. | Open. In addition to the `SUH` program gap, the full cell needs a checked hint erasure and re-split that carries delivery through actual callback boundaries for all three gap profiles, including any successor-byte relocation. Comparison is of the container. |
-| [LLPs 0145/0147/0148](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148), scalar, inline record and long text | Nine pairs. Five positions render under each policy. The early terminal witness is granted by the owner C dispatch after the writer dispatch, with definition 3 also preceding writer 2 for the long text. Both surplus positions render in both policies. | Open. For `SWH` and its `SW` erasure, the full cell needs a checked link from definition/writer/owner readiness, reserved extras and the closed fast path to render registrations and submission for all admitted demand and receipt schedules. |
+| [LLPs 0143–0144](0143-flight-iterator-hints.explainer.md#checked-bound-ruling-for-llps-01430144), three hint placements | Nine pairs. Empty yield, terminal and one surplus render in both policies. The landmark replay grants the yield at the successor byte, before the close dispatch. | Open. In addition to the `SUH` program gap, the full cell needs a checked hint erasure and re-split that carries delivery through actual callback boundaries for all three gap profiles, including any successor-byte relocation. Comparison is of the container. |
+| [LLPs 0145/0147/0148](0145-flight-iterator-scalar-return.explainer.md#finite-verification-finite-ruling-for-llps-0145-0147-and-0148), scalar, inline record and long text | Nine pairs. Five positions render under each policy. The early terminal witness is granted by the owner C dispatch after the writer dispatch, with definition 3 also preceding writer 2 for the long text. Both surplus positions render in both policies. | Open. For `SWH` and its `SW` erasure, the full cell needs a checked link from definition/writer/owner readiness, reserved extras and the closed fast path to render registrations and submission for all admitted demand and receipt schedules. |
 
 Across 48 runs there were 24 all-pending fallback commits and 48
 matching primary container samples. The direct `then` witnesses had

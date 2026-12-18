@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React reconciler, Fizz Node, DOM hydration, useSyncExternalStore
-**Date:** 2026-12-03
 
 ## Intent and status
 
@@ -233,7 +232,7 @@ boundary, not an assumption that all reads were checked.
 
 ## Rulings
 
-[R-001](0019-external-store.explainer.md#r-001) stays UNDOCUMENTED under [Q6](0003-sources-and-rulings.explainer.md#q6) and qualifies INV-TEAR.
+[R-001](0019-external-store.explainer.md#r-001) stays UNDOCUMENTED under store notification premise and qualifies INV-TEAR.
 `silent-between-readers-r001` publishes `[0,1]` after a silent write.
 The unchanged first read was not offered for review. The notifying
 counterpart publishes only `[1,1]` after the write. A separate silent
@@ -270,7 +269,7 @@ planted pin variant.
 
 ## R-001
 
-Q6: UNDOCUMENTED React behaviour. A silent
+UNDOCUMENTED React behaviour. A silent
 mid-render external store write caused a torn commit on the published spike
 build. The [silent replay](../conformance/external-store-r001/trace-uses-silent.ndjson) and
 [notifying replay](../conformance/external-store-r001/trace-uses.ndjson) show the difference.
@@ -283,7 +282,7 @@ Documentation gap. The [Transition caveat](../conformance/docs-index.md) describ
 
 ## R-185
 
-Coverage ruling under Q56 for the server snapshot facet of R-123 and
+Coverage ruling under coverage audit for the server snapshot facet of R-123 and
 R-154. The primary covers five cases in two modes for 50 generated
 and 50 distinct states. The alternate keeps changed and missing for
 20 generated and 20 distinct states. Six mutants select the live
@@ -308,7 +307,7 @@ builds report a recoverable mismatch, replace the span and publish
 publish `one` then `three`. Each accepts a later write and unsubscribes
 once. This fixture tests the projection independently of any library.
 
-Q108 extends R-185 to seven cases per mode and 70 generated and
+Consumer observation extends R-185 to seven cases per mode and 70 generated and
 distinct states. The alternate remains at 20. Two additional mutants
 trust an equal counter and skip the transferred snapshot respectively.
 The pin and React 19.3.1 agree in development and production.

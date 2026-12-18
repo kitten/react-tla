@@ -2,21 +2,20 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node (Q18), an abstract renderer and the production DOM client (Q61)
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node (Node webpack), an abstract renderer and the production DOM client (decoded convergence)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 Discharge the renderer implication in
 [LLP 0093](0093-flight-wire.explainer.md#final-tree-under-fixed-render-inputs)
 for an independently checkable class of renderers. Do not infer that
 arbitrary React components belong to the class or that their decoded
 inputs agree. B5 uses the existing
-[R-088 paired replay](0093-flight-wire.explainer.md#q54-replay).
+[R-088 paired replay](0093-flight-wire.explainer.md#error-and-field-projection-replay).
 B6 checks a separate two-position DOM program under both sibling orders.
 
 ## Behaviour
@@ -120,7 +119,7 @@ progress under indefinite starvation or a claim about intermediate trees.
 
 Prose-only. This is the concrete B1–B4 witness for the non-hydrating
 R-088 root, not a new model. The bodies and lifecycle are in
-`harness/flight/flight-wire.mjs` at Q54 archive commit
+`harness/flight/flight-wire.mjs` at error and field projection archive commit
 `9a6858806bc10dc28ca185e197a2f1d10d2f72ed` (162–168, 202–212, 295–320). Use the history-free root only. Its container starts
 empty, renders once after root fulfillment, and is sampled before
 unmount. Fix the component definitions, built-ins, DOM environment,
@@ -207,7 +206,7 @@ control writes reveal position from a layout effect to retained state
 and reads that state into `output` text. Even though its initial state
 agrees, this input is neither a constant nor a congruent decoded read.
 
-The [sealed Q54 runs](0093-flight-wire.explainer.md#q54-replay)
+The [sealed error and field projection runs](0093-flight-wire.explainer.md#error-and-field-projection-replay)
 also record exact `innerHTML` for their two schedules in pin and
 19.3.1 development and production. Both start with the two fallback
 nodes, replace the first settled slot in place, and end with
@@ -303,7 +302,7 @@ tokens and diagnostic values. The renderer reads the projection and
 one common context. Completion and commit are separate. All reveal
 permutations are enabled independently, with no synchronization at
 either commit. The model does not simulate a decoder, allocate a graph,
-or compare intermediate fallback trees. The arity is a Q48 check
+or compare intermediate fallback trees. The arity is an explicit configuration check
 parameter, with alternate and zero profiles.
 
 The main and alternate profiles use two and three slots respectively.
@@ -320,9 +319,8 @@ abstract argument, not eligibility of untested React renderers.
 
 ## Rulings
 
-Q1–Q64, R-088 and the full decoded obligation are unchanged. Q62 has no
-qualified pass and Q64 remains a counted FAIL. The [decision
-index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures. Still needed are the
+Earlier assumptions, R-088 and the full decoded obligation are unchanged. All-order coverage has no
+qualified pass and surplus-read failure remains a counted FAIL. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures. Still needed are the
 general producer schedule and decoder correspondence and the uncovered
 compositions listed in LLP 0093. No renderer theorem proves framing, writer
 placement or completion, identity and revival across mixed graphs, or
@@ -332,15 +330,15 @@ correctness of stream, error, cancellation, module or sideband compositions.
 
 At bd1b10d8245d, `pnpm flight render-service` checks sixteen paired renderer programs. Reversing siblings and recording a commit with an owed read violate `PrimaryCommit`. These are R-129 observations.
 
-B5 uses the Q54 archive `SHA256SUMS` digest
+B5 uses the error and field projection archive `SHA256SUMS` digest
 `bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`
 and the pinned source. Verify the digest and the entries in
-`SHA256SUMS` under `.react/flight-wire-scope/q54/` as described in
-[the Q54 evidence](0093-flight-wire.explainer.md#wire-replay-results). Run the
+`SHA256SUMS` in the sealed error archive as described in
+[the error and field projection evidence](0093-flight-wire.explainer.md#wire-replay-results). Run the
 reference and pairing checks on the tracked checkout. The matching
 R-088 projection can be replayed at `de1068dc` with
-`pnpm exec node scripts/check-flight-r088-conformance.mjs "$q54"`,
-where `q54` is the sealed directory. It checks the two live traces
+`pnpm exec node scripts/check-flight-r088-conformance.mjs "$sealed_errors"`,
+where `sealed_errors` is the sealed directory. It checks the two live traces
 and expects rejection of the two edited traces.
 
 For the earlier abstract check, the prior evidence manifest

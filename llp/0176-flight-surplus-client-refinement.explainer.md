@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production client (Q18)
+**Systems:** pinned webpack Node main production client (Node webpack)
 
 ## Intent and status
 
@@ -11,7 +11,7 @@ LLP 0155 B11 defines `FlightSurplusClient` and its mapping `SN` to
 this LLP are historical evidence. They checked the client refinement,
 laws on the image, layout-to-word obligations, read order, submitted
 bounds and several live-core bindings under the hypotheses listed
-below. They supply no all-size Plan 9 guarantee under Q69.
+below. They supply no all-size Flight guarantee beyond the checked profiles.
 
 Current checked credit for the transport link is `Transport` and
 `TransportSteps` on the two `FlightEntryTransportLive` profiles in
@@ -134,11 +134,11 @@ and the other writer guards already exclude a reachable `W` after
 
 A failed proof shows only that the proof uses the edited text.
 
-### B4: No Q60 cutoff for this obligation
+### B4: No cutoff for this obligation
 
 Prose-only.
 
-The Q60 reduction test of the
+The cutoff argument reduction test of the
 [all-orders support note](0090-flight.explainer.md#wire-schedule-obligations)
 needs each violating step to map to a checked violating step. No such
 map was found for this obligation, for these reasons:
@@ -159,8 +159,8 @@ map was found for this obligation, for these reasons:
 
 The finite compositions of LLP 0155 B11 and B12 start from producer
 `Init` at fixed small profiles. They do not cover these dimensions.
-B2 records the historical TLAPS check. Q69 does not give that run
-current Plan 9 credit. The every-size client refinement remains open.
+B2 records the historical TLAPS check. Finite verification does not give that run
+current Flight credit. The every-size client refinement remains open.
 
 ### B5: What the proof carries and its limits
 
@@ -201,7 +201,7 @@ and the stronger goal `[](SNP!ProvedLaws /\ qwi = 0)`.
   client is the prose of LLP 0155 B2–B7.
 - No liveness, completion, delivery, callback order, EOF, `then` with
   only a reject function, or error case.
-- No Q60 cutoff and no Q62 qualified pass.
+- No cutoff and no a pass for all arrival orders.
 
 ### B6: The layout entry word satisfies the producer certificate
 
@@ -374,7 +374,7 @@ prefix and `DecRows` to its dispatched prefix. The entry
   with no writer. The historical `FlightSurplusYieldClientProof` run applied that publication certificate and `LiveBinding` to the client. Under
   the live layout assumptions and `Want \in Nat`, the historical `YieldClientLaws` run targeted `SC!SN!Spec` and the ten B13 laws on `CSpec`. The historical derivation used the prefix statements for
 `WordNext` and the live read gate for `Idle`. The arbitrary-size
-transfer remains open under Q69. It does not prove symbolic reachability, liveness or source
+transfer remains open beyond the checked profiles. It does not prove symbolic reachability, liveness or source
   correspondence.
 - B6 does not cover the read order of LLP 0178 B5. The historical B6 theorem targeted the producer invariant for the
   entry word. It does not show a
@@ -472,7 +472,7 @@ read (alternate); a hint read that appends to `dec` (`Transport`).
 - The transport step premise is checked here at two finite profiles
   of `FlightIteratorHintsFlush`. R-110 records those bounds. B9 records
   a historical TLAPS result for the core `Spec`. The every-size live
-  transport claim remains open for Plan 9.
+  transport claim remains open for Flight.
 - The compositions extend the live module, restrict its steps by
   `JobNext`, and add client steps that leave all core `vars` unchanged.
   The finite check does not use the composition constants.
@@ -481,7 +481,7 @@ read (alternate); a hint read that appends to `dec` (`Transport`).
   `Spec`. For a composition, `NReg = Done` is its assumption
   `NReg = QNReg`, a hand step. The live row hypotheses of B6 are still
   by hand.
-- No source transfer, no Q62 qualified pass and no Q60 cutoff.
+- No source transfer, no a pass for all arrival orders and no cutoff.
 
 **Finite pressure handoff probe.** The R-110 primary configuration
 models publication at the flush handoff and lets the client read a
@@ -505,7 +505,7 @@ Everystate 0.4.7 reached a pressure stop at state 22 with the first
 regular entry still unread and entries 2 and 3 awaiting handoff.
 This witnesses the reorder opportunity in the finite model. Runtime
 correspondence for additional byte cuts and arbitrary mixed programs
-remains open under Q62.
+remains open under all-order coverage.
 
 ### B8: The dispatched rows are a producer state, with a checked bound
 
@@ -516,7 +516,7 @@ The archived B6 theorem targeted the producer invariant on prefixes
 of the live entry word.
 The historical B7–B8 checks concerned decoded IDs as a prefix of
 submitted entries, including the bound `n ≤ NReg`. Their every-size
-transfer is outside the current Plan 9 checked credit.
+transfer is outside the current Flight checked credit.
 
 **The join.** `Bridge` of `FlightSurplusDispatchBridgeProof`: assume
 `LiveRowConsts` of B6, `TOK(s, n)` of B7 for some `s` and `n`, and
@@ -605,7 +605,7 @@ the edited text.
   `FlightRecordReturnDemand` implies `Init`, and each step of `DNext` is
   a `Next` step or keeps `vars`. So each step meets `[Next]_vars`.
 - The core covers `Spec`, not `FairSpec`.
-- No source transfer, no Q62 qualified pass and no Q60 cutoff.
+- No source transfer, no a pass for all arrival orders and no cutoff.
 
 ### B9: Historical check of the live-count transport relation
 
@@ -616,7 +616,7 @@ The archived proof run is historical evidence.
 
 B7 and B9 record the historical TLAPS read-order and transport-step
 results for the core of B8. R-110 records the two finite transport
-profiles. The every-size extension remains open under Q69.
+profiles. The every-size extension remains open beyond the checked profiles.
 
 **The live count.** `NSub` is the count of the live module
 `FlightEntryTransportLive`: `Len(RIds(wire \o sub))`. `RIds` is the
@@ -707,7 +707,7 @@ stuttering on `zvars` also leaves `vars` unchanged. `TextCore` therefore
 was checked historically for `CSpec => Spec`. The historical
 `TextBinding` theorem applied `LiveBinding` to text `CSpec`. Its
 statement did not require a finite profile or text-only constant.
-The general live transfer remains open under Q69.
+The general live transfer remains open beyond the checked profiles.
 
 The archived `LiveDone` derivation took the live record/text assumption
 `NReg = QNReg /\ RPair = QRPair` as a hypothesis and targeted
@@ -728,13 +728,13 @@ the use of `LiveBinding`, shift the count, or require singleton units.
   The row premises are false for the record writer with `RetP = 0`.
 - `TextBinding` does not check the record surplus client's `CSpec`.
 - The core covers `Spec`, not `FairSpec`. B9 gives no liveness.
-- No source transfer, no Q62 qualified pass and no Q60 cutoff. The two
+- No source transfer, no a pass for all arrival orders and no cutoff. The two
   finite profiles of B7 are regression checks, not a cutoff.
 
 ### B10: Record widths and the writer row ID of the live jobs
 
 Prose-only. No checker configuration names this rule. The archived proof run is historical evidence for the symbolic
-obligations. B10 claims no Q60 cutoff.
+obligations. B10 claims no cutoff.
 
 B6 needs two facts about the constants of `FlightYieldJobs` under the
 live substitution of `ER`: each record item has a positive natural
@@ -837,7 +837,7 @@ selection. Their models are checked above, and the agreement of
 - `FlightReturnDemand`, `FlightReturnCertificate` and
   `FlightRecordReturnCertificate` also define `U == 2 + PTotal`. Only
   the definition in `FlightRecordReturnDemand` is pinned.
-- No source transfer, no Q62 qualified pass and no Q60 cutoff.
+- No source transfer, no a pass for all arrival orders and no cutoff.
 
 ### B11: From the audited text prefix to the live surplus client
 
@@ -868,17 +868,17 @@ actions and stutters to stutter on the client projection. `TextClientSpec`
 uses `TextJoined` and `TextBinding` to supply the certificate hypotheses
 on the behavior. The historical `TextClientLaws` run used the client refinement and B5 to target `SC!SN!Spec` and the ten live `MappedLaws` under those hypotheses.
 
-The symbolic run is historical. No Q60 cutoff establishes the arbitrary-size text transfer. The two finite text configurations and
+The symbolic run is historical. No cutoff establishes the arbitrary-size text transfer. The two finite text configurations and
 their controls are regressions. This proof does not show that any
 schedule or witness is reachable, that React supplies the model
-behaviors, or that they complete fairly. It gives no Q62 qualified pass.
+behaviors, or that they complete fairly. It gives no a pass for all arrival orders.
 
 ### B12: The live plain return has certified prefixes
 
 Prose-only. No checker configuration names this rule.
 The archived proof run is historical evidence.
 
-**Q60 first.** Deleting an item or a field changes subsequent entry
+**cutoff argument first.** Deleting an item or a field changes subsequent entry
 positions, definition IDs, or the writer ID. A smaller flush can also
 change which chunks fall on either side of a pressure cut. There is no
 known violation-preserving reduction for these concrete rows and steps.
@@ -905,8 +905,8 @@ as the submitted word.
 certificate and its post-state prefix to derive `WordNext` when a
 live read appends a decoded row. The pinned read gate supplies
 `Idle`. The archived `PlainClientLaws` run applied B5 to target `SC!SN!Spec` and the ten B13 mapped safety laws, with the live plain hypotheses including `Want = 0`. This does not include `ExcludeWitness` or prove
-symbolic reachability, source transfer, completion, liveness, a Q60
-cutoff or a Q62 qualified pass.
+symbolic reachability, source transfer, completion, liveness, a cutoff argument
+cutoff or a pass for all arrival orders.
 
 <a id="b13"></a>
 ### B13: Compare controller observations at each dispatch and read
@@ -974,7 +974,7 @@ and B9 for the distinct B12 claims.
 
 ## Rulings
 
-No ruling is added or changed. No [Q60](0003-sources-and-rulings.explainer.md#q60) cutoff and no Q62 qualified pass.
+No ruling is added or changed. No cutoff and no a pass for all arrival orders.
 
 ## Verification and completion
 

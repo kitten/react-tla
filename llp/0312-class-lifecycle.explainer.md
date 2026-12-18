@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React class components, visible client roots
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -206,7 +205,7 @@ that combined behavior.
 
 ## R-131
 
-Plan 13, Q69. FINITE CLASS PREPARATION, LIFECYCLE AND FOLLOW-UP.
+package, finite verification. FINITE CLASS PREPARATION, LIFECYCLE AND FOLLOW-UP.
 The main lifecycle profile admits three attempts and the alternate
 two. The configs fix the command alphabet and cover one class
 lifetime, including mount, update and removal. Everystate exhausted

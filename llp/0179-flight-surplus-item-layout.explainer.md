@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** pinned webpack Node main production client (Q18)
+**Systems:** pinned webpack Node main production client (Node webpack)
 
 ## Intent and status
 
 The live producers obtain `EStart` from `FlightItemLayout`, which
 defines the shared recurrence. B2 records a historical TLAPS run on
-that recurrence. It carries no every-size Plan 9 credit under Q69.
+that recurrence. It carries no every-size Flight credit beyond the checked profiles.
 B3 explains the proposed instance step.
 
 [R-109](0090-flight.explainer.md#r-109) records the fixed
@@ -143,11 +143,11 @@ core and one edits the hypothesis. Each must make its named theorem fail:
 
 A failed proof shows only that the proof uses the edited text.
 
-### B5: Q60 review
+### B5: cutoff argument review
 
 Prose-only.
 
-**Cutoff status.** B2 records historical TLAPS evidence. A Q60
+**Cutoff status.** B2 records historical TLAPS evidence. A cutoff argument
 cutoff for model checking the live layout at every size remains open.
 
 **What an item-removing projection cannot keep.** A finite check of the
@@ -166,7 +166,7 @@ is not the identity on any of these values:
 
 So a violation at size `n` maps to a smaller size only under a renaming
 of indices, ordinals and IDs. No property is shown to be invariant under
-that renaming, and no such projection is claimed. B2 records historical layout evidence. The Q60 cutoff for layout,
+that renaming, and no such projection is claimed. B2 records historical layout evidence. The cutoff for layout,
 `DefId`, and individual entry rows remains open.
 
 ### B6: Open transfers from the historical layout check
@@ -190,7 +190,7 @@ R-109 covers the configured profiles. The general instance remains open.
   link to the abstract producer of LLP 0178.
 - No read order of the transport and decoder, and no source closure.
 - No proof of the local `ELast` and `ItemOf` of `FlightPublicationBlocks`.
-- No Q60 cutoff and no Q62 qualified pass.
+- No cutoff and no a pass for all arrival orders.
 
 <a id="b7"></a>
 ### B7: Compare submitted entries with the live layout operators
@@ -237,7 +237,7 @@ producers.
 
 ## Rulings
 
-No ruling is added or changed. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B5. No Q60 cutoff and no Q62
+No ruling is added or changed. Cutoff argument governs B5. No cutoff and no all-order coverage
 qualified pass.
 
 ## Verification and completion

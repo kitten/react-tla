@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Pinned Flight webpack Node development transport (Q18, Q48)
+**Systems:** Pinned Flight webpack Node development transport (Node webpack, explicit configuration)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 Extend [LLP 0119](0119-flight-split-greeting.explainer.md) without changing
 its words. Main cannot drain with a debug suffix still owed by React.
@@ -206,16 +206,16 @@ varies all four dimensions.
 
 ## Rulings
 
-This evidence supplies no Q62 qualified pass, Q60 cutoff or round-wide
-convergence claim. [Q70](0003-sources-and-rulings.explainer.md#q70-plan-9-landing) records the
-accepted Round 3 landing at the checked bounds with the counted Q64 and
-Q65 failures. The general arrival-order claim is outside the credited
-scope. [R-153](0090-flight.explainer.md#r-153) records the final Q69
+This evidence supplies no a pass for all arrival orders, cutoff or round-wide
+convergence claim. Flight scope records the
+accepted the bounded delivery checks at the checked bounds with the counted surplus-read failure and
+Late-pipe failure failures. The general arrival-order claim is outside the credited
+scope. [R-153](0090-flight.explainer.md#r-153) records the final finite verification
 disposition of R-103–R-107. Automatic safety review stopped the
 R-104 Row 70 runtime check. Separately, the executable profile remains
 outside landed ancestry, so the landed corpus has no executable Row 70
 checker. Row 70 earns no positive runtime correspondence credit.
-[Q71](0003-sources-and-rulings.explainer.md#q71-push-completed-work)
+Repository workflow
 allows pushing completed work and fast-forwarding main on this private
 repository. LLP 0121 separately treats one late debug reservation at main
 exhaustion.

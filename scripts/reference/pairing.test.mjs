@@ -1,5 +1,5 @@
 import { execFile, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
@@ -129,14 +129,14 @@ test('every ruling has one resolution and one matching evidence anchor in text a
   expect(counts.size).toBe(0);
   expect(lookup('R-032')).toContain('Status  SUPERSEDED');
   expect(lookup('R-157')).toContain('Status  FIXED-ON-PIN');
-  expect(lookup('Q119')[0]).toContain('Decision  Q119');
+  expect(lookup('Q119')).toBeUndefined();
 });
 
-test('retired IDs stay out of the ledger and external findings concern React', () => {
+test('retired IDs stay out of the ledger and upstream bugs concern React', () => {
   expect(lookup('R-371')).toBeUndefined();
   expect(lookup.unknownProof('R-371')).toBe('Ruling R-371 is retired.');
   expect(listRulings().some(row => row.id === 'R-371')).toBe(false);
-  const external = listRulings({ status: 'EXTERNAL-FINDING' });
+  const external = listRulings({ status: 'UPSTREAM-BUG' });
   expect(external).toHaveLength(13);
   expect(external.every(row => row.category === 'REACT-BUG')).toBe(true);
 });
@@ -152,8 +152,8 @@ test('old category names select canonical records and status filters apply indep
     expect(lookup(alias)).toEqual(lookup(category));
     expect(JSON.parse(lookup(alias)[0])).toEqual(selected);
   }
-  expect(listRulings({category: 'CONTRACT-VIOLATION', status: 'EXTERNAL-FINDING'})).toEqual([]);
-  expect(listRulings({category: 'MODEL-CORRECTION', status: 'EXTERNAL-FINDING'})).toEqual([]);
+  expect(listRulings({category: 'CONTRACT-VIOLATION', status: 'UPSTREAM-BUG'})).toEqual([]);
+  expect(listRulings({category: 'MODEL-CORRECTION', status: 'UPSTREAM-BUG'})).toEqual([]);
 });
 
 test('LLP 0000 B4 links the input scope survey and Flight reply and action profiles', () => {
@@ -234,12 +234,12 @@ test('inventory totals and linked closures agree with their proofs and replays',
   expect(summary.match(/\bG\d+\b/g).sort()).toEqual([...indexed].sort());
 });
 
-test('proof lookup cites local draft evidence only when available', () => {
+test('proof lookup omits internal draft links even in a source checkout', () => {
   expect(lookup('R-407')).toContain('Cited  conformance/queue-five.tsv');
   for (const [key, path] of [['0138#b1', 'docs/support/react-bug-q65-draft.md#evidence'],
     ['0477#b1', 'docs/support/react-docs-r412-draft.md']]) {
     const lines = lookup(key);
-    expect(lines.includes('Cited  ' + path)).toBe(existsSync(path.split('#')[0]));
+    expect(lines.includes('Cited  ' + path)).toBe(false);
     expect(lines.some(line => line.startsWith('Cited  conformance/react-bug-'))).toBe(false);
   }
 });
@@ -414,7 +414,7 @@ test('explain follows the focused zero profiles to their own shell recipes', asy
   }
 });
 
-const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, public module, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, rulings, ruling category, QNN, Flight case ID, full conformance check ID.';
+const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, public module, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, rulings, ruling category, Flight case ID, full conformance check ID.';
 
 test.each([
   ['usereducer', 'Unknown proof: usereducer\nDid you mean: useReducer?'],
@@ -568,7 +568,7 @@ test('commit errors disclose the separate caller, semantics and limits', () => {
   }
 });
 
-test('explain supports Q85 API names, rulings, decisions, and Module#Operator (read-only, no new flags)', async () => {
+test('explain supports Q85 API names, rulings, and Module#Operator (read-only, no new flags)', async () => {
   const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
 
   // API name: useState maps to multiple rules of the same kind and prints them all.
@@ -664,7 +664,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
     expect(effects).toContain('0016#b5, 0040#b4');
     expect(effects).toContain('Public contract  RenderCommitContract  public/contracts/RenderCommitContract.tla');
   }
-  expect(lookup('useMemo').join('\n')).toContain('Public contract  none (no mapped contract is a public library interface under Q75, Q107 and Q108)');
+  expect(lookup('useMemo').join('\n')).toContain('Public contract  none (no mapped contract is a public library interface)');
   const labels = lookup('useDebugValue').join('\n');
   expect(labels).toContain('Rules  0400#b1, 0400#b2, 0400#b3');
   expect(labels).toContain('Ruling  R-200');
@@ -678,7 +678,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(r001Text).toContain('Ruling  R-001  llp/0019-external-store.explainer.md:');
   expect(r001Text).toContain('Anchor  llp/0019-external-store.explainer.md#r-001');
   expect(r001Text).toContain('Category  UNDOCUMENTED  llp/0003-sources-and-rulings.explainer.md:');
-  expect(r001Text).toContain('Q6: UNDOCUMENTED React behaviour.');
+  expect(r001Text).toContain('UNDOCUMENTED React behaviour.');
   expect(run('R-001')).toMatchObject({ status: 0, stdout: r001Text + '\n', stderr: '' });
 
   expect(lookup('R-158').join('\n')).toContain('Category  REACT-BUG');
@@ -691,17 +691,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(fallback).toContain('Category  MODEL-CORRECTION');
   expect(fallback).toContain('SuspenseTransitionsEnvironment');
 
-  // Decision ID: Q28 (table row) and Q69 (subheading)
-  const q28 = lookup('Q28');
-  expect(q28).toBeDefined();
-  const q28Text = q28.join('\n');
-  expect(q28Text).toContain('Decision  Q28  llp/0003-sources-and-rulings.explainer.md:');
-  expect(q28Text).toContain('Anchor  llp/0003-sources-and-rulings.explainer.md#q28');
-  expect(q28Text).toContain('UpdateQueueContract');
-  expect(q28Text).toContain('Effect  Plan 2 contract and LLP 0010');
-  expect(run('Q28')).toMatchObject({ status: 0, stdout: q28Text + '\n', stderr: '' });
-  expect(lookup('Q69').join('\n')).toContain('Decision  Q69  llp/0003-sources-and-rulings.explainer.md:');
-  expect(lookup('Q90').join('\n')).toContain('Decision  Q90  llp/0003-sources-and-rulings.explainer.md:');
+  for (const id of ['Q28', 'Q69', 'Q90']) expect(lookup(id)).toBeUndefined();
 
   // Module#Operator: UpdateQueueContract#Publish (and full path)
   const publish = lookup('UpdateQueueContract#Publish');
@@ -718,7 +708,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(publishText).toContain('Operator source tag  COMMENTED  public/contracts/UpdateQueueContract.tla:52');
   expect(publishText).toContain('Contract source tag  DOCUMENTED  public/contract-catalogue.json');
   expect(publishText).toContain('Rule  0010#b3');
-  expect(publishText).toContain('Bound ruling  R-127 (Q69 checked bound)');
+  expect(publishText).toContain('Bound ruling  R-127 (Checked bound)');
   expect(publishText).not.toMatch(/R-002|R-003/);
   const calculate = lookup('UpdateQueueContract#Calculate').join('\n');
   expect(calculate).toContain('Operator source tag  DERIVED  public/contracts/UpdateQueueContract.tla:38');
@@ -814,10 +804,7 @@ test('explain rejects a key that matches more than one kind (checked property an
 
   expect(lookup.unknownProof('externalstorecontract#publicread')).not.toContain('ExternalStoreContract#PublicRead');
   expect(lookup.unknownProof('useReducr')).toContain('Did you mean: useReducer?');
-  const suggestions = lookup.unknownProof('q28').split('\n')[1].slice('Did you mean: '.length, -1).split(', ');
-  expect(suggestions[0]).toBe('Q28');
-  expect(suggestions).toHaveLength(5);
-  for (const key of suggestions) expect(lookup(key)).toBeDefined();
+  expect(lookup.unknownProof('q28')).not.toContain('Q28');
 
   // Non-colliding keys of single kinds still succeed.
   expect(lookup('ExternalStoreContract#Reads')).toBeDefined();
@@ -903,7 +890,7 @@ test('explain shows profile bounds, safety or progress, checked at bounds, sourc
 
 test('API and package summaries keep the boundaries of the checked profiles', async () => {
   const summary = key => lookup(key).join('\n');
-  expect(summary('react-native-renderer')).toMatch(/Paper.*Q17/);
+  expect(summary('react-native-renderer')).toMatch(/Paper.*LLP 0003/);
   expect(summary('react')).toMatch(/core API map.*R-154.*R-346/);
   expect(summary('useId')).toContain('0433#b2, 0433#b3');
   expect(summary('useId')).toContain('pinned debug dispatcher');

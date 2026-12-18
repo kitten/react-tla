@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node client and server (Q18)
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node client and server (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 This supplement to [LLP 0093](0093-flight-wire.explainer.md) and
 [LLP 0096](0096-flight-wire-collections.explainer.md) describes a binary leaf
@@ -194,9 +193,9 @@ equal-byte objects.
 
 The kind and byte window are already the binary observations in
 [LLP 0093](0093-flight-wire.explainer.md). This supplement separates
-those observations from backing representation under Q52. It finds
-no additional identity or content projection requiring Q53 or Q54.
-[Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
+those observations from backing representation under backing-buffer projection. It finds
+no additional identity or content projection requiring ordinary-record projection or error and field projection.
+Decoded convergence governs the separate final-tree implication.
 
 ## Verification and completion
 

@@ -2,8 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Q69, pinned webpack Node main Flight
-**Date:** 2026-12-11
+**Systems:** finite verification, pinned webpack Node main Flight
 
 ## Intent and status
 
@@ -101,7 +100,7 @@ model state. The probe does not instrument response internals.
 ## Rulings
 
 The successful ordinary object ReadableStream producer row earns **partial
-[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounded credit** for the compatible positive authors below. The
+Finite verification bounded credit** for the compatible positive authors below. The
 full row remains open and contributes no additional counted producer
 closure. The disposition combines separate finite checks on the same
 pinned webpack Node main endpoint, with normal producer and Blob
@@ -184,7 +183,7 @@ authors remain under the LLP 0163 source premises, including larger
 ready-item trees, other head positions and successor counts. The
 production ready-model successor evidence and development direct
 successor evidence do not extend B7 to a ready model after the head.
-The bounded credit changes neither a Q60 cutoff nor a Q62 outcome.
+The bounded credit changes neither a cutoff nor an all-order coverage outcome.
 
 ## Verification and completion
 
@@ -287,7 +286,7 @@ observes row receipt and reader settlement.
 
 ## R-101
 
-Plan 9 round 3. ROW 65 ZERO-LENGTH OWNED-VIEW HEADER-CUT
+ROW 65 ZERO-LENGTH OWNED-VIEW HEADER-CUT
 CORRESPONDENCE. LLP 0163 supplies the conditional installation-before-
 owner argument. Checked coverage does not include the production ready
 prefix, B7 ready prefix, or production ready successor. At the header

@@ -1,7 +1,7 @@
 ----------------------- MODULE FlightRejectingXReceipt -----------------------
 \* LLP 0140: complete receipt of FlightRejectingXFlush under producer, flush
 \* and dispatch fairness. Calls are demand and have no fairness.
-\* LLP 0140 B3-B5 give a prose measure argument. Under Q67-Q69 these
+\* LLP 0140 B3-B5 give a prose measure argument. Under finite verification these
 \* checks cover fixed profiles.
 EXTENDS FlightRejectingXFlush
 

@@ -1,6 +1,6 @@
 # React API source index
 
-The [Plan 14a source reading](../llp/0315-children-traversal.explainer.md#core-api-evidence) records the earlier
+The [correspondence source reading](../llp/0315-children-traversal.explainer.md#core-api-evidence) records the earlier
 pinned core and renderer API baseline.
 
 Pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.

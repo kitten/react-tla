@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** L3 noop mutation and persistence
-**Date:** 2026-12-04
 
 ## Intent and status
 
@@ -133,7 +132,7 @@ modeled at reset, not at the first in-window write.
 
 ## Rulings
 
-R-072 applies to cleanup reads. No new ruling or upstream filing.
+R-072 applies to cleanup reads. No new ruling.
 
 ## Verification and completion
 

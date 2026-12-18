@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Draft
 **Systems:** Flight producer, Node FIFO delivery and ordinary reader
-**Date:** 2026-12-11
 
 ## Intent and status
 
@@ -139,7 +138,7 @@ the root supplies the shared address before either result is published.
 
 ## Rulings
 
-[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) records bounded producer and observed-role closure for only the two authors and four words
+Finite verification records bounded producer and observed-role closure for only the two authors and four words
 above, their FIFO row-prefix schedules, and the five designated
 observations under normal accepting Node service. This is separate
 from a cutoff for the matrix row. It neither changes the shared ruling

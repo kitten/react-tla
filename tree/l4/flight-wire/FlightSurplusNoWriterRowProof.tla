@@ -1,6 +1,6 @@
 -------------------- MODULE FlightSurplusNoWriterRowProof --------------------
 \* LLP 0176 B6: the no-writer entry map of FlightPublicationBlocks.
-\* Q60 supplies no cutoff: deleting an item or definition can shift later
+\* The reduction supplies no cutoff: deleting an item or definition can shift later
 \* row ordinals and counted IDs. No violation-preserving reduction is known.
 \* The pinned slice is constant-level. NoWriterWord checks the authored
 \* prefixes with empty dispatch, not live steps, reachability or fairness.

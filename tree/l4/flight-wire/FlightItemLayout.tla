@@ -4,7 +4,7 @@
 \* at entry 3, after the start and root model rows. FlightPublicationBlocks,
 \* FlightReturnDemand and FlightSurplusEntryRows instance it with the item
 \* count and widths. R-109 records fixed importing checks. The historical
-\* TLAPS result in FlightItemLayoutProof carries no broader Plan 9 credit.
+\* TLAPS result in FlightItemLayoutProof carries no broader Flight credit.
 EXTENDS Naturals
 
 CONSTANTS

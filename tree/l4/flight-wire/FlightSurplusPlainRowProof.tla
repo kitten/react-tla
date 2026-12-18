@@ -1,6 +1,6 @@
 ----------------------- MODULE FlightSurplusPlainRowProof -----------------------
 \* LLP 0176 B6: the plain writer of FlightReturnDemand, with RetP = 0.
-\* Q60 does not give a cutoff here: removing an item or definition shifts
+\* The reduction does not give a cutoff here: removing an item or definition shifts
 \* later entry positions, definition IDs, or U. No violation-preserving
 \* reduction is known for these exact row fields, so prove equality directly.
 \* The runner pins the live declarations. This slice has no producer or

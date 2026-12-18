@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node main production transport and client (Q18)
+**Systems:** Flight webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 Give a fixed-input witness with different first writers, not a
 permutation of one encoded word. Unlike the competing outcomes that
@@ -251,7 +251,7 @@ producer words, or history-sensitive rendering.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
 the counted failures.
 
 ## Verification and completion

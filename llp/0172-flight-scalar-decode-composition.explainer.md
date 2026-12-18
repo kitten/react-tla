@@ -29,7 +29,7 @@ Keep three results apart:
   client step ends in the abstract step of the mapped start state, with
   the LLP 0165 operators, and `ClientWF` holds again. Each wake starts
   in an admitted LLP 0170 state and keeps `RefReleaseLemma`. B4 gives a
-  hand Q60 argument that the universe keeps every violation of any size.
+  hand cutoff argument that the universe keeps every violation of any size.
 - **Modelled projection (B1–B2).** Each action names one source
   statement or one call. The binding is a hand reading of the pinned
   text. Premises D1, W0, O1, P7 and P8 are not checked.
@@ -38,7 +38,7 @@ Keep three results apart:
   related to the source by this LLP.
 
 This LLP does not close a coverage unit, a producer row or an iterator
-cell. It does not give Q62 coverage or a whole-source refinement. Status
+cell. It does not give all-order coverage coverage or a whole-source refinement. Status
 is Draft.
 
 ## Behaviour
@@ -256,7 +256,7 @@ A later composition can use B3 for each delivery step of a run, with
 LLP 0169 B3 for the producer steps. The run then maps to an LLP 0165 run
 with the same labels, if it discharges D1, W0, O1, P7 and P8 and the
 B4 induction for producer steps. B3 does not give the transfer of
-`CompletedAgrees` to the source and does not close Q62.
+`CompletedAgrees` to the source and does not close all-order coverage.
 
 ## Sources
 
@@ -285,7 +285,7 @@ B4 induction for producer steps. B3 does not give the transfer of
 
 ## Invariants
 
-None. B3 is a step refinement for Q62 work, not a pass of the round-trip
+None. B3 is a step refinement for all-order coverage work, not a pass of the round-trip
 invariant.
 
 ## Model
@@ -322,7 +322,7 @@ Mutants, each caught by `DecodeRefines` unless named:
 
 ## Rulings
 
-None. This LLP uses [Q60](0003-sources-and-rulings.explainer.md#q60) and Q62 as ruled.
+None. This LLP uses cutoff argument and all-order coverage as ruled.
 
 ## Verification and completion
 

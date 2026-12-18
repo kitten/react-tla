@@ -6,7 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { alphabet, wordKey } from '../replay/explore.mjs';
 import { transitionPositions } from '../../harness/adapter/transition-counter.mjs';
 import {
-  isCollectionAliasId, matchesCollectionAliasFailure,
+  flightCitations, sourceCitations, isCollectionAliasId, matchesCollectionAliasFailure,
   latePipeOwedItemId, matchesLatePipeOwedItemFailure, matchesRejectingRepeatableFailure, rejectingRepeatableId,
   matchesNativeConstructorAliasFailure, nativeConstructorAliasId,
 } from './flight-wire-findings.mjs';
@@ -100,16 +100,19 @@ function checkInventory(checks, { reports, variants, complete }, expected) {
 
 export async function evaluateGate(checks, options, expected) {
   if (arguments.length >= 3) checkInventory(checks, options, expected);
-  const allowed = JSON.parse(await readFile(new URL('conformance/allowed.json', root), 'utf8'));
+  const path = sourceCitations ? 'conformance/allowed.json' : 'conformance/allowed.public.json';
+  const allowed = JSON.parse(await readFile(new URL(path, root), 'utf8'));
   const rulings = new Map();
-  const decisions = loadLLPs(fileURLToPath(root), rulings).get('0003').text;
+  const docs = loadLLPs(fileURLToPath(root), rulings);
   const citations = new Set(rulings.keys());
-  const sections = decisions.split(/^## Decisions$/m);
-  if (sections.length !== 2) throw new Error('Expected one Decisions section in LLP 0003');
-  const records = sections[1].split(/^## /m, 1)[0];
-  for (const [, id] of records.matchAll(/^\| (Q\d+[a-z]?|NS|Driver) \|/gm)) {
-    if (citations.has(id)) throw new Error(`Duplicate decision ${id} in LLP 0003`);
-    citations.add(id);
+  for (const [id, anchor, citation] of [
+    ['0130', 'b8', flightCitations.surplus],
+    ['0138', 'b6', flightCitations.latePipe],
+  ]) {
+    if (!docs.get(id)?.rules.has(anchor) || citations.has(citation)) {
+      throw new Error('Missing or duplicate Flight authority for ' + citation);
+    }
+    citations.add(citation);
   }
   return evaluateAllowList(checks, allowed, citations, options);
 }
@@ -206,14 +209,14 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       }
     } else {
       const entry = exceptions.get(id);
-      const q64 = id === rejectingRepeatableId || entry?.citation === 'Q64';
-      const q65 = id === latePipeOwedItemId || entry?.citation === 'Q65';
+      const surplus = id === rejectingRepeatableId || entry?.citation === flightCitations.surplus;
+      const latePipe = id === latePipeOwedItemId || entry?.citation === flightCitations.latePipe;
       const collectionAlias = isCollectionAliasId(id) || entry?.citation === 'R-093';
       const nativeConstructorAlias = id === nativeConstructorAliasId || entry?.citation === 'R-096' || ruling === 'R-096';
       if (!entry || ((rulingId.test(entry.citation) || entry.finding !== undefined) && entry.citation !== ruling) ||
           (entry.finding !== undefined && entry.finding !== check.finding) ||
-          (q64 && (entry.citation !== 'Q64' || !matchesRejectingRepeatableFailure(check, reports))) ||
-          (q65 && (entry.citation !== 'Q65' || !matchesLatePipeOwedItemFailure(check, reports))) ||
+          (surplus && (entry.citation !== flightCitations.surplus || !matchesRejectingRepeatableFailure(check, reports))) ||
+          (latePipe && (entry.citation !== flightCitations.latePipe || !matchesLatePipeOwedItemFailure(check, reports))) ||
           (collectionAlias && (entry.citation !== 'R-093' || !matchesCollectionAliasFailure(check, reports))) ||
           (nativeConstructorAlias && (entry.citation !== 'R-096' || entry.finding !== check.finding ||
             !matchesNativeConstructorAliasFailure(check, reports)))) {

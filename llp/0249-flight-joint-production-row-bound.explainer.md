@@ -2,12 +2,11 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, pinned experimental webpack Node main production Flight
-**Date:** 2026-12-11
+**Systems:** finite verification, pinned experimental webpack Node main production Flight
 
 ## Intent and status
 
-Propose bounded Q69 eligibility for the successful joint main-only
+Propose bounded finite verification eligibility for the successful joint main-only
 production row of the [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix).
 The bound crosses registered homes, scalar placements and iterator
 roles in complete responses. It builds on
@@ -254,11 +253,11 @@ evidence for that proof at these inputs.
 
 ## Rulings
 
-**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) row ruling.** Grant bounded positive producer and
+**Proposed finite verification row ruling.** Grant bounded positive producer and
 observed-role eligibility for the successful joint main-only
 production row at exactly the B1–B3 family. Keep the original
 matrix row open beyond that bound. Preserve Joint Root 9's
-separate formal scope and the existing Q64 and Q65 counts.
+separate formal scope and the existing the surplus-read and late-pipe failures counts.
 
 The immediate source residual is first materialization of a shared
 Map or Set as a whole Promise result without a retained source
@@ -285,8 +284,8 @@ definition first.
 the model with four matched root-field-home words that test positive
 backpressure and late symbol delivery. Other flush cuts, byte
 partitions and schedules remain open.
-The proposed ruling carries neither a Q60 cutoff nor a
-renderer or Q62 grade.
+The proposed ruling carries neither a cutoff nor a
+renderer or all-order coverage grade.
 
 ## Verification and completion
 

@@ -1,5 +1,5 @@
 ---- MODULE SuspenseEnvironment ----
-\* Standard React consumer environment for SuspenseContract (Q89).
+\* Standard React consumer environment for SuspenseContract.
 \* Uses only SuspenseContract's admitted public relations (Content, ShowContent).
 EXTENDS Naturals
 CONSTANTS Identities, MaxSteps

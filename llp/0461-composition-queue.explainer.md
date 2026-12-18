@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-[Q116](0003-sources-and-rulings.explainer.md#q116) asks for conditional
+Pair assessment asks for conditional
 discharge of the [assessed pairs](composition/pairs.tsv). This pilot
 uses [QueueSearch](0449-action-queue.explainer.md) as the queue and
 application driver. Five pairs use one bounded joint model. QU has a
@@ -254,7 +254,7 @@ use their own numbering and are related only where stated.
   the [pair inventory](composition/pairs.tsv) specify the shared edges.
 - [QueueSearch](0449-action-queue.explainer.md#b2) supplies the cut,
   queue and application witnesses. [Scheduler environment](0456-scheduler-environment.explainer.md)
-  supplies the Q111/Q111a service premises.
+  supplies the scheduler guarantee/weak fairness service premises.
 - [Update queue](0010-update-queue.explainer.md), [render walk](0014-render-phase.explainer.md),
   [commit phase](0015-commit-phase.explainer.md), and
   [reconciler](0060-reconciler.explainer.md) describe the component contracts.
@@ -302,8 +302,8 @@ their own argument or check.
 
 ## Rulings
 
-[Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111) apply to B8.
-[Q114 and Q115](0458-joint-profiles.guide.md) keep their exact public
+conditional progress and weak fairness apply to B8.
+[joint profiles and exact matching](0458-joint-profiles.guide.md) keep their exact public
 binding conditions. This pilot is an internal check and supplies
 no additional automatic audit discharge.
 

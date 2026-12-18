@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** pinned webpack Node main production transport (Q18)
+**Systems:** pinned webpack Node main production transport (Node webpack)
 
 ## Intent and status
 
@@ -19,7 +19,7 @@ Keep three results apart:
 - **Checked step refinement (B3).** A statement-level projection of the
   branch, from every state of a local universe, ends in the abstract
   `Reserve` and `VisitTok` of LLP 0165 under a stated mapping. B4 gives
-  a hand Q60 argument that the universe keeps every violation of any
+  a hand cutoff argument that the universe keeps every violation of any
   size.
 - **Modelled projection (B1–B2).** Each model action names one source
   statement. The binding is a hand reading of the pinned text. Premises
@@ -29,7 +29,7 @@ Keep three results apart:
   to the source by this LLP.
 
 This LLP does not close a producer row or an iterator cell. It does not
-give Q62 coverage or a whole-source refinement. Status is Draft.
+give all-order coverage coverage or a whole-source refinement. Status is Draft.
 
 ## Behaviour
 
@@ -180,7 +180,7 @@ fields change as `Walk` or `Settle` change them.
 
 ## Invariants
 
-None. B3 is a step refinement for Q62 work, not a pass of the round-trip
+None. B3 is a step refinement for all-order coverage work, not a pass of the round-trip
 invariant.
 
 ## Model
@@ -209,7 +209,7 @@ Mutants, each caught by `SymbolStepRefines`:
 
 ## Rulings
 
-None. This LLP uses [Q60](0003-sources-and-rulings.explainer.md#q60), Q62 and Q67 as ruled.
+None. This LLP uses cutoff argument, all-order coverage and executable verification as ruled.
 
 ## Verification and completion
 

@@ -8,8 +8,7 @@
 
 A notification sent inside `startTransition` can still schedule urgent
 work. Check the requested classes, the pending indicator and the visible
-boundary together. [Q108](0003-sources-and-rulings.explainer.md#q108)
-also admits the stronger publication check for a yielded reservation.
+boundary together. The public contract also includes the stronger publication check for a yielded reservation.
 The progress result below assumes fair host service and separates
 settlement from service.
 
@@ -166,7 +165,7 @@ no Action state, so its complete frame supplies false for that field.
 
 ## R-369
 
-MODEL-CORRECTION when crediting the Q76 over-approximation as an interrupt
+MODEL-CORRECTION when crediting the class-selection refinement over-approximation as an interrupt
 replay. The historical relation admits the wrong intermediate 1
 instead of 2, even when another altered word is correctly rejected.
 The stricter check accepts the original trace in both modes on the pin

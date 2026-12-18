@@ -2,8 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** R-097, [Q54](0003-sources-and-rulings.explainer.md#q54), pinned webpack Node main production Flight
-**Date:** 2026-12-11
+**Systems:** R-097, error and field projection, pinned webpack Node main production Flight
 
 ## Intent and status
 

@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production client (Q18)
+**Systems:** pinned webpack Node main production client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) describes
 delivered callbacks on successful iterator sites. Its B10 leaves out
@@ -57,8 +57,8 @@ reads B27 and B28 with the shared Promises of LLP 0164 B12 for
 `MRAMQXD` of LLP 0159 B36, with a proposed root-first lemma for arbitrary
 numbers of `$@` references.
 
-B1–B29 add no model, probe or ruling. B30 checks one mixed pair. It gives no Q60 cutoff and no
-Q62 qualified pass.
+B1–B29 add no model, probe or ruling. B30 checks one mixed pair. It gives no cutoff and no
+All-order coverage qualified pass.
 
 ## Behaviour
 
@@ -626,7 +626,7 @@ The schedules need not agree on the grant kind (B7), the step of a
 grant, the step that makes `vH`, the ID of a chunk, which row ends a
 chain, or the order of grants across chunks (B9). These are schedule
 facts. The proposed delivery comparison extends the observation of LLP
-0159 B7 and leaves Q63, Q64 and Q65 unchanged.
+0159 B7 and leaves post-rejection service, the surplus-read and late-pipe failures unchanged.
 
 ### B11: Parser-local self references of same-row aliases
 
@@ -762,8 +762,8 @@ Prose-only. This LLP does not cover:
   and lazy values, elements, server references, client modules and
   readable streams;
 - iterator cells and stream chunks, which are the domain of LLP 0160;
-- a time bound, concrete reachability of a schedule, a Q60 cutoff or a
-  Q62 qualified pass.
+- a time bound, concrete reachability of a schedule, a cutoff or a
+  a pass for all arrival orders.
 
 ### B13: Long-text leaves of `MRL`
 
@@ -2366,9 +2366,9 @@ the chunks of this LLP.
 
 ## Rulings
 
-[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
-counted FAIL. Q62 is closed with no qualified pass, and its coverage
-requirement is not met. No Q60 cutoff and no Q66.
+the surplus-read and late-pipe failures each remain one exact
+counted FAIL. All-order coverage is closed with no qualified pass, and its coverage
+requirement is not met. No cutoff and no proof reuse.
 
 ## Verification and completion
 

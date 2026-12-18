@@ -19,7 +19,7 @@ Keep three results apart:
   `resolveModelChunk`, `wakeChunk`, `fulfillReference` and
   `initializeChunkIfUnblocked`, from every admitted start state of a
   local universe, satisfies `RefReleaseLemma`. B4 describes a candidate
-  Q60 reduction beyond that universe.
+  cutoff argument reduction beyond that universe.
 - **Modelled projection (B1–B2).** Each model action names one source
   statement. The binding is a hand reading of the pinned text. Premises
   P1–P5 are not checked.
@@ -28,7 +28,7 @@ Keep three results apart:
   related to the source by this LLP.
 
 This LLP does not close a coverage unit, a producer row or an iterator
-cell. It does not give Q62 coverage. It adds no per-family claim. Status
+cell. It does not give all-order coverage coverage. It adds no per-family claim. Status
 is Draft.
 
 ## Behaviour
@@ -210,8 +210,8 @@ through `beginRow` and `endRow`.
   the path walk, `HALTED` chunks, malformed rows, security and every
   DEV branch are out of scope.
 - **Composition.** This LLP does not relate the release to the
-  abstract models of round 3, to the renderer, or to any arrival order.
-  It is not Q62 coverage.
+  abstract models of wire, to the renderer, or to any arrival order.
+  It is not all-order coverage coverage.
 
 ## Boundary contract
 
@@ -234,7 +234,7 @@ its own model, and a larger list needs a checked reduction or bound.
 
 ## Invariants
 
-None. B3 is a step lemma for Q62 work, not a pass of the round-trip
+None. B3 is a step lemma for all-order coverage work, not a pass of the round-trip
 invariant.
 
 ## Model
@@ -264,7 +264,7 @@ Mutants, each caught by `RefReleaseLemma`:
 
 ## Rulings
 
-None. This LLP uses [Q60](0003-sources-and-rulings.explainer.md#q60) and Q62 as ruled.
+None. This LLP uses cutoff argument and all-order coverage as ruled.
 
 ## Verification and completion
 

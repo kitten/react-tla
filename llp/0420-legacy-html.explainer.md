@@ -71,7 +71,7 @@ The suite requires the current pin builds and Bun on PATH.
 
 ## R-274
 
-Q69 checked bound under Q4. LegacyHTML reached 80 distinct states.
+Checked bound. LegacyHTML reached 80 distinct states.
 The static marker and missing development diagnostic mutants fail their
 respective invariants. Each source and mode accepts eight traces and
 rejects eight altered marker controls.

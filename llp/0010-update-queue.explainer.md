@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React reconciler, useState
-**Date:** 2026-12-01
 
 ## Intent and status
 
@@ -192,7 +191,7 @@ urgent request after yield can both discard an open attempt. Commit runs
 until the next paint, and flush drains all work. Yield and commit can be
 idle. Each case gets a fresh root and a final drain.
 
-Q30 pairs every word that can allocate a deferred class with all ten
+Observable generator state pairs every word that can allocate a deferred class with all ten
 positions of React's transition counter. The adapter seeks the requested
 position through real transitions on a separate root. Warm-up observations
 are excluded from the fixture trace. The position is independent of batch
@@ -233,7 +232,7 @@ describe the N=4 per-change gate.
 <a id="b6"></a>
 ### B6: Record calculations before submission
 
-Q31 gives the contract ownership of `calculations`, the set of recorded
+Calculation evidence gives the contract ownership of `calculations`, the set of recorded
 sequences of adjustments with effects still outstanding. Call
 `Calculate(adjustments)` when a value is calculated, including one that
 never publishes and one calculated using adjustments inherited from an
@@ -272,7 +271,7 @@ TLA tree/l0/update-queue/UpdateQueueLibrary.tla#CompleteCalculationsRequired
 `UpdateQueueEnvironment.tla` packages a reusable React scheduling
 environment over `UpdateQueueContract` so library models do not have to
 hand-roll React's urgent and deferred request classes. Urgent requests
-share the single `Sync` class (Q28); deferred requests use a non-empty
+share the single `Sync` class; deferred requests use a non-empty
 caller-supplied set `DeferredClasses` disjoint from `Sync` (R-008).
 `Publish` requires a non-empty subset of `Classes = {Sync} \cup DeferredClasses`,
 allowing sync-only publications to overtake unacknowledged deferred work,
@@ -282,13 +281,13 @@ admitted public relations and passes `checkPublicBoundary`.
 
 `PublishAny(boundary, adjustments)` offers `Publish` for every non-empty
 subset of `Classes` at the supplied boundary and adjustments. This
-over-approximates React (Q76). For example, it admits a deferred-only
+over-approximates React (class-selection refinement). For example, it admits a deferred-only
 publication ahead of pending Sync work even when lane order would
 select Sync first.
 
 For each `UpdateQueueEnvironment` alias, the boundary audit requires
 `callerChosenClassSets` when it finds `Publish` without `PublishAny`
-([Q102](0003-sources-and-rulings.explainer.md#q102)). The claim then covers
+(publication audit). The claim then covers
 only the publication class sets the caller offers. Publishing all classes
 together can make every frame look like a prefix of the submissions even
 though publishing the second request's class alone breaks that property.
@@ -378,7 +377,7 @@ deferred class with any additional classes allowed by P1 and P2.
 
 For each `UpdateQueueClassSelection` alias, the boundary audit requires
 `callerChosenReservation` when it finds `Reserve` without `ReserveAny`
-([Q102](0003-sources-and-rulings.explainer.md#q102)). The claim then covers
+(publication audit). The claim then covers
 only the caller's root and entanglement choices. For two pending requests
 in different deferred classes, reserving in submission order hides the
 frame that publishes the second request alone.
@@ -413,7 +412,7 @@ On the repository's update-queue fixtures (`tree/l0/update-queue/fixtures.json`)
   `["", "13", "1234"]`), `UpdateQueueClassSelection` accepts `["", "13", "1234"]`
   and rejects both the deferred-before-sync tampered frame `["", "24", "1234"]`
   and the sync-entangles-deferred tampered frame `["", "1234"]`.
-- **Recorded negative result (Q76):** on `interrupt` (`1 deferred-1, yield,
+- **Recorded negative result (class-selection refinement):** on `interrupt` (`1 deferred-1, yield,
   2 sync, drain`, expected `["", "2", "12"]`), the tampered frame
   `["", "1", "12"]` (committing the reserved deferred attempt after `2 sync`
   arrives) is admitted by the internal `PublishReserved` step. Adding a
@@ -422,20 +421,20 @@ On the repository's update-queue fixtures (`tree/l0/update-queue/fixtures.json`)
   violates that premise (caught as a mutant in 1,542 generated / 487 distinct
   states on `ConcurrentUpdatesClassSelectionRefinement.alt.cfg`). No sound
   class-selection premise discharged by `ConcurrentUpdates` alone rejects
-  the `interrupt` tampered frame. Public `Publish` rejects it under Q108.
+  the `interrupt` tampered frame. Public `Publish` rejects it under consumer observation.
 
-Module-set comparison with Q87:
-The Q76 class-selection composition spans `UpdateQueueContract`, `UpdateQueueEnvironment`,
+Module-set comparison with composition coverage:
+The class-selection refinement class-selection composition spans `UpdateQueueContract`, `UpdateQueueEnvironment`,
 `UpdateQueueClassSelection`, `LaneSelection`, `ClassInclusion`, and L1
 `ConcurrentUpdates` (`RenderPhaseContract`, `FiberLanesBoundary`,
-`HookPendingBoundary`, `ConcurrentUpdatesContract`). Q87 connects
+`HookPendingBoundary`, `ConcurrentUpdatesContract`). Composition coverage connects
 `RootScheduleContract` / `RootSchedule` / `ScheduleBoundary` /
 `SchedulerContract` with `LanesSchedulerWorkLoop` (`StarvationBoundary`,
 `StarvationContract`) and `Reconciler` (`ReconcilerContract`,
 `RootWorkBoundary`, `RootTreeBoundary`). They share `LaneSelection` and
 `ConcurrentUpdatesContract`, while host turns, scheduler callbacks, and
 in-flight sync preemption belong to the `RootSchedule` / work-loop boundary
-in Q87 rather than to the Q76 class-selection composition.
+in composition coverage rather than to the class-selection refinement class-selection composition.
 
 Checked profiles:
 
@@ -494,7 +493,7 @@ TLA tree/l1/concurrent-updates/ConcurrentUpdatesClassSelectionRefinement.tla#Ref
   defines the ten-position cycle. `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2232@f732f2ad70f3`
   gives the effective entangled selection seen in R-010.
 
-- B6, DERIVED ([Q31](0003-sources-and-rulings.explainer.md#q31) and R-003).
+- B6, DERIVED (calculation evidence and R-003).
   `Source packages/react-reconciler/src/ReactFiberHooks.js:1631@f732f2ad70f3`
   records a calculated value before publication, and
   `Source packages/react-reconciler/src/ReactFiberHooks.js:3724@f732f2ad70f3`
@@ -531,7 +530,7 @@ model-side check.
 
 `UpdateQueueContract.tla` takes an initial value and a pure `Apply(value,
 request)` operator. The imported `Submit` relation has no exploration limit of its own.
-Its checked uses are the finite wrappers below. Under Q48, checked wrappers declare
+Its checked uses are the finite wrappers below. With explicit bounds, checked wrappers declare
 `CONSTANT MaxCalls` (a positive natural number) and restrict setter IDs
 to `1..MaxCalls` before calling `Submit`. The primary configs still use
 5, including the trace wrapper for the five-append fixture. The alternate
@@ -559,7 +558,7 @@ class labels as fine as React's classes (R-008) and record relevant
 calculations at the point they occur. The contract checks the completeness
 of `prepared` against that record at submission.
 
-Q28 leaves numeric lanes, expiration and the scheduler to Plan 3. The included-class parameter refines the lane inclusion rule in @ref LLP 0005#b3. Plan 4
+Class selection leaves numeric lanes, expiration and the scheduler to leaf models. The included-class parameter refines the lane inclusion rule in @ref LLP 0005#b3. render and commit
 composes the queue with lanes and the render phase, including the policy
 for selecting classes. The refinement maps the hook's request history,
 shown IDs, screen and calculation inventory to the public variables.
@@ -568,7 +567,7 @@ projected step must be a public submission, calculation, publication,
 no-op acknowledgement or stutter. This checks the hook-to-contract
 direction for the bounded exploration. The transition counter can cause
 a later transition to render before an earlier one. That selection belongs
-to the Plan 3 lanes leaf. Plan 4 must qualify INV-ATOMIC's discard clause
+to the leaf models lanes leaf. render and commit must qualify INV-ATOMIC's discard clause
 for R-003, where a later setter carries a discarded attempt's adjustment
 into a host publication.
 
@@ -635,7 +634,7 @@ the four committed build reports with
 
 ## R-002
 
-Lane, 2026-12-01 (Q4). UNDOCUMENTED.
+UNDOCUMENTED.
 
 The unqualified retention check fails with two state requests.
 `adjustment-with-deferred-request` submits transition append `1`, then
@@ -670,7 +669,7 @@ Documentation gap. The useState discussion of updates during rendering omits wha
 
 ## R-003
 
-Lane, 2026-12-01 (Q4). UNDOCUMENTED.
+UNDOCUMENTED.
 
 In `eager-after-discard`, start a transition that conditionally appends
 `1` during rendering and yield before commit. Submit a sync append `2`,
@@ -706,7 +705,7 @@ Documentation gap. The useState discussion of same-component setters and equalit
 
 ## R-004
 
-Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
+MODEL-CORRECTION.
 
 `silent-sync-commit` submits a transition append followed by a sync
 identity. It publishes empty then `1`. `silent-transition-commit`
@@ -722,7 +721,7 @@ commit, with the host value unchanged when there is no publication.
 
 ## R-005
 
-Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
+MODEL-CORRECTION.
 
 In `eager-without-yield`, cancel the transition adjustment prop before
 the first render, after submitting the sync append. All four builds
@@ -736,7 +735,7 @@ complete match.
 
 ## R-006
 
-Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
+MODEL-CORRECTION.
 
 `eager-after-unchanged-yield` first commits adjustment `1`. It yields
 during a transition with the same adjustment prop, then submits sync
@@ -751,7 +750,7 @@ and the `NeverAccepted` witness cover the result.
 
 ## R-007
 
-Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
+MODEL-CORRECTION.
 
 `eager-with-base-identity` submits a deferred identity, requests a
 same-class adjustment, yields, submits a sync append, and drains. All
@@ -774,7 +773,7 @@ a request to carry adjustments from a previously calculated value.
 
 ## R-008
 
-Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
+MODEL-CORRECTION.
 
 `separate-deferred-classes` requests a deferred adjustment, yields,
 submits a sync append and a later deferred append, then drains. All
@@ -787,13 +786,13 @@ finish using its already observed inputs without another queue read.
 
 The matcher previously collapsed both classes. It now passes distinct
 abstract labels to the queue and passes each observed included set
-unchanged to that attempt. The existing Q28 contract requires no change
+unchanged to that attempt. The existing class selection contract requires no change
 to selection semantics. LLP 0010 B4 and the `NeverAccepted` trace
 witness check the correction.
 
 ## R-009
 
-Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
+MODEL-CORRECTION.
 
 `yield-after-silent-commit` submits a sync append and a deferred identity,
 runs the single-yield window, and drains. All four builds in both host
@@ -807,9 +806,9 @@ attempt is still open, as recorded in LLP 0010 B4 and checked by the
 
 ## R-010
 
-Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
+MODEL-CORRECTION.
 
-Q29 generated a deferred append in one transition group followed by a
+Bounded sequence generation generated a deferred append in one transition group followed by a
 deferred append in the other group. Either order is a minimal failure of
 the previous grey-box matcher. Removing either setter leaves only one
 transition class. Both orders publish empty then `12` on all four builds
@@ -821,13 +820,13 @@ reads both classes (768). The root mask was sufficient for earlier
 fixtures that kept deferred classes independent. The queue can also
 entangle transition updates, and the render uses the resulting set.
 The matcher now probes the hook's effective class set, while preserving
-the root observation separately. The existing Q28 contract already
+the root observation separately. The existing class selection contract already
 admits the supplied set. LLP 0010 B4 and `NeverAccepted` cover the
 corrected match. No exception was added.
 
 ## R-158
 
-Plan 14c. REACT-BUG in React 19.3.1, corrected on refreshed
+correspondence. REACT-BUG in React 19.3.1, corrected on refreshed
 main for the observed `useState` words (see [R-166](#r-166) for
 `useReducer`). A `useState` render that applies only identity updates
 and changes no state now removes those updates from the current base
@@ -838,8 +837,8 @@ for the observed `useState` words. The generated queue comparison records
 382 such runs in each release mode and host configuration. Each release
 publication list is the pinned main list plus one trailing copy of its
 last value. The refreshed main traces match the updated queue model, with
-zero generated mismatches. The refreshed exhaustion in the Plan 14c
-ledger replaces the Plan 12 counts for these three configurations:
+zero generated mismatches. The refreshed exhaustion in the correspondence
+ledger replaces the coverage counts for these three configurations:
 `UpdateQueue.cfg` and `UpdateQueueRefinement.cfg` reach 6,995,688
 generated states and 2,282,298 distinct states, and
 `UpdateQueueThreeClass.cfg` reaches 4,855,016 generated states and
@@ -854,7 +853,7 @@ The call bound remains four.
 
 ## R-166
 
-INTENDED at the pin, ruled by the driver subject to owner override.
+INTENDED at the pin.
 OBSERVED with one hook on the mutation host, pin `bd1b10d8245d` and
 React 19.3.1, development and production. In the [R-158](#r-158)
 shape, request a sync render that appends `a` if absent, defer an
@@ -940,8 +939,7 @@ queue retirement reproduced 300 of the 382 and 748 of the new trailing
 copies. Changing only lane removal reproduced the other 82 and 1,802
 respectively and all 97 other publication differences. Together they
 reproduced all 3,029 release arrays. These controlled changes localize
-the effect. They do not equate the implementations. See the [local
-note](../docs/support/react-bug-r158-draft.md).
+the effect. They do not equate the implementations. See [the release comparison](#r-158).
 
 The focused test runs one representative of each shape and control
 on both builds in development and production. The broad five-operation

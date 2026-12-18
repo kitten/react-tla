@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, the proposed
 correspondence maps an authored synchronous self-iterator through
@@ -349,18 +349,18 @@ reads and EOF permit early service, retained roots, and post-EOF
 reads. Every nonstuttering transition consumes one of finitely many
 steps or advances an irreversible frontier. Weak fairness of their
 union rules out stopping at a nonterminal state with enabled work.
-This is a meaningful finite bound, not a Q60 cutoff. No claim extends
+This is a meaningful finite bound, not a cutoff. No claim extends
 the exhaustive result to other graphs, leaf definitions, protocol
 hooks, failed or unbounded authors, configuration variants, or
 renderer work.
 
 ## Rulings
 
-Q69 records the six exact [B6 profiles](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)
+Finite verification records the six exact [B6 profiles](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)
 only. Both broader producer rows stay open.
 
-Q64 remains a counted FAIL with its exact allowance. Q62 still has no qualified
-pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures.
+Surplus-read failure remains a counted FAIL with its exact allowance. All-order coverage still has no qualified
+pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures.
 
 ## Verification and completion
 

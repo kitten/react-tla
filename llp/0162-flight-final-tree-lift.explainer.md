@@ -2,16 +2,16 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production client (Q18) and pinned React DOM production client (Q61)
+**Systems:** pinned webpack Node main production client (Node webpack) and pinned React DOM production client (decoded convergence)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
-Q61 requires equal final rendered trees with fixed render inputs only
+Decoded convergence requires equal final rendered trees with fixed render inputs only
 for renderers that do not retain delivery history
 ([R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088)).
 [LLP 0111](0111-flight-quiescent-render.explainer.md) gives the abstract
@@ -58,7 +58,7 @@ their premises. The proposed lift has these input and renderer classes.
 - B30 and B32–B46 specify proposed lookups, comparisons, conversions and
   reads of Dates, binary views, plain records, dense arrays and lists.
   B40 distinguishes fixed numeric conversions from choices requiring
-  `NC`. B42 states `OP` for prototype reads. Q66 keeps B30–B46 frozen.
+  `NC`. B42 states `OP` for prototype reads. Proof reuse keeps B30–B46 frozen.
 
 The argument reuses only the assumed completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -109,7 +109,7 @@ tree is a function of the decoded observation. The component rules of B2 explain
 Its general scope remains open.
 
 B1–B49 are source explanations. B50 adds a finite renderer trace
-for two fixed lists. It gives no Q60 cutoff, no Q62 qualified pass
+for two fixed lists. It gives no cutoff, no a pass for all arrival orders
 and no new gate grade.
 
 ## Behaviour
@@ -1207,7 +1207,7 @@ obligation.
   hoistables, singletons, portals, custom elements, transitions,
   `Activity`, `SuspenseList`, hydration, several roots or several
   `render` calls, and error boundaries.
-- **Unsuccessful runs.** L1: rejection, Rejecting X with Q64, the Q65
+- **Unsuccessful runs.** L1: rejection, Rejecting X with surplus-read failure, the late-pipe failure
   pair, abort, halt, partial streams, throwing callbacks and a render
   that throws.
 - **Write sites, host and React service.** `WS`, `RS`, `RW` and `EL`
@@ -1902,14 +1902,14 @@ inert (`RL`), and HE covers the later host code.
 The claim compares the container only. The head of the document and
 the time of each hint dispatch relative to the rows can differ between
 the two runs. The proposed dispatch correspondence requires `Hcert` for completed runs
-(LLP 0143 B7 and B9). This LLP does not decide whether Q61 or INV-WIRE
+(LLP 0143 B7 and B9). This LLP does not decide whether decoded convergence or INV-WIRE
 includes host hint effects.
 
 **Hint rows of LLPs 0143–0145 and 0147–0149.** LLP 0146 is the
 publication block lemma. It is not a family with hint rows, so it is
 not in this list. `RJ-H` uses only admission D, the hint codes and
 the client path. The proposed check uses those same cases for the admitted hint rows
-of these families under HD, HN and CD. B12 explains the candidate Q61
+of these families under HD, HN and CD. B12 explains the candidate decoded convergence
 transfer for LLPs 0143–0144 through LLP 0143 B6 erasure. B13 explains
 the corresponding candidate for LLPs 0145 and 0147–0149 using their
 erasure arguments and the B12 outcome condition for `SU`.
@@ -2241,7 +2241,7 @@ read of a render or a commit, the later React listeners are inert
 
 As for `SRH`, the claim compares the container only. The head and the
 time of each hint dispatch can differ between runs. The proposed dispatch correspondence requires `Hcert` for completed runs (LLP 0143 B7, LLP 0144 B5). This LLP
-does not decide whether Q61 or INV-WIRE includes host hint effects.
+does not decide whether decoded convergence or INV-WIRE includes host hint effects.
 
 **Remaining obligations.** Each names its first missing obligation in
 the order of B9.
@@ -2983,7 +2983,7 @@ obligation in the order of B9.
   callback or demand from a returning listener. B16 covers those in
   `ΠL`, and the end of B16 names the first missing obligation for the
   others.
-- **Ordinary Rejecting `X`, the Q64 input and the Q65 pair.** L1, as
+- **Ordinary Rejecting `X`, the surplus-read failure input and the late-pipe failure pair.** L1, as
   in B10.
 - **Blobs that are not benign, other host reads, shared Blobs and
   failed reads.** As in B14.
@@ -3227,7 +3227,7 @@ only `v`, `C` and the results of `use`. Equal sampled host observations would re
   `li`. Both schedules use the service and sampling conditions of
   `RS`. In each, the program writes the render input after submission,
   so neither is in the B8 domain. This source example is outside the
-  fixed render inputs of Q61 ([R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088)).
+  fixed render inputs of decoded convergence ([R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088)).
   It supplies no execution witness or counted FAIL.
 - **A render or a render input outside `f0`.** A `render` call in a
   node other than `f0` first breaks `RS` item 1, which puts the one
@@ -4345,7 +4345,7 @@ replay in LLP 0143 B6). The parser row state and the host write
 results are not preserved. Completion is a premise, and B20 describes no
 liveness. As in B19, the ordinals at a node other than `f0` can depend
 on the schedule, so B20 claims no equality there. This LLP does not
-decide whether Q61 or INV-WIRE includes host hint effects.
+decide whether decoded convergence or INV-WIRE includes host hint effects.
 
 **Limits.**
 
@@ -4832,7 +4832,7 @@ with the same host write results exists. The parser row state and the
 host write results are not preserved. Completion is a premise, and
 B21 describes no liveness. As in B16, the ordinals at a node other than
 `f0` can depend on the schedule, so B21 claims no equality there. This
-LLP does not decide whether Q61 or INV-WIRE includes host hint
+LLP does not decide whether decoded convergence or INV-WIRE includes host hint
 effects.
 
 **Limits.**
@@ -5210,7 +5210,7 @@ code.
 place of `BH`. In addition, B22 does not claim that two runs of `XH`
 give the same retained surplus cells, the same fast-path chunks or the
 same wrapper shapes. If a ruling put the identity of a returned chunk
-or wrapper, or the own `value` member of a wrapper, into the Q63
+or wrapper, or the own `value` member of a wrapper, into the post-rejection service
 observation, the exact dependency of LLP 0157 B5 would apply, and the
 claim would need to exclude programs in which two readers of one `X`
 both make a call past `t`.
@@ -5226,7 +5226,7 @@ both make a call past `t`.
   LLP 0130 with hints, see the limits of B24.
 - **A hint in the method function of an `X` field and the other hint
   sites.** As in the limits of LLP 0156 B14.
-- **Rejecting `X`, Ordinary Rejecting `X`, the Q64 input and the Q65
+- **Rejecting `X`, Ordinary Rejecting `X`, the surplus-read failure input and the late-pipe failure
   pair.** L1, as in B10.
 - **Identity and shape reads of chunks and result objects.** L4, as
   in B10.
@@ -7347,8 +7347,8 @@ is in `D`, a replay of the erased run, or any host effect of a hint.
 ### B30: Native lookups `get` and `has` with scalar arguments
 
 Prose-only. B30–B46 give conditional source and language derivations
-under Q67–Q69. Their broader claims remain open for model-checking
-evidence. Q66 keeps the optional read syntax frozen.
+beyond the checked profiles. Their broader claims remain open for model-checking
+evidence. Proof reuse keeps the optional read syntax frozen.
 
 B5 up to B29 declares no lookup on a Map or a Set. This
 section adds three declared reads to B5: `m.get(k)` and `m.has(k)` on
@@ -13051,7 +13051,7 @@ likewise reads the item without registering. Check every ticket
 against its registration.
 These are observations of renderer calls, not a count of distinct
 ping listeners. The recorded submission is component return, not a
-second call to render. No general lift or historical Q61 manifest
+second call to render. No general lift or historical decoded convergence manifest
 is inferred. The replay is new evidence under the current pin.
 
 ## Boundary contract
@@ -13414,7 +13414,7 @@ checks: each read gives the element at the same index in both runs,
 with no claim on an index that fails `T`. The proposed renderer comparison assumes completed decoded equality for `Π`, `ΠL` and `ΠN`. The family LLPs describe that separate obligation.
 
 **Exclusions.** Renderers that retain delivery or reveal history are
-outside `PB`, as Q61 and R-088 require. B10 lists the other
+outside `PB`, as decoded convergence and R-088 require. B10 lists the other
 exclusions. The list is not complete.
 
 ## Sources
@@ -14067,11 +14067,11 @@ remains open.
 
 ## Rulings
 
-[Q61](0003-sources-and-rulings.explainer.md#q61) limits the lift to renderers that do not retain delivery history.
-Q64 and Q65 each remain one exact counted FAIL. Q70 accepts the
-recorded checked bounds and enrolled failures for Round 3 landing.
-Q62 has no qualified pass, and general arrival-order coverage remains
-open. This lift claims no Q60 cutoff. Q66 keeps the optional B30–B46
+Decoded convergence limits the lift to renderers that do not retain delivery history.
+the surplus-read and late-pipe failures each remain one exact counted FAIL. Flight scope accepts the
+recorded checked bounds and enrolled failures for Flight delivery.
+All-order coverage has no qualified pass, and general arrival-order coverage remains
+open. This lift claims no cutoff. Proof reuse keeps the optional B30–B46
 lifts frozen.
 
 ## Verification and completion
@@ -14079,7 +14079,7 @@ lifts frozen.
 At bd1b10d8245d, `pnpm flight render-service` checks sixteen paired renderer programs. Missing, early and swapped wake tickets and an extra late cell registration violate `Registrations`. A changed read, list or cut violates `StableReads`. These are R-129 observations.
 
 1. **Source explanation and open claims.** B3–B8 with the cited lines
-   and LLPs. B30–B46 are frozen under Q66 and carry no checked guarantee. B11 with the
+   and LLPs. B30–B46 are frozen under proof reuse and carry no checked guarantee. B11 with the
    cited lines and LLPs 0126, 0142–0144, 0148, 0151–0155 and 0160.
    B12 with the cited lines and LLPs 0126, 0141, 0143, 0144, 0148,
    0155, 0156 and 0160. B13 with B11, B12 and LLPs 0141 and
@@ -14148,7 +14148,7 @@ At bd1b10d8245d, `pnpm flight render-service` checks sixteen paired renderer pro
    leaves the full source transfer to the refreshed pin open.
 3. **Historical evidence.** The R-088 source and live pair in LLP
    0111 B5 refer to the
-   [Q54 archive](0093-flight-wire.explainer.md#q54-replay).
+   [error and field projection archive](0093-flight-wire.explainer.md#error-and-field-projection-replay).
    A recovered copy verified all 146 entries of the sealed manifest
    with digest
    `bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`.
@@ -14159,9 +14159,9 @@ At bd1b10d8245d, `pnpm flight render-service` checks sixteen paired renderer pro
    This rechecks saved observations from the live pair. The launcher
    compares the trace pin with the checkout's `react.sha`.
    The earlier iterator manifest of LLP 0111 was also recovered and
-   all 46 entries verified. The earlier Q61 abstract manifest matching
+   all 46 entries verified. The earlier decoded convergence abstract manifest matching
    `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`
-   remains unlocated. The available `q61/SHA256SUMS` has a different
+   remains unlocated. The available decoded-model `SHA256SUMS` has a different
    digest. Current finite model reruns check the checkout's model and
    profiles, without recovering that historical run.
 4. **Gate grading.** Unchanged.

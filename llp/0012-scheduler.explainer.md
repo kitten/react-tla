@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** Scheduler package and the schedule boundary
-**Date:** 2026-12-01
 
 ## Intent and status
 
@@ -40,7 +39,7 @@ A task with a positive delay waits until its start time. Until then it is
 not started. When the clock reaches that start time, and no callback is in
 progress, the task joins the ready heap under its original expiration.
 Public scheduling accepts nonnegative integer delays on free tasks.
-Under Q48, `MaxDelay` bounds only the delays enumerated in the checked
+With explicit bounds, `MaxDelay` bounds only the delays enumerated in the checked
 relation. The checked wrapper rejects `-1` and checks that a direct call
 on a free task accepts `MaxDelay + 1`.
 
@@ -138,7 +137,7 @@ TLA tree/l0/scheduler/GeneratedSchedulerInput.tla#NoInvalidWordCompletes
   gives immediate work a timeout of -1, and
   `Source packages/scheduler/src/forks/Scheduler.js:380@f732f2ad70f3`
   adds that timeout to the start time. The checked numbers are the
-  order-preserving scale decided in [Q36](0003-sources-and-rulings.explainer.md#q36), not those millisecond values.
+  order-preserving scale decided in scheduler timeouts, not those millisecond values.
 - B2, DERIVED. The same schedule callback parks a delayed task until its
   start time.
   `Source packages/scheduler/src/forks/Scheduler.js:397@f732f2ad70f3`
@@ -165,8 +164,8 @@ TLA tree/l0/scheduler/GeneratedSchedulerInput.tla#NoInvalidWordCompletes
 
 ## Invariants
 
-INV-STARVE is Plan 5 and is prose-only here.
-INV-ATOMIC is Plan 4 and is prose-only here.
+INV-STARVE is scheduler integration and is prose-only here.
+INV-ATOMIC is render and commit and is prose-only here.
 
 - TLA tree/l0/scheduler/Scheduler.tla#TimeoutOrder
 - TLA tree/l0/scheduler/Scheduler.tla#EarliestRuns
@@ -211,7 +210,7 @@ explicitly against the mock's millisecond timeouts.
 
 `scheduler.ts` is the package model, compiled to `Scheduler.tla`. Two tasks.
 Three tasks at this clock passed four million states in a minute and was
-still growing, so the checked bound is two. Decided Q36: that bound,
+still growing, so the checked bound is two. Decided scheduler timeouts: that bound,
 with the abstract timeouts. The fixture replay uses the mock's real
 timeouts.
 The package clock is bounded at 3, and delay is 0 or 1.
@@ -282,7 +281,7 @@ segment check in both builds.
 
 ## R-021
 
-Scheduler, 2026-12-02. MODEL-CORRECTION.
+MODEL-CORRECTION.
 
 Equal expirations are ordered by the scheduling counter, not by the task
 id. On the pinned mock and on scheduler 0.28.0, development and
@@ -296,7 +295,7 @@ uses it to break ties.
 
 ## R-022
 
-Scheduler, 2026-12-02. MODEL-CORRECTION.
+MODEL-CORRECTION.
 
 A callback may schedule another task. On the pinned mock and on
 scheduler 0.28.0, development and production, `t1`'s callback schedules
@@ -309,7 +308,7 @@ accepts scheduling from inside it.
 
 ## R-023
 
-Scheduler, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 Affected rules and checks are LLP 0012 B8, `SchedulerGeneratedCases.ExpiryOverridesYield`.
 
 Generated main logs were compared with themselves. Before the correction,

@@ -19,7 +19,7 @@ if (process.execArgv.includes('--conditions=react-server')) {
     if (key.startsWith(prefix)) ref.append(key.slice(prefix.length), value);
     if (!key.startsWith('$ACTION_')) data.append(key, value);
   }
-  // Q18 keeps the manifest empty. The application owns this two-entry table.
+  // The Node webpack binding keeps the manifest empty. The application owns this two-entry table.
   assert.throws(() => decodeAction(body, {}), /React Server Manifest/);
   const {id, bound} = await decodeReply(ref, {});
   const args = await bound;

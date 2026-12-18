@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** Flight server and Node pipeable output
-**Date:** 2026-12-05
 
 ## Intent and status
 
@@ -112,7 +111,7 @@ The successful wire slice is checked in [LLP 0093](0093-flight-wire.explainer.md
 ## Model
 
 `MaxSlots`, `Values` and the exhaustive-driver budget `MaxEvents` come from
-the caller or config ([Q48](0003-sources-and-rulings.explainer.md#q48)). `Offer` has no event counter. The public exhaustive
+the caller or config. `Offer` has no event counter. The public exhaustive
 driver counts public events, and the work driver counts visible steps
 and bounds attempts per task. Stuttering is allowed, with no fairness
 assumed. A general cutoff for slots, events and attempts remains open.
@@ -157,7 +156,7 @@ See [round evidence](0091-flight-server.explainer.md#server-replay-evidence).
 
 ## R-079
 
-Plan 9 round 1, 2026-12-05 (Q4). MODEL-CORRECTION in the grey-box observation.
+MODEL-CORRECTION in the grey-box observation.
 A probe at abort entry counted a redundant call as a second cancellation.
 In `abort-pending`, the root is written, two promises are pending, and
 abort produces one shared error and two aliases. Calling abort again
@@ -207,7 +206,7 @@ also checked the four configurations independently.
 | Alternate public bounds | 1464 | 1011 | 10 | 0 |
 | Explicit caller at zero exploration budget | 7 | 7 | 7 | 0 |
 
-### Q68 post-completion sweep at f2e3c58a
+### Source correspondence post-completion sweep at f2e3c58a
 
 | LLP rule | Checked property | Named control and remaining scope |
 | --- | --- | --- |

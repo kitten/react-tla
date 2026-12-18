@@ -128,7 +128,7 @@ initialization and the native adoption semantics of LLP 0141 B7.
   grant, terminal ownership, observation and service structure.
 - LLP 0277 B1–B3 gives the archived accepting offsets and framing quotient.
   LLP 0278 B1–B3 gives the shared cell and passive service laws.
-- [Q63](0003-sources-and-rulings.explainer.md#q63), [Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) govern observation membership
+- post-rejection service, the surplus-read and late-pipe failures govern observation membership
   and the archived outcomes.
 
 ## Invariants
@@ -141,7 +141,7 @@ the stated service premises.
 
 ## Model
 
-Project the model to the LLP 0277 Q64 framing profile by keeping
+Project the model to the LLP 0277 surplus-read failure framing profile by keeping
 publication, receipt and end, and mapping row ordinal `k` to the
 dispatch sequence `<<1, ..., k>>`. Each offer appends exactly the
 ordinals with ends in the offered interval, with other consumer actions
@@ -166,16 +166,16 @@ The call count advances exactly to two per reader, after which the
 call transition is disabled. Binding zero denotes an unissued call,
 and bindings one and two name distinct cells. The notification log
 records the service order within this response. It does not add
-cross-schedule notification order to the Q63 observation. The two
+cross-schedule notification order to the post-rejection service observation. The two
 registrations are labeled by nondecreasing target choice. Both can
 register in either order, so labeling does not impose service order.
 
 ## Rulings
 
 This is bounded abstract evidence for the separate two-call program on
-the accepting word. Q63 includes every serviced call. Q64 and Q65 retain
+the accepting word. Post-rejection service includes every serviced call. the surplus-read and late-pipe failures retain
 their full archived programs and outcomes, including the differences at
-Q64 A3 and Q65 A2, and remain counted FAILs.
+Surplus-read failure A3 and late-pipe failure A2, and remain counted FAILs.
 
 ## Verification and completion
 

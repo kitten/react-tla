@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React DOM, root lanes
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -115,7 +114,7 @@ roots are outside these runtime observations.
 
 ## R-118
 
-Plan 10a, Q69. FINITE DOM EVENT ADMISSION AND FLUSHING. Everystate
+Fabric, finite verification. FINITE DOM EVENT ADMISSION AND FLUSHING. Everystate
 0.4.7 exhausted 12,609 primary, 535 alternate and five fixed caller
 states for LLP 0309. The primary checks up to three admitted requests,
 the alternate two, with the configured event kinds and ambient

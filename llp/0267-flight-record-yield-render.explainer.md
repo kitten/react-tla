@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** Flight Node client, React DOM positional renderer
-**Date:** 2026-12-11
 
 ## Intent and status
 
@@ -121,10 +120,10 @@ Node and React jobs.
 
 ## Rulings
 
-The bounded Composition and [Q61](0003-sources-and-rulings.explainer.md#q61) ruling holds for these three words,
+The bounded Composition and decoded convergence ruling holds for these three words,
 the fixed four-position renderer program and the final container
 under the boundary contract. It uses the existing read rules and
-leaves the optional Q61 read-syntax lift frozen.
+leaves the optional decoded convergence read-syntax lift frozen.
 
 The full direct callback program in LLP 0151 B14 remains a separate
 result. For a combined program, the first remaining obligation is

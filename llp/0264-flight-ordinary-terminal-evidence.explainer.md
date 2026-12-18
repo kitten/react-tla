@@ -2,8 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, ordinary webpack Node Flight task results
-**Date:** 2026-12-11
+**Systems:** finite verification, ordinary webpack Node Flight task results
 
 ## Intent and status
 
@@ -284,7 +283,7 @@ remain paired with LLPs 0091, 0092 and 0108.
 
 ## Rulings
 
-**Bounded [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) closure for explicit per-slot rejection at B6–B8.**
+**Bounded finite verification closure for explicit per-slot rejection at B6–B8.**
 Accept per-registration agreement for the pinned webpack Node fixture
 with two independent native Promise tasks and the two fixed benign
 Error/digest pairs. The mode-specific projection and distinct owners
@@ -294,7 +293,7 @@ Source correspondence is limited to the observed author and its replay
 checkpoints. Stack, environment, cause, Error identity, arbitrary
 partition correspondence and a cutoff for larger families remain open.
 
-**Bounded Q69 closure for the accepted-abort producer row.** The
+**Bounded finite verification closure for the accepted-abort producer row.** The
 public bound is one attached three-sibling scalar request with the kept
 `child` already written and fulfilled as `42` before abort. The two
 outstanding siblings keep their slots and reject with a shared revived
@@ -323,7 +322,7 @@ state queues.
 | FlightLifecycle.alt | 1 task, 1 stream, 2 items, fault off | 89,424 | 26,220 |
 
 The lifecycle counts include all configured task modes and stream
-behaviours. There is no Q60 cutoff for a larger joint envelope here.
+behaviours. There is no cutoff for a larger joint envelope here.
 Concrete evidence comes from the existing audits.
 
 From base `b7585c4`, Everystate 0.4.7 exhausted the fixed two-mode
@@ -397,6 +396,5 @@ The recorded public rejection replay used archived commit `9637fccc`
 `9637fccc:docs/support/flight-promise-rejection/replay.mjs` for both
 `NODE_ENV=development` and `NODE_ENV=production` under
 `node --conditions=react-server` against the local checkout containing the
-stamped pinned build under `.react/source/build/node_modules` (archived before
-`docs/` was emptied under Q81; on `HEAD` the script lives at
+stamped pinned build under `.react/source/build/node_modules` (in the current checkout the script lives at
 `conformance/flight/flight-promise-rejection/replay.mjs`).

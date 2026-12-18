@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Extend [LLP 0143](0143-flight-iterator-hints.explainer.md) at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` to public hint calls made
@@ -24,7 +24,7 @@ The proposed comparison retains the base decoded observation, including
 the iterator, and adds the joined program’s certified hint list in its
 dispatch order. The priority argument uses the premises of LLP 0143 B5.
 [R-109](0090-flight.explainer.md#r-109) records the finite configuration
-with `Gap = 2`. The broader correspondence and Q62 remain open.
+with `Gap = 2`. The broader correspondence and all-order coverage remain open.
 
 ## Behaviour
 
@@ -100,7 +100,7 @@ next `next` call at line 2080. So the body between yield `j` and the
 next suspension runs with `currentRequest` equal to `null`. A step
 after an `await` inside the body is a Promise job too. In both cases
 `resolveRequest` reads `requestStorage`. Its store in those jobs is
-decided by the host. With the ledger flag on, the first pass runs in
+determined by the host. With the ledger flag on, the first pass runs in
 the context that `startWork` captured with the root unit, not the
 request, as the store
 (`Source packages/react-server/src/ReactFlightServer.js:8276@f732f2ad70f3`,
@@ -330,8 +330,8 @@ context. B2–B5 explain the source behavior. Checked credit is limited to
 
 ## Rulings
 
-Q64 and Q65 each remain one exact counted FAIL. Q62 remains open with no
-qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the
+the surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
+qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 applicable decisions.
 
 ## Verification and completion
@@ -350,4 +350,4 @@ At bd1b10d8245d, `pnpm flight hint-owners` checks two concurrent requests per or
 
 <!-- Ruling records -->
 
-See [Q69 ruling for LLPs 0143–0144](0143-flight-iterator-hints.explainer.md#q69-ruling-for-llps-01430144) and [Q69 finite ruling for iterator attachment and callback order](0126-flight-iterator-producer.explainer.md#q69-finite-ruling-for-iterator-attachment-and-callback-order).
+See [Checked-bound ruling for LLPs 0143–0144](0143-flight-iterator-hints.explainer.md#checked-bound-ruling-for-llps-01430144) and [finite verification finite ruling for iterator attachment and callback order](0126-flight-iterator-producer.explainer.md#finite-verification-finite-ruling-for-iterator-attachment-and-callback-order).

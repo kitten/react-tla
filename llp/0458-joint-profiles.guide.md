@@ -6,10 +6,9 @@
 
 ## Intent and status
 
-[Q114](0003-sources-and-rulings.explainer.md#q114) promotes six histories.
+Six joint profiles cover six specific histories.
 Each guarantee is conditional on the named premises and the consumer's
-mapping to that history. [Q115](0003-sources-and-rulings.explainer.md#q115)
-limits discharge to one exact binding. This supersedes the internal-only
+mapping to that history. The audit requires an exact match to one binding. This supersedes the internal-only
 status recorded in [R-383](0451-commit-observations.explainer.md#r-383).
 The private helpers of each history remain private.
 
@@ -105,7 +104,7 @@ eventual wall-clock service are outside those traces.
 
 ## R-394
 
-INTENDED under Q114 and Q115. The twelve generated callers reproduce
+INTENDED under joint profiles and exact matching. The twelve generated callers reproduce
 the distinct counts above. Each inverted observation exits 12. For
 CommitTicket the final paint is 3 and the next commit counter is 4.
 A draft witness equating that counter to 3 was a mistake in the
@@ -117,7 +116,7 @@ notice. Only the exact group supplies the shared history.
 MODEL-CORRECTION in the consumer guidance. The initial descriptions of B4
 in LLP 0448, QueueSearch in LLP 0449 and the earlier R-383 exemption
 contradicted the binding tests. The six single-instance controls
-discharge with all listed premises. Both former Q108 exemptions retain
+discharge with all listed premises. Both former consumer observation exemptions retain
 the notice in the audit regressions.
 
 MODEL-CORRECTION in the lookup test budget. The full index sweep hit Vitest's

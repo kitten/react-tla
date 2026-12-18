@@ -2,15 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node client and server (Q18)
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node client and server (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 This closes the normal-EOF step for a directly authored native Uint8Array
 root or a single native Promise fulfilled with that value, in a root record
@@ -190,7 +189,7 @@ after the full plan and does not erase a value. Weak fairness suffices because n
 progress is finite and at least one progress step is enabled until
 observation and EOF. This is a bounded order, readiness and retention
 check, not a model of the raw header parser or native allocation.
-Under Q48 main and alt use four and eight payload bytes respectively.
+With explicit bounds main and alt use four and eight payload bytes respectively.
 The standalone zero profile uses an empty payload. In every profile,
 receiving through the model newline, then taking `End`, `Demand` and
 `Observe` in order exercises a result first observed after EOF.
@@ -217,10 +216,10 @@ object identity.
 
 ## Rulings
 
-No new projection or failure in this fragment. Byte windows use Q52,
+No new projection or failure in this fragment. Byte windows use backing-buffer projection,
 and the scalar oracle does not hide a change in negative zero, NaN, or
 array index presence. The existing source-documented own-undefined
-record loss remains R-087. Q1–Q54 are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
+record loss remains R-087. Earlier assumptions are unchanged. Decoded convergence governs the separate final-tree implication.
 
 ## Verification and completion
 

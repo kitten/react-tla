@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 Extend the ordinary DAG of [LLP 0107](0107-flight-ordinary-certificate.explainer.md)
 at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. For the
@@ -392,7 +392,7 @@ element behavior, not the source explanation above. B6 checks completion only fo
 the exact bare sentinel root and the non-head dense-array sentinel
 profile. Local and well-known
 nonregistry symbols are not admitted. These restrictions mark
-the proved scope, not exceptions to Q62.
+the proved scope, not exceptions to all-order coverage.
 
 ## Sources
 
@@ -448,21 +448,21 @@ INV-NONFINITE A nonfinite Date is null in a record or array slot and a nonfinite
 ## Model
 
 B1–B4 give source correspondence by task walk, FIFO framing, destination
-ownership and retained dependency service. B5 gives the finite checked
+ownership and retained dependency service. B5 gives the checked
 producer and service model for queue cuts. B6 checks seven exact accepting
 profiles and independent repeated-position demand. B7 checks the bounded
-shared-shell family and supplies no general Q60 cutoff.
+shared-shell family and supplies no general cutoff.
 
 ## Rulings
 
-R-092 applies standing Q53 to the scoped authored Date round trip. Q64 remains a
-counted FAIL with its exact allowance. Q62 is open without a qualified pass. The
-[decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures.
+R-092 applies standing ordinary-record projection to the scoped authored Date round trip. Surplus-read failure remains a
+counted FAIL with its exact allowance. All-order coverage is open without a qualified pass. The
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures.
 
 The existing B5 ruling accepts the checked seam at the six exact B5
 profiles without closing the row by itself.
 
-Proposed Q69 ruling for the ordinary valid native Date and registry-symbol
+Proposed checked-bound ruling for the ordinary valid native Date and registry-symbol
 producer and observed-role row: **close at the bounded scope** consisting
 of B5, B6's ordinary profiles, and B7. For these families, accept pinned
 main-production producer accounting, intact FIFO delivery and full
@@ -471,7 +471,7 @@ normal-EOF retained service. Completed pairs preserve Date epochs and
 the decoded alias partition and preserve registry-key identity. The
 two B6 sentinel controls are separate and do not extend this ruling.
 R-092's authored Date alias loss remains unchanged. This is a
-meaningful finite bound, not a Q60 cutoff or a certification of larger
+meaningful finite bound, not a cutoff or a certification of larger
 ordinary DAGs, arbitrary key populations, other leaves composed with
 these profiles, other modes, or other observation contracts.
 
@@ -513,7 +513,7 @@ records the remaining producer, decoder, round-trip and renderer work.
 
 ## Authored Date round trip (historical R-092)
 
-Plan 9, standing Q53. CONTRACT QUALIFICATION for the authored
+Flight, standing ordinary-record projection. CONTRACT QUALIFICATION for the authored
 round trip in the ordinary production webpack Node domain of
 [LLP 0133](0133-flight-date-symbol.explainer.md).
 When one ordinary same-realm valid native Date with no added
@@ -529,10 +529,10 @@ A bare root Date is a single-slot kind and epoch control, not a
 separate alias exception.
 
 This is not a projection of completed decoded observations. Compare
-every decoded Date identity in completed pairs as before. Q61's
-completed-model and history-free rendered-tree obligations, Q62's
-all-orders requirement and Q63's observation are unchanged. Q64
-remains a counted FAIL with only its existing allowance, and Q62
+every decoded Date identity in completed pairs as before. Decoded convergence's
+completed-model and history-free rendered-tree obligations, all-order coverage's
+all-orders requirement and post-rejection service's observation are unchanged. Surplus-read failure
+remains a counted FAIL with only its existing allowance, and all-order coverage
 remains pending. No invalid Date, other placement, development mode,
 or other transport is added.
 
@@ -590,7 +590,7 @@ running `9637fccc:docs/support/<family>/check.mjs` and
 `node --conditions=react-server`) for each `<family>` in
 `flight-date-symbol-row`, `flight-ordinary-profiles`,
 `flight-addressable-collection-row` and `flight-mixed-collection-row`
-(archived before `docs/` was emptied under Q81).
+(archived before `docs/` was emptied under distribution review).
 
 For the corresponding model checks in the current tree use
 `node "conformance/flight/$family/check.mjs"`. The ordinary B5 shell below
@@ -692,7 +692,7 @@ Everystate 0.4.7 exhausts 16,166 generated and 4,147 distinct states, depth 24, 
 
 The pinned public production replay checks exact bytes and all resolved artifact hashes against the [prior pin manifest](../conformance/flight/flight-date-roundtrip/pin.json). On Node v24.22.3 it runs twelve writer schedules producing eleven distinct words. It samples each schedule with eager root/result subscriptions and one-byte chunks, and again with late subscriptions after one whole-word write and clean EOF. Eager reads assert grants at every complete row boundary, and both modes assert the concrete alias partition, epochs and kinds, ordered own keys and dense indices, registry values, and fulfillment through all designated positions. Native replay checks actual publication milestones and concrete identities, not model-internal steps. Byte partitioning is sampled here, not exhaustively integrated into this model.
 
-Only the seven exact profiles are candidates for bounded producer evidence. This is neither a Q60 cutoff nor closure of the full matrix row. In particular, the batch excludes invalid Dates (B1's location-dependent conversion is not checked), other sentinel placements, nonregistry or local symbols, other layouts and larger DAGs, cross-feature composition, non-accepting writables outside the independent B5 evidence, abnormal termination and renderer observations. R-092's authored alias loss is unchanged.
+Only the seven exact profiles are candidates for bounded producer evidence. This is neither a cutoff nor closure of the full matrix row. In particular, the batch excludes invalid Dates (B1's location-dependent conversion is not checked), other sentinel placements, nonregistry or local symbols, other layouts and larger DAGs, cross-feature composition, non-accepting writables outside the independent B5 evidence, abnormal termination and renderer observations. R-092's authored alias loss is unchanged.
 
 ## Shared shell measurements
 
@@ -756,7 +756,7 @@ the bounded ruling. B8 checks the nonfinite Date placement on its own.
 
 ## R-183
 
-Plan coverage residuals, Q4. UNDOCUMENTED location-dependent loss for a
+UNDOCUMENTED location-dependent loss for a
 nonfinite Date. Nested record and array slots revive as null. A bare
 result revives as a Date with a nonfinite time, from the `$Dnull` marker.
 NaN, Infinity and -Infinity agree. A finite Date at epoch 0 keeps that

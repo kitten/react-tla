@@ -97,7 +97,7 @@ rejected. Run the same variants with `NODE_ENV=production` and
 
 ## R-141
 
-Plan 14a, Q69. NESTED AWAITED ACT. Everystate exhausted 54 primary,
+correspondence, finite verification. NESTED AWAITED ACT. Everystate exhausted 54 primary,
 45 alternate and 13 zero-budget caller states. The scenario budgets
 are three jobs at depth two, then two jobs at depth three. The fixed
 caller opens two scopes, waits for the outer result and appends work

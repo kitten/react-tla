@@ -3,13 +3,12 @@
 **Type:** Explainer
 **Status:** Draft
 **Systems:** Flight webpack Node production, bit ledger, healthy Node writable
-**Date:** 2026-12-11
 
 ## Intent and status
 
-Propose one Q69 bound for the producer and observed-role obligations of
+Propose one checked bound for the producer and observed-role obligations of
 LLP 0112 B13. LLP 0192 checks the accepting capture roles, LLP 0193 checks
-one direct root stop, and Q48 checks the abstract transport. This bound
+one direct root stop, and The configured model checks the abstract transport. This bound
 joins the capture roles to repeated stops in either lane, including
 native stops caused by staging, without treating a Node write as a row
 dispatch.
@@ -87,7 +86,7 @@ ID stamps. Totals are registered before EOF and must remain pending.
 
 ## Model
 
-**Transport projection.** Q48 checks row and byte conservation,
+**Transport projection.** The configured model checks row and byte conservation,
 ledger priority, sticky false, no post-close output and eventual close
 at its small abstract parameters. Its byte array is not a checked
 4096-byte instance. For the native view, join the accepted writes in a
@@ -103,7 +102,7 @@ models leave debt. The next flush starts with an empty view and drains
 the new ledger head before any model. These source steps explain a proposed projection from actual view
 writes to the abstract row-prefix model. The source oracle checks the
 projection with the actual view at the six schedules below. The
-correspondence for all view crossings remains open. This is not a homomorphism from actual byte lengths to Q48's
+correspondence for all view crossings remains open. This is not a homomorphism from actual byte lengths to explicit configuration's
 3- and 4-byte view sizes.
 
 **Role projection.** Select the group containing the observed slot.
@@ -163,17 +162,17 @@ need to preserve. The offered bytes, removed rows, debt and attachment
 must agree at every flush exit, including ignored tail writes and the
 drain after the final sampled false. A rewrite can agree on the
 eventual word while retaining an already handed row or paying it
-twice. The Q48 controls exercise such errors at their own abstract
+twice. The explicit configuration controls exercise such errors at their own abstract
 bounds. A native rewrite equivalence claim needs a relation that also
 preserves the actual view, sticky sample and resume events for every
 admitted run.
 
 ## Rulings
 
-**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling.** Accept this one B13 bounded pressure row for
+**Proposed checked-bound ruling.** Accept this one B13 bounded pressure row for
 the two authors above, all independent bit assignments and successful
 schedules projected as specified. The native cases supplement rather
-than replace the exhaustive role check, the Q48 transport checks, and
+than replace the exhaustive role check, the explicit configuration transport checks, and
 the source correspondence. This is not a cutoff for other capture
 counts or root shapes. It does not extend B13 to other trust, error,
 allocation, environment, ledger or demand profiles.
@@ -184,7 +183,7 @@ reduces buffered length to zero before the return test, which expressly
 returns true at zero. With a held callback, the next same-stack write
 only increases the buffered byte length. The adapter never releases it
 from a host write or fabricates a return. The sticky-first-false
-obligation is checked by Q48 and its last-result mutant. The observed
+obligation is checked by explicit configuration and its last-result mutant. The observed
 native direct calls include true/false and false/false, and the role
 model takes the resulting sampled stop without assuming which host
 call failed.
@@ -195,8 +194,8 @@ Everystate 0.4.7 generated 6,887,894 states and exhausted 1,401,240
 distinct states in each of the joined safety and temporal runs. The
 controls for bypassing the retained ledger, paying ledger debt,
 exposing totals before EOF, appending a row after close and suppressing
-drain fail the corresponding checks. The existing Q48 main and alternate checks and their seven
-controls also pass their declared expectations. Q48 main generated
+drain fail the corresponding checks. The existing explicit configuration main and alternate checks and their seven
+controls also pass their declared expectations. Explicit configuration main generated
 534 states (412 distinct), and alternate generated 4991 (3385 distinct).
 
 | Native case | Bytes | Rows | Writes | Drains | Ledger stops | Model stops |
@@ -233,9 +232,9 @@ The adapter records the Node version, source pin, bundle hashes,
 per-session writes and complete words. For the original pin use
 [the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
 with `check-flight-capture-pressure-source.mjs`. From the lock-matched
-workspace run the local role profiles and the separate Q48 checker.
+workspace run the local role profiles and the separate explicit configuration checker.
 
 ```sh
 pnpm check --only FlightCapturePressureRoles --only FlightCapturePressureRoles.alt
-pnpm flight capture-pressure -- <new-q48-report-dir>
+pnpm flight capture-pressure -- <new-transport-report-dir>
 ```

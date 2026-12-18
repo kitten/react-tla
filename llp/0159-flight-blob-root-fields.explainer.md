@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** webpack Node main production transport and client (Q18)
+**Systems:** webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) describes
 benign public Blob leaves in the successful outcomes of the iterator
@@ -45,8 +45,8 @@ This is a source explanation of a proposed extension to arbitrary finite number 
 fields, iterator fields, readers, items, Blob leaves, long texts,
 `undefined` slots, special numbers, BigInts, Dates, containers, collections,
 Promises and windows under the premises of B1, B12–B15, B17,
-B19–B26 and B29–B36. The general correspondence for this class remains open under Q62.
-This source explanation supplies no Q60 cutoff.
+B19–B26 and B29–B36. The general correspondence for this class remains open under all-order coverage.
+This source explanation supplies no cutoff.
 
 ## Behaviour
 
@@ -580,7 +580,7 @@ Prose-only.
   the use premises U1–U4 of B15, the whole-result premises of B17,
   the tree premises of B19 with the fulfillment premise of its item 4,
   and service of each read step, ping, fulfillment and batch. They
-  restrict the argument, not Q62's legal schedules.
+  restrict the argument, not all-order coverage's legal schedules.
 
 ### B12: Nested record and array paths to Blob leaves
 
@@ -2835,7 +2835,7 @@ first missing premise.
   `undefined`, B22 the special numbers at the value positions, and B23
   `NaN` and the infinities as Map keys and Set members.
 
-Other LLPs describe the hint and Q61 obligations for `MRL`. General composition remains open. LLP 0156 B17 (`MRLH`)
+Other LLPs describe the hint and decoded convergence obligations for `MRL`. General composition remains open. LLP 0156 B17 (`MRLH`)
 reads the hint inventory of its B16 for `MRL`: the text pairs are the
 same in the runs with and without hints, and no hint row falls inside
 a pair. LLP 0161 B13 reads its B1–B11 for `MRL`, with the plain `$`
@@ -3116,7 +3116,7 @@ first missing premise.
   list beyond B19. R-087 covers only own enumerable string-keyed
   fields of plain records.
 - **The other cases beyond B20.** As in the list beyond B20.
-- **Hints, delivery and Q61 for `MRU`.** LLP 0156 B18 gives the hint
+- **Hints, delivery and decoded convergence for `MRU`.** LLP 0156 B18 gives the hint
   inventory of `MRU` (`MRUH`). LLP 0161 B14 reads LLP 0161 B1–B11 for
   `MRU`, with a chunk `q` whose value is `undefined` and a marker that
   names no chunk. LLP 0162 B27 puts the hint-free inputs of `MRU` in
@@ -3391,7 +3391,7 @@ first missing premise.
   admits a BigInt Map key or Set member.
 - **An array hole.** As in the list beyond B21.
 - **The other cases beyond B21.** As in the list beyond B21.
-- **Hints, delivery and Q61 for `MRS`.** LLP 0156 B19 gives the hint
+- **Hints, delivery and decoded convergence for `MRS`.** LLP 0156 B19 gives the hint
   inventory of `MRS` (`MRSH`). LLP 0161 B15 reads LLP 0161 B1–B11 for
   `MRS`, with a chunk `q` whose value is a special number and markers
   that name no chunk. LLP 0162 B28 puts the hint-free inputs of `MRS`
@@ -3579,7 +3579,7 @@ first missing premise.
   positions, and B25 admits BigInt keys and members.
 - **An array hole and the other cases beyond B22.** As in the list
   beyond B22.
-- **Hints, delivery and Q61 for `MRK`.** LLP 0156 B20 gives the hint
+- **Hints, delivery and decoded convergence for `MRK`.** LLP 0156 B20 gives the hint
   inventory of `MRK` (`MRKH`). LLP 0161 B16 reads LLP 0161 B1–B11 for
   `MRK`. LLP 0162 B29 puts the hint-free inputs of `MRK` in its set
   `D`, with the declared reads of LLP 0162 B5 checked for the keys and
@@ -3858,7 +3858,7 @@ first missing premise.
   are binary leaves of LLP 0097, outside this section.
 - **An array hole and the other cases beyond B23.** As in the list
   beyond B23.
-- **Hints, delivery and Q61 for `MRI`.** LLP 0156 B21 gives the hint
+- **Hints, delivery and decoded convergence for `MRI`.** LLP 0156 B21 gives the hint
   inventory of `MRI` (`MRIH`). LLP 0161 B17 reads LLP 0161 B1–B11 for
   `MRI`. LLP 0162 B31 puts the hint-free inputs of `MRI` in its set
   `D`, with the declared reads of LLP 0162 B5 checked for a BigInt, and
@@ -4029,7 +4029,7 @@ first missing premise.
   BigInt in a binary leaf.** As in the list beyond B24.
 - **An array hole and the other cases beyond B24.** As in the list
   beyond B24.
-- **Hints, delivery and Q61 for `MRG`.** LLP 0156 B22 gives the hint
+- **Hints, delivery and decoded convergence for `MRG`.** LLP 0156 B22 gives the hint
   inventory of `MRG` (`MRGH`). LLP 0161 B18 reads LLP 0161 B1–B11 for
   `MRG`. LLP 0162 B32 puts the hint-free inputs of `MRG` in its set
   `D`, with the declared reads of LLP 0162 B5 and the lookups of
@@ -4333,10 +4333,10 @@ nested slot the authored Date becomes `null` and loses its Date kind
 (LLP 0133 B1). B27 certifies no authored round trip there.
 
 **First missing obligations.** The authored round trip at a nested
-slot needs a ruling. Q54 covers an intentional, source-documented
+slot needs a ruling. Error and field projection covers an intentional, source-documented
 React wire loss. B27 does not classify this loss as one or as another
 difference. A ruling must first make that classification, and
-otherwise Q4 applies. B27 adds no classification and no ruling. A
+otherwise evidence review applies. B27 adds no classification and no ruling. A
 host for which DN fails has no claim at `q`. Time-value, UTC or ISO
 reads of the Date at `q` need their own declared read rows, because
 LLP 0162 B35 reads only valid Dates, and `toISOString` throws for
@@ -4453,7 +4453,7 @@ slot but not this alias (LLP 0133 B1 and B4). B28 does not certify
 this as an observation. R-092 qualifies this only in the domain of LLP
 0133, which has no Map, no fresh tree of this family and ledgers
 off. B28 does not extend R-092 and adds no ruling. A ruling for this
-family, by the procedure of Q53, is first missing. B28 does not
+family, by the procedure of ordinary-record projection, is first missing. B28 does not
 classify the loss.
 
 **First missing obligations.** A Date key or Set member stays as in
@@ -4639,7 +4639,7 @@ values, field presence, order and alias partition modulo renaming of
 IDs, and correspondence with the authored tree.
 
 **Proposed transfer.** The open B2–B9 extension for `MRA` targets the
-B19 observation and the alias partition above in both ledger profiles. This gives no general Q62 credit or ruling.
+B19 observation and the alias partition above in both ledger profiles. This gives no general all-order coverage credit or ruling.
 
 **First missing obligations.**
 
@@ -4663,7 +4663,7 @@ B19 observation and the alias partition above in both ledger profiles. This give
   key of the row at `q`. Within one holder this needs a cycle.
 - **Leaves of B20–B28 in `MRA`.** B33 composes the leaves of B20–B26.
   Invalid Dates and Dates at two slots are not composed here.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+- **Hints and decoded convergence.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRA`. The identity reads of a
   renderer are not declared.
 
@@ -4898,7 +4898,7 @@ modulo renaming of IDs.
   own Blob and list waits.
 
 **Proposed transfer.** The open B2–B9 extension for `MRAX` targets the
-observation of B19 and the alias partition above in both ledger profiles. This gives no general Q62 credit or ruling.
+observation of B19 and the alias partition above in both ledger profiles. This gives no general all-order coverage credit or ruling.
 
 **First missing obligations.**
 
@@ -5086,7 +5086,7 @@ modulo renaming of IDs.
   its own Blob and list waits.
 
 **Proposed transfer.** The open B2–B9 extension for `MRM` targets the
-observation of B19 and the alias partition above in both ledger profiles. This gives no general Q62 credit or ruling.
+observation of B19 and the alias partition above in both ledger profiles. This gives no general all-order coverage credit or ruling.
 
 **First missing obligations.**
 
@@ -5110,7 +5110,7 @@ observation of B19 and the alias partition above in both ledger profiles. This g
   LLP 0164 admits a same-holder shared Promise
   only in an input with no shared Map or Set (`MRQ`), so a Promise
   shared with `MRM` and a Promise shared across holders stay open.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+- **Hints and decoded convergence.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRM`. The lift is deferred.
 
 No model run checks `MRM`.
@@ -5316,7 +5316,7 @@ modulo renaming of IDs.
   its own Blob and list waits.
 
 **Proposed transfer.** The open B2–B9 extension for `MRMX` targets the
-observation of B19 and the alias partition above in both ledger profiles. This gives no general Q62 credit or ruling.
+observation of B19 and the alias partition above in both ledger profiles. This gives no general all-order coverage credit or ruling.
 
 **First missing obligations.**
 
@@ -5340,7 +5340,7 @@ observation of B19 and the alias partition above in both ledger profiles. This g
   inputs stay open. B34 admits the cross-holder nodes of B30 and the
   shared collections of B31 in one input with `MRMX`, and B35 adds the
   leaves of B20–B26.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+- **Hints and decoded convergence.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRMX`. The lift is deferred.
 
 No model run checks `MRMX`.
@@ -5488,7 +5488,7 @@ of IDs. DS of B26 is needed only for claims on
 producer bytes at a Date slot.
 
 **Proposed transfer.** The open B2–B9 extension for `MRAD` targets the
-observation of `MRD` and the alias partition above in both ledger profiles. This gives no general Q62 credit or ruling.
+observation of `MRD` and the alias partition above in both ledger profiles. This gives no general all-order coverage credit or ruling.
 
 **First missing obligations.**
 
@@ -5499,7 +5499,7 @@ observation of `MRD` and the alias partition above in both ledger profiles. This
 - **A renderer rule for a Date below `X`.** The renderer rule of the
   obligation in B28 is not given.
 - **Leaves in `MRAX`, `MRM` and `MRMX`.** Not composed here.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+- **Hints and decoded convergence.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRAD`. The lift is deferred.
 
 No model run checks `MRAD`.
@@ -5700,7 +5700,7 @@ renaming of IDs.
   waits.
 
 **Open obligations.** The proposed B2–B9 transfer to `MRAMX` concerns both ledger
-profiles, the observation of B19 and the alias partition above. Q62 correspondence for
+profiles, the observation of B19 and the alias partition above. All-order coverage correspondence for
 this family remains open.
 
 **First missing obligations.**
@@ -5711,7 +5711,7 @@ this family remains open.
 - **Shared Blobs and Promises, the leaves of B20–B28, cycles, and
   hostile or malformed inputs.** Not in this section. B35 composes the
   leaves of B20–B26, and B36 the shared Promises of LLP 0164 B12.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+- **Hints and decoded convergence.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRAMX`. The lift is deferred.
 
 No model run checks `MRAMX`.
@@ -5898,7 +5898,7 @@ renaming of IDs.
 
 **Proposed transfer.** The open B2–B9 extension for `MRAMXD` targets
 the `MRD` observation and B34 alias partition in both ledger profiles.
-The source cases supply no general Q62 credit and add no ruling.
+The source cases supply no general all-order coverage credit and add no ruling.
 
 **First missing obligations.**
 
@@ -5909,7 +5909,7 @@ The source cases supply no general Q62 credit and add no ruling.
   [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md) B12
   with `MRAMXD` (`MRAMQXD`). Other shared Promises stay open.
 - **The cases outside B34.** As in B34.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+- **Hints and decoded convergence.** No hint inventory of LLP 0156 and no final-tree
   lift of LLP 0162 is given for `MRAMXD`. The lift is deferred.
 
 No model run checks `MRAMXD`.
@@ -6258,7 +6258,7 @@ liveness.
 **Proposed transfer.** The open B2–B9 extension for `MRAMQXD`
 targets the `MRD` observation, B34 alias partition and LLP 0164 B7
 Promise alias partition in both ledger profiles. The source cases
-supply no general Q62 credit and add no ruling or observation.
+supply no general all-order coverage credit and add no ruling or observation.
 
 **First missing obligations.** Each case is outside `MRAMQXD`.
 
@@ -6273,7 +6273,7 @@ supply no general Q62 credit and add no ruling or observation.
   B19 item 4, as in LLP 0164 B9.
 - **Invalid Dates, Dates at two slots, and Date keys and members.** As
   in B35.
-- **Q61.** LLP 0156 B26 gives the hint inventory of `MRAMQXD`
+- **decoded convergence.** LLP 0156 B26 gives the hint inventory of `MRAMQXD`
   (`MRAMQXDH`). No final-tree lift of LLP 0162 is given for `MRAMQXD`
   or `MRAMQXDH`. The renderer identity reads stay undeclared. The lift
   is deferred.
@@ -6283,7 +6283,7 @@ No model run checks `MRAMQXD`.
 ### B37: Check the root-Blob grant with a finite successful iterator program
 
 [LLP 0271](0271-flight-blob-render.explainer.md) checks the bounded
-Composition and Q61 cell under R-095 for separate positional renderer
+Composition and decoded convergence cell under R-095 for separate positional renderer
 programs with serviced later submission, using these two Blob authors.
 
 Add one direct Blob field and one exact native Promise-of-Blob field to
@@ -6329,7 +6329,7 @@ Blob owner. There is no Promise-result subscription state in this model.
   and C, then call and initialize the terminal ordinal before the
   result block to reach `promise`.
 
-This finite bound has no Q60 reduction. B2–B9 motivate
+This finite bound has no cutoff argument reduction. B2–B9 motivate
 the abstraction from pin jobs, pending tasks and receipt to the row
 model. The public Node API replays sample that link with actual pinned
 production bytes and native Blob payloads. They do not establish its
@@ -6440,7 +6440,7 @@ A binary row may install an input view or a copy depending on the cut
 (`Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`).
 The check observes installed definitions and Blob bytes, not that
 representation. See the [finite profiles and replay evidence](0159-flight-blob-root-fields.explainer.md#root-blob-slices).
-Only this word/blocks/slicing cell is added. No Q60 cutoff, Q61,
+Only this word/blocks/slicing cell is added. No cutoff, decoded convergence,
 composition, callback timing or new gate claim follows.
 
 <a id="b40"></a>
@@ -6802,8 +6802,8 @@ per-handle comparison would use the base classes. No model run checks the full c
 
 ## Rulings
 
-Q64 and Q65 keep their counted FAILs
-and allowances. Q62 remains unmet, with no qualified pass. No Q66: B7
+the surplus-read and late-pipe failures keep their counted FAILs
+and allowances. All-order coverage remains unmet, with no qualified pass. No proof reuse: B7
 applies the Blob observation of LLP 0128 B1 to each new Blob, and the
 Promise result observation of LLP 0134 B1 item 5 to each
 Promise-result field, with no new observation. B12 adds the ordinary
@@ -6866,7 +6866,7 @@ and the Promise handle identity of LLP 0107 B1. It adds no ruling and
 no observation.
 B15,
 B16 and B18 add no observation. The
-[decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) names the next question and the
 counted failures.
 
 ## Verification and completion
@@ -6992,7 +6992,7 @@ Everystate from `tree/l4/flight-wire`, with internal timeouts of up to
   that concrete writer, parser, dependency and callback transitions
   refine the checked abstractions. The executable projections can check
   individual runs of that correspondence. Authored round
-  trip, wider schedule equivalence, Q60 and Q62 remain open. Gate
+  trip, wider schedule equivalence, cutoff argument and all-order coverage remain open. Gate
   grading follows the existing rulings.
 
 <!-- Ruling records -->
@@ -7005,7 +7005,7 @@ native Promise-of-Blob root field, on the pinned webpack Node main
 production path, ledgers on without authored ledger use. The base is
 `5baac2a` and the React pin is `f732f2ad70f3`.
 
-### Q69 finite ruling
+### Finite verification finite ruling
 
 | Iterator cell | Checked slice |
 | --- | --- |
@@ -7016,7 +7016,7 @@ production path, ledgers on without authored ledger use. The base is
 These are three bounded candidates in LLP 0159 only. The other three
 cells are not eligible. The model starts at a logical-row alphabet, and
 does not check byte partitions, pressure, callback delivery or order,
-composition equality or Q61. It is not a Q60 cutoff. No producer row,
+composition equality or decoded convergence. It is not a cutoff. No producer row,
 other iterator family, rejecting or abnormal path, multi-reader
 controller, other return writer, nested placement, lazy-root demand,
 or development profile is covered.
@@ -7148,7 +7148,7 @@ That is 12,492 edge replays, six all-landmarks replays and twelve
 conforming trace projections. This does not certify other authors,
 empty, failed or canceled reads, alias-sensitive or mutated storage,
 other endpoints, live host pressure, development, LLP 0158 outcome
-Blobs, attachments/callbacks, composition, or Q61. No Q60 cutoff or
+Blobs, attachments/callbacks, composition, or decoded convergence. No cutoff or
 gate ruling follows.
 
 ### Reproduction
@@ -7164,7 +7164,7 @@ pnpm --config.verify-deps-before-run=false --offline check pairing
 
 ## Root Blob callback measurements
 
-This Q69 ruling closes one bounded LLP 0159 attachment/callback cell.
+This checked-bound ruling closes one bounded LLP 0159 attachment/callback cell.
 [LLP 0159 B38](0159-flight-blob-root-fields.explainer.md#b38-deliver-callbacks-at-the-second-yield-of-the-bounded-root)
 uses the two-item, one-window B37 fixture at local base `7ad0398` and
 React pin `f732f2ad70f3`. The production webpack Node root holds the
@@ -7195,7 +7195,7 @@ public traces conformed, including pending, split, recipe, blocked
 root and post-EOF attachment routes. Trace conformance rejected
 grant at a definition and reordered nested delivery.
 
-This is not a ruling or a Q60 cutoff. Byte slicing, composition and
-Q61 remain open for the B37 slice. Callbacks at other ordinals,
+This is not a ruling or a cutoff. Byte slicing, composition and
+Decoded convergence remain open for the B37 slice. Callbacks at other ordinals,
 the other B37 author, other programs, aliases, failures, and other
 root shapes are outside this candidate.

@@ -107,15 +107,13 @@ function evidenceLocations(file, text, mentions) {
     for (const [ref] of line.matchAll(/(?<![\w-])[\da-f]{7,40}(?![\w-])\^?/g)) {
       if (/[a-f]/.test(ref)) append(revisions, ref, i + 1);
     }
-    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(conformance\/[^)]+|docs\/support\/react-(?:bug|docs)-[\w-]+-draft\.md(?:#[\w-]+)?|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
-      // The installed package omits local upstream drafts.
-      if (path.startsWith('docs/support/') && !existsSync(join(root, path.split('#')[0]))) continue;
+    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(conformance\/[^)]+|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
       if (path.startsWith('conformance/')) {
         const file = path.slice('conformance/'.length).split('#')[0];
         if (!ledgers.includes(file) && !evidencePaths.some(pattern => pattern.test(file))) continue;
       }
       const link = path.includes('/') ? path : 'llp/' + path;
-      if (link === decisions + '#decisions' || link.startsWith(decisions + '#q')) continue;
+      if (link === decisions + '#decisions') continue;
       links.add(link);
     }
   }
@@ -190,60 +188,6 @@ function documentIndex(rulings) {
   return { docs, rules, citations, recipes, focused };
 }
 
-function headingSlug(heading) {
-  return heading.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
-}
-
-function decisionIndex(docs) {
-  const result = new Map();
-  const doc = docs.get('0003');
-  if (!doc) return result;
-  const all = doc.text.split('\n');
-  const start = all.indexOf('## Decisions');
-  if (start < 0) return result;
-  const end = all.findIndex((line, i) => i > start && line === '<!-- Ruling records -->');
-  const limit = end >= 0 ? end : all.length;
-
-  for (let i = start + 1; i < limit; i++) {
-    const line = all[i];
-    const row = /^\|\s*(Q\d+[a-z]?)\s*\|\s*(.+?)\s*\|\s*(.*?)\s*\|$/.exec(line);
-    if (row) {
-      const [, id, rawSummary, effect] = row;
-      const anchorMatch = /<a (?:id|name)="([\w-]+)"><\/a>/.exec(rawSummary);
-      const anchor = anchorMatch ? anchorMatch[1] : id.toLowerCase();
-      const summary = rawSummary.replace(/<a (?:id|name)="[\w-]+"><\/a>/g, '').trim();
-      const out = [
-        `Decision  ${id}  ${decisions}:${i + 1}`,
-        `Anchor  ${decisions}#${anchor}`,
-        `Summary  ${summary}`,
-      ];
-      if (effect.trim()) out.push(`Effect  ${effect.trim()}`);
-      result.set(id, out);
-      continue;
-    }
-    const sub = /^###\s+(Q\d+[a-z]?)\b(.*)$/.exec(line);
-    if (sub) {
-      const [, id, rest] = sub;
-      const title = `${id}${rest}`.trim();
-      const anchor = headingSlug(title);
-      const body = [];
-      let j = i + 1;
-      for (; j < limit; j++) {
-        if (/^#{2,3}\s+/.test(all[j])) break;
-        if (all[j].trim()) body.push(all[j].trim());
-      }
-      const out = [
-        `Decision  ${id}  ${decisions}:${i + 1}`,
-        `Anchor  ${decisions}#${anchor}`,
-        `Title  ${title}`,
-        ...body.map(paragraph => '  ' + paragraph),
-      ];
-      result.set(id, out);
-      i = j - 1;
-    }
-  }
-  return result;
-}
 
 const categoryAliases = new Map([
   ['MODEL-ERROR', 'MODEL-CORRECTION'],
@@ -423,7 +367,7 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
   const first = runnable.find(cfg => basename(cfg) === primaryProfiles.get(name) + '.cfg') ?? runnable[0];
   const command = first ? 'check ' + profileSelector(first) : `explain '${ruleKeys[0] ?? [...rulingIds][0]}'`;
   const none = ruleKeys.length
-    ? 'none (no mapped contract is a public library interface under Q75, Q107 and Q108)'
+    ? 'none (no mapped contract is a public library interface)'
     : 'none (no paired LLP rule)';
   const environments = contracts.flatMap(entry => contractEnvironments[entry.module] ?? []);
   const observations = {
@@ -1051,7 +995,7 @@ function flightContext(key, model, rules, rulings) {
   return [];
 }
 
-const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, public module, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, rulings, ruling category, QNN, Flight case ID, full conformance check ID.';
+const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, public module, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, rulings, ruling category, Flight case ID, full conformance check ID.';
 
 function editDistance(a, b, limit) {
   if (Math.abs(a.length - b.length) > limit) return Infinity;
@@ -1231,7 +1175,6 @@ export async function proofLookup(options = {}) {
   }
 
   const categories = rulingCategories(docs, rulings);
-  const decisionEntries = decisionIndex(docs);
   const rulingEntries = rulingIndex(rulings, categories, byRuling);
   const operatorEntries = operatorIndex(docs, catalogue, cfgCache, rows, categories);
   indexPublicModules(operatorEntries, specs, tlaCache, docs);
@@ -1244,7 +1187,7 @@ export async function proofLookup(options = {}) {
       'Admitted relations  ' + profile.operators.join(', '),
       'Premises  ' + group.premises.join(', '),
       'Bounds  ' + profile.bound + ' or ' + jointProfile(name, true).bound,
-      'Guide  llp/0458-joint-profiles.guide.md  Q114 Q115',
+      'Guide  llp/0458-joint-profiles.guide.md',
       'Example caller  pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs',
       'Check  pnpm exec react-tla check --only ' + profile.path + '.cfg',
     ];
@@ -1257,16 +1200,16 @@ export async function proofLookup(options = {}) {
       operatorEntries.set(path + '#' + operator, page);
     }
   }
-  operatorEntries.set('operatorPremises', ['Consumer  operatorPremises  Q110 Q111',
+  operatorEntries.set('operatorPremises', ['Consumer  operatorPremises',
     'Use pnpm exec react-tla explain CacheObservationEnvironment or SchedulerEnvironment for the required premise IDs.']);
   for (const name of ['jointProfile', 'jointGroups', 'auditPublicBoundary']) {
-    operatorEntries.set(name, ['Consumer  ' + name + '  Q114 Q115',
+    operatorEntries.set(name, ['Consumer  ' + name,
       'Guide  llp/0458-joint-profiles.guide.md',
       'Profiles  ' + Object.keys(jointGroups).join(', '),
       'Example  pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs']);
   }
   for (const name of ['traceValues', 'tagWord', 'traceCodecVersion', 'checkCaptureEvents']) {
-    operatorEntries.set(name, ['Consumer  ' + name + '  Q109 Q113',
+    operatorEntries.set(name, ['Consumer  ' + name,
       'Guide  llp/0457-trace-capture.guide.md',
       'Use captureEvents to opt in and requiredEvents to check an event list.',
       'Use valueFields for identity-sensitive slots. Ambiguous legacy payloads require recapture for those properties.']);
@@ -1459,9 +1402,6 @@ export async function proofLookup(options = {}) {
     if (rulingEntries.has(key)) {
       matches.push({ kind: 'ruling', lines: rulingEntries.get(key) });
     }
-    if (decisionEntries.has(key)) {
-      matches.push({ kind: 'decision', lines: decisionEntries.get(key) });
-    }
 
     if (!matches.length) return;
     if (matches.length > 1) {
@@ -1481,7 +1421,7 @@ export async function proofLookup(options = {}) {
   const retired = retiredRulings(docs);
   lookup.unknownProof = key => {
     if (retired.has(key)) return `Ruling ${key} is retired.`;
-    const near = nearKeys(key, [guides, coverage, flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries, decisionEntries]);
+    const near = nearKeys(key, [guides, coverage, flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries]);
     const displayKey = key.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ');
     const message = [`Unknown proof: ${displayKey}`, ...conformanceHints(key, checkProof)];
     if (near.length) message.push(`Did you mean: ${near.join(', ')}?`);

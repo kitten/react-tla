@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
@@ -12,7 +12,7 @@ the source anchors below.
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B19 admits exact
 native Promises in fresh trees, each at one position. Its B29 names a
@@ -39,10 +39,10 @@ cases (`MRQX`, `MRQXD` and `MRQXDE`).
 and the leaves of its `MRAMXD` (`MRAMQXD`).
 
 This is a source explanation of a proposed extension to arbitrary finite input of `MRQ`,
-`MRQD`, `MRQX`, `MRQXD` and `MRQXDE`. It advances Q62 coverage for
-`MRQ`, `MRQD`, `MRQX`, `MRQXD` and `MRQXDE` only. The Q62 coverage requirement is
-still unmet. This LLP gives no qualified pass, no Q60 cutoff and no
-final-tree lift (Q61).
+`MRQD`, `MRQX`, `MRQXD` and `MRQXDE`. It advances all-order coverage coverage for
+`MRQ`, `MRQD`, `MRQX`, `MRQXD` and `MRQXDE` only. The all-order coverage coverage requirement is
+still unmet. This LLP gives no qualified pass, no cutoff and no
+final-tree lift (decoded convergence).
 
 ## Behaviour
 
@@ -411,7 +411,7 @@ first missing premise.
 - **Abort, invalid inputs and crafted words.** The aborting branch of
   the default arm, inputs that break B1, and words that the server does
   not make. No claim is made for them.
-- **Q61.** LLP 0156 B26 gives the hint inventory of `MRQ`, as a
+- **decoded convergence.** LLP 0156 B26 gives the hint inventory of `MRQ`, as a
   subclass of `MRAMQXD` of LLP 0159 B36. No final-tree lift of
   LLP 0162 is given for `MRQ`. The lift is deferred.
 
@@ -740,7 +740,7 @@ liveness, and liveness does not give reachability.
 
 **Open obligations.** The proposed B2–B9 transfer to `MRQD` uses the
 `MRD` observation, the pinned flag-on build without authored ledger
-use and the ledger-off profile of LLP 0134. Q62 coverage remains open.
+use and the ledger-off profile of LLP 0134. All-order coverage coverage remains open.
 
 **First missing obligations.** Each case is outside `MRQD`.
 
@@ -761,7 +761,7 @@ use and the ledger-off profile of LLP 0134. Q62 coverage remains open.
   B12 (`MRAMQXD`).
 - **A Promise shared across holders, and the other cases of B9.** As
   in B9.
-- **Q61.** LLP 0156 B26 gives the hint inventory of `MRQD`, as a
+- **decoded convergence.** LLP 0156 B26 gives the hint inventory of `MRQD`, as a
   subclass of `MRAMQXD` of LLP 0159 B36. No final-tree lift of
   LLP 0162 is given for `MRQD`. The renderer identity reads stay
   undeclared. The lift is deferred.
@@ -1015,7 +1015,7 @@ agreement does not give liveness.
 
 **Open obligations.** The proposed B2–B8 transfer to `MRQX` concerns
 the pinned flag-on build without authored ledger use and the
-ledger-off profile of LLP 0134. Q62 coverage remains open.
+ledger-off profile of LLP 0134. All-order coverage coverage remains open.
 
 **First missing obligations.** Each case is outside `MRQX`.
 
@@ -1039,7 +1039,7 @@ ledger-off profile of LLP 0134. Q62 coverage remains open.
   with `MRQX`.** Not composed here. LLP 0159 B36 composes them with
   B12 (`MRAMQXD`).
 - **The other cases of B9.** As in B9.
-- **Q61.** LLP 0156 B26 gives the hint inventory of `MRQX`, as a
+- **decoded convergence.** LLP 0156 B26 gives the hint inventory of `MRQX`, as a
   subclass of `MRAMQXD` of LLP 0159 B36. No final-tree lift of
   LLP 0162 is given for `MRQX`. The renderer identity reads stay
   undeclared. The lift is deferred.
@@ -1310,7 +1310,7 @@ liveness.
 
 **Open obligations.** The proposed B2–B11 transfer to `MRQXD` uses
 the `MRD` observation and concerns the pinned flag-on build without
-authored ledger use and the ledger-off profile of LLP 0134. Q62
+authored ledger use and the ledger-off profile of LLP 0134. All-order coverage
 coverage remains open.
 
 **First missing obligations.** Each case is outside `MRQXD`.
@@ -1329,7 +1329,7 @@ coverage remains open.
   the leaves of B33–B35.** Not in `MRQXD`. LLP 0159 B36 composes them
   with `MRQXD` (`MRAMQXD`), and LLP 0161 B29 gives the client steps.
 - **The other cases of B9.** As in B9.
-- **Q61.** LLP 0156 B26 gives the hint inventory of `MRQXD`, as a
+- **decoded convergence.** LLP 0156 B26 gives the hint inventory of `MRQXD`, as a
   subclass of `MRAMQXD` of LLP 0159 B36. No final-tree lift of
   LLP 0162 is given for `MRQXD`. The renderer identity reads stay
   undeclared. The lift is deferred.
@@ -1590,7 +1590,7 @@ input or schedule is shown to occur.
 
 **Open obligations.** The proposed transfer of B2–B9, B10–B12 and the
 `MRD` observation to `MRQXDE` concerns the pinned flag-on build without
-authored ledger use and the ledger-off profile of LLP 0134. The Q62
+authored ledger use and the ledger-off profile of LLP 0134. The all-order coverage
 obligation remains open for these profiles.
 
 **First missing obligations.** Each case is outside `MRQXDE`.
@@ -1609,7 +1609,7 @@ obligation remains open for these profiles.
 - **Hints.** LLP 0156 B26 covers `MRAMQXD`, and `MRQXDE` is not a
   subclass of it. No hint claim is made for kind XE.
 - **The other cases of B9 and B12.** As there.
-- **Q61.** No final-tree lift of LLP 0162 is given for `MRQXDE`. The
+- **decoded convergence.** No final-tree lift of LLP 0162 is given for `MRQXDE`. The
   renderer identity reads stay undeclared. The lift is deferred.
 
 No model run checks `MRQXDE`.
@@ -1761,15 +1761,15 @@ TraceSharedPromise checks B14. No model checks the general class.
 
 The same-holder composition is a source explanation. General producer-to-observation correspondence for these shared-Promise programs remains open.
 
-[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one
-exact counted FAIL. Q62 is closed with no qualified pass, and its
-coverage requirement is not met. No Q60 cutoff and no Q66. B7 applies
+the surplus-read and late-pipe failures each remain one
+exact counted FAIL. All-order coverage is closed with no qualified pass, and its
+coverage requirement is not met. No cutoff and no proof reuse. B7 applies
 the Promise handle identity of LLP 0107 B1 and the observation of
 LLP 0159 B19, and adds no ruling and no observation. `MRQ` has no
 `undefined`, so R-087 is not used for `MRQ`. B10 applies R-087 to
 `MRQD` at plain-record fields only. `MRQX` has no `undefined`, so
 R-087 is not used for `MRQX`. B12 applies R-087 to `MRQXD` at
-plain-record fields only, and B13 to `MRQXDE` in the same way. Q61
+plain-record fields only, and B13 to `MRQXDE` in the same way. Decoded convergence
 for `MRQ`, `MRQD`, `MRQX`, `MRQXD` and `MRQXDE` is deferred.
 
 ## Verification and completion

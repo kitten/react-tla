@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node transport and client (Q18)
+**Systems:** Flight webpack Node transport and client (Node webpack)
 
 ## Intent and status
 
@@ -113,7 +113,7 @@ nor EOF supplies the text.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
 the counted failures. The prior local-reduction SHA256SUMS digest is
 `e032415457d5e3b686ed8755612abc192729dbc98c2a9750eeb5f3af9489cb4a`. This unit
 adds neither a direct ordinary result instance nor a completion counterexample.

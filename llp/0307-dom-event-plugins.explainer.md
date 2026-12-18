@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React DOM
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -89,7 +88,7 @@ composition, enter/leave and form actions.
 
 ## R-116
 
-Plan 10a, Q69. FINITE DOM EXTRACTION PROFILE. For LLP 0307, Everystate
+Fabric, finite verification. FINITE DOM EXTRACTION PROFILE. For LLP 0307, Everystate
 0.4.7 exhausted 321 primary states and 65 alternate states. The primary
 checks two deliveries over five kinds, each with capture/bubble,
 button 0/2 and boolean tracked-change and listener eligibility. The

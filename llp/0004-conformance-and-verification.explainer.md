@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** Kit, harness and model checker
-**Date:** 2026-12-01
 
 ## Intent and status
 
@@ -41,7 +40,7 @@ definitions from the 2g event schema.
 
 Prose-only. The gate runs the kit with `--strict` and reads the resulting report.
 Every failing check needs an allow-list entry with its ID, a reason, and a
-citation to a recorded ruling or decided question. The report retains
+citation to a recorded ruling or an exact public rule. The report retains
 allowed failures for review. A fixture may report SKIP only when its
 declared prerequisite is missing on that build. The gate permits this
 for the release root-schedule gesture fixtures and checks the missing
@@ -53,14 +52,14 @@ fixture allowance with a specific finding requires both that finding
 and its cited ruling on the failure row. A generated update-queue
 allowance instead names its ruling and lists the exact minimized words
 and counter positions for each build and host variant it covers.
-The [Q64](0003-sources-and-rulings.explainer.md#q64), [Q65](0003-sources-and-rulings.explainer.md#q65), R-093 and R-096 Flight failure rows each need to appear
+The surplus-read failure, late-pipe failure, R-093 and R-096 Flight failure rows each need to appear
 exactly once, in the unique main production grey-box report for a React
 commit audited for that finding. These rows record source-backed
 counterexamples as listed under [R-156](0090-flight.explainer.md#r-156).
 
-Under [Q117](0003-sources-and-rulings.explainer.md#q117), the gate summary
+Under witness reporting, the gate summary
 and any final or round report citing the gate list each allowed failure
-class with its ruling or decision, witness count per source, mode and host,
+class with its ruling or LLP rule, witness count per source, mode and host,
 class total and overall total. Keep distinct fixtures separate even when
 they share a ruling. Count one witness per allowed fixture row and one
 per minimized word and position in each allowed generated row. Replaying a
@@ -83,7 +82,7 @@ model check rejects it. Adapter and checker errors are not mutant kills.
 
 ## Sources
 
-[Decisions](0003-sources-and-rulings.explainer.md#decisions) Q1–Q2d, Q12–Q15 and Q25.
+[Decisions](0003-sources-and-rulings.explainer.md#decisions) describe the build modes, observation boundaries and conditions on finite checks.
 `Source scripts/jest/setupHostConfigs.js:250@f732f2ad70f3` substitutes the
 mock scheduler. `Source packages/shared/ReactFeatureFlags.js:251@f732f2ad70f3`
 defines the profiler build condition.
@@ -142,9 +141,9 @@ not drop a configuration. Equivalent replays may be deduplicated only
 when that is shown to be sound.
 
 `pnpm check` runs the model checker with four workers inside each module
-and four modules at once. Q48 is decided: each public contract takes its bounds
+and four modules at once. Explicit configuration is decided: each public contract takes its bounds
 as configuration values. Exploration caps must live in the checking
-wrapper when they are not part of the imported promise. A Q48 alternate
+wrapper when they are not part of the imported promise. An explicit configuration alternate
 profile pairs the alternate bound with a mutant that hard-codes the
 primary bound. A state count records the explored search.
 
@@ -160,7 +159,7 @@ and drift separately, and prints queue totals per configuration.
 
 ## R-127
 
-Plan 12, Q69. RECONCILER, RENDERER AND FIZZ CONFIGURED PROFILES.
+coverage, finite verification. RECONCILER, RENDERER AND FIZZ CONFIGURED PROFILES.
 The [bound audit](0004-conformance-and-verification.explainer.md#bound-audit) and
 [property table](../conformance/bound-table.tsv) give the exact configurations
 and [Everystate 0.4.7 search counts](../conformance/baseline-bound-evidence.ndjson).
@@ -171,22 +170,22 @@ cutoff across roots, events, schedules, tree sizes or host modes.
 
 ## R-128
 
-Plan 12, Q69. FLIGHT CONFIGURED PROFILES. Credit each operator at its
+coverage, finite verification. FLIGHT CONFIGURED PROFILES. Credit each operator at its
 exact passing profiles in the [property table](../conformance/bound-table.tsv).
 The [search record](../conformance/baseline-bound-evidence.ndjson) records distinct
 states for each exhausted profile. This evidence concerns the configured
 messages, words, actions, fairness, value alphabets and dependent
 assumptions. It establishes no wider Flight grammar, alternate
-producer-to-client correspondence, or Q62 pass. The Plan 12
-[ruling review](0090-flight.explainer.md#plan-12-review-of-earlier-rulings) distinguishes Row 70's unintegrated archive from
-checks in the landed tree. [R-153](0090-flight.explainer.md#r-153) records the final Q69 disposition
+producer-to-client correspondence, or all-order coverage pass. The coverage
+[ruling review](0090-flight.explainer.md#coverage-review-of-earlier-rulings) distinguishes Row 70's unintegrated archive from
+checks in the landed tree. [R-153](0090-flight.explainer.md#r-153) records the final finite verification disposition
 of R-103–R-107. R-108–R-110 retain their specific profiles.
-The [bound audit](0004-conformance-and-verification.explainer.md#bound-audit) gives the separate Q60 argument
+The [bound audit](0004-conformance-and-verification.explainer.md#bound-audit) gives the separate cutoff argument
 for the injective-renaming predicate alone.
 
 ## R-129
 
-Plan 12, Q69. CONCRETE TRACE PROFILES. Credit the trace-template
+coverage, finite verification. CONCRETE TRACE PROFILES. Credit the trace-template
 operators in the [property table](../conformance/bound-table.tsv) for the finite
 words supplied by their [replay runners](0004-conformance-and-verification.explainer.md#trace-profiles).
 The template configuration fixes the model settings, and each runner
@@ -207,16 +206,16 @@ both histories where R-158 replaces counts. Treat the original counts
 below as historical. The [collection control](0096-flight-wire-collections.explainer.md#collection-row-boundary)
 runs outside default discovery.
 
-At the Plan 12 landing, R-127 covered 382 configured properties, R-128
+At the coverage landing, R-127 covered 382 configured properties, R-128
 covered 877, and R-129 covered 30 trace-only operators. That snapshot
-included one Q60-justified property, one stand-alone expected-violation
+included one justified property, one stand-alone expected-violation
 witness and three R-093 Map/Set audit operators. Six other configurations
 were historical spike or runner evaluation fixtures. The current table
 separates controls from passing evidence. The R-110 pressure-handoff probe
 violates `NoPressureHandoffWithUnreadPrefix` to demonstrate reachability,
 and the R-088 swapped-role control violates `Roles`.
 
-### Q60 argument for one observation predicate
+### Cutoff argument for one observation predicate
 
 `FlightScalarIndependence!DistinguishPreserved` checks that distinct
 authored slot values stay distinct after renaming. It reads only the
@@ -229,7 +228,7 @@ permutation is injective. Singleton values stay fixed. A collision
 would therefore have a two-slot witness in the same kind, represented
 with two distinct contents. The primary profile provides three slots
 and three contents per kind. The collapsed-renaming control reaches
-such a collision and was rejected again in Plan 12.
+such a collision and was rejected again in coverage.
 
 This argument justifies the bound along the slot and content axes for
 that predicate in the abstract input model. The checked execution
@@ -295,7 +294,7 @@ limit the fixture space remain visible in the property table.
 | TraceProducerWord | `pnpm flight flush-source` checks [two orders of the one-byte author](0134-flight-producer-word-certificate.explainer.md#b10) against the producer actions. |
 | TraceActionResult | `pnpm flight action-result` with [the four build and mode selections](0300-flight-action-result.explainer.md#verification-and-completion) supplies the observed lengths, offset sequences, event order and ordered fields. |
 | TraceLengthFrame | `pnpm flight length-frame-source` checks [five partitioned decoder words](0175-flight-length-row-framing.explainer.md#b6) and [two producer captures](0180-flight-empty-placement.explainer.md#b9) against the parser and owner properties. |
-| SelectorStore and CacheRouter (Plan 16) | `pnpm check libraries` uses `tree/l5/library-contracts/check.mjs` and `replay.mjs` to generate four 17-event selector words and eight 18-event router words at the pin. R-163 records the concrete replay evidence and controls. |
+| SelectorStore and CacheRouter (compiler) | `pnpm check libraries` uses `tree/l5/library-contracts/check.mjs` and `replay.mjs` to generate four 17-event selector words and eight 18-event router words at the pin. R-163 records the concrete replay evidence and controls. |
 
 See the [strict reports](../conformance/reports) for the concrete
 case IDs, status, grade and variant. Template `NeverAccepted`
@@ -425,7 +424,7 @@ independently matched the rewritten live stutter actions and
 the minimal reproduction across everystate, both tla-ts
 versions and Java TLC. The old failing forms remain historical
 evidence. The targeted HostSchedule legacy exception is removed.
-Q118 retired the legacy comparison flag.
+Checker comparison retired the legacy comparison flag.
 
 ### Focused parity at 86eaf0c
 
@@ -480,11 +479,11 @@ only the selected checks, with suite-wide mutant coverage assessed by
 declaration.
 
 A pack run in the checkout changed two tracked files before restoration.
-Q106 applies to the staged manifest alone. The archive helper supplies
+Archive staging applies to the staged manifest alone. The archive helper supplies
 the working directory for each write and rejects checkout stamps. The
 installed adapter recipe resolves the package manifest once, and its
 report rows are under `reports[].checks[]`. The audit continues to reject
-private tree operators. Q107 supplies the missing consumer premises.
+private tree operators. Contract catalogue supplies the missing consumer premises.
 Unassigned variables, missing standard modules, mismatched TLA value
 kinds and empty sequence access in scratch checks were consumer
 modelling errors. Initialize all inherited variables, use matching value

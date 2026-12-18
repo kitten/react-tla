@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
@@ -16,7 +16,7 @@ with a finite step check and a proposed extension in B3.
 
 The source correspondence is the audited LLP 0158 B15 at `c63ffa9`, at
 React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. B33 at `84657b6` is
-not used as evidence. This LLP gives no Q62 coverage, no qualified pass,
+not used as evidence. This LLP gives no all-order coverage coverage, no qualified pass,
 no claim for all arrival orders and no gate result. It does not claim
 that counters or queues are disjoint across owners. It does not claim
 that steps of different owners commute.
@@ -93,7 +93,7 @@ changes only the frame scratch and its own marker, and its parse step
 writes only its own slot, with no lookup, chunk, dependency or wait. In
 this LLP it is instantiated only for valid Dates in `MB1YT`.
 
-### B3: Inductive step and the Q60 argument
+### B3: Inductive step and the cutoff argument
 
 `FrameJob` says that an open frame belongs to an item job.
 TLA tree/l4/flight-wire/FlightInlineDateCompose.tla#FrameJob
@@ -153,13 +153,13 @@ the step. The following maps preserve the violation into the universe:
    has `W` definition rows and one model row, with no payload, so
    `Erase` keeps it for any `W`.
 
-Each proposed map preserves the action and the leaf kinds read by that action. To transfer `Couple`, `EnabledAgree` and `FrameJob` to arbitrary `N`, `S` and `W ≥ 1`, the induction needs a violation-preserving reduction to the finite step universe. The cases describe that candidate Q60 reduction. It is not a cutoff for the source refinement,
+Each proposed map preserves the action and the leaf kinds read by that action. To transfer `Couple`, `EnabledAgree` and `FrameJob` to arbitrary `N`, `S` and `W ≥ 1`, the induction needs a violation-preserving reduction to the finite step universe. The cases describe that candidate cutoff argument reduction. It is not a cutoff for the source refinement,
 for completed agreement or for drain. Item 1 and the claim that no guard
 reads `ss` are hand arguments over the model text.
 
 ### B4: Fixed-size regressions
 
-These checks are regressions. They have no Q60 argument.
+These checks are regressions. They have no cutoff argument.
 
 - **Completed.** In each completed run of the checked sizes, each Date
   site holds a Date of the first parse of its cell, each Blob site a
@@ -225,7 +225,7 @@ immediately or waits at one key, and a wake may be observed at that
 key or at a second key whose earlier value should be retained. The
 probes cover both ISO lengths and record, array and nested holders.
 This is executable correspondence at supplied boundaries. It is not
-a Q60 reduction for whole pinned-source histories.
+a cutoff argument reduction for whole pinned-source histories.
 
 ### B7: Completed cell observations in the abstract runs
 
@@ -237,7 +237,7 @@ projection compares completed schedules on the same input, including
 the base with Dates replaced by nulls. No global
 close is assumed in this implication.
 
-**Q60 scope and projection.** To reduce an abstract violation, retain
+**cutoff argument scope and projection.** To reduce an abstract violation, retain
 one done item, its call, its item row, and the slot whose value differs
 (or any slot for a wrong parse count). Keep a second slot if it is the
 source of the same-cell wake being witnessed. Keep the site's owning
@@ -322,13 +322,13 @@ an empty wire after server close and changes no item or terminal value.
   includes calls before rows arrive and calls after EOF. It does not
   assert completion for a reader that stops calling.
 
-**Checked-bound ruling (Q69, this slice only).** The service result
+**Checked-bound ruling (finite verification, this slice only).** The service result
 above is exhaustive at `(N,S,W) = (1,2,2)` and `(2,1,2)`, for
 all assignments of null, Date or fresh Blob to the slots, with one
 single-shot stream and an undefined return. The two bounds cover
 co-resident Date and Blob slots, multiple Blob reservations, multiple
 positive windows and multiple item ordinals, but do not combine two
-multi-slot items. No Q60 cutoff is asserted for FIFO service,
+multi-slot items. No cutoff is asserted for FIFO service,
 accounting, terminal demand or drain. B7's cell-only projection can
 change when debts are paid and does not preserve these obligations.
 The additional receipt history does not affect B2's existing actions:
@@ -397,8 +397,8 @@ for one class, and B4 is a regression.
 
 ## Rulings
 
-B8 records the local [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) checked bounds for delivery and drain.
-Q61-Q65 and R-088 are unchanged. Q64 and Q65 remain the two exact
+B8 records the local Checked bounds for delivery and drain.
+Decoded convergence-late-pipe failure and R-088 are unchanged. the surplus-read and late-pipe failures remain the two exact
 counted failures.
 
 ## Verification and completion
@@ -447,7 +447,7 @@ separate. Neither follow-up supplies an arbitrary-size reduction.
   `84657b6` is not used as evidence.
 - React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`, unchanged. The
   cited lines were read with `git show` at the pin. No build ran.
-- Q64 and Q65 are unchanged. No Q62 pass is claimed.
+- the surplus-read and late-pipe failures are unchanged. No all-order coverage pass is claimed.
 
 | Current equivalent command | Recorded result |
 |---|---|
@@ -525,4 +525,4 @@ one healthy production profile. In particular, the combined proof does
 not cover every item/slot/window cardinality, short or surplus demand,
 other terminal payloads, host pressure or the wider profiles. The model
 checks a two-item case separately, but the native traces have one item
-only. Neither a Q60 cutoff nor a gate pass is claimed.
+only. Neither a cutoff nor a gate pass is claimed.

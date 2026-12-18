@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Pinned Flight webpack Node development transport (Q18, Q48)
+**Systems:** Pinned Flight webpack Node development transport (Node webpack, explicit configuration)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Refine LLP 0095's two-endpoint graph for a synchronous, owned host
 greeting with one authored console entry. The same owner outline feeds
@@ -291,8 +291,8 @@ the four reachable cuts in B5.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
-the counted failures. Q48 profiles are in the configs. Primary is profiled with
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+the counted failures. Explicit configuration profiles are in the configs. Primary is profiled with
 the empty argument, alt varies both independently, and zero retains only the
 mandatory owner/host/log transport skeleton, without timing, optional argument
 or replay.

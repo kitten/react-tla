@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-[Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111) admit
-conditional guarantees at two boundaries. B1 through B3 check safety
+Safety and progress have different premises. B1 through B3 check safety
 of observed choices and transfers. B4 checks eventual service for a
 retained request. A passing finite word supplies no fairness evidence.
 
@@ -188,7 +187,7 @@ Use `development` in both places for that mode.
 
 ## R-391
 
-INTENDED under Q111. The [pin](../react.sha) and React 19.3.1 in
+INTENDED under the stated scheduler premises. The [pin](../react.sha) and React 19.3.1 in
 development and production each witness six queue interruptions,
 four two-root schedules and two mock task words. The mutation host
 records rendered attempt ordinals, published reducer IDs and layout

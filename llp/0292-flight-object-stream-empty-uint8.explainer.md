@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Draft
 **Systems:** Pinned Flight webpack Node object-stream framing and default reader
-**Date:** 2026-12-12
 
 ## Intent and status
 

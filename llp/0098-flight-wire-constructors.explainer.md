@@ -2,18 +2,17 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node client and server (Q18)
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node client and server (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 This supplements [LLP 0093](0093-flight-wire.explainer.md) and uses
 [LLP 0097](0097-flight-wire-binary.explainer.md) for the Uint8Array
-parts. It checks finite constructor-content profiles at the Q18 pin
+parts. It checks finite constructor-content profiles at the Node webpack pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, not an unrestricted
 FormData round-trip. React 19.3.1 development and production are
 black-box observations.
@@ -289,20 +288,20 @@ EOF step for the direct ordinary Uint8Array root and Promise result.
 
 ## Rulings
 
-UNDOCUMENTED in this fragment (implementation review, 2026-12-06).
+UNDOCUMENTED in this fragment.
 Authored File name and lastModified are not preserved by the FormData
 constructor path. Blob serialization and two-argument append explain the
 projection, but the cited source does not document an intentional File
-metadata loss. Q54 therefore supplies no equivalence waiver here.
+metadata loss. Error and field projection therefore supplies no equivalence waiver here.
 The content invariant does not close the stronger observation that
 includes these fields. The metadata-only control varies authored name
 and lastModified without changing bytes, type or entry order. Both
 inputs reconstruct with the same default name and a receive-time
-timestamp rather than their authored metadata. Q1–Q54 and standing
-rulings are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
+timestamp rather than their authored metadata. Earlier assumptions and standing
+rulings are unchanged. Decoded convergence governs the separate final-tree implication.
 
 For the two exact authors and normal successful service above,
-B4–B5 give the bounded Q69 constructor-content and distinct-allocation
+B4–B5 give the bounded finite verification constructor-content and distinct-allocation
 slice of the ordinary matrix row. The abstract check covers the fixed FIFO role words. The native
 replays sample concrete chunkings of those words. A general byte
 partition transfer remains open. It
@@ -363,7 +362,7 @@ control unconditional in alt and violates `BytePrefix`.
 
 ## R-094
 
-Plan 9 round 3, Q61–Q63. COMPLETED OBSERVATION. Compare runs of the same
+COMPLETED OBSERVATION. Compare runs of the same
 designated consumer program when both complete, retaining every
 serviced outcome. A partial consumed cut enters that comparison only
 when the program ends there. EOF cannot supply a missing certified
@@ -378,9 +377,9 @@ separates receipt, effects and owed service.
 
 ## R-106
 
-Plan 9 round 3, Q69. NATIVE DEFINITIONS, CONSTRUCTORS
+NATIVE DEFINITIONS, CONSTRUCTORS
 AND JOINT PRODUCTION. Adopt the exact finite credit and named
-obstructions in the [four producer dispositions](0098-flight-wire-constructors.explainer.md#q69-dispositions-for-producer-rows-52-54-55-and-81).
+obstructions in the [four producer dispositions](0098-flight-wire-constructors.explainer.md#finite-verification-dispositions-for-producer-rows-52-54-55-and-81).
 This ruling leaves all four rows open.
 
 - Row 52 credits the checked root, Promise, explicit return and
@@ -398,10 +397,10 @@ This ruling leaves all four rows open.
   and retained registration** remain unproved for the original roles.
 
 The disposition checks passed nine selected offline configurations
-and all 34 selected faults. No cutoff, full-suite grade or Q62 pass
+and all 34 selected faults. No cutoff, full-suite grade or all-order coverage pass
 follows. Exact report allowances retain their existing scope.
 
-## Q69 dispositions for producer rows 52, 54, 55 and 81
+## Finite verification dispositions for producer rows 52, 54, 55 and 81
 
 Evidence base `ad5c3fac80475d2a810e8dc2fb53cdbdc799c3f5`, React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Adopt the following finite
@@ -413,7 +412,7 @@ specifies the checked scope and the evidence required for the original row.
 **Ruling.** Grant positive producer and observed-role credit to these
 exact profiles:
 
-- LLP 0242 B1–B4 covers 26 profiles, two per Q18 kind. The first combines
+- LLP 0242 B1–B4 covers 26 profiles, two per Node webpack kind. The first combines
   positive separate equal-byte root windows, a repeated root path and
   two direct empty items on one consumed repeatable iterator before C.
   Empty dispatch requires actual successor input past the comma.
@@ -562,7 +561,7 @@ The archived rejecting words and callback and owed-call checks in LLPs
 programs. Full coverage requires a matched joint producer word and
 writer, retained cell and serviced-outcome correspondence for every
 designated call within the admitted frontier. Additional calls beyond
-the rejecting frontier require separate evidence. The exact Q64/Q65
+the rejecting frontier require separate evidence. The exact surplus-read failure/late-pipe failure
 failures retain their existing enrollments. Independently, the R-093
 witnesses refute treating a completed bare collection as a registered
 home. The combined offline model exhausted 721,345 states and caught all
@@ -579,18 +578,18 @@ writable also lack a matching joint producer and service certificate.
 **Count eligibility:** bounded positive credit for 15 authors / 58
 words plus the separate Joint Root 9 author / three words. Zero
 whole-row closures and zero new counted FAILs. R-093 is counted on
-row 54, and Q64 and Q65 retain their separate iterator counts.
+row 54, and the surplus-read and late-pipe failures retain their separate iterator counts.
 
 ### Count and verification
 
 These dispositions leave the base producer tally at 20 bounded row
 closures and 15 open rows, and the three existing producer FAILs
-across rows 54 and 55. They establish no Q60 cutoff or Q62 grade.
+across rows 54 and 55. They establish no cutoff or all-order coverage grade.
 
 The pinned report, finding generators, exact matchers and allowance
 entries agree on both R-093 rows and the combined R-096 row, with no
 R-097 enrollment. Public runtime figures above are from the landed
-LLPs and round 3 audit. This review used existing lock-matched
+LLPs and wire audit. This review used existing lock-matched
 dependencies. Everystate 0.4.7 passed nine selected configurations
 and detected all 34 selected faults. The standalone collection boundary
 check reproduced 688 completion/publication states, the expected

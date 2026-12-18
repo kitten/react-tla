@@ -62,7 +62,7 @@ tool is called.
 ## Rulings
 
 The driver records [R-335](#r-335) through [R-338](#r-338) under
-[Q4](0003-sources-and-rulings.explainer.md#q4).
+Evidence review.
 
 ## Verification and completion
 
@@ -76,7 +76,7 @@ and rejects three altered traces.
 
 ## R-335
 
-Q69 checked bound. CompilerTools visits four states. Both modes use
+Checked bound. CompilerTools visits four states. Both modes use
 the servers built at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
 The generated modules render identically on that React build and
 19.3.1. The bound excludes concurrent documents, VS Code UI actions,
@@ -84,13 +84,12 @@ external queries and runtime performance measurement.
 
 ## R-336
 
-REACT-BUG under Q4. A valid compile request fails before the handler.
+REACT-BUG. A valid compile request fails before the handler.
 The server declares Zod 4 arguments while the locked SDK 1.9.0 uses
 its nested Zod 3.24.3 object validator. Its call to keyValidator._parse
 fails. Retain the original failure in both modes. The separate control
 changes only the server entry's schema import in memory. Compiler
-schemas and both transports remain intact. See the
-[unfiled draft](../docs/support/react-bug-r336-draft.md).
+schemas and both transports remain intact.
 
 ## R-337
 

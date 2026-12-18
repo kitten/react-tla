@@ -117,7 +117,7 @@ at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1.
 
 ## R-234
 
-Q69 checked bound under Q4. The three models reach 364, 260 and 32
+Checked bound. The three models reach 364, 260 and 32
 distinct states respectively and catch nine mutants. The four
 development and three production constructors across two targets and
 two conditions give 28 traces per constructor model. The client gives
@@ -126,7 +126,7 @@ checks give no cutoff for later updates or effectful descriptors.
 
 ## R-235
 
-INTENDED under Q4. Both development runtimes diagnose key spread.
+INTENDED. Both development runtimes diagnose key spread.
 Production omits the warning and exposes no callable jsxDEV. Ordinary
 symbol keys fail coercion in both modes. Both React 19.3.1 conditions
 omit the experimental sentinel. Their ordinary-key controls show the
@@ -134,7 +134,7 @@ baseline remount behavior only.
 
 ## R-236
 
-REACT-BUG under Q4. The pinned production JSX spread branch checks
+REACT-BUG. The pinned production JSX spread branch checks
 the separate key for the sentinel before coercing the config key.
 A spread sentinel with an ordinary separate argument throws TypeError.
 An ordinary spread key with a separate sentinel incorrectly keeps the
@@ -143,7 +143,7 @@ Both client and server reproduce both differences.
 
 ## R-237
 
-UNDOCUMENTED under Q4. The single-child update saves the real key.
+UNDOCUMENTED. The single-child update saves the real key.
 In an array the map lookup tries an exact key first and then the
 optimistic index. The matched element update reuses the fiber without
 writing the replacement key. A second change of name still retains the

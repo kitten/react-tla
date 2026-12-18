@@ -207,7 +207,7 @@ test('loads the documented archive and semantic exports with the runtime depende
     './report': { types: './kit/reporting/report.d.ts', default: './kit/reporting/report.mjs' },
     './adapter-protocol': { types: './kit/adapter-protocol.d.ts', default: './kit/adapter-protocol.mjs' },
     './adapter-protocol.schema.json': './kit/adapter-protocol.schema.json',
-    './allowed.json': './conformance/allowed.json',
+    './allowed.json': './conformance/allowed.public.json',
     './contract-catalogue.json': './public/contract-catalogue.json',
     './SKILL.md': './skills/react-tla/SKILL.md',
     './contracts/external-store.tla': './public/contracts/ExternalStoreContract.tla',
@@ -390,10 +390,15 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(tarList.status, tarList.stderr).toBe(0);
   const tarEntries = tarList.stdout.trim().split('\n');
   const contents = new Set(tarEntries);
+  expect(tarEntries.some(file => file.startsWith('package/llp/private/'))).toBe(false);
+  expect(contents.has('package/conformance/allowed.json')).toBe(false);
+  const sourceAllowList = read(join(repoRoot, 'conformance/allowed.json'));
+  expect(read(join(repoRoot, 'conformance/allowed.public.json')))
+    .toBe(sourceAllowList.replaceAll('Q64', '0130#b8').replaceAll('Q65', '0138#b6'));
   for (const directory of ['llp', 'tree', 'public', 'conformance']) {
-    for (const path of filesUnder(join(repoRoot, directory))) {
+    for (const path of filesUnder(join(repoRoot, directory), join(repoRoot, 'llp/private'))) {
       const file = relative(repoRoot, path).replaceAll('\\', '/');
-      if (directory === 'conformance' && !/^conformance\/([^/]+-bound-evidence\.ndjson|[^/]+-index\.md|allowed\.json|bound-table\.tsv|queue-five\.tsv|flight\/flight-collection-row-boundary\/.*)$/.test(file)) continue;
+      if (directory === 'conformance' && !/^conformance\/([^/]+-bound-evidence\.ndjson|[^/]+-index\.md|allowed\.public\.json|bound-table\.tsv|queue-five\.tsv|flight\/flight-collection-row-boundary\/.*)$/.test(file)) continue;
       if (directory === 'llp' || /\.(tla|cfg|ts|mutants\.mjs|ndjson|tsv|md|json)$/.test(file)) {
         expect(contents.has('package/' + file), file).toBe(true);
       }
@@ -452,7 +457,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     expect(missing, missing.stderr).toMatchObject({status: 1, stdout: '', stderr: message + '\n'});
     const lookup = execBin(['explain', 'R-092']);
     expect(lookup.status, lookup.stderr).toBe(0);
-    expect(lookup.stdout).toContain('Status  EXTERNAL-FINDING');
+    expect(lookup.stdout).toContain('Status  UPSTREAM-BUG');
     const replay = spawnSync(process.execPath, ['--input-type=module'], {
       cwd: consumer, encoding: 'utf8', timeout: 30_000, input: `
         import assert from 'node:assert/strict';
@@ -483,11 +488,21 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       import { listRulings } from 'react-tla';
       import { listRulings as focused } from 'react-tla/explain';
       assert.equal(listRulings, focused);
-      assert.deepEqual(focused({ category: 'CONTRACT-VIOLATION', status: 'EXTERNAL-FINDING' }), []);
-      assert.equal(focused({ category: 'REACT-BUG', status: 'EXTERNAL-FINDING' }).length, 13);
+      assert.deepEqual(focused({ category: 'CONTRACT-VIOLATION', status: 'UPSTREAM-BUG' }), []);
+      assert.equal(focused({ category: 'REACT-BUG', status: 'UPSTREAM-BUG' }).length, 13);
       const consumer = createRequire(import.meta.url);
       const installed = createRequire(consumer.resolve('react-tla/package.json'));
       const manifest = installed('./package.json');
+      const { evaluateGate } = await import('react-tla/gate');
+      const { pinnedFlightFindings } = await import(installed.resolve('./kit/reporting/flight-wire-findings.mjs'));
+      const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
+      const build = { ...variant, observation: 'grey-box', sha: ${JSON.stringify(read(join(repoRoot, 'react.sha')).trim())} };
+      const checks = pinnedFlightFindings(variant, build.sha).filter(row => !row.ruling.startsWith('R-'));
+      assert.deepEqual(checks.map(row => row.ruling), ['0130#b8', '0138#b6']);
+      const assess = rows => evaluateGate(rows, { reports: [{ build, checks: rows }], variants: [variant] });
+      assert.deepEqual(await assess(checks), { unexpected: [], unused: [] });
+      const swapped = checks.map((row, i) => ({ ...row, ruling: checks[1 - i].ruling }));
+      assert.deepEqual((await assess(swapped)).unexpected, checks.map(row => row.id));
       const compiler = consumer('typescript');
       const tla = createRequire(installed.resolve('tla-ts/package.json'));
       assert.equal(compiler.versionMajorMinor.split('.')[0], '6');
@@ -555,8 +570,6 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     ['R-001', 'Ruling  R-001'],
     ['R-167', 'Category  MODEL-CORRECTION'],
     ['R-414', 'Category  CALLER-CONTRACT-BREACH'],
-    ['Q75', 'Decision  Q75'],
-    ['Q90', 'Decision  Q90'],
     ['pin-refresh', 'React pin comparison'],
     ['flight/pin-refresh', 'Flight  pin-refresh'],
     ['key', 'ChildLifetimeSuspense.cfg'],

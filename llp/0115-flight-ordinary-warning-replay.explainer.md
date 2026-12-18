@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Pinned Flight webpack Node development client and server (Q18)
+**Systems:** Pinned Flight webpack Node development client and server (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 Extend [LLP 0113](0113-flight-ordinary-development.explainer.md) by
 switching only the matching Node client's `replayConsoleLogs` from false
@@ -129,7 +129,7 @@ No latency, fairness, output flushing or service under host blocking
 is implied. The producer accounting and ordinary framing witnesses
 are unchanged by the reader option.
 
-### B4: Separate replay dispatch from ordinary publication in Q48
+### B4: Separate replay dispatch from ordinary publication in explicit configuration
 
 TLA tree/l4/flight-wire/FlightWarningReplay.tla#OrdinaryValue
 TLA tree/l4/flight-wire/FlightWarningReplay.tla#InlineReplay
@@ -201,7 +201,7 @@ service, ledgers, split routing and broader lifecycle behavior stay open.
 
 ## Model
 
-The Q48 slice consumes abstract complete dispatches from a diagnostic
+The explicit configuration slice consumes abstract complete dispatches from a diagnostic
 sequence. Receipt of owner and stack models stands for retention with
 synchronous initialization if their transitive prerequisites are
 present. Two ordinary steps and publication interleave independently.
@@ -214,8 +214,8 @@ mechanics, host behavior or the performance timer.
 
 ## Rulings
 
-Q62 has no qualified pass. The
-[decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
+A bounded pass does not establish all arrival orders. The
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) names the next question and the
 counted failures.
 
 ## Verification and completion

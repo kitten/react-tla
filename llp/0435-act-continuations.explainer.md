@@ -100,7 +100,7 @@ The runs use development and production at
 
 ## R-325
 
-Q69 checked bound under Q4. The primary exhausts 23 states and the
+Checked bound. The primary exhausts 23 states and the
 alternate two. All seven mutants fail. Sixteen traces pass and sixteen
 changes to availability, warnings, error identity or continuation
 delivery fail. Two scopes distinguish both exit orders. Two missed
@@ -109,14 +109,14 @@ from completion. No larger cutoff follows.
 
 ## R-326
 
-Q4 INTENDED. Both builds omit act in production. In development
+Evidence review INTENDED. Both builds omit act in production. In development
 closing the older scope first violates the depth check twice.
 The overlap and delayed-await diagnostics are deliberate warnings
 for unsupported testing patterns.
 
 ## R-327
 
-Q4 UNDOCUMENTED. In both development builds rejection bypasses
+Evidence review UNDOCUMENTED. In both development builds rejection bypasses
 normal queue draining. The next successful empty scope can run
 the outstanding mount and effect. B2 records this observation for
 diagnosis. A consumer cannot assume rejection rolls back queued work

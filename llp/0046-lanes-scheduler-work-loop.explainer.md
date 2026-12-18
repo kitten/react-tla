@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React reconciler and Scheduler
-**Date:** 2026-12-04
 
 ## Intent and status
 
@@ -189,7 +188,7 @@ sources run development and production in mutation and persistence modes.
 
 ## R-075
 
-Plan 5 round 13 (Q4). INTENDED. The literal INV-STARVE antecedent of
+INTENDED. The literal INV-STARVE antecedent of
 weak Scheduler task fairness and finitely many new updates is not
 sufficient for a pending update on an expiring lane. In
 `lanes-scheduler-work-loop/blocked-until-ping`, a transition suspends on a
@@ -206,5 +205,5 @@ clears the suspended lane's deadline, and
 `Source packages/react-reconciler/src/ReactFiberLane.js:535@f732f2ad70f3`
 does not reassign it while the lane is suspended and unpinged.
 LLP 0046 B5 scopes the progress claim to runnable, completable work and
-makes the advancing-clock premise explicit. No upstream filing or gate
+makes the advancing-clock premise explicit. No gate
 allowance.

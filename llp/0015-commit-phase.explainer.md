@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React reconciler, commit phase
-**Date:** 2026-12-01
 
 ## Intent and status
 
@@ -62,7 +61,7 @@ TLA tree/l0/commit-phase/CommitPhase.tla#PassiveFlushBeforeNextMutation
 
 The phases of one commit keep the ordered list they were given. The
 contract accepts ordered lists of distinct node IDs from `NodeIds`.
-Under Q48, `MaxTreeSize` bounds only the lengths enumerated in the checked
+With explicit bounds, `MaxTreeSize` bounds only the lengths enumerated in the checked
 relation. A separate caller check uses four IDs with a size bound of
 three. It checks that a direct call accepts all four distinct IDs,
 rejects foreign or repeated IDs, and leaves the checked enumeration
@@ -125,7 +124,7 @@ TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceCompleted
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3849@f732f2ad70f3`
   can hand those passes to a view transition as separate callbacks, and
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3866@f732f2ad70f3`
-  otherwise runs them in one call. Decided [Q39](0003-sources-and-rulings.explainer.md#q39): this leaf may observe
+  otherwise runs them in one call. Decided commit observation: this leaf may observe
   that gap, and the animation stays out.
   `Source packages/shared/ReactFeatureFlags.js:103@f732f2ad70f3`
   leaves view transitions enabled.
@@ -162,8 +161,8 @@ The table follows @ref LLP 0005#b1.
 
 ## Invariants
 
-INV-ATOMIC is Plan 4 and is prose-only here.
-INV-STARVE is Plan 5 and is prose-only here.
+INV-ATOMIC is render and commit and is prose-only here.
+INV-STARVE is scheduler integration and is prose-only here.
 INV-EFFECTS is prose-only here. Cleanup before setup, layout before paint, and children before parents stay with the effect list.
 
 - TLA tree/l0/commit-phase/CommitPhaseContractChecked.tla#PhaseOrderChecked
@@ -196,9 +195,9 @@ commit. `flush` clears the owed flush only from that idle state. `pause`
 is the stutter at `MaxCommits` finished commits.
 
 A commit may be observed after mutation and before layout. That state is
-not finished, and the next commit does not start. Decided Q39: a
+not finished, and the next commit does not start. Decided commit observation: a
 view-transition animation stays out of this leaf. An open passive flush
-is this leaf's scheduling hand-off from Q45: the effects list closes
+is this leaf's scheduling hand-off from passive-list closure: the effects list closes
 before the next update, and this machine is where that flush is owed.
 
 The standalone algorithm check constrains the commit counter to two.
@@ -209,7 +208,7 @@ number of steps.
 ## Rulings
 
 R-051 records the prefix-acceptance model error.
-Q39 is decided: this leaf may observe the gap between mutation and layout.
+Commit observation is decided: this leaf may observe the gap between mutation and layout.
 
 ## Verification and completion
 
@@ -224,12 +223,12 @@ checked by `HostCommit`:
 `prepareForCommit`, `getSnapshotBeforeUpdate`, the host mutation,
 `resetAfterCommit`, the layout effect, then the passive effect. The
 model rejects a second prepare while the passive flush is still owed
-(B4, Q45). `pause` leaves that passive task queued
+(B4, passive-list closure). `pause` leaves that passive task queued
 (`unstable_hasPendingWork` is still true, and the phase list has stopped
 at layout). The next discrete update flushes the owed passive before
 the next prepare. The raw checker rejects the empty trace and defaults
 to a complete commit through passive. A script can explicitly request
-an earlier observation, including the mutation-to-layout gap (Q39).
+an earlier observation, including the mutation-to-layout gap (commit observation).
 The fixture checker matches phases at each script step, so a well-ordered
 prefix, even one containing a whole commit, cannot stand in for the
 remaining observations. The planted-build check rejects passive without
@@ -251,7 +250,7 @@ that match the script are outside the named `MaxCommits` bound.
 
 ## R-051
 
-Commit phase, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 Affected rules and checks are LLP 0015 B7, `HostCommit.NeverAccepted`.
 
 Empty input and the single observation `prepare` both passed the host

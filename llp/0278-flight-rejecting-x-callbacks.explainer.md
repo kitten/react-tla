@@ -7,7 +7,7 @@
 ## Intent and status
 
 Check two independently timed passive registrations on the four archived
-normal-service Q64 and Q65 schedules. Start at root grant after dispatch
+normal-service the surplus-read and late-pipe failures schedules. Start at root grant after dispatch
 of X and root. Use the remaining logical rows from LLP 0277.
 
 ## Behaviour
@@ -34,14 +34,14 @@ Each profile represents a separate response.
 
 | Schedule | Calls in A order | Calls in B order | Storage after dispatch |
 | --- | --- | --- | --- |
-| Q64 early | 1 item, 2 reason, 3 reason | 1 item, 2 reason | item, reason, reason |
-| Q64 late | 1 item, 2 reason, fresh done/undefined | 1 item, 2 reason | item, reason |
-| Q65 prompt | 1 string, 2 null | 1 string | string, null, reason |
-| Q65 late | 1 string, 2 reason | 1 string | string, reason, null |
+| surplus-read failure early | 1 item, 2 reason, 3 reason | 1 item, 2 reason | item, reason, reason |
+| surplus-read failure late | 1 item, 2 reason, fresh done/undefined | 1 item, 2 reason | item, reason |
+| late-pipe failure prompt | 1 string, 2 null | 1 string | string, null, reason |
+| late-pipe failure late | 1 string, 2 reason | 1 string | string, reason, null |
 
-In Q64 early, A makes all three calls before the item dispatches and B
-makes both calls after E. In Q64 late, both readers call after both
-remaining rows dispatch. In Q65 both readers call after normal EOF.
+In surplus-read failure early, A makes all three calls before the item dispatches and B
+makes both calls after E. In surplus-read failure late, both readers call after both
+remaining rows dispatch. In late-pipe failure both readers call after normal EOF.
 The model keeps order within a reader and permits any between-reader
 order consistent with these milestones. It checks storage after full
 dispatch and each issued site's binding and settled outcome.
@@ -104,14 +104,14 @@ receipt alone supplies neither demand nor native job service.
 ## Sources
 
 - LLP 0277 B1–B3 supplies the complete archived words and their
-  full-dispatch boundary. LLP 0272 B1–B3 derives the [Q65](0003-sources-and-rulings.explainer.md#q65) normal-service
+  full-dispatch boundary. LLP 0272 B1–B3 derives the late-pipe failure normal-service
   word orders and the post-EOF call sites.
-- LLP 0130 B6–B10 and LLP 0139 B4–B6 supply the Q64 demand milestones,
+- LLP 0130 B6–B10 and LLP 0139 B4–B6 supply the surplus-read failure demand milestones,
   cursor rule, cell identity and error frontier.
 - LLP 0141 B3–B10 supplies the direct and native service rules and
   their source and host premises.
-- [Q64 archived evidence](../docs/support/react-bug-q64-draft.md) and
-  [Q65 archived evidence](../docs/support/react-bug-q65-draft.md)
+- surplus-read failure archived evidence and
+  late-pipe failure archived evidence
   specify the exact cases.
 
 ## Invariants
@@ -134,9 +134,9 @@ the check within the designated milestones.
 
 ## Rulings
 
-Q63 retains every outcome in B1, including both A3 outcomes and the
-late Q65 A2 rejection. Q64 remains one exact counted FAIL at A3
-(rejection versus done/undefined). Q65 remains one exact counted FAIL
+Post-rejection service retains every outcome in B1, including both A3 outcomes and the
+late late-pipe failure A2 rejection. Surplus-read failure remains one exact counted FAIL at A3
+(rejection versus done/undefined). Late-pipe failure remains one exact counted FAIL
 at A2 (null versus rejection). A direct registration with both
 functions and a native registration each expose the corresponding
 difference. The bound covers the four archived normal-service
@@ -168,10 +168,10 @@ wait on reserved cells 2 and 3. The transition appends their J2 jobs in
 cell order after the existing job prefix. The order-reversal control
 keeps the wake guard and changes only the ordering comparison. A
 separate exclusion probe enables the otherwise disabled selector and
-reaches this guard in Q64 early. A2 and A3 are issued before the item,
+reaches this guard in surplus-read failure early. A2 and A3 are issued before the item,
 both J1 jobs attach to their pending cells, and the item dispatch
 leaves those two listeners waiting for E. The general registration
 outcomes still cover the four source-derived profiles. R-156's
-runtime corroboration covers the Q64 and Q65 call-site differences.
+runtime corroboration covers the surplus-read and late-pipe call-site differences.
 Concrete checkpoint placement for the two designated registrations
 and reentrant E remain open.

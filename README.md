@@ -1,16 +1,15 @@
 # react-tla
 
 Bounded TLA+ models, public consumer contracts, and a conformance harness for
-React behaviour. For an agent quickstart, read
+React behaviour. For a quickstart, read
 [skills/react-tla/SKILL.md](skills/react-tla/SKILL.md) (exported as `react-tla/SKILL.md`).
 For the 23 public contracts, 16 environments and six joint profiles, see the
 [contract catalogue](llp/0331-contract-catalogue.guide.md). For a worked library
 example, follow [two subscribers to a settings store](llp/0329-library-selector-store.explainer.md).
 
 `react-tla` is an independent third-party model of React behaviour. Under
-[LLP 0003 B1](llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)
-and [Q23](llp/0003-sources-and-rulings.explainer.md#q23), `COMMENTED`,
-`OBSERVED`, and `DERIVED` mismatches are not automatically React bugs;
+[LLP 0003 B1](llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source),
+`COMMENTED`, `OBSERVED`, and `DERIVED` mismatches are not automatically React bugs;
 minimize and triage discrepancies by hand rather than auto-filing upstream.
 
 ## Choose a starting point
@@ -22,7 +21,7 @@ check a fork or assess a rewrite. Property lookups show direct imports and
 callers. Internal profiles can be checked in place. Use the public catalogue
 when writing a caller.
 
-The [rulings digest](llp/0003-sources-and-rulings.explainer.md#plan-17-end-of-run-rulings-digest)
+The [rulings digest](llp/0003-sources-and-rulings.explainer.md#rulings-digest)
 links each finding to its evidence and lists the scope of the checked bounds.
 
 Read `Category` for the kind of finding, `Status` for its resolution and
@@ -57,7 +56,7 @@ From the repository root, pack committed `HEAD` into a fresh temporary
 directory and install it in a separate project. The helper archives tracked
 files and writes the revision stamp and transient version only inside
 that archive before invoking `pnpm pack`. The repository manifest omits
-`version`, so packing it directly fails ([Q106](llp/0003-sources-and-rulings.explainer.md#q106)).
+`version`, so packing it directly fails.
 
 ```sh
 (
@@ -122,7 +121,7 @@ pnpm exec react-tla explain '0329#b1'
 pnpm exec react-tla explain 'SelectorStore#FreshSelection'
 pnpm exec react-tla explain 'tree/l5/library-contracts/SelectorStore.tla#FreshSelection'
 pnpm exec react-tla explain R-001
-pnpm exec react-tla explain Q90
+
 pnpm exec react-tla explain key
 pnpm exec react-tla explain pin-refresh
 pnpm exec react-tla explain flight/pin-refresh
@@ -153,7 +152,7 @@ Browse coverage by group or look up a package name or gap ID directly.
 Other keys include a React API name, public module name,
 contract or environment operator (`Module#Operator`), LLP rule
 (`NNNN#bN`), model property (`Module#Property` or repo-relative path),
-ruling ID (`R-NNN`), decision ID (`QNN`), Flight case ID or full conformance
+ruling ID (`R-NNN`), Flight case ID or full conformance
 check ID. Pass any printed `Export` path directly to `explain`, for example
 `pnpm exec react-tla explain react-tla/contracts/context.tla`.
 Try `pnpm exec react-tla explain StoreAttemptEnvironment` and
@@ -188,12 +187,16 @@ import { listRulings } from 'react-tla';
 
 const findings = listRulings({
   category: 'REACT-BUG',
-  status: 'EXTERNAL-FINDING',
+  status: 'UPSTREAM-BUG',
 });
 for (const { id, disposition, evidence } of findings) {
   console.log(id, disposition, evidence);
 }
 ```
+
+`UPSTREAM-BUG` means the React behaviour was observed and a fix has not
+been verified for that witness. `FIXED-ON-PIN` means the release still
+shows the problem and the pinned source does not.
 
 The previous category keys `MODEL-ERROR` and `CONTRACT-VIOLATION` still
 work as lookup and filter aliases. Results use `MODEL-CORRECTION` and
@@ -202,13 +205,12 @@ should use the structured records.
 
 ## Package exports
 
-Under [Q90](llp/0003-sources-and-rulings.explainer.md#q90), all JavaScript
-exports ship TypeScript `.d.ts` declarations:
+All JavaScript exports ship TypeScript `.d.ts` declarations:
 
 - `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `operatorPremises`, `jointGroups`, `jointProfile`, `checkCaptureEvents`, `traceCodecVersion`, `tagWord`, `traceValues`, `proofLookup`, `listRulings`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
 - Focused subpaths: `react-tla/checker`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
 - Data and skill assets: `react-tla/allowed.json`, `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
-- Twenty-three public contracts under Q75, Q107 and Q108 include `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration,children,commit-phase,context-propagation,effects-refs,external-stores}.tla`.
+- Twenty-three public contracts include `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration,children,commit-phase,context-propagation,effects-refs,external-stores}.tla`.
 - Sixteen standard consumer environments include `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root,external-store,store-boundary,transition-schedule,store-attempt,resource-attempt,action-queue,commit-observation,lifetime,hook-observation,cache-observation,scheduler}.tla`.
 
 ### Run the selector check without building React
@@ -296,7 +298,7 @@ pnpm exec react-tla conformance --adapter ./my-adapter.mjs --adapter-version 19.
 Pass `--projection drained` with `--adapter` to grade `update-queue` checks by
 final drained value (for alternate runtimes without React's intermediate
 concurrent frames). A different React version is never treated as a match
-unless explicitly declared with `--adapter-version` ([Q84](llp/0003-sources-and-rulings.explainer.md#q84)).
+unless explicitly declared with `--adapter-version`.
 Use `replay` with a word and position from `react-tla/allowed.json` to
 [replay an allowed witness](llp/0002-using-llp-in-react-tla.guide.md#replay-an-allowed-witness).
 See [Follow an adapter session](llp/0002-using-llp-in-react-tla.guide.md#follow-an-adapter-session),
@@ -310,7 +312,7 @@ Full `--source main`, `--strict`, `noop`, DOM/Fizz harness leaves,
 `pnpm build react` (Git, Corepack, and Java; see
 [Project setup](llp/0001-project-setup.guide.md#build-react)). A passing gate
 can include allowed `FAIL` rows. The stderr summary and JSON
-`summary.allowedFailureClasses` show the ruling or decision and witness
+`summary.allowedFailureClasses` show the ruling or LLP rule and witness
 counts by configuration for each class. See `summary.allowedWitnesses` for
 the total and `checks` for the evidence
 ([LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)).
@@ -319,7 +321,7 @@ the total and `checks` for the evidence
 
 Start with [Check a local change](llp/0001-project-setup.guide.md#check-a-local-change).
 [Project setup](llp/0001-project-setup.guide.md) also covers
-[verification costs](llp/0001-project-setup.guide.md#plan-a-serial-run),
+[serial verification](llp/0001-project-setup.guide.md#serial-verification),
 [disagreement records](llp/0001-project-setup.guide.md#follow-a-disagreement),
 and [provenance](llp/0001-project-setup.guide.md#trace-the-material).
 
@@ -503,19 +505,19 @@ Find an LLP by topic below or [trace its evidence](#proof-evidence).
 - [0240 · Successful synchronous iterable producer row bounds](llp/0240-flight-sync-iterable-row-bound.explainer.md)
 - [0241 · Flight ordinary capture families under bounded Node pressure](llp/0241-flight-capture-pressure-bound.explainer.md)
 - [0242 · Flight binary windows in bounded successful root, Promise and iterator placements](llp/0242-flight-binary-window-bound.explainer.md)
-- [0243 · Q69 bound for addressable Map and Set with positive binary windows](llp/0243-flight-addressable-collection-bound.explainer.md)
+- [0243 · checked bound for addressable Map and Set with positive binary windows](llp/0243-flight-addressable-collection-bound.explainer.md)
 - [0244 · Flight split endpoint service with a Promise, iterator and bit ledger](llp/0244-flight-split-joint-service.explainer.md)
 - [0245 · Completed observations for ordinary Blob and FormData](llp/0245-flight-native-constructor-row.explainer.md)
 - [0246 · Successful Flight Error values with fixed authored metadata](llp/0246-flight-error-data-bound.explainer.md)
-- [0247 · Q69 bound for mixed ordinary closed-outline collections](llp/0247-flight-mixed-collection-row-bound.explainer.md)
+- [0247 · checked bound for mixed ordinary closed-outline collections](llp/0247-flight-mixed-collection-row-bound.explainer.md)
 - [0248 · Evaluated server elements and client host observations](llp/0248-flight-evaluated-host-row.explainer.md)
 - [0249 · Bounded joint ordinary Flight production and observation](llp/0249-flight-joint-production-row-bound.explainer.md)
 - [0250 · Successful Flight async-sequence producer row bounds](llp/0250-flight-async-sequence-row-bound.explainer.md)
 - [0251 · Flight metadata, ledger data and configured dependencies in one response](llp/0251-flight-metadata-ledger-bound.explainer.md)
 - [0252 · Successful object stream with a later waiting head and ready models](llp/0252-flight-object-stream-ready-model-bound.explainer.md)
 - [0253 · Flight mixed iterator site-pair callback bounds](llp/0253-flight-mixed-site-pair-callback-bound.explainer.md)
-- [0254 · Flight demand and renderer composition at the finite Q69 bound](llp/0254-flight-demand-render.explainer.md)
-- [0257 · Finite Q69 bound for successful native byte-stream roles](llp/0257-flight-native-byte-row-bound.explainer.md)
+- [0254 · Flight demand and renderer composition at the checked bound](llp/0254-flight-demand-render.explainer.md)
+- [0257 · Checked bound for successful native byte-stream roles](llp/0257-flight-native-byte-row-bound.explainer.md)
 - [0259 · Buffer isolation for successful paired Flight streams](llp/0259-flight-paired-stream-isolation.explainer.md)
 - [0262 · Abstract Flight transport interruption envelope](llp/0262-flight-transport-envelope.explainer.md)
 - [0263 · Successful object stream development service at the B7 boundary](llp/0263-flight-object-stream-development-bound.explainer.md)
@@ -658,7 +660,7 @@ for the caller assumptions and library examples.
 - [0451 · Observing commit tickets and replay windows](llp/0451-commit-observations.explainer.md)
 - [0452 · Tagged child history and keyed recovery](llp/0452-lifetime-history.explainer.md)
 - [0453 · Measuring state, reducer and hook cache behavior](llp/0453-hook-observations.explainer.md)
-- [0454 · Packed consumer verification, rounds 3 and 4](llp/0454-packed-verification.guide.md)
+- [0454 · Packed consumer verification](llp/0454-packed-verification.guide.md)
 - [0455 · Observing dependency caches, committed ref cells and custom comparisons](llp/0455-cache-observations.explainer.md)
 - [0456 · Root selection, interruption and fair Scheduler service](llp/0456-scheduler-environment.explainer.md)
 - [0457 · Capture events and preserve trace values](llp/0457-trace-capture.guide.md)
@@ -741,10 +743,10 @@ both revisions before carrying the result forward.
   only at the cited commit.
 - **Investigate a disagreement.** Use [LLP 0003](llp/0003-sources-and-rulings.explainer.md#behaviour)
   to interpret the source tag and trace the counterexample. In the
-  [allow-list](conformance/allowed.json), look up a fixture by its
+  [allow-list](conformance/allowed.public.json), look up a fixture by its
   full check ID. For a generated update-queue failure, look up each
   counterexample’s `ruling` and find its build and host in `scope`.
   Follow the citation to the [ruling](llp/0003-sources-and-rulings.explainer.md#category-counts) or
-  [decision](llp/0003-sources-and-rulings.explainer.md#decisions).
+  exact rule, such as [0130#b8](llp/0130-flight-repeatable-iterator.explainer.md#b8).
   [LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
   explains why the failure remains visible in a successful gate.

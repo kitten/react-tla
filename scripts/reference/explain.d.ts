@@ -13,11 +13,11 @@ export function proofLookup(options?: ProofLookupOptions): Promise<ProofLookupFn
 
 export type RulingCategory =
   | 'MODEL-CORRECTION' | 'CALLER-CONTRACT-BREACH' | 'REACT-BUG' | 'INTENDED'
-  | 'UNDOCUMENTED' | 'Q69 checked bound' | 'Contract qualification' | 'Observation boundary'
+  | 'UNDOCUMENTED' | 'Checked bound' | 'Contract qualification' | 'Observation boundary'
   | 'Correspondence gap' | 'Coverage ruling' | 'Refresh confirmation';
 
 export type RulingStatus =
-  | 'CORRECTED' | 'SUPERSEDED' | 'EXPECTED-REJECTION' | 'EXTERNAL-FINDING'
+  | 'CORRECTED' | 'SUPERSEDED' | 'EXPECTED-REJECTION' | 'UPSTREAM-BUG'
   | 'FIXED-ON-PIN' | 'ACCEPTED' | 'RECORDED' | 'BOUNDED' | 'SCOPED' | 'EVIDENCE-GAP';
 
 export interface Ruling {

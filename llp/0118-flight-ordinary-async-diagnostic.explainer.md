@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Pinned Flight webpack Node development client and server (Q18, Q48)
+**Systems:** Pinned Flight webpack Node development client and server (Node webpack, explicit configuration)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 Extend LLPs 0114 and 0116 at `f732f2ad70f3334c7631b4cf7da413b0471521ea`
 to one successfully forwarded I/O descriptor attached to one ordinary
@@ -283,8 +283,8 @@ argument above justify which edges this graph omits.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
-the counted failures. Q48 bounds and profiles are in the configs. Primary checks
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+the counted failures. Explicit configuration bounds and profiles are in the configs. Primary checks
 one prefix milestone and a scalar result with replay enabled. Alternate
 uses two prefix milestones, an absent or empty result, and either replay
 setting. Its empty branch reaches a pending suffix. the zero profile has

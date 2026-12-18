@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Pinned Flight webpack Node development transport (Q18, Q48)
+**Systems:** Pinned Flight webpack Node development transport (Node webpack, explicit configuration)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Extend [LLP 0121](0121-flight-split-late-debug.explainer.md) to a
 console-only Promise whose halt job wins. The debug endpoint transmits an
@@ -115,7 +115,7 @@ Their broader concrete correspondence remains open.
 
 ### B5: Check bounded service and discriminating controls
 
-Prose-only. Use external Q48 profiles with at most one console entry
+Prose-only. Use external explicit configuration profiles with at most one console entry
 and at most one fresh Promise. Primary selects timing, replay and
 halt. Alternate varies timing and replay and chooses no log, one
 scalar log or one Promise log. Zero keeps only the greeting and both
@@ -217,8 +217,8 @@ See the [checker](../scripts/flight/split-stream/split-debug-halt.mjs) and
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
-the counted failures. This is neither round-wide convergence nor a Q60 cutoff.
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+the counted failures. This is neither round-wide convergence nor a cutoff.
 Sampled main detachment with outstanding debug producer debt remains an
 independent obligation.
 

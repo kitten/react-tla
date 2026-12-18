@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React DOM hydration, jsdom, TLA+
-**Date:** 2026-12-05
 
 ## Intent and status
 
@@ -195,7 +194,7 @@ and run `pnpm exec node tree/l3/dom/hydration-self-test.mjs <output-directory>`.
 
 ## R-078
 
-Plan 8 DOM hydration (Q4). INTENDED. For a matching element with an
+INTENDED. For a matching element with an
 ordinary attribute difference, the tested `data-value` stays at its
 server value when hydration settles. Development warns, production does
 not, and neither reports a recoverable mismatch. This is not the recovery
@@ -203,4 +202,4 @@ path for incompatible structure or text.
 `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:4571@f732f2ad70f3`
 separates binding and property checks from development diffs.
 The `hydration/attributes` rows observe this on the pin and react-dom
-19.3.1 in both modes. No gate allowance or upstream filing.
+19.3.1 in both modes. No gate allowance.

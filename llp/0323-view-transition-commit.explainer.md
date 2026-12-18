@@ -128,7 +128,7 @@ resolved transition promises. The replay rejects a duplicate host type.
 
 ## R-144
 
-Plan 14a, Q69. VIEW TRANSITION CAPTURE AND GESTURE ENTRY. Everystate
+correspondence, finite verification. VIEW TRANSITION CAPTURE AND GESTURE ENTRY. Everystate
 exhausted 417 primary, 26 alternate and 10 zero-budget caller states.
 The primary permits two commits, two types and two host contents with
 gesture support. The alternate permits one commit with a different

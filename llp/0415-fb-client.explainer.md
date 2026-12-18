@@ -108,7 +108,7 @@ It does not infer a total order between commits on different roots.
 
 ## Rulings
 
-The driver records R-251 and R-252 under [Q4](0003-sources-and-rulings.explainer.md#q4).
+The driver records R-251 and R-252.
 
 ## Verification and completion
 
@@ -121,7 +121,7 @@ one trace and rejects three changes.
 
 ## R-251
 
-Q69 checked bound. FBClient exhausts 48 states for three interfaces
+Checked bound. FBClient exhausts 48 states for three interfaces
 in two modes, one strict class, three keydown dispatches and one nested
 priority sequence. RootFlush adds 1,584 states. Each mode on the pin
 accepts all 528 additional traces and rejects 15 alterations. React

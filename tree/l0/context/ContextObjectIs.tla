@@ -1,7 +1,7 @@
 ---- MODULE ContextObjectIs ----
 \* React bd1b10d8245dafb4aa78bd459ea546464fd0faa0.
 \* One provider and one consumer. Object.is, including NaN and signed zero.
-\* The three-fiber context explorer stays on {0, 1, 2}. Q34 and Q35 stand.
+\* The three-fiber context explorer stays on {0, 1, 2}. The context rule covers reads only.
 EXTENDS Naturals
 
 CONSTANTS Budget, Focus

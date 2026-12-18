@@ -1,9 +1,8 @@
-# Q69 bound for mixed ordinary closed-outline collections
+# checked bound for mixed ordinary closed-outline collections
 
 **Type:** Explainer
 **Status:** Draft
 **Systems:** Flight webpack Node production, TLA+
-**Date:** 2026-12-11
 
 ## Intent and status
 
@@ -93,7 +92,7 @@ shared even when the writer results have had no public demand.
 ## Rulings
 
 The [exact family and its limits](0247-flight-mixed-collection-row-bound.explainer.md#mixed-collection-measurements)
-give a bounded positive slice of [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence). [R-093](0096-flight-wire-collections.explainer.md#r-093)
+give a bounded positive slice of finite verification. [R-093](0096-flight-wire-collections.explainer.md#r-093)
 continues to record both enrolled failures.
 
 ## Verification and completion

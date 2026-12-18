@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React reconciler, render walk
-**Date:** 2026-12-01
 
 ## Intent and status
 
@@ -43,7 +42,7 @@ A deferred walk pauses only when the yield flag is set and a node is still
 unbegun. The pause keeps the class, the nodes already begun, and the
 attempt. Resume continues that same walk. It does not start another
 attempt. This is not INV-RESUME: the same commit as an uninterrupted
-render is Plan 4.
+render is render and commit.
 
 TLA tree/l0/render-phase/RenderPhase.tla#pausedWalkIsResumable
 TLA tree/l0/render-phase/RenderPhase.tla#resumeKeepsWalk
@@ -77,8 +76,8 @@ TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#RestartDropsTheWalk
 The class stays the class the caller passed until the attempt changes.
 Sync does not pause, even when the yield flag is set. A deferred class
 pauses only through B3. This leaf does not run lane selection and does
-not order a task heap. Decided Q37: an expired deferred class still
-honors the yield flag. Expiration that must not yield is a Plan 5
+not order a task heap. Decided yield check: an expired deferred class still
+honors the yield flag. Expiration that must not yield is a scheduler integration
 hand-off with INV-STARVE.
 
 TLA tree/l0/render-phase/RenderPhase.tla#syncDoesNotYield
@@ -186,8 +185,8 @@ TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#AttemptBoundIsExact
   does not schedule a scheduler task for sync work, so this walk does not
   consult the yield flag for sync.
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1117@f732f2ad70f3`
-  also disables time slicing for expired work. Decided [Q37](0003-sources-and-rulings.explainer.md#q37): this leaf
-  still honors the yield flag. Expiration that must not yield is a Plan 5
+  also disables time slicing for expired work. Decided yield check: this leaf
+  still honors the yield flag. Expiration that must not yield is a scheduler integration
   hand-off with INV-STARVE.
   `Source packages/react-reconciler/src/ReactFiberLane.js:177@f732f2ad70f3`,
   `Source packages/react-reconciler/src/ReactFiberLane.js:199@f732f2ad70f3`,
@@ -205,10 +204,10 @@ TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#AttemptBoundIsExact
 
 ## Invariants
 
-INV-RESUME is Plan 4 and is prose-only here. B3 keeps the walk. It does
+INV-RESUME is render and commit and is prose-only here. B3 keeps the walk. It does
 not compare commits.
-INV-ATOMIC's R-003 qualification is Plan 4 and is prose-only here.
-INV-STARVE is Plan 5 and is prose-only here. Q37 leaves expiration out
+INV-ATOMIC's R-003 qualification is render and commit and is prose-only here.
+INV-STARVE is scheduler integration and is prose-only here. Yield check leaves expiration out
 of this leaf.
 
 ## Model
@@ -235,7 +234,7 @@ that attempt.
 `renderPhase.ts` is the same walk, compiled to `RenderPhase.tla`. Two
 attempts. A third attempt is only a bound. The tree is a chain, so a
 yield cannot sit between one sibling's complete and the next. Decided
-Q38: the walk stays a chain. Sibling order belongs with child
+Linear render walk: the walk stays a chain. Sibling order belongs with child
 reconciliation.
 
 The caller supplies sync or one of the configured deferred classes. Lane selection
@@ -279,7 +278,7 @@ leave the host leaf unbegun.
 
 ## R-041
 
-Render phase, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 Affected rules and checks are LLP 0014 B8, `HostRender.NeverAccepted`.
 
 For `yield / complete` on the pin, development and production, component
@@ -291,7 +290,7 @@ continued walk from an observed restart. See LLP 0014.
 
 ## R-042
 
-Render phase, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
+MODEL-CORRECTION.
 Affected rules and checks are LLP 0014 B3 and B8, and `HostRender.NeverAccepted`.
 
 On pinned React and React 19.3.1, development and production, three

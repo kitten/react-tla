@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React client useOptimistic
-**Date:** 2026-12-17
 
 ## Intent and status
 
@@ -120,7 +119,7 @@ for both hosts and the pinned fault controls.
 
 ## R-171
 
-Q69 checked bound. The original primary and alternate reached 25 and 7
+Checked bound. The original primary and alternate reached 25 and 7
 distinct states. R-175 withdraws the inferred hook skip on equality.
 
 ## R-175

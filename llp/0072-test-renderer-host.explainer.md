@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** L3 test renderer, mutation
-**Date:** 2026-12-04
 
 ## Intent and status
 

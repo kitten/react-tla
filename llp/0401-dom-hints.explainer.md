@@ -145,7 +145,7 @@ public boundary.
 
 ## R-201
 
-Q69 checked bound under Q4. Two calls expose first use, duplicate,
+Checked bound. Two calls expose first use, duplicate,
 cross-method suppression and preload inheritance in both orders.
 The checker exhausts every ordered pair of 52 shapes in both modes,
 5,514 states generated and 2,914 distinct. This gives finite credit
@@ -158,7 +158,7 @@ and one changed DNS outcome. Both builds agree within each mode.
 
 ## R-202
 
-Q4 UNDOCUMENTED. The minimal call `prefetchDNS('x', null)` in development
+Evidence review UNDOCUMENTED. The minimal call `prefetchDNS('x', null)` in development
 throws a TypeError before dispatch because the diagnostic reads
 `hasOwnProperty` on null. Production ignores the extra argument and
 inserts a DNS link. Both targets reproduce the split with an initially
@@ -167,7 +167,7 @@ only the URL. The model preserves the throw and its empty head delta.
 
 ## R-203
 
-Q4 INTENDED. On both builds development reports one console error for
+Evidence review INTENDED. On both builds development reports one console error for
 the tested empty or numeric URLs, numeric preconnect cross-origin,
 extra DNS options object, missing or unsupported preinit options,
 worker module initialization, missing preload options and invalid

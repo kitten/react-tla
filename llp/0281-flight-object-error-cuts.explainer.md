@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Draft
 **Systems:** Flight webpack Node object-stream reader and native default controller
-**Date:** 2026-12-11
 
 ## Intent and status
 

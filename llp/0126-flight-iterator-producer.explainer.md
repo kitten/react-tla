@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Discharge the producer eligibility, framing and installation premises of
 [LLP 0110](0110-flight-iterator-service.explainer.md) for an independently
@@ -1079,7 +1079,7 @@ other limits of B8 and B9 stay.
 
 ### B12: Finite production word and demand profiles
 
-For the two concrete words in the [B12 Q69 bound](0126-flight-iterator-producer.explainer.md#single-shot-measurements),
+For the two concrete words in the [B12 checked bound](0126-flight-iterator-producer.explainer.md#single-shot-measurements),
 the parser projection at each slice callback contains exactly the
 authored frames whose dispatch boundaries the slice has reached. The empty text row completes at the next byte, including
 when its comma ends a slice.
@@ -1096,7 +1096,7 @@ With weak fairness of slice delivery, EOF and the fixed owed request
 program, every call is made and has its result, and EOF occurs.
 TLA tree/l4/flight-wire/FlightSingleShot.tla#OwedProgram.
 This is a bounded result with the specified host and observation
-premises, not a Q60 cutoff or a lift of B1–B11.
+premises, not a cutoff or a lift of B1–B11.
 
 ### B13: Register and deliver callbacks independently of demand
 
@@ -1110,7 +1110,7 @@ subscribe once through native `Promise.resolve(cell).then` (LLP 0141
 B7, path N). The other calls have no listeners. The same checked
 interface applies to the exact three-call profile of LLP 0143 B11
 and the joined sites of LLP 0144 B4. See the
-[callback evidence](0126-flight-iterator-producer.explainer.md#q69-finite-ruling-for-iterator-attachment-and-callback-order)
+[callback evidence](0126-flight-iterator-producer.explainer.md#finite-verification-finite-ruling-for-iterator-attachment-and-callback-order)
 for the profile, projection and exclusions.
 
 An unattached model write leaves a recipe. The first attachment to
@@ -1140,7 +1140,7 @@ terminal routing, surplus settlement, parsing, or renderer behaviour.
 ### B14: Deliver callbacks on a successful outlined return
 
 Apply the B13 callback program to ordinal two only, at the four
-record-yield words of [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-q69-bound-for-a-completed-program-across-the-return-writers).
+record-yield words of [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-checked-bound-for-a-completed-program-across-the-return-writers).
 All four zero-argument calls are owed, but the item and two surplus
 sites have no listeners. LLPs 0152–0154 B4 establish that the
 definition and writer rows precede the C row, and only C writes this
@@ -1170,7 +1170,7 @@ after the writer and an unattached recipe after C and before EOF.
 The ordinary profile disables both guards.
 TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#NoWriterPendingList.
 TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#NoDeferredRecipe.
-See the [bounded evidence](0154-flight-iterator-record-yields-long-text-return.explainer.md#q69-finite-ruling-for-callbacks-on-successful-record-yield-returns).
+See the [bounded evidence](0154-flight-iterator-record-yields-long-text-return.explainer.md#finite-verification-finite-ruling-for-callbacks-on-successful-record-yield-returns).
 
 ### B15: Deliver callbacks on the outlined return after two direct text yields
 
@@ -1202,7 +1202,7 @@ after the writer and a reserved, unread recipe after C and before EOF.
 The ordinary profile disables both witness guards.
 TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldWriterWitness.
 TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldDeferredWitness.
-See the [bounded evidence](0147-flight-iterator-record-return.explainer.md#q69-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields).
+See the [bounded evidence](0147-flight-iterator-record-return.explainer.md#finite-verification-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields).
 
 <a id="b16"></a>
 ### B16: Follow the single-shot producer through the return definition
@@ -1277,8 +1277,8 @@ No producer proof here for sharing across items, late dependencies,
 nested handles, custom serializers, failure, cancellation, release
 parity, or broader renderer observations. Development output has only
 the conditional source arguments of B5–B8 and B9, and B11 for the Dates of B10.
-Schedules not covered by the slot storage premises remain open Q62
-coverage. The premises are not contract changes or a Q60 cutoff,
+Schedules not covered by the slot storage premises remain open all-order coverage
+coverage. The premises are not contract changes or a cutoff,
 and neither source explanation makes a claim about out-of-range execution.
 Resource bounds do not guarantee allocation success. The source explanation compares
 successful completing executions under its stated host, demand and
@@ -1286,7 +1286,7 @@ service premises. It does not prove arbitrary schedules complete.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
 the counted failures.
 
 ## Verification and completion
@@ -1322,10 +1322,10 @@ NODE_ENV=production pnpm exec node scripts/check-flight-iterator-callbacks-sourc
 
 <!-- Ruling records -->
 
-## Q69 finite ruling for iterator attachment and callback order
+## Finite verification finite ruling for iterator attachment and callback order
 
 Close **Attachments and callbacks** only for the following bounded
-programs on the pinned production webpack Node path. This is not a Q60
+programs on the pinned production webpack Node path. This is not a cutoff argument
 cutoff. The hint model starts at dispatched regular rows. The native
 correspondence is limited to the tested hint-first byte word.
 
@@ -1455,7 +1455,7 @@ observed sites in one program, cross-cell demand or registration from
 listeners, rejecting or throwing callbacks, blocked recipes, other
 return-writer families or development. It adds no evidence to the
 other iterator cells, including Completion of the previously owed
-demand program and Composition/Q61.
+demand program and Composition/decoded convergence.
 
 ## Single shot measurements
 

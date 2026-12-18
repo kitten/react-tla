@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main transport (Q18), Node v24.12.0 writable source
+**Systems:** pinned webpack Node main transport (Node webpack), Node v24.12.0 writable source
 
 ## Intent and status
 
@@ -245,8 +245,8 @@ and its initial outstanding length. Whole-run realizability remains open.
 
 ## Rulings
 
-Q64 remains one counted FAIL with its exact allowance. Q62 remains open with no
-qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted
+Surplus-read failure remains one counted FAIL with its exact allowance. All-order coverage remains open with no
+qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted
 failures.
 
 ## Verification and completion

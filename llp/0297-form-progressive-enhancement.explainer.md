@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React server actions and Fizz form state
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -65,7 +64,7 @@ TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#Complete
 
 ## Sources
 
-- [Plan 9 scope](0090-flight.explainer.md) and [server action sources](0295-flight-server-actions.explainer.md#sources).
+- [Flight scope](0090-flight.explainer.md) and [server action sources](0295-flight-server-actions.explainer.md#sources).
 - `Docs useActionState#useactionstate` and the [pinned source and test evidence](../conformance/docs-index.md#form-progressive-enhancement-evidence).
 - [LLP 0021](0021-transitions.explainer.md#b5-action-state-runs-in-order-and-publishes-separately) covers client-side Action state.
 
@@ -100,7 +99,7 @@ those collisions or for collisions in hashed hook keys.
 
 ## Rulings
 
-Under [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) the checked bound is two forms, at most one successful
+At the checked bounds, the checked bound is two forms, at most one successful
 submission per form, two user-data choices and four destination variants
 per response. The scope assumes distinct keys and covers abstract
 postback association. Browser execution, hydration, reference resolution,

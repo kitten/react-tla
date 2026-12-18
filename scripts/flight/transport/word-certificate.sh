@@ -1,7 +1,7 @@
 #!/bin/sh
 # LLP 0134: main, alt, zero and single-shot profiles, witnesses, premise
 # controls and fault controls of FlightWordCertificate. Abstract model only.
-# Q64 evidence is FlightRejectingX (`pnpm flight rejecting-x`), not this model.
+# Surplus-read failure evidence is FlightRejectingX (`pnpm flight rejecting-x`), not this model.
 # Usage: pnpm flight word-certificate -- <new report dir>
 set -eu
 flight_helpers=$(dirname -- "$0")/../shared

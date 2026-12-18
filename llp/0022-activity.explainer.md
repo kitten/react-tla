@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** Activity, retained state, effect lifetimes and Offscreen scheduling
-**Date:** 2026-12-03
 
 ## Intent and status
 
@@ -140,10 +139,10 @@ retained values, the reveal witness and hidden-work lane admission.
 INV-TEAR and INV-STARVE at L1 are not claimed here.
 
 `ActivityContract` has a last-observation variable for enumeration.
-The [Q107](0003-sources-and-rulings.explainer.md#q107) library interface
+The contract catalogue library interface
 admits `Display`, `Effects`, `Retain` and `Lifetime`. Bind `observation`
 to a caller variable. These four predicates never read or write it.
-Internal callers can also record events with `Offer`. [Q48](0003-sources-and-rulings.explainer.md#q48) explorer bounds
+Internal callers can also record events with `Offer`. Explicit configuration explorer bounds
 are constants set in the configurations. Only `Next` and its enumerators
 use those bounds. The primary checks paths of length one through two
 and scripts of length zero through one over `{0, 1}`. The alternate
@@ -192,7 +191,7 @@ case. The exact same-lane collision is checked in the lane model.
 
 ## R-357
 
-INTENDED under Q107. Hiding or revealing an existing Activity preserves
+INTENDED in the contract catalogue. Hiding or revealing an existing Activity preserves
 its child token. `Retain` applies admitted integer increments within
 that lifetime. On a change of key with the parent, slot and types fixed,
 `Lifetime` requires a fresh token even on return to an earlier key.

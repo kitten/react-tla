@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** L3 host config boundary
-**Date:** 2026-12-04
 
 ## Intent and status
 
@@ -158,7 +157,7 @@ under R-129.
 
 ## R-139
 
-Plan 14a, Q56/Q72. RENDERER EXPORT CORRESPONDENCE. The four
+correspondence, coverage audit/coverage audit. RENDERER EXPORT CORRESPONDENCE. The four
 [export tables](../tree/l5/api-coverage/renderer-api-coverage.md) make claims only for the
 specified contract projections. Build markers, factory interop
 markers and private internals carry no library contract. Client and

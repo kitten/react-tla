@@ -1,6 +1,6 @@
 #!/bin/sh
 # LLP 0139: main and alt profiles of FlightRejectingXInduction. Regressions
-# of the stated strengthening at two sizes, not the proof and not a Q60 bound.
+# of the stated strengthening at two sizes, not the proof and not a justified bound.
 # Usage: pnpm flight rejecting-x-induction -- <new report dir>
 set -eu
 flight_helpers=$(dirname -- "$0")/../shared

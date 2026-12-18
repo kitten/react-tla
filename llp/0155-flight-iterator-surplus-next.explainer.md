@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production client (Q18)
+**Systems:** pinned webpack Node main production client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0126](0126-flight-iterator-producer.explainer.md) B4 describes the
 successful surplus law of a single-shot iterator: reserved extras get
@@ -53,7 +53,7 @@ completion, with B17 using the split certificate of LLP 0152.
 
 Current model-checking credit is limited to the profiles identified
 in B18 and R-109. The general family correspondence remains open
-under Q62, and no Q60 cutoff has been established.
+under all-order coverage, and no cutoff has been established.
 
 ## Behaviour
 
@@ -434,8 +434,8 @@ then makes the same calls, in the same order, in both schedules, by
 induction on the calls. The proposed comparison requires equal outcomes of every serviced
 `next()`, including surplus calls, under the wrapper projection of B5.
 The finite checks and separately recorded programs give only their
-stated bounds on this part of the Q63 observation for `F`. It changes no other part of the observation, and it changes
-no Q63, Q64 or Q65 result.
+stated bounds on this part of the post-rejection service observation for `F`. It changes no other part of the observation, and it changes
+no post-rejection service, surplus-read failure or late-pipe failure result.
 
 **The models stay bounded.** `FlightYieldDemand` of LLP 0151 B12–B13
 and the demand and split models of LLP 0153 B11–B14 have no call past
@@ -461,8 +461,8 @@ refine their client to it. B12 lists how the clients differ.
   other than surplus calls;
 - callback order beyond LLP 0141 B9, and delivery without its B8
   premises;
-- a time bound, concrete reachability of a schedule, a Q60 cutoff or
-  a Q62 qualified pass.
+- a time bound, concrete reachability of a schedule, a cutoff or
+  a pass for all arrival orders.
 
 ### B10: A bounded model of the controller and its reader
 
@@ -573,7 +573,7 @@ is enabled outside a wake while the loop is still owed
 (`CloseMicrostep`).
 
 **Limits.** B10 checks finite profiles. B13 records historical TLAPS
-evidence and the separate finite step checks in R-109. Under Q69 the
+evidence and the separate finite step checks in R-109. At the checked bounds, the
 every-size laws remain open.
 The model is a new abstract model. Its rows are an assumed
 word; B11 derives that word from producer steps at fixed profiles. No
@@ -716,7 +716,7 @@ references (`SurplusRelation` of B12, record return). Five witness
 mutants for each composition.
 
 **Limits.** This is a check of finite profiles: one or two items,
-four calls, one hint call. The every-word claim and a Q60 cutoff remain open. The bounded clients of `FlightYieldDemand` and of the
+four calls, one hint call. The every-word claim and a cutoff remain open. The bounded clients of `FlightYieldDemand` and of the
 demand and split models of LLP 0153 are replaced, not refined to
 `FlightSurplusNext`. Their certificate refinements stay bounded
 through `M + 1`, and LLP 0151 B12–B13 and LLP 0153 B11–B14 are not
@@ -973,7 +973,7 @@ induction relates two models. It does not relate the composition to the
 pinned client or server, which is the prose of B2–B7, of LLP 0153 B4
 and B11 and of LLP 0154 B4. The finite checks cover the three profiles
 only. None of the three parts gives completion, delivery, callback
-order, EOF, a Q60 cutoff or a Q62 qualified pass.
+order, EOF, a cutoff or a pass for all arrival orders.
 
 ### B13: An induction for the safety laws of B10
 
@@ -1184,7 +1184,7 @@ admitted profile of the record composition. The bounded clients of
 and 0153 are not linked to `FlightSurplusNext`. The results are about
 models. The link to the pinned client is the prose of B2–B7. There is
 no liveness, completion, delivery or callback order, no source
-refinement, no TLAPS proof and no Q60 cutoff.
+refinement, no TLAPS proof and no cutoff.
 
 **Step check.** `FlightSurplusNextInduction` checks one step from every
 state of a finite domain that satisfies `J`, reachable or not, as in
@@ -1243,15 +1243,15 @@ that the proof needs the edited text. The same edits are B10 mutants,
 and there each one breaks its law in a reachable state.
 
 **Limits.** The historical TLAPS check covered every admitted constant of the
-abstract model. Under Q69, that evidence does not expand the finite
+abstract model. At the checked bounds, that evidence does not expand the finite
 model-checked credit. The prover
 is the in-process port of tla-ts, not a tlapm install; the recorded
 run used tla-ts 0.0.10. The step
-check covers the two small profiles only and is not a Q60 bound. The
+check covers the two small profiles only and is not a justified bound. The
 transfer to the record and text compositions (B12) and to the yield
 and plain-writer compositions (B16) is still a prose argument. The finite
 profiles of B10–B12 are finite regressions. The general client
-refinement of B12 remains open under Q69. The archived prover
+refinement of B12 remains open beyond the checked profiles. The archived prover
 procedure could process nonrecursive operators without cardinality.
 The producer models of LLPs 0151–0154 use both.
 
@@ -1593,7 +1593,7 @@ of each writer, with `RetP = 1` and no text item. They are regressions at the st
 `p ≥ 1` and the text compositions only, for every admitted profile.
 The liveness claim covers the same compositions, for every admitted
 profile with `Calls ≥ NItems + 1`, under the four obligations. Both
-are prose arguments, not TLAPS. Neither is a Q60 bound. The liveness argument targets `STerminates` on the image only. It does not give the fairness of
+are prose arguments, not TLAPS. Neither is a justified bound. The liveness argument targets `STerminates` on the image only. It does not give the fairness of
 the certificate on the image, and it does not give completion of
 surplus calls or of a `then` on a surplus site. B15 proposes that
 separate extension on the composition. That the server, the
@@ -1766,7 +1766,7 @@ finite checks. The general claim remains open.
 **Scope of the open claim.** The claim concerns the record compositions with `p ≥ 1` and
 the text compositions, for every admitted profile and every owed
 program with the two premises, under the four obligations of
-`OFairSpec`. It is a prose argument, not TLAPS, and not a Q60 bound. That
+`OFairSpec`. It is a prose argument, not TLAPS, and not a justified bound. That
 the server, the host and the program supply the obligations is a
 premise. It gives no callback, no fairness of the image and no claim
 about a call or `then` that is not owed. B16 describes a proposed
@@ -2019,7 +2019,7 @@ finite checks. The general claim remains open.
 
 **Scope of the open claims.** The claims concern `FlightSurplusYield` and
 `FlightSurplusReturn` for every admitted profile, under the four
-obligations above. They are prose arguments, not TLAPS, and not a Q60
+obligations above. They are prose arguments, not TLAPS, and not a cutoff argument
 bound. They give no callback, no fairness of an image and no claim
 about a call or `then` that is not owed. `FlightYieldDemand`, the
 demand models of LLPs 0151 and 0152 and LLP 0151 B12–B13 stay bounded
@@ -2247,7 +2247,7 @@ at the stated bounds. The general claim remains open.
 
 **Scope of the open claims.** The claims concern `FlightSurplusReturn` for every admitted
 profile, the liveness claim with `Calls ≥ NItems + 1` under the four
-obligations. They are prose arguments, not TLAPS, and not a Q60 bound. The
+obligations. They are prose arguments, not TLAPS, and not a justified bound. The
 liveness argument targets `STerminates` on the image only. It gives no
 fairness of the certificate on the image and no completion of a surplus
 call or a `then` on a surplus site. That the server, the host and the
@@ -2257,10 +2257,10 @@ has no split certificate. EOF, rejection, a `then` with only a reject
 function and the development client are not covered. The link to the
 pinned client is the prose of B2–B7 and of LLP 0152 B4 and B11.
 
-### B18: Q69 bound for a completed program across the return writers
+### B18: checked bound for a completed program across the return writers
 
 The checked profiles and source replay are in the
-[owed return runbook](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154).
+[owed return runbook](0152-flight-iterator-record-yields-scalar-return.explainer.md#checked-bound-ruling-for-llps-01520154).
 In each profile, one record item with one long field precedes the
 terminal. One reader owes four zero-argument calls and a resolve
 listener at each site. This is the smallest demand length that can
@@ -2465,10 +2465,10 @@ the completion of its image.
 and liveness arguments do not carry checked credit beyond their
 separately ruled profiles.
 
-Q64 and Q65 each remain one exact counted FAIL. The Q62 coverage requirement is
-still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The wrapper
+the surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage coverage requirement is
+still unmet, with no qualified pass. No cutoff and no proof reuse claim. The wrapper
 shape uses LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
-[decision index](0003-sources-and-rulings.explainer.md#decisions) records the applicable decisions.
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the applicable decisions.
 
 ## Verification and completion
 

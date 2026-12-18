@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** L1 concurrent updates, hook queue and fiber lanes
-**Date:** 2026-12-03
 
 ## Intent and status
 
@@ -48,7 +47,7 @@ Offer all outstanding classes to lane selection at the start. The
 abstract selection consumes the offer, not the real root bit; offers are
 replenished after abort or for later attempts. Use the chosen root class
 for the walk and the full selected set for the queue's included classes
-([Q28](0003-sources-and-rulings.explainer.md#q28)). Select any extra classes only as explicit live deferred
+(class selection). Select any extra classes only as explicit live deferred
 entanglement input, not by inferring them from missing lanes after a
 commit. Resume keeps the selection and candidate. Restart abandons the
 partial walk and starts again, reoffering the live classes; a sync attempt
@@ -179,7 +178,7 @@ also record the windows on the refreshed `bd1b10d8245d` pin.
 
 ## R-074
 
-Plan 4 round 2, 2026-12-03 (Q4). INTENDED. Ancestor `childLanes` need
+INTENDED. Ancestor `childLanes` need
 not include a dispatch that is still staged, even when no WIP clear has
 happened. On pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`, after the
 deferred dispatch in `concurrent-updates/resume-after-hook-drain`,
@@ -192,4 +191,4 @@ yield, resume and commit without claiming internal field observations.
 `Source packages/react-reconciler/src/ReactFiberConcurrentUpdates.js:90@f732f2ad70f3`
 explicitly defers ancestor propagation. LLP 0041 B1 and B2 model staging
 and propagation separately, without permitting a staged update to
-vanish from the root. No conformance exception or upstream filing.
+vanish from the root. No conformance exception.

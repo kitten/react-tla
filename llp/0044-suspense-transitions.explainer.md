@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** client Suspense, transitions and render/commit
-**Date:** 2026-12-04
 
 ## Intent and status
 
@@ -101,13 +100,13 @@ TLA tree/l1/suspense-transitions/TraceSuspenseTransitions.tla#NeverAccepted
 `SuspenseTransitionsEnvironment.tla` packages a reusable React Suspense
 and transitions consumer environment over `SuspenseTransitionsContract`
 with explicit finite bounds (`Identities`, `Values`, and `MaxPublishes`,
-Q89). It models urgent and transition requests, readiness settlement,
+Standard environments). It models urgent and transition requests, readiness settlement,
 incomplete pending previews, fallback publication, and result completion
 through `SuspenseTransitionsContract`'s admitted public relations
 (`Allows` and `Frame`), passing `checkPublicBoundary`.
 
 `StartTransition` can start at idle or replace a pending transition
-([Q103](0003-sources-and-rulings.explainer.md#q103)). It resets readiness
+(overlapping transitions). It resets readiness
 even if the previous target has settled. Only the current target can
 settle through `Settle` and publish through `PublishResult`.
 
@@ -224,8 +223,7 @@ witness concerns the selected host frames and quiet checkpoints in B6.
 
 ## R-167
 
-MODEL-CORRECTION in `SuspenseTransitionsEnvironment`, ruled by the driver
-subject to owner override. OBSERVED on pin `bd1b10d8245d` and React
+MODEL-CORRECTION in `SuspenseTransitionsEnvironment`. OBSERVED on pin `bd1b10d8245d` and React
 19.3.1, development and production, mutation and persistence hosts,
 one stable boundary. Every fallback frame reached at the [B7 bounds](#b7)
 changes only the view. Before the first reveal, the lone fallback node

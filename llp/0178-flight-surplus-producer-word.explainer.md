@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** pinned webpack Node main production client (Q18)
+**Systems:** pinned webpack Node main production client (Node webpack)
 
 ## Intent and status
 
@@ -10,7 +10,7 @@ This LLP records the historical TLAPS check of an abstract job producer
 with idle dispatch in push order and its relation to the client of
 LLP 0176. B5 explains a candidate mapping from live producer models.
 The historical check did not load those models, and it gives no
-every-size Plan 9 credit under Q69.
+every-size Flight credit beyond the checked profiles.
 
 The finite `SurplusRefines` checks of LLP 0155 B11–B12 apply to their
 fixed profiles. The general live-to-abstract mapping, read order and
@@ -79,7 +79,7 @@ shows that a dispatch is `Input` of LLP 0176: the dispatched row is
 `WordNext` for it. The historical derivation maps producer steps to stutters and client
 steps to client steps. It targeted `PCSpec => CSpec` by PTL and
 used LLP 0176's historical `ClientRefines` for `CSpec => SN!Spec`.
-The general transfer remains open under Q69.
+The general transfer remains open beyond the checked profiles.
 
 The proof uses no `PICK` step. It states the invariant as the
 constant-level `InvOf` and proves each step on explicit arguments. When
@@ -112,14 +112,14 @@ A failed proof shows only that the proof uses the edited text. For
 example, the invariant orders `W` after items, but the client
 `WordNext` allows it earlier.
 
-### B4: Q60 review
+### B4: cutoff argument review
 
 Prose-only.
 
 **The abstract step.** `WordNext` reads the prefix only through the
 item count, the presence of `W` and `C`, and the references of `W`. The
 historical TLAPS argument in B2 summarized the prefix by those values.
-No Q60 cutoff is claimed. The every-size model-checking claim remains open.
+No cutoff is claimed. The every-size model-checking claim remains open.
 
 **The live layout.** No justified finite bound was found for the map
 of B5. At entry `k` of item `a`, the step needs the count of item rows
@@ -258,7 +258,7 @@ Prose-only.
 **Historical scope.** The abstract result concerned `WordNext`, item
 order, job ordinals, exact writer rows and idle dispatch. Applying
 the LLP 0176 image laws also needs the proposed instantiation. No
-Q69 credit follows for the general producer or that instantiation.
+Finite verification credit follows for the general producer or that instantiation.
 
 **Not claimed.**
 
@@ -268,7 +268,7 @@ Q69 credit follows for the general producer or that instantiation.
 - No source transfer for the producer or the client.
 - No liveness, completion, delivery, EOF, error case or other
   configuration.
-- No Q60 cutoff and no Q62 qualified pass.
+- No cutoff and no a pass for all arrival orders.
 
 <a id="b8"></a>
 ### B8: Link a captured queue to FIFO replay
@@ -313,8 +313,8 @@ has no checker configuration. The archived producer-word registration staged it 
 
 ## Rulings
 
-No ruling is added or changed. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B4. No Q60 cutoff and no
-Q62 qualified pass.
+No ruling is added or changed. Cutoff argument governs B4. No cutoff and no
+All-order coverage qualified pass.
 
 ## Verification and completion
 

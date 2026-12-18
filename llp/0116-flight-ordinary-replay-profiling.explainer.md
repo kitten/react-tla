@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Pinned Flight webpack Node development client and server (Q18, Q48)
+**Systems:** Pinned Flight webpack Node development client and server (Node webpack, explicit configuration)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 Compose [LLP 0114](0114-flight-ordinary-profiling.explainer.md)'s inline
 task timing with [LLP 0115](0115-flight-ordinary-warning-replay.explainer.md)'s
@@ -159,7 +159,7 @@ runtime timer or diagnostic effects.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
 the counted failures.
 
 ## Verification and completion

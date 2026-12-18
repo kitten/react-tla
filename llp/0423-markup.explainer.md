@@ -69,14 +69,14 @@ Both markup profiles use Node and the current platform build.
 
 ## R-279
 
-Q69 checked bound under Q4. Markup reached 18 distinct states.
+Checked bound. Markup reached 18 distinct states.
 Accepting a server ref and swallowing a throw each fail the corresponding
 property. Each mode accepts two traces per source and rejects four
 altered pin traces and two altered release traces.
 
 ## R-280
 
-INTENDED under Q4, driver ruling on B1 and B2. React 19.3.1
+INTENDED, evidence for B1 and B2. React 19.3.1
 has no matching React Markup package in the harness and exposes no
 `experimental_renderToHTML` on React or React DOM under either condition.
 The release branch checks absence and element construction. In the

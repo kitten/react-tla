@@ -112,7 +112,7 @@ requires a fresh wrapper and rejects a control with a premature body 2.
 
 ## R-137
 
-Plan 14a, Q69. EFFECT EVENT PUBLICATION. Everystate exhausted
+correspondence, finite verification. EFFECT EVENT PUBLICATION. Everystate exhausted
 319 primary, 142 alternate and 9 zero-budget caller states. The primary
 allows three preparations over two implementation values, and the
 alternate two preparations over a second pair. The explicit caller

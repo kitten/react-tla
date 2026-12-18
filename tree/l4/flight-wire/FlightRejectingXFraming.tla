@@ -5,9 +5,9 @@ VARIABLES profile, published, received, dispatched, ended
 vars == <<profile, published, received, dispatched, ended>>
 
 Words ==
-  [q64       |-> <<4, 24, 28, 57>>,
-   q65Prompt |-> <<4, 24, 4111, 4118, 4147>>,
-   q65Late   |-> <<4, 24, 4111, 4140, 4147>>]
+  [surplus   |-> <<4, 24, 28, 57>>,
+   promptPipe |-> <<4, 24, 4111, 4118, 4147>>,
+   latePipe  |-> <<4, 24, 4111, 4140, 4147>>]
 Ends == Words[profile]
 Entries == 1 .. Len(Ends)
 Ordinals == [i \in Entries |-> i]

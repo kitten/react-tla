@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React Native Fabric
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -126,7 +125,7 @@ remain outside that runtime fixture.
 
 ## R-112
 
-Plan 10, Q69. FINITE FABRIC IMPERATIVE PROPS. Credit `Ownership`,
+Fabric, finite verification. FINITE FABRIC IMPERATIVE PROPS. Credit `Ownership`,
 `CandidateValues` and `PublishOrDiscard` in
 [FabricProp.cfg](../tree/l4/fabric/FabricProp.cfg) and its
 [alternate](../tree/l4/fabric/FabricProp.alt.cfg). Everystate 0.4.7

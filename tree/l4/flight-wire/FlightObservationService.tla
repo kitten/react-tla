@@ -2,7 +2,7 @@
 \* LLP 0141: normal service of registrations on one retained iterator cell
 \* of the pinned production client. Every callback returns. The cell is
 \* never halted or blocked. LLP 0141 B3-B8 derive the general service
-\* argument in prose. Under Q67-Q69 these checks cover fixed profiles.
+\* argument in prose. Under finite verification these checks cover fixed profiles.
 EXTENDS Naturals, Sequences
 
 CONSTANTS

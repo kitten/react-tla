@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, compose the flush
 cut of [LLP 0135](0135-flight-flush-cut.explainer.md) and the complete
@@ -35,8 +35,8 @@ It has two cases:
   which still lack correspondence. It records no runnable reproduction.
 
 Healthy write results are not a new scope. They are already among the
-admitted schedules (B6). This LLP does not extend Q64, it makes no Q65
-ruling, it claims no new disagreement and it does not advance Q62.
+admitted schedules (B6). This LLP does not extend surplus-read failure, it makes no late-pipe failure
+ruling, it claims no new disagreement and it does not advance all-order coverage.
 
 ## Behaviour
 
@@ -184,7 +184,7 @@ TLA tree/l4/flight-wire/FlightRejectingXFlush.tla#NoItemAfterRejection
 `n` items, the frontier `F = max(t, dA, dB)` with `t = n + 1`, then
 done/undefined. Every empty direct item has E as a later nonempty
 successor, as in LLP 0130 B6. This is the proposed transfer of the general
-cell law. The exact B8 extra-call disagreement and Q64 status retain
+cell law. The exact B8 extra-call disagreement and surplus-read failure status retain
 their existing scope. The LLP 0130 B6 premise
 "no capacity stop during regular submission in the flush that sees E"
 weakens to `r = 0`. Each of these is sufficient for `r = 0`:
@@ -417,9 +417,9 @@ claimed concretely reachable.
 
 ## Rulings
 
-Q64 remains one counted FAIL with its
-exact allowance. [Q65](0003-sources-and-rulings.explainer.md#q65) rules only the LLP 0138
-pair a React bug and allows only that case as one counted FAIL. Q62
+Surplus-read failure remains one counted FAIL with its
+exact allowance. Late-pipe failure rules only the LLP 0138
+pair a React bug and allows only that case as one counted FAIL. All-order coverage
 remains open with no qualified pass. B6 records
 conditional conclusions and one proof obligation, not a ruling.
 

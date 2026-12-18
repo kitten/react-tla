@@ -131,7 +131,7 @@ Run `pnpm check --only PriorityEntries` and
 
 ## R-233
 
-Q69 checked bound under Q4. The six programs exhaust 36 distinct states.
+Checked bound. The six programs exhaust 36 distinct states.
 The React pin `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1
 with the published reconciler agree on the six traces in both modes,
 including the three propagated callback exceptions. Eight altered traces

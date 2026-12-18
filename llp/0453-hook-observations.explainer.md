@@ -8,9 +8,8 @@
 
 A library rewriting a state hook can compare the final value, the
 publication count and the component's body entries separately.
-[Q108](0003-sources-and-rulings.explainer.md#q108) admits the B1 and B2
-observations. B3 is an internal control only. For the bounded exception
-to [Q107](0003-sources-and-rulings.explainer.md#q107) under Q110 use
+B1 and B2 specify public observations. B3 is an internal control only. For the bounded exception
+for hook caches, use
 [the separate cache environment](0455-cache-observations.explainer.md).
 
 ## Behaviour

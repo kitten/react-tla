@@ -2,15 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node server, Writable output and production client (Q18)
-**Date:** 2026-12-08
+**Systems:** Flight webpack Node server, Writable output and production client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0101](0101-flight-ordered-completion.explainer.md) B2 describes the
 object-stream prefix for one model item that can wait, followed by one
@@ -207,7 +206,7 @@ This is a source explanation for the whole class. LLP 0101 B2 and its
 development harness runs are a separate instance: the head first, one
 direct successor, then C. The source explanation does not use that runtime
 evidence, and that evidence does not prove the class. B7 does not
-change the Q62 outcome. B7 does not cover a ready model after the
+change the all-order coverage outcome. B7 does not cover a ready model after the
 head, console replay, a debug channel or split output.
 
 ### B8: A bounded production reader preserves the delivery, readiness and completion roles
@@ -611,11 +610,11 @@ grant or owed list. It checks a finite trace, not fairness.
 
 ## Rulings
 
-Q1–Q65, R-087 and R-088 are unchanged, and the pin and its fidelity
-model are unchanged. [Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact counted FAIL.
-Q62 is closed with no qualified pass, and its coverage requirement is
-not met. No Q60 cutoff and no Q66. This LLP does not lift the class to
-a final tree under Q61.
+Earlier assumptions, R-087 and R-088 are unchanged, and the pin and its fidelity
+model are unchanged. the surplus-read and late-pipe failures each remain one exact counted FAIL.
+All-order coverage is closed with no qualified pass, and its coverage requirement is
+not met. No cutoff and no proof reuse. This LLP does not lift the class to
+a final tree under decoded convergence.
 
 ## Verification and completion
 
@@ -653,7 +652,7 @@ settlement on a partial Blob input was rejected.
 B8 adds no evidence for empty views or text, arbitrary payload sizes,
 multiple Blob parts, ready models, a head at a later ordinal, more
 successors, byte streams, BYOB, or other build profiles. It does not
-establish a Q60 bound, qualify a Q62 pass or lift to Q61.
+establish a justified bound, qualify an all-order coverage pass or lift to decoded convergence.
 
 Remaining obligations include a second item that can wait (a
 retargeted tail), heads other than the LLP 0101 first item, successors

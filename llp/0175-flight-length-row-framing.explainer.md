@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** pinned webpack Node client byte parser (Q18)
+**Systems:** pinned webpack Node client byte parser (Node webpack)
 
 ## Intent and status
 
@@ -16,7 +16,7 @@ checks fixed dispatch points, not the parser loop.
 This LLP transcribes the length-row path of the client parser loop at
 React `f732f2ad70f3334c7631b4cf7da413b0471521ea` into TLA. It checks one
 loop pass from every state of a local universe against a reference
-framer that comes from the row grammar and the pinned dispatch timing (B2). B3 explains a candidate Q60 projection into the local universe. B4
+framer that comes from the row grammar and the pinned dispatch timing (B2). B3 explains a candidate cutoff argument projection into the local universe. B4
 explains the proposed composition along a run and records the four
 checked two-row words. Transfer to arbitrary words, lengths, payloads
 and partitions remains open.
@@ -25,7 +25,7 @@ Keep these results apart:
 
 - **Checked step (B2).** `StepSquare` holds on all the enumerated states of the
   universe. Ten direct benign mutants of the live operators fail it.
-- **Q60 lift (B3).** A hand argument about the operator text. It uses
+- **cutoff argument lift (B3).** A hand argument about the operator text. It uses
   locality, an affine argument for digit folds and payload endpoints,
   and data independence for payload bytes.
 - **Run composition (B4).** A hand induction over passes and slices.
@@ -186,7 +186,7 @@ depend on source or transport:
 - **Out of scope.** Newline rows, byte-stream rows, string chunks,
   unrepresentable IDs or lengths, malformed words, and errors.
 
-This rule is prose-only. No producer row closes. Q62 is unchanged.
+This rule is prose-only. No producer row closes. All-order coverage is unchanged.
 
 <a id="b6"></a>
 ### B6: Compare the saved parser state and each dispatch to Iter
@@ -298,7 +298,7 @@ admit deletion inside a header, prove the B3 lift or change B4.
 
 ## Invariants
 
-None. B2 and B4 check framing for Q62 work. They are not a pass of the
+None. B2 and B4 check framing for all-order coverage work. They are not a pass of the
 round-trip invariant.
 
 ## Model
@@ -332,8 +332,8 @@ only the live operators:
 
 ## Rulings
 
-Q1–Q68 are unchanged. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B3. Q59 is not used. No Q61 lift is
-made. Q64 and Q65 stay the two counted failures.
+Pinned React build–source correspondence are unchanged. Cutoff argument governs B3. Historical proof policy is not used. No decoded convergence lift is
+made. the surplus-read and late-pipe failures stay the two counted failures.
 
 ## Verification and completion
 

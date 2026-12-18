@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React keyed child arrays
-**Date:** 2026-12-04
 
 ## Intent and status
 
@@ -104,8 +103,8 @@ key and kind alphabets.
 
 ## Rulings
 
-No new ruling or gate allowance. [Q38](0003-sources-and-rulings.explainer.md#q38) assigns sibling order to this leaf.
-Q48 keeps the finite explorer settings out of caller actions.
+No new ruling or gate allowance. Linear render walk assigns sibling order to this leaf.
+Explicit configuration keeps the finite explorer settings out of caller actions.
 
 ## Verification and completion
 

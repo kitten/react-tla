@@ -2,8 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node server, Writable output and client (Q18)
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node server, Writable output and client (Node webpack)
 
 ## Intent and status
 
@@ -17,7 +16,7 @@ The stream closes. The iterator explicitly returns a plain object with
 its own fresh Blob. Use stable native inputs, no other readers, aliases
 between the authored constructors, application callbacks that mutate values,
 imports, external arguments, or debug channel dependencies. Source claims
-are at the Q18 pin. React 19.3.1 dev/prod are black-box cross-checks.
+are at the Node webpack pin. React 19.3.1 dev/prod are black-box cross-checks.
 
 ## Behaviour
 
@@ -216,7 +215,7 @@ prove React's writer allocation by model checking. Slot assignments
 project receipt and readiness rather than concrete promise microtasks.
 Weak fairness drains the bounded projection because input advancement,
 commit, effect, call, settlement and end are finite and one-way.
-The Q48 main profile uses direct width 1 and slice cap 1. Alt uses
+The explicit configuration main profile uses direct width 1 and slice cap 1. Alt uses
 width 3 and cap 4. The standalone zero profile sets both to 0,
 exercising empty completion and uncapped partitions. A slice can stop
 at the empty header and a later slice dispatches the value. `Drains`
@@ -235,8 +234,8 @@ convergence or final-tree proof.
 
 ## Rulings
 
-Q1–Q54, including Q48's model-bound distinction, and the standing rulings
-are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
+Earlier assumptions, including explicit configuration's model-bound distinction, and the standing rulings
+are unchanged. Decoded convergence governs the separate final-tree implication.
 
 ## Verification and completion
 

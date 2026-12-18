@@ -2,16 +2,15 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node client and server (Q18)
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node client and server (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
-This supplement to [LLP 0093](0093-flight-wire.explainer.md) explains the proposed native Map and Set constructor step for complete ordinary input lists, and the proposed producer and decoder correspondence for the addressable acyclic fragment below. The source argument applies to the Q18 pin
+This supplement to [LLP 0093](0093-flight-wire.explainer.md) explains the proposed native Map and Set constructor step for complete ordinary input lists, and the proposed producer and decoder correspondence for the addressable acyclic fragment below. The source argument applies to the Node webpack pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. React 19.3.1 is a separate
 black-box check, not a source equivalence claim.
 
@@ -40,7 +39,7 @@ selected slot, not a parser placeholder. For the acyclic row dependencies below,
 a claim of promptness or that fulfillment of the enclosing value implies
 settlement of all its Promise fields.
 
-### B3: Q69 bound for two ordinary result graphs with collection aliases
+### B3: checked bound for two ordinary result graphs with collection aliases
 
 TLA tree/l4/flight-wire/FlightCollectionBound.tla#Publication
 TLA tree/l4/flight-wire/FlightCollectionBound.tla#ResultsMatch
@@ -191,7 +190,7 @@ returned as-is rather than running the constructor again. This explains
 the constructor step for any finite length with these premises,
 including Map values containing retained references. It does not by
 itself establish those premises for another wire constructor. In
-particular Q53's record projection is not permission to merge distinct
+particular ordinary-record projection's record projection is not permission to merge distinct
 Map keys or Set members.
 
 ### Producer and decoder correspondence for the restricted fragment
@@ -271,7 +270,7 @@ authored observation sequences. Fault runs make the Map snapshot early,
 split a path alias, merge equal-content keys with native overwrite
 semantics, or reverse Set iteration.
 
-Under Q48, the cfg sets the cardinality and allowable anchor origins.
+With explicit bounds, the cfg sets the cardinality and allowable anchor origins.
 The main config has two arrays and Map, Set and ordinary-path
 origins. The alternate has four arrays and Map and ordinary-path
 origins. The standalone zero-count config uses the ordinary-path
@@ -284,8 +283,8 @@ producer placement, or establish coverage of all collection graphs.
 
 ## Rulings
 
-No new Q53 identity exception or Q54 content projection arises in this
-fragment. Q1–Q54 are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication. B3 records a Q69 ruling for the four exact words. The full INV-WIRE obligation is not closed.
+No new ordinary-record projection identity exception or error and field projection content projection arises in this
+fragment. Earlier assumptions are unchanged. Decoded convergence governs the separate final-tree implication. B3 records a checked-bound ruling for the four exact words. The full INV-WIRE obligation is not closed.
 
 ## Verification and completion
 
@@ -349,7 +348,7 @@ captured words and bundle digests.
 
 ## R-093
 
-Plan 9 round 3, Q53 and Q63. REACT-BUG at the pinned webpack Node
+Flight wire, ordinary-record projection and post-rejection service. REACT-BUG at the pinned webpack Node
 production build. For the exact shared Map and Set authors in the
 [collection admission audit](0096-flight-wire-collections.explainer.md#collection-row-boundary), bare
 Promise result first reconstructs two collections and field first
@@ -362,7 +361,7 @@ retain the disagreement and record it as a failure. A black-box run on React 19.
 partitions and all four wire digests. The release run does not extend the
 pinned allowance. The checker retains two FAIL rows under the exact
 R-093 allowances enrolled in `d4cf385`. No change to producer
-behavior or the Q64 and Q65 allowances.
+behavior or the surplus-read and late-pipe allowances.
 
 ## Collection row boundary
 
@@ -409,7 +408,7 @@ with completion and publication enabled, and rejected the identity
 invariant when enabled. The registered control explored
 1,154 generated / 440 distinct states and passed. Both exhaustive runs left zero states queued.
 
-Q60 does not let one reduce an arbitrary counterexample to either
+The reduction does not let one reduce an arbitrary counterexample to either
 old bound. Deleting a producer can remove the first defining walk or
 switch a destination to a new outline. Deleting a shared child can
 remove the only observed split. Collapsing an outline chain can
@@ -426,8 +425,7 @@ The recorded pre-refresh run used archived commit `deedd338`
 (`deedd338:docs/support/flight-collection-row-boundary/check.sh` and
 `deedd338:scripts/check-flight-collection-row-boundary.mjs`) against a
 lock-matched dependency checkout and existing `.react` directory stamped for
-React `f732f2ad70f3334c7631b4cf7da413b0471521ea` (archived before `docs/` was
-emptied under Q81; on `HEAD` the model and check live under
+React `f732f2ad70f3334c7631b4cf7da413b0471521ea` (in the current checkout the model and check live under
 `conformance/flight/flight-collection-row-boundary/`).
 
 The historical production webpack Node server and client bundle SHA-256

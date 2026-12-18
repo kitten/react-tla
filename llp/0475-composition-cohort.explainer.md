@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-This addresses PT, PV, QV and RT from [the Q116 assessment](0459-composition-assessment.guide.md) in one finite caller. [Q111/Q111a](0003-sources-and-rulings.explainer.md#q111), [Q114](0003-sources-and-rulings.explainer.md#q114) and [Q115](0003-sources-and-rulings.explainer.md#q115) retain their existing scopes.
+This addresses PT, PV, QV and RT from [the pair assessment assessment](0459-composition-assessment.guide.md) in one finite caller. Scheduler guarantee/weak fairness, joint profiles and exact matching retain their existing scopes.
 
 | Pair | Discharge | Evidence |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ TLA tree/l2/composition-cohort/CompositionCohort.tla#SealUsesReceivedReply
 The six state and step checks are safety properties. `Serviced` separately
 checks that all issued IDs finish and are acknowledged, the final root
 frame has settled and painted, and any abandoned reply has been delivered.
-The Q111/Q111a premises are weak fairness of the admitted submissions
+The scheduler guarantee/weak fairness premises are weak fairness of the admitted submissions
 (`Arrivals`), host steps (`Host`), and reply delivery (`Replies`). The
 caller gives the first deferred walk its one host yield, supplies sync in
 the chosen window, and services the live owner and the old packet. A
@@ -233,7 +233,7 @@ React traces inferred from the leaf explorers.
 
 ## Rulings
 
-This evidence addresses Q116 for the exact finite caller. Q114 and Q115 govern
+This evidence addresses pair assessment for the exact finite caller. joint profiles and exact matching govern
 the promoted environments and the audit. Applying these pair checks to a
 React execution requires an independent correspondence for scope and
 class selection, issue and cut boundaries, ownership and completion,

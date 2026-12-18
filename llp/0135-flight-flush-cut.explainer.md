@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main transport (Q18)
+**Systems:** pinned webpack Node main transport (Node webpack)
 
 ## Intent and status
 
@@ -24,8 +24,8 @@ for their order facts. It closes no producer family by itself. In
 particular it does not cover Ordinary Rejecting X without an accepting
 writable. [LLP 0136](0136-flight-rejecting-x-flush.explainer.md)
 composes a capacity-stopped suffix with the client iterator for
-scalar yields and classifies the result. It does not advance Q62 by
-itself and gives no Q60 cutoff.
+scalar yields and classifies the result. It does not advance all-order coverage by
+itself and gives no cutoff.
 
 ## Behaviour
 
@@ -395,8 +395,8 @@ claimed concretely reachable.
 
 ## Rulings
 
-Q64 remains one counted FAIL with its exact allowance. Q62 remains open with no
-qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted
+Surplus-read failure remains one counted FAIL with its exact allowance. All-order coverage remains open with no
+qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted
 failures.
 
 ## Verification and completion

@@ -170,7 +170,7 @@ The pinned server processes require the current Flight build stamp.
 
 ## R-215
 
-Q69 checked bound under Q4. RequestCache reached 392 distinct states
+Checked bound. RequestCache reached 392 distinct states
 and ClientCache 56. OverlappingRequests checks 54 states across 18
 pairs of outcomes and finish orders. Eighteen mutants failed their
 named properties.
@@ -189,7 +189,7 @@ refreshes and other usable shapes are outside this bound.
 
 ## R-216
 
-INTENDED under Q4, driver ruling on B3–B5. The experimental client and
+INTENDED, evidence for B3–B5. The experimental client and
 server export the factory lookup and the experimental server exports
 the transition entry. React 19.3.1 omits those names in the corresponding
 entries in both modes. Both clients expose refresh. Calling it with a
@@ -200,7 +200,7 @@ lookup.
 
 ## R-217
 
-REACT-BUG under Q4, driver ruling on B5 and ServerTransition.
+REACT-BUG, evidence for B5 and ServerTransition.
 With the pin's server condition, call `React.startTransition(() => {})`.
 A counter in the callback remains zero. Development and production
 throw a TypeError reading `types` on undefined before the scope runs.
@@ -212,7 +212,7 @@ observed failure. The release cannot replay the call under R-216.
 
 ## R-218
 
-UNDOCUMENTED under Q4, driver ruling on B6 and FlightUse. In the
+UNDOCUMENTED, evidence for B6 and FlightUse. In the
 webpack Node Flight component, `use(null)` throws a TypeError reading
 `$$typeof` while `use(17)` gives the unsupported-type error. The client
 reference check accesses the brand after the initial null guard. Both

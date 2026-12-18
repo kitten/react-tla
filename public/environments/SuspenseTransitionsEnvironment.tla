@@ -1,5 +1,5 @@
 ---- MODULE SuspenseTransitionsEnvironment ----
-\* Standard React consumer environment for SuspenseTransitionsContract (Q89).
+\* Standard React consumer environment for SuspenseTransitionsContract.
 \* Uses only SuspenseTransitionsContract's admitted public relations (Allows, Frame).
 EXTENDS Naturals
 CONSTANTS Identities, Values, MaxPublishes

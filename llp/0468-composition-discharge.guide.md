@@ -6,13 +6,13 @@
 
 ## What a row establishes
 
-[Q116](0003-sources-and-rulings.explainer.md#q116) concerns the claims in the
+Pair assessment concerns the claims in the
 [assessment](0459-composition-assessment.guide.md). A pair ID selects **both**
 rows in its contract key, both residual input columns of the
 [matrix](composition/pairs.tsv), and the bridge in its disposition below
 or in the cited family. A row proves safety for that caller. It gives no
 automatic exemption to someone importing those two modules. The six
-[Q114 profiles and exact Q115 matching rule](0458-joint-profiles.guide.md)
+[joint profiles profiles and exact exact-group audit matching rule](0458-joint-profiles.guide.md)
 continue to govern the public audit, including the selector adapter.
 
 The [projection checks](0480-composition-proofs.explainer.md) enforce the
@@ -166,7 +166,7 @@ frame. Two writers thus need an order argument even though neither
 multiplies the other's input. The induction is on the operator relations.
 To use a finite check, keep **each** slice, including its preparation and
 completion, inside its own [listed profile](composition/pairs.tsv) and
-its actual reachable input alphabet. Count Q29 submissions, adjustments,
+its actual reachable input alphabet. Count bounded sequence generation submissions, adjustments,
 roots, slots and lanes locally. Use only profiles that
 exercise the selected operator. In particular the N smoke profiles
 omit Hydrated. The [all](../tree/l0/external-store/ServerSnapshot.cfg)
@@ -184,7 +184,7 @@ available partner, and fairness on a union need not service either member.
 For a progress use, prove nonblocking preparation and joint enabledness,
 project each required fair step or show a decreasing delay, and supply
 arrival, cancellation, clock, delivery, readiness and settlement conditions
-for the chosen profile. Apply [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111)
+for the chosen profile. Apply conditional progress and weak fairness
 per action. Weak fairness is the host and scheduler default. Strong fairness
 requires the named recurring obligation. No progress conclusion is used to
 enable its own premise. For three or more endpoints, repeat the write and
@@ -253,7 +253,7 @@ TLA tree/l2/projection-kernel/FirstPublication.tla#PublishedQueue
 
 ## R-417
 
-Q69 checked bound. The two [profiles](../conformance/projection-kernel-bound-evidence.ndjson)
+Checked bound. The two [profiles](../conformance/projection-kernel-bound-evidence.ndjson)
 exhaust 85 × 6 = 510 and 142 × 6 = 852 distinct states on everystate
 0.4.13 with one worker. Each initial choice gives one state per turn
 through five. All 19 endpoints occur in the pair choices. Only 18 occur
@@ -412,7 +412,7 @@ violate this property. Neither control reports a React failure.
 
 ## R-395
 
-MODEL-CORRECTION, Q116 coordinator. In [loose](composition/tlc/loose.log)
+MODEL-CORRECTION. In [loose](composition/tlc/loose.log)
 the second state of [CommitPair](composition/tlc/CommitPair.tla) has
 await-layout with the commit phase still idle. The free product admitted
 [Publish](../tree/l1/effects-refs/EffectsRefsContract.tla#L7) without
@@ -426,7 +426,7 @@ with no evidence of a React execution.
 
 ## R-396
 
-MODEL-CORRECTION, Q116 coordinator. [RevealPair](composition/tlc/RevealPair.tla)
+MODEL-CORRECTION. [RevealPair](composition/tlc/RevealPair.tla)
 guessed that complete entailed resource readiness. The second state of
 [unready](composition/tlc/unready.log) publishes identity one and fails
 Fits. [Allows](../public/contracts/SuspenseTransitionsContract.tla#L12)
@@ -439,7 +439,7 @@ pass. No implementation trace was involved.
 
 ## R-397
 
-MODEL-CORRECTION, Q116 coordinator. [StorePair](composition/tlc/StorePair.tla)
+MODEL-CORRECTION. [StorePair](composition/tlc/StorePair.tla)
 attempted to lift every [coherent batch](../tree/l1/external-stores/ExternalStoresContract.tla#L7)
 into a [root publication](../public/contracts/ReconcilerContract.tla#L29).
 [Fits](composition/tlc/Fits.log) fails at ID one on a singleton.

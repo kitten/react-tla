@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React reconciler, context, work loop
-**Date:** 2026-12-04
 
 ## Intent and status
 

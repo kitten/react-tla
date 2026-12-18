@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-This [Q116](0003-sources-and-rulings.explainer.md#q116) pilot covers the
+This pair assessment pilot covers the
 seven resource pair rows of the [assessment](0459-composition-assessment.guide.md)
 and [inventory](composition/pairs.tsv). The claims apply to the finite caller
 in [CompositionResource](../tree/l2/composition-resource/CompositionResource.tla)
@@ -251,7 +251,7 @@ successful publication. A V frame with a caller-set completion flag
 and an empty blocker set can still be premature. A rejected outcome
 routes through the supplied ancestor path. This bounded joint check establishes
 the seven table entries under their stated bindings. It leaves the
-[Q114 and Q115 decision](0458-joint-profiles.guide.md) on public profiles
+[joint profiles and exact matching decision](0458-joint-profiles.guide.md) on public profiles
 and automatic audit discharge in force.
 
 ## R-408

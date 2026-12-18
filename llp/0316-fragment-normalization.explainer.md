@@ -108,7 +108,7 @@ The same command in the current checkout uses the SHA from `react.sha`.
 
 ## R-135
 
-Plan 14a, Q69. FRAGMENT NORMALIZATION. Everystate exhausted 11 primary,
+correspondence, finite verification. FRAGMENT NORMALIZATION. Everystate exhausted 11 primary,
 4 alternate and 3 zero-budget caller states. The primary allows two
 observations over five fixed pairs, and the alternate one observation
 over three pairs. The caller supplies the transparent and nested

@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Draft
 **Systems:** Experimental webpack Node Flight, production, one main FIFO
-**Date:** 2026-12-11
 
 ## Intent and status
 
@@ -141,7 +140,7 @@ and B1.
 
 ## Rulings
 
-Historical [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) evidence is conditional on this one fixed author,
+Historical finite verification evidence is conditional on this one fixed author,
 its two witnessed successful producer schedules, and the finite
 105-order default-reader abstraction under B1 and accepting service.
 The original report records 628 isolated positive replays across the
@@ -180,7 +179,7 @@ which records the original fixture, commands and bundle digests.
 
 ## R-100
 
-Plan 9 round 3. ROW 70 RUNTIME VERIFICATION OBSTRUCTION.
+ROW 70 RUNTIME VERIFICATION OBSTRUCTION.
 The conditional isolation bound in
 [LLP 0259](0259-flight-paired-stream-isolation.explainer.md)
 stands. Automatic safety review stopped the delegated runtime check. The archived executable profile is outside landed ancestry, so the landed corpus has no executable Row 70 checker. The recorded evidence does not include an admitted public
@@ -188,4 +187,4 @@ delivery path that enforces the isolation premise or a completed trace
 of both actual default reader drains under the same designated consumer
 program. Row 70 therefore earns no positive runtime correspondence credit.
 
-Compare [Plan 12 Row 70](0090-flight.explainer.md#r-104-row-70) and [Plan 14b Row 70](0090-flight.explainer.md#r-104-row-70-plan-14b) with [R-153](0090-flight.explainer.md#r-153).
+Compare [coverage Row 70](0090-flight.explainer.md#r-104-row-70) and [correspondence Row 70](0090-flight.explainer.md#r-104-row-70-correspondence) with [R-153](0090-flight.explainer.md#r-153).

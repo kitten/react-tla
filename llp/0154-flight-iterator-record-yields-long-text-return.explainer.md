@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0153](0153-flight-iterator-record-yields-record-return.explainer.md)
 proves the record yields of
@@ -27,7 +27,7 @@ completion and dispatch boundary, the finite block-to-certificate
 link, demand, service and hint delay.
 
 B9 distinguishes the prose induction over finite sizes from the
-recorded model-checking profiles. Q62 remains unmet.
+recorded model-checking profiles. All-order coverage remains unmet.
 
 ## Behaviour
 
@@ -400,10 +400,10 @@ Prose-only. **Induction.** B2–B8 argue in prose for finite `M`, `N ≥ 1` and
 `pi ≥ 1`, under the bounds and premises of B1. The argument uses the producer and decoder
 induction of LLP 0151 B3 and B4, extended with the done job of B3
 in this LLP.
-Under Q67–Q69, the general argument is prose evidence. Model-checking
+At the recorded bounds, the general argument is prose evidence. Model-checking
 evidence covers only the recorded profiles. A broader checked claim
-needs a Q60 cutoff, and finite acceptance without one needs an explicit
-Q69 ruling for that bound.
+needs a cutoff, and finite acceptance without one needs an explicit
+checked-bound ruling for that bound.
 
 **Finite regressions.** `pnpm check` runs the two alternate cfgs:
 
@@ -472,7 +472,7 @@ map and the mapping come from the derivation, not from source. The
 certificate `closed` is the server completion. EOF is not a model step.
 The witnesses are states of finite models, not reachability in admitted
 runs. This is not a proof for all admitted sources, not unbounded and
-not a TLAPS proof, and it supplies no Q60 bound.
+not a TLAPS proof, and it supplies no justified bound.
 
 ### B10: Gaps
 
@@ -615,15 +615,15 @@ profiles, witnesses, controls and faults. B2–B8 give the prose argument.
 
 ## Rulings
 
-Under Q69, [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-q69-bound-for-a-completed-program-across-the-return-writers)
+At the checked bounds, [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-checked-bound-for-a-completed-program-across-the-return-writers)
 checks return ownership and joint completion through two surplus calls
 for the exact owed programs in its runbook. This adds finite terminal,
 surplus and completion evidence only, not callback delivery, arbitrary
 wire slicing or composition coverage.
 
-Q64 and Q65 each remain one exact counted FAIL. The Q62 coverage requirement is
-still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
-[decision index](0003-sources-and-rulings.explainer.md#decisions) records the applicable decisions.
+the surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage coverage requirement is
+still unmet, with no qualified pass. No cutoff and no proof reuse claim. The
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the applicable decisions.
 
 ## Verification and completion
 
@@ -650,13 +650,13 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B12 cases. Su
 
 In the following fixture strings, each `\u002f` denotes one slash.
 
-## Q69 finite ruling for callbacks on successful record-yield returns
+## Finite verification finite ruling for callbacks on successful record-yield returns
 
 This ruling closes the **attachments and callbacks** cell in each of
 LLPs 0152–0154 only
 at the terminal ordinal of the four exact programs below. It uses the
 author, host and writer ownership of the
-[owed-return profiles](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154) and the selected-cell
+[owed-return profiles](0152-flight-iterator-record-yields-scalar-return.explainer.md#checked-bound-ruling-for-llps-01520154) and the selected-cell
 callback program of [LLP 0126 B13–B14](0126-flight-iterator-producer.explainer.md#b14-deliver-callbacks-on-a-successful-outlined-return).
 It neither changes the earlier bounded completion claim nor equates
 settlement with callback invocation.
@@ -717,7 +717,7 @@ the native reaction, and post-EOF issue and attachment.
 No credit is claimed for other authors or payloads, hints, word
 generation, arbitrary byte partitions, other sites' delivery, cross-cell
 reentry, throwing listeners, rejecting or blocked outcomes, development,
-renderer composition or Q61, or a Q60 cutoff. In particular this does
+renderer composition or decoded convergence, or a cutoff. In particular this does
 not cover the shared text-yield return row of LLPs 0145/0147/0148.
 
 ### Reproduction and results
@@ -749,4 +749,4 @@ nested delivery and a dropped registration for each word). The original
 24 callback model runs, ten controls and 54 source traces with two
 negative controls also pass with no change in the legacy state counts.
 
-See [Q69 ruling for LLPs 0152–0154](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154).
+See [Checked-bound ruling for LLPs 0152–0154](0152-flight-iterator-record-yields-scalar-return.explainer.md#checked-bound-ruling-for-llps-01520154).

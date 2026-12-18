@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React reconciler, commit phase, effects, host refs
-**Date:** 2026-12-04
 
 ## Intent and status
 

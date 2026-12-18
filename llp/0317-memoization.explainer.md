@@ -61,7 +61,7 @@ row after a permitted skip. Use immutable props and exclude custom
 comparators, remounts, concurrent attempts, hot reload and Strict Mode.
 The caller associates all rows with the same parent publication.
 For the bounded custom comparison and explicit fault branch under
-Q110 use [LLP 0455 B3 and B4](0455-cache-observations.explainer.md#b3).
+Hook observation use [LLP 0455 B3 and B4](0455-cache-observations.explainer.md#b3).
 
 TLA tree/l0/memoization/MemoRows.tla#BailoutGate
 TLA tree/l0/memoization/MemoRows.tla#CommittedProps
@@ -102,7 +102,7 @@ comparator calls is observed.
 
 ## Rulings
 
-[R-358](#r-358) covers default memo rows. R-136 records the checked [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounds. [LLP 0434](0434-memo-attempts.explainer.md#b1)
+[R-358](#r-358) covers default memo rows. R-136 records the checked bounds. [LLP 0434](0434-memo-attempts.explainer.md#b1)
 adds invalid dependencies, discarded work, StrictMode, hot refresh
 and comparator effects. These checks can
 detect an inverted reuse or render decision at the fixture boundary.
@@ -138,7 +138,7 @@ The same command in the current checkout uses the SHA from `react.sha`.
 
 ## R-136
 
-Plan 14a, Q69. MEMO DECISIONS. The primary allows two comparisons
+correspondence, finite verification. MEMO DECISIONS. The primary allows two comparisons
 over seven fixed profiles, the alternate one comparison over four,
 and the fixed caller provides two profiles with zero explorer budget.
 Everystate exhausted 15, 5 and 3 distinct states. Seven isolated
@@ -151,7 +151,7 @@ pending attempts, or custom comparator side effects.
 
 ## R-358
 
-INTENDED under Q107. The former interface lacked default memo
+INTENDED in the contract catalogue. The former interface lacked default memo
 observations. At two identity tokens, two prop shapes, two ref cases and
 both work flags, B4 reaches 294 distinct states. Four mutants ignore
 the ref gate, keep a stale callback, keep a stale object or force a

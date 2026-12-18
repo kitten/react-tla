@@ -65,7 +65,7 @@ outcomes. Each branch reports one observation after the helper completes.
 ## Rulings
 
 The driver records [R-293](#r-293) through [R-295](#r-295) under
-[Q4](0003-sources-and-rulings.explainer.md#q4).
+Evidence review.
 
 ## Verification and completion
 
@@ -77,7 +77,7 @@ alterations are rejected per source and mode.
 
 ## R-293
 
-Q69 checked bound. TestUtils visits six states with one mouse sequence,
+Checked bound. TestUtils visits six states with one mouse sequence,
 one task and one suspension per settlement direction. The helpers from
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` agree on the source build
 and React 19.3.1 in development and production.

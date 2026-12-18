@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React development Strict Mode, render phase, effects
-**Date:** 2026-12-04
 
 ## Intent and status
 
@@ -252,8 +251,8 @@ settled trace that ends with a pending `"seen"` obligation.
 
 ## Rulings
 
-[Q15](0003-sources-and-rulings.explainer.md#q15) limits Strict Mode validation to
-development. Q48 keeps explorer bounds out of the caller relation.
+Build modes limits Strict Mode validation to
+development. Explicit configuration keeps explorer bounds out of the caller relation.
 R-184 records the B6 cells. [R-366](#r-366) exposes their projections.
 Production is the control where mount replay
 does not run.
@@ -283,7 +282,7 @@ the same TLA+ model on both builds.
 
 ## R-184
 
-Q69 checked bound for the replay cases left open by Q105. The original update
+Checked bound for the replay cases left open by StrictMode field. The original update
 kept the store listener attached and had no effect subscription.
 The original production layout model also counted one render where
 React rendered twice. B6 now checks the full update subscription
@@ -297,11 +296,11 @@ store into the effect reader, skip re-subscription, collapse a render
 or lose a production layout render. All were rejected.
 The pin and React 19.3.1 agree on the B6 observations. The effect
 reader misses the update write in both modes and recovers on the next
-notification. Q105's one-component mount field is unchanged.
+notification. StrictMode field's one-component mount field is unchanged.
 
 ## R-366
 
-INTENDED under Q108. B5 describes the development mount gap. A
+INTENDED within the public observation boundary. B5 describes the development mount gap. A
 changing subscription also has a cleanup gap on update in production.
 A handwritten effect that neither re-reads on subscribe nor receives
 a notification there can stay stale. This is not a guarantee of

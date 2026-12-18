@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0146](0146-flight-publication-block.explainer.md) B7 and
 [LLP 0148](0148-flight-iterator-long-text-return.explainer.md) B10 record
@@ -29,7 +29,7 @@ B9 separates the model profiles from producer admission, and B10
 lists the gaps.
 
 Checked credit is limited to the profiles recorded in B9. The general
-family correspondence remains open under Q62.
+family correspondence remains open under all-order coverage.
 
 ## Behaviour
 
@@ -516,9 +516,9 @@ dispatcher. B2–B8 explain the source behavior. Checked credit is limited to
 
 ## Rulings
 
-[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
-counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
-and no Q66 claim.
+the surplus-read and late-pipe failures each remain one exact
+counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
+and no proof reuse claim.
 
 ## Verification and completion
 
@@ -543,10 +543,10 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Re
 
 ## Record yield callback measurements
 
-This Q69 ruling closes one shared **Attachments and callbacks**
+This checked-bound ruling closes one shared **Attachments and callbacks**
 cell in LLPs 0150–0151, only for the following exact programs. The
 profile shapes are taken from the earlier finite evidence for
-[LLP 0151](0151-flight-iterator-record-yields.explainer.md#q69-bounded-evidence-for-record-yields).
+[LLP 0151](0151-flight-iterator-record-yields.explainer.md#finite-verification-bounded-evidence-for-record-yields).
 The new observations are on **yields**, not the terminal cell.
 
 | Profile | Authored yields before payload-free C | Calls | Observed ordinal | Selected model dispatch after root |
@@ -593,6 +593,6 @@ repeat, displaced reentry and reaction inside the wake.
 
 Other ordinals, other callback programs, blocked or failed recipes,
 return-writer families, pressure and arbitrary byte partitions,
-other builds, composition and Q61 are outside this evidence. The
+other builds, composition and decoded convergence are outside this evidence. The
 completion check is for this callback program, not a new ruling on
 the matrix's owed-completion cell.

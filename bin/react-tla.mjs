@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { runInherited } from '../kit/host-replay.mjs';
 
 export const explainKeySpec =
-  '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|PublicModule|Flight-case-ID|conformance-check-ID|API|R-NNN|rulings|category|QNN|coverage|coverage/group|GNN|package>';
+  '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|PublicModule|Flight-case-ID|conformance-check-ID|API|R-NNN|rulings|category|coverage|coverage/group|GNN|package>';
 
 export const usage = `react-tla checks React behaviour against bounded TLA+ models. Requires Node 22+.
 Model checks use everystate 0.4.13 (native or WebAssembly).
@@ -61,7 +61,7 @@ Read-only lookup for one exact, case-sensitive key (no lookup flags):
   LLP rule              0329#b1, 0010#b7, ...
   Model property        SelectorStore#FreshSelection, tree/.../Module.tla#Prop
   Contract operator     UpdateQueueContract#Publish, SuspenseContract#ShowContent
-  Ruling or decision    R-001, R-092, Q75, Q119
+  Ruling                R-001, R-092
   Ruling records (JSON) rulings, MODEL-CORRECTION, CALLER-CONTRACT-BREACH
   Child identity        key, identity, reconciliation
   React pin comparison  pin-refresh

@@ -507,7 +507,7 @@ const requireHostHelper = createRequire(import.meta.url);
 let checkReportModule;
 const loadCheckReport = () => (checkReportModule ??= requireHostHelper('../scripts/check-report.mjs'));
 
-// Q108. Look through reachable replay helpers, including modules supplied
+// Look through reachable replay helpers, including modules supplied
 // in a library directory. An unused example alongside a model is harmless.
 function usesPermissiveQueue(main, home, libraries) {
   const { moduleImports } = requireHostHelper('../scripts/specs.mjs');

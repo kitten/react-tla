@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, extend the
 successful ordinary producer of [LLP 0126](0126-flight-iterator-producer.explainer.md)
@@ -125,7 +125,7 @@ including returning listeners. This permits one reader to reuse
 the other's growth and charges only actual growth, but bounding
 the authored list or wire fields does not bound arbitrarily far
 early surplus demand. Also require successful representable
-storage and allocations. Neither size condition is a Q60 cutoff.
+storage and allocations. Neither size condition is a cutoff.
 
 At C latch closed before assigning the terminal at t = n+1.
 Fill or append at index t-1 as for an item, marking done true.
@@ -354,12 +354,12 @@ can make that difference observable by future calls even when both
 compared readers have completed their designated prefixes. Excluding
 settlement time from the comparison does not exclude this distinction.
 
-Q18 fixes the binding, not the observation membership. Q52–Q54 and the
+Node webpack fixes the binding, not the observation membership. the identity and content projections and the
 round-trip rulings do not permit erasing a reject-versus-fulfill
-difference between schedules. Q61 and R-088 address history retained by
+difference between schedules. Decoded convergence and R-088 address history retained by
 the renderer, not history made visible by the decoder's returned handle.
-Q62 neither justifies equating frontiers nor authorizes incomplete
-coverage. Q63 includes all serviced consumer `next()` outcomes in
+All-order coverage neither justifies equating frontiers nor authorizes incomplete
+coverage. Post-rejection service includes all serviced consumer `next()` outcomes in
 completed decoded equality, including calls beyond each reader’s first
 rejection and late calls into retained slots. Thus the two legal
 schedules disagree. Equality of the designated prefix and terminal is
@@ -378,7 +378,7 @@ A result cell allocated for a key is never replaced. Initializing it
 changes its state, not its identity. A fresh done cell has the invocation
 site (reader, ordinal) as its key in a separate namespace.
 
-The proposed prefix induction uses these cases. The source explanation supplies no Q60 cutoff:
+The proposed prefix induction uses these cases. The source explanation supplies no cutoff:
 
 1. Initially every count is zero and no cell or observation exists.
    Open demand takes the next cᵣ key, allocating a pending cell only
@@ -503,7 +503,7 @@ result cells and wrappers by ordinal, and the retained reason and
 item references by the fixed decoded graph, not by cross-response
 JavaScript object identity. At each serviced site both schedules
 therefore return the same classified outcome and preserve the same
-identity relations. This is equality of the entire Q63 observation,
+identity relations. This is equality of the entire post-rejection service observation,
 including any surplus and any late service. Different call domains
 are different observations, not made equal by dropping unmatched
 sites. The argument does not compare prefixes with outstanding service,
@@ -513,7 +513,7 @@ throwing or non-returning listeners, a different producer word or
 payload outcome, or other grammar and failure families. It uses no
 source premise beyond the stipulated fixed input and normal service
 of this abstract rule. It does not show that the pin implements the
-rule, that React should adopt it, or that the rest of Q62 is discharged.
+rule, that React should adopt it, or that the rest of all-order coverage is discharged.
 
 ### B12: Development inputs `SXD`
 
@@ -767,7 +767,7 @@ is known.
 - **Blob leaves.** B12 and B13 do not check the development steps of a
   Blob task in an outcome.
 - **Ordinary Rejecting X.** B12 and B13 do not check the development
-  error path of B6–B8. Q64 stays a counted FAIL.
+  error path of B6–B8. Surplus-read failure stays a counted FAIL.
 - **Other reader counts.** B12 and B13 claim only the two readers of
   B1. B14 covers every finite number `r ≥ 2` of readers and,
   separately, one reader. B15 covers zero readers.
@@ -776,7 +776,7 @@ is known.
 - **Other profiles.** Replay, a debug channel, a `startTime` option,
   the patched build, authored console calls, authored ledger use,
   failure, abort and release builds, as in LLP 0126 B9.
-- **Renderer lift.** No LLP 0162 lift to development and no Q61 claim.
+- **Renderer lift.** No LLP 0162 lift to development and no decoded convergence claim.
   `RJ` of LLP 0162 B3 for the development reconciler and React DOM is
   the first missing fact, as in LLP 0126 B8.
 
@@ -878,7 +878,7 @@ readers.
    `L + 1 ≤ 2^32 - 1` at every append before the latch. `L` is the
    largest cursor or the write index, not the sum of the cursors. So
    each index that a reader selects is an array index below `L`, and
-   each reservation is a new array index. Neither bound is a Q60
+   each reservation is a new array index. Neither bound is a cutoff argument
    cutoff.
 6. **Late service.** A new reader after `C` or EOF reads only the
    shared variables of item 1. A call below the fixed length reads a
@@ -907,7 +907,7 @@ are not inside B1, which has two readers.
 
 **Limits.** The limits of B12 and B13 stay, except other reader
 counts. `r = 0` is in B15. Blob leaves are outside `MX1`.
-Ordinary Rejecting X is not checked, and Q64 stays a counted FAIL.
+Ordinary Rejecting X is not checked, and surplus-read failure stays a counted FAIL.
 
 ### B15: Development root with no reader, `SXR0` and `SXR0-P`
 
@@ -1035,7 +1035,7 @@ this. It derives the client steps above from the source.
 
 **Limits.** The limits of B12 and B13 stay, except other reader
 counts. Blob leaves are outside `MX1`. Ordinary Rejecting X is not
-checked, and Q64 stays a counted FAIL.
+checked, and surplus-read failure stays a counted FAIL.
 
 ### B16: Valid Dates in the outcomes of one `X`, `MX1T` and `MX1T0`
 
@@ -1331,7 +1331,7 @@ across cursors. New fast-path done results are separate.
 
 For the one-item word, A3 is rejected when reserved before E and
 done on post-EOF demand. B3 observes the same outcome. This extended
-program leaves the original Q64 comparison unchanged.
+program leaves the original surplus-read failure comparison unchanged.
 
 ## Boundary contract
 
@@ -1404,19 +1404,17 @@ analysis. This does not establish general INV-WIRE.
 
 [R-105](0090-flight.explainer.md#r-105) records the exact successful and archived rejecting bounds. The extensions described here remain open outside that checked scope.
 
-Q63 retains the serviced surplus outcome in completed decoded equality.
-[Q64](0003-sources-and-rulings.explainer.md#q64) classifies the audited pair as a pinned React bug
-and allow-lists only its gate failure. See the [local draft and
-seals](../docs/support/react-bug-q64-draft.md). B12–B17 make no ruling and leave
-Q1–Q65, R-087 and R-088 unchanged. Q62 has no qualified pass. The [decision
-index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures.
+Post-rejection service retains the serviced surplus outcome in completed decoded equality.
+Surplus-read failure classifies the audited pair as a pinned React bug
+and allow-lists only its gate failure. See [the paired observations](#b8). B12–B17 make no ruling and leave
+Earlier assumptions, R-087 and R-088 unchanged. A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures.
 
 ## Verification and completion
 
 At bd1b10d8245d, `pnpm flight rejection-cuts` checks thirty paired client histories. Splitting a reserved cell and rejecting a late surplus call violate `ReaderCells`. These are R-129 observations.
 
 The B6–B8 audit is at `611ff304f94876e3c34baeb3b531fc3b7190278b`.
-The [coverage record](0093-flight-wire.explainer.md#q63-rejecting-repeatable-iterable)
+The [coverage record](0093-flight-wire.explainer.md#post-rejection-service-rejecting-repeatable-iterable)
 identifies its verified seal and the remaining obligations.
 
 The original audit sealed exact committed inputs and outputs, the scoped pinned source

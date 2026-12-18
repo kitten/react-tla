@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://react-tla.local/schemas/adapter-protocol.schema.json",
   "title": "react-tla Language-Neutral NDJSON Release Adapter Protocol",
-  "description": "Newline-delimited JSON (UTF-8) stdin/stdout protocol for local release adapters. Limited to the 23 opened release adapter areas (21 leaf names, 20 wire leaf values; lanes excluded per Q78). Keeps the exact React version match rule (Q84).",
+  "description": "Newline-delimited JSON (UTF-8) stdin/stdout protocol for local release adapters. Limited to the 23 opened release adapter areas (21 leaf names, 20 wire leaf values; lanes excluded). Keeps the exact React version match rule.",
   "x-counts": {
     "wireLeaves": 20,
     "leafNames": 21,

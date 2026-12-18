@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-[Q116](0003-sources-and-rulings.explainer.md#q116) asks for the bindings behind the
+Pair assessment asks for the bindings behind the
 identity rows in the [pair assessment](0459-composition-assessment.guide.md) and
 [measured inventory](composition/pairs.tsv). The bounded caller below checks the
 seven rows under one shared schedule and observation model.
@@ -168,7 +168,7 @@ TLA tree/l2/composition-identity/CompositionIdentity.tla#ServiceEnabled
 
 TLA tree/l2/composition-identity/CompositionIdentity.tla#Drains
 
-Under [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111), the profile
+Under conditional progress and weak fairness, the profile
 assumes weak fairness of `Host` and of `Network`. Host can process the current
 offer or credit, drain layout and passive debt, and paint. Network can deliver
 any registered wake. An external submit is optional and capped. After the
@@ -249,10 +249,10 @@ epochs, payloads or retired-name reuse.
 
 ## Rulings
 
-[Q116](0003-sources-and-rulings.explainer.md#q116) supplies the pair scope.
-[Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111) supply the progress
+Pair assessment supplies the pair scope.
+conditional progress and weak fairness supply the progress
 standard. These checks leave the audit requirements of
-[Q114 and Q115](0458-joint-profiles.guide.md) in force.
+[joint profiles and exact matching](0458-joint-profiles.guide.md) in force.
 
 ## Verification and completion
 

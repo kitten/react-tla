@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0151](0151-flight-iterator-record-yields.explainer.md) describes the
 yields of distinct fresh records with long text fields between text
@@ -26,7 +26,7 @@ conditional liveness arguments. LLP 0153 B11 checks the record
 counterpart.
 
 B9 distinguishes the prose induction over finite sizes from the
-recorded model-checking profiles. Q62 remains unmet.
+recorded model-checking profiles. All-order coverage remains unmet.
 
 ## Behaviour
 
@@ -363,10 +363,10 @@ Prose-only. **Induction.** B2–B8 argue in prose for finite `M`, `N ≥ 1`,
 The argument uses the producer and decoder
 induction of LLP 0151 B3 and B4, extended with the done job of B3
 in this LLP.
-Under Q67–Q69, the general argument is prose evidence. Model-checking
+At the recorded bounds, the general argument is prose evidence. Model-checking
 evidence covers only the recorded profiles. A broader checked claim
-needs a Q60 cutoff, and finite acceptance without one needs an explicit
-Q69 ruling for that bound.
+needs a cutoff, and finite acceptance without one needs an explicit
+checked-bound ruling for that bound.
 
 **Finite regressions.** `pnpm check` runs the tree cfgs of two models:
 
@@ -438,7 +438,7 @@ source. The certificate `closed` is the server completion: it does not
 model the actual close, and the concrete model does. EOF is not a model
 step. The witnesses are states of finite models, not reachability in
 admitted runs. This is not unbounded and not a TLAPS proof, and it
-supplies no Q60 bound.
+supplies no justified bound.
 
 ### B10: Gaps
 
@@ -606,7 +606,7 @@ finite. B12, B13 and B14 explain the candidate extensions. Their every-size clai
 TLA tree/l4/flight-wire/FlightReturnSplitInduction.tla#SInd
 TLA tree/l4/flight-wire/FlightReturnSplitInduction.tla#SIndListenerLaw
 
-The general B12–B14 arguments are prose evidence under Q67–Q69.
+The general B12–B14 arguments are prose evidence beyond the checked profiles.
 The checks cover the profiles each section lists.
 
 **Open every-size claim.** The case analysis explains how preservation of
@@ -713,7 +713,7 @@ reachable-state check on four profiles, and the A5 control.
 
 **Limits.** B12 explains certificate safety. B13 describes the proposed transfer to concrete `SplitSpec`. It covers no call past
 `M + 1` and no repeated, aliased, nested or cyclic record. It does not
-model callback delivery. It gives no Q60 cutoff.
+model callback delivery. It gives no cutoff.
 
 ### B13: Induction from the concrete split model to the certificate
 
@@ -821,7 +821,7 @@ was run.
 The wider safety transfer remains open. The link to
 the production client and server is the prose of B4, B5 and B11. It
 covers no call past `M + 1`, no development client and no callback
-delivery. It gives no Q60 cutoff and no Q62 qualified pass.
+delivery. It gives no cutoff and no a pass for all arrival orders.
 
 ### B14: Liveness of the split certificate and of the concrete split model
 
@@ -909,7 +909,7 @@ of LLP 0153 B14 is not run again.
   the certificate of B11 and the analogue of `SplitTerminates` of
   LLP 0155 B14 for it, but no fairness of the image.
 
-B14 gives no Q60 cutoff, no Q62 qualified pass and no Q66 claim.
+B14 gives no cutoff, no a pass for all arrival orders and no proof reuse claim.
 
 <a id="b15"></a>
 ### B15: Check all reserved calls through scalar completion
@@ -992,15 +992,15 @@ extends `FlightReturnSplitDemand` and `FlightSurplusWordRelation`
 [R-108](0090-flight.explainer.md#r-108) records the exact checked profiles.
 The every-size extension remains open.
 
-Under Q69, [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-q69-bound-for-a-completed-program-across-the-return-writers)
+At the checked bounds, [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-checked-bound-for-a-completed-program-across-the-return-writers)
 checks return ownership and joint completion through two surplus calls
 for the exact owed programs in its runbook. This adds finite terminal,
 surplus and completion evidence only, not callback delivery, arbitrary
 wire slicing or composition coverage.
 
-Q64 and Q65 each remain one exact counted FAIL. The Q62 coverage requirement is
-still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
-[decision index](0003-sources-and-rulings.explainer.md#decisions) records the applicable decisions.
+the surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage coverage requirement is
+still unmet, with no qualified pass. No cutoff and no proof reuse claim. The
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the applicable decisions.
 
 ## Verification and completion
 
@@ -1029,15 +1029,15 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Dr
 
 <!-- Ruling records -->
 
-## Q69 ruling for LLPs 0152–0154
+## Checked-bound ruling for LLPs 0152–0154
 
 Support **terminal calls**, **surplus calls** and **completion** for the
 exact four-call owed profiles below. The completion cell means writable
 close, dispatch and initialized owed results under the stated service
 and caller premises. It does not mean application callback delivery.
 Do not promote the word/blocks/slicing, attachments/callbacks or
-composition/Q61 cells from this batch. No general source liveness,
-arbitrary byte partitions, cross-reader behavior or Q60 cutoff follows.
+composition/decoded convergence cells from this batch. No general source liveness,
+arbitrary byte partitions, cross-reader behavior or cutoff follows.
 
 ### Checked profiles
 
@@ -1135,16 +1135,16 @@ register the four-call checks and their controls with the normal suite.
 The runner derives the inline record profile from the record alternate
 by removing the return definition entry and keeping the record writer.
 
-See [Q69 finite ruling for callbacks on successful record-yield returns](0154-flight-iterator-record-yields-long-text-return.explainer.md#q69-finite-ruling-for-callbacks-on-successful-record-yield-returns).
+See [finite verification finite ruling for callbacks on successful record-yield returns](0154-flight-iterator-record-yields-long-text-return.explainer.md#finite-verification-finite-ruling-for-callbacks-on-successful-record-yield-returns).
 
 ## Record yield slices
 
-This Q69 ruling closes one **word/blocks/slicing** cell each in LLPs 0152–0154,
+This checked-bound ruling closes one **word/blocks/slicing** cell each in LLPs 0152–0154,
 only for the four exact B18 profiles in the
-[owed return runbook](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154) and the bounded cuts
+[owed return runbook](0152-flight-iterator-record-yields-scalar-return.explainer.md#checked-bound-ruling-for-llps-01520154) and the bounded cuts
 below. The two LLP 0153 profiles share one family cell. This evidence
 does not extend the terminal, surplus, attachment/callback, completion
-or composition/Q61 cells.
+or composition/decoded convergence cells.
 
 For source correspondence, the pinned `processBinaryChunk` retains the
 partial ID, tag, length and buffered body slices between invocations.

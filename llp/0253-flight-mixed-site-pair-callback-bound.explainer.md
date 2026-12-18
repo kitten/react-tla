@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, LLPs 0156 and 0157, pinned webpack Node main production Flight
+**Systems:** finite verification, LLPs 0156 and 0157, pinned webpack Node main production Flight
 
 ## Intent and status
 
 Propose bounded credit for the attachment and callback cells of LLPs 0156
 and 0157. Use the four successful root words and fixed call programs of
-the [owed-initialization evidence](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization).
+the [owed-initialization evidence](0156-flight-multiple-iterator-fields.explainer.md#finite-verification-finite-ruling-for-mixed-root-owed-initialization).
 The [site-pair evidence](0253-flight-mixed-site-pair-callback-bound.explainer.md#proposed-finite-ruling-for-mixed-iterator-attachments-and-callbacks)
 gives the source correspondence and replay procedure.
 
@@ -77,11 +77,11 @@ JavaScript chunk and result identity.
 
 ## Rulings
 
-**LLP 0156 [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling.** Close the successful attachment and
+**LLP 0156 checked-bound ruling.** Close the successful attachment and
 callback cells for the main and alternate single-shot programs with
 seven call sites each, under B1–B3.
 
-**LLP 0157 Q69 ruling.** Close the successful attachment and
+**LLP 0157 checked-bound ruling.** Close the successful attachment and
 callback cells for the repeatable main and alternate programs with ten
 and seven call sites respectively, under B1–B3. This includes a retained
 surplus shared by two readers in main and distinct post-close fast calls.
@@ -94,7 +94,7 @@ two-adoption programs retain their scope in LLP 0156 B45 and LLP 0157 B27.
 The reentrant `next()` check in
 [LLP 0155 B10](0155-flight-iterator-surplus-next.explainer.md#b10-a-bounded-model-of-the-controller-and-its-reader) retains its own
 close-wake program. These are fixture bounds. Observer-list cutoffs,
-composition, and Q61 lifts remain outside the proposals.
+composition, and decoded convergence lifts remain outside the proposals.
 
 ## Verification and completion
 
@@ -131,11 +131,11 @@ NODE_ENV=production pnpm exec node scripts/check-flight-mixed-site-pairs-source.
 
 ## Proposed finite ruling for mixed iterator attachments and callbacks
 
-The [two Q69 proposals](0253-flight-mixed-site-pair-callback-bound.explainer.md)
+The [two finite verification proposals](0253-flight-mixed-site-pair-callback-bound.explainer.md)
 start from unpublished base `3c6f50c` and cover the successful attachment
 and callback cells for LLPs 0156 and 0157. Use the four
 successful production webpack Node main roots and fixed call programs
-of the [owed-initialization ruling](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization).
+of the [owed-initialization ruling](0156-flight-multiple-iterator-fields.explainer.md#finite-verification-finite-ruling-for-mixed-root-owed-initialization).
 The four programs have 7, 7, 10 and 7 sites respectively. A site is one
 issued no-argument `next()` on its designated cursor, including a
 terminal or surplus call. All readers are acquired at root grant. Keep
@@ -276,5 +276,5 @@ pnpm --config.verify-deps-before-run=false --offline flight mixed-site-pairs-sou
 
 The closure proposal applies only at this four-program bound. Other
 call programs, reentrant demand, other observer effects, arbitrary byte
-partitions and development remain outside it. Composition and Q61 stay
+partitions and development remain outside it. Composition and decoded convergence stay
 frozen.

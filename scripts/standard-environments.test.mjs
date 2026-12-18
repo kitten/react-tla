@@ -486,8 +486,7 @@ CHECK_DEADLOCK FALSE
     });
   });
 
-  it('explain resolves Q89 and the three new LLP rules (0020#b6, 0044#b7, 0060#b12)', async () => {
-    expect(lookup('Q89')?.join('\n')).toContain('SuspenseContract, SuspenseTransitionsContract and ReconcilerContract');
+  it('explain resolves the three new LLP rules (0020#b6, 0044#b7, 0060#b12)', async () => {
     expect(lookup('0020#b6')?.join('\n')).toContain('SuspenseEnvironmentCheck.tla#RevealRequiresReadyAndStableIdentity');
     expect(lookup('0044#b7')?.join('\n')).toContain('SuspenseTransitionsEnvironmentCheck.tla#ProtectedTransitionKeepsRevealed');
     expect(lookup('0044#b7')?.join('\n')).toContain('SuspenseTransitionsEnvironmentCheck.tla#FallbackKeepsPrimaryFields');

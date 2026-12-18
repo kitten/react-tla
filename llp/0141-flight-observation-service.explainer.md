@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production client (Q18)
+**Systems:** pinned webpack Node main production client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 [LLP 0110](0110-flight-iterator-service.explainer.md) B6,
 [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B5 and B7, and
@@ -32,10 +32,10 @@ cell is in an admitted state (B6). This LLP makes no claim about a
 run with a throwing callback or an unadmitted state.
 
 B3–B8 give a prose derivation for finite programs in the domain.
-Under Q67–Q69, the general argument is prose evidence. Model-checking
+At the recorded bounds, the general argument is prose evidence. Model-checking
 evidence covers only the recorded profiles. A broader checked claim
-needs a Q60 cutoff, and finite acceptance without one needs an explicit
-Q69 ruling for that bound.
+needs a cutoff, and finite acceptance without one needs an explicit
+checked-bound ruling for that bound.
 `FlightObservationService` supplies fixed-profile regressions.
 
 ## Behaviour
@@ -94,7 +94,7 @@ Prose-only. The parts of the result have different status:
 | Ordering (B9) | Only the listed facts hold | B4, B7 |
 | Composition for Ordinary Rejecting X (B10) | General composition open | Source explanation under LLP 0140 B6 and B8 premises |
 | Composition for successful x and X (B11) | General composition open | Source explanation under LLP 0110 B6, LLP 0130 B5 and B8 premises |
-| Q63 outcomes, Q64 and Q65 (B12) | No change | B8 |
+| post-rejection service outcomes, the surplus-read and late-pipe failures (B12) | No change | B8 |
 | Settlement of each cell | Not proved here | LLP 0140 B5, LLP 0110 B6, LLP 0130 B5 |
 | Successful initialization of each recipe | A premise (S3) | Not derived here |
 | Host job service H3 | A premise | Not derived from settlement, receipt or EOF |
@@ -412,7 +412,7 @@ the call-2 function at once. So the call-2 function runs first,
 although cell 1 settled first.
 
 The compared projections use the outcome at each site, not time or
-order: LLP 0110 B3 and B4 and the Q63 observation. So this LLP claims
+order: LLP 0110 B3 and B4 and the post-rejection service observation. So this LLP claims
 no order equality between schedules.
 
 ### B10: Composition for Ordinary Rejecting X
@@ -463,7 +463,7 @@ LLP 0110 B6. The observed prefix of LLP 0110 B4 completes when the
 program registers, with a matching function, on every site through
 `t`.
 
-### B12: Q63 outcomes, Q64 and Q65
+### B12: post-rejection service outcomes, the surplus-read and late-pipe failures
 
 Prose-only. By B8 each notification carries the outcome of its site.
 The path, the time of registration, aliases and order do not change
@@ -480,8 +480,8 @@ The LLP 0130 B8 pair differs at A's third call: the reason in one
 schedule, done/undefined in the other. A registration with both
 functions, or an `await`, observes that difference. The LLP 0138 B6
 pair differs at an authored item, and such a registration observes
-that difference too. So the Q64 failure and the Q65 failure stay, each
-as one counted FAIL. Q63 still includes every serviced `next()`
+that difference too. So the surplus-read failure failure and the late-pipe failure failure stay, each
+as one counted FAIL. Post-rejection service still includes every serviced `next()`
 outcome. This LLP removes no site from the comparison and adds no
 pass.
 
@@ -490,13 +490,13 @@ pass.
 Prose-only. This LLP covers the production client at the pin, in the
 domain of B6. It does not cover the development wrapper (B3), debug
 rows, ledgers, halt, partial streams, abort, tee or the renderer
-(Q61, R-088). It makes no claim about throwing callbacks or unadmitted
+(decoded convergence, R-088). It makes no claim about throwing callbacks or unadmitted
 states. It does not prove S1 or S3; LLPs 0140, 0110 and 0130 give S1
 under their own premises, and successful initialization stays a
 premise. H1–H3 are host premises. NT and a finite program are premises
 on the consumer program. It gives no time bound, no concrete
-reachability of a schedule and no Q60 reduction. It does not discharge
-Q62.
+reachability of a schedule and no cutoff argument reduction. It does not discharge
+All-order coverage.
 
 <a id="b14"></a>
 ### B14: Distinguish a direct call from native adoption
@@ -569,7 +569,7 @@ outcome. A settled state and a notified outcome do not change. The proposed B8 c
 `FlightObservationService` is an abstract model of one retained
 iterator cell and the registrations on it, in the normal service
 domain. Every callback returns. The cell is never `HALTED` or
-`BLOCKED`. The constants are external (Q48):
+`BLOCKED`. The constants are external (explicit configuration):
 
 - `Out` is the written outcome: `"ful"` or `"rej"` (the error loop).
 - `Form` is `"text"` (settled at the fill) or `"model"` (a recipe, or
@@ -638,8 +638,8 @@ or the development wrapper.
 [R-108](0090-flight.explainer.md#r-108) records the exact checked profiles.
 The every-size extension remains open.
 
-Q64 and Q65 each remain one exact counted FAIL. Q62 remains open with no
-qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the
+the surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
+qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 applicable decisions.
 
 ## Verification and completion
@@ -663,4 +663,4 @@ At bd1b10d8245d, `pnpm flight mixed-callbacks` checks six histories per build. I
 
 <!-- Ruling records -->
 
-See [Q69 finite ruling for iterator attachment and callback order](0126-flight-iterator-producer.explainer.md#q69-finite-ruling-for-iterator-attachment-and-callback-order).
+See [finite verification finite ruling for iterator attachment and callback order](0126-flight-iterator-producer.explainer.md#finite-verification-finite-ruling-for-iterator-attachment-and-callback-order).

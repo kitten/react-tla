@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React client context
-**Date:** 2026-12-17
 
 ## Intent and status
 
@@ -13,8 +12,8 @@ NaN compares equal to itself. `-0` and `0` do not.
 
 LLP 0018 B2 defines revision by the value read. This leaf adds NaN
 and signed zero to the checked values within the three-fiber limit of
-[Q34](0003-sources-and-rulings.explainer.md#q34). Under
-[Q35](0003-sources-and-rulings.explainer.md#q35), skipping a consumer
+Three-fiber bound. Under
+Context read, skipping a consumer
 function belongs to render. Context object shape and the legacy Consumer
 stay open.
 
@@ -90,7 +89,7 @@ for both hosts and the pinned fault controls.
 
 ## R-172
 
-Q69 checked bound. The original profiles reached 9 and 5 distinct
+Checked bound. The original profiles reached 9 and 5 distinct
 states. R-176 supersedes the consumer invocation claim.
 
 ## R-176
@@ -100,7 +99,7 @@ could also read a changed value through ordinary reconciliation with
 context propagation disabled. Both faults masked the provider comparison.
 The stable child now exposes a missed change when both context comparisons
 in the pin report equality. An independently rendered fresh child can run
-on repeated NaN, consistent with Q35.
+on repeated NaN, consistent with context read.
 
 The corrected profiles reach 9 and 5 distinct states. Six mutants fail
 their named properties, including a stale signed zero in `ValueRead`.

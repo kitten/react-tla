@@ -2,8 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Abstract composition (Plan 9)
-**Date:** 2026-12-06
+**Systems:** Abstract composition (Flight)
 
 ## Intent and status
 
@@ -154,7 +153,7 @@ and schedules:
 - A separate completion argument for any claim that all schedules in
   scope drain. Account for input, demand, external service and terminal
   processing. For any further consequence about rendering, establish
-  the separate Q61 premises and correspondence for the renderer.
+  the separate decoded convergence premises and correspondence for the renderer.
 
 ## Sources
 
@@ -259,7 +258,7 @@ equal payloads at different ordinals but does not model native allocations.
 The terminal is represented by a distinguished ordinal and has its own
 observation field.
 
-Under Q48, the main profile uses up to three items and a readiness
+With explicit bounds, the main profile uses up to three items and a readiness
 batch cap of one. Alt uses up to two items and a cap of two. Both
 use tokens `"a"` and `"b"`. The standalone zero-budget profile keeps
 the three-item bound and allows any eligible batch size. Every profile
@@ -291,8 +290,8 @@ for the bounded adapter, without treating real service as automatic.
 
 ## Rulings
 
-Q62 rules out a qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions)
-records the counted failures. The prior exact-commit Q61 evidence is separate
+All legal arrival orders must agree. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
+records the counted failures. The prior exact-commit decoded convergence evidence is separate
 (SHA256SUMS digest
 `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`). This unit
 neither reruns that evidence nor extends it. It does not prove React

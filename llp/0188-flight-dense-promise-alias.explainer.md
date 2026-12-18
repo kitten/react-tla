@@ -3,11 +3,10 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** Flight producer, Node transport and ordinary client
-**Date:** 2026-12-11
 
 ## Intent and status
 
-Close the producer and demanded observation for the bounded Q69 profile
+Close the producer and demanded observation for the bounded finite profile
 of [LLP 0112 B8](0112-flight-ordinary-end-to-end.explainer.md#b8-reusing-one-ordinary-promise-records-an-undeclared-ledger-edge).
 This is the matrix row immediately after R-088, not an extension of
 R-088's renderer result or a proof of active ledger capture.
@@ -140,8 +139,8 @@ The separate `FlightDensePromise.alt.cfg` checks `Complete` under
 ## Rulings
 
 The checked producer and demanded observations above are accepted at
-this [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bound. The producer evidence now includes the internal
-buffered foreign-unit edge. No broader Q60 cutoff is asserted. Repeated
+this checked bound. The producer evidence now includes the internal
+buffered foreign-unit edge. No broader cutoff is asserted. Repeated
 unbounded client subscriptions, arbitrary consumer code, other strings, larger arrays,
 distinct tasks, changed configs and hosts, pressure cuts, abnormal or
 partial end, declared/active ledgers and subsequent rendering are not

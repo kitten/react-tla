@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
@@ -13,7 +13,7 @@ string text, number and BigInt values, Date epochs and registry symbol
 keys. Keep each kind, each encoded width profile and the equality
 pattern of the contents. If the source premises hold and the pinned
 source refines the abstract model, the legal schedules stay the same,
-and each completed decoded model is the renamed model. A reduction to renamed inputs would need to preserve each violating pair. This is the Q60 test for the content dimension only.
+and each completed decoded model is the renamed model. A reduction to renamed inputs would need to preserve each violating pair. This is the cutoff argument test for the content dimension only.
 
 Keep two results apart:
 
@@ -25,8 +25,8 @@ Keep two results apart:
   lengths.
 
 B5 stays a finite regression (F). This LLP gives no cutoff for the
-shape sizes of any family, does not close Q62 and adds no gate result or
-family cell. It does not change Q60–Q65. Status is Draft.
+shape sizes of any family, does not close all-order coverage and adds no gate result or
+family cell. It does not change cutoff argument–late-pipe failure. Status is Draft.
 
 ## Behaviour
 
@@ -120,7 +120,7 @@ The renaming keeps every content difference of the input. The copies
 complete together. One copy has a completed observation that differs
 from its expectation exactly when the other copy has one.
 
-*Candidate Q60 reduction for contents.* Take any legal completing
+*Candidate cutoff argument reduction for contents.* Take any legal completing
 pair (σ, τ) of an input I whose observations differ. Take an admitted
 renaming h. The reduction in B6 relates enabled labels and decoded values after
 each step. Under that relation, σ and τ complete for h(I) and their
@@ -144,7 +144,7 @@ At the checked abstract sizes, `CompletedAgrees` requires each completed run to 
 symbol decodes to its key, also after a placeholder. This is a finite
 check of the abstract rules. The source correspondence remains open.
 
-### B6: Inductive step and the Q60 lift
+### B6: Inductive step and the cutoff argument
 
 `WellFormed` says that each CHOOSE of a step has one witness: the
 written map and the installed definitions are functional, row tokens
@@ -247,7 +247,7 @@ step reads. For the proposed induction to transfer `WellFormed`, `GuardsAgree` a
 injective map, which motivates checking `ViolationPreserved` slot by slot.
 `DistinguishPreserved` is the injectivity of `h`.
 
-This is a candidate Q60 reduction for the abstract content obligation. The general lift remains open. Item 1
+This is a candidate cutoff argument reduction for the abstract content obligation. The general lift remains open. Item 1
 uses the symmetry fact, and items 1 to 6 are hand readings of the model
 text. It is not a source refinement, not a cutoff for completed
 agreement (B5) and not a cutoff for any family shape.
@@ -258,7 +258,7 @@ Prose-only. The reduction does not cover renamings that change a kind,
 a length or a width profile, for example `"a"` to `"$a"`, `0` to `-0`,
 `"ab"` to `"é"` or short text to long text. It does not cover the
 excluded kinds of B1, development mode, hints, debug or ledger rows,
-the Q61 renderer lift, or the Q63 iterator call outcomes. It does not
+the decoded convergence renderer lift, or the post-rejection service iterator call outcomes. It does not
 reduce the shape sizes of a family check. The source premises of B2 are
 taken from the cited LLPs and indexed lines. This LLP did not read the
 pinned source again. No refinement mapping relates the pinned source
@@ -313,7 +313,7 @@ shape, source legality and refinement obligations stay with the family.
 
 ## Invariants
 
-None. The checked properties support Q62 coverage. They are not a
+None. The checked properties support all-order coverage coverage. They are not a
 pass of the round-trip invariant.
 
 ## Model
@@ -375,7 +375,7 @@ leave decoded Dates unrenamed (`StepViolationPreserved`).
 
 ## Rulings
 
-None. This LLP uses [Q60](0003-sources-and-rulings.explainer.md#q60) and Q62 as ruled and asks no new question.
+None. This LLP uses cutoff argument and all-order coverage as ruled and asks no new question.
 
 ## Verification and completion
 
@@ -391,10 +391,10 @@ Keep three results apart.
    witnesses, the fault controls, the reduction controls and the benign
    action mutant with its control. `pnpm check` runs the main and alt
    profiles, the step check and the repository mutants. B3 and B4 are checked at the configured profiles, including the finite local step universe in B6.
-2. **Finite regression.** B5 at the three profiles. It has no Q60
+2. **Finite regression.** B5 at the three profiles. It has no cutoff argument
    argument.
 3. **Source transfer.** Open. B1 and B2 with the cited LLPs and
    indexed lines are prose premises, and no run checks them. Run
    `pnpm check llp-refs` and `pnpm check pairing`. No refinement
    relates the pinned source to the model. Each family still needs its
-   own shape and order argument. Q62 coverage stays unmet.
+   own shape and order argument. All-order coverage coverage stays unmet.

@@ -94,7 +94,7 @@ command. LLP 0315 shares this archive and replay.
 
 ## R-146
 
-Plan 14a, Q69. CHILDREN MAPPED KEY PATHS. Everystate exhausted
+correspondence, finite verification. CHILDREN MAPPED KEY PATHS. Everystate exhausted
 9 primary, 3 alternate and 3 zero-budget caller states. The
 primary admits two observations over four mapper profiles and
 the alternate one observation over two profiles. The caller

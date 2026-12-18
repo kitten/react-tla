@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React client useState
-**Date:** 2026-12-17
 
 ## Intent and status
 
@@ -176,7 +175,7 @@ render. The pin's instrumented bundle counts the eager return.
 
 ## R-168
 
-Plan useState bailout, Q69. OBJECT.IS DISPATCH. The primary checks one
+Plan useState bailout, finite verification. OBJECT.IS DISPATCH. The primary checks one
 step over 110 dispatch cells and 8 mount cells. The alternate checks 8
 edge cells. Everystate exhausted 119 and 9 distinct states. Seven mutants
 were rejected: flipped bailout, flipped bailout on the edge, signed zero

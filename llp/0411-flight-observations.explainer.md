@@ -108,7 +108,7 @@ channels twice with replay off and then on. Both times it ends main
 before supplying the debug channel. The host fixture runs with an
 empty manifest. The browser client runs headlessly using native Web
 Streams in Node and a stub for the unused chunk filename lookup.
-Both clients consume the Node producer output under [Q18](0003-sources-and-rulings.explainer.md#q18).
+Both clients consume the Node producer output with Node webpack.
 
 ## Rulings
 
@@ -130,7 +130,7 @@ runs also need the DevTools build stamp.
 
 ## R-240
 
-Q69 checked bound under Q4. FlightTaint reached 28 distinct states.
+Checked bound. FlightTaint reached 28 distinct states.
 Three mutants expose marking an equal copy, forgetting the pending
 request and paying for an unwritten definition. Each source and mode
 accepts one trace and rejects three altered traces. The runner also
@@ -139,14 +139,14 @@ owner and an ordinary number as unique value.
 
 ## R-241
 
-INTENDED under Q4, driver ruling on B1–B3. React 19.3.1 omits both
+INTENDED, evidence for B1–B3. React 19.3.1 omits both
 experimental taint exports in both modes. The release control sends
 the ordinary values at the same positions and observes successful
 completion. It supplies no evidence of registration or collection.
 
 ## R-242
 
-REACT-BUG under Q4, driver ruling on B3 and BinaryEnd. Keep a live
+REACT-BUG, evidence for B3 and BinaryEnd. Keep a live
 owner, register `Uint8Array.of(2)` and render a fresh equal view as
 the root. In development and production on the pin, the error callback
 reports the registration message and the client receives the rejection
@@ -161,7 +161,7 @@ the operation under R-241.
 
 ## R-243
 
-Q69 checked bound under Q4. FlightDiagnosticAdapters reached 80 distinct states.
+Checked bound. FlightDiagnosticAdapters reached 80 distinct states.
 Four mutants expose replay while disabled, a wrong browser badge, repeated warning
 and early main delivery. Each source and mode accepts four traces
 and rejects two controls per trace. The evidence covers the Node and

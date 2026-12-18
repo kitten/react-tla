@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Extend [LLP 0145](0145-flight-iterator-scalar-return.explainer.md) at
 React `f732f2ad70f3334c7631b4cf7da413b0471521ea` from a short scalar
@@ -27,7 +27,7 @@ arguments. B8–B11 address the admitted synchronous hint sites,
 demand and service, and the limits of the model shapes.
 
 B12–B13 record the checked finite profiles. The broader family
-correspondence remains open under Q62.
+correspondence remains open under all-order coverage.
 
 ## Behaviour
 
@@ -556,7 +556,7 @@ the historical model and production commands.
 `BoundedCompletion` checks joint transport and owed-site completion.
 The two exclusion properties support the mixed and delayed-attachment
 reachability controls. The
-[bounded check and pinned replay](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148)
+[bounded check and pinned replay](0145-flight-iterator-scalar-return.explainer.md#finite-verification-finite-ruling-for-llps-0145-0147-and-0148)
 give the exact inputs, service premises and limits of this evidence.
 
 ### B13: Bounded byte slicing for this return profile
@@ -655,9 +655,9 @@ B12 and B13, for the bounded controller and slicing checks. The every-size exten
 
 ## Rulings
 
-[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
-counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
-and no Q66 claim.
+the surplus-read and late-pipe failures each remain one exact
+counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
+and no proof reuse claim.
 
 ## Verification and completion
 
@@ -676,4 +676,4 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B14 cases. In
 
 <!-- Ruling records -->
 
-See [Q69 finite ruling for LLPs 0145, 0147 and 0148](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148) and [Q69 finite ruling for terminal callbacks after two direct text yields](0147-flight-iterator-record-return.explainer.md#q69-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields).
+See [finite verification finite ruling for LLPs 0145, 0147 and 0148](0145-flight-iterator-scalar-return.explainer.md#finite-verification-finite-ruling-for-llps-0145-0147-and-0148) and [finite verification finite ruling for terminal callbacks after two direct text yields](0147-flight-iterator-record-return.explainer.md#finite-verification-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields).

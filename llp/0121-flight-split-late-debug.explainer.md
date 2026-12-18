@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Pinned Flight webpack Node development transport (Q18, Q48)
+**Systems:** Pinned Flight webpack Node development transport (Node webpack, explicit configuration)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 Extend LLP 0120 to real debug producer debt at main exhaustion. One
 reserved but not yet queued scalar definition keeps the debug writer open
@@ -125,7 +125,7 @@ claimed here.
 
 ### B5: Check finite normal service
 
-Prose-only. The external Q48 profiles cap the console count at one and
+Prose-only. The external explicit configuration profiles cap the console count at one and
 the fresh Promise count at zero or one. Primary selects timing, replay
 and the Promise. Alternate varies all three and zero keeps only the
 mandatory endpoints and greeting. Fold early origin acceptance into
@@ -210,8 +210,8 @@ See the [checker](../scripts/flight/split-stream/split-late-debug.mjs) and
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
-the counted failures. This is neither round-wide convergence nor a Q60 cutoff. A
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+the counted failures. This is neither round-wide convergence nor a cutoff. A
 next independent obligation is the split output and client handle lifecycle when
 the halt job wins, including how a halted handle relates to normal second EOF.
 Sampled detachment remains a separate obligation.

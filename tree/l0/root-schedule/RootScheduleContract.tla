@@ -5,9 +5,9 @@
 \* __EXPERIMENTAL__ (ReactFeatureFlags.js:121). TRUE grades the experimental
 \* pin (ReactFiberRootScheduler.js:247-253 sets the claimed DefaultLane cutoff).
 \* FALSE grades React 19.3.1 (no claimed cutoff). Both values use the same
-\* schedule rules and are checked. Q50 excludes gesture updates and gesture
+\* schedule rules and are checked. Gesture cutoff excludes gesture updates and gesture
 \* callback outcomes under FALSE. React 19.3.1 has no gesture entry and no
-\* graded build supports gestures without the cutoff. Under Q51, the
+\* graded build supports gestures without the cutoff. Under gesture admission, the
 \* GestureTransitions and FlushOrdinaryOnClaim operators express the two
 \* capabilities separately, both derived from this one constant. See LLP 0013 B7.
 EXTENDS Integers, FiniteSets, Sequences, TLC

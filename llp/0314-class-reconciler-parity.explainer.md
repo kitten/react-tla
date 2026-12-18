@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React class components in one visible client root
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -171,7 +170,7 @@ without a cutoff for trees, priorities or interleavings.
 
 ## R-133
 
-Plan 13, Q69. FINITE JOINED QUEUE AND RECONCILER PUBLICATION.
+package, finite verification. FINITE JOINED QUEUE AND RECONCILER PUBLICATION.
 Everystate exhausted 739 primary, 97 alternate and 13 zero-budget
 caller states. The primary admits two requests of either priority,
 the alternate one request with a different payload alphabet. The

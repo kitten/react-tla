@@ -8,7 +8,7 @@
 
 Join the receipt and observation boundaries of LLPs 0140 and 0141 at
 the finite program of LLP 0138 B1–B6. The check follows both
-source-derived Q65 word orders through post-EOF delivery. Q65's differing observation is an
+source-derived late-pipe failure word orders through post-EOF delivery. Late-pipe failure's differing observation is an
 expected model outcome and remains one exact counted FAIL.
 
 ## Behaviour
@@ -60,12 +60,12 @@ No source effects can interleave with these returning recorders.
 | A2 | Null, done false | Rejected with the ordinary reason |
 | B1 | String, done false | String, done false |
 
-Retain all three results by site as required by Q63 and R-094.
+Retain all three results by site as required by post-rejection service and R-094.
 The program ends at these three calls. In the late case the null is
-appended to storage after E, beyond the observed sites. Q64's exact
+appended to storage after E, beyond the observed sites. Surplus-read failure's exact
 surplus-call failure remains a separate counted FAIL with its full
-observation. The finite Q65 projection supplies no bound for the
-Q64 program or for other programs.
+observation. The finite late-pipe failure projection supplies no bound for the
+Surplus-read failure program or for other programs.
 
 ### B3: Service and the final-empty boundary
 
@@ -139,7 +139,7 @@ the empty control.
 
 ## Rulings
 
-[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) retain their exact counted FAILs. This is bounded Q69
+the surplus-read and late-pipe failures retain their exact counted FAILs. This is bounded finite verification
 evidence for review, with no general cutoff or proposed waiver.
 
 ## Verification and completion

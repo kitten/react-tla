@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** pinned webpack Node main production server walk, regular queue and client chunk table (Q18)
+**Systems:** pinned webpack Node main production server walk, regular queue and client chunk table (Node webpack)
 
 ## Intent and status
 
@@ -33,7 +33,7 @@ Keep these results apart:
   fail it.
 - **Transcription (B3).** A hand transcription of the inventory into
   the live operators. It is prose-only.
-- **Q60 lift (B4).** A projection argument that maps a step violation
+- **cutoff argument lift (B4).** A projection argument that maps a step violation
   at any size into the universe.
 - **Composition (B5).** The completion-order premise of B2 comes from
   transport, LLP 0146 B5 and LLP 0175 B4.
@@ -265,7 +265,7 @@ Prose-only.
   and 0100.
 - **Out of scope.** Failure, abort, halt, malformed words and errors.
 
-No producer row closes. Q62 is unchanged.
+No producer row closes. All-order coverage is unchanged.
 
 ## Boundary contract
 
@@ -307,7 +307,7 @@ No producer row closes. Q62 is unchanged.
 
 ## Invariants
 
-None. B2 checks a premise for Q62 work. It is not a pass of the
+None. B2 checks a premise for all-order coverage work. It is not a pass of the
 round-trip invariant.
 
 ## Model
@@ -335,8 +335,8 @@ change only the live operators:
 
 ## Rulings
 
-Q1–Q68 are unchanged. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B4. Q59 is not used. No Q61 lift is
-made. Q64 and Q65 stay the two counted failures.
+Pinned React build–source correspondence are unchanged. Cutoff argument governs B4. Historical proof policy is not used. No decoded convergence lift is
+made. the surplus-read and late-pipe failures stay the two counted failures.
 
 ## Verification and completion
 

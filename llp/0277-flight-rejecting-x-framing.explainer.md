@@ -19,9 +19,9 @@ Entry ends are exclusive byte offsets from the start of the word:
 
 | Profile | Entries in publication order | Exclusive ends |
 | --- | --- | --- |
-| Q64, both schedules | X, root, item, E | 4, 24, 28, 57 |
-| Q65, prompt pipe | X, root, string, null, E | 4, 24, 4111, 4118, 4147 |
-| Q65, late pipe | X, root, string, E, null | 4, 24, 4111, 4140, 4147 |
+| `surplus`, both schedules | X, root, item, E | 4, 24, 28, 57 |
+| `promptPipe`, prompt pipe | X, root, string, null, E | 4, 24, 4111, 4118, 4147 |
+| `latePipe`, late pipe | X, root, string, E, null | 4, 24, 4111, 4140, 4147 |
 
 Publication advances by one complete entry. A flush of several entries
 can be represented by successive publication steps with no intervening
@@ -40,7 +40,7 @@ An offer appends the dispatch ordinals whose ends lie in `(r, s]`, in
 ascending order. After each offer the dispatch log must be the unique
 ordered prefix whose ends have been received. This includes offers that
 end exactly at an entry boundary, offers that stop inside an entry, and
-offers that complete several entries. In late Q65 this places null
+offers that complete several entries. In late late-pipe failure this places null
 after E. Normal input end requires receipt and dispatch of the complete
 word.
 
@@ -57,24 +57,24 @@ end. This is a service premise on the finite framing projection.
 ### B4: Retain the observation contract
 
 Prose-only. Repeat readers, call sites and delivered outcomes are
-retained by reference. LLP 0272 B1–B3 covers the Q65 post-EOF program,
+retained by reference. LLP 0272 B1–B3 covers the late-pipe failure post-EOF program,
 including A2's null fulfillment in prompt pipe and rejection in late
-pipe. LLP 0130 B6–B8 covers the Q64 surplus disagreement at A3 despite
-the shared word. Q63 still requires every serviced call, including
+pipe. LLP 0130 B6–B8 covers the surplus-read failure surplus disagreement at A3 despite
+the shared word. Post-rejection service still requires every serviced call, including
 surplus calls and late reads into retained slots.
 
 ## Sources
 
-- [Q63](0003-sources-and-rulings.explainer.md#q63), [Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) retain the full observations
+- post-rejection service, the surplus-read and late-pipe failures retain the full observations
   and the two counted FAILs. The archived evidence is indexed in the
-  [wire coverage matrix](0093-flight-wire.explainer.md#q63-rejecting-repeatable-iterable).
+  [wire coverage matrix](0093-flight-wire.explainer.md#post-rejection-service-rejecting-repeatable-iterable).
 - LLP 0100 B1 gives the complete-row dispatch rule. LLP 0138 B1–B6
-  gives the Q65 word orders. LLP 0130 B6–B8 supplies the shared Q64
-  word. LLP 0272 B3 explains why all rows of the Q65 words dispatch
+  gives the late-pipe failure word orders. LLP 0130 B6–B8 supplies the shared surplus-read failure
+  word. LLP 0272 B3 explains why all rows of the late-pipe failure words dispatch
   and records the separate final-empty residual control. The offsets
   describe the original source-derived evidence.
-  [Q64 evidence](../docs/support/react-bug-q64-draft.md#evidence),
-  [Q65 evidence](../docs/support/react-bug-q65-draft.md#evidence).
+  surplus-read failure evidence,
+  late-pipe failure evidence.
 
 ## Invariants
 
@@ -109,7 +109,7 @@ a stalled execution that violates `CompleteWord`.
 
 ## Rulings
 
-Q64 and Q65 remain counted FAILs. The framing result covers the three
+the surplus-read and late-pipe failures remain counted FAILs. The framing result covers the three
 complete words in B1. The abstract final-empty residual in LLP 0272 B3
 stays outside concrete credit. This check uses only the archived
 offsets. Stopped words and runtime observations are outside its domain.

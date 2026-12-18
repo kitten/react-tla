@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React Native Fabric, React lanes
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -126,7 +125,7 @@ fixtures passed.
 
 ## R-113
 
-Plan 10, Q69. FINITE FABRIC EVENT DELIVERY AND PRIORITY. Credit
+Fabric, finite verification. FINITE FABRIC EVENT DELIVERY AND PRIORITY. Credit
 `PriorityUpdate`, `GestureScope`, `DispatchOrder` and `DispatchWindow`
 in [FabricEvents.cfg](../tree/l4/fabric/FabricEvents.cfg) and
 its [alternate](../tree/l4/fabric/FabricEvents.alt.cfg).

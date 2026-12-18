@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Node webpack)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Join [LLP 0147](0147-flight-iterator-record-return.explainer.md) and
 [LLP 0148](0148-flight-iterator-long-text-return.explainer.md) at
@@ -27,8 +27,8 @@ client observation. B5–B8 give the block, pressure, hint and
 demand arguments. B9 separates checked profiles from producer
 admission, and B10 lists the gaps.
 
-This LLP advances Q62 coverage for this family only. It does not close
-Q62, give a qualified pass or supply a Q60 cutoff.
+This LLP advances all-order coverage coverage for this family only. It does not close
+All-order coverage, give a qualified pass or supply a cutoff.
 
 ## Behaviour
 
@@ -469,7 +469,7 @@ payloads to ordered field labels.
 TLA tree/l4/flight-wire/FlightDemandRender.tla#LongFieldReadiness
 
 Apply LLP 0254 B1–B3 to the three exact B11–B13 profiles at the
-[complete-row boundary](0149-flight-iterator-record-long-fields.explainer.md#q69-ruling-for-llp-0149).
+[complete-row boundary](0149-flight-iterator-record-long-fields.explainer.md#checked-bound-ruling-for-llp-0149).
 Keep LLP 0162 B1–B8's default production root, job, write, read and
 service premises. The host owes the three calls independently of
 settlement and hint effects. It stores the actual chunks returned by
@@ -604,13 +604,13 @@ The original profiles of B9 are in
 [`scripts/flight/iterators/publication-block.sh`](../scripts/flight/iterators/publication-block.sh). The model omits row content, IDs, the text, the client cells
 and the dispatcher. B2–B8 explain the source behavior. Those source arguments leave the every-size extension open.
 B11–B12 add the finite transport and row-boundary checks described in
-the [Q69 runbook](0149-flight-iterator-record-long-fields.explainer.md#q69-ruling-for-llp-0149).
+the [finite verification runbook](0149-flight-iterator-record-long-fields.explainer.md#checked-bound-ruling-for-llp-0149).
 The ordinary transport and row-boundary configs both select one long
 field. Their alternate configs add service at the same bound. The
 standalone runner covers the two-field cases. In the transport model
 `Want = 0` disables consumption. The row-boundary model instead owes
 three calls under `Fair` and observes payload labels.
-B13 has separate [callback evidence](0149-flight-iterator-record-long-fields.explainer.md#q69-finite-ruling-for-callbacks-on-the-llp-0149-long-field-return).
+B13 has separate [callback evidence](0149-flight-iterator-record-long-fields.explainer.md#finite-verification-finite-ruling-for-callbacks-on-the-llp-0149-long-field-return).
 The ordinary and alternate callback configs select the distinct
 two-field profile at ordinal two. The standalone runner checks all
 three profiles and activates the writer-pending and deferred-recipe
@@ -618,15 +618,15 @@ exclusions to witness their named states.
 
 ## Rulings
 
-The bounded **Composition and [Q61](0003-sources-and-rulings.explainer.md#q61)** cell for the three exact
+The bounded **Composition and decoded convergence** cell for the three exact
 complete-row LLP 0149 programs is satisfied by B14 for the positional
 renderer and its declared container observation. The direct transfer
-uses the existing read and service premises. Optional Q61 lifts
+uses the existing read and service premises. Optional decoded convergence lifts
 remain frozen.
 
-Q64 and Q65 each remain one exact
-counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
-and no Q66 claim.
+the surplus-read and late-pipe failures each remain one exact
+counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
+and no proof reuse claim.
 
 ## Verification and completion
 
@@ -662,15 +662,15 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Re
 
 <!-- Ruling records -->
 
-## Q69 finite ruling for callbacks on the LLP 0149 long-field return
+## Finite verification finite ruling for callbacks on the LLP 0149 long-field return
 
 This ruling closes **attachments and callbacks** only at ordinal two of the
-[three exact LLP 0149 words](0149-flight-iterator-record-long-fields.explainer.md#q69-ruling-for-llp-0149).
+[three exact LLP 0149 words](0149-flight-iterator-record-long-fields.explainer.md#checked-bound-ruling-for-llp-0149).
 Keep the pinned webpack Node production build, single-shot reader,
 one nonempty text yield, two repeated DNS calls producing one hint
 row, and three zero-argument calls. Only the terminal cell receives
-listeners. This evidence adds no result to the other Q69 cells,
-composition or Q61.
+listeners. This evidence adds no result to the other finite verification cells,
+composition or decoded convergence.
 
 [LLP 0149 B13](0149-flight-iterator-record-long-fields.explainer.md#b13-attach-and-deliver-on-the-bounded-terminal-result)
 reuses the audited callback machine. The receipt prefix advances
@@ -735,17 +735,17 @@ These samples do not exhaust byte partitions or Node schedules.
 There is no additional claim about producer or transport progress,
 backpressure, other hint programs or return shapes, other ordinals,
 cross-cell or cross-reader reentry, exceptions, rejection, development,
-or a Q60 cutoff.
+or a cutoff.
 
-## Q69 ruling for LLP 0149
+## Checked-bound ruling for LLP 0149
 
 At the profiles below, support **word, blocks and slicing at the explicit
 whole-row boundary**, **calls through the terminal ordinal**, **one surplus
 call**, and **completion of the fixed three-call program**. The slicing
 part of the first cell does not extend to arbitrary byte partitions.
-The [separate callback ruling](0149-flight-iterator-record-long-fields.explainer.md#q69-finite-ruling-for-callbacks-on-the-llp-0149-long-field-return)
-covers terminal ordinal two only. [LLP 0149 B14](0149-flight-iterator-record-long-fields.explainer.md#b14-compose-the-exact-three-call-programs-with-the-positional-renderer) closes **Composition and Q61** for the three exact complete-row programs and their positional renderer.
-No Q60 cutoff, full LLP 0149 coverage or producer row closure follows.
+The [separate callback ruling](0149-flight-iterator-record-long-fields.explainer.md#finite-verification-finite-ruling-for-callbacks-on-the-llp-0149-long-field-return)
+covers terminal ordinal two only. [LLP 0149 B14](0149-flight-iterator-record-long-fields.explainer.md#b14-compose-the-exact-three-call-programs-with-the-positional-renderer) closes **Composition and decoded convergence** for the three exact complete-row programs and their positional renderer.
+No cutoff, full LLP 0149 coverage or producer row closure follows.
 
 ### Exact profile and seam
 

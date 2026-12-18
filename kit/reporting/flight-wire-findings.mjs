@@ -1,3 +1,13 @@
+import { existsSync, readFileSync } from 'node:fs';
+
+// Source checkouts retain the original gate citations. Installed copies use
+// the public rules for the same two observations.
+const source = new URL('../../llp/private/flight-citations.json', import.meta.url);
+export const sourceCitations = existsSync(source);
+export const flightCitations = sourceCitations
+  ? JSON.parse(readFileSync(source, 'utf8'))
+  : { surplus: '0130#b8', latePipe: '0138#b6' };
+
 // Each SHA is backed by the exact public scenarios recorded under R-156.
 const auditedPins = new Set([
   'f732f2ad70f3334c7631b4cf7da413b0471521ea',
@@ -40,7 +50,7 @@ export function rejectingRepeatableFinding(variant, sha) {
   return pinnedFinding(variant, sha, {
     id: rejectingRepeatableId,
     rest: {
-      ruling: 'Q64',
+      ruling: flightCitations.surplus,
       finding: 'A\'s third next() rejects if reserved before E but fulfills done/undefined if first called after E in the audited late schedule.',
     },
   });
@@ -51,7 +61,7 @@ export function latePipeOwedItemFinding(variant, sha) {
   return pinnedFinding(variant, sha, {
     id: latePipeOwedItemId,
     rest: {
-      ruling: 'Q65',
+      ruling: flightCitations.latePipe,
       finding: 'A\'s second next() fulfills with null when pipe() precedes the first pass but rejects when pipe() follows the queued error in the audited LLP 0138 pair.',
     },
   });

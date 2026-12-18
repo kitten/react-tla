@@ -1174,8 +1174,7 @@ This map records the 2026-12-01 reading. For later Fabric sources see the
 [React Native index](react-native-source-index.md).
 
 facebook/react (`https://github.com/facebook/react`), shallow clone at
-`f732f2ad70f3334c7631b4cf7da413b0471521ea` (committed 2026-12-01 15:01 GMT,
-"[Flight] Stop adding rows once a render's last task completes (#38401)");
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`;
 `packages/react/package.json` version `19.3.0`. Paths below are relative to
 `packages/`. Published packages used by the spike: `react@19.3.1`,
 `react-reconciler@0.34.0`, `scheduler@0.28.0`.
@@ -1276,14 +1275,14 @@ All fetched 2026-12-01 from react.dev (the `.md` form of each page).
 
 ## Prior art
 
-The 2026-12-01 reading for Q22 used React-tRace as background only.
+The source review used React-tRace as background only.
 
 - Jay Lee, Joongwon Ahn and Kwangkeun Yi, [React-tRace](https://dl.acm.org/doi/10.1145/3763067), OOPSLA 2025. [Preprint](https://arxiv.org/abs/2507.05234), [interpreter](https://github.com/zeta611/react-trace) and [artifact](https://zenodo.org/records/16916356). Sections 6.1–6.2 cover synchronous components and the conformance suite.
 - Magnus Madsen, Ondřej Lhoták and Frank Tip, [A Semantics for the Essence of React](https://doi.org/10.4230/LIPIcs.ECOOP.2020.12), ECOOP 2020, on React 16 class components.
 - Cirstea, Kuppe and Merz, [Validating Traces of Distributed Programs Against TLA+ Specifications](https://arxiv.org/abs/2404.16075), SEFM 2024, on trace compatibility with hidden state.
 - Liam O'Connor and Oskar Wickström, [Quickstrom](https://doi.org/10.1145/3519939.3523728), PLDI 2022, on finite browser traces.
 
-## Q2a instrumentation
+## Probe instrumentation
 
 Sources read on 2026-12-01, with paths relative to each repository.
 

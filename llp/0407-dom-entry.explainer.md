@@ -130,7 +130,7 @@ and production run on the pin and the published React 19.3.1 client.
 
 ## R-226
 
-Q69 checked bound under Q4. The checker exhausts 168 distinct states
+Checked bound. The checker exhausts 168 distinct states
 and catches seven mutants. The portal and flush words and five public
 root cases run on each target in each mode. Seven further FB traces
 run per pinned mode. Each trace has a rejected variant changing a
@@ -140,7 +140,7 @@ give no cutoff for longer schedules.
 
 ## R-227
 
-Q4 INTENDED. Both public clients show the extra strict render and
+Evidence review INTENDED. Both public clients show the extra strict render and
 layout-flush warning only in development. Both reject a comment whose
 value is ` react-mount-point-unstable `. The pinned WWW flag enables
 that exact marker in the shared validator. An ordinary comment remains

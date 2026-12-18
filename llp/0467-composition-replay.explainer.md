@@ -9,7 +9,7 @@
 Capture scripts and Vitest checks in this LLP run in the source checkout.
 The package contains the models and their configurations.
 
-[Q116](0003-sources-and-rulings.explainer.md#q116) asks whether an observed
+Pair assessment asks whether an observed
 cleanup can dispatch or write without another host publication for the
 replayed operation. This pilot covers the seven replay rows of the
 [assessment](0459-composition-assessment.guide.md) and its
@@ -142,7 +142,7 @@ most one admission after the mount, and every hide has one body entry
 and one reveal. The models check that weak fairness of their respective
 Next action suffices for termination. The caller owns that service,
 including delivery and eligibility to admit the recorded batch. Under
-[Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111) this gives a
+conditional progress and weak fairness this gives a
 conditional finite progress claim using weak fairness. Each temporal
 control removes service fairness only at an enabled admission or reveal
 turn, leaving the transitions and other service obligations intact.
@@ -246,8 +246,8 @@ episodes, has different demand and needs another check.
 
 ## Rulings
 
-[Q116](0003-sources-and-rulings.explainer.md#q116) supplies the pilot
-scope. Apply Q111/Q111a to service as in B8. These are internal checks. [Q114 and Q115](0458-joint-profiles.guide.md)
+Pair assessment supplies the pilot
+scope. Apply scheduler guarantee/weak fairness to service as in B8. These are internal checks. [joint profiles and exact matching](0458-joint-profiles.guide.md)
 govern public profiles and automatic discharge.
 The seven closures concern the modeled bindings. General React
 correspondence, including hidden-lane admission and the interpretation of

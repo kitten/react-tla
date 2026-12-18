@@ -2,14 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node main response (Q18) and abstract result channels (Plan 9)
+**Systems:** Flight webpack Node main response (Node webpack) and abstract result channels (Flight)
 
 ## Intent and status
 
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+claims, remain open beyond the checked profiles.
 
 Compose result ownership with complete delivery and observation without
 identifying producer settlement, server publication, client receipt, local
@@ -178,7 +178,7 @@ It does not map request abort or incomplete EOF to an iterator terminal.
 ### B7: Ordinary abort installs a rejection before EOF
 
 Prose-only. This discharges B5's cancellation recipe premise for the
-Q18 webpack Node development and production builds used by the public
+Node webpack webpack Node development and production builds used by the public
 fixture. The authored root is a plain record with a literal and one
 strong native Promise with no forwarded debug info. The root has
 already been observed, and the Promise remains unresolved through
@@ -255,7 +255,7 @@ Prose-only. Use the B7 transport and plain-Error premises, but abort
 before attaching the main destination. The plain root has a literal and
 two distinct strong native Promises, initially unresolved. Resolve only
 the first with the number `42`. The following schedule accounts for the
-cut at the Q18 pin, without inferring preparation from either Promise
+cut at the Node webpack pin, without inferring preparation from either Promise
 settlement or a later client answer.
 
 **Before abort.** The Node entry starts work before returning the request.
@@ -310,7 +310,7 @@ ownership come from the pinned source accounting above. The React
 
 ### B9: Normal abort preserves the completed side of the scalar sibling partition
 
-Prose-only. At the Q18 webpack Node pin, take a normal request whose
+Prose-only. At the Node webpack webpack Node pin, take a normal request whose
 plain root model has completed preparation. It contains an ordinary
 literal and any finite number of distinct direct fields holding distinct
 strong native Promises. Each owns an independent task, with no other task
@@ -673,7 +673,7 @@ installation paths:
   `Source packages/react-client/src/ReactFlightClient.js:5859@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`.
 
-The source arguments are pinned to Q18. Existing React 19.3.1 runs are
+The source arguments are pinned to Node webpack. Existing React 19.3.1 runs are
 black-box controls, not a proof at that release. B6 uses the existing
 iterator source correspondence only within its admitted shapes.
 Byte-prefix and BYOB obligations are separate.
@@ -709,14 +709,14 @@ the queue but leaves the observed prefix immutable. For a task, delivery
 installs its sole certified result and later service cannot invent a
 different outcome. Close never extends these observations. Induction
 describes the proposed product invariant for finite admitted certificates,
-with the general composition still open under Q69,
+with the general composition still open beyond the checked profiles,
 not just the sizes in TLC. Comparing full successful drains (without
 local cancel) gives the whole item certificate and done. For failure
 or cancel, equality of the observed prefix requires the same consumed
 cut. For example, in the abstract failing case a serviced item read
 before error preserves that item, while a first read after error rejects
 without it. This rejects unconditional unsuccessful trace agreement,
-not Q62's completed decoded-model requirement. Cancellation's done
+not all-order coverage's completed decoded-model requirement. Cancellation's done
 also does not certify a full drain.
 
 At complete close use a finite rank of received but ungranted
@@ -767,7 +767,7 @@ chosen terminal.
   direct and final empty placements, multiple blocked successors and cyclic/lazy
   debts, wider byte-controller or cross-channel close, and module,
   argument, ledger and debug dependencies. Neither full authored
-  round-trip nor Q61 renderer correspondence follows.
+  round-trip nor decoded convergence renderer correspondence follows.
 - **Rejected as proof rules.** Treating EOF as a result, a controller
   effect, an implicit failure or a service step for these admitted
   sites. Treating a rejection as proof of abort, local cancel as a
@@ -777,8 +777,8 @@ chosen terminal.
 
 ## Rulings
 
-Q62's round-wide quantifier is unrelaxed and there is no qualified pass. The
-[decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures. This is
+All-order coverage's round-wide quantifier is unrelaxed and there is no qualified pass. The
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures. This is
 neither a new scope restriction nor a cutoff based on graph, item, word or
 partition size.
 
@@ -787,7 +787,7 @@ partition size.
 At bd1b10d8245d, `pnpm flight waiting-head` checks 48 interrupted deliveries and twelve complete controls. False done, lost rejection and a successful subsequent read after interruption violate `TransportDebt`. These are R-129 observations.
 
 Run `pnpm flight lifecycle -- "$report_dir"`.
-The Q48 configs use one task and one stream with one and two item
+The explicit configuration configs use one task and one stream with one and two item
 sites respectively. Both vary the certified outcomes and explore
 early and late demands. In either profile a task can demand its result
 before close, then delivery and a grant make the demand owed. With
@@ -822,7 +822,7 @@ SHA256SUMS digest is
 It changes no TLA relation or bounds. Those checks cover the existing
 abstract core, not the B5 adapter premise or B6's prose extension.
 
-Run the public abort fixture for the Q18 pin and 19.3.1 release in
+Run the public abort fixture for the Node webpack pin and 19.3.1 release in
 development and production:
 
 ```sh
@@ -842,7 +842,7 @@ loaded webpack Node bundle hashes. It observes values and errors
 only through public APIs. The pin uses the existing Flight build
 without enabling instrumentation. No TLA properties or bounds change.
 
-B7 is a source argument, with no new TLA model or Q48 configuration.
+B7 is a source argument, with no new TLA model or explicit configuration configuration.
 Its static checks are `pnpm check llp-refs` and `pnpm check pairing`.
 It reuses the twelve ordinary public outcomes at
 `ccebfbf387bb00a5011283fdaf2939488705ed4c` (manifest SHA-256
@@ -857,7 +857,7 @@ archived build runs a late-open and a late-closed case and reports the
 complete word and loaded bundle hashes. The current fixture checks the
 attached three-sibling cut in [LLP 0264 B2](0264-flight-ordinary-terminal-evidence.explainer.md#b2-accepted-abort-fixes-the-partition-at-retry-completion).
 
-B9 is a pinned-source explanation, not a new runtime matrix or a Q48 model
+B9 is a pinned-source explanation, not a new runtime matrix or an explicit configuration model
 change. It reuses the B8 saved exact run at
 `ed36a3b780e5abef943986f9170961c4244def75`, with SHA256SUMS digest
 `c4a14215bdc616c6db6f594f694d99f1dd125f0f969faa7c243a9aa8d5e9de76`.
@@ -866,8 +866,8 @@ mixed pre-pipe cut in the four builds. They do not measure task state
 or independently verify the attached or settled-before-retry cuts.
 
 B10 is a pinned-source explanation. Its static checks are LLP references and
-pairing on the exact committed archive. No Q48 model, profile or control
-changes and no new runtime, wire or boundary observations. Q62 still has
+pairing on the exact committed archive. No explicit configuration model, profile or control
+changes and no new runtime, wire or boundary observations. All-order coverage still has
 no qualified pass.
 
 <!-- Ruling records -->

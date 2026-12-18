@@ -3,11 +3,10 @@
 **Type:** Explainer
 **Status:** Draft
 **Systems:** Flight webpack Node production, React DOM production
-**Date:** 2026-12-11
 
 ## Intent and status
 
-Proposed Q69 disposition for the evaluated server elements/lazy
+Proposed finite verification disposition for the evaluated server elements/lazy
 components, client host elements and fixed render inputs row in the
 [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix).
 The row remains open. [LLP 0237](0237-flight-evaluated-host.explainer.md)
@@ -250,7 +249,7 @@ initializeModelChunk and checks its matching restore instead of
 assuming a particular compiler suffix. The earlier bridge still
 covers 24 histories from twelve suspended authors. Other program
 shapes, dependencies, unbounded nesting, updates, hydration and
-other client observations remain open. Q66 and R-099 are unchanged.
+other client observations remain open. Proof reuse and R-099 are unchanged.
 
 ## Sources
 
@@ -324,7 +323,7 @@ bytewise receipt for each late run.
 
 ## Rulings
 
-**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) disposition.** Record the synchronous LLP 0237 slice,
+**Proposed finite verification disposition.** Record the synchronous LLP 0237 slice,
 the B1–B4 suspended picture evidence and the B5–B8 bounded bridge.
 The bridge covers 12 exact successful authors with one target and
 one fresh mount each, with the two specified receipt and demand
@@ -338,7 +337,7 @@ pair. There is also no correspondence here for client module reads,
 arbitrary host types, props, namespaces or fixed renderer programs
 with additional dependencies, updates or hydration. The model
 checks one shared final-tree factorization for these two layouts,
-with no general cutoff or optional Q61 lift under Q66. R-088 still
+with no general cutoff or optional decoded convergence lift under proof reuse. R-088 still
 excludes history-retaining renderers from final-tree equality.
 
 ## Verification and completion

@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React Native Fabric, event dispatch
-**Date:** 2026-12-12
 
 ## Intent and status
 
@@ -137,7 +136,7 @@ drain to the model.
 
 ## R-114
 
-Plan 10, Q69. FINITE FABRIC UNIQUE EVENT QUEUE. Credit
+Fabric, finite verification. FINITE FABRIC UNIQUE EVENT QUEUE. Credit
 `CoalesceAtNewestTarget` and `DrainDetachedBatch` in
 [FabricEventQueue.cfg](../tree/l4/fabric/FabricEventQueue.cfg) and
 its [alternate](../tree/l4/fabric/FabricEventQueue.alt.cfg).

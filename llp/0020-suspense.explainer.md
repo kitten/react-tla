@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React reconciler and public Suspense boundary
-**Date:** 2026-12-03
 
 ## Intent and status
 
@@ -66,7 +65,7 @@ TLA public/contracts/SuspenseContract.tla#PublicReveal.
 
 `SuspenseEnvironment.tla` packages a reusable React Suspense consumer
 environment over `SuspenseContract` with explicit finite bounds
-(`Identities` and `MaxSteps`, Q89). It models suspension, readiness
+(`Identities` and `MaxSteps`, standard environments). It models suspension, readiness
 settlement, dependency invalidation, fallback publication (retaining any
 mounted primary identity per B2), and ready content reveal through
 `SuspenseContract`'s admitted public relations (`Content` and

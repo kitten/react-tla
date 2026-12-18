@@ -118,7 +118,7 @@ DOM target before replay if the full React build has not run.
 
 ## R-145
 
-Plan 14a, Q69. DOM FRAGMENT LISTENERS. Everystate exhausted 224
+correspondence, finite verification. DOM FRAGMENT LISTENERS. Everystate exhausted 224
 primary, 28 alternate and 14 zero-budget caller states. The primary
 admits six operations over two children and normal and once
 options. The alternate admits four operations over another child

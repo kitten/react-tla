@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-This [Q116](0003-sources-and-rulings.explainer.md#q116) pilot covers the
+This pair assessment pilot covers the
 eight commit and attachment pairs in the [assessment](0459-composition-assessment.guide.md#bounds-and-discharge-procedure).
 [CompositionCommit](../tree/l2/composition-commit/CompositionCommit.tla)
 uses one completed offer, one ordered chain and one attachment per
@@ -213,7 +213,7 @@ TLA tree/l2/composition-commit/CompositionCommit.tla#TicketProjection
 
 ### B9: Service an already offered ticket
 
-Under [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111),
+Under conditional progress and weak fairness,
 progress assumes weak fairness of the combined `Service` action. On
 these serial histories, only one service turn is enabled at an
 outstanding rank. Offer and Place cannot intervene while that turn is
@@ -239,7 +239,7 @@ TLA tree/l2/composition-commit/CompositionCommit.tla#TicketDrains
   attachment boundary and layout/passive handoff.
 - [RenderCommit](0040-render-commit-cycle.explainer.md#b4) supplies
   per-owner lists and traversal over an ordered chain.
-- [Q116 baseline and scratch controls](0459-composition-assessment.guide.md#scratch-tlc-experiments)
+- [pair assessment baseline and scratch controls](0459-composition-assessment.guide.md#scratch-tlc-experiments)
   identify the idle ref publication fault. The new control reaches it
   with an already-held target as well as an outstanding offer.
 
@@ -280,9 +280,9 @@ separate evidence.
 
 ## Rulings
 
-[Q116](0003-sources-and-rulings.explainer.md#q116) permits these
+Pair assessment permits these
 conditional arguments and finite joint checks. The already-decided
-[Q114 and Q115 audit scope](0458-joint-profiles.guide.md#b2) governs
+[joint profiles and exact matching audit scope](0458-joint-profiles.guide.md#b2) governs
 consumer use of the existing public groups.
 
 ## Verification and completion

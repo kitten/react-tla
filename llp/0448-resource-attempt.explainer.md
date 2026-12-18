@@ -6,11 +6,10 @@
 
 ## Intent and status
 
-[Q108](0003-sources-and-rulings.explainer.md#q108) admits the
-observations in B1 to B3. Under [Q114](0458-joint-profiles.guide.md#b1)
+B1 to B3 specify public observations. Under [joint profiles](0458-joint-profiles.guide.md#b1)
 B4 supplies the public StoreTransitionTicket guarantee for registered
 samples, finite blockers, explicit settlement and blocking retry.
-[Q115](0458-joint-profiles.guide.md#b2) requires one exact binding and
+[exact-group audit](0458-joint-profiles.guide.md#b2) requires one exact binding and
 all four premises to discharge the composition notice.
 
 ## Behaviour

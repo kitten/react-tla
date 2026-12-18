@@ -129,7 +129,7 @@ keeping its ancestor and change the last rejected load count to two.
 
 ## R-213
 
-Q69 checked bound under Q4. ClientWrappers exhausts 20 states and
+Checked bound. ClientWrappers exhausts 20 states and
 LazyLoader exhausts 10. Eight mutations change the default, Consumer
 read, seal, current cell, forwarded props, dependency comparison, owner
 or warning. Two more repeat the load or discard its rejection. Each
@@ -138,7 +138,7 @@ operations, including the cleanup order and the cached rejection.
 
 ## R-214
 
-INTENDED under Q4. The prefixed alias is confined to the experimental
+INTENDED. The prefixed alias is confined to the experimental
 entry and warns in development. React 19.3.1 omits it in both modes.
 The absence check and ordinary call are the release observations.
 The release makes no claim about an invocation of the absent alias.

@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node client and server (Q18)
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node client and server (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 An independent supplement to [LLP 0093](0093-flight-wire.explainer.md) and
 [LLP 0094](0094-flight-ordered-terminal.explainer.md) for the webpack Node transport at pin
@@ -215,11 +214,11 @@ This supplement does not close INV-WIRE. Remaining obligations include:
   and identity, selection and placement through suspension, cyclic waits,
   and the order-independent decoder normal form over the full grammar.
 - Other transports and implementation parity across releases. Final-tree
-  correspondence is conditional under Q61.
+  correspondence is conditional under decoded convergence.
 
 ## Rulings
 
-No changes to Q1–Q54, R-089, the [Q61](0003-sources-and-rulings.explainer.md#q61) render domain or transport acceptance. Q48 bounds and profiles are in the configs.
+No changes to Earlier assumptions, R-089, the decoded convergence render domain or transport acceptance. Explicit configuration bounds and profiles are in the configs.
 The primary uses depth one, the alternate depth three and a different
 profile set, and the zero config has no diagnostic work budget. All three
 exhaust the state space without an explorer cutoff.

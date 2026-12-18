@@ -2,12 +2,12 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, R-094, pinned webpack Node main Flight
+**Systems:** finite verification, R-094, pinned webpack Node main Flight
 
 ## Intent and status
 
 Check the ordinary-only slice of [coverage matrix row 74](0093-flight-wire.explainer.md#wire-coverage-matrix)
-and the [transport evidence](0093-flight-wire.explainer.md#q69-ordinary-only-incomplete-transport).
+and the [transport evidence](0093-flight-wire.explainer.md#finite-verification-ordinary-only-incomplete-transport).
 The input starts with a complete root recipe exposing one ordinary
 Promise child. The designated program observes the fulfilled root and
 then observes the result of one subscription to that child, ending
@@ -95,7 +95,7 @@ remain separate obligations.
   separates row availability from observation. Its ordinary close
   policy preserves complete results and rejects a missing child. The
   omitted-E comparison applies that policy to the root-only receipt
-  and is source-derived in the Round 3 evidence. The archive directly checks
+  and is source-derived in the Wire evidence. The archive directly checks
   the delivered E and the root-only cut of a fulfillment.
 
 ## Invariants
@@ -136,7 +136,7 @@ table and service property. Two root-only cuts have the same projected
 callbacks even when their unpaid authored outcomes differ. Agreement
 on those callbacks supplies no producer credit.
 
-[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) checked-bound ruling: B4 covers the production direct callback
+checked-bound ruling: B4 covers the production direct callback
 interpretation of the same four initial profiles as the earlier R-103
 ordinary projection, with one already supplied root, at most one
 complete child row, one child subscription and normal non-partial
@@ -145,8 +145,8 @@ are separate runtime evidence for their exact checkpoints. Retained
 explicit E after EOF and omission of an authored E remain abstract.
 General byte partitions, reentrant delivery, native jobs, partial mode
 and producer correspondence for unreceived outcomes remain open. This
-is no Q60 cutoff. Row 74 remains open for concrete mixed ordinary/stream
-correspondence and other transports. Q62 remains unmet.
+is no cutoff. Row 74 remains open for concrete mixed ordinary/stream
+correspondence and other transports. All-order coverage remains unmet.
 
 ## Verification and completion
 

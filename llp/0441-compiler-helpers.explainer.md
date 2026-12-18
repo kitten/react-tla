@@ -101,7 +101,7 @@ After `pnpm build react` and `pnpm build compiler`, run
 
 ## R-350
 
-Q69 checked bound under Q4. Twelve distinct states and four mutants.
+Checked bound. Twelve distinct states and four mutants.
 Each development and production build of React
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1 accepts
 both slot traces and rejects a missing mutation and a retained value
@@ -109,21 +109,21 @@ after reset. There is no general bound on edits or nested frames.
 
 ## R-351
 
-REACT-BUG under Q4. The runtime advertises React 19 as a peer. It
+REACT-BUG. The runtime advertises React 19 as a peer. It
 selects the modern client internals, then reads the obsolete
 ReactCurrentDispatcher.current. Pushing the first guard throws
 TypeError before the guard can check any Hook on either build.
 
 ## R-352
 
-REACT-BUG under Q4. The render counter effect cleans up on every
+REACT-BUG. The render counter effect cleans up on every
 update, then registers only when its ref is null. Cleanup retains
 the ref. The live component therefore disappears from the registry
 after the first update. Clearing registered counters misses it.
 
 ## R-353
 
-INTENDED under Q4. The guard explicitly rejects unexpected Hooks
+INTENDED. The guard explicitly rejects unexpected Hooks
 and stack underflow in the legacy control. The runtime's own
 read-only stub explicitly throws. The legacy controls check individual
 entry assumptions and give no released React 17 or 18 conformance.

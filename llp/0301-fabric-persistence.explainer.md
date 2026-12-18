@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React Native Fabric
-**Date:** 2026-12-12
 
 ## Intent and status
 

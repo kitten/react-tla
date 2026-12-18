@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** Render errors, class error boundaries and root recovery
-**Date:** 2026-12-04
 
 ## Intent and status
 

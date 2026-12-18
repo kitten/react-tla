@@ -96,7 +96,7 @@ The four public runs use development and production at
 
 ## R-260
 
-Q69 checked bound under Q4. The primary exhausts 18 states, the alternate
+Checked bound. The primary exhausts 18 states, the alternate
 eight. All six mutants fail. Chromium 147.0.7727.15 accepts twelve traces
 including two alias runs. Each has a rejected variant changing midpoint
 opacity, alias identity, gesture publication or release support. The
@@ -105,7 +105,7 @@ for additional positions or gestures is assumed.
 
 ## R-261
 
-Q4 INTENDED. Under Q49 the alternate omits the two fork aliases and
+Evidence review INTENDED. Under build differences the alternate omits the two fork aliases and
 checks gesture absence on the public release in both modes. The
 ordinary nested animation gives identical samples on both builds.
 The experimental gesture and source alias results receive pin-only credit.

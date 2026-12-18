@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** React client transitions and Action hooks
-**Date:** 2026-12-03
 
 ## Intent and status
 
@@ -107,9 +106,9 @@ at two. The group can hold both requests. The serial track submits each
 identity at most once per run.
 
 `TransitionsContract.tla` is hand-written. Callers own observations and
-when they are made. The [Q107](0003-sources-and-rulings.explainer.md#q107)
+when they are made. The contract catalogue
 consumer interface admitted `Pending` and `Deferred`.
-[Q108](0003-sources-and-rulings.explainer.md#q108) also admits
+Consumer observation also admits
 `Scope`, `Optimistic`, `ActionStart`, `ActionView` and `ActionFailure`
 with caller state. Internal models can use `Allows` with projected events. For `Pending`, supply the participating
 indicators that have been admitted to the publication being checked,
@@ -166,7 +165,7 @@ even when the unfinished Action independently keeps the view pending.
 
 ## R-360
 
-INTENDED under Q107. The previous library audit admitted only `Pending`.
+INTENDED in the contract catalogue. The previous library audit admitted only `Pending`.
 The public `Deferred` premise admits the three classifications sampled
 by B4. The former catch-all branch would silently treat an unknown tag
 as background. The consumer tests reject that input and a publication

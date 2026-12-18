@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, pinned webpack Node main production Flight
+**Systems:** finite verification, pinned webpack Node main production Flight
 
 ## Intent and status
 
@@ -27,9 +27,9 @@ word. Word counts refer to the concrete capture scope.
 | Author and handle role | Producer and framing evidence | Owed observation evidence |
 | --- | --- | --- |
 | LLP 0126 B12, one `x`, zero or three yields and an undefined return | Two literal words, all positive byte partitions. The no-hint flush profiles check ordered publication, intact pairs and drain of all pending output under accepting writes. | The same B12 parser and demand profiles owe three or six calls including two extras. |
-| LLPs 0152–0154, one `x`, one root DNS hint, one record yield, and scalar, inline-record, long-field-record or long-text return | The four [record-yield words](0152-flight-iterator-record-yields-scalar-return.explainer.md#record-yield-slices) at their landmarks. The producer queues definition before item, then the optional return definition before the return writer, then local C. | The same four [B18 programs](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154), four calls and their resolve attachments. Only the terminal reads the return writer. |
-| LLP 0156 main, two `x` handles | The single-shot main [mixed word](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-slices), including empty text and the two different return jobs. The shared counter, disjoint owners and pending units are checked in the whole-row producer model. | The [main owed program](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization), f1 four calls then f2 three, with one attachment per call. |
-| LLP 0157 main, `X` beside `x` | The repeatable main [mixed word](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-slices), including both scalar outline rows before their respective C. The framing bound uses the captured field-order release. | The [main owed program](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization), three independent f1 readers owing 3, 3 and 1 calls, then three calls on f2, with one attachment per call. |
+| LLPs 0152–0154, one `x`, one root DNS hint, one record yield, and scalar, inline-record, long-field-record or long-text return | The four [record-yield words](0152-flight-iterator-record-yields-scalar-return.explainer.md#record-yield-slices) at their landmarks. The producer queues definition before item, then the optional return definition before the return writer, then local C. | The same four [B18 programs](0152-flight-iterator-record-yields-scalar-return.explainer.md#checked-bound-ruling-for-llps-01520154), four calls and their resolve attachments. Only the terminal reads the return writer. |
+| LLP 0156 main, two `x` handles | The single-shot main [mixed word](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-slices), including empty text and the two different return jobs. The shared counter, disjoint owners and pending units are checked in the whole-row producer model. | The [main owed program](0156-flight-multiple-iterator-fields.explainer.md#finite-verification-finite-ruling-for-mixed-root-owed-initialization), f1 four calls then f2 three, with one attachment per call. |
+| LLP 0157 main, `X` beside `x` | The repeatable main [mixed word](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-slices), including both scalar outline rows before their respective C. The framing bound uses the captured field-order release. | The [main owed program](0156-flight-multiple-iterator-fields.explainer.md#finite-verification-finite-ruling-for-mixed-root-owed-initialization), three independent f1 readers owing 3, 3 and 1 calls, then three calls on f2, with one attachment per call. |
 | LLP 0158 B35, one `x` with a whole Blob yield and a distinct whole Blob return | The six [Blob outcome words](0158-flight-blob-leaves-mixed-root.explainer.md#outcome-blob-slices) at their landmarks, with one or two positive windows per Blob. Separate part/model closures belong to the item and the terminal. The captured orders include the two possible orders of Blob-model arrival after C. | The two [four-call programs](0158-flight-blob-leaves-mixed-root.explainer.md#llp-0158-outcome-blob-iterator-bound). The item and terminal can initialize in either order as their own dependencies become ready. |
 | LLP 0159 B37, one `X` beside a direct Blob and a Promise-of-Blob | The six [root Blob words](0159-flight-blob-root-fields.explainer.md#root-blob-slices) at their landmarks, for one or two inline-record items and a payload-free C. The two Blob blocks own separate definitions and model rows. | The two [one-reader programs](0159-flight-blob-root-fields.explainer.md#llp-0159-root-blob-iterator-bound), one call per item, one terminal and two extras. The direct Blob grants the eagerly subscribed root. The Promise-of-Blob owes a separate ready result. C can precede root grant. |
 
@@ -82,7 +82,7 @@ give single-shot writer ownership, source framing and the small
 literal parser/demand bound. [LLP 0130 B1–B5](0130-flight-repeatable-iterator.explainer.md#behaviour)
 and [LLP 0157 B2–B6](0157-flight-repeatable-x-readers-mixed-root.explainer.md#behaviour)
 give repeatable installation, ordinal mapping and retention.
-[LLP 0155 B18–B19](0155-flight-iterator-surplus-next.explainer.md#b18-q69-bound-for-a-completed-program-across-the-return-writers)
+[LLP 0155 B18–B19](0155-flight-iterator-surplus-next.explainer.md#b18-checked-bound-for-a-completed-program-across-the-return-writers)
 joins the evidence for the four return writers of LLPs 0152–0154.
 The B1 runbooks cite the pinned producer, client and host paths and
 record their separate source replays.
@@ -126,14 +126,14 @@ keep their stated premises.
 
 ## Rulings
 
-**Proposed Q69 single-shot row ruling.** Accept bounded successful
+**Proposed finite verification single-shot row ruling.** Accept bounded successful
 producer and observed-role credit for the `x` profiles in B1,
 including the `x` sibling of the repeatable mixed main author. Credit
 covers ordered item and explicit terminal ownership, the designated
 surplus routes, and observed initialized results under the cited
 service. Each author retains its own framing and demand bound.
 
-**Proposed Q69 repeatable row ruling.** Accept bounded successful
+**Proposed finite verification repeatable row ruling.** Accept bounded successful
 producer and observed-role credit for the exact `X` in the mixed
 main word, with its `x` sibling and 3/3/1 reader obligations, and for
 the two B37 root-Blob profiles with one reader. The mixed main scope
@@ -145,15 +145,15 @@ profiles do not form a Cartesian product of writer layouts, reader
 counts, byte cuts or callback programs.
 
 The rejected-sequence obligation remains separate and includes
-serviced calls beyond the first rejection under Q63.
-[Q64](0003-sources-and-rulings.explainer.md#q64) remains one exact counted FAIL for the
+serviced calls beyond the first rejection under post-rejection service.
+Surplus-read failure remains one exact counted FAIL for the
 audited rejecting repeatable pair and its surplus disagreement.
-[Q65](0003-sources-and-rulings.explainer.md#q65) remains one exact counted FAIL for the
+Late-pipe failure remains one exact counted FAIL for the
 audited authored-item disagreement under late versus prompt pipe.
-Their exact allowances remain in force. Q62 still has no qualified
-pass. These bounds supply no Q60 cutoff. Composition and optional
-Q61 renderer read-syntax lifts remain outside these rulings, with
-the [Q61 freeze](0093-flight-wire.explainer.md#flight-verification-runs)
+Their exact allowances remain in force. All-order coverage still has no qualified
+pass. These bounds supply no cutoff. Composition and optional
+Decoded convergence renderer read-syntax lifts remain outside these rulings, with
+the [decoded convergence freeze](0093-flight-wire.explainer.md#flight-verification-runs)
 in force.
 
 ## Verification and completion

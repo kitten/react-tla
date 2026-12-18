@@ -22,7 +22,7 @@ Use the [two endpoint assumptions](composition/pairs.tsv) and the
 before applying the result. The kernel does not discover whether a callback
 has a hidden write, authenticate a ticket, check a getter, or select work.
 No caller gets an import exemption from this result. The
-[Q115 exact match](0458-joint-profiles.guide.md) still applies.
+[exact-group audit exact match](0458-joint-profiles.guide.md) still applies.
 
 ## Checking a proposed composition
 
@@ -146,7 +146,7 @@ nonstuttering step or discharge the pending obligation. For strong
 fairness, check recurring enabledness and recurring service separately.
 Require a realizable joint schedule. Fairness of a union permits
 starvation of one member. A cycle of promises to become ready after the
-other finishes has no first service. Follow [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111)
+other finishes has no first service. Follow conditional progress and weak fairness
 on each action. For example [QueueComposition](../tree/l2/composition-queue/QueueComposition.tla)
 needs host, clock and network service separately, and
 [StoreCut](../tree/l2/composition-store/StoreCut.tla) supplies both service
@@ -203,9 +203,9 @@ argument that the scheduler delivered exactly that word.
 
 ## R-416
 
-Q69 checked bound for the two [ProjectionKernel profiles](../conformance/projection-kernel-bound-evidence.ndjson)
+Checked bound for the two [ProjectionKernel profiles](../conformance/projection-kernel-bound-evidence.ndjson)
 of the one-occurrence model. The following reductions justify its use
-under [Q60 and Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence).
+within the stated cutoff or checked bounds.
 
 * **History.** The model has cycles and checks arbitrary private-turn
   counts in this graph. Cursor parity preserves the consumption edge
@@ -249,7 +249,7 @@ under [Q60 and Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evi
 These are reductions of the stated protocol. Where no payload or
 environment cutoff follows, retain the exact endpoint configurations
 and their [property dispositions](../conformance/bound-table.tsv).
-Check all projected bounds independently, including Q29 call counts,
+Check all projected bounds independently, including bounded sequence generation call counts,
 positions, roots, keys, classes, debt and local step budgets. A second
 passing bound or stable state counts alone do not establish a cutoff.
 Use a wider justified joint caller or narrow the claim when a projection

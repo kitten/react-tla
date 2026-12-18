@@ -130,7 +130,7 @@ The pin tests require the current helpers build.
 
 ## R-308
 
-Q69 checked bound under Q4. StoreAdapters reached 34 distinct states
+Checked bound. StoreAdapters reached 34 distinct states
 and SelectorMemo reached 24. A wrong legacy server getter, leaked
 wrapper subscription and ignored comparator fail their properties.
 Each source and mode accepts eight adapter and four selector traces,
@@ -138,7 +138,7 @@ rejecting one altered cleanup or call count per trace.
 
 ## R-309
 
-Q69 checked bound under Q4. SharedHelpers reached 18 distinct states.
+Checked bound. SharedHelpers reached 18 distinct states.
 Collapsing signed zeros and enabling native gesture support fail.
 Each mode accepts five pin traces and one release trace. Six altered
 pin controls and two altered release controls fail. The direct fork
@@ -146,7 +146,7 @@ checks use three flags and a minimal environment.
 
 ## R-310
 
-INTENDED under Q4, driver ruling on B5. Shared is an internal source
+INTENDED, evidence for B5. Shared is an internal source
 package. The release control uses public consumers. React 19.3.1 lacks
 the experimental gesture export present on the pin. The difference
 matches the channel gate. Standalone module and native flag observations

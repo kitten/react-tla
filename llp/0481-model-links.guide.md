@@ -69,7 +69,7 @@ admitted surface. It remains useful as a checked internal profile.
 Of 98 primary non-trace direct importers, 28 pass individual boundary
 audit. Fifteen of these have notices or required premises. The other 70
 include the six group implementations. Use their named joint profiles
-under Q115, with every premise and the selector adapter where required.
+with exact group matching, with every premise and the selector adapter where required.
 
 This register drives the Example caller labels. The test re-audits each
 direct importer as a separate caller. Counts describe the audit response,

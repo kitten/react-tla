@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Pinned Flight webpack Node development transport (Q18, Q48)
+**Systems:** Pinned Flight webpack Node development transport (Node webpack, explicit configuration)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 Compose [LLP 0120](0120-flight-split-writable.explainer.md)'s sampled
 main capacity guard with [LLP 0122](0122-flight-split-debug-halt.explainer.md)'s
@@ -150,7 +150,7 @@ selected demand service without service of P's settlement.
 ### B5: Check the finite composition
 
 Prose-only. The [checker](../scripts/flight/split-stream/split-halt-detachment.mjs)
-uses external [Q48 profiles](../scripts/flight/split-stream/bounds/split-halt-detachment.bounds.json).
+uses external [explicit configuration profiles](../scripts/flight/split-stream/bounds/split-halt-detachment.bounds.json).
 Track FIFO prefixes by submission and dispatch indices into fixed
 words, not as byte arrays. The first-pass boundary folds initial render
 and prefix submission (including early N); the initial reservation field
@@ -258,8 +258,8 @@ B5 describes the abstract model. B6 checks observed event order with
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
-the counted failures. This source explanation is not a Q60 cutoff or round-wide
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+the counted failures. This source explanation is not a cutoff or round-wide
 convergence claim. The B6 witness uses padding to reach sampled pressure.
 The small greeting in B1–B5 still needs its own byte-level witness
 and capacity argument.

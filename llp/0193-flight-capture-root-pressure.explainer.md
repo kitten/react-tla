@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** Flight webpack Node production, bit ledger, healthy Node writable
-**Date:** 2026-12-11
 
 ## Intent and status
 
@@ -108,7 +107,7 @@ authors under this direct-root, single-stop service. It is independent
 of the accepting-word ruling. This is an evidence slice of B13, not an
 exhaustion of healthy Node writable outcomes. In particular it does not
 cover a stop in a ledger row, a staging overflow, repeated sampled
-stops, arbitrary high-water marks or arbitrary buffered service. Q48
+stops, arbitrary high-water marks or arbitrary buffered service. Explicit configuration
 still supplies abstract queue evidence for those shapes, not native
 reachability. Larger ID widths, other authors, nonordinary data,
 renderer demand, and abnormal or failed transports remain outside this
@@ -142,7 +141,7 @@ Run the safety and alternate configs explicitly.
 pnpm check --only FlightCaptureRootPressure --only FlightCaptureRootPressure.alt
 ```
 The [pressure checker](../scripts/flight/capture/capture-pressure.sh)
-keeps all Q48 checks and reaches two exact-model witnesses.
+keeps all The configured model checks and reaches two exact-model witnesses.
 `NoRetainedResults` fails with two results retained after their ledger
 has been offered, and `NoDetachedRetry` fails with new ledger and
 model rows queued while detached.

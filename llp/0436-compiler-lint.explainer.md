@@ -57,7 +57,7 @@ run from TypeScript in the checkout, using the pinned shared flags.
 ## Rulings
 
 The driver records [R-331](#r-331) through [R-332](#r-332) under
-[Q4](0003-sources-and-rulings.explainer.md#q4).
+Evidence review.
 
 ## Verification and completion
 
@@ -71,7 +71,7 @@ and rejects two altered traces.
 
 ## R-331
 
-Q69 checked bound. CompilerLint visits three states for four inputs
+Checked bound. CompilerLint visits three states for four inputs
 per plugin. The pinned tools at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` drive both replays.
 React and React DOM from that build and 19.3.1 agree on the server

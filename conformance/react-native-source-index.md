@@ -1,6 +1,6 @@
 # React Native source index
 
-`react-native.sha` pins the facebook/react-native source read for Plan 10.
+`react-native.sha` pins the facebook/react-native source read for Fabric.
 The separate `react.sha` pins the React reconciler and Fabric renderer.
 React Native paths below are relative to `packages/react-native` at the
 [React Native pin](https://github.com/facebook/react-native/tree/f10676275fa7b6e0c56632e6b0fe6742b1887c09).

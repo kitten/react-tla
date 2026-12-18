@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, matrix row 52, pinned webpack Node main production
+**Systems:** finite verification, matrix row 52, pinned webpack Node main production
 
 ## Intent and status
 
@@ -126,7 +126,7 @@ schedule. The replays vary FIFO cuts and demand over its authentic word.
 
 ## Sources
 
-- LLP 0093's Q18 constructor inventory, LLP 0097 B1 and LLP 0242 B1
+- LLP 0093's Flight constructor inventory, LLP 0097 B1 and LLP 0242 B1
   give the constructor tags, aligned window premises and authored bytes.
 - `Source packages/react-server/src/ReactFlightServer.js:5059@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:5111@f732f2ad70f3`
@@ -169,7 +169,7 @@ and remove fairness of continued sequence demand.
 
 ## Rulings
 
-**Proposed finite [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) credit for the 13 joint positive authors in
+**Proposed finite finite verification credit for the 13 joint positive authors in
 B1–B5.** This adds the explicitly outlined successful async return to
 LLP 0242's positive root and direct strong-Promise placements.
 Row-wide reservation credit remains open. The remaining obligation is
@@ -193,7 +193,7 @@ Mixed kinds, wider windows, additional items, return shapes and
 readers, and backpressure lie outside the bounded evidence. Ordinary
 empty definitions remain outside this positive family. The existing
 direct empty iterator item evidence has a separate successor-input
-premise. There is no Q60 reduction.
+premise. There is no cutoff argument reduction.
 
 ## Verification and completion
 

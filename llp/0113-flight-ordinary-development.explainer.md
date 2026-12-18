@@ -2,13 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node main transport and client (Q18)
+**Systems:** Flight webpack Node main transport and client (Node webpack)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 At archived React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`, derive the
 diagnostic inputs to LLP 0109 for the ordinary addressable DAG of LLP
@@ -177,7 +177,7 @@ above before comparing schedules. If a uniform stack capture bound
 or ordinary host behavior has not been established, B1–B3 specify
 the required source-level event certificate and missing host inputs.
 They do not condition on successful framing. The task and warning
-proofs do not redefine which schedules Q62 quantifies over.
+proofs do not redefine which schedules all-order coverage quantifies over.
 
 ## Sources
 
@@ -222,7 +222,7 @@ ordinary graph to the authored destinations of LLP 0107.
 
 ## Rulings
 
-Q62 is unrelaxed. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted
+All-order coverage is unrelaxed. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted
 failures. This profile does not cover other roots of diagnostic work,
 replay-enabled service, profiling, ledgers or split routing. The inline timing
 extension in LLP 0114 does not cover general async-sequence forwarding.

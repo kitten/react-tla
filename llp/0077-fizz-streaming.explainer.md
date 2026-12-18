@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** Fizz, Node server output
-**Date:** 2026-12-05
 
 ## Intent and status
 
@@ -159,7 +158,7 @@ and abort each spend one external event. Saving work, ending and failing
 spend neither. The caller configuration uses empty explorer regions and
 zero budgets and supplies different regions through its own initial state.
 
-Plan 7's host contracts and LLP 0076's L0 and L3 hydration surfaces
+renderer's host contracts and LLP 0076's L0 and L3 hydration surfaces
 remain assumptions for any later client. This leaf assumes no particular
 client traversal, recovery or settlement and does not substitute for any
 of those contracts.

@@ -82,7 +82,7 @@ the current helpers build. Refresh also needs Babel from the checkout.
 
 ## R-304
 
-Q69 checked bound under Q4. RefreshFamilies reached 22 distinct states.
+Checked bound. RefreshFamilies reached 22 distinct states.
 Keeping a changed custom hook, preserving state for an added hook and
 allowing production registration fail their properties. Per source,
 nine development traces and one production trace pass. Each rejects
@@ -90,7 +90,7 @@ one changed decision.
 
 ## R-305
 
-INTENDED under Q4, driver ruling on B3. The runtime explicitly rejects
+INTENDED, evidence for B3. The runtime explicitly rejects
 production use and the transform checks Babel's environment. The
 production traces assert both diagnostics. They make no claim about
 development edit behavior in a production runtime.

@@ -3,7 +3,6 @@
 **Type:** Explainer
 **Status:** Active
 **Systems:** Flight webpack Node production, TLA+
-**Date:** 2026-12-11
 
 ## Intent and status
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # LLP 0140: main, alt and zero profiles of FlightRejectingXReceipt under
 # FairSpec, the final-item exception under ExceptionSpec and a no-service
-# control. Regressions at fixed sizes, not the proof and not a Q60 bound.
+# control. Regressions at fixed sizes, not the proof and not a justified bound.
 # Usage: pnpm flight rejecting-x-receipt -- <new report dir>
 set -eu
 flight_helpers=$(dirname -- "$0")/../shared

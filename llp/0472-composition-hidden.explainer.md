@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-This [Q116](0003-sources-and-rulings.explainer.md#q116) lane closes fourteen
+This pair assessment lane closes fourteen
 [measured pair claims](0459-composition-assessment.guide.md#pair-key) for the
 conditional observations below. Each claim binds the two projections to one
 execution. The arguments use ordinary host nodes in one client mutation root.
@@ -271,7 +271,7 @@ interleavings or pin behavior.
 ### Service and interference
 
 The safety claims allow stalled requests, finitely many commits and infinite
-stuttering. The common progress premises follow [Q111/Q111a](0003-sources-and-rulings.explainer.md#q111).
+stuttering. The common progress premises follow scheduler guarantee/weak fairness.
 For a particular still-current request, require no later cancellation,
 replacement or conflicting arrival, eventual stable resource readiness
 and delivery to that request, and service of the corresponding enabled
@@ -408,7 +408,7 @@ mount policies below, with no overflow-pruning state constraint.
 
 ## Rulings
 
-Q116 evidence is scoped to these mapped callers. [Q114 and Q115](0003-sources-and-rulings.explainer.md#q114)
+Pair assessment evidence is scoped to these mapped callers. joint profiles and exact matching
 continue to govern public joint guarantees and exact-match audit
 discharge. These claims keep the audit notice. Unsupported React
 shapes require their own projection and evidence for any later

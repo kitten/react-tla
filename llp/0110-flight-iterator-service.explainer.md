@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node (Q18) and abstract indexed service (Plan 9)
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node (Node webpack) and abstract indexed service (Flight)
 
 ## Intent and status
 
 Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
+remain open beyond the checked profiles.
 
 Lift the successful single-shot iterator of
 [LLP 0103](0103-flight-sequence-bridge.explainer.md) to a finite
@@ -18,7 +17,7 @@ Keep the indexed cases of
 [LLP 0094](0094-flight-ordered-terminal.explainer.md) and
 [LLP 0108](0108-flight-lifecycle.explainer.md) separate from
 object-stream effect order. This gives a conditional bridge at the
-Q18 pin, not a producer eligibility test for arbitrary authored data.
+Node webpack pin, not a producer eligibility test for arbitrary authored data.
 
 ## Behaviour
 
@@ -186,7 +185,7 @@ requires a common certificate, not just agreement between the runs.
 All lookups must be justified by the certificate, using fixed data
 destinations with no shell reads, effects or extra external service
 after full receipt. Unrelated work must not interfere with this
-projection. This condition applies to the Q18 pinned main-response
+projection. This condition applies to the Node webpack pinned main-response
 bridge, not to every React build or mode.
 
 ## Sources
@@ -334,11 +333,11 @@ or the conditional implementation hypotheses.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
+A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
 the counted failures. This is neither a new legal schedule condition nor a size
 cutoff. Still missing are producer/decoder correspondence beyond the cited
 families, dynamic graphs or unsupported alias paths, broader error/abort and
-cancellation composition, and Q61 renderer observations. No release parity or
+cancellation composition, and decoded convergence renderer observations. No release parity or
 multi-shot correspondence follows.
 
 ## Verification and completion

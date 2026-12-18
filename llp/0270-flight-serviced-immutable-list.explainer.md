@@ -99,7 +99,7 @@ general demand or renderer lift under LLP 0162 B16–B18.
 ## Boundary contract
 
 Use the exact successful authors, wire words and call order of
-[the owed-result evidence](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization).
+[the owed-result evidence](0156-flight-multiple-iterator-fields.explainer.md#finite-verification-finite-ruling-for-mixed-root-owed-initialization).
 Use a healthy main-only transport, the pinned production client and
 default root, and the declared two-write relay. Passive subscriptions
 from the earlier owed-result program are absent in this renderer replay
@@ -144,8 +144,7 @@ React artifacts stamped `f732f2ad70f3334c7631b4cf7da413b0471521ea`, and
 archived evidence commit `dbdc9e39`:
 `dbdc9e39:scripts/check-flight-serviced-list.mjs` for the model suite and
 `dbdc9e39:docs/support/flight-demand-render/serviced-list.mjs` (under
-`NODE_ENV=production`) for the pinned replay (archived before `docs/` was emptied
-under Q81; on `HEAD` the replay script lives at
+`NODE_ENV=production`) for the pinned replay (in the current checkout the replay script lives at
 `conformance/flight/flight-demand-render/serviced-list.mjs`).
 
 The ordinary config uses single-shot main. The standalone launcher

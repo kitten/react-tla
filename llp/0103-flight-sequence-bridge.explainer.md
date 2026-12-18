@@ -2,8 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node (Q18) and abstract ordered sequences (Plan 9)
-**Date:** 2026-12-06
+**Systems:** Flight webpack Node (Node webpack) and abstract ordered sequences (Flight)
 
 ## Intent and status
 
@@ -127,7 +126,7 @@ async generator with one possibly blocked plain item, one direct item
 and local C. Preserve its stable native inputs, definition installation,
 fresh constructor placements, independent Blob tasks, successful
 outcomes and no competing readers, mutation, import, external argument
-or debug dependency. The source argument is at Q18's pinned webpack
+or debug dependency. The source argument is at Node webpack's pinned webpack
 Node version. React 19.3.1 is a fixture cross-check only. The open bridge concerns allowed slicing and service timing of these
 shapes under those hypotheses.
 
@@ -157,9 +156,9 @@ with the joint native observations under the premises in LLP 0412.
 
 ## Rulings
 
-Q62 rules out a qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions)
+All legal arrival orders must agree. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
 records the counted failures. No new equivalence waiver or downstream rendering
-implication follows. In particular, the bridge does not establish Q61's separate
+implication follows. In particular, the bridge does not establish decoded convergence's separate
 renderer correspondence and delivery-history premises.
 
 ## Verification and completion
@@ -167,7 +166,7 @@ renderer correspondence and delivery-history premises.
 Baseline `046c3d73ceaa613e9d3be378c0038b75d15736a3` supplies the audited
 inputs. Reuse the sealed abstract adapter evidence (SHA256 of
 SHA256SUMS `68971c65cbf482bddd902c81a1a39c0527c50084adbcf282192f5e0099037840`)
-and the separate exact-commit Q61 verification (SHA256 of SHA256SUMS
+and the separate exact-commit decoded convergence verification (SHA256 of SHA256SUMS
 `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`).
 These are prior results, not new runtime or model runs for this bridge.
 
@@ -180,16 +179,16 @@ beyond the proved cases), multiple queued blocked model successors,
 and cyclic or lazy writer debt. The successful local terminal argument
 does not cover rejection, cancellation or other unsuccessful lifecycle
 interactions. A round-wide downstream result is outside this bridge
-unless it separately establishes the Q61 premises and renderer
+unless it separately establishes the decoded convergence premises and renderer
 correspondence for the cases it claims. Neither bounded model discharges
 these limits.
 
-**Independent Plan 9 units.** Byte-prefix/BYOB controller composition
+**Independent Flight units.** Byte-prefix/BYOB controller composition
 and cross-channel close, client-module preload/require and bound-reference
-argument service and identity under Q18, and the debug sideband's
+argument service and identity with Node webpack, and the debug sideband's
 independence guards and endpoint service can be specified independently.
 They are not prerequisites of this bridge. Where the round-wide scope
 includes those channels or dependencies, their corresponding refinement
-obligations remain open as well. Bundler integration outside Q18 and
+obligations remain open as well. Bundler integration outside Node webpack and
 the server-action round are not prerequisites for this result or
-grounds to reopen Round 3 here.
+grounds to reopen Wire here.

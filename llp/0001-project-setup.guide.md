@@ -3,7 +3,6 @@
 **Type:** Guide
 **Status:** Active
 **Systems:** react-tla workspace
-**Date:** 2026-12-01
 
 ## Intent and status
 
@@ -17,17 +16,9 @@ declares its imports. Run tools via pnpm scripts, `pnpm exec` or `pnpm dlx`.
 The pnpm store and cache live under the ignored `.react/` directory.
 Use Vitest for tests and `pnpm check style` for lint and formatting.
 
-Make small local commits.
-[Q71](0003-sources-and-rulings.explainer.md#q71-push-completed-work)
-permits pushing completed work on the project’s private remote.
-Never open or update a pull request, merge, publish, tag, deploy, bump versions,
-file upstream, or handle secrets. Keep credentials and machine-local paths out
-of tracked files. Keep side effects in this workspace, the React checkout or
-temporary directories.
-
 ## Workspace style checks
 
-[Q122](0003-sources-and-rulings.explainer.md#q122) uses the standalone
+The workspace uses the standalone
 CLIs from the exact development pins. Run `pnpm lint` for repository
 JavaScript and TypeScript and `pnpm run format:check` to check formatting.
 Use `pnpm format` to rewrite only the handwritten CLI and public API
@@ -71,7 +62,7 @@ or require it to install the fixture. Optional dependencies would allow
 installs missing required replay or checker functionality. The workspace's
 optional Jest and webpack peer extensions apply only to checkout fixtures.
 
-Under [Q121](0003-sources-and-rulings.explainer.md#q121), TypeScript is
+TypeScript is
 the sole required peer. Install the tarball with
 `pnpm add file:/path/to/react-tla.tgz "typescript@^6.0.3"`.
 The floor is the compiler tested in this workspace, pinned at 6.0.3 for
@@ -284,11 +275,7 @@ actual exit and diagnostic. Preserve the original run alongside a rerun.
 Use the [evidence index](../README.md#proof-evidence) to find the
 matching record. A newer run can have the same configuration name.
 
-## Plan a serial run
-
-This is a local automation plan. There is no tracked CI workflow.
-The publishing run mentioned in the [checker evaluation](0004-conformance-and-verification.explainer.md#checker-comparison)
-describes an upstream tool. The [workspace limits](#workspace) apply here.
+## Serial verification
 
 1. In a clean extraction, install from the frozen lockfile. Use the offline
    option only with a populated cache. Run the reference and pairing checks.
@@ -314,16 +301,7 @@ describes an upstream tool. The [workspace limits](#workspace) apply here.
    and compare ordered identities and outcomes with the same workload.
    Exclude elapsed time only. Investigate drift before any report update.
    Keep skips, allowed failures, deep omissions and partial results visible.
-   Include the [Q117](0003-sources-and-rulings.explainer.md#q117) witness
-   breakdown from stderr or the JSON summary in round and final reports.
-
-For sizing, one prepared run at `4c37739a` took about 3 minutes for
-tests, controls, references, pairing and inventory, then 7 minutes 43
-seconds for the gate. Allow roughly 11 minutes of serial execution and
-27 MiB for gate JSON alone on a similar machine. Two such runs cost
-about 22 minutes and 54 MiB if both reports are kept. Budget separately
-for installs, builds, trace generation, logs, replay suites and the
-exhaustive model run. The dry run covers only part of [Verify](#verify).
+   The JSON summary and stderr show the witness count per configuration.
 
 ## Follow a disagreement
 
@@ -331,25 +309,9 @@ Save the smallest replay, the expected reading and its source, and the
 observed difference. Separate a checker or adapter error from a model
 counterexample. Look for an existing decision or ruling before proposing
 a new finding. Follow [LLP 0003](0003-sources-and-rulings.explainer.md#rulings)
-and [Q4 and Q23](0003-sources-and-rulings.explainer.md#decisions). Keep the verdict and its basis in the owning LLP or TLA annotation. See
+and [manual triage](0003-sources-and-rulings.explainer.md#b2-rule-on-backwards-failures). Keep the verdict and its basis in the owning LLP or TLA annotation. See
 [the ruling index](0003-sources-and-rulings.explainer.md#category-counts). A draft or a passing gate cannot
 settle a disagreement.
-
-Keep drafts under `docs/support/` and unfiled. Use the
-[existing drafts and notes](0003-sources-and-rulings.explainer.md#existing-drafts-and-notes)
-to check the status before working from a report.
-
-- The [gesture draft](../docs/support/react-bug-r039-draft.md) records
-  the original build and hosts. Follow [R-039](0013-root-schedule.explainer.md#r-039)
-  and the [review evidence](0003-sources-and-rulings.explainer.md#react-bug-evidence-check)
-  for the witness and later check.
-- Keep the original source and model evidence in the
-  [surplus read](../docs/support/react-bug-q64-draft.md) and
-  [pipe timing](../docs/support/react-bug-q65-draft.md) drafts separate
-  from the later replays in [R-156](0090-flight.explainer.md#r-156).
-- Keep the [superseded draft](0093-flight-wire.explainer.md#undefined-record-fields)
-  with [R-087](0093-flight-wire.explainer.md#r-087). Trace each
-  [documentation gap](0003-sources-and-rulings.explainer.md#documentation-gaps) to its ruling.
 
 ## Trace the material
 
@@ -365,40 +327,6 @@ and any outstanding attribution questions with the relevant evidence.
 | Generated artifacts | Follow the generator header to its input, for example [UpdateQueue](../tree/l0/update-queue/UpdateQueue.tla) to [updateQueue.ts](../tree/l0/update-queue/updateQueue.ts). Trace records come from [the schema generator](../harness/trace/generate-trace-types.mjs). |
 | React code, excerpts, probes and patches | Check the cited commit in the [source index](../conformance/source-index.md), the [patch](../patches/0001-enable-scheduling-profiler.patch) and the [release manifest](../harness/package.json). Follow the separate [React Native sources](../conformance/react-native-source-index.md) for Fabric. |
 | Quotations, tests and fixtures | Follow the [documentation](../conformance/docs-index.md) and [test](../conformance/test-index.md) indexes. Identify any copied text or adapted case separately from a newly authored scenario. |
-| Recorded traces, reports and archived programs | Check the observer, fixture, original checkout, subject and run in the [evidence index](../README.md#proof-evidence) and owning LLP. Keep missing provenance explicit, including the [Q61 manifest](0162-flight-final-tree-lift.explainer.md#verification-and-completion). |
+| Recorded traces, reports and archived programs | Check the observer, fixture, original checkout, subject and run in the [evidence index](../README.md#proof-evidence) and owning LLP. Keep missing provenance explicit, including the [decoded convergence manifest](0162-flight-final-tree-lift.explainer.md#verification-and-completion). |
 
-The [MIT licence](../LICENSE) ships in the tarball under
-[Q122](0003-sources-and-rulings.explainer.md#q122). Preserve third-party
-notices. Review the proposed file set with the repository owner before any
-distribution. Include names and quotations, historical instructions,
-third-party material, drafts and raw records. Check logs for machine paths
-and private details. Keep unresolved items local and preserve the source
-records. Neither Git authorship, a dependency's terms, a local archive
-nor a successful verification grants project distribution approval.
-
-### Release scan at 99b1cf30
-
-Under [Q122](0003-sources-and-rulings.explainer.md#q122), repeat the P13
-expressions over tracked regular files outside the upstream draft
-directory. Count each expression independently. At c7c90e6c, 213 of the
-218 flagged hits came from six retired planning and support files. The
-five flagged passages in LLPs 0001, 0003 and 0138 have since changed.
-Review the replacement records as well, since attribution moved with
-the decisions. The new scan counts 2,000 hits in 110 files at 1,974
-distinct starting positions.
-
-| Group | Hits | Examples | Disposition |
-| --- | ---: | --- | --- |
-| Reference links and source fetch | 1,718 | React source index, build script | Retain citations and the pinned checkout location. |
-| Schema, namespace and fixture URLs | 19 | Adapter schema identifier, Flight hint literals | Retain protocol identifiers and test inputs. |
-| Technical and project roles | 200 | Fabric coordination, offline checkout arguments | Keep the terms and decision provenance. |
-| Loopback and dummy addresses | 10 | DevTools socket, Git fixture author | Keep the eight local endpoints and two synthetic addresses. |
-| Attribution and repository references | 53 | MIT notice, Q118 quotations | Two expressions overlap at 26 of the 27 locations. Keep the notice. Review consent for the quoted decisions and project references before distribution. |
-
-The original expressions found no personal-root or temporary paths.
-A separate check removed 25 relative scratch references from examples
-and a compiler fixture. No credential signatures were found in the
-supplemental pattern check. The three model-name mentions in the
-[verbatim Q118 record](0478-checker-choice.explainer.md#decision-record)
-remain for the same disclosure review. These checks cover the snapshot
-only. They do not clear history or third-party rights.
+The [MIT licence](../LICENSE) ships with the package. Third-party notices still apply.

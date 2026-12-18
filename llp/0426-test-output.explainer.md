@@ -71,7 +71,7 @@ test renderer supplies the scheduler and JSON for the matcher.
 ## Rulings
 
 The driver records [R-290](#r-290) through [R-292](#r-292) under
-[Q4](0003-sources-and-rulings.explainer.md#q4).
+Evidence review.
 
 ## Verification and completion
 
@@ -83,7 +83,7 @@ and four alterations are rejected per source and mode.
 
 ## R-290
 
-Q69 checked bound. TestOutput visits five states. On
+Checked bound. TestOutput visits five states. On
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1 in
 development and production, B1 binds the same pinned noop adapter
 to each reconciler with mock scheduling. B2 uses each actual test renderer.
@@ -93,14 +93,14 @@ arbitrary trees, hidden children or multiple scheduled yields.
 
 ## R-291
 
-REACT-BUG under Q4. Loading jest-react 0.18.0 alone with isolated
+REACT-BUG. Loading jest-react 0.18.0 alone with isolated
 dependencies throws MODULE_NOT_FOUND in both modes. The entry imports
 the private console mock unconditionally and the manifest does not
 provide it. The source checkout contains that module and a raw Node
 import there requires source transformation. Keep the release failure
 as an assertion before supplying the transformed pinned mock for this
 single import. The comparison uses real Jest expect and React Test
-Renderer. See the [unfiled draft](../docs/support/react-bug-r291-draft.md).
+Renderer.
 
 ## R-292
 

@@ -77,7 +77,7 @@ and effects.
 commits, both modes and durations 0 and 1), 13 alternate states (three
 profiled commits of duration 2) and nine caller states. Nested profiler
 timing, interruptions and nested-update labels remain outside the
-bound. DevTools is optional under [Q57](0003-sources-and-rulings.explainer.md#q57).
+bound. DevTools is optional within the optional DevTools scope.
 
 ## Verification and completion
 
@@ -101,7 +101,7 @@ replay rejects a control with an extra post-commit notification.
 
 ## R-142
 
-Plan 14a, Q69. PROFILER COMMIT. Everystate exhausted 49 primary,
+correspondence, finite verification. PROFILER COMMIT. Everystate exhausted 49 primary,
 13 alternate and 9 zero-budget caller states. The primary admits two
 commits with profiling on or off and two bounded durations, the
 alternate three profiled commits at another duration. The caller
