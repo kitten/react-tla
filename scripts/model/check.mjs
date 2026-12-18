@@ -114,14 +114,18 @@ try {
   for (const file of files.filter((path) => /(?<!\.d)\.ts$/.test(path))) {
     if (!targets.has(file)) throw new Error(`Missing generated model and config for ${file}`);
   }
+  const librariesByModule = new Map();
   const prepared = specs.map((spec) => {
     const module = inCopy(spec.tla, baseline);
     const config = inCopy(spec.cfg, baseline);
     if (spec.alternate && spec.source !== spec.tla) throw new Error(`Generated module cannot use an alternate cfg: ${spec.cfg}`);
     if (spec.source !== spec.tla) compileModel(inCopy(spec.source, baseline), module, config, true);
     const key = modelKey(spec);
+    if (!librariesByModule.has(module)) {
+      librariesByModule.set(module, moduleLibraries(baselineTree, modules, module));
+    }
     return { ...spec, key, ...selection(deepModels, key, spec.name), module, config,
-      libraries: moduleLibraries(baselineTree, modules, module) };
+      libraries: librariesByModule.get(module) };
   });
 
   const altCovered = new Set();
@@ -129,6 +133,7 @@ try {
   const declaredAlt = new Set();
   const declared = new Map(specs.map(({ tla }) => [tla, new Set()]));
   const mutants = [];
+  const originals = new Map();
   for (const list of files.filter((file) => file.endsWith('.mutants.mjs'))) {
     const { default: entries } = await import(pathToFileURL(list).href);
     for (const { name, file, module, config: configName, find, replace, property } of entries) {
@@ -146,7 +151,8 @@ try {
       if (!within(tree, target) && !(pub && within(pub, target))) {
         throw new Error(`${name}: mutant target must be within tree/ or public/`);
       }
-      const original = read(target);
+      if (!originals.has(target)) originals.set(target, read(target));
+      const original = originals.get(target);
       if (!find || original.split(find).length !== 2 || find === replace) {
         throw new Error(`${name}: expected one changed source match`);
       }
