@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Scope update.** [Q114 and Q115](0458-joint-profiles.guide.md) promote
+the six named histories at their checked bounds. Earlier internal scope
+and audit exemptions below describe the original decisions. Only an exact
+group binding with all its premises can discharge the composition notice.
+
 [Q108](0003-sources-and-rulings.explainer.md#q108) authorizes a joint
 observation for libraries that read a store and wait for a resource.
 Capture the result the source actually settled with separately from

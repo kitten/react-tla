@@ -115,6 +115,8 @@ Use a named TLA+ instance. The audit admits only the following relations for eac
 | `react-tla/contracts/strict-mode.tla` | `StrictModeContract` | `Event`, `Allows`, `Ordered`, `Offer`, `NoWindow`, `Window`, `Follows`, `LayoutWrite`, `Resubscribe`, `TwoReaders`, `RenderWrite` |
 | `react-tla/contracts/render-commit.tla` | `RenderCommitContract` | `Init`, `Event`, `Begin`, `Mutation`, `Layout`, `Passive`, `Paint`, `Behavior` |
 | `react-tla/contracts/reconciler.tla` | `ReconcilerContract` | `Init`, `Request`, `Publication`, `Layout`, `Passive`, `Paint`, `Behavior` |
+| `react-tla/environments/cache-observation.tla` | `CacheObservationEnvironment` | `Reuse`, `RefCell`, `Discard`, `Restore`, `Compare`, `ComparatorFault` |
+| `react-tla/environments/scheduler.tla` | `SchedulerEnvironment` | `RootChoice`, `Transfer`, `Preemption`, `RootTurn`, `TaskStart`, `Continuation`, `FairService`, `Progress` |
 | `react-tla/environments/resource-attempt.tla` | `ResourceAttemptEnvironment` | `Ticket`, `Replaces`, `Wake`, `Terminal`, `Cohort`, `Fallback` |
 | `react-tla/environments/hook-observation.tla` | `HookObservationEnvironment` | `Mount`, `Value`, `Published`, `Entered`, `StableDispatch` |
 | `react-tla/environments/lifetime.tla` | `LifetimeEnvironment` | `NoKey`, `Key`, `Hole`, `Child`, `Frame`, `Live`, `Retirement`, `Step`, `History`, `Boundary` |
@@ -130,6 +132,13 @@ Use a named TLA+ instance. The audit admits only the following relations for eac
 | `react-tla/environments/transition-schedule.tla` | `TransitionSchedule` | `PendingFrame`, `FairDrain`, `Progress` |
 | `react-tla/environments/root.tla` | `RootEnvironment` | `ValidBounds`, `LastAppliedId`, `TokenFor`, `FrameFor`, `Init`, `Submit`, `Publish`, `RunLayout`, `RunPassive`, `RunPaint`, `Quiescent`, `Behavior` |
 
+### Choose a conditional profile
+
+- Use [CacheObservationEnvironment](../../llp/0455-cache-observations.explainer.md) for bounded dependency reuse, discard and restore or committed ref cells (`cacheStableInputs`). React may evict caches outside these checks. Use `comparatorPureTotal` for Compare on the entire finite prop domain. Check a throw separately with ComparatorFault and `comparatorFault`.
+- For [SchedulerEnvironment](../../llp/0456-scheduler-environment.explainer.md) read `operatorPremises.SchedulerEnvironment` or explain the operator. Supply the named IDs in `declaredPremises`. Model the clock, cancellation, finite arrivals, delivery, settlement and weak scheduler and host fairness explicitly before claiming Progress. Test safety independently.
+- For [capture and replay](../../llp/0457-trace-capture.guide.md) pass `captureEvents` to the recorder and `requiredEvents` to replay. Use `checkCaptureEvents` for preflight. Include a listener counter for final disposal. Preserve the codec v1 sidecar and use `traceValues(capture, ['value'])` or replay's `valueFields` for identity-sensitive payloads. An ambiguous legacy field requires a new capture for that observation.
+- Import `jointGroups` and `jointProfile` from `react-tla`. Choose StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts with its selector adapter, LifetimeHistory or QueueSearch. [The consumer example](../../llp/0458-joint-profiles.guide.md) stages both bounds. Justify each listed premise, audit the single generated module and check `audit.joint`. Extra interfaces, missing premises and repeated instances keep `multiContractComposition`. Run `pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs`.
+
 ### Check a binding on React
 
 Before grading, write a row for each source branch. Include the input sequence,
@@ -142,8 +151,11 @@ exercise those cases. The gate below checks safety alone.
 
 Use [the correspondence report](../../llp/0450-evidence.guide.md) to compare
 each property with the observer, projection, input labels and artifact revision.
-Inspect `claim.correspondence?.warnings` even on a passing run. A captured
-origin alone cannot establish correspondence. Count distinct bounds separately.
+An unrelated accepted replay can change the evidence label from
+`model only` to `model + real trace replay`. Read
+`claim.correspondence?.warnings` before using that label. The warnings
+are advisory and leave the label, caveats, profile count and verdict unchanged.
+Count distinct bounds separately.
 
 Run `pnpm exec node node_modules/react-tla/kit/hook-schedules.mjs release`
 for both directions, stable renders and remounts. Check exceptions, console
@@ -153,7 +165,7 @@ diagnostics, completed hook lists, commits and remaining listeners separately.
 - Run `pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs` for a store model with release replay and a stale-text control. Use `ExternalStoreEnvironment` to model read, review, subscription, missed-write refresh and delivery.
 - Use the [recorder example](../../llp/0443-release-capture.guide.md) with the React instance supplied to the component. Route the library's React import to that instance too. Pass the original rows to `replayStoreTrace` with an independent version-to-text function. Supply `onReplayGap` to write between cleanup and setup.
 - For promises use `captureReleaseTraceAsync` and [replaySuspenseOutcomes](../../llp/0446-store-boundary.explainer.md#b1). Record the expected result independently of the host view. Keep a pending observation separate from a drain. To test changing hook schedules use `checkHookOrder` or run `pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release`.
-- `StoreBoundaryEnvironment` and `TransitionSchedule` supply [checked combinations](../../llp/0331-contract-catalogue.guide.md#standard-consumer-environments-and-class-selection-module). For any other coupling, record the joint premise. State fair-turn and settlement assumptions for [progress](../../llp/0445-transition-schedule.explainer.md#b3).
+- `StoreBoundaryEnvironment` and `TransitionSchedule` supply [checked combinations](../../llp/0331-contract-catalogue.guide.md#standard-consumer-environments-and-class-selection-module). Both still carry the composition notice. State the coupling premise. State fair-turn and settlement assumptions for [progress](../../llp/0445-transition-schedule.explainer.md#b3).
 - Run `NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/external-store/server-snapshot.mjs release production` for distinct client and server stores. Use `development` in both positions for diagnostics.
 
 For example, these bindings use caller state `screen` for the unused explorer observation. Bind `Start` and `Step` to your own pure initializer and reducer.

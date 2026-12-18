@@ -8,6 +8,8 @@
     "react-tla": "./bin/react-tla.mjs"
   },
   "exports": {
+    "./environments/cache-observation.tla": "./public/environments/CacheObservationEnvironment.tla",
+    "./environments/scheduler.tla": "./public/environments/SchedulerEnvironment.tla",
     "./environments/resource-attempt.tla": "./public/environments/ResourceAttemptEnvironment.tla",
     "./environments/hook-observation.tla": "./public/environments/HookObservationEnvironment.tla",
     "./environments/lifetime.tla": "./public/environments/LifetimeEnvironment.tla",

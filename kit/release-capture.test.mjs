@@ -38,6 +38,7 @@ test('the guide captures a passive increment, replays it and rejects a doubled f
   expect(run.status, run.stderr).toBe(0);
   expect(JSON.parse(run.stdout)).toEqual({
     reactVersion: release.react, accepted: true, rejectedTampered: true,
+    codec: {version: 1, rows: ['number:0', 'number:1', 'number:1'].map(value => expect.objectContaining({value}))},
     rows: [{ kind: 'frame', value: 0 }, { kind: 'frame', value: 1 }, { kind: 'drained', value: 1 }]
       .map(row => ({ ...row, snapshot: '', snapshots: [], text: '', gap: [] })),
   });

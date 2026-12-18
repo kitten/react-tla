@@ -22,23 +22,44 @@ profiles caught 87 mutants. The separate 880 conformance checks passed
 across the pin and React 19.3.1. [Evidence correspondence](0450-evidence.guide.md)
 reports duplicate and unrelated evidence separately from the grade.
 
-Seven proposals remain open for a scope decision. They concern mandatory
-recording events, comparator and cache promises, scheduler and service
-guarantees, grading consequences of correspondence warnings, a new trace
-encoding, promotion of the six internal groups and discharging the
-composition premise. The [group inventory](0451-commit-observations.explainer.md#r-383)
-supplies no such waiver.
+## Seven resolved proposals
 
-### Draft 4, grading consequences
+Phil decided all seven proposals on 18 Dec 2026 between 08:21 and 08:29 GMT. The decision index records his wording.
+
+### Draft 1 resolved by [Q109](0003-sources-and-rulings.explainer.md#q109)
+
+“Q109: keep the new capture events opt-in globally and only require them when a specific profile or replay asks for them”. [Required event names and missing observations](0457-trace-capture.guide.md).
+
+### Draft 2 resolved by [Q110](0003-sources-and-rulings.explainer.md#q110)
+
+“Q110: promote dependency reuse, discard/restore, committed ref cells, and comparator-specific behaviour as bounded public guarantees”. “Q110a: frame dependency reuse and discard/restore as bounded observational guarantees on the checked React pin and release, explicitly noting React may evict caches outside the checked conditions” and “Q110b: require custom comparators to be pure and total on the bounded prop domain, with throwing modelled only in an explicit fault branch”. [This supersedes the comparator exclusion in Q107 only at the named bounds](0455-cache-observations.explainer.md).
+
+### Draft 3 resolved by [Q111](0003-sources-and-rulings.explainer.md#q111)
+
+“Q111: promote root choice, transfer, preemption, scheduler, and progress obligations publicly as conditional guarantees gated by explicit fairness, clock, cancellation, arrival, delivery, and settlement premises”. “Q111a: default to weak fairness on scheduler and host steps, and require strong fairness only for the specific obligations that need it, named per profile”. [The caller supplies the listed premises for each observation](0456-scheduler-environment.explainer.md).
+
+### Draft 4 resolved by [Q112](0003-sources-and-rulings.explainer.md#q112)
+
+“Q112: keep correspondence warnings advisory, leaving the label, caveats, profile count and verdict unchanged”. [Read the correspondence warnings even when the grade passes](0450-evidence.guide.md).
 
 In round 4, iteration 1A task 5, adding an unrelated counter replay
 and a configuration-free copy of the pristine run to GoodHistory
 changed the evidence label from `model only` to `model + real trace replay`.
 The verdict stayed `checked at bounds`. The correspondence report
 flagged the unmatched replay and duplicate output and counted one
-distinct bound. Whether those warnings should change the label,
-profile count, caveats or verdict remains open. See
-[R-379](0450-evidence.guide.md#r-379) for the current advisory scope.
+distinct bound.
+
+### Draft 5 resolved by [Q113](0003-sources-and-rulings.explainer.md#q113)
+
+“Q113: standardise a versioned, injective trace value codec for new traces; keep reading legacy words, and reject a legacy word only where it is ambiguous for the property being checked”. [Versioned payloads and property-specific legacy checks](0457-trace-capture.guide.md).
+
+### Draft 6 resolved by [Q114](0003-sources-and-rulings.explainer.md#q114)
+
+“Q114: promote all six groups to joint public guarantees, each conditional on its listed premises, matching how Q110 and Q111 widened the surface”. [Bounded joint profiles and their component projections](0458-joint-profiles.guide.md).
+
+### Draft 7 resolved by [Q115](0003-sources-and-rulings.explainer.md#q115)
+
+“Q115: the audit may discharge a joint premise only when a composition exactly matches one of the six promoted groups and every listed premise is supplied; anything else keeps the notice”. [This replaces the earlier two environment exemptions](0458-joint-profiles.guide.md).
 
 ## Round 4
 

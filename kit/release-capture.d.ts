@@ -1,3 +1,5 @@
+import type { TraceCodec } from './trace-tags.js';
+
 // Structural hooks and element types without a dependency on @types/react.
 interface Context<T> { readonly Provider: object; readonly Consumer: object; readonly _value?: T }
 type Start = (work: () => void | Promise<void>) => void;
@@ -45,12 +47,39 @@ export interface CaptureSteps {
   drain(): void;
 }
 
+export interface AsyncCaptureSteps extends CaptureSteps {
+  checkpoint(label: string, turns?: number): Promise<void>;
+}
+
+export type CaptureEventKind = 'input' | 'checkpoint' | 'frame' | 'drained' | 'pending' | 'setup' | 'cleanup'
+  | 'caught' | 'recoverable' | 'uncaught' | 'terminal' | 'unmount' | 'listeners';
+type ErrorEvent = {kind: 'caught' | 'recoverable' | 'uncaught'; input: number; message: string};
+export type CaptureEvent = Readonly<{input: number} & (
+  | {kind: 'input' | 'setup' | 'cleanup'; label: string}
+  | {kind: 'checkpoint'; label: string; turns: number; text: string}
+  | {kind: 'frame' | 'drained' | 'pending'; index: number; text: string}
+  | ErrorEvent
+  | {kind: 'terminal'; errors: readonly Readonly<ErrorEvent & {phase: 'render' | 'teardown'}>[]}
+  | {kind: 'unmount'; children: number}
+  | {kind: 'listeners'; count: number}
+)>;
+export interface CaptureRequirements {
+  events?: readonly CaptureEvent[];
+  requiredEvents?: readonly CaptureEventKind[];
+}
+export function checkCaptureEvents(
+  capture: { rows: readonly unknown[]; events?: readonly CaptureEvent[] },
+  requiredEvents: readonly CaptureEventKind[],
+): {pass: true} | {pass: false; reason: string};
+
 export interface CaptureOptions<Fields extends Record<string, unknown> = {}> {
   source?: 'main' | 'release';
   mode?: 'production' | 'development';
   maxRounds?: number;
   strict?: boolean;
   artifact?: string;
+  captureEvents?: readonly CaptureEventKind[];
+  listenerCount?(): number;
   observe?(event: {kind: string; input: number; message?: string; label?: string; index?: number; text?: string}): void;
   onReplayGap?(): void;
   onCaughtError?(error: unknown): void;
@@ -72,21 +101,25 @@ export interface CaptureRow {
 export interface CaptureResult<Fields extends Record<string, unknown> = {}> {
   rows: readonly Frozen<Omit<Fields, keyof CaptureRow> & CaptureRow>[];
   reactVersion: string;
+  events?: readonly CaptureEvent[];
+  codec: TraceCodec;
 }
 export function isCapturedRows(rows: unknown): boolean;
 export function captureReleaseTrace<Fields extends Record<string, unknown> = {}>(
   options: CaptureOptions<Fields>,
 ): CaptureResult<Fields>;
+type AsyncOptions<Fields extends Record<string, unknown>> = Omit<CaptureOptions<Fields>, 'steps'> & {
+  steps?(steps: AsyncCaptureSteps): void | Promise<void>;
+};
 export function captureReleaseTraceAsync<Fields extends Record<string, unknown> = {}>(
-  options: CaptureOptions<Fields> & { allowPending?: false },
+  options: AsyncOptions<Fields> & { allowPending?: false },
 ): Promise<CaptureResult<Fields>>;
 export function captureReleaseTraceAsync<Fields extends Record<string, unknown> = {}>(
-  options: CaptureOptions<Fields> & { allowPending: boolean },
-): Promise<{
+  options: AsyncOptions<Fields> & { allowPending: boolean },
+): Promise<Omit<CaptureResult<Fields>, 'rows'> & {
   rows: readonly Frozen<Omit<Fields, keyof CaptureRow> & Omit<CaptureRow, 'kind'> & {
     kind: 'frame' | 'drained' | 'pending';
   }>[];
-  reactVersion: string;
 }>;
 export function checkHookOrder<P>(options: {
   source?: 'main' | 'release';

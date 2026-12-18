@@ -24,6 +24,8 @@ export type PublicContractName =
   | 'ReconcilerContract';
 
 export type StandardEnvironmentName =
+  | 'CacheObservationEnvironment'
+  | 'SchedulerEnvironment'
   | 'ResourceAttemptEnvironment'
   | 'HookObservationEnvironment'
   | 'LifetimeEnvironment'
@@ -48,6 +50,9 @@ export interface BoundaryResult {
 
 export interface RequiredPremise {
   id: 'noReplayWindowWrites' | 'noRenderAdjustments' | 'noFinishedIdentityNoops' | 'drainedProjectionOnly'
+    | 'cacheStableInputs' | 'comparatorPureTotal' | 'comparatorFault'
+    | 'schedulerRootInputs' | 'schedulerLedger' | 'schedulerCut' | 'schedulerCancellation'
+    | 'schedulerClock' | 'schedulerWeakFairness' | 'schedulerFiniteArrivals' | 'schedulerDelivery' | 'schedulerSettlement'
     | 'callerChosenClassSets' | 'callerChosenReservation';
   operator: string;
   modules: string[];
@@ -58,6 +63,8 @@ export interface RequiredPremise {
 }
 
 export interface BoundaryNotice {
+  groups?: JointGroupName[];
+  missing?: string[];
   id: string;
   contracts: string[];
   declared: boolean;
@@ -71,12 +78,31 @@ export interface AuditPublicBoundaryOptions {
     | Readonly<Record<string, boolean | string>>;
 }
 
+export type JointGroupName = 'StoreTransitionTicket' | 'CommitTicket' | 'HydrationOwnership'
+  | 'StoreAttempts' | 'LifetimeHistory' | 'QueueSearch';
+export interface JointProfile {
+  module: string;
+  source: string;
+  config: string;
+  variables: string[];
+  operators: string[];
+  premises: readonly string[];
+  bound: string;
+  path: string;
+}
+export const jointGroups: Readonly<Record<JointGroupName, {
+  readonly directory: string; readonly actions: readonly string[];
+  readonly premises: readonly string[]; readonly observer: string;
+}>>;
+export function jointProfile(name: JointGroupName, alternate?: boolean): JointProfile;
 export interface AuditBoundaryResult extends BoundaryResult {
+  joint?: {group: JointGroupName; bound: string; premises: readonly string[]};
   requiredPremises: RequiredPremise[];
   declaredPremises: string[];
   notices: BoundaryNotice[];
 }
 
+export const operatorPremises: Readonly<Record<string, Readonly<Record<string, string>>>>;
 export const publicRoot: string;
 export const library: string;
 export const tree: string;

@@ -6,12 +6,17 @@
 
 ## Intent and status
 
+**Scope update.** [Q114 and Q115](0458-joint-profiles.guide.md) promote
+the six named histories at their checked bounds. Earlier internal scope
+and audit exemptions below describe the original decisions. Only an exact
+group binding with all its premises can discharge the composition notice.
+
 Track a successful reader separately from the render attempt that
 produced it. A selector can read before the hook, a new render can
 abandon dependency tracking, and a local version can denote different
 values across readers or remounts. Under [Q108](0003-sources-and-rulings.explainer.md#q108)
 the public unit is an observation predicate. The two-reader application
-and hydration schedules are internal examples with their own premises.
+and hydration schedules now have conditional joint profiles.
 
 ## Behaviour
 

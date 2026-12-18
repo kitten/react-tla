@@ -1,0 +1,161 @@
+# Capture events and preserve trace values
+
+**Type:** Guide
+**Status:** Active
+**Systems:** Consumer capture, host replay, store replay and settled outcomes
+
+## Intent and status
+
+[Q109 and Q113](0003-sources-and-rulings.explainer.md#decisions) extend
+[the recorder](0443-release-capture.guide.md#b1). A property that depends on
+cleanup needs evidence collected after the last drain. A property about
+`Object.is` needs the original identity of each payload. Choose the events
+and payload fields for the particular property being checked.
+
+## Declare event requirements
+
+<a id="b1"></a>
+
+Prose-only. For example, run this from a packed consumer.
+
+```sh
+pnpm exec node --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import { captureReleaseTraceAsync, checkCaptureEvents, replayStoreTrace, traceValues } from 'react-tla'
+const active = new Set()
+const subscribe = notify => {
+  active.add(notify)
+  return () => active.delete(notify)
+}
+let sample = -0
+const project = n => Object.is(n, -0) ? 'negative' : 'positive'
+const requiredEvents = ['input', 'checkpoint', 'unmount', 'listeners', 'terminal']
+const capture = await captureReleaseTraceAsync({
+  captureEvents: requiredEvents, listenerCount: () => active.size,
+  component(R) {
+    return project(R.useSyncExternalStore(subscribe, () => sample))
+  },
+  async steps(s) {
+    s.drain()
+    s.input('advance', () => Promise.resolve().then(() => {
+      sample = 0
+      for (const notify of active) notify()
+    }))
+    await s.checkpoint('after advance', 2)
+  },
+})
+const profile = checkCaptureEvents(capture, requiredEvents)
+assert.ok(profile.pass, profile.reason)
+const replay = replayStoreTrace({ ...capture, requiredEvents, project })
+assert.ok(replay.accepted && replay.rejectedTampered, replay.reason)
+assert.deepEqual(traceValues(capture, ['snapshot']).map(r => r.snapshot),
+  ['number:-0', 'number:-0', 'number:0', 'number:0'])
+JS
+```
+
+Both capture functions accept `captureEvents`. By default there is no
+`events` array and no new event requirement. The selected events are frozen
+through teardown. The optional `observe` callback remains available for live
+diagnostics. The ordinary `rows` array still ends before root cleanup.
+Use `checkCaptureEvents(capture, requiredEvents)` for a profile or pass
+`requiredEvents` alongside the capture to `replayWordTrace`,
+`replayLibraryTrace` or `replayStoreTrace`. Missing evidence fails by event
+name before checking the word. Event checks are preconditions on the
+recording. They do not add a temporal property to the caller's TLA model.
+
+| Event | Evidence and checks |
+| --- | --- |
+| `input` | Each labeled stimulus increments the ordinal from zero. Events carry the current ordinal, including frame and drain records when selected. |
+| `checkpoint` | Await `s.checkpoint(label, turns)` in async steps. Each turn yields to promise callbacks once and flushes the host once. The default is one turn and the upper bound is `maxRounds`. The event records turns and visible text. It earns no drain credit. |
+| `unmount` | After automatic root removal and a host flush, the host must have zero remaining children. |
+| `listeners` | The caller supplies a synchronous `listenerCount()` reading the actual registrations after that flush. The check requires zero. |
+| `terminal` | The terminal report includes caught, recoverable and uncaught messages through teardown, with their phase. Requiring this report rejects uncaught errors. |
+| `frame`, `drained`, `pending`, `setup`, `cleanup`, `caught`, `recoverable`, `uncaught` | Require an actual occurrence. Use `terminal` to check for the absence of uncaught errors. |
+
+Requesting `terminal` or `recoverable` observes successful retries. An uncaught
+render error still aborts capture. A bounded checkpoint gives no assurance
+about later microtasks, external work or a caller promise that never settles.
+A listener counter only covers the registrations it measures. The original
+rows retain their association with the recorded events. A supplied copy has
+no verified origin.
+
+## Select the value alphabet
+
+<a id="b2"></a>
+
+Prose-only. New captures write `codec: {version: 1, rows}` alongside
+the ordinary rows. Keep both. The tagged rows preserve the top-level
+payloads of `read` and each recorded reader or replay-window sample.
+Use `traceValues(capture, ['value'])` to read the tagged `value` field
+while leaving other fields alone. Set `valueFields: ['value']` on a
+word or library replay to check the same projection. The TLA predicate
+then compares expressions such as `Word[i].value = "number:-0"`.
+Leave structural fields such as the operation, control flags and
+counters in their original domains. The generic replay default retains
+these existing model domains.
+
+| Payload | Version 1 token |
+| --- | --- |
+| `0`, `-0`, `NaN`, `1.5`, infinities | `number:0`, `number:-0`, `number:NaN`, `number:1.5`, `number:Infinity`, `number:-Infinity` |
+| `false`, `0n`, `null`, `undefined` | `boolean:false`, `bigint:0`, `null:`, `undefined:` |
+| Empty string, `throws`, `ref:0` | `string:`, `string:throws`, `string:ref:0` |
+| Missing selected field | `missing:` |
+| References | `ref:0`, `ref:1`, … by identity within the word |
+
+For hand-built observations allocate one `const tag = tagWord()` and use it
+for the entire word and corruption. The recorder tags before cloning.
+Replay uses the same reference numbers for unchanged objects and allocates
+new numbers for fresh objects in the mutation. Keep unchanged payloads by
+reference when constructing `tamperedRows`. Object tags carry identity only.
+Project contents, array holes, key presence, statuses and literal marker
+strings into separate fields when needed. Keep raw observations within
+the recorder's structured-clone and plain-record restrictions. The tagger
+accepts functions as references and rejects symbols with the supplied
+field path. JSON cannot carry raw bigints or cycles. A JSON copy of raw
+rows alone also loses signed zero, nonfinite numbers and undefined fields.
+
+Store replay uses the versioned snapshot tokens automatically, including
+the reader list, gap and StrictMode render and publication values. Supply
+`project` over the original snapshot domain. Settled outcome replay tags
+the supplied expected and observed payloads in the same alphabet.
+
+Without a codec the existing integer, string and boolean model domains
+remain available. Requesting an `Object.is` comparison on a legacy field
+with zero, non-integer or unsafe numbers, nullish values, references or
+legacy markers (`throws`, `none` or `unset`)
+reports the ambiguous field and asks for a new capture. This restriction
+applies only to selected fields. For a legacy store whose projection
+depends on signed zero, explicitly request `valueFields: ['snapshot']`.
+A homogeneous legacy token such as a version counter can keep its
+existing domain. Unknown codec versions fail explicitly.
+[The legacy converter](0450-evidence.guide.md#b2) remains available as
+`tlaTraceValue`.
+
+## Verification
+
+With the pin built, run `pnpm exec vitest run kit/trace-capture.test.mjs`
+in a clean checkout. The example above exercises the installed release.
+The release word grader checks its version and package revision. The pin
+fixtures exercise capture directly.
+
+## R-392
+
+MODEL-ERROR. A final drain alone accepted the same visible word when an
+unsubscribe leaked or threw. One write between two drains and a two-turn
+checkpoint reach both cases in development and production on the pin and
+release. The listener and terminal requirements respectively reject the
+faults. The ordinary teardown gives zero children, zero listeners and an
+empty error report. Requiring any of the five events on an ordinary
+capture fails with that event's name.
+
+## R-393
+
+MODEL-ERROR. The legacy converter merges signed zeros and maps NaN and
+1.5 to the same empty record. Cloning each frame also loses cross-frame
+object identity. Version 1 word replay checks a two-row control and rejects
+each of the three corresponding mutations. The legacy controls retain
+an unambiguous integer and a separate label beside a colliding payload.
+The three legacy markers fail only when selected. A JSON copy of the
+StrictMode store fixture restores `-0` and NaN for the caller's projection.
+This establishes the tested payload distinctions. It gives no claim about
+mutations inside an object or the injectivity of a caller's prior projection.

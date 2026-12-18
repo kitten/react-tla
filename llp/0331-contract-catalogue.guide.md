@@ -103,8 +103,9 @@ hydration, render phase and child reconciliation contracts in place. It also adm
 
 Use `StoreBoundaryEnvironment` for the checked drained publication and Strict Mode
 store replay, or `TransitionSchedule` for pending and fallback frames and
-conditional progress. A model using a single such interface inherits its
-internal coupling. For arbitrary combinations the audit retains the
+conditional progress. Both still require a caller coupling premise under
+[Q115](0003-sources-and-rulings.explainer.md#q115). Outside an exact
+[public group](0458-joint-profiles.guide.md), the audit retains the
 `multiContractComposition` notice. State what links the observations.
 
 `consumerVerdict` requires `modelFiles` unless the caller sets `skipBoundaryAudit: true`.
@@ -242,10 +243,10 @@ locate the observation and the boundary of each claim.
 
 [Capture](0443-release-capture.guide.md) supplies a peer and observer.
 [Correspondence](0450-evidence.guide.md) compares that evidence to one claim.
-The [six internal histories](0451-commit-observations.explainer.md#r-383)
-do not add any scheduler or joint consumer guarantee. Root scheduling,
-concurrent transfer, starvation, general renderer interfaces and transport
-remain internal. For fixed provider ownership use ContextPropagationContract.
+The [six joint profiles](0458-joint-profiles.guide.md) now admit their checked histories.
+[Cache observations](0455-cache-observations.explainer.md) and
+[scheduling](0456-scheduler-environment.explainer.md) require the listed premises.
+General renderer interfaces and transport remain internal. For fixed provider ownership use ContextPropagationContract.
 Use ExternalStoresContract only with a common getter and source.
 EffectsRefsContract checks the ref window, CommitPhaseContract the phase
 ticket. ChildrenContract observes key construction with its restricted

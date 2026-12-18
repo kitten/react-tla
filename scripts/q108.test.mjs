@@ -80,11 +80,11 @@ Matches ==
   expect(audit.notices[0].id).toBe('multiContractComposition');
 });
 
-test('a joint interface discharges its own coupling and no unrelated assumptions', () => {
+test('the two older environments retain the composition notice under Q115', () => {
   const body = observations + String.raw`B == INSTANCE StoreBoundaryEnvironment
 Matches == B!Settled("fulfilled", FALSE, "content", FALSE, FALSE)
    /\ ~B!Settled("rejected", "bad", "error", "bad", FALSE)`;
-  expect(exercise(body).notices).toEqual([]);
+  expect(exercise(body).notices[0].id).toBe('multiContractComposition');
   expect(exercise(body + '\nOther == INSTANCE StoreBoundaryEnvironment').notices[0].id).toBe('multiContractComposition');
   expect(exercise(body + '\nOther == INSTANCE TransitionSchedule').notices[0].id).toBe('multiContractComposition');
 });

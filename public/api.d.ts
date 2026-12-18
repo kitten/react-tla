@@ -23,6 +23,9 @@ export {
   auditPublicBoundary,
   checkPublicBoundary,
   contracts,
+  jointGroups,
+  jointProfile,
+  operatorPremises,
   environments,
   library,
   publicRoot,
@@ -104,7 +107,11 @@ export function replay(
   options?: URL | { adapter?: URL; expectedVersion?: string },
 ): AsyncGenerator<QueueWitness & { events: import('../kit/replay/run.js').TraceEvent[] }>;
 export { replayStoreTrace } from '../kit/store-replay.js';
-export { captureReleaseTrace, captureReleaseTraceAsync, checkHookOrder } from '../kit/release-capture.js';
+export { captureReleaseTrace, captureReleaseTraceAsync, checkCaptureEvents, checkHookOrder } from '../kit/release-capture.js';
 export type { CaptureOptions, CaptureSteps, HostChild, ReleaseReact } from '../kit/release-capture.js';
 export { replaySuspenseOutcomes } from '../kit/outcome-replay.js';
 export type { SuspenseOutcome } from '../kit/outcome-replay.js';
+export { tagWord, traceCodecVersion, traceValues } from '../kit/trace-tags.js';
+export type { TraceCodec, TraceValuesOptions } from '../kit/trace-tags.js';
+export type { AsyncCaptureSteps, CaptureEventKind, CaptureEvent, CaptureRow, CaptureResult, CaptureRequirements } from '../kit/release-capture.js';
+export type { JointGroupName, JointProfile } from './public-contracts.js';

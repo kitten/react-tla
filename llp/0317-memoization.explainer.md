@@ -60,6 +60,8 @@ observed tokens with the incoming row after a render or with the previous
 row after a permitted skip. Use immutable props and exclude custom
 comparators, remounts, concurrent attempts, hot reload and Strict Mode.
 The caller associates all rows with the same parent publication.
+For the bounded custom comparison and explicit fault branch under
+Q110 use [LLP 0455 B3 and B4](0455-cache-observations.explainer.md#b3).
 
 TLA tree/l0/memoization/MemoRows.tla#BailoutGate
 TLA tree/l0/memoization/MemoRows.tla#CommittedProps

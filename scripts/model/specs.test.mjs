@@ -547,6 +547,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     ['tree/l0/external-store/server-snapshot.mjs', ['release', 'production']],
     ['scripts/check-store-consumer.mjs', []],
     ['scripts/group-evidence.mjs', []],
+    ['scripts/check-joint-consumer.mjs', []],
     ['kit/capture-fixtures.mjs', ['release']],
   ]) {
     const fixture = spawnSync(process.execPath, [join(consumer, 'node_modules/react-tla', path), ...args], {

@@ -3,7 +3,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkProofIndex, conformanceHints } from '../../kit/reporting/proof.mjs';
 import { flightCases, traceCommands } from '../flight/command.mjs';
-import { contracts as publicContracts, environments } from '../../public/public-contracts.mjs';
+import { contracts as publicContracts, environments, jointGroups, jointProfile, operatorPremises } from '../../public/public-contracts.mjs';
 import { coverageIndex } from './coverage.mjs';
 import { ledgers, loadLLPs, propertyRefs } from './llps.mjs';
 import { annotation, configuredSpecs, filesUnder, isManualConfig, moduleImports, publicDir, read, readConfig } from '../specs.mjs';
@@ -923,6 +923,9 @@ function indexPublicModules(entries, specs, tlaCache) {
       'Admitted relations  ' + operators.join(', '),
       'Lookup  pnpm exec react-tla explain ' + name + '#' + operators[0],
       'Guide  llp/0331-contract-catalogue.guide.md',
+      ...(name === 'SchedulerEnvironment' ? ['LLP 0456  Safety and conditional progress under weak fairness'] : []),
+      ...(name === 'CacheObservationEnvironment' ? ['LLP 0455  Bounded observations only. React may evict caches outside the checked cases.'] : []),
+      ...Object.entries(operatorPremises[name] ?? {}).map(([op, ids]) => 'Premises  ' + op + '  ' + ids),
       ...(callers.get(name) ?? []).map(cfg => 'Example caller  pnpm exec react-tla check ' + profileSelector(cfg)),
     ];
     entries.set(name, summary);
@@ -1176,6 +1179,42 @@ export async function proofLookup(options = {}) {
   const rulingEntries = rulingIndex(rulings, docs, byRuling);
   const operatorEntries = operatorIndex(docs, catalogue, cfgCache, rows, categories);
   indexPublicModules(operatorEntries, specs, tlaCache);
+  for (const [name, group] of Object.entries(jointGroups)) {
+    const profile = jointProfile(name);
+    const path = 'tree/' + profile.path + '.tla';
+    const details = [
+      'Joint profile  ' + name + '  ' + path,
+      'Export  react-tla/' + path,
+      'Admitted relations  ' + profile.operators.join(', '),
+      'Premises  ' + group.premises.join(', '),
+      'Bounds  ' + profile.bound + ' or ' + jointProfile(name, true).bound,
+      'Guide  llp/0458-joint-profiles.guide.md  Q114 Q115',
+      'Example caller  pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs',
+      'Check  pnpm exec react-tla check --only ' + profile.path + '.cfg',
+    ];
+    operatorEntries.set('react-tla/' + path, details);
+    operatorEntries.set(name, details);
+    for (const operator of profile.operators) {
+      const source = lines(path);
+      const page = ['Operator  ' + name + '#' + operator + '  ' + path + ':' + findOperatorLine(source, operator), ...details];
+      operatorEntries.set(name + '#' + operator, page);
+      operatorEntries.set(path + '#' + operator, page);
+    }
+  }
+  operatorEntries.set('operatorPremises', ['Consumer  operatorPremises  Q110 Q111',
+    'Use pnpm exec react-tla explain CacheObservationEnvironment or SchedulerEnvironment for the required premise IDs.']);
+  for (const name of ['jointProfile', 'jointGroups', 'auditPublicBoundary']) {
+    operatorEntries.set(name, ['Consumer  ' + name + '  Q114 Q115',
+      'Guide  llp/0458-joint-profiles.guide.md',
+      'Profiles  ' + Object.keys(jointGroups).join(', '),
+      'Example  pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs']);
+  }
+  for (const name of ['traceValues', 'tagWord', 'traceCodecVersion', 'checkCaptureEvents']) {
+    operatorEntries.set(name, ['Consumer  ' + name + '  Q109 Q113',
+      'Guide  llp/0457-trace-capture.guide.md',
+      'Use captureEvents to opt in and requiredEvents to check an event list.',
+      'Use valueFields for identity-sensitive slots. Ambiguous legacy payloads require recapture for those properties.']);
+  }
 
   const { index: coverage, apiGaps, identity: identityCases } = coverageIndex(lines, options.workspace, (key, file, closed) => {
     const rule = rules.get(key);
@@ -1259,6 +1298,7 @@ export async function proofLookup(options = {}) {
   ];
   const recording = [
     'Capture commits and test hook order · LLP 0443 · store publication and settled outcomes',
+    '  Optional events  checkCaptureEvents · payloads  traceValues · llp/0457-trace-capture.guide.md',
     '  Capture  captureReleaseTrace, captureReleaseTraceAsync, checkHookOrder',
     '  Replay  replayStoreTrace, replaySuspenseOutcomes',
     '  Run  pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release',
@@ -1319,7 +1359,7 @@ export async function proofLookup(options = {}) {
     if (operatorEntries.has(canonical)) {
       const operator = operatorEntries.get(canonical);
       const [path, relation] = canonical.split('#');
-      const admitted = publicContracts[basename(path, '.tla')]?.[1].includes(relation);
+      const admitted = publicContracts[basename(path, '.tla')]?.[1].includes(relation) || Object.hasOwn(jointGroups, basename(path, '.tla'));
       // A checked invariant can itself be an admitted relation. Combine
       // only those two views of exactly the same source definition.
       if (admitted && propIds?.length === 1 && operatorEntries.get(propIds[0]) === operator) {

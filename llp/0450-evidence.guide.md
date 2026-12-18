@@ -61,13 +61,19 @@ how each input drives the observer, why the model represents that code,
 which rows were projected and why the observer establishes the property.
 A matched declaration records that explanation's endpoints only. Compare
 each counterexample with an independent implementation branch and witness.
-A replay can be genuine and unrelated.
+Under [Q112](0003-sources-and-rulings.explainer.md#q112) the distinction matters.
+
+An unrelated accepted replay can change the evidence label from
+`model only` to `model + real trace replay`. Read
+`claim.correspondence?.warnings` before using that label. The warnings
+are advisory and leave the label, caveats, profile count and verdict unchanged.
 
 ## Value alphabet
 
 <a id="b2"></a>
 
-The existing trace conversion preserves false and the empty string, merges
+[Q113](0457-trace-capture.guide.md#b2) standardizes tagged values for new captures.
+The legacy trace conversion preserves false and the empty string, merges
 signed zeros, maps NaN and 1.5 to the same empty record and throws on null
 and undefined. Literal marker strings such as `throws`, `unset` and `none`
 can be confused with control values. Use a homogeneous string alphabet
@@ -93,8 +99,7 @@ replay for Safe. Changing the artifact or input schedule also warns. Declaring a
 property absent from the actual solver configuration is flagged even
 when the supplied text names it.
 The original verdict, evidence label, caveats and profile count retain their
-existing meanings. These correspondence findings are advisory. Upgrading
-them to a failing grade remains a separate decision.
+existing meanings. These correspondence findings are advisory. Q112 confirms this behavior.
 
 MODEL-ERROR in the original advisory. A spread copy without configuration
 lost the file association and escaped duplicate detection. A regression

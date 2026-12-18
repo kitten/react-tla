@@ -150,11 +150,11 @@ Unexpected `FAIL` rows include the same LLP pointer. Pass the JSON row's
 Under [Q90](llp/0003-sources-and-rulings.explainer.md#q90), all JavaScript
 exports ship TypeScript `.d.ts` declarations:
 
-- `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `proofLookup`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
+- `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `operatorPremises`, `jointGroups`, `jointProfile`, `checkCaptureEvents`, `traceCodecVersion`, `tagWord`, `traceValues`, `proofLookup`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
 - Focused subpaths: `react-tla/checker`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
 - Data and skill assets: `react-tla/allowed.json`, `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
 - Twenty-three public contracts under Q75, Q107 and Q108 include `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration,children,commit-phase,context-propagation,effects-refs,external-stores}.tla`.
-- Fourteen standard consumer environments include `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root,external-store,store-boundary,transition-schedule,store-attempt,resource-attempt,action-queue,commit-observation,lifetime,hook-observation}.tla`.
+- Sixteen standard consumer environments include `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root,external-store,store-boundary,transition-schedule,store-attempt,resource-attempt,action-queue,commit-observation,lifetime,hook-observation,cache-observation,scheduler}.tla`.
 
 ### Run the selector check without building React
 
@@ -212,6 +212,20 @@ To plug in a component, follow the [capture guide](llp/0443-release-capture.guid
 The [store environment](llp/0444-external-store-environment.explainer.md)
 checks missed writes and concurrent review. The [joint boundary example](llp/0446-store-boundary.explainer.md)
 compares fulfillment or rejection with the observed screen and error report.
+
+### Check bounded consumer guarantees
+
+Use `pnpm exec react-tla explain` with the following names.
+
+- [CacheObservationEnvironment](llp/0455-cache-observations.explainer.md) covers dependency reuse, discard and restore, committed ref cells and custom comparators on the pin and release. React may evict caches elsewhere. Declare a pure, total comparator or check its explicit fault branch.
+- [SchedulerEnvironment](llp/0456-scheduler-environment.explainer.md) separates root choice, transfer, preemption and task order from progress under stated service and weak fairness premises.
+- [checkCaptureEvents and traceValues](llp/0457-trace-capture.guide.md) check optional recording requirements and codec v1 payloads. Specify the fields whose identities matter to the property when reading a legacy word.
+- [jointProfile](llp/0458-joint-profiles.guide.md) provides StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts, LifetimeHistory and QueueSearch. Run `pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs` to exercise both bounds. Only an exact single binding with all its premises discharges the composition notice.
+
+An unrelated accepted replay can change the evidence label from
+`model only` to `model + real trace replay`. Read
+`claim.correspondence?.warnings` before using that label. The warnings
+are advisory and leave the label, caveats, profile count and verdict unchanged.
 
 ## Run conformance
 
@@ -587,6 +601,10 @@ for the caller assumptions and library examples.
 - [0452 · Tagged child history and keyed recovery](llp/0452-lifetime-history.explainer.md)
 - [0453 · Measuring state, reducer and hook cache behavior](llp/0453-hook-observations.explainer.md)
 - [0454 · Packed consumer verification, rounds 3 and 4](llp/0454-packed-verification.guide.md)
+- [0455 · Observing dependency caches, committed ref cells and custom comparisons](llp/0455-cache-observations.explainer.md)
+- [0456 · Root selection, interruption and fair Scheduler service](llp/0456-scheduler-environment.explainer.md)
+- [0457 · Capture events and preserve trace values](llp/0457-trace-capture.guide.md)
+- [0458 · Joint consumer profiles and premise discharge](llp/0458-joint-profiles.guide.md)
 
 ## Proof evidence
 

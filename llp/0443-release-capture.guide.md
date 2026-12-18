@@ -66,9 +66,11 @@ multiple readers by tree position is promised. A caller's optional
 The default projection is `String`. A custom `project(token)` must return
 a string. It is evaluated once per distinct token. Mapping the current
 store or the captured text back to that token would assume the result.
-Use `snapshotToken(value)` to encode object identity, null, NaN or signed
-zero into a single family of strings, booleans or safe integer tokens.
-Preserve Object.is classes, including distinct tokens for +0 and -0.
+For new captures the [versioned codec](0457-trace-capture.guide.md#b2)
+records object identity, null, NaN and signed zero. Use
+`snapshotToken(value)` for a custom projection or a legacy domain of
+strings, booleans or safe integers. Preserve Object.is classes,
+including distinct tokens for +0 and -0.
 The caller owns this mapping as in [LLP 0019](0019-external-store.explainer.md).
 The replay requires a final drain and checks a corrupted terminal text
 as well as the supplied word. An intermediate mismatch can be repaired
@@ -157,7 +159,10 @@ still surfaces the error. An uncaught render error fails either way.
 Remove the child and drain to check explicit disposal.
 Check listener counts after closure as well. Automatic root cleanup
 follows the last recorded row, so a teardown error can accompany otherwise
-valid rows. An unsubscribed write after a drain need not render and a
+valid rows. To retain those reports or require bounded checkpoints
+and a final listener count, see
+[capture events](0457-trace-capture.guide.md#b1).
+An unsubscribed write after a drain need not render and a
 later drain can still show the old text. Neither closure nor a finite
 microtask checkpoint promises future quiescence. See
 [the evidence example](0450-evidence.guide.md#b1).

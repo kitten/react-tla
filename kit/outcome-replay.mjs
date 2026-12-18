@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {check} from '../scripts/model/model-check.mjs';
 import {tlaTraceValue} from './host-replay.mjs';
+import {tagWord} from './trace-tags.mjs';
 
 const paths = {
   StoreBoundaryEnvironment: '../public/environments/StoreBoundaryEnvironment.tla',
@@ -9,15 +10,14 @@ const paths = {
     [name + 'Contract', '../public/contracts/' + name + 'Contract.tla'])),
 };
 
-function token(value) {
-  if (value === null || ['string', 'boolean'].includes(typeof value) ||
-      (Number.isSafeInteger(value) && !Object.is(value, -0))) return JSON.stringify(value);
-  throw new TypeError('Expected null, a string, a boolean or a safe integer payload');
-}
-
 // @ref LLP 0446#b1
 export async function replaySuspenseOutcomes(observations) {
   if (!Array.isArray(observations) || !observations.length) throw new TypeError('Supply a settled observation');
+  const tag = tagWord();
+  function token(value) {
+    if (value === null || ['string', 'boolean', 'number'].includes(typeof value)) return tag(value);
+    throw new TypeError('Expected null, a string, a boolean or a number payload');
+  }
   const word = observations.map(({outcome, expected, view, payload, boundary}) => {
     if (!['fulfilled', 'rejected'].includes(outcome) || typeof view !== 'string' ||
         typeof boundary !== 'boolean') throw new TypeError('Expected a fulfilled or rejected observation with view and boundary');

@@ -344,8 +344,15 @@ The next free question is Q90.
 | Q106 | <a id="q106"></a>Driver ruling subject to owner override. Leave `version` absent. [Q80](#q80) and the no-version clause of [Q91](#q91) stand. `pnpm pack` on the repository manifest fails with `ERR_PNPM_PACKAGE_VERSION_NOT_FOUND` because pnpm requires that field. Do not add or choose a `version` to satisfy the failure. A caller may pack a staged copy only by putting a transient version on that copy, never in the repository. That string is not a package version and is not recorded here. Supersede only Q91's unexpanded-stamp clause: before `pnpm pack`, write the 40-character `HEAD` into the staged `react-tla.sha`. The tarball then carries the revision with no `version` in the repository. `git archive` and `export-subst` stay as in Q91. This does not authorize publishing, a tag, or a visibility change. | [`scripts/pack-stamp.mjs`](../scripts/pack-stamp.mjs) writes the staged stamp. Replay reads it when the install has no checkout and no valid `gitHead`. |
 | Q107 | <a id="q107"></a>Driver ruling under [Q75](#q75) and [Q90](#q90), subject to owner override. Admit Activity visibility, effect edges, retained state and keyed lifetimes, default memo bailout eligibility and published props, ordinary reducer initialization and single-batch dispatch equivalence, and deferred-value publication. Keep internal explorers and comparator-specific observations outside the allow-list. A caller combining interfaces still supplies the joint scheduling premise. | [R-357](0022-activity.explainer.md#r-357), [R-358](0317-memoization.explainer.md#r-358), [R-359](0333-usereducer-bailout.explainer.md#r-359), [R-360](0021-transitions.explainer.md#r-360) and [LLP 0331](0331-contract-catalogue.guide.md) list the interfaces and limits. |
 | Q108 | <a id="q108"></a>Phil authorized widening the library surface on 18 Dec 2026 at 01:29 GMT (t206u). Extend store and transition observations, Suspense outcomes, Strict Mode replay and release capture. Admit context, refs, effects, error boundaries, hydration, render phase and child reconciliation. Supply checked compositions, conditional progress and tighter queue replay. Q107 remains in force for its original scope. | [LLP 0331](0331-contract-catalogue.guide.md) lists callable relations. [LLP 0446](0446-store-boundary.explainer.md) specifies the joint observations. |
+| Q109 | <a id="q109"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q109: keep the new capture events opt-in globally and only require them when a specific profile or replay asks for them”. | [Required event names and missing observations](0457-trace-capture.guide.md). |
+| Q110 | <a id="q110"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q110: promote dependency reuse, discard/restore, committed ref cells, and comparator-specific behaviour as bounded public guarantees”. “Q110a: frame dependency reuse and discard/restore as bounded observational guarantees on the checked React pin and release, explicitly noting React may evict caches outside the checked conditions” and “Q110b: require custom comparators to be pure and total on the bounded prop domain, with throwing modelled only in an explicit fault branch”. | [This supersedes the comparator exclusion in Q107 only at the named bounds](0455-cache-observations.explainer.md). |
+| Q111 | <a id="q111"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q111: promote root choice, transfer, preemption, scheduler, and progress obligations publicly as conditional guarantees gated by explicit fairness, clock, cancellation, arrival, delivery, and settlement premises”. “Q111a: default to weak fairness on scheduler and host steps, and require strong fairness only for the specific obligations that need it, named per profile”. | [The caller supplies the listed premises for each observation](0456-scheduler-environment.explainer.md). |
+| Q112 | <a id="q112"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q112: keep correspondence warnings advisory, leaving the label, caveats, profile count and verdict unchanged”. | [Read the correspondence warnings even when the grade passes](0450-evidence.guide.md). |
+| Q113 | <a id="q113"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q113: standardise a versioned, injective trace value codec for new traces; keep reading legacy words, and reject a legacy word only where it is ambiguous for the property being checked”. | [Versioned payloads and property-specific legacy checks](0457-trace-capture.guide.md). |
+| Q114 | <a id="q114"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q114: promote all six groups to joint public guarantees, each conditional on its listed premises, matching how Q110 and Q111 widened the surface”. | [Bounded joint profiles and their component projections](0458-joint-profiles.guide.md). |
+| Q115 | <a id="q115"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q115: the audit may discharge a joint premise only when a composition exactly matches one of the six promoted groups and every listed premise is supplied; anything else keeps the notice”. | [This replaces the earlier two environment exemptions](0458-joint-profiles.guide.md). |
 
-The next free question is Q109. Skip Q120, which is already allocated.
+The next free question is Q116. Skip Q120, which is already allocated.
 
 <!-- Ruling records -->
 
@@ -545,8 +552,13 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-385](0453-hook-observations.explainer.md#r-385),
 [R-386](0454-packed-verification.guide.md#r-386),
 [R-387](0454-packed-verification.guide.md#r-387),
-[R-388](0454-packed-verification.guide.md#r-388), and
-[R-389](0432-private-entries.explainer.md#r-389).
+[R-388](0454-packed-verification.guide.md#r-388),
+[R-389](0432-private-entries.explainer.md#r-389),
+[R-390](0455-cache-observations.explainer.md#r-390),
+[R-391](0456-scheduler-environment.explainer.md#r-391),
+[R-392](0457-trace-capture.guide.md#r-392),
+[R-393](0457-trace-capture.guide.md#r-393), and
+[R-394](0458-joint-profiles.guide.md#r-394).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -639,16 +651,16 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 15 |
 | UNDOCUMENTED | 18 |
-| INTENDED | 66 |
+| INTENDED | 69 |
 | Q69 checked bound | 97 |
-| MODEL-ERROR | 48 |
+| MODEL-ERROR | 50 |
 | CONTRACT-VIOLATION | 5 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **282** |
+| **Total** | **287** |
 
 ### REACT-BUG
 
@@ -763,6 +775,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-383](0451-commit-observations.explainer.md#r-383) | Internal group evidence. | Preserve the consumer coupling premise. |
 | [R-384](0452-lifetime-history.explainer.md#r-384) | Tagged lifetime histories. | Track retirement across return and replacement. |
 | [R-385](0453-hook-observations.explainer.md#r-385) | Hook observation profiles. | Separate body entry, publication and stored value. |
+| [R-390](0455-cache-observations.explainer.md#r-390) | Dependency, ref and comparator observations. | Separate cache restoration and comparator faults. |
+| [R-391](0456-scheduler-environment.explainer.md#r-391) | Conditional root choice and service. | Check transfer and cancellation separately from progress. |
+| [R-394](0458-joint-profiles.guide.md#r-394) | Six conditional joint profiles. | Require one exact binding and every listed premise. |
 
 ### Q69 checked bound
 
@@ -918,6 +933,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-387](0454-packed-verification.guide.md#r-387) | Public relation lookup. | Combine evidence for one definition and resolve environment operators. |
 | [R-388](0454-packed-verification.guide.md#r-388) | Package export lookup and profile staging. | Resolve printed exports and reuse identical staged files. |
 | [R-389](0432-private-entries.explainer.md#r-389) | Marker timing mixed earlier commits into a fresh scenario. | Trace only the marker root and reject a stale end time. |
+| [R-392](0457-trace-capture.guide.md#r-392) | Unmeasured teardown. | Require the events requested by each profile. |
+| [R-393](0457-trace-capture.guide.md#r-393) | Loss of identity in trace values. | Preserve versioned payload tags and detect ambiguous legacy comparisons. |
 
 ### CONTRACT-VIOLATION
 

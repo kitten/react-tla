@@ -62,11 +62,12 @@ NeverRevealed == view # "content"
 
 import {groupEvidence} from './group-evidence.mjs';
 
-test('each internal group identifies its observations, both profiles and transitive components', () => {
+test('each public group identifies its observations, both profiles and transitive components', () => {
   const groups = groupEvidence();
   expect(new Set(groups.map(g => g.module)).size).toBe(6);
   for (const group of groups) {
-    expect(group.scope).toBe('internal');
+    expect(group.scope).toBe('public');
+    expect(group.premises.length).toBeGreaterThan(1);
     expect(group.components.length).toBeGreaterThan(0);
     expect(group.observerDigest).toHaveLength(64);
     expect(new Set(group.checks.map(c => c.files.bounds)).size).toBe(2);

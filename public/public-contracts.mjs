@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { jointGroups, jointProfile } from './joint-profiles.mjs';
+export { jointGroups, jointProfile };
 import { moduleCode } from './module-code.mjs';
 import { normalizeDeclaredPremises } from './declared-premises.mjs';
+import { existsSync, realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { filesUnder, moduleImports, moduleIndex, read } from '../scripts/specs.mjs';
+import { filesUnder, moduleImports, moduleLibraries, moduleIndex, read } from '../scripts/specs.mjs';
 
 export const publicRoot = fileURLToPath(new URL('.', import.meta.url));
 export const library = fileURLToPath(new URL('../tree/l5/library-contracts/', import.meta.url));
@@ -34,6 +37,8 @@ export const contracts = Object.freeze({
   ReconcilerContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Request', 'Publication', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
 });
 export const environments = Object.freeze({
+  CacheObservationEnvironment: Object.freeze(['../public/environments', Object.freeze(['Reuse', 'RefCell', 'Discard', 'Restore', 'Compare', 'ComparatorFault'])]),
+  SchedulerEnvironment: Object.freeze(['../public/environments', Object.freeze(['RootChoice', 'Transfer', 'Preemption', 'RootTurn', 'TaskStart', 'Continuation', 'FairService', 'Progress'])]),
   ResourceAttemptEnvironment: Object.freeze(['../public/environments', Object.freeze(['Ticket', 'Replaces', 'Wake', 'Terminal', 'Cohort', 'Fallback'])]),
   HookObservationEnvironment: Object.freeze(['../public/environments', Object.freeze(['Mount', 'Value', 'Published', 'Entered', 'StableDispatch'])]),
   LifetimeEnvironment: Object.freeze(['../public/environments', Object.freeze(['NoKey', 'Key', 'Hole', 'Child', 'Frame', 'Live', 'Retirement', 'Step', 'History', 'Boundary'])]),
@@ -65,10 +70,29 @@ export const environments = Object.freeze({
     'Publish', 'RunLayout', 'RunPassive', 'RunPaint', 'Quiescent', 'Behavior',
   ])]),
 });
+// @ref LLP 0455#b3, LLP 0456#b4
+export const operatorPremises = Object.freeze({
+  CacheObservationEnvironment: Object.freeze({
+    Reuse: 'cacheStableInputs', RefCell: 'cacheStableInputs',
+    Discard: 'cacheStableInputs', Restore: 'cacheStableInputs',
+    Compare: 'comparatorPureTotal', ComparatorFault: 'comparatorFault',
+  }),
+  SchedulerEnvironment: Object.freeze({
+    RootChoice: 'schedulerRootInputs',
+    Transfer: 'schedulerLedger',
+    Preemption: 'schedulerCut schedulerCancellation',
+    RootTurn: 'schedulerRootInputs schedulerClock schedulerCancellation',
+    TaskStart: 'schedulerClock schedulerCancellation',
+    Continuation: 'schedulerClock schedulerCancellation',
+    FairService: 'schedulerWeakFairness',
+    Progress: 'schedulerWeakFairness schedulerClock schedulerCancellation schedulerFiniteArrivals schedulerDelivery schedulerSettlement',
+  }),
+});
 const standard = new Set(['Naturals', 'Integers', 'Sequences', 'FiniteSets']);
 const admitted = name => (Object.hasOwn(contracts, name)
   ? contracts[name]
-  : Object.hasOwn(environments, name) ? environments[name] : null);
+  : Object.hasOwn(environments, name) ? environments[name]
+  : Object.hasOwn(jointGroups, name) ? [jointGroups[name].directory, jointProfile(name).operators] : null);
 
 function dependencyHint(name) {
   return name === 'UseReducerBailout'
@@ -88,6 +112,7 @@ export function checkPublicBoundary(target = library) {
     const name = basename(file, '.tla');
     assert.ok(!local.has(name), `Duplicate local module: ${name}`);
     assert.ok(!Object.hasOwn(contracts, name), `Local module shadows public contract: ${name}`);
+    assert.ok(!Object.hasOwn(jointGroups, name), `Local module shadows joint group: ${name}`);
     if (Object.hasOwn(environments, name)) {
       const canonical = resolve(tree, environments[name][0], `${name}.tla`);
       assert.equal(resolve(file), canonical, `Local module shadows public environment: ${name}`);
@@ -96,11 +121,28 @@ export function checkPublicBoundary(target = library) {
   }
   const seen = new Set();
 
+  // The six shipped models own their private helpers. Do not admit those
+  // helpers as consumer imports, even after walking the group's closure.
+  const components = new Set();
   function check(name) {
     if (standard.has(name) || seen.has(name)) return;
     seen.add(name);
     const entry = admitted(name);
     assert.ok(local.has(name) || Boolean(entry), `Non-public dependency: ${name}${dependencyHint(name)}`);
+    if (Object.hasOwn(jointGroups, name)) {
+      const closure = [];
+      moduleLibraries(tree, index, resolve(tree, entry[0], name + '.tla'), closure);
+      for (const path of closure) {
+        const component = basename(path, '.tla');
+        if (Object.hasOwn(contracts, component)) components.add(component);
+        for (const file of files) {
+          const sibling = join(dirname(file), basename(path));
+          assert.ok(!existsSync(sibling) || realpathSync(sibling) === realpathSync(path),
+            'Local module shadows joint dependency: ' + component);
+        }
+      }
+      return;
+    }
     let source;
     if (local.has(name)) {
       const file = resolve(local.get(name));
@@ -131,6 +173,9 @@ export function checkPublicBoundary(target = library) {
     for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
       const allowed = admitted(targetModule);
       assert.ok(allowed, `Unexpected instance target: ${targetModule}${dependencyHint(targetModule)}`);
+      if (Object.hasOwn(jointGroups, targetModule)) {
+        assert.doesNotMatch(definitions, new RegExp(`\\b${alias}\\s*!\\s*\\w+\\s*!`), 'Private joint dependency');
+      }
       for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+)`, 'g'))) {
         assert.ok(allowed[1].includes(operator),
           `Non-public relation: ${targetModule}!${operator}. Public relations: ${allowed[1].join(', ')}`);
@@ -142,7 +187,7 @@ export function checkPublicBoundary(target = library) {
     }
   }
   for (const name of local.keys()) check(name);
-  return { modules: local.size, assumptions: [...seen].filter(name => Object.hasOwn(contracts, name)).sort() };
+  return { modules: local.size, assumptions: [...new Set([...seen, ...components])].filter(name => Object.hasOwn(contracts, name)).sort() };
 }
 
 const updateQueueTargets = new Set([
@@ -187,6 +232,7 @@ export function auditPublicBoundary(target = library, options = {}) {
     return group;
   }
 
+  const requiredPremises = [];
   const missingWindowModules = new Set();
   const missingCalculateModules = new Set();
   const missingCalculateTargets = new Set();
@@ -203,6 +249,26 @@ export function auditPublicBoundary(target = library, options = {}) {
         const pattern = new RegExp(`\\b${alias}\\s*!\\s*${operator}(?![\\w'])`);
         return [...scope].some(mod => pattern.test(localSources.get(mod)));
       };
+      for (const [operator, ids] of Object.entries(operatorPremises[targetModule] ?? {})) {
+        if (!references(operator)) continue;
+        const ref = targetModule === 'SchedulerEnvironment' ? '0456' : '0455';
+        for (const id of ids.split(' ')) {
+          if (declared.has(id)) continue;
+          const existing = requiredPremises.find(row => row.id === id);
+          if (existing) {
+            if (!existing.modules.includes(name)) existing.modules.push(name);
+            continue;
+          }
+          requiredPremises.push({
+            id, operator, modules: [name], contracts: [targetModule],
+            rule: 'LLP ' + ref, ref: ref + '#b' + ({
+              Reuse: 1, RefCell: 1, Discard: 2, Restore: 2, Compare: 3, ComparatorFault: 4,
+              RootChoice: 1, Transfer: 1, Preemption: 2, RootTurn: 3, TaskStart: 3, Continuation: 3, FairService: 4, Progress: 4,
+            })[operator],
+            reason: `Declare and justify ${id} for ${targetModule}!${operator} (LLP ${ref}).`,
+          });
+        }
+      }
       if (targetModule === 'StrictModeContract' && !references('Window')) {
         const residual = ['LayoutWrite', 'Resubscribe', 'TwoReaders', 'RenderWrite'].some(references);
         const mount = ['Event', 'Allows', 'Ordered', 'Offer', 'NoWindow', 'Follows'].some(references);
@@ -227,7 +293,6 @@ export function auditPublicBoundary(target = library, options = {}) {
     }
   }
 
-  const requiredPremises = [];
   if (missingWindowModules.size > 0 && !declared.has('noReplayWindowWrites')) {
     requiredPremises.push({
       id: 'noReplayWindowWrites',
@@ -297,22 +362,37 @@ export function auditPublicBoundary(target = library, options = {}) {
   }
 
   const notices = [];
-  // An application of one checked environment inherits its internal
-  // coupling. Mixing it with other interfaces still needs a premise.
+  // @ref LLP 0458#b2. A set of contract names loses multiplicity.
+  // Recognize the shipped binding verbatim, including constant substitutions.
+  // A consumer can append derived observations after the shared definitions.
   const interfaces = [...localSources.values()].flatMap(source =>
     moduleImports(source).filter(name => admitted(name)));
-  const joint = interfaces.length === 1 &&
-    ['StoreBoundaryEnvironment', 'TransitionSchedule'].includes(interfaces[0]);
-  if (boundary.assumptions.length > 1 && !joint) {
+  const groups = interfaces.filter(name => Object.hasOwn(jointGroups, name));
+  let joint;
+  if (files.length === 1 && interfaces.length === 1 && groups.length === 1) {
+    const group = groups[0];
+    const source = read(files[0]).replaceAll('\r\n', '\n');
+    for (const alternate of [false, true]) {
+      const {source: canonical, premises, bound, module} = jointProfile(group, alternate);
+      const header = canonical.slice(0, canonical.indexOf('===='));
+      if (basename(files[0], '.tla') !== module || !source.startsWith(header)) continue;
+      if (!source.trimEnd().endsWith('====') || /\b(?:INSTANCE|EXTENDS|MODULE|VARIABLES?|CONSTANTS?|ASSUME|AXIOM)\b/.test(source.slice(header.length))) continue;
+      if (premises.every(id => declared.has(id))) joint = {group, bound, premises};
+    }
+  }
+  if ((boundary.assumptions.length > 1 || groups.length) && !joint) {
     notices.push({
       id: 'multiContractComposition',
       contracts: boundary.assumptions,
       declared: declared.has('multiContractComposition'),
-      reason: 'Consumer composes multiple public contracts without a joint React scheduling contract; state and justify the cross-contract coupling premise explicitly.',
+      ...(groups.length ? {groups, missing: [...new Set(groups.flatMap(name => jointGroups[name].premises))].filter(id => !declared.has(id))} : {}),
+      reason: groups.length ? 'Use one unmodified jointProfile binding with all its listed premises. Other compositions remain caller-owned.' :
+        'Consumer composes multiple public contracts without a joint React scheduling contract; state and justify the cross-contract coupling premise explicitly.',
     });
   }
 
   return {
+    ...(joint ? {joint} : {}),
     modules: boundary.modules,
     assumptions: boundary.assumptions,
     requiredPremises,

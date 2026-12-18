@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { checkModule } from '../scripts/checker.mjs';
 import { replayWordTrace, tlaTraceValue } from './host-replay.mjs';
+import { recordedCodec, restoreValue, traceValues } from './trace-tags.mjs';
 
 const modules = Object.fromEntries(['ExternalStoreContract.tla', 'StrictModeContract.tla'].map(file =>
   [file, readFileSync(new URL('../public/contracts/' + file, import.meta.url), 'utf8')]));
@@ -12,19 +13,20 @@ function tokenType(value) {
 }
 
 // @ref LLP 0443#b1
-export function storeReplayModel(rows, project) {
+export function storeReplayModel(rows, project, raw = rows) {
   const table = new Map();
   let kind;
-  for (const row of rows) {
+  for (const [i, row] of rows.entries()) {
     if (typeof row.text !== 'string' || row.snapshots.length !== 1 ||
         !Object.is(row.snapshot, row.snapshots[0])) {
       throw new TypeError('Store replay requires one recorded reader and committed text on every row');
     }
     kind ??= tokenType(row.snapshot);
-    for (const token of [row.snapshot, ...row.gap]) {
+    for (const [j, token] of [row.snapshot, ...row.gap].entries()) {
       if (tokenType(token) !== kind) throw new TypeError('Use a single TLA value kind for snapshot tokens');
       if (!table.has(token)) {
-        const text = project(token);
+        const value = j ? raw[i].gap[j - 1] : raw[i].snapshot;
+        const text = project(restoreValue(value, token));
         if (typeof text !== 'string') throw new TypeError('project must return the expected text');
         table.set(token, text);
       }
@@ -67,11 +69,17 @@ NeverAccepted == cursor # Len(Word) \/ ~(\A i \in 1..Len(Word) : Valid(i))
   };
 }
 
-export function replayStoreTrace({ rows, reactVersion, project = String, reactTlaRevision }) {
-  const model = storeReplayModel(rows, project);
+// @ref LLP 0457#b2
+export function replayStoreTrace({ rows, reactVersion, project = String, reactTlaRevision,
+  events, requiredEvents, codec = recordedCodec(rows), valueFields = [] }) {
+  // Treat snapshot, the reader list and the StrictMode window as one alphabet.
+  // A projected legacy token can still be used with its original domain.
+  if (codec || valueFields.includes('snapshot')) valueFields = ['snapshot', 'snapshots', 'gap', 'gapTrace'];
+  const model = storeReplayModel(traceValues({rows, codec}, valueFields), project, rows);
   const last = rows.at(-1);
   const replay = replayWordTrace({
-    rows, reactVersion, reactTlaRevision, projection: 'drained', ...model, checkModule,
+    rows, reactVersion, reactTlaRevision, events, requiredEvents, codec, valueFields,
+    projection: 'drained', ...model, checkModule,
     properties: ['StoreAgreement'],
     faults: { StoreAgreement: (_, tampered) => model.renderModule(tampered) },
     tamperedRows: rows.with(-1, { ...last, text: last.text + '!' }),

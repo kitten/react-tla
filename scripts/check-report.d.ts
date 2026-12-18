@@ -73,6 +73,7 @@ interface EvidenceFiles {
   bounds: string;
 }
 export interface ConsumerClaim {
+  joint?: import('../public/public-contracts.js').AuditBoundaryResult['joint'];
   correspondence?: {
     files: (EvidenceFiles | null)[];
     distinctBounds: number;

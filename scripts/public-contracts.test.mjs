@@ -129,12 +129,14 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     }
     expect(Object.keys(environments).sort()).toEqual([
       'ActionQueueEnvironment',
+      'CacheObservationEnvironment',
       'CommitObservationEnvironment',
       'ExternalStoreEnvironment',
       'HookObservationEnvironment',
       'LifetimeEnvironment',
       'ResourceAttemptEnvironment',
       'RootEnvironment',
+      'SchedulerEnvironment',
       'StoreAttemptEnvironment',
       'StoreBoundaryEnvironment',
       'SuspenseEnvironment',

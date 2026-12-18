@@ -9,7 +9,8 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { moduleCode } from '../public/module-code.mjs';
-import { isCapturedRows } from './release-capture.mjs';
+import { checkCaptureEvents, isCapturedRows } from './release-capture.mjs';
+import { replayValues } from './trace-tags.mjs';
 import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
 
 const exec = promisify(execFile);
@@ -350,6 +351,7 @@ export function replayLibraryTrace({
   model,
   config,
   rows,
+  events, requiredEvents = [], codec, valueFields,
   checkModule,
   libraries = [],
   reactVersion,
@@ -438,8 +440,16 @@ export function replayLibraryTrace({
     return fail(`Replay trace must end with a "drained" row (got "${lastKind}")`, { lastKind, drainedCount });
   }
 
+  const requirements = checkCaptureEvents({rows, events}, requiredEvents);
+  if (!requirements.pass) return fail(requirements.reason, {lastKind, drainedCount});
+  let values;
+  try {
+    values = replayValues({rows, codec, valueFields});
+  } catch (error) {
+    return fail(error.message, {lastKind, drainedCount});
+  }
   const configText = readFileSync(config);
-  const witnessSource = tlaTraceValue(rows);
+  const witnessSource = tlaTraceValue(values.rows);
 
   return withScratch(prefix, scratch => {
     const file = join(scratch, 'LibraryReplay.tla');
@@ -566,6 +576,7 @@ export function replayWordTrace({
   properties,
   faults,
   rows,
+  events, requiredEvents = [], codec, valueFields,
   tamperedRows,
   checkModule,
   modules = {},
@@ -682,8 +693,16 @@ export function replayWordTrace({
   }
 
   const { consumerVerdict, modelVerdict, stageProfile } = loadCheckReport();
-  const goodWord = tlaTraceValue(rows);
-  const tamperedWord = tlaTraceValue(tamperedRows);
+  const requirements = checkCaptureEvents({rows, events}, requiredEvents);
+  if (!requirements.pass) return fail(requirements.reason, {lastKind, drainedCount});
+  let values;
+  try {
+    values = replayValues({rows, codec, valueFields, tamperedRows});
+  } catch (error) {
+    return fail(error.message, {lastKind, drainedCount});
+  }
+  const goodWord = tlaTraceValue(values.rows);
+  const tamperedWord = tlaTraceValue(values.tamperedRows);
   const requiredStates = Math.max(rows.length + 1, minStates ?? 2);
 
   return withScratch(prefix, scratch => {

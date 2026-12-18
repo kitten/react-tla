@@ -76,3 +76,9 @@
 {"cfg":"tree/l2/reconciler/CommitTicket.cfg","verdict":"pass","status":0,"generated":94,"distinct":94,"ruling":"R-382"}
 {"cfg":"tree/l2/reconciler/LifetimeHistory.alt.cfg","verdict":"pass","status":0,"generated":41,"distinct":21,"ruling":"R-384"}
 {"cfg":"tree/l2/reconciler/LifetimeHistory.cfg","verdict":"pass","status":0,"generated":59,"distinct":29,"ruling":"R-384"}
+{"cfg":"tree/l0/hook-dispatch/CacheObservations.cfg","verdict":"pass","status":0,"generated":534,"distinct":534,"ruling":"R-390"}
+{"cfg":"tree/l0/hook-dispatch/CacheObservations.alt.cfg","verdict":"pass","status":0,"generated":324,"distinct":324,"ruling":"R-390"}
+{"cfg":"tree/l0/scheduler/SchedulerEnvironmentCheck.cfg","verdict":"pass","status":0,"generated":46,"distinct":46,"ruling":"R-391"}
+{"cfg":"tree/l0/scheduler/SchedulerEnvironmentCheck.alt.cfg","verdict":"pass","status":0,"generated":49,"distinct":49,"ruling":"R-391"}
+{"cfg":"tree/l0/scheduler/SchedulerProgress.cfg","verdict":"pass","status":0,"generated":422,"distinct":174,"ruling":"R-391"}
+{"cfg":"tree/l0/scheduler/SchedulerProgress.alt.cfg","verdict":"pass","status":0,"generated":520,"distinct":216,"ruling":"R-391"}

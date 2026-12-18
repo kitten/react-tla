@@ -333,6 +333,7 @@ function consumerBoundary(options, reasons) {
       claim.assumptions = audit.assumptions;
       claim.premises = audit.declaredPremises;
       claim.notices = audit.notices;
+      if (audit.joint) claim.joint = audit.joint;
       for (const { id, reason } of audit.requiredPremises) reasons.push(`${id}: ${reason}`);
     } else {
       reasons.push('modelFiles must be a directory path or non-empty array of .tla file paths');

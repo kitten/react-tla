@@ -1,7 +1,8 @@
-// @ref LLP 0450#b2
-// Internal experiment. One encoder owns all reference identities for the complete word.
-export function tagWord() {
-  const refs = new Map();
+// @ref LLP 0457#b2
+export const traceCodecVersion = 1;
+
+// Reference numbers belong to one word, including its negative control.
+function encoder(refs, next) {
   return function tag(value, path = '$') {
     if (value === null) return 'null:';
     switch (typeof value) {
@@ -12,9 +13,120 @@ export function tagWord() {
       case 'bigint': return 'bigint:' + value;
       case 'object':
       case 'function':
-        if (!refs.has(value)) refs.set(value, refs.size);
-        return 'ref:' + refs.get(value);
+        if (!refs.has(value)) refs.set(value, 'ref:' + next++);
+        return refs.get(value);
       default: throw new TypeError(path + ': unsupported ' + typeof value);
     }
   };
+}
+
+export function tagWord() {
+  return encoder(new WeakMap(), 0);
+}
+
+const recorded = new WeakMap();
+export function rememberCodec(rows, codec) {
+  recorded.set(rows, codec);
+}
+export function recordedCodec(rows) {
+  return recorded.get(rows);
+}
+
+function legacyTag(tag, value, path) {
+  if (['throws', 'unset', 'none'].includes(value)) {
+    throw new TypeError(path + ': ambiguous legacy marker "' + value + '" may denote a status or payload, recapture with codec v1');
+  }
+  if (typeof value === 'boolean' || typeof value === 'string' ||
+      Number.isSafeInteger(value) && value !== 0) return tag(value, path);
+  const collision = value === 0 ? '-0 and 0' : 'non-integers (including NaN and 1.5), nullish values or references';
+  throw new TypeError(path + ': ambiguous legacy word for Object.is (' + collision + '), recapture with codec v1');
+}
+
+// JSON erases the sign of zero, replaces nonfinite numbers and array
+// undefined entries with null and drops undefined record fields.
+export function restoreValue(value, encoded) {
+  if (value === 0 && encoded === 'number:-0') return -0;
+  if (value === null) {
+    if (encoded === 'undefined:') return undefined;
+    if (encoded === 'number:NaN') return NaN;
+    if (encoded === 'number:Infinity') return Infinity;
+    if (encoded === 'number:-Infinity') return -Infinity;
+  }
+  return value;
+}
+
+function validateTag(tag, value, encoded, path) {
+  const valid = typeof value === 'object' && value !== null
+    ? typeof encoded === 'string' && /^ref:(0|[1-9]\d*)$/.test(encoded) && Number.isSafeInteger(Number(encoded.slice(4)))
+    : encoded === tag(restoreValue(value, encoded), path);
+  if (!valid) throw new TypeError(path + ': missing or inconsistent trace value tag');
+  return encoded;
+}
+
+function mapField(row, field, convert) {
+  if (field === 'snapshots' || field === 'gap') {
+    return row[field].map((value, index) => convert(value, index));
+  }
+  if (field === 'gapTrace') {
+    return row[field].map(([op, value], index) =>
+      [op, op === 'render' || op === 'publish' ? convert(value, index) : value]);
+  }
+  return convert(row[field]);
+}
+
+// A field is a payload slot. The recorder also owns three sequences of
+// payload slots. Keep operations, callback names and row structure intact.
+export function replayValues({rows, codec = recorded.get(rows), valueFields = [], tamperedRows}) {
+  if (codec !== undefined) {
+    if (codec?.version !== traceCodecVersion) throw new TypeError('Unsupported trace codec version ' + codec?.version);
+    if (!Array.isArray(codec.rows) || codec.rows.length !== rows.length) throw new TypeError('Trace codec row count mismatch');
+    if (recorded.has(rows) && recorded.get(rows) !== codec) throw new TypeError('Trace codec does not belong to captured rows');
+  }
+  if (!Array.isArray(valueFields) || valueFields.some(field => typeof field !== 'string' || !field || field === 'kind')) {
+    throw new TypeError('valueFields must name trace payload fields');
+  }
+  if (!valueFields.length) return {rows, tamperedRows};
+
+  const refs = new WeakMap();
+  let next = 0;
+  const tag = tagWord();
+  function project(row, i, mutate) {
+    const result = {...row};
+    for (const field of valueFields) {
+      const path = 'rows[' + i + '].' + field;
+      const tags = codec?.rows[i];
+      // Keep the recorded tag for unchanged slots, even after a lossy JSON round trip.
+      if (mutate && rows[i] && Object.hasOwn(row, field) === Object.hasOwn(rows[i], field) &&
+          Object.is(row[field], rows[i][field])) {
+        if (Object.hasOwn(projected[i], field)) result[field] = projected[i][field];
+        continue;
+      }
+      if (!Object.hasOwn(row, field) && (mutate || !tags || !Object.hasOwn(tags, field))) {
+        if (!['snapshots', 'gap', 'gapTrace'].includes(field)) result[field] = 'missing:';
+        continue;
+      }
+      const encoded = mapField(row, field, (value, index) => {
+        const location = index === undefined ? path : path + '[' + index + ']';
+        if (mutate) return mutate(value, location);
+        if (!codec) return legacyTag(tag, value, location);
+        const slot = tags?.[field];
+        const token = validateTag(tag, value, index === undefined ? slot : slot?.[index], location);
+        if (token.startsWith('ref:')) {
+          if (refs.has(value) && refs.get(value) !== token) throw new TypeError(location + ': inconsistent reference');
+          refs.set(value, token);
+          next = Math.max(next, Number(token.slice(4)) + 1);
+        }
+        return token;
+      });
+      Object.defineProperty(result, field, {value: encoded, enumerable: true, writable: true, configurable: true});
+    }
+    return result;
+  }
+  const projected = rows.map((row, i) => project(row, i));
+  const mutate = encoder(refs, next);
+  return {rows: projected, tamperedRows: tamperedRows?.map((row, i) => project(row, i, mutate))};
+}
+
+export function traceValues({rows, codec}, valueFields) {
+  return replayValues({rows, codec, valueFields}).rows;
 }

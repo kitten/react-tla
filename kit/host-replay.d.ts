@@ -1,4 +1,6 @@
 import type { CheckModuleResult } from '../scripts/checker.js';
+import type { CaptureRequirements } from './release-capture.js';
+import type { TraceValuesOptions } from './trace-tags.js';
 import type { ConsumerClaim, ConsumerPropertySpec, ConsumerVerdictResult, StateCounts } from '../scripts/check-report.js';
 
 export type TraceOrigin = 'captured in this process' | 'supplied by caller';
@@ -16,7 +18,7 @@ export type CheckModuleFn = (
   libraries?: readonly string[],
 ) => CheckModuleResult;
 
-export interface ReplayLibraryTraceOptions {
+export interface ReplayLibraryTraceOptions extends CaptureRequirements, TraceValuesOptions {
   model: string;
   config: string;
   rows: readonly ObservationRow[];
@@ -55,7 +57,7 @@ export type WordFaultSpec =
       modules?: Record<string, string | Uint8Array>;
     };
 
-export interface ReplayWordTraceOptions {
+export interface ReplayWordTraceOptions extends CaptureRequirements, TraceValuesOptions {
   model: string;
   renderModule: (word: string) => string;
   safetyConfig: string;
