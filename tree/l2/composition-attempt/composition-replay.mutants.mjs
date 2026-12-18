@@ -5,6 +5,18 @@ const fault = (name, property, find, replace, config = 'CompositionReplay.cfg') 
 export default [
   fault('replay-ref-stays-attached', 'RefReplay',
     '/\\ L!Detach', '/\\ UNCHANGED ref'),
+  fault('replay-layout-cleanup-follows-ref-cleanup', 'RefEffectOrder',
+    '!.stage = "detach", !.trace = Append(@, <<"cleanup", LayoutEvent.id>>)]\n' +
+      '       [] run.stage = "replay-passive-clean" ->\n' +
+      '             run\' = [run EXCEPT !.stage = "write", !.watching = FALSE,\n' +
+      '                     !.trace = Append(@, <<"cleanup", PassiveEvent.id>>)]',
+    '!.stage = "detach"]\n' +
+      '       [] run.stage = "replay-passive-clean" ->\n' +
+      '             run\' = [run EXCEPT !.stage = "write", !.watching = FALSE,\n' +
+      '                     !.trace = @ \\o <<<<"cleanup", LayoutEvent.id>>, <<"cleanup", PassiveEvent.id>>>>]'),
+  fault('replay-incoherent-mount-stalls-publication', 'DriverCanAdvance',
+    '!.reads = Append(@, run.snapshot)',
+    '!.reads = Append(@, IF Mounting /\\ Len(run.reads) = 1 THEN Written ELSE run.snapshot)'),
   fault('replay-publishes-stale-pair', 'StrictRoot',
     '!.reads = Append(@, run.snapshot)', '!.reads = Append(@, 0)'),
   fault('replay-omits-ordinary-layout-setup', 'OrdinaryCallbacks',
@@ -19,6 +31,12 @@ export default [
   fault('replay-passive-reader-invents-refresh', 'StrictRoot',
     '!.queued = reader = "store" /\\ run.snapshot # visible.storeReads[1]',
     '!.queued = reader # "none" /\\ run.snapshot # visible.storeReads[1]', 'CompositionReplay.alt.cfg'),
+  fault('replay-drops-gap-write', 'MountWindow',
+    '!.snapshot = IF reader = "none" THEN @ ELSE Written', '!.snapshot = @'),
+  fault('replay-hides-passive-window', 'MountWindow',
+    'IF ~Mounting \\/ run.snapshot = value THEN K!NoWindow',
+    'IF ~Mounting \\/ run.snapshot = value \\/ reader = "effect" THEN K!NoWindow',
+    'CompositionReplay.alt.cfg'),
   fault('replay-forgets-seen-service', 'SeenPublishes',
     '!.queued = reader = "store" /\\ run.snapshot # visible.storeReads[1]',
     '!.queued = FALSE', 'CompositionReplay.alt.cfg'),

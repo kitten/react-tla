@@ -16,10 +16,10 @@ a refinement for arbitrary React schedules.
 
 | Pair | Disposition | Checked conditional claim |
 | --- | --- | --- |
-| KL | joint | CompositionReplay#RefReplay follows one callback ref through ordinary attach and development cleanup and reattach on the same host. The ref word is separate from the StrictMode effect word. |
+| KL | joint | CompositionReplay#RefReplay follows one callback ref through attach, development cleanup and reattach on the same host. CompositionReplay#RefEffectOrder ties the ref changes to the exact effect prefixes on both sides of each ref step. |
 | KM | joint | CompositionAttempt#MemoVisit and CompositionAttempt#StrictVisit distinguish the equal-input skip from ordinary and doubled body entry on a retained memo target. CompositionAttempt#OnlyCompletedTicket binds the word consumed by the StrictMode offer to the completed walk. |
 | KP | joint | CompositionAttempt#StrictVisit, CompositionAttempt#ResumeKeepsVisits and CompositionAttempt#OnlyCompletedTicket bind both development entries to one unit and the consumed word to the completed walk. CompositionAttempt#JournalKeepsVisits preserves earlier visits across resume, unwind and restart. |
-| KR | joint | CompositionReplay#OrdinaryCallbacks checks the exact root callback ledger at each phase. CompositionReplay#StrictRoot and CompositionReplay#ReplayFramesRoot align the StrictMode offer with the publication and frame the replay. CompositionReplay#SeenPublishes checks the separately serviced publication for the snapshot written in the replay gap. |
+| KR | joint | CompositionReplay#OrdinaryCallbacks, CompositionReplay#StrictRoot and CompositionReplay#ReplayFramesRoot align ordinary callbacks, publication and replay. CompositionReplay#MountWindow checks the actual offer against the configured write. CompositionReplay#DriverCanAdvance checks each nonterminal cut, and CompositionReplay#SeenPublishes checks the serviced follow-up publication. |
 | MP | joint | CompositionAttempt#MemoVisit checks the empty body word and pruned descendants of a skipped target. On entered paths any further visits in the projected chain are host-only. |
 | MU | joint | CompositionAttempt#MemoVisit and CompositionAttempt#ReducerVisit use the same retained reducer cell and selected work. A selected equal-state dispatch enters once and leaves the host unchanged. |
 | PU | joint | CompositionAttempt#ReducerVisit and CompositionAttempt#OnlyCompletedTicket keep the ordinary render-phase rerender inside its unit. The completed ticket alone supplies the reducer state and frame count, even after a whole-walk retry. |
@@ -146,7 +146,12 @@ the descendant host ref cleanup. At that detach cut the L slot is clear with
 no owed cleanup, even though the function lifetime and host instance survive.
 Reappearance attaches the same instance before the function's layout setup
 and opens a fresh cleanup obligation. Render entries do not write the ref.
-The host ref word is checked independently of the function effect word.
+At the ordinary attach the function effect prefix is empty. At replay
+detach it is exactly ordinary layout setup, ordinary passive setup and
+replayed layout cleanup. At reattach it also includes replayed passive
+cleanup. The check requires the same prefix on both sides of each
+physical ref change or ref log append, so an effect in the same step as
+a ref change cannot supply an earlier observation.
 
 This profile admits neither actual deletion nor ref replacement or retarget
 during replay. A callback ref returning cleanup takes the cleanup branch of
@@ -154,6 +159,8 @@ during replay. A callback ref returning cleanup takes the cleanup branch of
 have separate observations in [LLP 0017](0017-refs.explainer.md).
 
 TLA tree/l2/composition-attempt/CompositionReplay.tla#RefReplay
+
+TLA tree/l2/composition-attempt/CompositionReplay.tla#RefEffectOrder
 
 ### B7: Keep replay outside ordinary root publication and link the store follow-up
 
@@ -188,6 +195,12 @@ two reader slots share the post-replay service window and any refresh demand
 coalesces before the next publication.
 The alternate also admits a hand-written passive subscription with no fresh
 read on subscribe. It misses the write and leaves the original screen.
+When the mount offer is recorded, the window check derives the expected
+snapshot and outcome from the configured reader and written token. It
+compares both the actual source snapshot and the offered window to that
+expectation. A store reader must report `seen`, the passive reader must
+report `missed`, and the no-write case must report `NoWindow`. The
+check continues to bind the stored mount offer during the follow-up.
 The subsequent store update uses the existing container request receipt and
 the same child lifetime. It supplies a new generation and new reads, whose
 value is bound to the mount's measured gap write rather than inferred from
@@ -199,23 +212,33 @@ TLA tree/l2/composition-attempt/CompositionReplay.tla#StrictRoot
 
 TLA tree/l2/composition-attempt/CompositionReplay.tla#OrdinaryCallbacks
 
+TLA tree/l2/composition-attempt/CompositionReplay.tla#MountWindow
+
 TLA tree/l2/composition-attempt/CompositionReplay.tla#ReplayFramesRoot
 
 ### B8: Separate readiness and service
 
+KR's `DriverCanAdvance` is a state safety check for an enabled
+nonstuttering successor at every nonterminal stage, including
+publication before any mount offer exists. A torn two-slot sample would
+disable publication there. The enabledness check makes this stalled
+prefix observable even with deadlock checking off.
+
 KR's `SeenPublishes` is progress. Under [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111),
 the model uses `WF_vars(Next)` for its single serialized driver after external
 selection, stable store input and lack of competing work. On the seen path the
-recheck has already queued work independently of the progress check. Each
-nonterminal stage has a continuously enabled successor when the caller
-services that stage, including a second sample whose action grows the read
-word. Every such step advances the finite pipeline, including paint of the
+recheck has already queued work independently of the progress check. A
+stage held by stuttering retains its enabled successor. Each nonstuttering
+step advances the finite pipeline, with the two sample steps advancing by
+growing the read word. Service includes paint of the
 second frame. There is a fair extension that reaches the finished state and
 then stutters. The missed reader has no seen antecedent. The coverage does
 not transfer this WF to an arbitrarily preempted React task. Paint here is
 the R observation of a laid-out generation, with a caller-selected
 serialization after passive service. The source tests record host frames
 and drain without observing browser paint.
+
+TLA tree/l2/composition-attempt/CompositionReplay.tla#DriverCanAdvance
 
 TLA tree/l2/composition-attempt/CompositionReplay.tla#SeenPublishes
 
@@ -337,7 +360,7 @@ Run both profiles of each module and keep the timing and state records.
 mkdir -p .scratch
 pnpm check --only CompositionAttempt --only CompositionAttempt.alt \
   --only CompositionReplay --only CompositionReplay.alt \
-  --timings-json .scratch/composition-wave-2-follow-up.json
+  --timings-json .scratch/composition-wave-2-replay-follow-up.json
 pnpm test scripts/composition-attempt.test.mjs
 ```
 
@@ -348,7 +371,7 @@ pnpm test scripts/composition-attempt.test.mjs
 | [CompositionReplay.cfg](../tree/l2/composition-attempt/CompositionReplay.cfg) | Store reader and no-write controls; development and production where no gap write occurs. | 59 / 59 |
 | [CompositionReplay.alt.cfg](../tree/l2/composition-attempt/CompositionReplay.alt.cfg) | Also a missed passive subscriber, with written token two instead of one. | 79 / 79 |
 
-Everystate 0.4.7 rejected all nineteen controls through the named checks.
+Everystate 0.4.7 rejected all twenty-three controls through the named checks.
 
 - The [attempt controls](../tree/l2/composition-attempt/composition-attempt.mutants.mjs)
   insert a false host body, visit a host descendant after a memo skip, omit
@@ -371,6 +394,14 @@ Everystate 0.4.7 rejected all nineteen controls through the named checks.
   before the ordinary mount passive setup. `OrdinaryCallbacks` rejects
   the resulting ledger at the phase cut even though R accepts either
   altered list.
+- Moving the replayed layout cleanup after the physical ref detach
+  preserves the final separate effect and ref words. `RefEffectOrder`
+  rejects the effect prefix at the detach edge. An inconsistent second
+  mount sample reaches publication and disables it before any seen
+  obligation exists. `DriverCanAdvance` rejects that nonterminal cut.
+  Advancing past the gap write without changing the snapshot and hiding
+  the alternate passive reader's window after a real write both reach
+  the mount offer. `MountWindow` rejects both offers.
 - The remaining replay faults leave the ref attached in the replay gap,
   publish a coherent stale pair on the second frame, write replay into the
   ordinary root ledger, schedule a missed reader, or drop service for the
