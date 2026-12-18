@@ -5,6 +5,9 @@ const change = (name, property, find, replace, alternate = false) => ({
 });
 
 export default [
+  change('truncate the first deferred cut before losing the ticket to sync', 'CaptureUsesSubmissionCut',
+    'LET cut == Len(queue) + 1',
+    'LET cut == IF arrival = "paused" /\\ UnsentUrgent /\\ root = "d1" THEN Len(queue) ELSE Len(queue) + 1', true),
   change('resume paused cohort despite urgent arrival', 'WorkClassAndPreemption',
     '~Preempt /\\ arrival = "sealed" /\\ P!Resume', 'P!Resume'),
   change('drop the second deferred class from the capture', 'WorkClassAndPreemption',
@@ -13,6 +16,11 @@ export default [
     'packet.owner = slot.owner /\\ slot.seal = NoSeal', 'packet.ids = slot.ids /\\ slot.seal = NoSeal', true),
   change('replace content with fallback on blocked deferred work', 'SelectedViewAndOwner',
     'ELSE IF slot.root = Sync THEN "fallback" ELSE view.view', 'ELSE "fallback"'),
+  change('keep the old live view on the last ready publication', 'SelectedViewAndOwner',
+    "view' = ViewFrame(kind, ready)",
+    "view' = IF Len(queue) = Urgent /\\ completed' = DOMAIN queue THEN view ELSE ViewFrame(kind, ready)"),
+  change('seal an invented reply for a ticket that received none', 'SealUsesReceivedReply',
+    'LET received == slot.reply', 'LET received == IF slot.reply = NoReply THEN ReplyFor(slot) ELSE slot.reply'),
   change('report submitted IDs as applied instead of the selected receipts', 'AppliedReceiptsAndResult',
     'R!Publication(RootFrame(acknowledged\'), <<>>)', 'R!Publication(RootFrame(DOMAIN queue), <<>>)'),
   change('show a queue receipt as a result without a sealed reply', 'AppliedReceiptsAndResult',
