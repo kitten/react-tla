@@ -11,8 +11,12 @@ l2/composition-attempt/composition-attempt.mutants.mjs:attempt-skip-keeps-host-t
 l2/composition-attempt/composition-attempt.mutants.mjs:attempt-skips-equal-dispatch	l2/composition-attempt/CompositionAttempt.cfg	ReducerVisit
 l2/composition-attempt/composition-attempt.mutants.mjs:attempt-start-erases-unwound-visits	l2/composition-attempt/CompositionAttempt.alt.cfg	JournalKeepsVisits
 l2/composition-attempt/composition-attempt.mutants.mjs:attempt-unwind-erases-discarded-visits	l2/composition-attempt/CompositionAttempt.cfg	JournalKeepsVisits
+l2/composition-attempt/composition-replay.mutants.mjs:replay-drops-gap-write	l2/composition-attempt/CompositionReplay.cfg	MountWindow
 l2/composition-attempt/composition-replay.mutants.mjs:replay-forgets-seen-service	l2/composition-attempt/CompositionReplay.alt.cfg	SeenPublishes
+l2/composition-attempt/composition-replay.mutants.mjs:replay-hides-passive-window	l2/composition-attempt/CompositionReplay.alt.cfg	MountWindow
+l2/composition-attempt/composition-replay.mutants.mjs:replay-incoherent-mount-stalls-publication	l2/composition-attempt/CompositionReplay.cfg	DriverCanAdvance
 l2/composition-attempt/composition-replay.mutants.mjs:replay-inserts-ordinary-passive-cleanup	l2/composition-attempt/CompositionReplay.alt.cfg	OrdinaryCallbacks
+l2/composition-attempt/composition-replay.mutants.mjs:replay-layout-cleanup-follows-ref-cleanup	l2/composition-attempt/CompositionReplay.cfg	RefEffectOrder
 l2/composition-attempt/composition-replay.mutants.mjs:replay-logs-effects-as-root-callbacks	l2/composition-attempt/CompositionReplay.cfg	ReplayFramesRoot
 l2/composition-attempt/composition-replay.mutants.mjs:replay-omits-ordinary-layout-setup	l2/composition-attempt/CompositionReplay.cfg	OrdinaryCallbacks
 l2/composition-attempt/composition-replay.mutants.mjs:replay-passive-reader-invents-refresh	l2/composition-attempt/CompositionReplay.alt.cfg	StrictRoot

@@ -49,7 +49,7 @@ and public exports. It checks the assignment, local property references,
 primary and alternate profiles and recorded state counts. It executes
 the composition models and their mutation controls afresh. Every joint
 row must match its own property set in the register. The [control inventory](composition/controls.tsv)
-binds each of the 249 required mutations to its identity, configuration
+binds each of the 253 required mutations to its identity, configuration
 and violated property, including the six reused controls. The runner
 checks the violation before reporting the control as passed. The full
 suite additionally exercises the witness tests. Use
@@ -218,12 +218,12 @@ runtime claims.
     "JN": "CompositionWork#ContextStoreFrame",
     "JQ": "CompositionWork#ContextQueueFrame",
     "JR": "CompositionContext#RootProtocol CompositionContext#RootReads",
-    "KL": "CompositionReplay#RefReplay",
+    "KL": "CompositionReplay#RefEffectOrder CompositionReplay#RefReplay",
     "KM": "CompositionAttempt#MemoVisit CompositionAttempt#OnlyCompletedTicket CompositionAttempt#StrictVisit",
     "KN": "StoreReplay#ListenerOwnership StoreReplay#RefreshHandoff StoreReplay#ReplayObservations",
     "KO": "StoreReplay#ReplayBatch StoreReplay#ReplayPublications",
     "KP": "CompositionAttempt#JournalKeepsVisits CompositionAttempt#OnlyCompletedTicket CompositionAttempt#ResumeKeepsVisits CompositionAttempt#StrictVisit",
-    "KR": "CompositionReplay#OrdinaryCallbacks CompositionReplay#ReplayFramesRoot CompositionReplay#SeenPublishes CompositionReplay#StrictRoot",
+    "KR": "CompositionReplay#DriverCanAdvance CompositionReplay#MountWindow CompositionReplay#OrdinaryCallbacks CompositionReplay#ReplayFramesRoot CompositionReplay#SeenPublishes CompositionReplay#StrictRoot",
     "KU": "ReplayBatchComposition#ReplayBatch",
     "KW": "ReplayBatchComposition#RenderCommitBoundary",
     "LS": "HiddenView#PublicationHandoff HiddenView#RefHandoff HiddenView#ViewAndOwner",
