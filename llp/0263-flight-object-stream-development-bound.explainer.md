@@ -288,11 +288,13 @@ has the fresh empty view in the ready prefix or in the first ready
 record after the blocked head. The development B7 stream has it in
 the prefix. In each stream the Blob input follows local close.
 
-Each placement crosses a cut just after the `o0,` comma or uncut
-delivery with live or post-EOF default demand. All eight production and
-four development traces passed. At the cut no definition had been
-dispatched. The next nonempty input installed a fulfilled Uint8Array
-under the distinct wire ID before its referring owner was dispatched.
+Every trace splits delivery after the root and after the owner. Each
+placement runs with and without an additional cut just after the `o0,`
+comma, with live and post-EOF default demand. All eight production and
+four development traces passed. At the additional cut no definition
+had been dispatched. With either delivery schedule the input containing
+the owner installed a fulfilled Uint8Array under the distinct wire ID
+before dispatching the referring owner.
 The observer checks that exact object at drain, one owner dispatch,
 ordered native controller enqueues and all reads through done. The
 blocked successor waits behind the head. No extra handle item appears.

@@ -684,7 +684,7 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | Ruling and evidence | Observation or scope | Recorded disposition | Status |
 | --- | --- | --- | --- |
 | [R-100](0259-flight-paired-stream-isolation.explainer.md#r-100) | The fixed adapter passes 628 paired drains. Shared delivery detaches a retained view. | No general isolation premise. Row 70 gets zero public or model credit. | EVIDENCE-GAP |
-| [R-101](0263-flight-object-stream-development-bound.explainer.md#r-101) | Empty owned views initialize before referring model dispatch in twelve traces. | Record three placements with cut and uncut delivery, live and late demand. Direct empty items are separate. | RECORDED |
+| [R-101](0263-flight-object-stream-development-bound.explainer.md#r-101) | Empty owned views initialize before referring model dispatch in twelve traces. | Record three placements with and without an extra header cut, each with live and late demand. Direct empty items are separate. | RECORDED |
 | [R-102](0093-flight-wire.explainer.md#r-102) | Identical producer errors can leave readers with different consumed prefixes. | Equal offsets agree in 40 traces. R-094 distinguishes unequal completed observations. No whole-row credit. | RECORDED |
 
 ### Coverage ruling
