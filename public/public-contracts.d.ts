@@ -1,4 +1,7 @@
 export type PublicContractName =
+  | 'ActivityContract'
+  | 'MemoContract'
+  | 'UseReducerContract'
   | 'ExternalStoreContract'
   | 'SuspenseContract'
   | 'TransitionsContract'

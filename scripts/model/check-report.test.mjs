@@ -11,7 +11,7 @@ import { finishSlices, profileCuts, rows, sliceEdges } from '../flight/shared/pr
 import {
   assertListedViolation, checkBound, checkConformance, checkDemandTrace, checkedTraceOutput,
   checkReplayLog, everystateArgs, failureReport, headline, modelVerdict,
-  mutantVerdict, namedViolation, pool, reportProfile, stateCounts,
+  mutantVerdict, namedViolation, pool, reportProfile, stageProfile, stateCounts,
 } from '../check-report.mjs';
 
 const pass = [
@@ -629,4 +629,13 @@ test('explicit quick selection includes the deep model and only its own controls
   const selected = rows.filter(row => row[4] === 'UpdateQueueRefinement');
   expect(selected.length).toBeGreaterThan(1);
   expect(rows.filter(row => row[1] === 'run')).toEqual(selected);
+});
+
+test('stageProfile creates missing parents and protects an existing profile', () => {
+  withScratch('rtla-stage-', dir => {
+    const profile = join(dir, 'evidence', 'example', 'pristine');
+    const file = stageProfile(profile, 'Sample', 'first', 'cfg');
+    expect(() => stageProfile(profile, 'Sample', 'other', 'cfg')).toThrow(/EEXIST/);
+    expect(readFileSync(file, 'utf8')).toBe('first');
+  });
 });

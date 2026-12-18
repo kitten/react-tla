@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { reactTlaRevision as readRevision, recordedTraceOrigin } from '../kit/host-replay.mjs';
 import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from '../kit/replay-validation.mjs';
 import { normalizeDeclaredPremises } from '../public/declared-premises.mjs';
@@ -124,6 +124,7 @@ export const namedViolation = (property, kinds = 'Invariant|Temporal property') 
   new RegExp('^Error: (' + kinds + ') ' + property + ' (is|was) violated', 'm');
 
 export function stageProfile(dir, name, source, config, helpers = {}) {
+  mkdirSync(dirname(dir), { recursive: true });
   mkdirSync(dir);
   const file = join(dir, name + '.tla');
   writeFileSync(file, source);

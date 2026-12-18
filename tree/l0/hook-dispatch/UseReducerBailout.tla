@@ -206,4 +206,18 @@ ValuePreserved ==
   kind # "dispatch" \/
     (IF pending = "queued" THEN class # "upEq" \/ stored = "nine"
      ELSE ~Equal(class) \/ stored = Base(class))
+
+InitializeArgument(arg) == IF arg = "four" THEN "eight" ELSE "fortytwo"
+ReduceAction(value, action) ==
+  IF action = "sentinel" THEN "nine" ELSE Offer(action, value)
+Public == INSTANCE UseReducerContract WITH Initialize <- InitializeArgument, Reduce <- ReduceAction
+
+\* @ref LLP 0333#b5
+ContractEquivalence ==
+  IF kind = "dispatch" THEN
+    LET actions == IF pending = "queued" THEN <<"sentinel", class>> ELSE <<class>>
+    IN Public!Dispatch(site, Base(class), actions, stored, renders, frames)
+  ELSE IF kind = "mount" /\ class \in {"plain", "storeFn", "init", "callInit"}
+       THEN Public!Mount(InitialArg(class), class \in {"init", "callInit"}, calls, stored)
+       ELSE TRUE
 ====

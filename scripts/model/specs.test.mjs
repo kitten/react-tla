@@ -332,6 +332,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   const head = headRevision(repoRoot);
   expect(read(join(repoRoot, 'react-tla.sha')).trim()).toBe('$Format:%H$');
   expect(JSON.parse(read(join(repoRoot, 'package.json')))).not.toHaveProperty('version');
+  expect(() => writeRevisionStamp(repoRoot, head)).toThrow('staged copy');
   writeRevisionStamp(staged, head);
   const stagedManifestPath = join(staged, 'package.json');
   const stagedManifest = JSON.parse(read(stagedManifestPath));
@@ -397,6 +398,10 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   const model = execBin(['check', '--only', profile]);
   expect(model.status, model.stderr).toBe(0);
   expect(model.stdout).toContain('PASS SelectorStore.alt');
+  expect(model.stdout).toContain('Selected checks passed.');
+  const checkHelp = execBin(['check', '--help']);
+  expect(checkHelp.stdout).toContain('react-tla check [model options]');
+  expect(checkHelp.stdout).not.toContain('pnpm check');
 
   for (const [key, expected] of [
     ['useState', 'Summary  useState'],
@@ -408,7 +413,9 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     ['R-001', 'Ruling  R-001'],
     ['Q75', 'Decision  Q75'],
     ['Q90', 'Decision  Q90'],
-    ['pin-refresh', 'Flight  pin-refresh'],
+    ['pin-refresh', 'React pin comparison'],
+    ['flight/pin-refresh', 'Flight  pin-refresh'],
+    ['key', 'ChildLifetimeSuspense.cfg'],
     ['update-queue/eager-after-yield/release/production/mutation', 'LLP 0010#b4'],
   ]) {
     const res = execBin(['explain', key]);

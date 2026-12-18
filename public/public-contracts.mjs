@@ -9,9 +9,12 @@ export const publicRoot = fileURLToPath(new URL('.', import.meta.url));
 export const library = fileURLToPath(new URL('../tree/l5/library-contracts/', import.meta.url));
 export const tree = fileURLToPath(new URL('../tree/', import.meta.url));
 export const contracts = Object.freeze({
+  ActivityContract: Object.freeze(['../public/contracts', Object.freeze(['Display', 'Effects', 'Retain', 'Lifetime'])]),
+  MemoContract: Object.freeze(['../public/contracts', Object.freeze(['CanBailOut', 'Props'])]),
+  UseReducerContract: Object.freeze(['../public/contracts', Object.freeze(['Mount', 'Dispatch'])]),
   ExternalStoreContract: Object.freeze(['../public/contracts', Object.freeze(['Request', 'Reads'])]),
   SuspenseContract: Object.freeze(['../public/contracts', Object.freeze(['Content', 'ShowContent'])]),
-  TransitionsContract: Object.freeze(['../public/contracts', Object.freeze(['Pending'])]),
+  TransitionsContract: Object.freeze(['../public/contracts', Object.freeze(['Pending', 'Deferred'])]),
   SuspenseTransitionsContract: Object.freeze(['../public/contracts', Object.freeze(['Allows', 'Frame'])]),
   UpdateQueueContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Submit', 'Publish', 'Calculate', 'AcknowledgeNoops', 'Behavior'])]),
   StrictModeContract: Object.freeze(['../public/contracts', Object.freeze(['Event', 'Allows', 'Ordered', 'Offer', 'NoWindow', 'Window', 'Follows'])]),

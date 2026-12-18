@@ -349,10 +349,25 @@ function profileSelector(cfg) {
     addon ? `--addon ${addon} --only ` : '--only ');
 }
 
+// Prefer a checked profile for the named API over a shared prerequisite.
+const primaryProfiles = new Map(Object.entries({
+  useState: 'UseStateBailout', useReducer: 'UseReducerBailout',
+  useContext: 'ContextObjectIs', useDeferredValue: 'DeferredObjectIs',
+  useOptimistic: 'OptimisticPassthrough', memo: 'MemoRows',
+  flushSync: 'DOMEntry', useLayoutEffect: 'DOMEntry', useEffect: 'RenderCommit',
+  Suspense: 'Suspense', Activity: 'ActivityContract',
+}));
+
+const passiveReplay = [
+  '  Passive order  0040#b4 · live-update and delete-subtree · R-073',
+  '  Release  pnpm exec react-tla conformance --source release --mode production --host mutation --leaf render-commit',
+];
+
 function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapLinks) {
   const scopes = new Set(list.map(item => item.scope));
   const profiles = new Set(properties.flatMap(row => row.checkedProfiles));
-  const first = [...profiles].find(cfg => !isManualConfig(cfg) && !cfg.endsWith('.trace.cfg'));
+  const runnable = [...profiles].filter(cfg => !isManualConfig(cfg) && !cfg.endsWith('.trace.cfg'));
+  const first = runnable.find(cfg => basename(cfg) === primaryProfiles.get(name) + '.cfg') ?? runnable[0];
   const command = first ? 'check ' + profileSelector(first) : `explain '${ruleKeys[0] ?? [...rulingIds][0]}'`;
   const none = ruleKeys.length
     ? 'none (no mapped contract is a public library interface under Q75 and Q90)'
@@ -366,6 +381,9 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
     `  Standard environment  ${environments.map(env => env.module).join(', ') || 'none'}`,
     `  Evidence  ${count(ruleKeys.length, 'rule')} · ${count(rulingIds.size, 'ruling')} · ${count(profiles.size, 'profile')} checked at bounds`,
     `  Run  pnpm exec react-tla ${command}`,
+    ...(['useLayoutEffect', 'flushSync'].includes(name) ? ['  Layout flushSync  0407#b2 · DOMEntry#FlushCallback'] : []),
+    ...(name === 'useEffect' ? passiveReplay : []),
+    ...(name === 'Suspense' ? ['  Replacement  pnpm exec react-tla check --only l2/reconciler/ChildLifetimeSuspense.cfg'] : []),
     ...gapLinks,
     '',
   ];
@@ -419,6 +437,7 @@ function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
     for (const rk of seenRules) {
       const llpId = rk.split('#')[0];
       for (const entry of pubByLlp.get(llpId) ?? []) {
+        if (!entry.premises?.includes(rk)) continue;
         if (!seenPublic.has(entry.module)) {
           seenPublic.add(entry.module);
           matchedPublic.push(entry);
@@ -454,6 +473,7 @@ function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
       for (const entry of matchedPublic) {
         const exportSuffix = entry.packageExport ? `  (export: ${entry.packageExport})` : '';
         out.push(`  Public contract  ${entry.module}  ${entry.path}${exportSuffix}`);
+        out.push('  Public relations  ' + entry.admittedRelations.join(', '));
         for (const env of contractEnvironments[entry.module] ?? []) {
           const envExport = env.exportPath ? `  (export: ${env.exportPath})` : '';
           out.push(`  ${env.label}  ${env.module}  ${env.path}${envExport}`);
@@ -1076,8 +1096,10 @@ export async function proofLookup(options = {}) {
 
   function flightResult(key) {
     const entry = flightCases.get(key);
-    const result = [`Flight  ${key}  scripts/${entry.script}`, 'pnpm flight --describe ' + key,
-      'Checks  ' + Object.keys(entry.checks).join(', ')];
+    const result = key === 'pin-refresh' && !options.workspace
+      ? ['Flight  pin-refresh · R-157', ...flightComparison]
+      : [`Flight  ${key}  scripts/${entry.script}`, 'pnpm flight --describe ' + key,
+        'Checks  ' + Object.keys(entry.checks).join(', ')];
     if (!citations.has(key)) {
       result.push(...flightContext(key, models.get(key), rules, rulings), 'Unbound: no direct LLP recipe');
     }
@@ -1112,6 +1134,39 @@ export async function proofLookup(options = {}) {
     ];
   }
 
+  const flightComparison = [
+    '  Model  pnpm exec react-tla check --only l4/flight-wire/FlightSurrogate.cfg',
+    '  Live  pnpm exec react-tla compare-flight <path-to-.react>',
+    '  Inputs  Stamped React and Flight builds plus local react, react-dom and react-server-dom-webpack at 19.3.1.',
+  ];
+  const pinComparison = [
+    'React pin comparison  ' + read(join(root, 'react.sha')).trim() + ' · React 19.3.1',
+    'Selected recorded differences. Use explain with the ruling ID for scope and evidence.',
+    ...['R-157', 'R-031', 'R-210', 'R-214', 'R-241'].flatMap(id => {
+      const { scope, disposition } = categories.get(id);
+      return [id + '  ' + scope + ' ' + disposition, '  ' + rulingEntries.get(id)[1]];
+    }),
+    ...flightComparison,
+    '  Flight case  pnpm exec react-tla explain flight/pin-refresh',
+    '  Model history  conformance/pin-refresh-bound-evidence.ndjson',
+  ];
+  const identity = [
+    'Child identity and reconciliation · LLP 0442 · checked at bounds',
+    '  Run  pnpm exec react-tla check --only l2/reconciler/ChildLifetime.cfg --only l2/reconciler/ChildLifetime.alt.cfg',
+    '  Suspense  pnpm exec react-tla check --only l2/reconciler/ChildLifetimeSuspense.cfg',
+    '  Limits  Named rewrites and short arrays. No arbitrary tree depth, server portal hydration,',
+    '          nested Suspense shell selection or state guarantees for duplicate keys.',
+    '  Related  0025#b2 keyed siblings · 0316#b1 normalization · 0410#b3 experimental optimisticKey',
+    '           0023#b6 error boundaries · Key (capital K) Flow declaration only',
+    ...[...coverage.values()].filter(([title]) => title.startsWith('Gap  ') && title.includes(' · identity · '))
+      .map(([title, scope, basis]) => title.split('  ')[1].split(' ')[0] + '  ' + scope.slice(7) + ' · ' + basis.slice(7)),
+    '  Inspect  pnpm exec react-tla explain coverage/identity',
+  ];
+  const guides = new Map([
+    ['key', identity], ['identity', identity], ['reconciliation', identity],
+    ['pin-refresh', pinComparison], ['flight/pin-refresh', flightResult('pin-refresh')],
+  ]);
+
   function lookup(key) {
     let canonical = key;
     if (/^(?:tree|public)\/(?:[\w-]+\/)+\w+\.tla#\w+$/.test(canonical)) {
@@ -1129,7 +1184,8 @@ export async function proofLookup(options = {}) {
 
     const matches = [];
     if (coverage.has(key)) matches.push({ kind: 'coverage', lines: coverage.get(key) });
-    if (flightCases.has(key)) matches.push({ kind: 'flight', lines: flightResult(key) });
+    if (guides.has(key)) matches.push({ kind: 'guide', lines: guides.get(key) });
+    if (key !== 'pin-refresh' && flightCases.has(key)) matches.push({ kind: 'flight', lines: flightResult(key) });
 
     if (rules.has(canonical)) matches.push({ kind: 'rule', lines: ruleResult(rules.get(canonical)) });
 
@@ -1171,7 +1227,9 @@ export async function proofLookup(options = {}) {
     if (matches.length > 1) {
       throw new Error(`Ambiguous proof key: ${key} (matches ${matches.map(m => m.kind).join(', ')})`);
     }
-    const result = matches[0].lines;
+    const result = ['0040#b4', '0040#b6', 'R-073', 'RenderCommitContract#Passive'].includes(key)
+      ? [matches[0].lines[0], ...passiveReplay, ...matches[0].lines.slice(1)]
+      : matches[0].lines;
     const provenance = result.findIndex(line =>
       /^(?:Category|Contract source tag|  Non-DOCUMENTED provenance|  Source tag)  /.test(line));
     return provenance < 0 ? result : result.toSpliced(provenance + 1, 0, provenanceNote);
@@ -1179,7 +1237,7 @@ export async function proofLookup(options = {}) {
 
   const checkProof = checkProofIndex(docs, { validateFixtures: true });
   lookup.unknownProof = key => {
-    const near = nearKeys(key, [coverage, flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries, decisionEntries]);
+    const near = nearKeys(key, [guides, coverage, flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries, decisionEntries]);
     const displayKey = key.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ');
     const message = [`Unknown proof: ${displayKey}`, ...conformanceHints(key, checkProof)];
     if (near.length) message.push(`Did you mean: ${near.join(', ')}?`);

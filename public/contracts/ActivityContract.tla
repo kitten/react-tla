@@ -18,6 +18,12 @@ Effects(before, modes, layout, effect) ==
   /\ layout = Lifecycle(before, Visible(modes))
   /\ effect = Lifecycle(before, Visible(modes))
 Retain(before, changes, after) == after = Apply(before, changes)
+\* @ref LLP 0022#r-357
+Lifetime(previousKey, nextKey, previousToken, nextToken, retired) ==
+  /\ previousToken \notin retired
+  /\ nextToken \notin retired
+  /\ (previousKey = nextKey) = (previousToken = nextToken)
+
 Paired(outside, inside) == outside = inside
 
 Event(kind, args) == [kind |-> kind, args |-> args]

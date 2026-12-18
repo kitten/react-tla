@@ -4,6 +4,60 @@
   "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
   "contracts": [
     {
+      "module": "ActivityContract",
+      "path": "public/contracts/ActivityContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
+      "llps": [
+        "0022"
+      ],
+      "owningLlp": "0022",
+      "imports": [
+        "Integers",
+        "Sequences"
+      ],
+      "configs": [
+        "tree/l0/activity/ActivityContract.alt.cfg",
+        "tree/l0/activity/ActivityContract.cfg"
+      ],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/activity.tla",
+      "admittedRelations": [
+        "Display",
+        "Effects",
+        "Retain",
+        "Lifetime"
+      ],
+      "callableRelations": [
+        "Display",
+        "Effects",
+        "Retain",
+        "Lifetime"
+      ],
+      "shape": "observation predicate",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0022#model",
+        "0022#b1",
+        "0022#b2",
+        "0022#b3",
+        "0022#r-357"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Display": "Display(modes, shown)",
+        "Effects": "Effects(before, modes, layout, effect)",
+        "Retain": "Retain(before, changes, after)",
+        "Lifetime": "Lifetime(previousKey, nextKey, previousToken, nextToken, retired)"
+      },
+      "nonGuarantees": [
+        "Retain covers admitted integer increments within one child lifetime. The caller supplies prior visibility, stable effects, matching parent and types, and the retired token history.",
+        "No hidden-work deadline, Strict Mode replay or joint scheduling guarantee."
+      ]
+    },
+    {
       "module": "ExternalStoreContract",
       "path": "public/contracts/ExternalStoreContract.tla",
       "directory": "public/contracts",
@@ -47,6 +101,46 @@
       "nonGuarantees": [
         "Does not enforce snapshot comparison beyond abstract Object.is tokens: JavaScript snapshot-to-token projection stays caller-owned.",
         "Does not schedule renders, guarantee store subscription delivery timing, or couple with other public contracts."
+      ]
+    },
+    {
+      "module": "MemoContract",
+      "path": "public/contracts/MemoContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
+      "llps": [
+        "0317"
+      ],
+      "owningLlp": "0317",
+      "imports": [],
+      "configs": [],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/memo.tla",
+      "admittedRelations": [
+        "CanBailOut",
+        "Props"
+      ],
+      "callableRelations": [
+        "CanBailOut",
+        "Props"
+      ],
+      "shape": "observation predicate",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0317#model",
+        "0317#b2",
+        "0317#b4"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DERIVED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "CanBailOut": "CanBailOut(previous, incoming, oldRef, nextRef, hasWork)",
+        "Props": "Props(previous, incoming, oldRef, nextRef, hasWork, rendered, observed)"
+      },
+      "nonGuarantees": [
+        "Default comparison of enumerable own string props on a retained component. The caller supplies Object.is identity tokens, ref equality, selected work and the parent publication.",
+        "Eligibility permits a skip. No exact render count, custom comparator or joint scheduling guarantee."
       ]
     },
     {
@@ -307,7 +401,8 @@
       "premises": [
         "0044#boundary-contract",
         "0044#model",
-        "0044#b5"
+        "0044#b5",
+        "0044#b7"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "DOCUMENTED",
@@ -341,27 +436,32 @@
       "publicLibraryInterface": true,
       "packageExport": "react-tla/contracts/transitions.tla",
       "admittedRelations": [
-        "Pending"
+        "Pending",
+        "Deferred"
       ],
       "callableRelations": [
-        "Pending"
+        "Pending",
+        "Deferred"
       ],
       "shape": "observation predicate",
       "directionOfUse": "environment of library model",
       "premises": [
         "0021#model",
         "0021#b1",
-        "0021#b2"
+        "0021#b2",
+        "0021#b4"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "DOCUMENTED",
       "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
       "operatorSignatures": {
-        "Pending": "Pending(started, unfinished, shown)"
+        "Pending": "Pending(started, unfinished, shown)",
+        "Deferred": "Deferred(kind, previous, input, initial, shown)"
       },
       "nonGuarantees": [
         "Safety observation predicate only: does not guarantee when or whether a started transition completes.",
-        "Does not couple pending flags with Suspense fallback visibility or update-queue lane selection."
+        "Does not couple pending flags with Suspense fallback visibility or update-queue lane selection.",
+        "Deferred takes initial, urgent or background publications. The caller classifies each observation and owns debounce timing and response ordering."
       ]
     },
     {
@@ -422,34 +522,50 @@
       ]
     },
     {
-      "module": "ActivityContract",
-      "path": "tree/l0/activity/ActivityContract.tla",
-      "directory": "tree/l0/activity",
-      "level": "l0",
+      "module": "UseReducerContract",
+      "path": "public/contracts/UseReducerContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
       "llps": [
-        "0022"
+        "0333"
       ],
-      "owningLlp": "0022",
+      "owningLlp": "0333",
       "imports": [
-        "Integers",
+        "Naturals",
         "Sequences"
       ],
-      "configs": [
-        "tree/l0/activity/ActivityContract.alt.cfg",
-        "tree/l0/activity/ActivityContract.cfg"
+      "configs": [],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/use-reducer.tla",
+      "admittedRelations": [
+        "Mount",
+        "Dispatch"
       ],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
-      "shape": "observation offer",
-      "directionOfUse": "internal model refinement and composition",
+      "callableRelations": [
+        "Mount",
+        "Dispatch"
+      ],
+      "shape": "observation predicate",
+      "directionOfUse": "environment of library model",
       "premises": [
-        "0022#model"
+        "0333#model",
+        "0333#b1",
+        "0333#b2",
+        "0333#b3",
+        "0333#b4",
+        "0333#b5"
       ],
       "safetyOrProgress": "safety",
-      "sourceTag": "TESTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "sourceTag": "DERIVED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Mount": "Mount(arg, lazy, calls, stored)",
+        "Dispatch": "Dispatch(site, previous, actions, stored, renders, frames)"
+      },
+      "nonGuarantees": [
+        "Ordinary mount and one isolated measured batch. The caller supplies pure Initialize and Reduce operators, ordered actions and Object.is identity tokens.",
+        "No Strict Mode replay, action admission, scheduling, interruption or rebase guarantee."
+      ]
     },
     {
       "module": "ChildReconcileContract",

@@ -2,7 +2,7 @@ const local = (name, property, find, replace) => ({
   name: `activity-${name}`, property, file: 'Activity.tla', find, replace,
 });
 const publicRule = (name, property, kind, config) => ({
-  name: `activity-public-${name}`, property, file: 'ActivityContract.tla', config,
+  name: `activity-public-${name}`, property, file: '../../../public/contracts/ActivityContract.tla', config,
   find: "Offer(e) == Allows(e) /\\ observation' = e",
   replace: `Offer(e) == (Allows(e) \\/ e.kind = "${kind}") /\\ observation' = e`,
 });
@@ -18,7 +18,7 @@ export default [
   local('keep-tag-after-lane-completes', 'ClearTagOnCompletion', '@ /\\ state.lane # lane', '@'),
   {
     name: 'activity-public-ignore-third-boundary', property: 'PublicDisplay',
-    file: 'ActivityContract.tla', config: 'ActivityContract.alt.cfg',
+    file: '../../../public/contracts/ActivityContract.tla', config: 'ActivityContract.alt.cfg',
     find: "Offer(e) == Allows(e) /\\ observation' = e",
     replace: `Offer(e) == Allows(e) /\\ observation' =
       IF (IF e.kind = "display" THEN Len(e.args[1]) = 3 ELSE FALSE)

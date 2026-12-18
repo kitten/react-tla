@@ -13,6 +13,7 @@ Usage
   react-tla explain <key>          Look up an API, proof or coverage gap.
   react-tla check [suite|options]   Run model checks. Use --list for profiles.
   react-tla conformance [options]   Compare a React build or adapter with the models.
+  react-tla compare-flight <dir>    Replay R-157 with a stamped .react directory.
 
 Examples that need no React source build
   react-tla explain useState
@@ -61,7 +62,9 @@ Read-only lookup for one exact, case-sensitive key (no lookup flags):
   Model property        SelectorStore#FreshSelection, tree/.../Module.tla#Prop
   Contract operator     UpdateQueueContract#Publish, SuspenseContract#ShowContent
   Ruling or decision    R-001, R-158, Q75, Q90
-  Flight case ID        pin-refresh, ...
+  Child identity        key, identity, reconciliation
+  React pin comparison  pin-refresh
+  Flight case ID        flight/pin-refresh, late-pipe-witness, ...
   Conformance check ID  update-queue/eager-after-yield/release/production/mutation`;
 
 function isHelpArg(arg) {
@@ -109,6 +112,29 @@ export async function runCli(
   }
 
   const [command, ...rest] = argv;
+  if (command === 'compare-flight') {
+    const help = 'Usage: react-tla compare-flight <path-to-.react>\n' +
+      'Requires pnpm build react and pnpm build flight in the source workspace.\n' +
+      'In this project run pnpm add react@19.3.1 react-dom@19.3.1 react-server-dom-webpack@19.3.1';
+    if (rest.length === 1 && isHelpArg(rest[0])) {
+      stdout(help);
+      return 0;
+    }
+    if (rest.length !== 1 || rest[0].startsWith('-')) {
+      stderr(help);
+      return 1;
+    }
+    try {
+      const { compareFlight } = await import('../scripts/flight/compare.mjs');
+      stdout(JSON.stringify(compareFlight(rest[0]), null, 2));
+      return 0;
+    } catch (error) {
+      stderr(error.message);
+      stderr(help);
+      return 1;
+    }
+  }
+
   if (command === 'conformance') {
     if (rest.some(isHelpArg)) {
       stdout(conformanceUsage);
@@ -181,6 +207,7 @@ export async function runCli(
     const { error, status } = runInherited({
       executable: process.execPath,
       argv: [checkSuite, ...resolveCheckArgs(rest)],
+      env: { ...process.env, REACT_TLA_BIN: '1' },
       cwd: new URL('../', import.meta.url),
     });
     if (error) {

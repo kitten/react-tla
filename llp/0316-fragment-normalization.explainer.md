@@ -10,6 +10,10 @@ Check which outer sibling description reaches the existing reconciliation
 contract when one child is wrapped in a Fragment. The checked profile
 has one keyed stateful child.
 
+[LLP 0442 B4](0442-child-lifetime.explainer.md#b4) separately replays
+ref-bearing and keyed descendants, mixed siblings and the explicit
+empty-string key.
+
 ## Behaviour
 
 ### B1: Unwrap one unkeyed Fragment without a ref at the top

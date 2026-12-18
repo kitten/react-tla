@@ -13,11 +13,12 @@ Every `*Contract.tla` module under `public/contracts/` and `tree/` appears once 
 The catalogue is separate from the public library allow-list in
 [public-contracts.mjs](../public/public-contracts.mjs)
 and separate from the internal shared-field boundary table in
-@ref LLP 0005#b1. Eight contract modules are public library interfaces:
+@ref LLP 0005#b1. Eleven contract modules are public library interfaces. They include
 `ExternalStoreContract`, `SuspenseContract`, `TransitionsContract`, and
 `SuspenseTransitionsContract` from the initial library-contracts boundary, plus
 `UpdateQueueContract`, `StrictModeContract`, `RenderCommitContract`, and
-`ReconcilerContract` under Q75. Every other contract module, including
+`ReconcilerContract` under Q75, and `ActivityContract`, `MemoContract` and
+`UseReducerContract` under Q107. Every other contract module, including
 `HostConfigContract`, is marked `not a library interface`.
 
 ## Reading the columns
@@ -33,7 +34,7 @@ and separate from the internal shared-field boundary table in
   `renderer, host, or transport refinement`, or for `internal proof reduction`.
 - **Premises** lists the LLP anchors that govern the contract's profile, rules,
   or boundary assumptions.
-- **Safety or progress** describes the contract module itself. All eight public
+- **Safety or progress** describes the contract module itself. All eleven public
   library interfaces are `safety` contracts and place no deadline on publication
   (`Reconciler.tla` checks `Starvation` separately from `ReconcilerContract`).
   Only `StarvationContract` and `ScheduleReductionContract` define progress
@@ -48,13 +49,15 @@ and separate from the internal shared-field boundary table in
 
 | Module | Directory | Callable relations | Shape | Direction of use | Premises | Safety or progress | Source tag | Owning LLP | React pin |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `ActivityContract` | `tree/l0/activity` | not a library interface | observation offer | internal model refinement and composition | @ref LLP 0022#model | safety | `TESTED` | [0022](0022-activity.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `ActivityContract` | `public/contracts` | `Display`, `Effects`, `Retain`, `Lifetime` | observation predicate | environment of library model | @ref LLP 0022#model, @ref LLP 0022#b1, @ref LLP 0022#b2, @ref LLP 0022#b3, @ref LLP 0022#r-357 | safety | `TESTED` | [0022](0022-activity.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ChildReconcileContract` | `tree/l0/child-reconcile` | not a library interface | observation offer | internal model refinement and composition | @ref LLP 0025#model | safety | `COMMENTED` | [0025](0025-child-reconcile.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ChildrenContract` | `tree/l0/children-traversal` | not a library interface | stateless relation | internal model refinement and composition | @ref LLP 0315#model | safety | `TESTED` | [0315](0315-children-traversal.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `CommitPhaseContract` | `tree/l0/commit-phase` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0015#boundary-contract, @ref LLP 0015#model | safety | `COMMENTED` | [0015](0015-commit-phase.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ContextContract` | `tree/l0/context` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0018#model | safety | `COMMENTED` | [0018](0018-context.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `EffectsContract` | `tree/l0/effects` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0016#model | safety | `COMMENTED` | [0016](0016-effects.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ErrorBoundariesContract` | `tree/l0/error-boundaries` | not a library interface | observation offer | internal model refinement and composition | @ref LLP 0023#model | safety | `TESTED` | [0023](0023-error-boundaries.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `MemoContract` | `public/contracts` | `CanBailOut`, `Props` | observation predicate | environment of library model | @ref LLP 0317#model, @ref LLP 0317#b2, @ref LLP 0317#b4 | safety | `DERIVED` | [0317](0317-memoization.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `UseReducerContract` | `public/contracts` | `Mount`, `Dispatch` | observation predicate | environment of library model | @ref LLP 0333#model, @ref LLP 0333#b1, @ref LLP 0333#b2, @ref LLP 0333#b3, @ref LLP 0333#b4, @ref LLP 0333#b5 | safety | `DERIVED` | [0333](0333-usereducer-bailout.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ExternalStoreContract` | `public/contracts` | `Request`, `Reads` | observation predicate | environment of library model | @ref LLP 0019#model, @ref LLP 0019#b1, @ref LLP 0019#b3, @ref LLP 0019#r-001 | safety | `DOCUMENTED` | [0019](0019-external-store.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `HydrationContract` | `tree/l0/hydration` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0076#model | safety | `COMMENTED` | [0076](0076-hydration.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `RefsContract` | `tree/l0/refs` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0017#model | safety | `COMMENTED` | [0017](0017-refs.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
@@ -63,7 +66,7 @@ and separate from the internal shared-field boundary table in
 | `SchedulerContract` | `tree/l0/scheduler` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0012#model | safety | `COMMENTED` | [0012](0012-scheduler.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `StrictModeContract` | `public/contracts` | `Event`, `Allows`, `Ordered`, `Offer`, `NoWindow`, `Window`, `Follows` | observation offer | environment of library model | @ref LLP 0024#model, @ref LLP 0024#b1, @ref LLP 0024#b2, @ref LLP 0024#b3, @ref LLP 0024#b5 | safety | `TESTED` | [0024](0024-strict-mode.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `SuspenseContract` | `public/contracts` | `Content`, `ShowContent` | observation predicate | environment of library model | @ref LLP 0020#model, @ref LLP 0020#b1, @ref LLP 0020#b2, @ref LLP 0020#b5 | safety | `DOCUMENTED` | [0020](0020-suspense.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
-| `TransitionsContract` | `public/contracts` | `Pending` | observation predicate | environment of library model | @ref LLP 0021#model, @ref LLP 0021#b1, @ref LLP 0021#b2 | safety | `DOCUMENTED` | [0021](0021-transitions.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `TransitionsContract` | `public/contracts` | `Pending`, `Deferred` | observation predicate | environment of library model | @ref LLP 0021#model, @ref LLP 0021#b1, @ref LLP 0021#b2, @ref LLP 0021#b4 | safety | `DOCUMENTED` | [0021](0021-transitions.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `UpdateQueueContract` | `public/contracts` | `Init`, `Submit`, `Publish`, `Calculate`, `AcknowledgeNoops`, `Behavior` | stateful transition | environment of library model | @ref LLP 0010#model, @ref LLP 0010#b2, @ref LLP 0010#b3, @ref LLP 0010#b6, @ref LLP 0010#r-008 | safety | `DOCUMENTED` | [0010](0010-update-queue.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ConcurrentUpdatesContract` | `tree/l1/concurrent-updates` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0041#boundary-contract, @ref LLP 0041#model | safety | `COMMENTED` | [0041](0041-concurrent-updates.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ContextPropagationContract` | `tree/l1/context-propagation` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0045#boundary-contract, @ref LLP 0045#model | safety | `DERIVED` | [0045](0045-context-propagation.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
@@ -71,7 +74,7 @@ and separate from the internal shared-field boundary table in
 | `ExternalStoresContract` | `tree/l1/external-stores` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0043#boundary-contract, @ref LLP 0043#model | safety | `COMMENTED` | [0043](0043-external-stores.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `StarvationContract` | `tree/l1/lanes-scheduler-work-loop` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0046#boundary-contract, @ref LLP 0046#model | safety + progress | `DERIVED` | [0046](0046-lanes-scheduler-work-loop.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `RenderCommitContract` | `public/contracts` | `Init`, `Event`, `Begin`, `Mutation`, `Layout`, `Passive`, `Paint`, `Behavior` | stateful transition | environment of library model | @ref LLP 0040#boundary-contract, @ref LLP 0040#model, @ref LLP 0040#b1, @ref LLP 0040#b3, @ref LLP 0040#b4 | safety | `COMMENTED` | [0040](0040-render-commit-cycle.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
-| `SuspenseTransitionsContract` | `public/contracts` | `Allows`, `Frame` | frame predicate | environment of library model | @ref LLP 0044#boundary-contract, @ref LLP 0044#model, @ref LLP 0044#b5 | safety | `DOCUMENTED` | [0044](0044-suspense-transitions.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `SuspenseTransitionsContract` | `public/contracts` | `Allows`, `Frame` | frame predicate | environment of library model | @ref LLP 0044#boundary-contract, @ref LLP 0044#model, @ref LLP 0044#b5, @ref LLP 0044#b7 | safety | `DOCUMENTED` | [0044](0044-suspense-transitions.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ReconcilerContract` | `public/contracts` | `Init`, `Request`, `Publication`, `Layout`, `Passive`, `Paint`, `Behavior` | stateful transition | environment of library model | @ref LLP 0060#boundary-contract, @ref LLP 0060#model, @ref LLP 0060#b1 | safety | `DERIVED` | [0060](0060-reconciler.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `DOMHostContract` | `tree/l3/dom` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0073#model | safety | `COMMENTED` | [0073](0073-dom-mutation-host.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `DOMResourcesContract` | `tree/l3/dom` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0074#model | safety | `COMMENTED` | [0074](0074-dom-resources.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
@@ -97,7 +100,7 @@ and separate from the internal shared-field boundary table in
 
 ## Public contract exclusions and signatures
 
-Each of the eight Q75 public contracts defines a bounded safety interface for one React concern. None provides a joint scheduling contract across multiple public contracts: composing more than one public contract leaves cross-contract coupling caller-owned, which `auditPublicBoundary` in [public-contracts.mjs](../public/public-contracts.mjs) flags with a `multiContractComposition` notice.
+Each of the eleven public contracts defines a bounded safety interface for one React concern. None provides a joint scheduling contract across multiple public contracts. Composing more than one public contract leaves cross-contract coupling caller-owned, which `auditPublicBoundary` in [public-contracts.mjs](../public/public-contracts.mjs) flags with a `multiContractComposition` notice.
 
 `consumerVerdict` requires `modelFiles` unless the caller sets `skipBoundaryAudit: true`.
 An explicit skip adds `boundary not audited` to `claim.caveats`. A non-boolean
@@ -136,13 +139,16 @@ importer satisfies the scan for `PublishAny`. Neither `Env!PublishAny` nor
 
 | Module | Operator signatures | Non-guarantees |
 | --- | --- | --- |
+| `ActivityContract` | `Display(modes, shown)`; `Effects(before, modes, layout, effect)`; `Retain(before, changes, after)`; `Lifetime(previousKey, nextKey, previousToken, nextToken, retired)` | Retain covers admitted integer increments within one child lifetime. The caller supplies prior visibility, stable effects, matching parent and types, and the retired token history.; No hidden-work deadline, Strict Mode replay or joint scheduling guarantee. |
+| `MemoContract` | `CanBailOut(previous, incoming, oldRef, nextRef, hasWork)`; `Props(previous, incoming, oldRef, nextRef, hasWork, rendered, observed)` | Default comparison of enumerable own string props on a retained component. The caller supplies Object.is identity tokens, ref equality, selected work and the parent publication.; Eligibility permits a skip. No exact render count, custom comparator or joint scheduling guarantee. |
+| `UseReducerContract` | `Mount(arg, lazy, calls, stored)`; `Dispatch(site, previous, actions, stored, renders, frames)` | Ordinary mount and one isolated measured batch. The caller supplies pure Initialize and Reduce operators, ordered actions and Object.is identity tokens.; No Strict Mode replay, action admission, scheduling, interruption or rebase guarantee. |
 | `ExternalStoreContract` | `Request(previous, current, requested)`; `Reads(current, returned)` | Does not enforce snapshot comparison beyond abstract Object.is tokens: JavaScript snapshot-to-token projection stays caller-owned.; Does not schedule renders, guarantee store subscription delivery timing, or couple with other public contracts. |
 | `ReconcilerContract` | `Init`; `Request(request)`; `Publication(frame, clean)`; `Layout(setups, owesPassive)`; `Passive(log)`; `Paint`; `Behavior(step)` | Safety transition contract only: places no deadline on publication (starvation is checked separately in Reconciler.tla).; Does not model Suspense, transitions, StrictMode replay, or per-hook update-queue calculation and no-op acknowledgement. |
 | `RenderCommitContract` | `Init`; `Event(node, slot, kind)`; `Begin(batch)`; `Mutation(log)`; `Layout(log, hasPassive)`; `Passive(log)`; `Paint`; `Behavior(next)` | Safety transition contract only: does not guarantee that pending commits, passive effects, or paints eventually run.; Does not model fiber reconciliation, update-queue lane selection, or StrictMode development double-invocation. |
 | `StrictModeContract` | `Event(dev, strict, operation, value, layout, passive, trace, replayWindow)`; `Allows(e)`; `Ordered(e)`; `Offer(e)`; `NoWindow`; `Window(reader, outcome, value)`; `Follows(prev, e)` | Covers the final store value at the second setup of a development Strict Mode mount and its next publication if seen. LLP 0024 B6 checks a layout write before subscribe, an update that re-subscribes, two readers with zero or one listener during replay, and a render-phase write. Further component counts and phases stay outside both checks.; Safety observation offer only: does not guarantee that a development StrictMode replay occurs or completes. |
 | `SuspenseContract` | `Content(id)`; `ShowContent(before, after, ready, identity)` | Safety observation predicate only: does not guarantee that suspended content eventually settles or reveals.; Does not model transition protection, update queues, or cross-contract scheduling. |
 | `SuspenseTransitionsContract` | `Allows(before, after, kind, complete)`; `Frame(view, identity, value, pending, input, base, optimistic, actionPending)` | Safety frame predicate only: places no liveness deadline on settling or completing a transition.; Does not include an update queue or a joint scheduling contract with UpdateQueueContract: cross-contract state coupling is caller-owned. |
-| `TransitionsContract` | `Pending(started, unfinished, shown)` | Safety observation predicate only: does not guarantee when or whether a started transition completes.; Does not couple pending flags with Suspense fallback visibility or update-queue lane selection. |
+| `TransitionsContract` | `Pending(started, unfinished, shown)`; `Deferred(kind, previous, input, initial, shown)` | Safety observation predicate only: does not guarantee when or whether a started transition completes.; Does not couple pending flags with Suspense fallback visibility or update-queue lane selection.; Deferred takes initial, urgent or background publications. The caller classifies each observation and owns debounce timing and response ordering. |
 | `UpdateQueueContract` | `Init`; `Submit(request, requestClass, prepared)`; `Publish(includedClasses, boundary, adjustments)`; `Calculate(adjustments)`; `AcknowledgeNoops(ids)`; `Behavior(step)` | Cannot detect a consumer model that silently omits Calculate or AcknowledgeNoops transitions: callers must model both or state the replacing premise.; Does not guarantee publication progress or lane-selection policy on its own, and does not couple with SuspenseTransitionsContract or StrictModeContract. |
 
 **StrictModeContract public interface change.**
@@ -163,7 +169,7 @@ for the instance and the neutral unmount trace.
 
 ## Standard consumer environments and class-selection module
 
-Alongside the eight Q75 public contracts in `public/contracts/`, five reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). They are not promoted into the eight-contract `contracts` allow-list; under [Q90](0003-sources-and-rulings.explainer.md#q90) they are exported under `react-tla/environments/*.tla`.
+Alongside the eleven public contracts in `public/contracts/`, five reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). They are not promoted into the eight-contract `contracts` allow-list; under [Q90](0003-sources-and-rulings.explainer.md#q90) they are exported under `react-tla/environments/*.tla`.
 
 For queue traces, use `UpdateQueueClassSelection`. A direct instance of
 `UpdateQueueEnvironment` in the pristine trace module triggers the
@@ -193,5 +199,5 @@ and [public-contracts.test.mjs](../scripts/public-contracts.test.mjs) verify tha
 - Every listed callable relation exists as a TLA+ operator definition in its module.
 - Every premise anchor resolves in its target LLP.
 - Every column of the prose table agrees with `contract-catalogue.json`.
-- For all eight public contracts, `operatorSignatures` and `nonGuarantees` in `contract-catalogue.json` agree with both the TLA+ operator definitions in `public/contracts/` and the exclusions and signatures table above.
+- For all eleven public contracts, `operatorSignatures` and `nonGuarantees` in `contract-catalogue.json` agree with both the TLA+ operator definitions in `public/contracts/` and the exclusions and signatures table above.
 - An uncatalogued contract file fails the check.

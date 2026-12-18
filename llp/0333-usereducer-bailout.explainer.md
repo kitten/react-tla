@@ -83,7 +83,30 @@ from the reducer fails the update with a missing queue on both builds.
 
 TLA tree/l0/hook-dispatch/UseReducerBailout.tla#MountEdges
 
+### B5: Compare ordinary mounts and dispatch batches at publication
+
+Instance `UseReducerContract` with the caller's pure `Initialize(arg)`
+and `Reduce(value, action)`. On an ordinary mount supply the argument,
+whether the initializer is present, its observed input list, and the
+stored value. When lazy, require one call with the supplied argument
+and store the result. Otherwise store the argument directly.
+
+For one measured dispatch batch, pass `Dispatch` the site, committed
+value before the batch, nonempty ordered actions, observed stored value,
+body entries and host frame count. The stored value must be the ordered
+fold. Compare it with the pre-batch value using `Object.is` tokens.
+An event, layout or passive batch has one measured body entry and
+publishes one frame only on a change. A render-phase dispatch has
+two entries and one frame including the restart. Count only this batch
+as in B1–B3. The caller supplies the actual actions and the mapping from
+JavaScript values to tokens. Interruption, scheduling, Strict Mode and
+other simultaneous updates remain outside this relation.
+
+TLA tree/l0/hook-dispatch/UseReducerBailout.tla#ContractEquivalence
+
 ## Sources
+
+- DERIVED B5 from B1–B4 over the same observations.
 
 - COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberHooks.js:3689@bd1b10d8245d`.
 - COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberHooks.js:3782@bd1b10d8245d`.
@@ -125,7 +148,7 @@ allowed. `CHECK_DEADLOCK` is false because the budget is one step.
 
 ## Rulings
 
-R-169 records the original bounds. R-173 corrects the initializer check
+[R-359](#r-359) records the public relation. R-169 records the original bounds. R-173 corrects the initializer check
 and the development Strict Mode order. R-177 checks exact counts and the
 second argument in each mode.
 
@@ -182,3 +205,15 @@ The primary reaches 122 distinct states and the alternate reaches 9.
 All 15 mutants fail their named properties, including a missing restart,
 an extra frame, a callback invocation and both warning errors. The pin
 and React 19.3.1 agree on both hosts in both modes.
+
+## R-359
+
+INTENDED under Q107. An audited consumer can compare a rewrite with
+`Mount` and `Dispatch` without importing the explorer's variables or
+using the queue's kind identity as `Object.is`. The primary 122 states
+include all 110 dispatch cases and four ordinary mount cases under B5
+(`plain`, `storeFn`, `init`, `callInit`). The other seven special cases
+remain under B4. The nine-state alternate includes lazy initialization,
+queued identity and a render-phase restart. New mutants drop the queued
+sentinel and bypass the initializer. The existing dispatch and mount
+replay above checks the same observations on the pin and React 19.3.1.

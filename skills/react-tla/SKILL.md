@@ -45,9 +45,13 @@ pnpm exec react-tla explain '0329#b1'
 pnpm exec react-tla explain 'SelectorStore#FreshSelection'
 pnpm exec react-tla explain R-001
 pnpm exec react-tla explain Q90
+pnpm exec react-tla explain key
 pnpm exec react-tla explain pin-refresh
+pnpm exec react-tla explain flight/pin-refresh
 pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation
 ```
+
+Use `key` for mounted identity, including keyed Suspense replacement. Capital `Key` is the Flow type. `pin-refresh` compares recorded React pin and release behaviour. The [live Flight comparison](../../README.md#find-a-proof) needs matching built artifacts.
 
 Browse a group with `pnpm exec react-tla explain coverage/devtools` or enter a package name such as `react-devtools-core` or a gap ID such as `G61`. Follow the linked proofs locally. Replay commands require the source workspace.
 
@@ -60,9 +64,12 @@ A full conformance check ID shows the run command and owning rule’s proof. Amb
 Run release adapter areas against the pinned release React without building React from source:
 
 ```sh
+pnpm exec react-tla conformance --source release --mode production --host mutation --leaf render-commit
 pnpm exec react-tla conformance --source release --mode production --host mutation --leaf strict-mode
 pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue
 ```
+
+The `render-commit` release control runs eight cases. Look up `0040#b4` for live cleanup before setup and `R-073` for parent-first deletion. For a modified runtime use the [installed adapter recipe](../../llp/0002-using-llp-in-react-tla.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter). With `--report`, stdout contains a summary. Read the saved file's `reports.flatMap(report => report.checks)` for `id`, `status`, `observed`, `finding` and unexpected failures' `proof.key`.
 
 Use `replay` from `react-tla` with a complete word and position from `react-tla/allowed.json` ([worked witness](../../llp/0002-using-llp-in-react-tla.guide.md#replay-an-allowed-witness)). For a [non-React queue example](../../llp/0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue), pass `sequentialQueueAdapterPath` with `--adapter-version sequential-1 --leaf update-queue`.
 
@@ -79,7 +86,41 @@ pnpm exec react-tla conformance --adapter ./adapter.mjs --adapter-version 19.3.1
 
 ## Verify a library against a public contract
 
-Import contracts from `react-tla/contracts/*.tla` (`external-store`, `suspense`, `transitions`, `suspense-transitions`, `update-queue`, `strict-mode`, `render-commit`, `reconciler`) and standard environments from `react-tla/environments/*.tla` (`update-queue`, `update-queue-class-selection`, `suspense`, `suspense-transitions`, `root`). Read `react-tla/contract-catalogue.json` or [LLP 0331](../../llp/0331-contract-catalogue.guide.md) for operator signatures and non-guarantees.
+Use a named TLA+ instance. The audit admits only the following relations for each import. See `react-tla/contract-catalogue.json` or [LLP 0331](../../llp/0331-contract-catalogue.guide.md) for signatures and limits.
+
+| Import | Module | Admitted relations |
+| --- | --- | --- |
+| `react-tla/contracts/activity.tla` | `ActivityContract` | `Display`, `Effects`, `Retain`, `Lifetime` |
+| `react-tla/contracts/memo.tla` | `MemoContract` | `CanBailOut`, `Props` |
+| `react-tla/contracts/use-reducer.tla` | `UseReducerContract` | `Mount`, `Dispatch` |
+| `react-tla/contracts/external-store.tla` | `ExternalStoreContract` | `Request`, `Reads` |
+| `react-tla/contracts/suspense.tla` | `SuspenseContract` | `Content`, `ShowContent` |
+| `react-tla/contracts/transitions.tla` | `TransitionsContract` | `Pending`, `Deferred` |
+| `react-tla/contracts/suspense-transitions.tla` | `SuspenseTransitionsContract` | `Allows`, `Frame` |
+| `react-tla/contracts/update-queue.tla` | `UpdateQueueContract` | `Init`, `Submit`, `Publish`, `Calculate`, `AcknowledgeNoops`, `Behavior` |
+| `react-tla/contracts/strict-mode.tla` | `StrictModeContract` | `Event`, `Allows`, `Ordered`, `Offer`, `NoWindow`, `Window`, `Follows` |
+| `react-tla/contracts/render-commit.tla` | `RenderCommitContract` | `Init`, `Event`, `Begin`, `Mutation`, `Layout`, `Passive`, `Paint`, `Behavior` |
+| `react-tla/contracts/reconciler.tla` | `ReconcilerContract` | `Init`, `Request`, `Publication`, `Layout`, `Passive`, `Paint`, `Behavior` |
+| `react-tla/environments/update-queue.tla` | `UpdateQueueEnvironment` | `Sync`, `ValidClasses`, `Classes`, `Init`, `SubmitUrgent`, `SubmitDeferred`, `Calculate`, `Publish`, `PublishAny`, `AcknowledgeNoops`, `Drain`, `Quiescent`, `Behavior` |
+| `react-tla/environments/update-queue-class-selection.tla` | `UpdateQueueClassSelection` | `Sync`, `ValidClasses`, `Classes`, `OutstandingClasses`, `AdmissibleSelection`, `Init`, `SubmitUrgent`, `SubmitDeferred`, `Calculate`, `AcknowledgeNoops`, `Reserve`, `ReserveAny`, `Abort`, `Publish`, `Quiescent`, `Behavior` |
+| `react-tla/environments/suspense.tla` | `SuspenseEnvironment` | `ValidBounds`, `Empty`, `FallbackOf`, `Init`, `Suspend`, `Settle`, `Invalidate`, `ShowFallback`, `Reveal`, `Step`, `Settled` |
+| `react-tla/environments/suspense-transitions.tla` | `SuspenseTransitionsEnvironment` | `ValidBounds`, `Empty`, `Init`, `StartUrgent`, `StartTransition`, `Settle`, `PublishPreview`, `PublishFallback`, `PublishResult`, `Quiescent` |
+| `react-tla/environments/root.tla` | `RootEnvironment` | `ValidBounds`, `LastAppliedId`, `TokenFor`, `FrameFor`, `Init`, `Submit`, `Publish`, `RunLayout`, `RunPassive`, `RunPaint`, `Quiescent`, `Behavior` |
+
+For example, these bindings use caller state `screen` for the unused explorer observation. Bind `Start` and `Step` to your own pure initializer and reducer.
+
+```tla
+Pane == INSTANCE ActivityContract WITH MaxDepth <- 0, MaxChanges <- 0, Changes <- {}, observation <- screen
+Row == INSTANCE MemoContract
+Hook == INSTANCE UseReducerContract WITH Initialize <- Start, Reduce <- Step
+Transition == INSTANCE TransitionsContract WITH Values <- {}, Requests <- {}, MaxCallbackCount <- 0,
+  MaxOptimisticLength <- 0, WaitingQueueLength <- 0, observation <- screen
+```
+
+- Within one Activity lifetime, use `Pane!Retain(before, changes, after)` with ordered integer increments. Check the key and token history with `Pane!Lifetime(oldKey, newKey, oldToken, newToken, retired)` before applying retained updates. Initialize replacement state separately.
+- Check each default memo row with `Row!Props(previous, incoming, oldRef, nextRef, hasWork, rendered, observed)`. Give fresh callbacks and objects fresh identity tokens. When combining contracts, explain how the caller pairs the observations in one commit.
+- For a reducer rewrite, compare `Hook!Mount(arg, lazy, calls, stored)` and `Hook!Dispatch(site, previous, actions, stored, renders, frames)` at each measured batch. Supply the ordered action sequence and encode `NaN` as one token and signed zeros as two. Use this public contract instead of importing the stateful `UseReducerBailout` explorer.
+- For a visible deferred value, use `Transition!Deferred(kind, previous, input, initial, shown)` with `"initial"` for an initial override, `"urgent"` for an established urgent update or `"background"` for a current-input publication. Model debounce timing and stale-response rejection in your own code.
 
 Run the built-in selector store profile without building React:
 
@@ -121,6 +162,8 @@ withScratch('rtla-skill-', (dir) => {
   const run = (sub, source, cfg) => {
     const home = join(dir, sub);
     stageProfile(home, 'Gate', source, cfg, { 'SuspenseContract.tla': contract });
+    const modelFiles = [join(home, 'Gate.tla')];
+    assert.deepEqual(auditPublicBoundary(modelFiles).requiredPremises, []);
     return { home, res: checkModule('Gate.tla', 'Gate.cfg', home) };
   };
   const pristine = run('pristine', makeModel(guard), safetyCfg);
@@ -128,7 +171,6 @@ withScratch('rtla-skill-', (dir) => {
   const witness = run('witness', makeModel(guard), witnessCfg);
   const modelFiles = [join(pristine.home, 'Gate.tla')];
   const declaredPremises = [];
-  assert.deepEqual(auditPublicBoundary(modelFiles, { declaredPremises }).requiredPremises, []);
   const grade = consumerVerdict({
     pristine: pristine.res,
     pristineConfig: safetyCfg,
@@ -142,6 +184,8 @@ withScratch('rtla-skill-', (dir) => {
 });
 JS
 ```
+
+Stage local model files separately from contract helpers and audit the local files before running the checker. Use `EXTENDS Naturals, Sequences` for arithmetic and sequence operators. Initialize every variable, including inherited ones, and assign or preserve each variable on every step. Use `IF Len(rows) > 0 THEN rows[1].value ELSE 0` before indexing. Keep empty and populated states the same type, for example a record with a `present` flag.
 
 Follow the eleven consumer rules in [LLP 0002](../../llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model):
 - Always grade via `checkModule` and `consumerVerdict` with `pristineConfig`, one planted fault per property, and a multi-state reachability witness.

@@ -50,7 +50,17 @@ suites.set('flight-traces', suite(...[...flightCases.values()]
 
 const accepting = kind => [...suites].filter(([, suite]) => suite.options === kind).map(([name]) => name).join(' and ');
 const args = process.argv.slice(2);
-const usage = `Usage:
+const installed = process.env.REACT_TLA_BIN === '1';
+const usage = installed ? `Usage:
+  react-tla check [model options]
+  react-tla check quick [model options]
+  react-tla explain <key>
+  react-tla conformance --help
+
+Model options include --list, --only <selector>, --addon <addon>, --quick,
+--jobs <n>, --workers <n>, --timings and --timings-json <path>.
+Example: react-tla check --only l0/hook-dispatch/UseReducerBailout.cfg
+Build-dependent suites require the source workspace.` : `Usage:
   pnpm check [model options]
   pnpm check <suite> [suite options]
   pnpm check devtools-all   (after pnpm build react and pnpm build devtools)

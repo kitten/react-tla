@@ -48,7 +48,26 @@ both decisions true at position 1 and both false at position 2.
 TLA tree/l0/memoization/MemoizationCaller.tla#CallerProgress
 TLA tree/l0/memoization/MemoizationCaller.tla#CallerResults
 
+### B4: Check all prop identities together on a default memo row
+
+For a retained component with the default comparator, `CanBailOut`
+requires equal projected key sets, equal identity tokens for each prop,
+an unchanged ref and no selected work. The caller supplies stable
+`Object.is` tokens for each enumerable own string prop, including a
+distinct token for each fresh inline callback or object. A render remains
+permitted even when the row could bail out. `Props` compares all the
+observed tokens with the incoming row after a render or with the previous
+row after a permitted skip. Use immutable props and exclude custom
+comparators, remounts, concurrent attempts, hot reload and Strict Mode.
+The caller associates all rows with the same parent publication.
+
+TLA tree/l0/memoization/MemoRows.tla#BailoutGate
+TLA tree/l0/memoization/MemoRows.tla#CommittedProps
+TLA tree/l0/memoization/MemoRows.tla#ExactOffers
+
 ## Sources
+
+- DERIVED B4 from B2 and the ordinary component replay with inline props.
 
 - TESTED B1, `Test packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js "memoizes callback by comparing inputs"` and `Test packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js "memoizes value by comparing to previous inputs"`.
 - TESTED B1, `Test packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js "always re-computes if no inputs are provided"`.
@@ -71,12 +90,17 @@ fairness.
 `CanBailOut` checks the work and ref gates before the chosen comparator.
 The imported `Shallow` from `ClassComparison` checks the enumerable own-key
 projection with equality of identity tokens. Here props have just
-one modeled scalar field. Neither the number nor the order of
+one modeled scalar field in B2. B4 uses either a callback alone or
+a callback and object. `MemoRows` independently computes eligibility
+with `Shallow`, checks the public result after each permitted choice,
+and enumerates both render decisions and every candidate observed row
+against the exact allowed set. This also detects a relation that accepts
+extra observations or forbids an eligible render. Neither the number nor the order of
 comparator calls is observed.
 
 ## Rulings
 
-R-136 records the checked [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounds. [LLP 0434](0434-memo-attempts.explainer.md#b1)
+[R-358](#r-358) covers default memo rows. R-136 records the checked [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounds. [LLP 0434](0434-memo-attempts.explainer.md#b1)
 adds invalid dependencies, discarded work, StrictMode, hot refresh
 and comparator effects. These checks can
 detect an inverted reuse or render decision at the fixture boundary.
@@ -87,6 +111,9 @@ contextual equivalence proof for adding or removing memoization would
 need those premises and an observation relation beyond these pairs.
 
 ## Verification and completion
+
+B4 uses `pnpm check --only MemoRows` and
+`pnpm exec vitest run tree/l0/memoization/inline-rows.test.mjs`.
 
 Run `pnpm check --only Memoization --only Memoization.alt --only MemoizationCaller`.
 The primary allows two probes over `same`, `empty`, `missing`,
@@ -119,3 +146,13 @@ decision is rejected. The dependency lists have equal arity whenever
 both are present. These ordinary render pairs do not establish
 StrictMode call counts, hot reload behavior, concurrency across
 pending attempts, or custom comparator side effects.
+
+## R-358
+
+INTENDED under Q107. The former interface lacked default memo
+observations. At two identity tokens, two prop shapes, two ref cases and
+both work flags, B4 reaches 294 distinct states. Four mutants ignore
+the ref gate, keep a stale callback, keep a stale object or force a
+skip. The inline-row replay checks two retained rows with fresh callback
+and object references on the pin and React 19.3.1. Eligibility grants
+no render-count guarantee.

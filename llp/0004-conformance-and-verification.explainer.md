@@ -453,3 +453,28 @@ The original benchmark and intermediate optimization runs are preserved
 at `60478f12:docs/support/runner-evaluation-everystate.md` (method 44–62,
 individual caps and corrections 223–313, runner results 350–517,
 quiescence and cache comparisons 532–600).
+
+## R-362
+
+MODEL-ERROR in the consumer instructions and proof routing. At f3ddff15
+the first command for reducer equality selected the shared queue.
+For layout reentry it selected root scheduling. The checks that decide
+these questions are LLP 0333 B1–B5 and LLP 0407 B2. The pin lookup led to
+a workspace launcher, and the child identity inventory omitted the
+histories in LLP 0442. The first command now selects a passing profile
+linked to the named case. The React comparison cites its release
+differences separately from the Flight replay. A selected pass credits
+only the selected checks, with suite-wide mutant coverage assessed by
+declaration.
+
+A pack run in the checkout changed two tracked files before restoration.
+Q106 applies to the staged manifest alone. The archive helper supplies
+the working directory for each write and rejects checkout stamps. The
+installed adapter recipe resolves the package manifest once, and its
+report rows are under `reports[].checks[]`. The audit continues to reject
+private tree operators. Q107 supplies the missing consumer premises.
+Unassigned variables, missing standard modules, mismatched TLA value
+kinds and empty sequence access in scratch checks were consumer
+MODEL-ERRORs. Initialize all inherited variables, use matching value
+domains and guard partial expressions with IF. None of those errors
+provides evidence about React.

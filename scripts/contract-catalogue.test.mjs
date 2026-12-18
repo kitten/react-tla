@@ -451,6 +451,9 @@ describe('contract catalogue and LLP 0331 prose guide', () => {
     const byModule = new Map(rows.map((row) => [row.module, row]));
 
     for (const pub of [
+      'ActivityContract',
+      'MemoContract',
+      'UseReducerContract',
       'ExternalStoreContract',
       'SuspenseContract',
       'TransitionsContract',

@@ -40,3 +40,9 @@
 {"cfg":"tree/l0/strict-mode/StrictModeContract.cfg","verdict":"pass","status":0,"generated":2353,"distinct":49}
 {"cfg":"tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.alt.cfg","verdict":"pass","status":0,"generated":4036,"distinct":769}
 {"cfg":"tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.cfg","verdict":"pass","status":0,"generated":1375,"distinct":347}
+{"cfg":"tree/l0/hook-dispatch/UseReducerBailout.cfg","verdict":"pass","status":0,"generated":122,"distinct":122,"ruling":"R-359"}
+{"cfg":"tree/l0/hook-dispatch/UseReducerBailout.alt.cfg","verdict":"pass","status":0,"generated":9,"distinct":9,"ruling":"R-359"}
+{"cfg":"tree/l0/memoization/MemoRows.cfg","verdict":"pass","status":0,"generated":294,"distinct":294,"ruling":"R-358"}
+{"cfg":"tree/l2/reconciler/ChildLifetime.cfg","verdict":"pass","status":0,"generated":79,"distinct":79,"ruling":"R-354"}
+{"cfg":"tree/l2/reconciler/ChildLifetime.alt.cfg","verdict":"pass","status":0,"generated":871,"distinct":697,"ruling":"R-354"}
+{"cfg":"tree/l2/reconciler/ChildLifetimeSuspense.cfg","verdict":"pass","status":0,"generated":6715,"distinct":4543,"ruling":"R-355"}

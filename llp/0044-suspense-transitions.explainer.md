@@ -14,6 +14,9 @@ window of the [render/commit cycle](0040-render-commit-cycle.explainer.md).
 No hydration, keyed replacement, nested shell selection, errors, or
 scheduler fairness is modeled.
 
+[LLP 0442 B8](0442-child-lifetime.explainer.md#b8) checks a separate
+composition that replaces the boundary by key during a transition.
+
 ## Behaviour
 
 ### B1: signal and retry are separate from revealing content

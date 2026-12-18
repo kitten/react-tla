@@ -17,9 +17,10 @@ Optimistic(apply(_, _), base, changes, shown) ==
   shown = apply(base, changes)
 
 Deferred(kind, previous, input, initial, shown) ==
-  shown = CASE kind = "initial" -> initial
-            [] kind = "urgent" -> previous
-            [] OTHER -> input
+  /\ kind \in {"initial", "urgent", "background"}
+  /\ shown = CASE kind = "initial" -> initial
+               [] kind = "urgent" -> previous
+               [] OTHER -> input
 
 ActionStart(waiting, active, result, request, previous) ==
   /\ waiting # <<>>

@@ -1972,3 +1972,11 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source compiler/packages/react-compiler-runtime/src/index.ts:252@bd1b10d8245d` — [index.ts, line 252](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-runtime/src/index.ts#L252)
 - `Source compiler/packages/make-read-only-util/src/makeReadOnly.ts:69@bd1b10d8245d` — [makeReadOnly.ts, line 69](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/make-read-only-util/src/makeReadOnly.ts#L69)
 - `Source compiler/packages/make-read-only-util/src/makeReadOnly.ts:91@bd1b10d8245d` — [makeReadOnly.ts, line 91](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/make-read-only-util/src/makeReadOnly.ts#L91)
+
+## Child lifetimes and keyed Suspense replacement
+
+- `Source packages/react-reconciler/src/ReactChildFiber.js:621@bd1b10d8245d` — [Reuse a portal only in the same target](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactChildFiber.js#L621-L654)
+- `Source packages/react-reconciler/src/ReactChildFiber.js:1134@bd1b10d8245d` — [Unsupported duplicate sibling keys](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactChildFiber.js#L1134-L1147)
+- `Source packages/react-reconciler/src/ReactChildFiber.js:1686@bd1b10d8245d` — [Single-element key scan and type test](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactChildFiber.js#L1686-L1758)
+- `Source packages/react-reconciler/src/ReactChildFiber.js:1851@bd1b10d8245d` — [Normalize one top-level Fragment](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactChildFiber.js#L1851-L1861)
+- `Source packages/react-reconciler/src/ReactFiberSuspenseContext.js:89@bd1b10d8245d` — [Mounting and previously revealed boundaries](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberSuspenseContext.js#L89-L102)

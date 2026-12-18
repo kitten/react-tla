@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const sha40 = /^[0-9a-f]{40}$/;
@@ -14,5 +14,6 @@ export function headRevision(repoRoot) {
 
 export function writeRevisionStamp(dir, revision) {
   if (!sha40.test(revision)) throw new Error('Pack stamp requires a 40-character revision');
+  if (existsSync(join(dir, '.git'))) throw new Error('Pack a staged copy outside the checkout');
   writeFileSync(join(dir, 'react-tla.sha'), `${revision}\n`);
 }

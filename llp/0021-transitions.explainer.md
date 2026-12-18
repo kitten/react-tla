@@ -107,7 +107,9 @@ at two. The group can hold both requests. The serial track submits each
 identity at most once per run.
 
 `TransitionsContract.tla` is hand-written. Callers own observations and
-when they are made. Use `Scope`, `Pending`, `Optimistic`, `Deferred`,
+when they are made. The [Q107](0003-sources-and-rulings.explainer.md#q107)
+consumer interface admits `Pending` and `Deferred`. Internal models can
+use `Scope`, `Pending`, `Optimistic`, `Deferred`,
 `ActionStart`, `ActionView` and `ActionFailure` with caller state, or
 `Allows` with projected events. For `Pending`, supply the participating
 indicators that have been admitted to the publication being checked,
@@ -119,10 +121,11 @@ result. No contract promises a publication, fairness, a deadline, or
 universal grouping of all transitions. Suspense visibility and
 scheduler progress remain separate decisions for future compositions.
 
-Use the pure `Optimistic` relation for a library's reducer. The
+An internal caller can bind its own reducer to `Optimistic`. The
 `optimistic` event applies integer addition. For `Deferred`, use
 `"initial"` for an initial override and `"urgent"` for an established
-urgent update. All other tags select the current input. The caller
+urgent update. Use `"background"` for the current input, including a
+mount without an override. The public relation rejects any other tag. The caller
 owns this classification, the Action queue history, and the group
 membership supplied at each observation.
 
@@ -137,7 +140,7 @@ coverage. Neither the relations nor `Offer` impose these bounds on the caller.
 
 ## Rulings
 
-None. The checked public projections agree across the pin and release.
+[R-360](#r-360) records the library interface. The checked projections agree across the pin and release.
 No claim is made about default transition indicators or gesture flags.
 
 ## Verification and completion
@@ -157,3 +160,14 @@ hosts. Named model mutants target all configured properties. The planted
 `transitions-settle-before-group-drains` reconciler closes the scope one
 settlement too early. The grey-box witness rejects the lost shared lane
 even when the unfinished Action independently keeps the view pending.
+
+<!-- Ruling records -->
+
+## R-360
+
+INTENDED under Q107. The previous library audit admitted only `Pending`.
+The public `Deferred` premise admits the three classifications sampled
+by B4. The former catch-all branch would silently treat an unknown tag
+as background. The consumer tests reject that input and a publication
+that shows the new value on an urgent change. A debounce timer, response
+ordering and a publication deadline remain caller responsibilities.

@@ -6,10 +6,15 @@ import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {loadPinnedFlight, rows} from './shared/production-replay.mjs';
 
-const [source, artifacts = '.react'] = process.argv.slice(2);
+const [source, artifacts = '.react', releaseManifest] = process.argv.slice(2);
 assert(['main', 'release'].includes(source));
 assert(['production', 'development'].includes(process.env.NODE_ENV));
-const require = createRequire(new URL('../../harness/package.json', import.meta.url));
+const require = createRequire(releaseManifest ?? new URL('../../harness/package.json', import.meta.url));
+if (source === 'release') {
+  for (const pkg of ['react', 'react-dom', 'react-server-dom-webpack']) {
+    assert.equal(require(pkg + '/package.json').version, '19.3.1', pkg);
+  }
+}
 const loading = source === 'release' ? {
   ...require('react-server-dom-webpack/server.node'),
   ...require('react-server-dom-webpack/client.node'),

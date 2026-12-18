@@ -1224,7 +1224,12 @@ comparison. A **drained** comparison sees `"41"` on both builds.
 stays restricted to `--source main` (a built React checkout). To inject a
 fault into the installed npm `react-reconciler` release bundle without building
 React from source or editing `node_modules`, write a patched copy and a thin
-`--adapter` wrapper in a temporary directory and run `pnpm check conformance`.
+`--adapter` wrapper in a temporary directory and run `pnpm exec react-tla conformance` from the consumer project.
+Resolve assets relative to the exported manifest once. The harness is
+internal. For the release loader use
+`await import(new URL('harness/adapter/load-react.mjs', import.meta.resolve('react-tla/package.json')))`.
+A bare package subpath for that file is outside the exports map. Use
+`captureReleaseTrace` for the supported consumer capture interface.
 
 This recipe applies the `drop-replay-copy` edit from
 [mutants/react/make.mjs](../mutants/react/make.mjs) to npm
@@ -1232,15 +1237,18 @@ This recipe applies the `drop-replay-copy` edit from
 [harness/adapter.mjs](../harness/adapter.mjs):
 
 ```sh
+(
+set -eu
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-node --input-type=module - "$scratch" <<'JS'
+pnpm exec node --input-type=module - "$scratch" <<'JS'
 import { createRequire } from 'node:module'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const dir = process.argv[2]
-const target = createRequire(join(process.cwd(), 'harness/package.json'))
+const base = import.meta.resolve('react-tla/package.json')
+const target = createRequire(new URL('harness/package.json', base))
   .resolve('react-reconciler/cjs/react-reconciler.production.js')
 const original = readFileSync(target, 'utf8')
 const start = original.indexOf('function updateReducerImpl(')
@@ -1252,17 +1260,20 @@ const patched = join(dir, 'react-reconciler.production.js')
 writeFileSync(patched, original.slice(0, start) + body.replace(clone, 'void 0') + original.slice(end))
 writeFileSync(join(dir, 'adapter.mjs'), `import Module from 'node:module'
 import { readFileSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
 const patch = readFileSync(${JSON.stringify(patched)}, 'utf8')
 const prev = Module._extensions['.js']
 Module._extensions['.js'] = function (mod, filename) {
   if (filename === ${JSON.stringify(target)}) return mod._compile(patch, filename)
   return prev(mod, filename)
 }
-await import(pathToFileURL(${JSON.stringify(join(process.cwd(), 'harness/adapter.mjs'))}).href)
+await import(${JSON.stringify(new URL('harness/adapter.mjs', base).href)})
 `)
 JS
-pnpm check conformance --adapter "$scratch/adapter.mjs" --leaf update-queue --strict --mode production --host mutation --report "$scratch/report.json"
+status=0
+pnpm exec react-tla conformance --adapter "$scratch/adapter.mjs" --leaf update-queue --strict --mode production --host mutation --report "$scratch/report.json" || status=$?
+pnpm exec node -e 'for (const row of require(process.argv[1]).reports.flatMap(r => r.checks)) if (row.status === "FAIL") console.log(row.id, row.proof?.key, row.finding)' "$scratch/report.json"
+exit "${status:-0}"
+)
 ```
 
 Expect exit 1 with four unexpected failures (`rebase`, `interrupt`,
@@ -2025,7 +2036,7 @@ Pinned source, upstream test locations and historical documentation are indexed 
 | P1.45 · LLP 0020, unknown Suspense tag | Deferred change | [`public/contracts/SuspenseContract.tla`](../public/contracts/SuspenseContract.tla) `:16–28` is a conjunction of implications, so an unknown kind makes all clauses true and `Offer` can record it; `Next` enumerates five legal tags. The landed LLP expressly obligates callers to validate tags and supply readiness. If contract ownership of tag validity is approved, add a shared tag domain guard and a negative direct-caller check, preserving the current legal event domain and initial internal idle record. |
 | P1.46 · LLP 0020, suspension scope and time | Open limit | [`tree/l0/suspense/Suspense.cfg`](../tree/l0/suspense/Suspense.cfg) and `SuspenseContract.alt.cfg` plus current stamped host reports support bounded identity and visible fallback/content observations. `ReactFiberBeginWork.js:2434` at pin and the indexed Suspense caveats give the runtime seam. A caller supplies blocker identity, retries, readiness and release timing. No general reveal, fairness or arbitrary suspension graph follows. |
 | P1.47 · LLP 0021, deferred/optimistic/Action inputs | Existing ruling | [`public/contracts/TransitionsContract.tla`](../public/contracts/TransitionsContract.tla) and primary/alternate cfgs, `packages/react-reconciler/src/ReactFiberAsyncAction.js#entangleAsyncAction`, `ReactAsyncActions-test.js:129,216` at pin. The caller supplies optimistic integer additions, classifies initial/urgent/other deferred input and owns Action history and membership. Folds leaving sample values are outside exploration and legal imported folds still need consumer evidence. |
-| P1.48 · LLP 0022, Activity paired observations | Existing ruling | [`tree/l0/activity/ActivityContract.tla`](../tree/l0/activity/ActivityContract.tla) and cfgs, `ReactFiberBeginWork.js:672`, `packages/react-reconciler/src/__tests__/ActivityStrictMode-test.js:35,59` at pin. Caller supplies prior effective visibility, lifecycle lists, same-child ordered foreground updates and coordinated paired update timing. Offscreen is selectable, while dispatch/completion use foreground tokens. The paired observation supplies no standalone scheduler or general tear-freedom proof. |
+| P1.48 · LLP 0022, Activity paired observations | Existing ruling | [`public/contracts/ActivityContract.tla`](../public/contracts/ActivityContract.tla) and cfgs, `ReactFiberBeginWork.js:672`, `packages/react-reconciler/src/__tests__/ActivityStrictMode-test.js:35,59` at pin. Caller supplies prior effective visibility, lifecycle lists, same-child ordered foreground updates and coordinated paired update timing. Offscreen is selectable, while dispatch/completion use foreground tokens. The paired observation supplies no standalone scheduler or general tear-freedom proof. |
 | P1.49 · LLP 0044, completion and progress provenance | Open limit | [`tree/l1/suspense-transitions/SuspenseTransitions.tla`](../tree/l1/suspense-transitions/SuspenseTransitions.tla) gates readiness and derives completion at mutation from the result ticket. The broader `SuspenseTransitionsContract.tla` consumes caller-provided work and completion provenance. Its two explorers sample fixed base/preview/delta and blocker cohorts; R-129 and current reports cover selected quiet checkpoints and full witness words, without forcing the next publication or broader rewrite equivalence. |
 
 #### S07 · Error boundaries, Strict Mode and keyed reconciliation

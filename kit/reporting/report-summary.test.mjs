@@ -335,13 +335,13 @@ describe('exported result summaries and model-check markers', () => {
     });
     expect(exhaustive.status, exhaustive.stderr).toBe(0);
     expect(exhaustive.stdout).toContain('Checked 4 modules and 8 mutants (checked at bounds)');
-    expect(exhaustive.stdout).not.toContain('PARTIAL CHECK');
+    expect(exhaustive.stdout).not.toContain('Selected checks passed.');
 
     const only = spawnSync(process.execPath, [checkPath, '--only', 'UpdateQueueEnvironmentCheck'], {
       cwd: root, encoding: 'utf8', timeout: 30000,
     });
     expect(only.status, only.stderr).toBe(0);
-    expect(only.stdout).toContain('PARTIAL CHECK:');
+    expect(only.stdout).toContain('Selected checks passed.');
     expect(only.stdout).not.toContain('NOT RUN (deep)');
     expect(only.stdout).not.toContain('(checked at bounds)');
 
@@ -349,7 +349,7 @@ describe('exported result summaries and model-check markers', () => {
       cwd: root, encoding: 'utf8', timeout: 30000,
     });
     expect(quick.status, quick.stderr).toBe(0);
-    expect(quick.stdout).toContain('PARTIAL CHECK:');
+    expect(quick.stdout).toContain('Selected checks passed.');
     expect(quick.stdout).not.toContain('(checked at bounds)');
 
     const quickOnly = spawnSync(process.execPath, [checkPath, '--quick', '--only', 'UpdateQueueEnvironmentCheck'], {
@@ -357,7 +357,7 @@ describe('exported result summaries and model-check markers', () => {
     });
     expect(quickOnly.status, quickOnly.stderr).toBe(0);
     expect(quickOnly.stdout).toContain('NOT RUN (deep)');
-    expect(quickOnly.stdout).toContain('PARTIAL CHECK:');
+    expect(quickOnly.stdout).toContain('Selected checks passed.');
     expect(quickOnly.stdout).not.toContain('(checked at bounds)');
 
     const listed = spawnSync(process.execPath, [checkPath, '--quick', '--list'], {

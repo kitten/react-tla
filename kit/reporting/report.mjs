@@ -389,7 +389,8 @@ export function formatReportSummary(summary, checks = []) {
     (summary.drift ? `, drift: ${summary.drift}` : '') +
     (summary.projection ? `; projection: ${summary.projection}` : '');
   const failures = checks.filter(check => check.status === 'FAIL' && check.proof)
-    .map(check => `FAIL  ${check.id} · ${proofPointer(check.proof)}`);
+    .map(check => `FAIL  ${check.id} · ${proofPointer(check.proof)}` +
+      (check.failedRule ? ' · ' + check.finding : ''));
   return [countsLine, ...failures].join('\n');
 }
 
@@ -414,7 +415,7 @@ export async function runReport(args, { gate = false, repoRoot = root } = {}) {
     for (const index of failAdjudicationFor(unexpected, checks).unexpectedFailIndices) {
       const check = checks[index];
       const proof = checkProof(check.id);
-      if (proof) check.proof = { llp: proof.llp, key: proof.key };
+      if (proof) check.proof = { llp: proof.llp, key: check.failedRule ?? proof.key };
     }
   }
   if (writeReports && clean) await writeCommittedReports(reports);

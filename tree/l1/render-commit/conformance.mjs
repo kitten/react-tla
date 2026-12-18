@@ -144,6 +144,35 @@ function project(fixture, windows) {
   return steps;
 }
 
+// Diagnose a rejected trace only. A batch can span a paint and the next stimulus.
+// @ref LLP 0040#b4
+export function passiveMismatch(windows) {
+  const events = windows.flatMap(window => window.log);
+  let previous = [];
+  for (let i = 0; i < events.length; i++) {
+    if (events[i].type !== 'publish') continue;
+    const screen = events[i].screen;
+    const expected = [];
+    const cleanup = previous.map((_, n) => n).filter(n => previous[n] !== screen[n]);
+    if (screen.length) cleanup.reverse();
+    for (const n of cleanup) expected.push(['passive-clean', n + 1, previous[n]]);
+    for (let n = screen.length - 1; n >= 0; n--) {
+      if (screen[n] !== previous[n]) expected.push(['passive-setup', n + 1, screen[n]]);
+    }
+    const actual = [];
+    while (i + 1 < events.length && events[i + 1].type !== 'publish') {
+      const { type, node, value } = events[++i];
+      if (type === 'passive-clean' || type === 'passive-setup') actual.push([type, node, value]);
+    }
+    if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+      const show = log => log.map(([type, node, value]) => type + '(' + node + ', ' + value + ')').join(' → ') || 'none';
+      return '0040#b4 passive callbacks (cleanup before setup, deleted subtree parent first, live child first). ' +
+        'Expected ' + show(expected) + '. Observed ' + show(actual) + '.';
+    }
+    previous = screen;
+  }
+}
+
 function pinnedEvidence(fixture, trace, mode) {
   const markers = trace.filter((item) => item.event === 'host:cycle-window');
   let last = -1;
@@ -207,7 +236,14 @@ export async function gradeCycle(variant, target = {}) {
         `cycle trace did not reach its endpoint (${result.status}: ${result.failure?.message ?? result.violation?.name ?? 'disabled step'})`);
       results.push({ ...base, status: 'PASS', observed: windows, ...(phases ? { phases } : {}) });
     } catch (error) {
-      results.push({ ...base, status: 'FAIL', finding: error.message, observed: windows });
+      let mismatch;
+      // A malformed adapter record must retain its original projection error.
+      if (windows?.length === fixture.steps.length && windows.every(w => Array.isArray(w?.log) &&
+          w.log.every(e => e && (e.type !== 'publish' || Array.isArray(e.screen))))) {
+        mismatch = passiveMismatch(windows);
+      }
+      results.push({ ...base, status: 'FAIL', observed: windows,
+        finding: mismatch ?? error.message, ...(mismatch ? { failedRule: '0040#b4' } : {}) });
     }
   }
   return results;

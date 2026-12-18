@@ -271,15 +271,32 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G232 | llp/0164-flight-same-holder-shared-promise.explainer.md, Intent and status | marked | Claims outside those bounds, including every-size claims, remain open under Q67–Q69. | flight | no | ruled-out | [LLP 0164 B14](../../../llp/0164-flight-same-holder-shared-promise.explainer.md#b14) checks four shared layouts with and without a bit ledger capture. Q69, Q70 and R-153 leave general correspondence open. |
 | G233 | llp/0180-flight-empty-placement.explainer.md, Intent and status | marked | Broader claims remain open under Q67–Q69. | flight | no | ruled-out | [B9](../../../llp/0180-flight-empty-placement.explainer.md#b9) distinguishes empty definition and item dispatch at selected cuts. B8 covers separate item demand profiles. [B10](../../../llp/0180-flight-empty-placement.explainer.md#b10) shows why a reduction must retain the installed owner. Q69 (llp/0003-sources-and-rulings.explainer.md#q69-model-checking-evidence), Q70 (llp/0003-sources-and-rulings.explainer.md#q70-plan-9-landing) and R-153 (llp/0090-flight.explainer.md#r-153) credit finite evidence. General placement and owner correspondence stay open. |
 | G234 | llp/0192-flight-capture-family-bound.explainer.md, Intent and status | marked | Broader claims remain open under Q67–Q69. | flight | no | ruled-out | [LLP 0192 B2](../../../llp/0192-flight-capture-family-bound.explainer.md#b2) adds 64 histories of two layouts. Q69, Q70 and R-153 leave other counts and schedules open. |
+| G235 | llp/0025-child-reconcile.explainer.md, Keyed reorder, removal and return | unmarked | Keyed reorder, removal and return | identity | yes | closed | [LLP 0442 B1](../../../llp/0442-child-lifetime.explainer.md#b1) and R-354. The same key and type move together. A retired lifetime cannot return. |
+| G236 | llp/0025-child-reconcile.explainer.md, Unkeyed reorder and insertion | unmarked | Unkeyed reorder and insertion | identity | yes | closed | [LLP 0442 B1](../../../llp/0442-child-lifetime.explainer.md#b1) and R-354. State follows the array slot for the same type, including among keyed siblings. |
+| G237 | llp/0025-child-reconcile.explainer.md, Holes and singleton normalization | unmarked | Holes and singleton normalization | identity | yes | closed | [LLP 0442 B1](../../../llp/0442-child-lifetime.explainer.md#b1) and R-354. Compacting [null, C] to [C] remounts the unkeyed child. A bare C reuses the first matching key when compatible. |
+| G238 | llp/0316-fragment-normalization.explainer.md, Empty and absent keys | unmarked | Empty and absent keys | identity | yes | closed | [LLP 0442 B1](../../../llp/0442-child-lifetime.explainer.md#b1) and R-354. The empty string is a key distinct from absence. |
+| G239 | llp/0025-child-reconcile.explainer.md, Type changes at a position | unmarked | Type changes at a position | identity | yes | closed | [LLP 0442 B2](../../../llp/0442-child-lifetime.explainer.md#b2) and R-354. A different ordinary function at the same slot or key remounts. |
+| G240 | llp/0020-suspense.explainer.md, Resolved lazy wrapper | unmarked | Resolved lazy wrapper | identity | yes | closed | [LLP 0442 B2](../../../llp/0442-child-lifetime.explainer.md#b2) and R-354. Direct to resolving lazy preserves this instance. A freshly mounted lazy to direct resets it. |
+| G241 | llp/0317-memoization.explainer.md, Memo wrapper identity | unmarked | Memo wrapper identity | identity | yes | closed | [LLP 0442 B2](../../../llp/0442-child-lifetime.explainer.md#b2) and R-354. Reusing the wrapper retains state. Constructing another wrapper resets it. |
+| G242 | llp/0025-child-reconcile.explainer.md, Cross-parent moves | unmarked | Cross-parent moves | identity | yes | closed | [LLP 0442 B3](../../../llp/0442-child-lifetime.explainer.md#b3) and R-354. The same key and type in another parent get a new lifetime. |
+| G243 | llp/0060-reconciler.explainer.md, Ancestor reorder and replacement | unmarked | Ancestor reorder and replacement | identity | yes | closed | [LLP 0442 B3](../../../llp/0442-child-lifetime.explainer.md#b3) and R-354. Moving retained keyed parents keeps descendants. Replacing a parent key or type retires them. |
+| G244 | llp/0316-fragment-normalization.explainer.md, Fragment descendants | unmarked | Fragment descendants | identity | yes | closed | [LLP 0442 B4](../../../llp/0442-child-lifetime.explainer.md#b4) and R-354. One transparent layer keeps state. Added nesting, keyed and ref-bearing groups and mixed sibling rewrites have distinct replay cases. |
+| G245 | llp/0022-activity.explainer.md, Activity replacement | unmarked | Activity replacement | identity | yes | closed | [LLP 0442 B5](../../../llp/0442-child-lifetime.explainer.md#b5) and R-354. Hide and reveal preserve the child. A new Activity key remounts it even across hidden work. |
+| G246 | llp/0407-dom-entry.explainer.md, Mounted portal key and target | unmarked | Mounted portal key and target | identity | yes | closed | [LLP 0442 B6](../../../llp/0442-child-lifetime.explainer.md#b6) and R-354. Changing the container or key remounts descendants. |
+| G247 | llp/0407-dom-entry.explainer.md, Portal under a hydrated owner | unmarked | Portal under a hydrated owner | identity | yes | closed | [LLP 0442 B6](../../../llp/0442-child-lifetime.explainer.md#b6) and R-354. Client portal lifetimes after hydration and keyed owner replacement. No server portal hydration claim. |
+| G248 | llp/0025-child-reconcile.explainer.md, Duplicate sibling keys | unmarked | Duplicate sibling keys | identity | yes | closed | [LLP 0442 B7](../../../llp/0442-child-lifetime.explainer.md#b7) and R-356. The checked development diagnostic marks unsupported input. No lifetime prediction is made for duplicates. |
+| G249 | llp/0044-suspense-transitions.explainer.md, Suspense key replacement and return | unmarked | Suspense key replacement and return | identity | yes | closed | [LLP 0442 B8](../../../llp/0442-child-lifetime.explainer.md#b8) and R-355. A new key retires the boundary and its primary. Returning to a former key mounts fresh state. |
+| G250 | llp/0044-suspense-transitions.explainer.md, Suspended replacement during a transition | unmarked | Suspended replacement during a transition | identity | yes | closed | [LLP 0442 B8](../../../llp/0442-child-lifetime.explainer.md#b8) and R-355. An unchanged key can keep the old primary visible. A changed key can publish fallback before fresh content. |
+| G251 | llp/0020-suspense.explainer.md, Late wakeup after replacement | unmarked | Late wakeup after replacement | identity | yes | closed | [LLP 0442 B8](../../../llp/0442-child-lifetime.explainer.md#b8) and R-355. Resolving retired work cannot reveal it or wake a new instance of the old key. |
 
 ## Counts
 
-Total entries: 234.
+Total entries: 251.
 
 By disposition:
 
 - close: 0
-- closed: 142
+- closed: 159
 - still-open: 0
 - ruled-out: 92
 
@@ -290,6 +307,7 @@ By group:
 - flight: 86
 - hooks: 31
 - host: 68
+- identity: 17
 - other: 24
 - packaging: 1
 
@@ -360,6 +378,7 @@ identifies the absence check and any separate control.
 | [0439](../../../llp/0439-compiler-snap.explainer.md) | [R-339](../../../llp/0439-compiler-snap.explainer.md#r-339) | G51 |
 | [0440](../../../llp/0440-plugin-entry.explainer.md) | [R-346](../../../llp/0440-plugin-entry.explainer.md#r-346) | G43, G44, G87 |
 | [0441](../../../llp/0441-compiler-helpers.explainer.md) | [R-350](../../../llp/0441-compiler-helpers.explainer.md#r-350) | G46, G48 |
+| [0442](../../../llp/0442-child-lifetime.explainer.md) | [R-354](../../../llp/0442-child-lifetime.explainer.md#r-354), R-355, R-356 | G235, G236, G237, G238, G239, G240, G241, G242, G243, G244, G245, G246, G247, G248, G249, G250, G251 |
 
 ### Scope decisions
 

@@ -14,6 +14,9 @@ chooses to complete. Unkeyed children, duplicate keys, empty slots,
 fragments, special element types, hydration and cross-parent identity
 are outside the model.
 
+For unkeyed slots, holes, wrappers, parent identity and the duplicate
+key policy, see [LLP 0442](0442-child-lifetime.explainer.md).
+
 ## Behaviour
 
 ### B1: Publish the requested sibling order

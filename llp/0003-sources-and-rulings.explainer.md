@@ -342,8 +342,9 @@ The next free question is Q90.
 | Q104 | <a id="q104"></a>“Proposal 4: leave the texts as they are” Preserve the existing licence texts and instructions. | Leave `AGENTS.md` line 10, `llp/0001-project-setup.guide.md` line 200, [Q80](#q80) and `LICENSE` unchanged. |
 | Q105 | <a id="q105"></a>“Proposal 3: new field on StrictModeContract” Change the [Q75](#q75) public interface to distinguish a missed effect subscription write from a snapshot seen by `useSyncExternalStore` during development Strict Mode mount replay. Qualify [Q77](#q77) only for a minimal store and reader in the strict-mode fixtures and tests. The scratch hooks stay excluded. | `Event` gains the eighth field `replayWindow`. `Allows` and `Offer` each gain a conjunct. Add three public relations (`NoWindow`, `Window`, `Follows`) and one required premise (`noReplayWindowWrites` when omitting `Window`). See [LLP 0024 B5](0024-strict-mode.explainer.md#b5-account-for-store-writes-between-cleanup-and-the-second-setup). |
 | Q106 | <a id="q106"></a>Driver ruling subject to owner override. Leave `version` absent. [Q80](#q80) and the no-version clause of [Q91](#q91) stand. `pnpm pack` on the repository manifest fails with `ERR_PNPM_PACKAGE_VERSION_NOT_FOUND` because pnpm requires that field. Do not add or choose a `version` to satisfy the failure. A caller may pack a staged copy only by putting a transient version on that copy, never in the repository. That string is not a package version and is not recorded here. Supersede only Q91's unexpanded-stamp clause: before `pnpm pack`, write the 40-character `HEAD` into the staged `react-tla.sha`. The tarball then carries the revision with no `version` in the repository. `git archive` and `export-subst` stay as in Q91. This does not authorize publishing, a tag, or a visibility change. | [`scripts/pack-stamp.mjs`](../scripts/pack-stamp.mjs) writes the staged stamp. Replay reads it when the install has no checkout and no valid `gitHead`. |
+| Q107 | <a id="q107"></a>Driver ruling under [Q75](#q75) and [Q90](#q90), subject to owner override. Admit Activity visibility, effect edges, retained state and keyed lifetimes, default memo bailout eligibility and published props, ordinary reducer initialization and single-batch dispatch equivalence, and deferred-value publication. Keep internal explorers and comparator-specific observations outside the allow-list. A caller combining interfaces still supplies the joint scheduling premise. | [R-357](0022-activity.explainer.md#r-357), [R-358](0317-memoization.explainer.md#r-358), [R-359](0333-usereducer-bailout.explainer.md#r-359), [R-360](0021-transitions.explainer.md#r-360) and [LLP 0331](0331-contract-catalogue.guide.md) list the interfaces and limits. |
 
-The next free question is Q107.
+The next free question is Q108. Skip Q120, which is already allocated.
 
 <!-- Ruling records -->
 
@@ -507,8 +508,17 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-349](0440-plugin-entry.explainer.md#r-349),
 [R-350](0441-compiler-helpers.explainer.md#r-350),
 [R-351](0441-compiler-helpers.explainer.md#r-351),
-[R-352](0441-compiler-helpers.explainer.md#r-352), and
-[R-353](0441-compiler-helpers.explainer.md#r-353).
+[R-352](0441-compiler-helpers.explainer.md#r-352),
+[R-353](0441-compiler-helpers.explainer.md#r-353),
+[R-354](0442-child-lifetime.explainer.md#r-354),
+[R-355](0442-child-lifetime.explainer.md#r-355),
+[R-356](0442-child-lifetime.explainer.md#r-356),
+[R-357](0022-activity.explainer.md#r-357),
+[R-358](0317-memoization.explainer.md#r-358),
+[R-359](0333-usereducer-bailout.explainer.md#r-359),
+[R-360](0021-transitions.explainer.md#r-360),
+[R-361](0040-render-commit-cycle.explainer.md#r-361), and
+[R-362](0004-conformance-and-verification.explainer.md#r-362).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -601,16 +611,16 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 15 |
 | UNDOCUMENTED | 18 |
-| INTENDED | 45 |
-| Q69 checked bound | 95 |
-| MODEL-ERROR | 40 |
-| CONTRACT-VIOLATION | 0 |
+| INTENDED | 50 |
+| Q69 checked bound | 97 |
+| MODEL-ERROR | 41 |
+| CONTRACT-VIOLATION | 1 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **246** |
+| **Total** | **255** |
 
 ### REACT-BUG
 
@@ -704,6 +714,11 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-340](0439-compiler-snap.explainer.md#r-340) | The reporter requires matching content and the expected error status. | An error-prefixed success, missing snapshot and stale input fail their controls. |
 | [R-347](0440-plugin-entry.explainer.md#r-347) | Malformed AST JSON, conditional Hook validation and out-of-render compiler calls. | The native parser, plugin threshold and dispatcher checks give distinct failures. |
 | [R-353](0441-compiler-helpers.explainer.md#r-353) | Legacy guard rejection and unimplemented compatibility helper. | Direct unexpected Hooks, stack underflow and the read-only stub throw explicitly. |
+| [R-356](0442-child-lifetime.explainer.md#r-356) | Duplicate sibling keys. | Check the diagnostic and exclude state predictions. |
+| [R-357](0022-activity.explainer.md#r-357) | Public Activity predicates. | Retain the state of a continuing child across visibility changes. |
+| [R-358](0317-memoization.explainer.md#r-358) | Default memo comparison. | A skipped attempt requires eligible props, ref and work. |
+| [R-359](0333-usereducer-bailout.explainer.md#r-359) | Reducer equivalence. | Mount and dispatch counts and values for the measured batch. |
+| [R-360](0021-transitions.explainer.md#r-360) | Public deferred publication. | Admit the three modeled kinds, with no debounce deadline. |
 
 ### Q69 checked bound
 
@@ -804,6 +819,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-339](0439-compiler-snap.explainer.md#r-339) | Snapshot transformation, comparison and fixture reporting. | Three states and two mutants, with generated code run on both React builds. |
 | [R-346](0440-plugin-entry.explainer.md#r-346) | Two compiler plugins, generated cache reuse and React package selection. | 48 transform states and 12 package states, five mutants. |
 | [R-350](0441-compiler-helpers.explainer.md#r-350) | Compiler compatibility, guard control, diagnostics and read-only tracking. | Twelve states and four mutants across native and fallback storage. |
+| [R-354](0442-child-lifetime.explainer.md#r-354) | Local slot and parent matching. | Named short histories and a two-slot array comparison. |
+| [R-355](0442-child-lifetime.explainer.md#r-355) | Suspense replacement, return and late wakeup. | Two keys through five steps with retirement and publication checks. |
 
 ### MODEL-ERROR
 
@@ -849,10 +866,13 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-176](0336-context-objectis.explainer.md#r-176) | Parent and child renders masked the context comparison. | Update the provider around a stable child and check the committed reading under Q35. |
 | [R-177](0333-usereducer-bailout.explainer.md#r-177) | Boolean observations admitted a skipped restart or extra frame. Callback calls and warnings were unobserved. | Count body entries, frames, calls and warnings by mode. |
 | [R-178](0335-useoptimistic-passthrough.explainer.md#r-178) | Prop updates masked a faulty optimistic fold comparison. | Hold props fixed and check the action and completion frames independently. |
+| [R-362](0004-conformance-and-verification.explainer.md#r-362) | Installed proof selection and packaging instructions. | Route identity, API and pin questions to scoped checks. Isolate the transient manifest and show the selected verdict. |
 
 ### CONTRACT-VIOLATION
 
-No separately recorded ruling uses this category.
+| Ruling and evidence | Observation or scope | Recorded disposition |
+| --- | --- | --- |
+| [R-361](0040-render-commit-cycle.explainer.md#r-361) | Planted passive setup before cleanup. | Reject the modified release and name B4 on the failed trace. |
 
 ### Contract qualification
 

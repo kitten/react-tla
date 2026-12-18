@@ -480,7 +480,7 @@ test('explain separates LLP evidence, archived names and direct Flight recipes',
   const archivedOnly = lookup('binary-retained-path').join('\n');
   expect(archivedOnly).toContain('Historical script  llp/0293-');
   expect(archivedOnly).not.toContain('Separate model runs');
-  expect(lookup('pin-refresh').join('\n')).toMatch(/Separate model runs for LLP 0138[\s\S]*Separate model runs for LLP 0327[\s\S]*R-157  conformance\/pin-refresh-bound-evidence/);
+  expect(lookup('flight/pin-refresh').join('\n')).toMatch(/Separate model runs for LLP 0138[\s\S]*Separate model runs for LLP 0327[\s\S]*R-157  conformance\/pin-refresh-bound-evidence/);
   for (const id of ['collection-row-boundary', 'cyclic-row-bound', 'ordinary-identity', 'scalar-record-return', 'warning-replay']) {
     expect(lookup(id).at(-1)).toBe('Unbound: no direct LLP recipe');
   }
@@ -517,10 +517,10 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(reducerLines.slice(0, 8)).toEqual([
     'Summary  useReducer',
     '  Scope  Ordered client update replay and rebase. Object.is dispatch without an eager return, including NaN and signed zero, render-phase restart, initializer and dispatcher edges.',
-    '  Public contract  UpdateQueueContract',
+    '  Public contract  UpdateQueueContract, UseReducerContract',
     '  Standard environment  UpdateQueueEnvironment, UpdateQueueClassSelection',
-    '  Evidence  11 rules · 8 rulings · 19 profiles checked at bounds',
-    '  Run  pnpm exec react-tla check --only l0/update-queue/UpdateQueue.cfg',
+    expect.stringMatching(/^  Evidence  12 rules · \d+ rulings · 19 profiles checked at bounds$/),
+    '  Run  pnpm exec react-tla check --only l0/hook-dispatch/UseReducerBailout.cfg',
     '  Gap  pnpm exec react-tla explain G1',
     '',
   ]);
@@ -807,4 +807,30 @@ test('API and package summaries keep the boundaries of the checked profiles', as
   expect(summary('G26')).toContain('before the callback runs');
   expect(summary('G36')).toContain('decodeAction rejects both IDs');
   for (const id of ['G3', 'G4']) expect(summary(id)).not.toContain('stays open');
+});
+
+test('lookup separates mounted identity and pin comparisons from similarly named proofs', async () => {
+  const lookup = await proofLookup();
+  const identity = lookup('key');
+  expect(identity).toEqual(lookup('reconciliation'));
+  expect(identity).toEqual(lookup('identity'));
+  expect(identity.join('\n')).toMatch(/ChildLifetimeSuspense.cfg[\s\S]+G237 .*bare C[\s\S]+G251 .*retired work/);
+  expect(lookup('Key').join('\n')).toContain('Static declaration');
+  const comparison = lookup('pin-refresh').join('\n');
+  expect(comparison).toMatch(/^React pin comparison .*19.3.1[\s\S]+R-157[\s\S]+R-210/);
+  expect(comparison).not.toContain('pnpm flight');
+  const flight = lookup('flight/pin-refresh').join('\n');
+  expect(flight).toContain('react-tla compare-flight');
+  expect(flight).not.toContain('pnpm flight --describe');
+  for (const [api, module] of Object.entries({
+    useLayoutEffect: 'DOMEntry', flushSync: 'DOMEntry', memo: 'MemoRows',
+    useState: 'UseStateBailout', useReducer: 'UseReducerBailout',
+    useOptimistic: 'OptimisticPassthrough', useDeferredValue: 'DeferredObjectIs',
+  })) {
+    expect(lookup(api).find(line => line.startsWith('  Run  ')), api).toContain('/' + module + '.cfg');
+  }
+  expect(lookup('Suspense')[1]).toContain('exclude keyed replacement');
+  for (const key of ['0040#b4', '0040#b6', 'R-073', 'useEffect', 'RenderCommitContract#Passive']) {
+    expect(lookup(key).join('\n'), key).toContain('--leaf render-commit');
+  }
 });

@@ -248,10 +248,10 @@ try {
           console.log(`NOT RUN (deep) ${key} ${name}`);
         }
       }
-      console.log(`PARTIAL CHECK: ran ${models.length} of ${specs.length} modules and ${running.length} of ` +
-        `${mutants.length} mutants; ${omitted.length} deep items and ` +
+      console.log(`Selected checks passed. Ran ${models.length} of ${specs.length} modules and ${running.length} of ` +
+        `${mutants.length} mutants. ${omitted.length} deep items and ` +
         `${skipped.length - omitted.length} unselected items not run. ` +
-        'Mutant coverage was checked by declaration only. This is not a pnpm check pass.');
+        'The full suite was outside this selection. Suite-wide mutant coverage was checked by declaration only.');
     } else {
       console.log(`Checked ${specs.length} modules and ${mutants.length} mutants (checked at bounds)`);
     }

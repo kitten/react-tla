@@ -29,10 +29,10 @@ tree/l0/activity/Activity.tla#RootAdmission	0022#b6	tree/l0/activity/Activity.cf
 tree/l0/activity/Activity.tla#CarryDeferredBase	0022#b5	tree/l0/activity/Activity.cfg	tree/l0/activity/Activity.cfg		R-127
 tree/l0/activity/Activity.tla#RecoverDeferred	0022#b6	tree/l0/activity/Activity.cfg	tree/l0/activity/Activity.cfg		R-127
 tree/l0/activity/Activity.tla#ClearTagOnCompletion	0022#b6	tree/l0/activity/Activity.cfg	tree/l0/activity/Activity.cfg		R-127
-tree/l0/activity/ActivityContract.tla#PublicDisplay	0022#b1	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg		R-127
-tree/l0/activity/ActivityContract.tla#PublicEffects	0022#b2	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg		R-127
-tree/l0/activity/ActivityContract.tla#PublicState	0022#b3	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg		R-127
-tree/l0/activity/ActivityContract.tla#PublicPair	0022#b4	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg		R-127
+public/contracts/ActivityContract.tla#PublicDisplay	0022#b1	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg		R-127
+public/contracts/ActivityContract.tla#PublicEffects	0022#b2	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg		R-127
+public/contracts/ActivityContract.tla#PublicState	0022#b3	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg		R-127
+public/contracts/ActivityContract.tla#PublicPair	0022#b4	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg	tree/l0/activity/ActivityContract.alt.cfg, tree/l0/activity/ActivityContract.cfg		R-127
 tree/l0/child-reconcile/ChildReconcile.tla#OrderRefines	0025#b1	tree/l0/child-reconcile/ChildReconcile.cfg	tree/l0/child-reconcile/ChildReconcile.cfg		R-127
 tree/l0/child-reconcile/ChildReconcile.tla#ContinuityRefines	0025#b2	tree/l0/child-reconcile/ChildReconcile.cfg	tree/l0/child-reconcile/ChildReconcile.cfg		R-127
 tree/l0/child-reconcile/ChildReconcile.tla#RemovalRefines	0025#b3	tree/l0/child-reconcile/ChildReconcile.cfg	tree/l0/child-reconcile/ChildReconcile.cfg		R-127
@@ -152,11 +152,11 @@ tree/l0/hook-dispatch/OptimisticPassthrough.tla#IdentityRebase	0335#b2	tree/l0/h
 tree/l0/hook-dispatch/OptimisticPassthrough.tla#ReplacementRebase	0335#b3	tree/l0/hook-dispatch/OptimisticPassthrough.alt.cfg, tree/l0/hook-dispatch/OptimisticPassthrough.cfg	tree/l0/hook-dispatch/OptimisticPassthrough.alt.cfg, tree/l0/hook-dispatch/OptimisticPassthrough.cfg		R-178
 tree/l0/hook-dispatch/OptimisticPassthrough.tla#StableBaseFold	0335#b4	tree/l0/hook-dispatch/OptimisticPassthrough.alt.cfg, tree/l0/hook-dispatch/OptimisticPassthrough.cfg	tree/l0/hook-dispatch/OptimisticPassthrough.alt.cfg, tree/l0/hook-dispatch/OptimisticPassthrough.cfg		R-178
 tree/l0/hook-dispatch/OptimisticPassthrough.tla#EqualPassthrough	0335#b1	tree/l0/hook-dispatch/OptimisticPassthrough.alt.cfg, tree/l0/hook-dispatch/OptimisticPassthrough.cfg	tree/l0/hook-dispatch/OptimisticPassthrough.alt.cfg, tree/l0/hook-dispatch/OptimisticPassthrough.cfg		R-178
-tree/l0/hook-dispatch/UseReducerBailout.tla#ClearLaneRender	0333#b1	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg		R-177
-tree/l0/hook-dispatch/UseReducerBailout.tla#PendingWork	0333#b2	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg		R-177
-tree/l0/hook-dispatch/UseReducerBailout.tla#RenderPhase	0333#b3	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg		R-177
-tree/l0/hook-dispatch/UseReducerBailout.tla#MountEdges	0333#b4	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg		R-177
-tree/l0/hook-dispatch/UseReducerBailout.tla#ValuePreserved	0333#b1	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg		R-177
+tree/l0/hook-dispatch/UseReducerBailout.tla#ClearLaneRender	0333#b1	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg		R-359
+tree/l0/hook-dispatch/UseReducerBailout.tla#PendingWork	0333#b2	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg		R-359
+tree/l0/hook-dispatch/UseReducerBailout.tla#RenderPhase	0333#b3	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg		R-359
+tree/l0/hook-dispatch/UseReducerBailout.tla#MountEdges	0333#b4	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg		R-359
+tree/l0/hook-dispatch/UseReducerBailout.tla#ValuePreserved	0333#b1	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg		R-359
 tree/l0/hook-dispatch/UseStateBailout.tla#ClearLaneBailout	0332#b1	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg		R-168
 tree/l0/hook-dispatch/UseStateBailout.tla#PendingWork	0332#b2	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg		R-168
 tree/l0/hook-dispatch/UseStateBailout.tla#RenderPhase	0332#b3	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg		R-168
@@ -1775,3 +1775,18 @@ tree/l0/compiler-tools/CompilerHelpers.tla#CacheReuse	0441#b1	tree/l0/compiler-t
 tree/l0/compiler-tools/CompilerHelpers.tla#GuardStack	0441#b2	tree/l0/compiler-tools/CompilerHelpers.cfg	tree/l0/compiler-tools/CompilerHelpers.cfg		R-350
 tree/l0/compiler-tools/CompilerHelpers.tla#RegistryLifetime	0441#b3	tree/l0/compiler-tools/CompilerHelpers.cfg	tree/l0/compiler-tools/CompilerHelpers.cfg		R-350
 tree/l0/compiler-tools/CompilerHelpers.tla#MutationLog	0441#b4	tree/l0/compiler-tools/CompilerHelpers.cfg	tree/l0/compiler-tools/CompilerHelpers.cfg		R-350
+tree/l0/hook-dispatch/UseReducerBailout.tla#ContractEquivalence	0333#b5	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg	tree/l0/hook-dispatch/UseReducerBailout.alt.cfg, tree/l0/hook-dispatch/UseReducerBailout.cfg		R-359
+tree/l0/memoization/MemoRows.tla#BailoutGate	0317#b4	tree/l0/memoization/MemoRows.cfg	tree/l0/memoization/MemoRows.cfg		R-358
+tree/l0/memoization/MemoRows.tla#CommittedProps	0317#b4	tree/l0/memoization/MemoRows.cfg	tree/l0/memoization/MemoRows.cfg		R-358
+tree/l0/memoization/MemoRows.tla#ExactOffers	0317#b4	tree/l0/memoization/MemoRows.cfg	tree/l0/memoization/MemoRows.cfg		R-358
+tree/l2/reconciler/ChildLifetime.tla#SlotContinuity	0442#b1	tree/l2/reconciler/ChildLifetime.alt.cfg, tree/l2/reconciler/ChildLifetime.cfg	tree/l2/reconciler/ChildLifetime.alt.cfg, tree/l2/reconciler/ChildLifetime.cfg		R-354
+tree/l2/reconciler/ChildLifetime.tla#ArrayAgreement	0442#b1	tree/l2/reconciler/ChildLifetime.alt.cfg	tree/l2/reconciler/ChildLifetime.alt.cfg		R-354
+tree/l2/reconciler/ChildLifetime.tla#TypeContinuity	0442#b2	tree/l2/reconciler/ChildLifetime.cfg	tree/l2/reconciler/ChildLifetime.cfg		R-354
+tree/l2/reconciler/ChildLifetime.tla#ParentContinuity	0442#b3	tree/l2/reconciler/ChildLifetime.cfg	tree/l2/reconciler/ChildLifetime.cfg		R-354
+tree/l2/reconciler/ChildLifetime.tla#FragmentContinuity	0442#b4	tree/l2/reconciler/ChildLifetime.cfg	tree/l2/reconciler/ChildLifetime.cfg		R-354
+tree/l2/reconciler/ChildLifetime.tla#ActivityContinuity	0442#b5	tree/l2/reconciler/ChildLifetime.cfg	tree/l2/reconciler/ChildLifetime.cfg		R-354
+tree/l2/reconciler/ChildLifetime.tla#PortalContinuity	0442#b6	tree/l2/reconciler/ChildLifetime.cfg	tree/l2/reconciler/ChildLifetime.cfg		R-354
+tree/l2/reconciler/ChildLifetime.tla#DuplicatePolicy	0442#b7	tree/l2/reconciler/ChildLifetime.cfg	tree/l2/reconciler/ChildLifetime.cfg		R-354
+tree/l2/reconciler/ChildLifetimeSuspense.tla#ContractAgreement	0442#b8	tree/l2/reconciler/ChildLifetimeSuspense.cfg	tree/l2/reconciler/ChildLifetimeSuspense.cfg		R-355
+tree/l2/reconciler/ChildLifetimeSuspense.tla#RetireReplacement	0442#b8	tree/l2/reconciler/ChildLifetimeSuspense.cfg	tree/l2/reconciler/ChildLifetimeSuspense.cfg		R-355
+tree/l2/reconciler/ChildLifetimeSuspense.tla#WakeIsolation	0442#b8	tree/l2/reconciler/ChildLifetimeSuspense.cfg	tree/l2/reconciler/ChildLifetimeSuspense.cfg		R-355

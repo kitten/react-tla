@@ -3,7 +3,7 @@
 Bounded TLA+ models, public consumer contracts, and a conformance harness for
 React behaviour. For an agent quickstart, read
 [skills/react-tla/SKILL.md](skills/react-tla/SKILL.md) (exported as `react-tla/SKILL.md`).
-For the 8 public contracts and 5 standard consumer environments, see the
+For the 11 public contracts and 5 standard consumer environments, see the
 [contract catalogue](llp/0331-contract-catalogue.guide.md). For a worked library
 example, follow [two subscribers to a settings store](llp/0329-library-selector-store.explainer.md).
 
@@ -22,18 +22,31 @@ both revisions move independently. Use Node 22+ and the `pnpm` version in
 
 ### Install as a package dependency
 
-Archive a verified commit, or pack a staged copy. The repository manifest
-omits `version`, and [Q106](llp/0003-sources-and-rulings.explainer.md#q106)
-leaves that field absent: `pnpm pack` on the repository fails, and no
-version is chosen here. A staged pack can supply a transient version on
-the copy alone. Before packing, write the 40-character `HEAD` into that
-copy's `react-tla.sha` (`scripts/pack-stamp.mjs`). `git archive` expands
-the same file through `export-subst`. Install with `pnpm`:
+From the repository root, pack committed `HEAD` into a fresh temporary
+directory and install it in a separate project. The helper archives tracked
+files and writes the revision stamp and transient version only inside
+that archive before invoking `pnpm pack`. The repository manifest omits
+`version`, so packing it directly fails ([Q106](llp/0003-sources-and-rulings.explainer.md#q106)).
 
 ```sh
-pnpm add file:./react-tla.tgz
-pnpm exec react-tla --help
+(
+  set -eu
+  tarball=$(pnpm exec node scripts/staged-pack.mjs)
+  consumer=$(mktemp -d)
+  printf 'Tarball %s\nConsumer %s\n' "$tarball" "$consumer"
+  cd "$consumer"
+  pnpm init
+  pnpm --version
+  pnpm add "file:$tarball"
+  pnpm exec react-tla --help
+  cat node_modules/react-tla/react-tla.sha node_modules/react-tla/react.sha
+)
 ```
+
+Run the remaining installed commands in the printed consumer directory.
+Its pnpm version may differ from the workspace pin. A skills approval
+notice does not prevent reading `node_modules/react-tla/skills/react-tla/SKILL.md`.
+Verify the installed CLI and both stamps after any install warnings.
 
 Trace replay reads the commit from a [Git archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive)
 or from that staged stamp. Pass `reactTlaRevision` only when the install
@@ -79,8 +92,30 @@ pnpm exec react-tla explain 'SelectorStore#FreshSelection'
 pnpm exec react-tla explain 'tree/l5/library-contracts/SelectorStore.tla#FreshSelection'
 pnpm exec react-tla explain R-001
 pnpm exec react-tla explain Q90
+pnpm exec react-tla explain key
 pnpm exec react-tla explain pin-refresh
+pnpm exec react-tla explain flight/pin-refresh
 pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation
+```
+
+Use `key`, `identity` or `reconciliation` for mounted state, and `Key` for
+the Flow declaration. `pin-refresh` lists selected React pin and 19.3.1
+differences. `flight/pin-refresh` opens the specific Flight replay.
+To rerun that comparison from an installed project, supply a matching
+workspace's `.react` directory after `pnpm build react` and `pnpm build flight`:
+
+```sh
+pnpm add react@19.3.1 react-dom@19.3.1 react-server-dom-webpack@19.3.1
+pnpm exec react-tla compare-flight /absolute/path/to/.react
+```
+
+For passive cleanup order, start with `pnpm exec react-tla explain '0040#b4'`.
+The release control runs eight fixtures, including live updates and deletion.
+Use the [patched bundle recipe](llp/0002-using-llp-in-react-tla.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter)
+for a modified runtime.
+
+```sh
+pnpm exec react-tla conformance --source release --mode production --host mutation --leaf render-commit
 ```
 
 Browse coverage by group or look up a package name or gap ID directly.
@@ -112,7 +147,7 @@ exports ship TypeScript `.d.ts` declarations:
 - `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `proofLookup`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
 - Focused subpaths: `react-tla/checker`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
 - Data and skill assets: `react-tla/allowed.json`, `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
-- Eight Q75 public contracts: `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler}.tla`.
+- Eleven public contracts under Q75 and Q107: `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer}.tla`.
 - Five standard consumer environments: `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root}.tla`.
 
 ### Run the selector check without building React
@@ -125,7 +160,7 @@ pnpm exec react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
 ```
 
 Expect both lines (in either order), confirming the model passes and the
-planted fault is caught, followed by `PARTIAL CHECK`:
+planted fault is caught, followed by `Selected checks passed.`:
 
 ```text
 PASS SelectorStore.alt
@@ -513,6 +548,7 @@ for the caller assumptions and library examples.
 - [0439 · Compiler fixture snapshots and expected errors](llp/0439-compiler-snap.explainer.md)
 - [0440 · Compiler entry policy and generated cache calls](llp/0440-plugin-entry.explainer.md)
 - [0441 · Compiler compatibility, guards and mutation diagnostics](llp/0441-compiler-helpers.explainer.md)
+- [0442 · Child lifetimes and keyed Suspense replacement](llp/0442-child-lifetime.explainer.md)
 
 ## Proof evidence
 

@@ -347,7 +347,7 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
 
   test('still rejects non-public contracts that Q75 did not make public', () => {
     for (const nonPublic of [
-      'ActivityContract',
+      'UseReducerBailout',
       'ErrorBoundariesContract',
       'RootScheduleContract',
       'SchedulerContract',

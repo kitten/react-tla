@@ -12,7 +12,7 @@ const tla = value => Array.isArray(value) ? `<<${value.map(tla).join(', ')}>>`
 
 function checkObservations(events) {
   return withScratch('rtla-activity-', scratch => {
-    cpSync(new URL('ActivityContract.tla', import.meta.url), join(scratch, 'ActivityContract.tla'));
+    cpSync(new URL('../../../public/contracts/ActivityContract.tla', import.meta.url), join(scratch, 'ActivityContract.tla'));
     writeFileSync(join(scratch, 'Replay.tla'), [
       '---- MODULE Replay ----', 'EXTENDS ActivityContract',
       "ReplayNext == UNCHANGED observation", 'Agrees ==',

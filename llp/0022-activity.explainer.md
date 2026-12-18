@@ -22,7 +22,7 @@ Revealing the outer boundary alone does not expose an inner hidden child.
 A hidden child may already have rendered and still be absent from the
 visible output. The contract does not require it to have rendered.
 
-TLA tree/l0/activity/ActivityContract.tla#PublicDisplay
+TLA public/contracts/ActivityContract.tla#PublicDisplay
 
 ### B2: Hiding disconnects effects without removing the child
 
@@ -33,7 +33,7 @@ the effects for that visibility change have drained. This makes no
 assertion about paint, inter-effect ordering, or the timing of passive
 cleanup relative to publication.
 
-TLA tree/l0/activity/ActivityContract.tla#PublicEffects
+TLA public/contracts/ActivityContract.tla#PublicEffects
 
 ### B3: Hiding and revealing do not reset state
 
@@ -42,7 +42,7 @@ The observed value is the prior value with the admitted updates applied
 in order. The explorer and replay represent those updates by integer
 increments. This does not say when a pending request must be admitted.
 
-TLA tree/l0/activity/ActivityContract.tla#PublicState
+TLA public/contracts/ActivityContract.tla#PublicState
 
 ### B4: A coordinated reveal does not expose a split pair
 
@@ -55,7 +55,7 @@ visible publication in this scenario. It permits disagreement while the
 inside is hidden. This is not a general guarantee that any two state
 updates are atomic, nor a proof of INV-TEAR for a library composition.
 
-TLA tree/l0/activity/ActivityContract.tla#PublicPair
+TLA public/contracts/ActivityContract.tla#PublicPair
 
 ### B5: Hidden work can leave the foreground turn
 
@@ -140,9 +140,10 @@ retained values, the reveal witness and hidden-work lane admission.
 INV-TEAR and INV-STARVE at L1 are not claimed here.
 
 `ActivityContract` has a last-observation variable for enumeration.
-A library may use the pure relations or `Allows(Event(kind, args))` in
-its own actions, without sharing that variable. `Offer` additionally
-records the observation for a caller that wants it. [Q48](0003-sources-and-rulings.explainer.md#q48) explorer bounds
+The [Q107](0003-sources-and-rulings.explainer.md#q107) library interface
+admits `Display`, `Effects`, `Retain` and `Lifetime`. Bind `observation`
+to a caller variable. These four predicates never read or write it.
+Internal callers can also record events with `Offer`. [Q48](0003-sources-and-rulings.explainer.md#q48) explorer bounds
 are constants set in the configurations. Only `Next` and its enumerators
 use those bounds. The primary checks paths of length one through two
 and scripts of length zero through one over `{0, 1}`. The alternate
@@ -166,7 +167,7 @@ the lane-admission model with their own queue or scheduler assumptions.
 
 ## Rulings
 
-The paired-reveal case follows the pinned test's ordering.
+[R-357](#r-357) records the library predicates. The paired-reveal case follows the pinned test's ordering.
 [R-001](0019-external-store.explainer.md#r-001) qualifies the separate
 external-store agreement claim. The Activity pair assumes coordinated
 updates to its two observed values.
@@ -186,3 +187,18 @@ both hosts. Main additionally checks selected, committed and pending
 lanes at the relevant turns. The planted React mutant forces a foreground
 render into the hidden tree and is rejected by the initial-prerender
 case. The exact same-lane collision is checked in the lane model.
+
+<!-- Ruling records -->
+
+## R-357
+
+INTENDED under Q107. Hiding or revealing an existing Activity preserves
+its child token. `Retain` applies admitted integer increments within
+that lifetime. On a change of key with the parent, slot and types fixed,
+`Lifetime` requires a fresh token even on return to an earlier key.
+Supply the tokens retired before this step and add the outgoing token
+when replacing the boundary. Initialize the new child independently.
+The old library allow-list excluded these observations. B1–B3 support
+the first three predicates and [LLP 0442 B5](0442-child-lifetime.explainer.md#b5)
+checks keyed continuity against `Lifetime`. The public audit and
+fault checks run in `scripts/consumer-observations.test.mjs`.

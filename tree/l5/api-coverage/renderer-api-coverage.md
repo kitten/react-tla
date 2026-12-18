@@ -15,7 +15,7 @@ legacy roots and R-139 the remaining renderer correspondence.
 | --- | --- | --- | --- | --- |
 | `__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | OSS, FB, FB-modern, RSC | — | Private renderer dispatcher and integration seams. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `browser` | OSS, FB, FB-modern | — | Build marker. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `createPortal` | OSS, FB, FB-modern | 0308#b1 0308#b2 0407#b1 | Portal brand, retained fields, key coercion and container validation. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
+| `createPortal` | OSS, FB, FB-modern | 0308#b1 0308#b2 0407#b1 0442#b6 | Portal brand, retained fields, key coercion and container validation. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
 | `createRoot` | FB, FB-modern | 0060#b1 0060#b6 0073#b6 0407#b5 | Pinned FB root wrapper options, dialog defaults and container validator. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
 | `findDOMNode` | FB | 0415#b1 | Classic FB host lookup, strict diagnostics and removal. | [R-251](../../../llp/0415-fb-client.explainer.md#r-251) |
 | `flushSync` | OSS, FB, FB-modern | 0013#b2 0407#b2 0415#b4 | Callback return, errors, nested flushes, layout reentry and two-root selection. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226), [R-251](../../../llp/0415-fb-client.explainer.md#r-251) |
@@ -70,7 +70,7 @@ legacy roots and R-139 the remaining renderer correspondence.
 | `createContainer` | Interface | 0060#b1 0060#b6 0073#b6 0406#b2 | Creation with identifier prefix, strict option, initial client state and callback, followed by teardown. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
 | `createHasPseudoClassSelector` | Interface | 0402#b2 | Nested selector paths, including hidden descendants and reversed paths. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `createHydrationContainer` | Interface | 0076#b1 0076#b2 0080#b3 0310#b1 0406#b3 | Hydration prefix, strict option, form state marker selection and callback order. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
-| `createPortal` | Interface | 0308#b1 0308#b2 0406#b4 | Portal key coercion and retention of children, container and implementation. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
+| `createPortal` | Interface | 0308#b1 0308#b2 0406#b4 0442#b6 | Portal key coercion and retention of children, container and implementation. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
 | `createRoleSelector` | Interface | 0402#b3 | Role selection with visible, hidden and absent matches. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `createTestNameSelector` | Interface | 0402#b4 | Test names match across case and reject a partial name. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `createTextSelector` | Interface | 0402#b5 | Text selector matches a substring with case preserved. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |

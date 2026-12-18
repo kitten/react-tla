@@ -1,5 +1,9 @@
 const file = 'UseReducerBailout.tla';
 export default [
+  {name: 'contract-drops-sentinel', file, property: 'ContractEquivalence',
+    find: 'THEN <<"sentinel", class>> ELSE <<class>>', replace: 'THEN <<class>> ELSE <<class>>'},
+  {name: 'contract-treats-lazy-as-plain', file, property: 'ContractEquivalence',
+    find: 'class \\in {"init", "callInit"}, calls, stored)', replace: 'FALSE, calls, stored)'},
   {name: 'eager-return-added', file, property: 'ClearLaneRender',
     find: 'EagerImpl(site, class, pending) == FALSE',
     replace: 'EagerImpl(site, class, pending) == site # "render" /\\ pending = "none" /\\ ObjectIs(Offer(class, Base(class)), Base(class))'},

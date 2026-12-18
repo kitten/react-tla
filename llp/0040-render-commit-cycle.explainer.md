@@ -229,3 +229,19 @@ are explicitly pre-order. LLP 0040 B4 and `EffectsOrdered` distinguish
 the deleted subtree from the retained traversal.
 
 Documentation gap. The child-first live effect order does not apply inside a deleted subtree.
+
+## R-361
+
+CONTRACT-VIOLATION in the planted adapter. The unmodified React 19.3.1
+mutation host passes all eight render-commit fixtures. Moving passive
+mount ahead of unmount in the development reconciler's
+`flushPassiveEffects` makes the live-update trace set up nodes 2 and 1
+before cleaning nodes 2 and 1. B4 requires the two cleanups first.
+Deletion is separately parent-first under R-073.
+
+The replay still requires B6's `TraceCycle!NeverAccepted` endpoint.
+After rejection, compare the passive callbacks between successive
+publications, including callbacks after paint. When the observed sequence
+differs, report both sequences and B4. The decision concerns the injected
+fault only. A failure of projection without this evidence keeps the B6
+pointer.
