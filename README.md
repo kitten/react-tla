@@ -609,8 +609,11 @@ for the caller assumptions and library examples.
 - [0460 · Commit and attachment composition](llp/0460-composition-commit.explainer.md)
 - [0461 · Queue composition pilot](llp/0461-composition-queue.explainer.md)
 - [0462 · Root composition pilot](llp/0462-composition-root.explainer.md)
+- [0463 · Store composition pilot](llp/0463-composition-store.explainer.md)
 - [0464 · Resource composition pilot](llp/0464-composition-resource.explainer.md)
 - [0465 · Composition of keyed lifetimes, visibility and root frames](llp/0465-composition-identity.explainer.md)
+- [0466 · Fixed context readers across memo and root publication](llp/0466-composition-context.explainer.md)
+- [0467 · Replay cleanup, effects and reducer batch composition](llp/0467-composition-replay.explainer.md)
 - [0468 · Pair composition and publication cuts](llp/0468-composition-discharge.guide.md)
 
 ## Proof evidence

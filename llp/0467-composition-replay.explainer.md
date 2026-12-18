@@ -15,13 +15,13 @@ configured bounds and the caller premises below.
 
 | Pair | Disposition | Conditional closure |
 | --- | --- | --- |
-| AU | joint | [HiddenBatchComposition.RetainedBatch](../tree/l2/composition-replay/HiddenBatchComposition.tla#RetainedBatch) binds the hide cleanup's ordered batch to the same reducer owner and the first revealed value. |
-| EK | joint | [ReplayBatchComposition.OrdinaryAndReplay](../tree/l2/composition-replay/ReplayBatchComposition.tla#OrdinaryAndReplay) binds slot/dependency identities in the ordinary effect lists to the raw Strict Mode word, including the distinct replay suffix. |
-| EU | joint | [ReplayBatchComposition.OrdinaryBatch](../tree/l2/composition-replay/ReplayBatchComposition.tla#OrdinaryBatch) checks that the dispatch came from the named ordinary setup and that its measured batch accounts for the next frame. |
-| FK | joint | [ReplayBatchComposition.RefBoundary](../tree/l2/composition-replay/ReplayBatchComposition.tla#RefBoundary) checks one ref publication/layout pair per operation, with the attachment restored when mount replay drains. |
-| IK | joint | [ReplayBatchComposition.CommitBoundary](../tree/l2/composition-replay/ReplayBatchComposition.tla#CommitBoundary) checks that the ordinary commit and passive debt settle before the first replay cleanup and that replay consumes no extra commit. |
-| KU | joint | [ReplayBatchComposition.ReplayBatch](../tree/l2/composition-replay/ReplayBatchComposition.tla#ReplayBatch) checks cleanup provenance, ordered reducer admission and logical versus validation entries. The write alternative checks the sampled store value and its next publication with an unchanged reducer cell. |
-| KW | joint | [ReplayBatchComposition.RenderCommitBoundary](../tree/l2/composition-replay/ReplayBatchComposition.tla#RenderCommitBoundary) checks that all raw ordinary callbacks project to the sealed ticket's commit log while replay adds neither an ordinary callback nor a host frame. |
+| AU | joint | `HiddenBatchComposition#RetainedBatch` binds the hide cleanup's ordered batch to the same reducer owner and the first revealed value. |
+| EK | joint | `ReplayBatchComposition#OrdinaryAndReplay` binds slot/dependency identities in the ordinary effect lists to the raw Strict Mode word, including the distinct replay suffix. |
+| EU | joint | `ReplayBatchComposition#OrdinaryBatch` checks that the dispatch came from the named ordinary setup and that its measured batch accounts for the next frame. |
+| FK | joint | `ReplayBatchComposition#RefBoundary` checks one ref publication/layout pair per operation, with the attachment restored when mount replay drains. |
+| IK | joint | `ReplayBatchComposition#CommitBoundary` checks that the ordinary commit and passive debt settle before the first replay cleanup and that replay consumes no extra commit. |
+| KU | joint | `ReplayBatchComposition#ReplayBatch` checks cleanup provenance, ordered reducer admission and logical versus validation entries. The write alternative checks the sampled store value and its next publication with an unchanged reducer cell. |
+| KW | joint | `ReplayBatchComposition#RenderCommitBoundary` checks that all raw ordinary callbacks project to the sealed ticket's commit log while replay adds neither an ordinary callback nor a host frame. |
 
 ## Behaviour
 

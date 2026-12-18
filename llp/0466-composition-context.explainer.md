@@ -16,10 +16,10 @@ publication that acknowledges work without changing the observed value.
 | Pair | Disposition | Discharge |
 |---|---|---|
 | GJ | argument | On the fixed six-node forest, the stack owner and Context's nearest matching ancestor coincide in both placements. Project each provider token and the four corresponding readings through the one publication. |
-| GR | joint | [CompositionContext](../tree/l2/composition-context/CompositionContext.tla) checks RootReads and RootProtocol with G's slots 3 and 4 as the reconciler's two ordered context observations on the same generation. |
+| GR | joint | CompositionContext#RootReads and RootProtocol with G's slots 3 and 4 as the reconciler's two ordered context observations on the same generation. |
 | GW | argument | The frozen provider/read frame occupies the render ticket's sole payload slot. Begin reserves the next generation and Mutation installs the ticket once, satisfying G's stronger consecutive-generation requirement. |
-| JM | joint | [CompositionContext](../tree/l2/composition-context/CompositionContext.tla) checks SelectedMemoWork against the selected replacement, the retained reader's cached dependency, and J's revision at mutation. |
-| JR | joint | [CompositionContext](../tree/l2/composition-context/CompositionContext.tla) checks RootReads and RootProtocol against J readers 5 and 6 and their common nearest provider, including the root receipt's required value. |
+| JM | joint | CompositionContext#SelectedMemoWork against the selected replacement, the retained reader's cached dependency, and J's revision at mutation. |
+| JR | joint | CompositionContext#RootReads and RootProtocol against J readers 5 and 6 and their common nearest provider, including the root receipt's required value. |
 | JW | argument | Opaque ticket payload and J publication consume the same immutable selection, with J's shown, earlier, reading and revised rows installed at Mutation and framed outside it. |
 
 ## Behaviour
