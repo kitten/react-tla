@@ -528,8 +528,21 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-368](0445-transition-schedule.explainer.md#r-368),
 [R-369](0445-transition-schedule.explainer.md#r-369),
 [R-370](0445-transition-schedule.explainer.md#r-370),
-[R-371](0446-store-boundary.explainer.md#r-371), and
-[R-372](0446-store-boundary.explainer.md#r-372).
+[R-371](0446-store-boundary.explainer.md#r-371),
+[R-372](0446-store-boundary.explainer.md#r-372),
+[R-373](0447-store-attempt.explainer.md#r-373),
+[R-374](0447-store-attempt.explainer.md#r-374),
+[R-375](0448-resource-attempt.explainer.md#r-375),
+[R-376](0448-resource-attempt.explainer.md#r-376),
+[R-377](0449-action-queue.explainer.md#r-377),
+[R-378](0449-action-queue.explainer.md#r-378),
+[R-379](0450-evidence.guide.md#r-379),
+[R-380](0450-evidence.guide.md#r-380),
+[R-381](0450-evidence.guide.md#r-381),
+[R-382](0451-commit-observations.explainer.md#r-382),
+[R-383](0451-commit-observations.explainer.md#r-383),
+[R-384](0452-lifetime-history.explainer.md#r-384), and
+[R-385](0453-hook-observations.explainer.md#r-385).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -622,16 +635,16 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 15 |
 | UNDOCUMENTED | 18 |
-| INTENDED | 56 |
+| INTENDED | 66 |
 | Q69 checked bound | 97 |
-| MODEL-ERROR | 43 |
-| CONTRACT-VIOLATION | 3 |
+| MODEL-ERROR | 44 |
+| CONTRACT-VIOLATION | 5 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **265** |
+| **Total** | **278** |
 
 ### REACT-BUG
 
@@ -736,6 +749,16 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-368](0445-transition-schedule.explainer.md#r-368) | Pending and request classes. | Connect the fallback and completion frames to the dispatch source. |
 | [R-370](0445-transition-schedule.explainer.md#r-370) | Fair drain after settlement. | Check conditional progress on the finite schedule. |
 | [R-372](0446-store-boundary.explainer.md#r-372) | Joint store and boundary observations. | Check handled error reports, committed payloads, replay updates and public callers. |
+| [R-373](0447-store-attempt.explainer.md#r-373) | Store attempt ownership. | Check selection, samples, listeners and service. |
+| [R-375](0448-resource-attempt.explainer.md#r-375) | Resource tickets. | Check serviced outcomes, participants and fallback fields. |
+| [R-376](0448-resource-attempt.explainer.md#r-376) | Store transition experiment. | Join review and publication to one attempt. |
+| [R-377](0449-action-queue.explainer.md#r-377) | Action and queue observations. | Validate serial action words and ordered receipts. |
+| [R-378](0449-action-queue.explainer.md#r-378) | Interrupted search experiment. | Distinguish arrival windows and service assumptions. |
+| [R-380](0450-evidence.guide.md#r-380) | Legacy trace value limits. | Distinguish value tags in a separate experiment. |
+| [R-382](0451-commit-observations.explainer.md#r-382) | Commit observation profiles. | Check completed logs, replay, refresh and reveal. |
+| [R-383](0451-commit-observations.explainer.md#r-383) | Internal group evidence. | Preserve the consumer coupling premise. |
+| [R-384](0452-lifetime-history.explainer.md#r-384) | Tagged lifetime histories. | Track retirement across return and replacement. |
+| [R-385](0453-hook-observations.explainer.md#r-385) | Hook observation profiles. | Separate body entry, publication and stored value. |
 
 ### Q69 checked bound
 
@@ -886,6 +909,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-362](0004-conformance-and-verification.explainer.md#r-362) | Installed proof selection and packaging instructions. | Route identity, API and pin questions to scoped checks. Isolate the transient manifest and show the selected verdict. |
 | [R-363](0443-release-capture.guide.md#r-363) | Incomplete recorder projection. | Record returned snapshots separately from committed text. |
 | [R-369](0445-transition-schedule.explainer.md#r-369) | Permissive interrupt replay. | Require sync preemption and reject the permissive replay environment. |
+| [R-379](0450-evidence.guide.md#r-379) | Unrelated replay and duplicate bounds. | Report advisory correspondence separately from the verdict. |
 
 ### CONTRACT-VIOLATION
 
@@ -894,6 +918,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-361](0040-render-commit-cycle.explainer.md#r-361) | Planted passive setup before cleanup. | Reject the modified release and name B4 on the failed trace. |
 | [R-364](0443-release-capture.guide.md#r-364) | Hook schedules and stale projection. | Reject changed hook lists, static-flag diagnostics and stale text. |
 | [R-371](0446-store-boundary.explainer.md#r-371) | Legend-State binding schedules. | Observe hook-order errors and falsy or rejected payloads left on fallback. |
+| [R-374](0447-store-attempt.explainer.md#r-374) | Planted hydration listener leak. | Reject abandoned tracking after recovery. |
+| [R-381](0450-evidence.guide.md#r-381) | Conditional hook schedules. | Separate diagnostics, exceptions and listener leaks. |
 
 ### Contract qualification
 

@@ -579,7 +579,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
     expect(effects).toContain('0016#b5, 0040#b4');
     expect(effects).toContain('Public contract  RenderCommitContract  public/contracts/RenderCommitContract.tla');
   }
-  expect(lookup('useMemo').join('\n')).toContain('Public contract  none (no mapped contract is a public library interface under Q75 and Q90)');
+  expect(lookup('useMemo').join('\n')).toContain('Public contract  none (no mapped contract is a public library interface under Q75, Q107 and Q108)');
   const labels = lookup('useDebugValue').join('\n');
   expect(labels).toContain('Rules  0400#b1, 0400#b2, 0400#b3');
   expect(labels).toContain('Ruling  R-200');

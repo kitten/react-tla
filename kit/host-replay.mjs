@@ -1,3 +1,4 @@
+import {rememberReplay} from '../scripts/evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -351,6 +352,7 @@ export function replayLibraryTrace({
   checkModule,
   libraries = [],
   reactVersion,
+  projection,
   reactTlaRevision: suppliedRevision,
   witnessName = 'Witness',
   prefix = 'react-tla-library-replay-',
@@ -472,7 +474,7 @@ export function replayLibraryTrace({
     if (states.distinct < rows.length + 1) {
       return fail(`Incomplete trace replay: ${states.distinct} distinct states for ${rows.length} rows`, { ...base, states });
     }
-    return recordReplay({
+    return rememberReplay(recordReplay({
       accepted: true,
       traceOrigin,
       claim: { evidence: 'real trace replay', caveats: [traceCaveat] },
@@ -485,10 +487,12 @@ export function replayLibraryTrace({
       states,
       status,
       output,
-    });
+    }), {rows, model, run, word: witnessSource, projection,
+      properties: [...loadSpecsForEvidence().readConfig(configText.toString()).properties.keys()]});
   });
 }
 
+const loadSpecsForEvidence = () => requireHostHelper('../scripts/specs.mjs');
 const requireHostHelper = createRequire(import.meta.url);
 let checkReportModule;
 const loadCheckReport = () => (checkReportModule ??= requireHostHelper('../scripts/check-report.mjs'));
@@ -567,6 +571,7 @@ export function replayWordTrace({
   modules = {},
   libraries = [],
   reactVersion,
+  projection,
   reactTlaRevision: suppliedRevision,
   acceptProperty = 'NeverAccepted',
   minStates,
@@ -758,7 +763,7 @@ export function replayWordTrace({
 
     verdict.claim.evidence = 'real trace replay';
     verdict.claim.caveats = verdict.claim.caveats.filter(caveat => caveat !== 'model only');
-    return recordReplay({
+    return rememberReplay(recordReplay({
       accepted: true,
       traceOrigin,
       rows: rows.length,
@@ -775,6 +780,7 @@ export function replayWordTrace({
       notices,
       rejectedTampered: true,
       runs,
-    });
+    }), {rows, model, run: pristine, word: goodWord, projection,
+      properties: verdict.properties.map(p => p.name), tampered: tamperedWord});
   });
 }

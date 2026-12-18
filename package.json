@@ -8,6 +8,17 @@
     "react-tla": "./bin/react-tla.mjs"
   },
   "exports": {
+    "./environments/resource-attempt.tla": "./public/environments/ResourceAttemptEnvironment.tla",
+    "./environments/hook-observation.tla": "./public/environments/HookObservationEnvironment.tla",
+    "./environments/lifetime.tla": "./public/environments/LifetimeEnvironment.tla",
+    "./environments/commit-observation.tla": "./public/environments/CommitObservationEnvironment.tla",
+    "./environments/action-queue.tla": "./public/environments/ActionQueueEnvironment.tla",
+    "./environments/store-attempt.tla": "./public/environments/StoreAttemptEnvironment.tla",
+    "./contracts/external-stores.tla": "./tree/l1/external-stores/ExternalStoresContract.tla",
+    "./contracts/effects-refs.tla": "./tree/l1/effects-refs/EffectsRefsContract.tla",
+    "./contracts/context-propagation.tla": "./tree/l1/context-propagation/ContextPropagationContract.tla",
+    "./contracts/commit-phase.tla": "./tree/l0/commit-phase/CommitPhaseContract.tla",
+    "./contracts/children.tla": "./tree/l0/children-traversal/ChildrenContract.tla",
     ".": {
       "types": "./public/api.d.ts",
       "default": "./public/api.mjs"

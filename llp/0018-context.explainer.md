@@ -11,6 +11,10 @@ Model what a consumer reads from a bounded provider tree. The algorithm and
 its refinement check use three nodes. A library can instantiate the public
 contract at its own bounds. The contract does not name fiber fields.
 
+Use ContextContract through the [audited consumer table](0331-contract-catalogue.guide.md)
+for Place, Publish, OracleNearest and Expected. Other helper definitions belong to
+the internal refinement unless the table admits them.
+
 ## Behaviour
 
 <a id="b1"></a>

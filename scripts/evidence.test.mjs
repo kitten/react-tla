@@ -1,0 +1,71 @@
+import {expect, test} from 'vitest';
+import {join} from 'node:path';
+import {readFileSync} from 'node:fs';
+import {captureReleaseTrace, replayStoreTrace, consumerVerdict, withScratch, stageProfile, checkModule} from 'react-tla';
+import {consumerTable} from './consumer-table.mjs';
+
+test('the skill uses the complete generated table', () => {
+  expect(readFileSync(new URL('../skills/react-tla/SKILL.md',import.meta.url),'utf8')).toContain(consumerTable());
+});
+
+test('correspondence is property specific even with a genuine capture and a cloned alternate', () => {
+  const capture = captureReleaseTrace({
+    artifact:'counter@1',
+    component: R => String(R.useSyncExternalStore(() => () => {}, () => 1)),
+    steps: s => s.input('read', () => s.drain()),
+  });
+  const replay = replayStoreTrace(capture);
+  expect(replay.accepted, replay.reason).toBe(true);
+  withScratch('correspondence-', dir => {
+    const run = (name, gate, prop) => {
+      const home = join(dir, name);
+      const config = 'INIT Init\nNEXT Next\nINVARIANT ' + prop + '\nCHECK_DEADLOCK FALSE';
+      const file = stageProfile(home, 'Gate', `---- MODULE Gate ----
+VARIABLES ready, view
+Init == ready = FALSE /\\ view = "fallback"
+Next == \\/ /\\ ready' = TRUE /\\ UNCHANGED view
+        \\/ /\\ ${gate} /\\ view' = "content" /\\ UNCHANGED ready
+Safe == view = "content" => ready
+NeverRevealed == view # "content"
+====`, config);
+      const result = checkModule('Gate.tla','Gate.cfg',home);
+      return {file, result, config};
+    };
+    const pristine = run('normal','ready','Safe');
+    const options = {pristine:pristine.result, modelFiles:[pristine.file], properties:['Safe'],
+      faults:{Safe:run('fault','TRUE','Safe').result}, pristineConfig:pristine.config,
+      witnesses:[run('witness','ready','NeverRevealed').result], projection:'every frame', replay,
+      alternates:[{...pristine.result,config:pristine.config + '\n'}]};
+    const grade = consumerVerdict(options);
+    expect(grade.pass, grade.expected).toBe(true);
+    expect(grade.claim.profiles).toBe(2);
+    const {correspondence: report} = grade.claim;
+    expect(report.distinctBounds).toBe(1);
+    expect(report.warnings.join(' ')).toMatch(/Duplicate profile bounds.*Unmatched replay for Safe/);
+    expect(report.replay).toMatchObject({properties:['StoreAgreement'], inputs:['read'], projection:'drained', artifact:'counter@1'});
+    expect(report.replay.files.sources['StoreReplay.tla']).toHaveLength(64);
+    const wrong = {model:'Gate', observer:'StoreReplay', property:'StoreAgreement', artifact:'counter@2', inputs:['write']};
+    const different = consumerVerdict({...options, replayMapping:{Safe:wrong}});
+    expect(different.claim.correspondence.warnings.join(' ')).toContain('projection, input schedule, artifact');
+    const notice = {id:'permissiveReplayEnvironment', declared:false, contracts:[], reason:'loose'};
+    expect(consumerVerdict({...options,replay:{accepted:false,notices:[notice]}}).claim.notices).toContainEqual(notice);
+  });
+});
+
+import {groupEvidence} from './group-evidence.mjs';
+
+test('each internal group identifies its observations, both profiles and transitive components', () => {
+  const groups = groupEvidence();
+  expect(new Set(groups.map(g => g.module)).size).toBe(6);
+  for (const group of groups) {
+    expect(group.scope).toBe('internal');
+    expect(group.components.length).toBeGreaterThan(0);
+    expect(group.observerDigest).toHaveLength(64);
+    expect(new Set(group.checks.map(c => c.files.bounds)).size).toBe(2);
+    for (const check of group.checks) {
+      expect(check.files.model).toBe(group.module);
+      expect(Object.keys(check.projections).length).toBeGreaterThan(0);
+      expect(check.run.distinct).toBeGreaterThan(1);
+    }
+  }
+});

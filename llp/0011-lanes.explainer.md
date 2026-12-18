@@ -10,9 +10,11 @@
 Choose the lanes for one root. The public contract is the class rule in
 @ref LLP 0005#b4 and the inclusion rule in @ref LLP 0005#b3. This leaf
 keeps the pending, suspended, pinged, expired and entangled sets, and the
-transition-lane counter. A library imports `LaneSelection` for abstract
+transition-lane counter. Internal refinements use `LaneSelection` for abstract
 requests and selections, and `ClassInclusion` to translate the selected
-classes into queue eligibility.
+classes into queue eligibility. For an audited consumer use
+`UpdateQueueClassSelection` and its caller-supplied class choices
+under [LLP 0445 B2](0445-transition-schedule.explainer.md#b2).
 
 ## Behaviour
 

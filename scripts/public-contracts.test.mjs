@@ -39,7 +39,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     const exportedByPath = new Map();
     for (const [subpath, target] of exportEntries) {
       expect(subpath).toMatch(/^\.\/contracts\/[a-z-]+\.tla$/);
-      expect(target).toMatch(/^\.\/(?:public\/contracts|tree\/l0\/[a-z-]+)\/\w+Contract\.tla$/);
+      expect(target).toMatch(/^\.\/(?:public\/contracts|tree\/l[01]\/[a-z-]+)\/\w+Contract\.tla$/);
       const rel = target.slice('./'.length);
       expect(read(join(repoRoot, rel)).length).toBeGreaterThan(0);
       exportedByPath.set(rel, subpath);
@@ -128,8 +128,14 @@ describe('package exports, public allow-list, and contract catalogue', () => {
       }
     }
     expect(Object.keys(environments).sort()).toEqual([
+      'ActionQueueEnvironment',
+      'CommitObservationEnvironment',
       'ExternalStoreEnvironment',
+      'HookObservationEnvironment',
+      'LifetimeEnvironment',
+      'ResourceAttemptEnvironment',
       'RootEnvironment',
+      'StoreAttemptEnvironment',
       'StoreBoundaryEnvironment',
       'SuspenseEnvironment',
       'SuspenseTransitionsEnvironment',
@@ -354,8 +360,8 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       'HostConfigContract',
       'RootScheduleContract',
       'SchedulerContract',
-      'EffectsRefsContract',
-      'ExternalStoresContract',
+      'ConcurrentUpdatesContract',
+      'StarvationContract',
     ]) {
       const dir = makeTempDir('rtla-q75-nonpublic-');
       writeFileSync(join(dir, 'Bad.tla'), [

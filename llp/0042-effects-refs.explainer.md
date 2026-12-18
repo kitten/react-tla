@@ -15,6 +15,10 @@ cleanup. Its ref identity and kind are stable while the host child is
 retained. This is not a contract for same-instance ref retargeting,
 imperative handles, Strict Mode replay, or hidden subtrees.
 
+Use EffectsRefsContract through the [audited consumer table](0331-contract-catalogue.guide.md)
+for Publish and Finish. Other helper definitions belong to
+the internal refinement unless the table admits them.
+
 ## Behaviour
 
 <a id="b1"></a>
@@ -160,4 +164,4 @@ for both profiles and their mutants. Strict conformance stages
 4. Check both INV-REFS properties in both configurations. Named mutants
    cover a wrong publication, stale ref, missing attach, unclosed empty
    passive batch, and premature public window.
-5. The three child imports are symlinks to the checked public contracts.
+5. The child modules resolve through the checked module library.

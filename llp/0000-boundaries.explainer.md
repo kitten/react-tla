@@ -78,6 +78,8 @@ The functional result applies only to those shapes.
   [test renderer](0072-test-renderer-host.explainer.md#verification-and-completion), [DOM mutations](0073-dom-mutation-host.explainer.md#verification-and-completion),
   [resources](0074-dom-resources.explainer.md#verification-and-completion), [singletons](0075-dom-singletons.explainer.md#verification-and-completion),
   [Fizz fixture decoder](0077-fizz-streaming.explainer.md#b7-conformance-requires-a-whole-stream-word) and [mapped-key decoder](0325-children-map-replacement.explainer.md#verification-and-completion).
+- **Resource input.** The [attempt checks](0448-resource-attempt.explainer.md#b3)
+  exercise inconsistent fallback fields and cohorts.
 - **Interrupt input.** The [reservation check](0445-transition-schedule.explainer.md#b2)
   rejects a deferred commit over an outstanding sync request. Repeated
   caller aborts still exclude unconditional progress.

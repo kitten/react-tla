@@ -65,7 +65,22 @@ export interface CheckedWitnessSummary {
   states: number;
 }
 
+interface EvidenceFiles {
+  model: string;
+  sources: Record<string, string>;
+  config: string;
+  bounds: string;
+}
 export interface ConsumerClaim {
+  correspondence?: {
+    files: (EvidenceFiles | null)[];
+    distinctBounds: number;
+    warnings: string[];
+    mappings: {property: string; replayProperty: string | null; status: 'unmatched' | 'caller mapping'}[];
+    replay: null | {model: string; projection: string; properties: string[]; inputs: string[];
+      artifact: string | null; word: string; files: EvidenceFiles | null;
+      revision: string; reactVersion: string; distinctTamper: boolean | null};
+  };
   verdict: 'checked at bounds' | 'failed';
   kind: 'safety' | 'progress' | 'safety + progress';
   states: StateCounts;
@@ -86,6 +101,8 @@ export interface ConsumerClaim {
 export type ConsumerVerdictOptions = AuditPublicBoundaryOptions & {
   pristine: CheckerRun;
   alternates?: readonly CheckerRun[];
+  replayMapping?: Record<string, {model: string; observer: string; property: string;
+    inputs: readonly string[]; artifact: string}>;
   replay?: ReplayLibraryTraceResult | ReplayWordTraceResult;
   properties: readonly ConsumerPropertySpec[];
   faults: readonly (CheckerRun | { run: CheckerRun })[] | Record<string, CheckerRun>;

@@ -15,6 +15,10 @@ complete host publication. This does not model dynamic tree edits, hidden
 trees, cross-root agreement, scheduling progress or the complete L2
 reconciler. LLPs 0018, 0040 and 0041 own the child behaviour.
 
+Use ContextPropagationContract through the [audited consumer table](0331-contract-catalogue.guide.md)
+for Consistent and Publish. Other helper definitions belong to
+the internal refinement unless the table admits them.
+
 ## Behaviour
 
 <a id="b1"></a>

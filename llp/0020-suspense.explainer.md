@@ -115,18 +115,23 @@ rendering and its publication are one action at this boundary. The leaf
 explores two wakeables, one blocked dependency per captured attempt,
 and primary identities 1 and 2.
 
-`SuspenseContract.tla` is hand-written. Library models can apply
-`Wait`, `ShowFallback` and `ShowContent` to their own before and
+`SuspenseContract.tla` is hand-written. Audited models can apply
+`ShowFallback` and `ShowContent` to their own before and
 after views, or use `Allows` on projected events. They own the fact that
 an attempt finished and the decision to show fallback. Zero denotes
 no mounted content identity. The content and fallback views distinguish
 visible content from retained but hidden state. Neither the relations
-nor `Offer` cap caller inputs. The standalone checker samples identities
+nor the internal `Offer` cap caller inputs. The standalone checker samples identities
 1 and 2 in the primary profile and 1, 2 and 3 in the alternate. Use a
 nonzero identity for mounted content. The caller
 classifies event kinds as `suspend`, `settle`, `try`, `fallback`, or
-`content`. `Allows` checks the relations selected by the kind. An unknown
-kind satisfies every implication vacuously. Readiness and the reason to
+`content`. `Allows` checks the relations selected by the kind. It rejects unknown
+kinds and recognizes only the exact initial idle event. Use `Allows`
+with the `suspend` event to check the internal `Wait` condition.
+In `SuspenseEnvironment`, `Settled` describes the visible screen.
+After Settle, Reveal and Invalidate it can stay true while ready is
+false. Check the current request, readiness and serviced drain
+separately for a freshness claim. Readiness and the reason to
 retry belong to the caller. There is no timing or eventual-reveal guarantee.
 
 ## Rulings

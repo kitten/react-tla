@@ -70,7 +70,7 @@ export function replayStoreTrace({ rows, reactVersion, project = String, reactTl
   const model = storeReplayModel(rows, project);
   const last = rows.at(-1);
   const replay = replayWordTrace({
-    rows, reactVersion, reactTlaRevision, ...model, checkModule,
+    rows, reactVersion, reactTlaRevision, projection: 'drained', ...model, checkModule,
     properties: ['StoreAgreement'],
     faults: { StoreAgreement: (_, tampered) => model.renderModule(tampered) },
     tamperedRows: rows.with(-1, { ...last, text: last.text + '!' }),

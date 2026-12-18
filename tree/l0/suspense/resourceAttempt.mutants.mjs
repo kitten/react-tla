@@ -1,0 +1,20 @@
+const change = (name, property, find, replace) => ({file: 'ResourceAttempt.tla', name, property, find, replace});
+export default [
+  change('old wake removes a replacement blocker', 'WakeOwnership',
+    "blocked' = IF stale THEN blocked ELSE", "blocked' = IF stale THEN blocked \\ {b} ELSE"),
+  change('failed resource reveals success', 'ServicedOutcome',
+    'view |-> CASE ~Rejected', 'view |-> CASE TRUE'),
+  change('fulfilled falsy result stays blocked', 'ServicedOutcome',
+    'view |-> CASE ~Rejected', 'view |-> CASE outcome < 5 -> "fallback" [] ~Rejected'),
+  change('report the wrong enclosing handler', 'ServicedOutcome',
+    '[] OTHER -> policy', '[] OTHER -> "inner"'),
+  change('credit a missing service turn', 'ServicedOutcome', 'serviced |-> TRUE', 'serviced |-> FALSE'),
+  change('reuse the superseded payload ticket', 'Latest', 'ticket |-> active,', 'ticket |-> First,'),
+  change('mix editions of one resource', 'Latest',
+    '[editions EXCEPT ![b] = active.generation]', '[editions EXCEPT ![b] = IF b = 1 THEN 1 ELSE active.generation]'),
+  change('restore an earlier generation under a fresh attempt', 'Latest', '2, owner, 102', '1, owner, 102'),
+  change('drop pending and expose the urgent input on fallback', 'FullPreview',
+    'after == [before EXCEPT !.view = "fallback"]', 'after == [before EXCEPT !.view = "fallback", !.pending = FALSE, !.input = 3]'),
+  {...change('count an orphaned transition as pending', 'FullPreview',
+    'R!Cohort({1,2}, {2}, {1}, {1,2})', 'R!Cohort({1,2}, {2}, {3}, {1,2})'), config: 'ResourceAttempt.alt.cfg'},
+];

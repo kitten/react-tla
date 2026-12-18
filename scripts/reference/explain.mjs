@@ -367,7 +367,7 @@ function profileSelector(cfg) {
 
 // Prefer a checked profile for the named API over a shared prerequisite.
 const primaryProfiles = new Map(Object.entries({
-  useState: 'UseStateBailout', useReducer: 'UseReducerBailout',
+  useActionState: 'ActionQueueCheck', useState: 'UseStateBailout', useReducer: 'UseReducerBailout',
   useContext: 'ContextObjectIs', useDeferredValue: 'DeferredObjectIs',
   useOptimistic: 'OptimisticPassthrough', memo: 'MemoRows',
   flushSync: 'DOMEntry', useLayoutEffect: 'DOMEntry', useEffect: 'RenderCommit',
@@ -387,7 +387,7 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
   const first = runnable.find(cfg => basename(cfg) === primaryProfiles.get(name) + '.cfg') ?? runnable[0];
   const command = first ? 'check ' + profileSelector(first) : `explain '${ruleKeys[0] ?? [...rulingIds][0]}'`;
   const none = ruleKeys.length
-    ? 'none (no mapped contract is a public library interface under Q75 and Q90)'
+    ? 'none (no mapped contract is a public library interface under Q75, Q107 and Q108)'
     : 'none (no paired LLP rule)';
   const environments = contracts.flatMap(entry => contractEnvironments[entry.module] ?? []);
   const count = (n, label) => `${n} ${label}${n === 1 ? '' : 's'}`;
@@ -408,7 +408,17 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
     ...(['Activity', 'Fragment', 'lazy', 'memo', 'createPortal'].includes(name)
       ? ['  Identity  pnpm exec react-tla explain key'] : []),
     ...(name === 'Suspense' ? ['  Replacement  pnpm exec react-tla check --only l2/reconciler/ChildLifetimeSuspense.cfg'] : []),
-    ...gapLinks,
+    ...(name === 'useSyncExternalStore' ? [
+      '  Store attempts and listeners  pnpm exec react-tla check --only StoreAttempts',
+      '  0019#b6 · SSR and transfer  pnpm exec react-tla check --only ServerSnapshot --only HydrationOwnership',
+      '  0024#b6 · Strict Mode  pnpm exec react-tla check --only StrictModeResiduals',
+    ] : []),
+    ...(name === 'StrictMode' ? ['  Complete mount word  CommitObservationEnvironment!StrictWord · pnpm exec react-tla check --only CommitTicket'] : []),
+    ...(name === 'useTransition' ? ['  Scope  TransitionsContract!Scope · pnpm exec react-tla check --only TransitionsContract',
+      '  Cohorts  ResourceAttemptEnvironment!Cohort · pnpm exec react-tla check --only ResourceAttempt'] : []),
+    ...(name === 'useActionState' ? ['  Serial cohort  ActionQueueEnvironment!ActionWord · TransitionsContract!ActionFailure · client actions only'] : []),
+    ...(name === 'Suspense' ? ['  Owned wake and serviced outcomes  pnpm exec react-tla check --only ResourceAttempt'] : []),
+    ...gapLinks.map(line => line.replaceAll('pnpm check explain', 'pnpm exec react-tla explain')),
     '',
   ];
 }
@@ -857,6 +867,10 @@ function operatorIndex(docs, catalogue, cfgCache, rows, categories) {
         `Contract  ${entry.path}  ${catalogueFile}`,
         `Guide  ${guidePath}${guideRow ? ':' + guideRow : ''}`,
       ];
+      if (['Review', 'Optimistic', 'Continuity', 'Fault'].includes(op) &&
+          rows.has(entry.path + '#Public' + op)) {
+        out.push('Checked property  pnpm exec react-tla explain ' + entry.module + '#Public' + op);
+      }
       if (catalogue.publicAllowList) out.push(`Public allow-list  ${catalogue.publicAllowList}`);
       if (entry.packageExport) out.push(`Export  ${entry.packageExport}`);
       if (entry.shape) out.push(`Shape  ${entry.shape}`);
@@ -871,6 +885,11 @@ function operatorIndex(docs, catalogue, cfgCache, rows, categories) {
       result.set(`${entry.path}#${op}`, out);
     }
   }
+  result.set('SuspenseContract#Wait', [
+    'Internal relation  SuspenseContract#Wait · use SuspenseEnvironment!Suspend for a stable boundary',
+    'Checked property  pnpm exec react-tla explain SuspenseContract#PublicWait',
+    'Run  pnpm exec react-tla check --only SuspenseContract',
+  ]);
   return result;
 }
 

@@ -83,7 +83,7 @@ TLA tree/l3/dom/DOMSingletonsCaller.tla#Window
 
 ### B4: Import without exploration limits
 
-A library may use one instance per owner document. Import `Initial` for
+Internal renderer models may use one instance per owner document. Import `Initial` for
 existing attributes and retained children, `IsSingleton` and `IsScope`
 for queries, and `Call`, `Edit`, `Control` and `Offer` for calls.
 `Allows` is the precondition and `Step` gives the result of an allowed

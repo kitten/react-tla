@@ -361,19 +361,18 @@ Use the [contract catalogue](0331-contract-catalogue.guide.md), the
 [renderer](../tree/l5/api-coverage/renderer-api-coverage.md) and
 [package](../tree/l5/api-coverage/react-package-coverage.md) maps to
 separate public library interfaces from composition and renderer contracts.
-Eleven contract modules are public library interfaces: `ExternalStoreContract`,
+The [audited table](0331-contract-catalogue.guide.md) covers the contracts admitted under Q108 as well as `ExternalStoreContract`,
 `SuspenseContract`, `TransitionsContract` and `SuspenseTransitionsContract`
 from Plan 16, plus `UpdateQueueContract`, `StrictModeContract`,
 `RenderCommitContract` and `ReconcilerContract` under Q75, and
-`ActivityContract`, `MemoContract` and `UseReducerContract` under Q107. Every other
-contract module, including `HostConfigContract`, is not a library interface.
+`ActivityContract`, `MemoContract` and `UseReducerContract` under Q107. Renderer host contracts remain internal.
 [CacheRouter](0330-library-cache-router.explainer.md) and SelectorStore
 consume only the four Plan 16 contracts.
 
 | Interface | Assumptions and exposed observations | LLP reference |
 | --- | --- | --- |
 | ExternalStoreContract | Public library interface. Cached, readable snapshot equivalence tokens in the selected client profile. Read equality, substitution of subscriptions, request decisions on changed notification or refresh, sampled review and retry. | 0019 B1–B5 |
-| ExternalStoresContract | Not a library interface. This composition admits nonempty publications of coherent readings of the same store under the mounted, stable-reader profile. Its ordinal is local to observations. | 0043 B5 |
+| ExternalStoresContract | Public library interface for identical getters. This composition admits nonempty publications of coherent readings of the same store under the mounted, stable-reader profile. Its ordinal is local to observations. | 0043 B5 |
 | SuspenseContract | Public library interface. One boundary with supplied readiness and stable identity. Waiting preserves the view, fallback retains identity, and a content reveal requires readiness. | 0020 B1, B2, B5 |
 | TransitionsContract | Public library interface. Caller supplies started/unfinished request classes and explicit transition scope. Observes pending and deferred values (Q107). It places no deadline on publication. | 0021 B1–B6 |
 | SuspenseTransitionsContract | Public library interface. One stable boundary, caller-supplied class and completion evidence. Retains revealed content for protected work, exposes a complete frame and keeps its identity. | 0044 B5 |
@@ -381,15 +380,16 @@ consume only the four Plan 16 contracts.
 | StrictModeContract | Public library interface (Q75). Development double-render and mount effect replay observations and callback ordering for one visible function component. | 0024 |
 | RenderCommitContract | Public library interface (Q75). Ordered snapshot commit windows (`Begin`, `Mutation`, `Layout`, `Passive`, `Paint`) and effect traversal ordering without an exploration budget. | 0040 |
 | ReconcilerContract | Public library interface (Q75). Composed reconciler request, publication, layout, passive and paint transitions over keyed children, context and external store reads. | 0060 |
-| ChildrenContract, ChildReconcileContract, ContextContract, ContextPropagationContract | Not library interfaces. Child traversal and identity, or provider/read observations subject to the configured tree and caller-supplied inputs. The coverage map distinguishes public observations from the lower-level tree and propagation state. | 0025, 0018, 0045, 0315, 0325 and API map |
+| ChildrenContract, ChildReconcileContract, ContextContract, ContextPropagationContract | Public library interfaces. Child traversal and identity, or provider/read observations subject to the configured tree and caller-supplied inputs. The coverage map distinguishes public observations from the lower-level tree and propagation state. | 0025, 0018, 0045, 0315, 0325 and API map |
 | ActivityContract | Public library interface (Q107). Visibility, stable effect edges, retained integer updates and keyed token continuity. | 0022 B1–B3 and R-357 |
 | MemoContract | Public library interface (Q107). Default memo eligibility and the projected prop identities of a retained row. | 0317 B4 |
 | UseReducerContract | Public library interface (Q107). Ordinary mount and one measured batch over caller-supplied pure operations. | 0333 B5 |
-| EffectsContract, RefsContract, EffectsRefsContract, ErrorBoundariesContract | Not library interfaces. Effect/attachment publication, error observations under the topology and phase premises of the paired profiles. Several interfaces include composition-side timing or ownership. | API map entries for effects, refs, class error boundaries |
-| HydrationContract, FizzStreamContract, FizzHydrationContract, FlightServerContract, FlightClientContract, FlightWireContract | Not library interfaces. Host/input, transport and consumer observations under their framed-stream, delivery and supported-value premises. | Renderer map, 0076, 0080, 0090–0094 and Flight coverage matrix |
+| EffectsContract, RefsContract, EffectsRefsContract, ErrorBoundariesContract | Public library interfaces. Effect/attachment publication, error observations under the topology and phase premises of the paired profiles. Several interfaces include composition-side timing or ownership. | API map entries for effects, refs, class error boundaries |
+| HydrationContract | Public interface for region observations. | 0076 |
+| FizzStreamContract, FizzHydrationContract, FlightServerContract, FlightClientContract, FlightWireContract | Not library interfaces. Host/input, transport and consumer observations under their framed-stream, delivery and supported-value premises. | Renderer map, 0076, 0080, 0090–0094 and Flight coverage matrix |
 | Renderer host and event contracts, Fabric contracts (including HostConfigContract) | Not library interfaces. Renderer-owned protocol, host publication and event handoff, rather than assumptions on ordinary hook callers. | Renderer map and package map, including LLPs 0070, 0072, 0073 and the Fabric and DOM events branches |
 
-Neither contract promises a deadline, publication per notification,
+The selector and cache router examples do not promise a deadline, publication per notification,
 cache key correctness, cancellation of requests, or freshness of an
 old screen between writes and publication. The models expose explicit
 drain and publication actions. The zero-budget callers test availability

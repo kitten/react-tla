@@ -44,9 +44,9 @@ function hookChecks(source) {
     const control = run(false);
     assert.equal(control.pass, true, JSON.stringify(control));
     const fault = run(true);
-    assert(!fault.pass && fault.changed, name);
+    assert(!fault.pass && (fault.changed || fault.exceptions.length > 0), name);
     const diagnostic = name === 'For' ? /Expected static flag was missing/ : /order of Hooks|Rendered more hooks/;
-    assert.match(fault.diagnostics.join(' '), diagnostic);
+    assert.match([...fault.diagnostics, ...fault.exceptions].join(' '), diagnostic);
     return { name, hooks: fault.hooks, diagnostic: String(diagnostic) };
   });
 }

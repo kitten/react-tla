@@ -302,6 +302,10 @@ export async function observeUseReducerBailout(variant) {
         const raw = measureReducer(variant, site, spec, pending);
         const control = controls[pending === 'lane' ? site + ':lane' : site];
         const expected = expectReducer(site, name, pending);
+        variant.onDispatchObservation?.({kind: 'reducer', site, name, pending,
+          previous: token(spec.base), stored: raw.value,
+          entries: raw.renders - (control?.renders ?? 0),
+          frames: raw.frames - (control?.frames ?? 0)});
         const label = `${variant.source}/${variant.mode} reducer ${site} ${name} ${pending}`;
         assert.equal(raw.eager, expected.eager, label + ' eager reduction');
         assert.equal(raw.renders - (control?.renders ?? 0), expected.renders, label + ' renders');

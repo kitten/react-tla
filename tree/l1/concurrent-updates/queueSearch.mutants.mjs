@@ -1,0 +1,32 @@
+const change = (name, property, find, replace, alternate = false) =>
+  ({name, file: 'QueueSearch.tla', config: alternate ? 'QueueSearch.alt.cfg' : 'QueueSearch.cfg',
+    property, find, replace});
+
+export default [
+  change('let the preempted ticket publish before the sync cut', 'Ticketed',
+    'work.stage = "paused" /\\ Sync \\notin Pending', 'work.stage = "paused"'),
+  change('collapse the two sealed input windows', 'Ticketed',
+    'arrival = "sealed" -> work.stage = "sealed" /\\ ~committing',
+    'arrival = "sealed" -> committing'),
+  change('drop the linked submission at commit', 'Ticketed',
+    'P!Publication(work.cut, selected)', 'P!Publication(work.cut, selected \\ {"linked"})', true),
+  change('publish a canceled ticket in the receipt', 'Ticketed',
+    'owner |-> ticket, cut', 'owner |-> 1, cut'),
+  change('omit resuming a non-preempted reservation', 'ServiceEnabled',
+    'Reserve \\/ Yield \\/ Resume', 'Reserve \\/ Yield'),
+  change('use query text to accept the old reply after a return', 'EveryFrame',
+    'accepted == app.current = 1', 'accepted == Label(app.current) = Label(1)'),
+  change('keep the preview after an Action failure', 'EveryFrame',
+    '!.preview = 0,\n                   !.events', '!.preview = Final,\n                   !.events'),
+  change('continue the failed search cohort', 'AtDrain',
+    'Append(@, C!Reject(Final,"error"))', '@ \\o <<C!Reject(Final,"error"), C!Start(Final+1,0)>>'),
+  change('reset a request without a submitted form', 'AtDrain',
+    '!.resets = IF form THEN 1 ELSE 0', '!.resets = 1'),
+  change('erase the publication cut in the concurrent projection', 'LedgerRefinement',
+    'P!Publication(work.cut,selected)', 'P!Publication(1,selected)'),
+  change('omit the debounce clock assumption', 'Serviced',
+    '/\\ WF_vars(Clock /\\ UNCHANGED inputs)', ''),
+  change('omit the network settlement assumption', 'Serviced',
+    '/\\ WF_vars(Network /\\ UNCHANGED inputs)', ''),
+  change('omit host turn fairness', 'Serviced', '/\\ WF_vars(Host /\\ UNCHANGED inputs)', ''),
+];

@@ -9,7 +9,7 @@
 
 This contract composes [Fizz streaming](0077-fizz-streaming.explainer.md)
 with [hydration and its DOM host](0076-hydration.explainer.md) for independent
-sibling Suspense regions. A library may assume the rules below without
+sibling Suspense regions. This internal composition checks the rules below without
 assuming when bytes arrive, when a region is selected, or how React
 implements either side.
 
@@ -145,7 +145,7 @@ server steps require no client progress.
 ## Model
 
 The existing L4 branch layout puts this composition next to its server
-leaf, in `tree/l4/fizz-hydration/`. Import `FizzHydrationContract` and use
+leaf, in `tree/l4/fizz-hydration/`. Internal models import `FizzHydrationContract` and use
 `Initial(kind, regions, available, openable, different)`,
 `ServerAction`, `Consume`, `Attach`, `ClientAction` and
 `Offer(before, action, after)`. A caller can distinguish sent from

@@ -5,6 +5,8 @@ export interface ReleaseReact {
   version: string;
   Suspense: symbol;
   StrictMode: symbol;
+  Activity: symbol;
+  Component: new (props: any) => {props: any; state: any; setState(value: unknown): void};
   Fragment: symbol;
   ErrorBoundary: Function;
   createContext<T>(initial: T): Context<T>;
@@ -14,6 +16,8 @@ export interface ReleaseReact {
   useReducer<S, A, I>(reducer: (state: S, action: A) => S, arg: I, init: (arg: I) => S): [S, (action: A) => void];
   useState<S>(initial: S | (() => S)): [S, (action: S | ((state: S) => S)) => void];
   useEffect(effect: () => void | (() => void), dependencies?: readonly unknown[]): void;
+  useInsertionEffect(effect: () => void | (() => void), dependencies?: readonly unknown[]): void;
+  useActionState<S, P>(action: (state: Awaited<S>, payload: P) => S | Promise<S>, initial: Awaited<S>, permalink?: string): [Awaited<S>, (payload: P) => void, boolean];
   useLayoutEffect(effect: () => void | (() => void), dependencies?: readonly unknown[]): void;
   useSyncExternalStore<T>(subscribe: (notify: () => void) => () => void,
     getSnapshot: () => T, getServerSnapshot?: () => T): T;
@@ -34,6 +38,7 @@ export type HostChild =
   | { text: string; hidden?: boolean };
 
 export interface CaptureSteps {
+  input<T>(label: string, run: () => T): T;
   dispatch(priority: 'sync' | 'default' | 'transition', run: () => void): void;
   yield(): void;
   flush(): void;
@@ -45,6 +50,8 @@ export interface CaptureOptions<Fields extends Record<string, unknown> = {}> {
   mode?: 'production' | 'development';
   maxRounds?: number;
   strict?: boolean;
+  artifact?: string;
+  observe?(event: {kind: string; input: number; message?: string; label?: string; index?: number; text?: string}): void;
   onReplayGap?(): void;
   onCaughtError?(error: unknown): void;
   snapshotToken?(snapshot: unknown): string | number | boolean;
@@ -84,6 +91,8 @@ export function captureReleaseTraceAsync<Fields extends Record<string, unknown> 
 export function checkHookOrder<P>(options: {
   source?: 'main' | 'release';
   component(react: Omit<ReleaseReact, 'ErrorBoundary'>, input: P): unknown;
+  remount?: boolean;
   before: P;
   after: P;
-}): { pass: boolean; changed: boolean; hooks: [string[], string[]]; diagnostics: string[]; warnings: string[] };
+}): { pass: boolean; changed: boolean; hooks: [string[], string[]]; diagnostics: string[]; exceptions: string[]; warnings: string[];
+  attempts: {step: number; completed: boolean; hooks: string[]}[]; commits: {step: number; text: string}[] };

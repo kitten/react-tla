@@ -1,3 +1,4 @@
+import {correspondence} from './evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -520,6 +521,16 @@ export function consumerVerdict(options = {}) {
     .map(entry => [entry.module, [...entry.nonGuarantees]]));
   const reactTlaRevision = claimRevision();
   const evidence = replayEvidence(replay, reasons);
+  // @ref LLP 0450#b1
+  if (replay !== undefined || (Array.isArray(alternates) && alternates.length)) {
+    boundary.correspondence = correspondence({...options, alternates: Array.isArray(alternates) ? alternates : []},
+      normalizedProperties.map(p => p.name), boundary.projection, reactTlaRevision, effectiveConfig, loadSpecs().readConfig);
+    if (Array.isArray(replay?.notices)) {
+      for (const notice of replay.notices) {
+        if (notice?.id === 'permissiveReplayEnvironment') boundary.notices.push({...notice});
+      }
+    }
+  }
   const traceOrigin = evidence === 'model only' ? 'none' : recordedTraceOrigin(replay);
   const profiles = 1 + (Array.isArray(alternates) ? alternates.length : 0);
   if (evidence === 'model only') boundary.caveats.push('model only');

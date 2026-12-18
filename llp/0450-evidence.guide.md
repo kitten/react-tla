@@ -1,0 +1,109 @@
+# Correspondence between a claim and its evidence
+
+**Type:** Guide
+**Status:** Active
+**Systems:** Consumer checks, capture, replay and schedule diagnostics
+
+## Intent and status
+
+Grade one property at a time. In the selector example the eight states
+cover the supplied post-read invariant. Assigning the store value to
+the visible label by construction leaves a stale branch unexplored.
+A runtime observation of Memo, Show, Switch, Computed, batching or a
+concurrent render adds no checked property for that surface. A separate
+mapping, reachability witness and negative control are needed for each.
+
+## Compare the evidence
+
+<a id="b1"></a>
+
+Run `pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs`.
+The model checks PublishedProjection. The trace observer checks
+StoreAgreement on the recorded snapshots and committed text. Here the
+caller maps the former to the latter at **drained** checkpoints. For an
+every-frame claim one must also check intermediate commits.
+
+Supply an artifact identifier including the revision of the binding
+being executed. Wrap each external stimulus with `steps.input(label, fn)`
+and drain explicitly after an input even if it need not commit. The
+ordinal starts at one. Zero denotes the initial interval. Supply
+`replayMapping` by checked property in the call to `consumerVerdict`.
+
+```js
+replayMapping: {
+  PublishedProjection: {
+    model: 'StorePublication', observer: 'StoreReplay',
+    property: 'StoreAgreement', artifact: 'store-fixture-v1', inputs: ['advance']
+  }
+}
+```
+
+For a replay or additional profile read `claim.correspondence`. It records
+the model and dependency digests, configuration digest, distinct normalized
+bounds, encoded word digest, observed properties, projection, React version,
+package revision, input labels and declared artifact where available.
+The bounds comparison ignores property selection, line comments and
+whitespace between tokens. It does not decide semantic equivalence.
+Only original in-process results carry checked file metadata. An alternate
+copied into a new object can still have its supplied configuration compared.
+Inspect warnings for unverified files, duplicate bounds, unverified traces,
+missing or identical encoded corruptions and unmatched property mappings.
+An environment rejection remains visible in the outer notices.
+
+Neither an input label nor a revision supplied by the caller authenticates
+the loaded JavaScript. Preserve the exact artifact and input values. Justify
+how each input drives the observer, why the model represents that code,
+which rows were projected and why the observer establishes the property.
+A matched declaration records that explanation's endpoints only. Compare
+each counterexample with an independent implementation branch and witness.
+A replay can be genuine and unrelated.
+
+## Value alphabet
+
+<a id="b2"></a>
+
+The existing trace conversion preserves false and the empty string, merges
+signed zeros, maps NaN and 1.5 to the same empty record and throws on null
+and undefined. Literal marker strings such as `throws`, `unset` and `none`
+can be confused with control values. Use a homogeneous string alphabet
+before encoding. For example, name the values `number:-0`, `number:0`,
+`number:NaN`, `null:`, `undefined:`, `boolean:false`, `string:` and
+`string:throws`. Keep status, key presence, holes and payload in separate
+fields. Allocate a stable reference number over the whole word and retain
+the same mapping for the corrupted observation. Compare both encoded
+words before crediting a corruption test. Equality of two reference tags
+says nothing about mutations of the object.
+
+## Verification
+
+Run the evidence and capture tests. See [the capture guide](0443-release-capture.guide.md)
+and [the six serviced outcomes](0448-resource-attempt.explainer.md#b2).
+
+## R-379
+
+MODEL-ERROR in evidence attribution. The reproduced Gate safety property
+and a genuine store recording with a repeated pristine profile passed the
+legacy checks. The regression reports one distinct bound and an unmatched
+replay for Safe. The fixture also changes the artifact and input schedule.
+The original verdict, evidence label, caveats and profile count retain their
+existing meanings. These correspondence findings are advisory. Upgrading
+them to a failing grade remains a separate decision.
+
+## R-380
+
+INTENDED limit of the legacy trace domain. The internal tag experiment in
+`kit/trace-tags.mjs` distinguishes the tested values, references and marker
+strings and locates an unsupported symbol by field path. The original and
+signed-zero corruption encode differently after tagging. No existing word
+is rewritten or rejected by this experiment.
+
+## R-381
+
+CONTRACT-VIOLATION in the deliberately conditional hook callers. On each
+development build the 39 schedules give 27 controls, eight exceptions,
+two diagnostic-only failures and two silent list-to-missing or
+empty-to-missing changes. The silent cases leave a listener at teardown
+in this fixture. A visible commit cannot erase a diagnostic. An unchanged
+parent render need not create a host update. Track attempts separately.
+These are fixture results. [R-371](0446-store-boundary.explainer.md#r-371)
+records the independent binding observations.

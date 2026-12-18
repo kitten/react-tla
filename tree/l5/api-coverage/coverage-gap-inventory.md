@@ -19,6 +19,11 @@ before running the suites in the workspace.
 
 The `useState` row in `tree/l5/api-coverage/react-api-coverage.md` is closed by LLP 0332 B1–B4 and R-168. That covers `setState` with an `Object.is`-equal value, including NaN and -0 versus 0, during render, in a passive effect, in a layout effect, and in a discrete event, with and without other pending work, plus the row's initializer and dispatcher edges. `UpdateQueue` `renderPhase` still appends and does not apply `Object.is`. This inventory does not list that closed `useState` work. G1 is closed by LLP 0333 and R-169, corrected by R-173 and R-177. G2 is closed by LLP 0334 and R-170, corrected by R-174. G3 is closed by LLP 0335 and R-171, corrected by R-175 and R-178. G4 is closed by LLP 0336 and R-172, corrected by R-176.
 
+Counts cover only the rows listed here. Even zero open rows cannot establish
+coverage of an application or a complete set of consumer claims. See the
+[consumer capability index](../../../llp/0331-contract-catalogue.guide.md#consumer-capability-index)
+for callable relations, observation drivers, compositions and excluded checks.
+
 ## Method
 
 Marked rows come from `tree/l5/api-coverage/react-api-coverage.md`, `react-package-coverage.md`, and `renderer-api-coverage.md`, from LLP sections whose status or rulings say a behaviour remains open, uncovered, or not covered, and from one contract non-guarantee that excludes behaviour rather than stating a limit.

@@ -9,14 +9,19 @@ export const publicRoot = fileURLToPath(new URL('.', import.meta.url));
 export const library = fileURLToPath(new URL('../tree/l5/library-contracts/', import.meta.url));
 export const tree = fileURLToPath(new URL('../tree/', import.meta.url));
 export const contracts = Object.freeze({
+  ExternalStoresContract: Object.freeze(['l1/external-stores', Object.freeze(['Init', 'Coherent', 'Publish', 'Behavior'])]),
+  EffectsRefsContract: Object.freeze(['l1/effects-refs', Object.freeze(['Init', 'Publish', 'Finish', 'Behavior'])]),
+  ContextPropagationContract: Object.freeze(['l1/context-propagation', Object.freeze(['Init', 'Consistent', 'Publish'])]),
+  CommitPhaseContract: Object.freeze(['l0/commit-phase', Object.freeze(['Init', 'Begin', 'Mutate', 'Layout', 'Flush', 'Behavior'])]),
+  ChildrenContract: Object.freeze(['l0/children-traversal', Object.freeze(['Leaf', 'Collection', 'Visit', 'ToArray', 'Only'])]),
   ActivityContract: Object.freeze(['../public/contracts', Object.freeze(['Display', 'Effects', 'Retain', 'Lifetime'])]),
   MemoContract: Object.freeze(['../public/contracts', Object.freeze(['CanBailOut', 'Props'])]),
   UseReducerContract: Object.freeze(['../public/contracts', Object.freeze(['Mount', 'Dispatch'])]),
   ChildReconcileContract: Object.freeze(['l0/child-reconcile', Object.freeze(['Event', 'SiblingList', 'Ordered', 'Continuity', 'Removal', 'Allows', 'Offer'])]),
-  ContextContract: Object.freeze(['l0/context', Object.freeze(['Init', 'Place', 'Publish', 'ReadsNearest', 'OneCommitOneValue', 'ContextsDoNotInterfere', 'ChangedValueReachesConsumers', 'UnchangedKeepsReading'])]),
+  ContextContract: Object.freeze(['l0/context', Object.freeze(['Init', 'Place', 'Publish', 'ReadsNearest', 'OneCommitOneValue', 'ContextsDoNotInterfere', 'ChangedValueReachesConsumers', 'UnchangedKeepsReading', 'OracleNearest', 'Expected'])]),
   EffectsContract: Object.freeze(['l0/effects', Object.freeze(['Init', 'Place', 'Mount', 'Update', 'Passive', 'Unmount', 'MountRunsSetup', 'EqualDepsSkip', 'CleanupThenSetup'])]),
   RefsContract: Object.freeze(['l0/refs', Object.freeze(['Init', 'Attach', 'Detach', 'Retarget', 'ReplaceHandle', 'CleanupBeforeAttach', 'HandleOnlyWhileAttached', 'DetachedNotCurrent'])]),
-  ErrorBoundariesContract: Object.freeze(['l0/error-boundaries', Object.freeze(['Event', 'Handler', 'Allows', 'Offer'])]),
+  ErrorBoundariesContract: Object.freeze(['l0/error-boundaries', Object.freeze(['Event', 'Handler', 'Allows', 'Offer', 'Fault', 'Recovery', 'Reset'])]),
   HydrationContract: Object.freeze(['l0/hydration', Object.freeze(['Initial', 'Request', 'Allows', 'Change', 'Offer'])]),
   RenderPhaseContract: Object.freeze(['l0/render-phase', Object.freeze(['Init', 'SetYield', 'Start', 'Begin', 'Complete', 'Yield', 'Resume', 'Unwind', 'Restart', 'Behavior', 'WholeTreeOrNothing', 'RecordedWalkIsComplete', 'PausedWalkIsResumable', 'UnwoundRecordsNothing', 'SyncDoesNotYield'])]),
   ExternalStoreContract: Object.freeze(['../public/contracts', Object.freeze(['Request', 'Reads', 'NoSubscription', 'Unreadable', 'Changed', 'Replace', 'Review', 'Reading', 'Listening', 'Checking', 'Reviewing', 'Idle', 'Allows', 'Init', 'Offer', 'Projected', 'Hydrated'])]),
@@ -29,6 +34,12 @@ export const contracts = Object.freeze({
   ReconcilerContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Request', 'Publication', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
 });
 export const environments = Object.freeze({
+  ResourceAttemptEnvironment: Object.freeze(['../public/environments', Object.freeze(['Ticket', 'Replaces', 'Wake', 'Terminal', 'Cohort', 'Fallback'])]),
+  HookObservationEnvironment: Object.freeze(['../public/environments', Object.freeze(['Mount', 'Value', 'Published', 'Entered', 'StableDispatch'])]),
+  LifetimeEnvironment: Object.freeze(['../public/environments', Object.freeze(['NoKey', 'Key', 'Hole', 'Child', 'Frame', 'Live', 'Retirement', 'Step', 'History', 'Boundary'])]),
+  CommitObservationEnvironment: Object.freeze(['../public/environments', Object.freeze(['StoreRefresh', 'Callbacks', 'CoordinatedReveal', 'StrictWord'])]),
+  ActionQueueEnvironment: Object.freeze(['../public/environments', Object.freeze(['Request', 'Receipt', 'OptimisticView', 'Start', 'Resolve', 'Reject', 'View', 'ActionWord'])]),
+  StoreAttemptEnvironment: Object.freeze(['../public/environments', Object.freeze(['Sample', 'Review', 'Publication', 'Listeners', 'Drain'])]),
   UpdateQueueEnvironment: Object.freeze(['../public/environments', Object.freeze([
     'Sync', 'ValidClasses', 'Classes', 'Init', 'SubmitUrgent', 'SubmitDeferred',
     'Calculate', 'Publish', 'PublishAny', 'AcknowledgeNoops', 'Drain', 'Quiescent', 'Behavior',
@@ -107,8 +118,8 @@ export function checkPublicBoundary(target = library) {
     }
     const definitions = moduleCode(source);
     for (const dependency of moduleImports(definitions)) {
-      // The render-phase explorer uses TLC's Permutations internally.
-      if (name === 'RenderPhaseContract' && dependency === 'TLC') continue;
+      // The render and commit explorers use TLC's Permutations internally.
+      if (['RenderPhaseContract', 'CommitPhaseContract'].includes(name) && dependency === 'TLC') continue;
       check(dependency);
     }
     if (!local.has(name)) return;
@@ -288,10 +299,10 @@ export function auditPublicBoundary(target = library, options = {}) {
   const notices = [];
   // An application of one checked environment inherits its internal
   // coupling. Mixing it with other interfaces still needs a premise.
-  const interfaces = new Set([...localSources.values()].flatMap(source =>
-    moduleImports(source).filter(name => admitted(name))));
-  const joint = interfaces.size === 1 &&
-    (interfaces.has('StoreBoundaryEnvironment') || interfaces.has('TransitionSchedule'));
+  const interfaces = [...localSources.values()].flatMap(source =>
+    moduleImports(source).filter(name => admitted(name)));
+  const joint = interfaces.length === 1 &&
+    ['StoreBoundaryEnvironment', 'TransitionSchedule'].includes(interfaces[0]);
   if (boundary.assumptions.length > 1 && !joint) {
     notices.push({
       id: 'multiContractComposition',

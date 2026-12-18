@@ -1,0 +1,62 @@
+import {expect, test} from 'vitest';
+import {spawnSync} from 'node:child_process';
+import {tlaTraceValue} from './host-replay.mjs';
+import {captureReleaseTrace, captureReleaseTraceAsync} from './release-capture.mjs';
+import {tagWord} from './trace-tags.mjs';
+
+test.each(['main', 'release'])('development hook controls and changes on %s', source => {
+  const run = spawnSync(process.execPath, ['kit/hook-schedules.mjs', source], {encoding: 'utf8'});
+  expect(run.status, run.stderr).toBe(0);
+  const rows = JSON.parse(run.stdout);
+  expect(rows.filter(r => r.pass)).toHaveLength(27);
+  expect(rows.filter(r => r.exceptions.length)).toHaveLength(8);
+  expect(rows.filter(r => !r.exceptions.length && r.diagnostics.length)).toHaveLength(2);
+  expect(rows.filter(r => r.remaining === 1 && r.changed && !r.diagnostics.length)).toHaveLength(2);
+});
+
+test('value tags preserve Object.is classes without changing the existing encoder', () => {
+  const tag = tagWord();
+  const ref = {};
+  const values = [0, -0, NaN, 1.5, false, null, undefined, '', 'throws', 'none', 'unset', ref, {}, 'ref:0', 0n];
+  expect(new Set(values.map(tag)).size).toBe(values.length);
+  expect(tag(ref)).toBe(tag(ref));
+  expect(tag(NaN)).toBe(tag(NaN));
+  expect(() => tag(Symbol(), 'rows[2].value')).toThrow('rows[2].value');
+  expect(tlaTraceValue(0)).toBe(tlaTraceValue(-0));
+  expect(tlaTraceValue(tag(0))).not.toBe(tlaTraceValue(tag(-0)));
+  expect(tlaTraceValue(NaN)).toBe(tlaTraceValue(1.5));
+  expect(() => tlaTraceValue(null)).toThrow();
+  expect(() => tlaTraceValue(undefined)).toThrow();
+});
+
+test.each(['main', 'release'])('explicit interval and teardown receipts on %s', async source => {
+  const events = [];
+  let value = 0;
+  let active = 0;
+  const observed = await captureReleaseTraceAsync({
+    source, observe: e => events.push(e),
+    component(R) {
+      R.useEffect(() => {
+        active++;
+        return () => { active--; throw new Error('broken teardown'); };
+      }, []);
+      return String(value);
+    },
+    async steps(s) {
+      s.drain();
+      await s.input('write', () => Promise.resolve().then(() => { value++; }));
+      s.drain();
+    },
+  });
+  expect(value).toBe(1);
+  expect(active).toBe(0);
+  expect(observed.rows.map(r => r.text)).toEqual(['0','0','0']);
+  expect(events.filter(e => e.kind === 'drained').map(e => e.input)).toEqual([0,1]);
+  expect(events.find(e => e.kind === 'uncaught').message).toContain('broken teardown');
+  expect(events.at(-1)).toMatchObject({kind:'closed',text:''});
+  const caught = [];
+  captureReleaseTrace({source, observe: e => caught.push(e), component(R) {
+    return R.createElement(R.ErrorBoundary, {fallback: 'error'}, R.createElement(() => { throw Error('caught'); }));
+  }});
+  expect(caught.some(e => e.kind === 'caught')).toBe(true);
+});

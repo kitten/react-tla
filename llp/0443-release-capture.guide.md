@@ -126,7 +126,10 @@ commits and mock work. It makes no browser paint or wall-clock claim.
 
 Use `checkHookOrder({ component: (R, input) => render(R, input), before, after })`
 to run two renders of one retained component on the development host.
-The result contains `pass`, `changed`, `hooks` and `diagnostics`.
+The result separates `diagnostics`, `exceptions`, `attempts` and `commits`.
+Compare `hooks` on completed attempts of the same lifetime. Pass
+`remount: true` to change the key as a control. Inspect `pass` and `changed`
+alongside [the development schedules](0450-evidence.guide.md#r-381).
 Unrelated messages are returned separately in `warnings`. A changed
 list of direct hook calls, a hook-order diagnostic or a thrown error
 fails the schedule. React's `use` can be called conditionally and does
@@ -139,6 +142,19 @@ build a factory accepting React once, and initialize its exported hooks
 once inside the capture. A separate React loaded by a library's static
 import may have a different dispatcher. The recorder does not translate
 source code into a model.
+
+For a bounded async schedule use `captureReleaseTraceAsync` and await
+each labeled promise or microtask in the steps callback. Bound host
+rounds with `maxRounds`. Avoid waiting on a promise the fixture never
+resolves. The optional `observe` callback distinguishes inputs, commits,
+drains, setup, cleanup, caught, recoverable and uncaught errors, teardown
+and closure. Remove the child and drain to check explicit disposal.
+Check listener counts after closure as well. Automatic root cleanup
+follows the last recorded row, so a teardown error can accompany otherwise
+valid rows. An unsubscribed write after a drain need not render and a
+later drain can still show the old text. Neither closure nor a finite
+microtask checkpoint promises future quiescence. See
+[the evidence example](0450-evidence.guide.md#b1).
 
 ## Verification
 

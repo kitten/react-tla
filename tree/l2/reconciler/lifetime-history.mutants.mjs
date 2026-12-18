@@ -1,0 +1,21 @@
+const fault = (name, property, find, replace) => ({name, property, find, replace, file:'LifetimeHistory.tla'});
+export default [
+  fault('treat a literal dash as an absent key', 'KeyTags', 'A == H!Key("-")', 'A == H!NoKey'),
+  fault('reuse a prior lifetime after leaving the window', 'RetirementHistory', 'Item(A,4)', 'Item(A,1)'),
+  fault('retain the old slot tokens across reorder', 'RetirementHistory',
+    'Item(B,2), Item(A,1)', 'Item(B,1), Item(A,2)'),
+  fault('keep index keys instead of application keys on reorder', 'LibraryPolicy',
+    'Item(B,2), Item(A,1)', 'Item(A,1), Item(B,2)'),
+  fault('restore a retired primary after a key return', 'ReplacementWord',
+    'Screen(A,4,4,0,"content",3)', 'Screen(A,4,4,0,"content",1)'),
+  fault('service the wrong wake after key reuse', 'ReplacementWord',
+    '<<1,2,3,4,2,4,7>>', '<<1,2,3,4,4,4,7>>'),
+  fault('lose the edited wizard shell', 'LibraryPolicy', "shell' = shell", "shell' = 0"),
+  fault('preserve the old keyed wizard draft', 'LibraryPolicy',
+    'IF screen.key = boundary.key THEN draft ELSE ""', 'draft'),
+  fault('discard virtual list cache on scroll', 'LibraryPolicy',
+    '"saved" ELSE cache', '"saved" ELSE ""'),
+  fault('omit keyed error recovery', 'LibraryPolicy', 'THEN reset + 1', 'THEN reset'),
+  {...fault('print an edition with older citations', 'LibraryPolicy',
+    "citations' = 2 /\\ visible'", "TRUE /\\ visible'"), config: 'LifetimeHistory.alt.cfg'},
+];

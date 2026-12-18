@@ -11,6 +11,10 @@ Model one component's bounded effect list. Keep the rule as
 a public contract a library can assume, in setup, cleanup, dependency,
 layout, and passive vocabulary. The contract does not name fiber fields.
 
+Use EffectsContract through the [audited consumer table](0331-contract-catalogue.guide.md)
+for Mount, Update, Unmount and Passive. Other helper definitions belong to
+the internal refinement unless the table admits them.
+
 ## Behaviour
 
 <a id="b1"></a>

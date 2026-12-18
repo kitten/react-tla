@@ -23,16 +23,20 @@ const subscribe = listener => {
   return () => listeners.delete(listener);
 };
 const labels = ['server', 'client'];
+const artifact = 'store-fixture-v1';
 const capture = captureReleaseTrace({
+  artifact,
   component(R) {
     const selected = labels[version];
     R.useSyncExternalStore(subscribe, () => 'v' + version);
     return selected;
   },
-  steps({drain}) {
+  steps({drain, input}) {
     drain();
-    version++;
-    for (const notify of listeners) notify();
+    input('advance', () => {
+      version++;
+      for (const notify of listeners) notify();
+    });
   },
 });
 assert.deepEqual(capture.rows.filter(row => row.kind === 'drained').map(row => row.text), labels);
@@ -53,8 +57,11 @@ withScratch('store-projection-', dir => {
     properties: [{name: 'PublishedProjection', statement: 'Each drained text matches its version.'}],
     faults: {PublishedProjection: fault.result}, witnesses: [{name: 'NeverClient', run: witness.result}],
     projection: 'drained', replay,
+    replayMapping: {PublishedProjection: {model: 'StorePublication', observer: 'StoreReplay',
+      property: 'StoreAgreement', artifact, inputs: ['advance']}},
   });
   assert(grade.pass, grade.expected);
+  assert.deepEqual(grade.claim.correspondence.warnings, []);
   assert.equal(grade.claim.evidence, 'model + real trace replay');
   assert.equal(grade.claim.traceOrigin, 'captured in this process');
   console.log(JSON.stringify({rows: capture.rows, claim: grade.claim}));

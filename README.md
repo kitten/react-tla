@@ -3,7 +3,7 @@
 Bounded TLA+ models, public consumer contracts, and a conformance harness for
 React behaviour. For an agent quickstart, read
 [skills/react-tla/SKILL.md](skills/react-tla/SKILL.md) (exported as `react-tla/SKILL.md`).
-For the 18 public contracts and 8 standard consumer environments, see the
+For the 23 public contracts and 14 standard consumer environments, see the
 [contract catalogue](llp/0331-contract-catalogue.guide.md). For a worked library
 example, follow [two subscribers to a settings store](llp/0329-library-selector-store.explainer.md).
 
@@ -147,8 +147,8 @@ exports ship TypeScript `.d.ts` declarations:
 - `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `proofLookup`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
 - Focused subpaths: `react-tla/checker`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
 - Data and skill assets: `react-tla/allowed.json`, `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
-- Eighteen public contracts under Q75, Q107 and Q108 include `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration}.tla`.
-- Eight standard consumer environments include `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root,external-store,store-boundary,transition-schedule}.tla`.
+- Twenty-three public contracts under Q75, Q107 and Q108 include `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration,children,commit-phase,context-propagation,effects-refs,external-stores}.tla`.
+- Fourteen standard consumer environments include `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root,external-store,store-boundary,transition-schedule,store-attempt,resource-attempt,action-queue,commit-observation,lifetime,hook-observation}.tla`.
 
 ### Run the selector check without building React
 
@@ -192,12 +192,13 @@ and [bounded rewrite checking](llp/0002-using-llp-in-react-tla.guide.md#check-a-
 
 Run the following in the installed consumer. The first example grades a
 two-version model with its release trace. The second exercises the recorder,
-the Strict Mode cleanup gap, four hook schedules and promise outcomes.
+the Strict Mode cleanup gap, hook schedules and promise outcomes.
 
 ```sh
 pnpm exec react-tla explain useSyncExternalStore
 pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs
 pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release
+pnpm exec node node_modules/react-tla/kit/hook-schedules.mjs release
 pnpm exec react-tla check --only StorePublication --only StoreBoundary --only TransitionScheduleCheck --only InterruptSelection
 ```
 
@@ -571,6 +572,14 @@ for the caller assumptions and library examples.
 - [0444 · External store environment and snapshot projection](llp/0444-external-store-environment.explainer.md)
 - [0445 · Transition frames, interruption and fair draining](llp/0445-transition-schedule.explainer.md)
 - [0446 · Store publication, Suspense payloads and handled rejection](llp/0446-store-boundary.explainer.md)
+
+- [0447 · Store attempts, selector history and hydration ownership](llp/0447-store-attempt.explainer.md)
+- [0448 · Resource attempts, terminal observations and store tickets](llp/0448-resource-attempt.explainer.md)
+- [0449 · Ordered queue receipts, serial Actions and search](llp/0449-action-queue.explainer.md)
+- [0450 · Correspondence between a claim and its evidence](llp/0450-evidence.guide.md)
+- [0451 · Observing commit tickets and replay windows](llp/0451-commit-observations.explainer.md)
+- [0452 · Tagged child history and keyed recovery](llp/0452-lifetime-history.explainer.md)
+- [0453 · Measuring state, reducer and hook cache behavior](llp/0453-hook-observations.explainer.md)
 
 ## Proof evidence
 

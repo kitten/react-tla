@@ -14,6 +14,10 @@ Tokens represent Object.is equivalence classes and can recur. Hydration,
 exceptions, subscription replacement, mixed reader lifetimes, multiple
 roots and context are outside this composition.
 
+Use ExternalStoresContract through the [audited consumer table](0331-contract-catalogue.guide.md)
+for Coherent and Publish. Other helper definitions belong to
+the internal refinement unless the table admits them.
+
 ## Behaviour
 
 ### B1: Request sync work for a changed snapshot

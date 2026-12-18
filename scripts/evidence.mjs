@@ -1,0 +1,111 @@
+import {createHash} from 'node:crypto';
+import {existsSync, readFileSync} from 'node:fs';
+import {basename, dirname, join, resolve} from 'node:path';
+import {moduleCode} from '../public/module-code.mjs';
+
+// @ref LLP 0450#b1
+// Metadata lives on the actual invocation. A copied result cannot attest to the files checked.
+const runs = new WeakMap();
+const captures = new WeakMap();
+const replays = new WeakMap();
+const hash = value => createHash('sha256').update(value).digest('hex');
+
+function normalizedConfig(text) {
+  // Preserve spaces inside string constants.
+  return (text.match(/"(?:[^"\\]|\\.)*"|\\\*[^\n]*|[^\s"\\]+|\\/g) ?? [])
+    .filter(part => !part.startsWith('\\*')).join(' ');
+}
+
+export function checkedFiles(tla, config, cwd, libraries, imports, parse) {
+  try {
+    const root = resolve(cwd ?? '.', tla);
+    const dirs = [dirname(root), ...libraries.map(dir => resolve(cwd ?? '.', dir))];
+    const sources = new Map();
+    function visit(path) {
+      if (sources.has(basename(path))) return;
+      const source = readFileSync(path, 'utf8');
+      sources.set(basename(path), hash(source));
+      for (const dependency of imports(moduleCode(source))) {
+        const file = dirs.map(dir => join(dir, dependency + '.tla')).find(path => existsSync(path));
+        if (file) visit(file);
+      }
+    }
+    visit(root);
+    const text = readFileSync(resolve(cwd ?? '.', config), 'utf8');
+    return {model: basename(root, '.tla'), sources: Object.fromEntries([...sources].sort()),
+      config: hash(text), bounds: hash(normalizedConfig(parse(text).rest.join("\n")))};
+  } catch {
+    // Checker diagnostics still own missing inputs and unsupported command forms.
+    return null;
+  }
+}
+
+export function rememberRun(result, files) {
+  if (files) runs.set(result, files);
+  return result;
+}
+
+export function rememberCapture(rows, artifact, inputs) {
+  captures.set(rows, {artifact, inputs: [...inputs]});
+}
+
+export function rememberReplay(result, {rows, model, word, projection, properties, run, tampered}) {
+  const capture = captures.get(rows);
+  replays.set(result, {
+    model, projection: projection ?? 'not stated', properties: [...properties],
+    artifact: capture?.artifact ?? null, inputs: capture?.inputs ?? [], word: hash(word),
+    files: runs.get(run) ?? null, revision: result.reactTlaRevision, reactVersion: result.reactVersion,
+    distinctTamper: tampered === undefined ? null : tampered !== word,
+  });
+  return result;
+}
+
+export function correspondence({pristine, alternates, replay, replayMapping, modelFiles}, properties, projection, revision, config, parse) {
+  const warnings = [];
+  const bounds = new Map();
+  const files = [pristine, ...alternates].map((run, i) => {
+    const recorded = runs.get(run);
+    const cfg = i ? run?.config : config;
+    const text = typeof cfg === 'string' && cfg.endsWith('.cfg') && existsSync(cfg) ? readFileSync(cfg,'utf8') : cfg;
+    const rest = typeof text === 'string' ? parse(text).rest : text?.rest;
+    const synthetic = Array.isArray(rest) ? normalizedConfig(rest.join('\n')) : null;
+    const key = recorded?.bounds ?? (synthetic === null ? null : hash(synthetic));
+    if (!recorded) warnings.push('Unverified model files for profile ' + (i + 1));
+    if (recorded && synthetic !== null && hash(synthetic) !== key)
+      warnings.push('Declared configuration differs from checked profile ' + (i + 1));
+    if (key && bounds.has(key)) warnings.push('Duplicate profile bounds ' + (i + 1) + ' and ' + bounds.get(key));
+    else if (key) bounds.set(key, i + 1);
+    return recorded ?? null;
+  });
+  if (files[0]) {
+    const name = files[0].model + '.tla';
+    const root = Array.isArray(modelFiles) ? modelFiles.find(file => typeof file === 'string' && basename(file) === name)
+      : typeof modelFiles === 'string' ? join(modelFiles, name) : undefined;
+    if (modelFiles && (!root || !existsSync(root) || hash(readFileSync(root)) !== files[0].sources[name]))
+      warnings.push('Audited module differs from checked model or could not be located');
+    for (const [index, other] of files.entries()) {
+      if (other && JSON.stringify(other.sources) !== JSON.stringify(files[0].sources))
+        warnings.push('Different model sources in profile ' + (index + 1));
+    }
+  }
+  const trace = replays.get(replay);
+  const mappings = [];
+  if (replay !== undefined) {
+    if (!trace) warnings.push('Unverified replay manifest');
+    if (trace && !trace.distinctTamper) warnings.push('No distinct encoded tamper recorded');
+    for (const property of properties) {
+      const map = replayMapping?.[property];
+      const missing = [];
+      if (!files[0] || map?.model !== files[0].model) missing.push('model');
+      if (!trace?.files || map?.observer !== trace.model) missing.push('observer');
+      if (!trace?.properties.includes(map?.property)) missing.push('property');
+      if (!trace || projection === 'not stated' || projection !== trace.projection) missing.push('projection');
+      if (!trace?.inputs.length || JSON.stringify(map?.inputs) !== JSON.stringify(trace.inputs)) missing.push('input schedule');
+      if (!trace?.artifact || trace.artifact !== map?.artifact) missing.push('artifact');
+      if (!revision || revision !== trace?.revision) missing.push('revision');
+      if (missing.length) warnings.push('Unmatched replay for ' + property + ' (' + missing.join(', ') + ')');
+      mappings.push({property, replayProperty: map?.property ?? null, status: missing.length ? 'unmatched' : 'caller mapping'});
+    }
+  }
+  return {files: structuredClone(files), distinctBounds: bounds.size, replay: structuredClone(trace ?? null), mappings, warnings};
+}

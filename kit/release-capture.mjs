@@ -1,3 +1,4 @@
+import {rememberCapture} from '../scripts/evidence.mjs';
 import Module from 'node:module';
 import { classHost } from '../harness/adapter/class-host.mjs';
 import { withUpdatePriority } from '../harness/adapter/drive.mjs';
@@ -22,14 +23,14 @@ function freezeTrace(value) {
 // The release entry points select a mode once at require time. Give each
 // capture its own mock scheduler, including after a failed drain. Restore
 // the caller's modules and environment before running any component code.
-function releaseHost(source, mode, onError, onCaughtError) {
+function releaseHost(source, mode, onError, onCaughtError, onRecoverableError) {
   const cache = Module._cache;
   const isolated = Object.create(null);
   const previous = process.env.NODE_ENV;
   try {
     Module._cache = isolated;
     process.env.NODE_ENV = mode;
-    return classHost({ source, mode, hostMode: 'mutation', instrumentMain: false, moveOnAppend: true, onCaughtError }, onError);
+    return classHost({ source, mode, hostMode: 'mutation', instrumentMain: false, moveOnAppend: true, onCaughtError, onRecoverableError }, onError);
   } finally {
     Module._cache = cache;
     if (previous === undefined) delete process.env.NODE_ENV;
@@ -53,7 +54,7 @@ function visibleText(nodes) {
 
 function startCapture({
   source = 'release', mode = 'production', maxRounds = 100, component, read = () => ({}),
-  strict = false, onReplayGap, snapshotToken = value => value, onCaughtError,
+  artifact, observe, strict = false, onReplayGap, snapshotToken = value => value, onCaughtError,
 }) {
   if (!['main', 'release'].includes(source)) throw new TypeError('Invalid React source');
   if (!['production', 'development'].includes(mode)) throw new TypeError('Invalid release mode');
@@ -67,13 +68,34 @@ function startCapture({
 
   const errors = [];
   const { react, reconciler, root, host, constants, scheduler, sync, flush } =
-    releaseHost(source, mode, error => errors.unshift(error), error => onCaughtError?.(error));
+    releaseHost(source, mode, error => { emit('uncaught', {message: String(error)}); errors.unshift(error); },
+      error => { emit('caught', {message: String(error)}); onCaughtError?.(error); },
+      error => { emit('recoverable', {message: String(error)}); errors.unshift(error); });
   const rows = [];
+  const inputs = [];
+  const emit = (kind, detail) => observe?.({kind, input: inputs.length, ...detail});
+  function input(label, run) {
+    if (typeof label !== 'string' || !label || typeof run !== 'function') throw new TypeError('Expected an input label and callback');
+    inputs.push(label);
+    emit('input', {label});
+    return run();
+  }
   const readers = new Map();
   const gapTrace = [];
   let subscriptions = 0;
   let gapReader;
-  const { useSyncExternalStore } = react;
+  if (observe) {
+    for (const name of ['useInsertionEffect', 'useLayoutEffect', 'useEffect']) {
+      const hook = react[name];
+      react[name] = (setup, ...args) => hook(() => {
+        emit('setup', {label: name});
+        const release = setup();
+        if (typeof release !== 'function') return release;
+        return () => { emit('cleanup', {label: name}); return release(); };
+      }, ...args);
+    }
+  }
+  const { useSyncExternalStore, useInsertionEffect } = react;
   react.useSyncExternalStore = (subscribe, getSnapshot, getServerSnapshot) => {
     const reader = react.useRef(null);
     const listen = react.useMemo(() => {
@@ -101,7 +123,7 @@ function startCapture({
     if (onReplayGap && rows.length === 0) gapTrace.push(['render', snapshotToken(value)]);
     // Only the render whose insertion effects ran may annotate this publication.
     // A later getSnapshot call can already see a different store version.
-    react.useInsertionEffect(() => {
+    useInsertionEffect(() => {
       readers.set(reader, structuredClone(snapshotToken(value)));
       return () => { readers.delete(reader); };
     });
@@ -127,6 +149,7 @@ function startCapture({
       ...structuredClone(read(children)), kind, snapshots,
       snapshot: snapshots.length === 1 ? snapshots[0] : '', text, gap: [],
     });
+    emit(kind, {index: rows.length - 1, text});
   }
   host.setCommitObserver(stage => {
     if (stage === 'publish') {
@@ -184,17 +207,20 @@ function startCapture({
     else if (rows.at(-1)?.kind !== 'drained') record('drained');
     if (onReplayGap) rows[0].gapTrace = structuredClone(gapTrace);
     freezeTrace(rows);
+    rememberCapture(rows, typeof artifact === 'string' ? artifact : null, inputs);
     if (source === 'release') capturedRows.add(rows);
     return { rows, reactVersion: react.version };
   }
   function close() {
+    emit('teardown');
     host.setCommitObserver(null);
     reconciler.updateContainer(null, root, null, null);
     flush();
+    emit('closed', {text: visibleText(host.container.children)});
   }
   const tree = react.createElement(Render);
   reconciler.updateContainer(strict ? react.createElement(react.StrictMode, null, tree) : tree, root, null, null);
-  return { scheduler, settle, finish, close, steps: { dispatch, yield: yieldRender, flush: runRound, drain } };
+  return { scheduler, settle, finish, close, steps: { input, dispatch, yield: yieldRender, flush: runRound, drain } };
 }
 
 export function captureReleaseTrace(options) {
@@ -226,7 +252,7 @@ export async function captureReleaseTraceAsync(options) {
 }
 
 // @ref LLP 0443#b3
-export function checkHookOrder({ component, before, after, source = 'release' }) {
+export function checkHookOrder({ component, before, after, remount = false, source = 'release' }) {
   if (!['main', 'release'].includes(source)) throw new TypeError('Invalid React source');
   const diagnostics = [];
   const warnings = [];
@@ -234,21 +260,33 @@ export function checkHookOrder({ component, before, after, source = 'release' })
   const hooks = [[], []];
   let step = 0;
   let recording = false;
-  const report = error => diagnostics.push(String(error));
-  const { react, reconciler, root, flush } = releaseHost(source, 'development', report);
+  const exceptions = [];
+  const commits = [];
+  const attempts = [];
+  const report = error => exceptions.push(String(error));
+  const { react, reconciler, root, flush, host } = releaseHost(source, 'development', report);
+  host.setCommitObserver(stage => {
+    if (stage === 'publish') commits.push({step, text: visibleText(host.container.children)});
+  });
   const wrapped = { ...react };
   for (const [name, hook] of Object.entries(react)) {
     if (/^use[A-Z]/.test(name) && typeof hook === 'function') {
       wrapped[name] = (...args) => {
-        if (recording) hooks[step].push(name);
+        if (recording) attempts.at(-1).hooks.push(name);
         return hook(...args);
       };
     }
   }
   function Render({ input }) {
-    hooks[step] = [];
+    const attempt = {step, completed: false, hooks: []};
+    attempts.push(attempt);
     recording = true;
-    try { return component(wrapped, input); } finally { recording = false; }
+    try {
+      const result = component(wrapped, input);
+      attempt.completed = true;
+      hooks[step] = attempt.hooks;
+      return result;
+    } finally { recording = false; }
   }
   console.error = (...args) => {
     const message = args.map(String).join(' ');
@@ -257,15 +295,23 @@ export function checkHookOrder({ component, before, after, source = 'release' })
   };
   try {
     for (const input of [before, after]) {
-      reconciler.updateContainer(react.createElement(Render, { input }), root, null, null);
+      reconciler.updateContainer(react.createElement(Render, { input, key: remount ? step : 0 }), root, null, null);
       flush();
+      if (exceptions.length) break;
       step = 1;
     }
-    reconciler.updateContainer(null, root, null, null);
-    flush();
+  } catch (error) {
+    report(error);
   } finally {
-    console.error = original;
+    try {
+      host.setCommitObserver(null);
+      reconciler.updateContainer(null, root, null, null);
+      flush();
+    } catch (error) { report(error); }
+    finally { console.error = original; }
   }
-  const changed = hooks[0].join(',') !== hooks[1].join(',');
-  return { pass: !changed && !diagnostics.length, changed, hooks, diagnostics, warnings };
+  const completed = [0, 1].every(i => attempts.some(a => a.step === i && a.completed));
+  const changed = !remount && completed && hooks[0].join(',') !== hooks[1].join(',');
+  return { pass: completed && !changed && !diagnostics.length && !exceptions.length,
+    changed, hooks, diagnostics, exceptions, warnings, attempts, commits };
 }

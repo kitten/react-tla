@@ -743,18 +743,40 @@
         "Sequences"
       ],
       "configs": [],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/children.tla",
+      "admittedRelations": [
+        "Leaf",
+        "Collection",
+        "Visit",
+        "ToArray",
+        "Only"
+      ],
+      "callableRelations": [
+        "Leaf",
+        "Collection",
+        "Visit",
+        "ToArray",
+        "Only"
+      ],
       "shape": "stateless relation",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0315#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "TESTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Leaf": "Leaf(kind, value, key)",
+        "Collection": "Collection(items)",
+        "Visit": "Visit(child)",
+        "ToArray": "ToArray(child)",
+        "Only": "Only(child)"
+      },
+      "nonGuarantees": [
+        "Key paths for the bounded traversal alphabet. An empty traversal key denotes absence. No mounted state correspondence."
+      ]
     },
     {
       "module": "CommitPhaseContract",
@@ -772,19 +794,44 @@
         "TLC"
       ],
       "configs": [],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/commit-phase.tla",
+      "admittedRelations": [
+        "Init",
+        "Begin",
+        "Mutate",
+        "Layout",
+        "Flush",
+        "Behavior"
+      ],
+      "callableRelations": [
+        "Init",
+        "Begin",
+        "Mutate",
+        "Layout",
+        "Flush",
+        "Behavior"
+      ],
       "shape": "stateful transition",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0015#boundary-contract",
         "0015#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Init": "Init",
+        "Begin": "Begin(nodes, hasPassive)",
+        "Mutate": "Mutate",
+        "Layout": "Layout",
+        "Flush": "Flush",
+        "Behavior": "Behavior(step)"
+      },
+      "nonGuarantees": [
+        "One completed ordered tree and one passive obligation. The caller supplies stable node IDs. No callback completeness or scheduling guarantee."
+      ]
     },
     {
       "module": "ContextContract",
@@ -813,7 +860,9 @@
         "OneCommitOneValue",
         "ContextsDoNotInterfere",
         "ChangedValueReachesConsumers",
-        "UnchangedKeepsReading"
+        "UnchangedKeepsReading",
+        "OracleNearest",
+        "Expected"
       ],
       "callableRelations": [
         "Init",
@@ -823,7 +872,9 @@
         "OneCommitOneValue",
         "ContextsDoNotInterfere",
         "ChangedValueReachesConsumers",
-        "UnchangedKeepsReading"
+        "UnchangedKeepsReading",
+        "OracleNearest",
+        "Expected"
       ],
       "shape": "stateful transition",
       "directionOfUse": "environment of library model",
@@ -841,7 +892,9 @@
         "OneCommitOneValue": "OneCommitOneValue",
         "ContextsDoNotInterfere": "ContextsDoNotInterfere",
         "ChangedValueReachesConsumers": "ChangedValueReachesConsumers",
-        "UnchangedKeepsReading": "UnchangedKeepsReading"
+        "UnchangedKeepsReading": "UnchangedKeepsReading",
+        "OracleNearest": "OracleNearest(id)",
+        "Expected": "Expected(id)"
       },
       "nonGuarantees": [
         "Supply the parent map in ancestor-first order and Object.is tokens. No scheduling or provider relocation across commits."
@@ -934,13 +987,19 @@
         "Event",
         "Handler",
         "Allows",
-        "Offer"
+        "Offer",
+        "Fault",
+        "Recovery",
+        "Reset"
       ],
       "callableRelations": [
         "Event",
         "Handler",
         "Allows",
-        "Offer"
+        "Offer",
+        "Fault",
+        "Recovery",
+        "Reset"
       ],
       "shape": "observation offer",
       "directionOfUse": "environment of library model",
@@ -954,7 +1013,10 @@
         "Event": "Event(kind, args)",
         "Handler": "Handler(path)",
         "Allows": "Allows(e)",
-        "Offer": "Offer(e)"
+        "Offer": "Offer(e)",
+        "Fault": "Fault(e)",
+        "Recovery": "Recovery(e)",
+        "Reset": "Reset(e)"
       },
       "nonGuarantees": [
         "Supply nearest-first handlers and recovered, fault or reset reports. No prediction of unhandled asynchronous errors."
@@ -1254,19 +1316,35 @@
         "Integers"
       ],
       "configs": [],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/context-propagation.tla",
+      "admittedRelations": [
+        "Init",
+        "Consistent",
+        "Publish"
+      ],
+      "callableRelations": [
+        "Init",
+        "Consistent",
+        "Publish"
+      ],
       "shape": "stateful transition",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0045#boundary-contract",
         "0045#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "DERIVED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Init": "Init",
+        "Consistent": "Consistent(frame)",
+        "Publish": "Publish(frame)"
+      },
+      "nonGuarantees": [
+        "Fixed provider ownership and successive commit ordinals. No interrupted propagation or provider movement."
+      ]
     },
     {
       "module": "EffectsRefsContract",
@@ -1279,19 +1357,38 @@
       "owningLlp": "0042",
       "imports": [],
       "configs": [],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/effects-refs.tla",
+      "admittedRelations": [
+        "Init",
+        "Publish",
+        "Finish",
+        "Behavior"
+      ],
+      "callableRelations": [
+        "Init",
+        "Publish",
+        "Finish",
+        "Behavior"
+      ],
       "shape": "stateful transition",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0042#boundary-contract",
         "0042#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Init": "Init",
+        "Publish": "Publish(id)",
+        "Finish": "Finish",
+        "Behavior": "Behavior(step)"
+      },
+      "nonGuarantees": [
+        "One committed target and its layout window. No ref-cell identity or unspecified cleanup ordering."
+      ]
     },
     {
       "module": "ExternalStoresContract",
@@ -1307,19 +1404,38 @@
         "Sequences"
       ],
       "configs": [],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/external-stores.tla",
+      "admittedRelations": [
+        "Init",
+        "Coherent",
+        "Publish",
+        "Behavior"
+      ],
+      "callableRelations": [
+        "Init",
+        "Coherent",
+        "Publish",
+        "Behavior"
+      ],
       "shape": "stateful transition",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0043#boundary-contract",
         "0043#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Init": "Init",
+        "Coherent": "Coherent(values)",
+        "Publish": "Publish(batch)",
+        "Behavior": "Behavior(step)"
+      },
+      "nonGuarantees": [
+        "One source and identical stable getters. No heterogeneous selector equality or deferred delivery guarantee."
+      ]
     },
     {
       "module": "StarvationContract",

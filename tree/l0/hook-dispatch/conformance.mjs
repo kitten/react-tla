@@ -317,6 +317,11 @@ export async function observeUseStateBailout(variant) {
         const control = pending === 'lane' ? controls[`${site}:lane`] : controls[site];
         const seen = interpret(site, pending, raw, control ?? {renders: 0, frames: 0});
         const expected = expectDispatch(site, name, pending);
+        const trigger = site === 'event' || site === 'render' ? undefined : control;
+        variant.onDispatchObservation?.({kind: 'state', site, name, pending,
+          previous: token(spec.base), stored: raw.value,
+          entries: raw.renders - (trigger?.renders ?? 0),
+          frames: raw.frames - (trigger?.frames ?? 0)});
         const label = `${variant.source}/${variant.mode} ${site} ${name} ${pending}`;
         assert.equal(seen.entered, expected.entered, `${label} entered ${JSON.stringify(raw)}`);
         assert.equal(seen.published, expected.published, `${label} published ${JSON.stringify(raw)}`);

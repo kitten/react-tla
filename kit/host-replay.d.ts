@@ -23,6 +23,7 @@ export interface ReplayLibraryTraceOptions {
   checkModule: CheckModuleFn;
   libraries?: readonly string[] | ((file: string) => readonly string[]);
   reactVersion: string;
+  projection?: 'every frame' | 'drained';
   reactTlaRevision?: string;
   witnessName?: string;
   prefix?: string;
@@ -67,6 +68,7 @@ export interface ReplayWordTraceOptions {
   modules?: Record<string, string | Uint8Array>;
   libraries?: readonly string[] | ((file: string) => readonly string[]);
   reactVersion: string;
+  projection?: 'every frame' | 'drained';
   reactTlaRevision?: string;
   acceptProperty?: string;
   minStates?: number;

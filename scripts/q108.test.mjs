@@ -4,13 +4,13 @@ import {expect, test} from 'vitest';
 import {auditPublicBoundary, checkModule, stageProfile, withScratch} from 'react-tla';
 
 const modules = {};
-for (const name of ['context', 'refs', 'effects', 'child-reconcile', 'render-phase',
+for (const name of ['commit-phase', 'children', 'context-propagation', 'external-stores', 'effects-refs', 'activity', 'reconciler', 'context', 'refs', 'effects', 'child-reconcile', 'render-phase',
   'hydration', 'error-boundaries', 'external-store', 'strict-mode', 'suspense', 'transitions',
   'suspense-transitions']) {
   const text = readFileSync(new URL(import.meta.resolve('react-tla/contracts/' + name + '.tla')), 'utf8');
   modules[text.match(/MODULE (\w+)/)[1] + '.tla'] = text;
 }
-for (const name of ['store-boundary', 'transition-schedule']) {
+for (const name of ['store-boundary', 'transition-schedule', 'commit-observation']) {
   const text = readFileSync(new URL(import.meta.resolve('react-tla/environments/' + name + '.tla')), 'utf8');
   modules[text.match(/MODULE (\w+)/)[1] + '.tla'] = text;
 }
@@ -85,6 +85,7 @@ test('a joint interface discharges its own coupling and no unrelated assumptions
 Matches == B!Settled("fulfilled", FALSE, "content", FALSE, FALSE)
    /\ ~B!Settled("rejected", "bad", "error", "bad", FALSE)`;
   expect(exercise(body).notices).toEqual([]);
+  expect(exercise(body + '\nOther == INSTANCE StoreBoundaryEnvironment').notices[0].id).toBe('multiContractComposition');
   expect(exercise(body + '\nOther == INSTANCE TransitionSchedule').notices[0].id).toBe('multiContractComposition');
 });
 test('Strict Mode residual observations alone do not assert mount replay', () => {
@@ -98,4 +99,30 @@ Matches ==
   /\ S!Allows(S!Event("idle", S!Empty, S!Empty, FALSE, 0))
   /\ ~S!Allows(S!Event("idle", S!Empty, S!Content(1), FALSE, 1))
   /\ ~S!Allows(S!Event("unknown", S!Empty, S!Content(1), FALSE, 1))`);
+});
+
+test('audited observation profiles distinguish stale reads, missing callbacks and changed dependencies', () => {
+  const audit = exercise(observations + String.raw`
+O == INSTANCE CommitObservationEnvironment
+C == INSTANCE ChildrenContract
+P == INSTANCE ContextPropagationContract WITH visible <- i
+S == INSTANCE ExternalStoresContract WITH Snapshots <- {0,1}, published <- i
+Ref == INSTANCE EffectsRefsContract WITH published <- i, refValue <- i, window <- i
+One == C!Leaf("element","row","a")
+Frame == [providers |-> <<0,1>>, owners |-> <<1,2>>, readings |-> <<0,1>>]
+Matches ==
+  /\ P!Consistent(Frame) /\ ~P!Consistent([Frame EXCEPT !.readings[2] = 0])
+  /\ S!Coherent(<<1,1>>) /\ ~S!Coherent(<<0,1>>)
+  /\ C!Only(One) /\ C!ToArray(C!Collection(<<One>>)) = C!Visit(One)
+  /\ O!Callbacks(<<1>>, <<1>>, <<>>, <<>>)
+  /\ ~O!Callbacks(<<0>>, <<1>>, <<>>, <<>>)`);
+  expect(audit.notices[0].id).toBe('multiContractComposition');
+});
+
+test('audited commit phase caller completes one ticket', () => {
+  exercise(String.raw`VARIABLES phase, commits, layouts, owed, passive, tree, finished
+C == INSTANCE CommitPhaseContract WITH MaxTreeSize <- 1, NodeIds <- {1}
+Start == C!Init
+Move == (commits = 0 /\ C!Begin(<<1>>,TRUE)) \/ C!Mutate \/ C!Layout \/ C!Flush
+Matches == layouts <= commits /\ commits <= 1`);
 });

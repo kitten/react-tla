@@ -1,4 +1,9 @@
 export type PublicContractName =
+  | 'ExternalStoresContract'
+  | 'EffectsRefsContract'
+  | 'ContextPropagationContract'
+  | 'CommitPhaseContract'
+  | 'ChildrenContract'
   | 'RenderPhaseContract'
   | 'HydrationContract'
   | 'ErrorBoundariesContract'
@@ -19,6 +24,12 @@ export type PublicContractName =
   | 'ReconcilerContract';
 
 export type StandardEnvironmentName =
+  | 'ResourceAttemptEnvironment'
+  | 'HookObservationEnvironment'
+  | 'LifetimeEnvironment'
+  | 'CommitObservationEnvironment'
+  | 'ActionQueueEnvironment'
+  | 'StoreAttemptEnvironment'
   | 'TransitionSchedule'
   | 'StoreBoundaryEnvironment'
   | 'ExternalStoreEnvironment'
