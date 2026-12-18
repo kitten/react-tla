@@ -63,7 +63,7 @@ TLA tree/l3/private-entries/PrivateEntries.tla#RevealOrder
 <a id="b4"></a>
 ### B4: Complete the named marker before its transition
 
-With WWW transition tracing enabled, the named transition travel
+On a fresh root with WWW transition tracing enabled, the named transition travel
 mounts a marker called mark. Root callbacks report transition start,
 marker complete and transition complete in that order. All carry
 travel and the same start time. Both completions carry the same
@@ -101,7 +101,7 @@ give no timing bound, hydration rule or marker cancellation rule.
 ## Rulings
 
 [R-316](#r-316) bounds the traces and [R-317](#r-317) distinguishes
-the builds.
+the builds. [R-389](#r-389) isolates the first traced commit.
 
 ## Verification and completion
 
@@ -114,8 +114,8 @@ The runs use development and production at
 
 Q69 checked bound under Q4. The primary exhausts 47 states and the
 alternate five. All nine mutants fail. The runs accept 32 traces
-and reject 32 changes to availability, visibility, context, pending
-text or callback order. Three list rows distinguish before, pending
+and reject 34 changes to availability, visibility, context, pending
+text, callback order or marker time. Three list rows distinguish before, pending
 and after. Two sibling providers and one nested provider distinguish
 nearest from recursive results. No larger cutoff is inferred.
 
@@ -126,3 +126,27 @@ pinned WWW entries from the release package. On the pin, backwards
 reverses final row order while the legacy variant retains input order.
 The alternate checks entry absence and uncoordinated sibling behaviour.
 Only the primary receives credit for the unstable entry behaviours.
+
+## R-389
+
+MODEL-ERROR in the B4 fixture. The model starts a fresh marker scenario.
+The observer installed tracing on the root used for the earlier visibility
+and scope probes. The development run failed at the marker completion
+because its end preceded the transition start. Waiting two animation
+frames after the scope commit reproduced the failure on the pin in both
+modes. Development reported start 732.669667 and end 732.103542 ms.
+Production reported start 730.700667 and end 730.375083 ms.
+
+The pin schedules two animation frames for the post-paint callback
+(`Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:4926@bd1b10d8245d`).
+With tracing callbacks installed but none pending, the work loop saves
+that end time. A later passive flush can consume it
+(`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4424@bd1b10d8245d`
+and `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4830@bd1b10d8245d`).
+That mixed history is outside B4. No general timing guarantee follows.
+
+The visibility and scope probes now run without tracing. The fixture
+crosses the same two frames, then creates a fresh traced root for the
+marker. Both builds of the pinned WWW entry passed. Each rejects a
+changed time comparison as well as a changed callback order. The
+release still checks absence of the private marker.

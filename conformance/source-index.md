@@ -1812,6 +1812,9 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/shared/forks/ReactFeatureFlags.www-dynamic.js:22@bd1b10d8245d` — [ReactFeatureFlags.www-dynamic.js, line 22](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/shared/forks/ReactFeatureFlags.www-dynamic.js#L22)
 - `Source packages/react-reconciler/src/ReactFiberBeginWork.js:1425@bd1b10d8245d` — [ReactFiberBeginWork.js, line 1425](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberBeginWork.js#L1425)
 - `Source packages/react-reconciler/src/ReactFiberTracingMarkerComponent.js:61@bd1b10d8245d` — [ReactFiberTracingMarkerComponent.js, line 61](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberTracingMarkerComponent.js#L61)
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:4926@bd1b10d8245d` — [ReactFiberConfigDOM.js, line 4926](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L4926)
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4424@bd1b10d8245d` — [ReactFiberWorkLoop.js, line 4424](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4424)
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4830@bd1b10d8245d` — [ReactFiberWorkLoop.js, line 4830](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4830)
 
 ## ID allocation across dispatchers
 

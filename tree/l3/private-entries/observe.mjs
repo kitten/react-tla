@@ -42,7 +42,7 @@ async function privateEntries() {
   const cb = Object.fromEntries(['onTransitionStart','onTransitionComplete','onMarkerComplete',
     'onMarkerProgress','onTransitionProgress','onMarkerIncomplete'].map(k => [k,
       (...args) => calls.push([k, ...args])]));
-  const root = dom.createRoot(main, {unstable_transitionCallbacks: cb});
+  const root = dom.createRoot(main);
   const render = node => dom.flushSync(() => root.render(node));
   const visibility = [];
   const snapshot = () => [main.textContent, main.firstChild?.style.display ?? 'absent'];
@@ -76,13 +76,22 @@ async function privateEntries() {
   const after = query();
   render(null);
   record('scope', [before, after, [ref.current === null]], 1, [...before.slice(0,6), 'inner,sibling']);
-  fb.startTransition(() => root.render(element(Marker, {name:'mark'}, 'trace')), {name:'travel'});
+  root.unmount();
+
+  // @ref LLP 0432#r-389
+  // Cross the earlier commits' post-paint boundary before the traced mount.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const tracingRoot = dom.createRoot(main, {unstable_transitionCallbacks: cb});
+  fb.startTransition(() => tracingRoot.render(element(Marker, {name:'mark'}, 'trace')), {name:'travel'});
   await until(() => calls.length >= 3);
   const [[start, a, from], [complete, b, label, since, to], [end, c, began, finished]] = calls;
   record('marker', [[start, a], [complete, b, label, since === from && to >= from],
     [end, c, began === from && finished === to, calls.length, main.textContent]],
     2, [end, c, label, true]);
-  root.unmount();
+  const stale = structuredClone(traces.at(-1));
+  stale[2].state.output[3] = false;
+  rejects.push(stale);
+  tracingRoot.unmount();
 }
 
 function list(revealOrder, tail) {
