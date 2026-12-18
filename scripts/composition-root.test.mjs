@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { withScratch } from '../kit/host-replay.mjs';
@@ -17,12 +17,17 @@ const profiles = [
 ];
 const config = (suffix) => read(model.replace(/\.tla$/, `${suffix}.cfg`));
 
-function run(tla, cfg) {
+function run(tla, cfg, mutation) {
   return withScratch('root-composition-', dir => {
     const file = join(dir, 'RootComposition.tla');
     const configFile = join(dir, 'RootComposition.cfg');
     writeFileSync(file, tla);
     writeFileSync(configFile, cfg);
+    if (mutation) {
+      const target = resolve(dirname(model), mutation.file);
+      const input = target === model ? tla : read(target);
+      writeFileSync(join(dir, basename(target)), replaceOnce(input, mutation.find, mutation.replace));
+    }
     return checkModule(file, configFile, dir, 1, libraries);
   });
 }
@@ -56,6 +61,11 @@ const witnesses = [
     String.raw`rejected = {1} /\ visible.id = 1 /\ attached # {}
                 /\ owners = <<2>> /\ layoutOwner = 2 /\ paintOwner = 2`],
   ['both', 'paint while passive work remains due', String.raw`painted = 1 /\ Window = "passive"`],
+  ['both', 'a valid mount awaits attachment', String.raw`visible.id = 1 /\ RefWindow = "await-layout"
+                /\ VisibleNames = {<<1, 1>>} /\ attached = {}`],
+  ['both', 'a changed-dependency publication emits layout cleanup',
+    String.raw`visible.id = 2 /\ Window = "layout" /\ passive
+                /\ callbacks = <<W!Event(1, 1, "layout-clean")>>`],
   ['', 'detach before attaching a replacement',
     String.raw`Window = "layout" /\ visible.id = 2 /\ attached = {}
                 /\ VisibleNames = {<<2, 1>>} /\ retired = {<<1, 1>>}`],
@@ -79,11 +89,36 @@ for (const [scope, name, predicate] of witnesses) {
   }
 }
 
-test.each(controls)('rejects: $name', ({ config: cfg, find, replace, property }) => {
-  const suffix = cfg === 'RootComposition.cfg' ? '' : '.alt';
+test.each(profiles)('finish is reachable after a later submission ($suffix)', ({ suffix }) => {
+  const probe = String.raw`
+\* @ref LLP 0462#b5
+NoLateFinish ==
+  [][~(ready = B!Empty /\ ready' # B!Empty
+        /\ Cardinality(proposal.applied) < Len(requests)
+        /\ Cardinality(Positions(Env!FrameFor(DOMAIN requests, StoreValue))) = span)]_vars
+====
+`;
+  const witnessed = replaceOnce(source, '\n====\n', probe);
+  const latestCutAtStart = {
+    file: 'RootComposition.tla',
+    find: String.raw`IN /\ P!Start("deferred", Cardinality(Positions(candidate)))`,
+    replace: String.raw`IN /\ cut = Len(requests)
+          /\ P!Start("deferred", Cardinality(Positions(candidate)))`,
+  };
+  const result = run(witnessed, selectCheck(suffix, 'PROPERTY NoLateFinish'), latestCutAtStart);
+  expect(result.status, result.output).toBe(13);
+  expect(result.output).toMatch(/Action property .+ is violated|Temporal property NoLateFinish was violated/);
+  expect(result.output).toMatch(/State \d+: <FinishStep/);
+});
+
+const profileSuffix = (cfg) => cfg === 'RootComposition.cfg' ? '' : '.alt';
+
+test.each(controls)('rejects: $name', (control) => {
+  const suffix = profileSuffix(control.config);
+  const { property } = control;
   const invariant = parseConfig(config(suffix)).properties.get(property) === 'INVARIANT';
   const check = `${invariant ? 'INVARIANT' : 'PROPERTY'} ${property}`;
-  const result = run(replaceOnce(source, find, replace), selectCheck(suffix, check));
+  const result = run(source, selectCheck(suffix, check), control);
   expect(result.status, result.output).toBe(invariant ? 12 : 13);
   if (invariant) {
     expect(result.output).toContain(`Invariant ${property} is violated`);
@@ -94,4 +129,13 @@ test.each(controls)('rejects: $name', ({ config: cfg, find, replace, property })
     ));
   }
   expect(result.output).toContain('State 2:');
+});
+
+test.each(controls.filter(control => control.alsoSatisfies))('still satisfies weaker checks: $name', (control) => {
+  const suffix = profileSuffix(control.config);
+  const { properties } = parseConfig(config(suffix));
+  const selected = control.alsoSatisfies.map(property => `${properties.get(property)} ${property}`).join('\n');
+  const result = run(source, selectCheck(suffix, selected), control);
+  expect(result.status, result.output).toBe(0);
+  expect(result.output).toContain('No error has been found');
 });

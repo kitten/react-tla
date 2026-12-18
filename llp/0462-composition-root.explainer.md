@@ -16,11 +16,11 @@ caller and observation scopes below.
 | Pair | Disposition | Evidence |
 | --- | --- | --- |
 | ER | joint | RootComposition#EffectLog checks the complete phase log for one retained effects owner, including the mount, changed and equal dependency cases. |
-| FR | argument | The selected published name is the EffectsRefs target. Replacement clears the held value at publication, and layout finishes that same publication. |
+| FR | argument | The selected published name is the EffectsRefs target. Replacement clears the held value at publication, and layout finishes that same publication. RootComposition#AttachmentTiming checks the per-name projection. |
 | IP | argument | Completion supplies the sole offer. Claim consumes it and begins CommitPhase with the ordered positions of that exact completed walk. |
 | IR | joint | RootComposition#SharedWindow and RootComposition#ServiceEnabled check the shared mutation and layout windows, debt fixed at claim and the service steps that discharge it. |
-| LR | argument | With a single object ref, removing the attached name projects to Detach and layout of an unattached visible name projects to Attach. |
-| PW | argument | An offer carries the whole walk and its frozen frame. Consuming it starts RenderCommit with the next publication ID, even when earlier attempts were discarded. |
+| LR | argument | With a single object ref, removing the attached name projects to Detach and layout of an unattached visible name projects to Attach. RootComposition#AttachmentTiming checks that the incoming name stays clear until layout. |
+| PW | argument | An offer carries the whole walk and its frozen frame. Consuming it starts RenderCommit with the next publication ID, even when earlier attempts were discarded. RootComposition#FrozenProposal checks that the frame stays fixed for the attempt. |
 | RW | joint | RootComposition#SharedCycle, RootComposition#EffectLog and RootComposition#PublicationOwners check that both views observe one frame, window, callback log and paint counter. |
 
 ## Behaviour
@@ -33,9 +33,12 @@ A later submission only appends to the request sequence. Finish records all
 begun units and offers the resulting snapshot in the same action. Unwind and
 discard of an unclaimed completion invalidate the offer and record the rejected
 attempt. Claim copies a ready offer into the active slot and clears ready
-while opening the commit window. Claim does not consult the proposal again.
+while opening the commit window. `FrozenProposal` checks every step of the
+same attempt, including Finish, against the previous proposal. Offer ownership
+alone would admit replacing the proposal and offer together.
 
 TLA tree/l2/composition-root/RootComposition.tla#CompletedTicket
+TLA tree/l2/composition-root/RootComposition.tla#FrozenProposal
 
 ### B2: Publish and observe the same claimed frame
 
@@ -49,6 +52,7 @@ attempt may propose the same next publication ID and the same name tokens.
 Only the successful attempt enters the publication ledger.
 
 TLA tree/l2/composition-root/RootComposition.tla#PublicationOwners
+TLA tree/l2/composition-root/RootComposition.tla#AttachmentTiming
 TLA tree/l2/composition-root/RootComposition.tla#DiscardIsPrivate
 TLA tree/l2/composition-root/RootComposition.tla#SharedWindow
 
@@ -85,10 +89,12 @@ TLA tree/l2/composition-root/RootComposition.tla#PaintCatchesUp
 
 ### B5: Exercise the boundary on reachable states
 
-Prose-only. Invert a state observation to find witnesses in each unmodified
-transition system. Change producer, observer or service steps to confirm
-that the credited properties detect a reachable violation. Every control
-selects its target property alone.
+Prose-only. Invert a state or step observation to find witnesses in each
+profile. The late-finish probe restricts start to the latest request
+available at capture. A finish with a longer submitted prefix already in
+the source state therefore witnesses an intervening submission. Every such
+path is admitted by the original start choice. Change producer, observer or
+service steps and select the target property alone to confirm a violation.
 
 ## Sources
 
@@ -124,7 +130,7 @@ callbacks inside its atomic actions.
 | --- | --- |
 | Work and offer | RenderPhase `recorded` is an attempt ID. Finish copies it and the proposal into `ready`. Commit atomically claims `ready` into `active`. Only Publish takes an attempt into `owners`, indexed by root publication ID. |
 | Tree and visible frame | CommitPhase receives consecutive positions of the offered one- or two-unit chain. Position 1 holds the root frame. The optional position 2 represents the keyed child. RenderCommit `screen` is the batch of root `visible`, with the same ID. Its `ticket` is the batch of `active` while held and the screen after release. |
-| Phase and debt | CommitPhase before-mutation and mutation project to RenderCommit mutation and layout respectively. Idle with debt projects to passive. Idle without debt projects to idle. Reconciler projects both before-mutation and idle to settled. The caller bars paint and a second claim in before-mutation. |
+| Phase and debt | CommitPhase before-mutation maps to RenderCommit mutation and Reconciler settled. CommitPhase mutation maps to layout in both. CommitPhase idle with debt maps to passive in both. Debt-free idle maps to RenderCommit idle and Reconciler settled. The caller bars paint and a second claim in before-mutation. |
 | Effects and attachments | EffectsContract owns the two local slot lists. The adapter converts codes 1 and 3 into slot 1 layout cleanup and setup, and codes 2 and 4 into slot 2 passive cleanup and setup. Reconciler and RenderCommit use the same callback sequence and paint counter. The root owns the attached-name set. |
 
 Submit and the one yield flag pulse can interleave with service. They
@@ -185,6 +191,14 @@ axiom needs to be imported from either receiver. Serial publication and
 layout make this induction valid through replacement, retention and
 removal. Equality of names across frames denotes a continuing lifetime
 in the root projection. A host observer needs its own lifetime adapter.
+
+The executable EffectsRefs projection uses one instance per possible
+name `<<generation, 1>>`. For that name, the target is live exactly when
+visible and the held value is live exactly when attached. Root layout
+maps to `await-layout`. Root settled and passive map to `settled`.
+`AttachmentTiming` checks Publish on a frame change, Finish on layout exit,
+and stuttering on other observations. Together with the one-slot
+attachment invariant, this checks the timing used by the Refs argument.
 
 ### Bounds and progress by pair
 
@@ -252,11 +266,21 @@ attempt that attaches and paints after attempt 1 is rejected. Both can
 paint before passive drains. The primary reaches a cleared ref between
 replacement publication and layout. The alternate reaches retained
 object identity with an empty equal-dependency log, and final removal.
+Both profiles reach an unattached valid mount, a finish after an intervening
+submission with a same-size alternative cut, and a publication with required
+layout cleanup after a context change.
 The [declared mutations](../tree/l2/composition-root/RootComposition.mutants.mjs)
 exercise incomplete and stale offers, discarded-name attachment and
 retirement, discarded paint and layout callbacks, lost debt, a wrong
 projected ticket, disabled layout and passive service, and omitted paint
-fairness. The positive profiles exhaust with zero states left on queue.
+fairness. Three more controls isolate attachment timing, frozen capture,
+and exact callback membership. Early attachment satisfies
+`PublicationOwners` and `SharedCycle` but fails `AttachmentTiming`.
+Replacing the proposal and offer together, with the same attempt and
+publication IDs, satisfies `CompletedTicket` and `SharedCycle` but fails
+`FrozenProposal`. Suppressing layout cleanup on a valid publication
+satisfies both public publication relations and fails `EffectLog`.
+The positive profiles exhaust with zero states left on queue.
 Pass `--timings-json .scratch/root-composition-timings.json` to the model
 command for the two profile keys, statuses and counts used in the bound
 ledger.
