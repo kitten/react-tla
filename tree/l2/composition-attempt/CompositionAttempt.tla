@@ -44,7 +44,8 @@ Init ==
   /\ P!Init
   /\ input \in Cases /\ dev \in (IF Site = "none" THEN BOOLEAN ELSE {FALSE})
   /\ visits = <<>> /\ discarded = {}
-  /\ result = [ticket |-> 0, state |-> 0, props |-> Previous, frames |-> 0]
+  /\ result = [ticket |-> 0, consumed |-> [origin |-> 0, word |-> <<>>],
+               state |-> 0, props |-> Previous, frames |-> 0]
   /\ settled = FALSE
 
 Start(class) ==
@@ -74,6 +75,7 @@ Visit ==
   /\ UNCHANGED <<discarded, result, settled>>
 
 Target(id) == IF Len(visits[id]) = 0 THEN <<>> ELSE visits[id][1]
+BodyOf(id) == [origin |-> id, word |-> Target(id)]
 Last(xs) == xs[Len(xs)]
 
 Finish ==
@@ -82,10 +84,11 @@ Finish ==
 
 Decide ==
   /\ phase = "finished" /\ ~settled
-  /\ LET body == Target(recorded)
+  /\ LET consumed == BodyOf(recorded)
+         body == consumed.word
          state == IF body = <<>> THEN 0 ELSE Last(body)[2]
          frames == IF body = <<>> \/ (Site = "event" /\ state = 0) THEN 0 ELSE 1
-     IN result' = [ticket |-> IF body = <<>> THEN recorded ELSE Last(body)[4],
+     IN result' = [ticket |-> recorded, consumed |-> consumed,
                    state |-> state, frames |-> frames,
                    props |-> IF body = <<>> THEN Previous ELSE [value |-> Last(body)[3]]]
   /\ settled' = TRUE
@@ -103,6 +106,9 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0474#b2
 MemoVisit ==
+  /\ (input = "skip" =>
+       /\ begun <= 1
+       /\ \A id \in 1..attempt : Len(visits[id]) <= 1)
   /\ \A id \in 1..attempt : \A unit \in 1..Len(visits[id]) :
        IF unit = 1
        THEN LET body == Target(id)
@@ -112,7 +118,7 @@ MemoVisit ==
                /\ M!Props(Previous, Incoming, "old", Ref, Selected, entered, props)
        ELSE visits[id][unit] = <<>>
   /\ settled => M!Props(Previous, Incoming, "old", Ref, Selected,
-                        Target(attempt) # <<>>, result.props)
+                        result.consumed.word # <<>>, result.props)
 
 \* @ref LLP 0474#b3
 StrictVisit ==
@@ -122,7 +128,8 @@ StrictVisit ==
              second == <<"dev-replay", 0, Incoming.value, id>>
          IN Target(id) = (IF dev THEN <<first, second>> ELSE <<first>>)
   /\ (settled /\ Site = "none" /\ result.frames = 1) =>
-       LET observed == [i \in 1..Len(Target(attempt)) |-> <<"render", Target(attempt)[i][3]>>]
+       LET body == result.consumed.word
+           observed == [i \in DOMAIN body |-> <<"render", body[i][3]>>]
            event == K!Event(dev, TRUE, "update", Incoming.value, <<>>, <<>>,
                             Append(observed, <<"publish", result.props.value>>), K!NoWindow)
        IN K!Allows(event)
@@ -137,22 +144,39 @@ ReducerVisit ==
             /\ (Site = "render" => body[2][1] = "hook-rerender" /\ body[1][2] = 0)
             /\ Last(body)[2] = (IF Last(Actions) = "one" THEN 1 ELSE 0)
   /\ (settled /\ Site # "none") =>
-       U!Dispatch(Site, 0, Actions, result.state, Len(Target(attempt)), result.frames)
+       LET body == result.consumed.word
+       IN U!Dispatch(Site, 0, Actions, result.state, Len(body), result.frames)
 
 \* @ref LLP 0474#b5
 OnlyCompletedTicket ==
   /\ Len(visits) = attempt
+  /\ \A id \in DOMAIN visits : \A unit \in DOMAIN visits[id] :
+       LET word == visits[id][unit]
+       IN \A entry \in DOMAIN word : word[entry][4] = id
   /\ IF phase = "unwound" THEN discarded = 1..attempt
      ELSE discarded = 1..(attempt - 1)
   /\ IF settled
      THEN /\ result.ticket = attempt /\ result.ticket = recorded
           /\ result.ticket \notin discarded /\ done = span
           /\ Len(visits[attempt]) = span
+          /\ result.consumed.origin = recorded
+          /\ result.consumed.word = visits[recorded][1]
           /\ result.frames = (IF input \in {"skip", "eventSame", "eventRestore"} THEN 0 ELSE 1)
-     ELSE result.ticket = 0 /\ result.frames = 0
+     ELSE result.ticket = 0 /\ result.consumed = [origin |-> 0, word |-> <<>>] /\ result.frames = 0
 
 \* @ref LLP 0474#b5
 ResumeKeepsVisits ==
   [][(phase = "paused" /\ phase' = "open" /\ attempt' = attempt) =>
       UNCHANGED <<visits, begun, renderClass, span, recorded, result>>]_vars
+
+\* @ref LLP 0474#b5
+JournalKeepsVisits ==
+  [][ /\ Len(visits') >= Len(visits)
+      /\ \A id \in DOMAIN visits :
+           IF id = attempt /\ attempt' = attempt /\ begun' = begun + 1
+           THEN /\ Len(visits'[id]) = Len(visits[id]) + 1
+                /\ SubSeq(visits'[id], 1, Len(visits[id])) = visits[id]
+           ELSE visits'[id] = visits[id]
+      /\ (attempt' > attempt => visits'[attempt'] = <<>>)
+    ]_vars
 ====

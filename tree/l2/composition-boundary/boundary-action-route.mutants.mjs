@@ -5,18 +5,41 @@ export default [
     name: 'rejection starts the next waiting Action before canceling', file,
     find: `  /\\ stage' = "rejected" /\\ failed' = active /\\ active' = 0
   /\\ canceled' = waiting /\\ waiting' = <<>>
-  /\\ UNCHANGED <<path, started, result, cursor, target, reason, frame>>`,
+  /\\ UNCHANGED <<path, started, result, read, cursor, target, reason, frame>>`,
     replace: `  /\\ stage' = "rejected" /\\ failed' = active
   /\\ active' = IF waiting = <<>> THEN 0 ELSE Head(waiting)
   /\\ started' = IF waiting = <<>> THEN started ELSE Append(started, <<active', result>>)
   /\\ canceled' = waiting /\\ waiting' = <<>>
-  /\\ UNCHANGED <<path, result, cursor, target, reason, frame>>`,
+  /\\ UNCHANGED <<path, result, read, cursor, target, reason, frame>>`,
     property: 'ActionCohort',
   },
   {
+    name: 'Action rejection enters search with a fabricated render read', file,
+    find: `  /\\ stage' = "rejected" /\\ failed' = active /\\ active' = 0
+  /\\ canceled' = waiting /\\ waiting' = <<>>
+  /\\ UNCHANGED <<path, started, result, read, cursor, target, reason, frame>>`,
+    replace: `  /\\ stage' = "search" /\\ failed' = active /\\ active' = 0
+  /\\ canceled' = waiting /\\ waiting' = <<>>
+  /\\ read' = Read(active, ActionError(active)) /\\ cursor' = 1 /\\ reason' = read'.error
+  /\\ UNCHANGED <<path, started, result, target, frame>>`,
+    property: 'ReadBeforeSearch',
+  },
+  {
+    name: 'a render reads a fulfilled predecessor as if it had rejected', file,
+    find: '  /\\ (node = failed \\/ node \\in {canceled[i] : i \\in DOMAIN canceled})',
+    replace: '  /\\ node \\in 1..Width',
+    property: 'ReadBeforeSearch',
+  },
+  {
+    name: 'a canceled successor throws its own id instead of the shared rejection', file,
+    find: "read' = Read(node, ActionError(failed))",
+    replace: "read' = Read(node, ActionError(node))",
+    property: 'ReadBeforeSearch',
+  },
+  {
     name: 'an Action render throws a different rejection token', file,
-    find: "reason' = ActionError(failed)",
-    replace: "reason' = ActionError(failed + 1)",
+    find: `stage' = "search" /\\ cursor' = 1 /\\ reason' = read'.error`,
+    replace: `stage' = "search" /\\ cursor' = 1 /\\ reason' = ActionError(failed + 1)`,
     property: 'RoutedFault',
   },
   {
@@ -28,9 +51,9 @@ export default [
   },
   {
     name: 'reading an Action rejection publishes before handler selection', file,
-    find: `  /\\ stage' = "search" /\\ cursor' = 1 /\\ reason' = ActionError(failed)
+    find: `  /\\ stage' = "search" /\\ cursor' = 1 /\\ reason' = read'.error
   /\\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, target, frame>>`,
-    replace: `  /\\ stage' = "search" /\\ cursor' = 1 /\\ reason' = ActionError(failed)
+    replace: `  /\\ stage' = "search" /\\ cursor' = 1 /\\ reason' = read'.error
   /\\ frame' = Frame(<<"empty", 0>>, <<"uncaught", 0>>, reason')
   /\\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, target>>`,
     property: 'PublicationCut',

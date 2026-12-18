@@ -14,10 +14,41 @@ export default [
     property: 'RetiresAtCut',
   },
   {
+    name: 'a changed-key reset reuses the fallback owner and epoch', file,
+    find: 'next == Screen("child", key, serial, serial, value)',
+    replace: `next == IF screen.view = "fallback"
+                 THEN Screen("child", key, screen.epoch, screen.owner, value)
+                 ELSE Screen("child", key, serial, serial, value)`,
+    property: 'RetiresAtCut',
+  },
+  {
     name: 'keyed reset initializes a lazy reducer from its raw argument', file,
     find: 'LET value == IF lazy THEN Initialize(arg) ELSE arg',
     replace: 'LET value == IF lazy /\\ screen.view # "fallback" THEN Initialize(arg) ELSE arg',
     property: 'FreshReducer',
+  },
+  {
+    name: 'reusing the fallback owner bypasses lazy initialization on reset', file,
+    find: `LET value == IF lazy THEN Initialize(arg) ELSE arg
+         next == Screen("child", key, serial, serial, value)`,
+    replace: `LET value == IF lazy /\\ screen.view # "fallback" THEN Initialize(arg) ELSE arg
+         next == IF screen.view = "fallback"
+                 THEN Screen("child", key, screen.epoch, screen.owner, value)
+                 ELSE Screen("child", key, serial, serial, value)`,
+    property: 'FreshReducer',
+  },
+  {
+    name: 'a stale handle gets the current primary owner stamped on its receipt', file,
+    find: "mail' = Append(mail, Receipt(handle, action))",
+    replace: "mail' = Append(mail, Receipt(IF screen.view = \"child\" THEN screen.owner ELSE handle, action))",
+    property: 'DispatchReceipts',
+  },
+  {
+    name: 'a changed-key reset silently drops queued dispatch receipts', file,
+    find: '  /\\ UNCHANGED <<mail, sent, invocation, renders>>',
+    replace: `  /\\ mail' = IF screen.view = "fallback" /\\ next.key # screen.key THEN <<>> ELSE mail
+  /\\ UNCHANGED <<sent, invocation, renders>>`,
+    property: 'DispatchReceipts',
   },
   {
     name: 'a saved dispatch crosses the reducer remount', file,

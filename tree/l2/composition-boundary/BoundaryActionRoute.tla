@@ -2,9 +2,9 @@
 EXTENDS Naturals, Sequences
 CONSTANTS Depth, Width
 VARIABLES path, stage, waiting, active, started, result, failed, canceled,
-          cursor, target, reason, frame
+          read, cursor, target, reason, frame
 vars == <<path, stage, waiting, active, started, result, failed, canceled,
-          cursor, target, reason, frame>>
+          read, cursor, target, reason, frame>>
 
 EB == INSTANCE ErrorBoundariesContract WITH MaxDepth <- 0, Values <- {}, observation <- 0
 T == INSTANCE TransitionsContract WITH Values <- {}, Requests <- {}, MaxCallbackCount <- 0,
@@ -14,36 +14,40 @@ Paths == UNION {[1..n -> {"plain", "handles", "throws"}] : n \in 0..Depth}
 Requests == [i \in 1..Width |-> i]
 ActionError(id) == <<"reject", id>>
 FallbackError(i) == <<"fallback-throw", i>>
+Read(node, error) == [node |-> node, error |-> error]
+NoRead == Read(0, <<>>)
 Frame(output, report, error) == [output |-> output, report |-> report, error |-> error]
 Content(value) == Frame(<<"child", value>>, <<>>, <<>>)
 
 Init ==
   /\ path \in Paths /\ stage = "ready" /\ waiting = Requests /\ active = 0
   /\ started = <<>> /\ result = 0 /\ failed = 0 /\ canceled = <<>>
-  /\ cursor = 0 /\ target = 0 /\ reason = <<>> /\ frame = Content(0)
+  /\ read = NoRead /\ cursor = 0 /\ target = 0 /\ reason = <<>> /\ frame = Content(0)
 
 Start ==
   /\ stage = "ready" /\ waiting # <<>>
   /\ stage' = "running" /\ active' = Head(waiting)
   /\ started' = Append(started, <<active', result>>)
   /\ waiting' = Tail(waiting)
-  /\ UNCHANGED <<path, result, failed, canceled, cursor, target, reason, frame>>
+  /\ UNCHANGED <<path, result, failed, canceled, read, cursor, target, reason, frame>>
 
 Succeed ==
   /\ stage = "running"
   /\ stage' = IF waiting = <<>> THEN "fulfilled" ELSE "ready"
   /\ result' = result + active /\ active' = 0
-  /\ UNCHANGED <<path, waiting, started, failed, canceled, cursor, target, reason, frame>>
+  /\ UNCHANGED <<path, waiting, started, failed, canceled, read, cursor, target, reason, frame>>
 
 Reject ==
   /\ stage = "running"
   /\ stage' = "rejected" /\ failed' = active /\ active' = 0
   /\ canceled' = waiting /\ waiting' = <<>>
-  /\ UNCHANGED <<path, started, result, cursor, target, reason, frame>>
+  /\ UNCHANGED <<path, started, result, read, cursor, target, reason, frame>>
 
-ReadRejection ==
+ReadRejection(node) ==
   /\ stage = "rejected"
-  /\ stage' = "search" /\ cursor' = 1 /\ reason' = ActionError(failed)
+  /\ (node = failed \/ node \in {canceled[i] : i \in DOMAIN canceled})
+  /\ read' = Read(node, ActionError(failed))
+  /\ stage' = "search" /\ cursor' = 1 /\ reason' = read'.error
   /\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, target, frame>>
 
 Search ==
@@ -56,21 +60,24 @@ Search ==
                  /\ cursor' = cursor + 1
                  /\ reason' = IF path[cursor] = "throws" THEN FallbackError(cursor) ELSE reason
                  /\ UNCHANGED <<stage, target>>
-  /\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, frame>>
+  /\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, read, frame>>
 
 PublishFault ==
   /\ stage = "selected"
   /\ stage' = "reported"
   /\ frame' = IF target = 0 THEN Frame(<<"empty", 0>>, <<"uncaught", 0>>, reason)
                             ELSE Frame(<<"fallback", target>>, <<"caught", target>>, reason)
-  /\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, cursor, target, reason>>
+  /\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, read, cursor, target, reason>>
 
 PublishSuccess ==
   /\ stage = "fulfilled"
   /\ stage' = "done" /\ frame' = Content(result)
-  /\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, cursor, target, reason>>
+  /\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, read, cursor, target, reason>>
 
-Next == Start \/ Succeed \/ Reject \/ ReadRejection \/ Search \/ PublishFault \/ PublishSuccess
+Next ==
+  \/ Start \/ Succeed \/ Reject
+  \/ \E node \in 1..Width : ReadRejection(node)
+  \/ Search \/ PublishFault \/ PublishSuccess
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0470#b4
@@ -86,6 +93,15 @@ ActionCohort ==
               /\ IF failed = 0 THEN failed' = active /\ canceled' = waiting
                  ELSE UNCHANGED <<failed, canceled>>
          ELSE TRUE]_vars
+
+\* @ref LLP 0470#b4
+ReadBeforeSearch ==
+  [][ IF stage' = "search" /\ stage # "search"
+      THEN /\ stage = "rejected" /\ failed # 0 /\ read = NoRead
+           /\ (read'.node = failed \/ \E i \in DOMAIN canceled : canceled[i] = read'.node)
+           /\ read'.error = ActionError(failed) /\ reason' = read'.error /\ cursor' = 1
+      ELSE /\ UNCHANGED read
+           /\ (stage' = "selected" /\ stage # "selected" => stage = "search" /\ read # NoRead) ]_vars
 
 LastThrow(before) ==
   LET thrown == {i \in 1..(before - 1) : path[i] = "throws"}

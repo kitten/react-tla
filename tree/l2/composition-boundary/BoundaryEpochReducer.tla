@@ -1,9 +1,9 @@
 ---- MODULE BoundaryEpochReducer ----
 EXTENDS Naturals, Sequences
 CONSTANTS Turns, Calls, Args, Actions
-VARIABLES screen, serial, retired, handles, mail, sent, turns, observation,
+VARIABLES screen, serial, retired, handles, mail, sent, invocation, turns, observation,
           mountLog, renders, publications
-vars == <<screen, serial, retired, handles, mail, sent, turns, observation,
+vars == <<screen, serial, retired, handles, mail, sent, invocation, turns, observation,
           mountLog, renders, publications>>
 
 EB == INSTANCE ErrorBoundariesContract WITH MaxDepth <- 0, Values <- {}
@@ -15,9 +15,11 @@ Screen(view, key, epoch, owner, value) ==
   [view |-> view, key |-> key, epoch |-> epoch, owner |-> owner, value |-> value]
 Empty == Screen("empty", 0, 0, 0, 0)
 MountLog(arg, lazy, calls) == [arg |-> arg, lazy |-> lazy, calls |-> calls]
+Invocation(handle, action) == [handle |-> handle, action |-> action]
+Receipt(owner, action) == [owner |-> owner, action |-> action]
 Init ==
   /\ screen = Empty /\ serial = 1 /\ retired = {} /\ handles = {}
-  /\ mail = <<>> /\ sent = 0 /\ turns = 0 /\ EB!Init
+  /\ mail = <<>> /\ sent = 0 /\ invocation = Invocation(0, 0) /\ turns = 0 /\ EB!Init
   /\ mountLog = MountLog(0, FALSE, <<>>)
   /\ renders = 0 /\ publications = 0
 
@@ -26,7 +28,7 @@ Cut(next, event) ==
   /\ screen' = next /\ observation' = event /\ publications' = publications + 1
   /\ serial' = IF next.owner # 0 /\ next.owner # screen.owner THEN serial + 1 ELSE serial
   /\ retired' = retired \cup ({screen.owner} \ {0, next.owner})
-  /\ UNCHANGED <<mail, sent, renders>>
+  /\ UNCHANGED <<mail, sent, invocation, renders>>
 
 Mount(key, arg, lazy) ==
   /\ (screen.view = "empty" \/ (screen.view = "fallback" /\ key # screen.key))
@@ -53,9 +55,9 @@ SameKey ==
   /\ Cut(screen, EB!Event("reset", <<FALSE, <<"fallback", 1>>, 0, <<"fallback", 1>>, <<>>>>))
   /\ UNCHANGED <<mountLog, handles>>
 
-Send(owner, action) ==
+Send(handle, action) ==
   /\ sent < Calls
-  /\ mail' = Append(mail, [owner |-> owner, action |-> action])
+  /\ mail' = Append(mail, Receipt(handle, action))
   /\ sent' = sent + 1
   /\ UNCHANGED <<screen, serial, retired, handles, turns, observation, mountLog, renders, publications>>
 
@@ -72,13 +74,15 @@ Drain ==
         /\ mail' = <<>>
         /\ renders' = renders + IF batch = <<>> THEN 0 ELSE 1
         /\ publications' = publications + IF value = screen.value THEN 0 ELSE 1
-  /\ UNCHANGED <<serial, retired, handles, sent, turns, observation, mountLog>>
+  /\ UNCHANGED <<serial, retired, handles, sent, invocation, turns, observation, mountLog>>
 
 Next ==
   \/ \E key \in 0..1, arg \in Args, lazy \in BOOLEAN : Mount(key, arg, lazy)
   \/ \E caught \in BOOLEAN : Fault(caught)
   \/ SameKey
-  \/ \E owner \in handles, action \in Actions : Send(owner, action)
+  \/ \E handle \in handles, action \in Actions :
+       /\ invocation' = Invocation(handle, action)
+       /\ Send(handle, action)
   \/ Drain
 Spec == Init /\ [][Next]_vars
 
@@ -86,11 +90,15 @@ Output(s) == CASE s.view = "child" -> <<"child", s.value>>
                [] s.view = "fallback" -> <<"fallback", 1>>
                [] OTHER -> <<"empty", 0>>
 
+MountCut ==
+  /\ turns' # turns
+  /\ (screen.view = "empty" \/ (screen.view = "fallback" /\ screen'.key # screen.key))
+
 \* @ref LLP 0470#b2
 BoundaryOutcome ==
   [][turns' # turns =>
        /\ EB!Allows(observation')
-       /\ IF screen'.view # "child" /\ screen.view = "child"
+       /\ IF screen.view = "child"
           THEN observation'.kind = "fault" /\ observation'.args[2] = <<Output(screen')>>
           ELSE IF screen.view = "fallback"
           THEN /\ observation'.kind = "reset"
@@ -101,19 +109,31 @@ BoundaryOutcome ==
 
 \* @ref LLP 0470#b2
 RetiresAtCut ==
-  [][ /\ retired' = retired \cup ({screen.owner} \ {0, screen'.owner})
-      /\ screen'.owner \notin retired'
-      /\ IF screen'.owner # screen.owner /\ screen'.owner # 0
-         THEN screen'.owner = serial /\ serial' = serial + 1
-         ELSE serial' = serial
-      /\ screen'.epoch = CASE screen'.view = "empty" -> 0
-                           [] screen'.view = "child" /\ screen'.owner # screen.owner -> screen'.owner
-                           [] OTHER -> screen.epoch]_vars
+  [][ LET fault == turns' # turns /\ screen.view = "child"
+          unmount == fault /\ screen'.view = "empty"
+          allocates == MountCut \/ (fault /\ screen'.view = "fallback")
+          owner == CASE allocates -> serial [] unmount -> 0 [] OTHER -> screen.owner
+      IN /\ screen'.owner = owner
+         /\ screen'.epoch = CASE MountCut -> serial [] unmount -> 0 [] OTHER -> screen.epoch
+         /\ retired' = retired \cup ({screen.owner} \ {0, owner})
+         /\ owner \notin retired'
+         /\ serial' = serial + IF allocates THEN 1 ELSE 0
+         /\ handles' = IF MountCut THEN handles \cup {serial} ELSE handles ]_vars
 
 \* @ref LLP 0470#b3
 FreshReducer ==
-  [][screen'.view = "child" /\ screen'.owner # screen.owner =>
-       U!Mount(mountLog'.arg, mountLog'.lazy, mountLog'.calls, screen'.value)]_vars
+  [][MountCut =>
+       /\ screen'.view = "child"
+       /\ U!Mount(mountLog'.arg, mountLog'.lazy, mountLog'.calls, screen'.value)]_vars
+
+\* @ref LLP 0470#b3
+DispatchReceipts ==
+  [][ IF sent' # sent
+      THEN /\ sent' = sent + 1 /\ turns' = turns
+           /\ invocation'.handle \in handles /\ invocation'.action \in Actions
+           /\ mail' = Append(mail, Receipt(invocation'.handle, invocation'.action))
+      ELSE /\ UNCHANGED invocation
+           /\ (turns' # turns => UNCHANGED mail) ]_vars
 
 \* @ref LLP 0470#b3
 OwnedDispatch ==
