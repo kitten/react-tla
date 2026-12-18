@@ -355,8 +355,9 @@ The next free question is Q90.
 | Q117 | <a id="q117"></a>Phil, 18 Dec 2026. Show every allowed failure class, its ruling or question, witnesses per configuration and totals in gate summaries and final or round reports citing the gate. | [Gate reporting](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report) preserves grading, allowances and model bounds. Step 2 retains [queue and root](0462-composition-root.explainer.md#runtime-correspondence), [registration](0019-external-store.explainer.md#b5), [reader](0463-composition-store.explainer.md#b4) and [write fence](0464-composition-resource.explainer.md#r-408) correspondence. Further sweeps and wider model bounds await the tla-ts upgrade. |
 | Q118 | <a id="q118"></a>Phil, 18 Dec 2026. Keep the React pin and 19.3.1. Retire Java checking. | [Decision and addenda](0478-checker-choice.explainer.md#decision-record) and [checker comparison](0478-checker-choice.explainer.md#decision-under-q118). |
 | Q119 | <a id="q119"></a>Phil, 18 Dec 2026, 16:49 GMT. Rename the two failure categories and show resolution separately. | Use MODEL-CORRECTION and CALLER-CONTRACT-BREACH. [One status per ruling](#resolution-status) and a filterable ledger. Assess peer ranges without changing the reference pins. |
+| Q121 | <a id="q121"></a>Phil, 18 Dec 2026, 16:58 GMT. Use a required TypeScript peer range for the compiler API. | Allow `^6.0.3` in installed projects, keep 6.0.3 for development and leave the React reference stack pinned. See [installed dependencies](0001-project-setup.guide.md#installed-dependencies). |
 
-The next free question is Q121. Q120 is already allocated.
+The next free question is Q122. Q120 is already allocated.
 
 <!-- Ruling records -->
 

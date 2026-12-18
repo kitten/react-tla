@@ -43,9 +43,24 @@ the section for each direct pin.
 The reference release must work in an empty project and in a project using
 a different React. Host peers could substitute the application's version
 or require it to install the fixture. Optional dependencies would allow
-installs missing required replay or checker functionality. There are no
-root optional, peer or peer metadata entries. The workspace's optional
-Jest and webpack peer extensions apply only to checkout fixtures.
+installs missing required replay or checker functionality. The workspace's
+optional Jest and webpack peer extensions apply only to checkout fixtures.
+
+Under [Q121](0003-sources-and-rulings.explainer.md#q121), TypeScript is
+the sole required peer. Install the tarball with
+`pnpm add file:/path/to/react-tla.tgz "typescript@^6.0.3"`.
+The floor is the compiler tested in this workspace, pinned at 6.0.3 for
+development. The range allows compatible 6.x releases with the classic
+compiler API. Model generation loads the peer on demand, including for
+`check --only`. Proof lookup, `listRulings()` and trace replay work without it.
+
+`tla-ts@0.0.22` depends on `@typescript/typescript6@6.0.2`. That shim
+re-exports `@typescript/old`, an alias for `typescript@^6`. The two ranges
+overlap throughout the peer range. The packed consumer test checks that
+the shim, the generator and the application resolve the same compiler
+object with a fresh pnpm lock. An existing lockfile can retain a separate
+compatible version. The missing-peer case disables automatic installation,
+hoisting and peer deduplication so the alias cannot mask a missing peer.
 
 Vitest is a checkout tool. In the harness, TypeScript generates trace
 types. The extra renderer, ART, Jest matcher, Flight, refresh, cache,

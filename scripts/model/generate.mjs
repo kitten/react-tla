@@ -3,15 +3,38 @@
 import { deepStrictEqual, strictEqual } from 'node:assert';
 import { basename } from 'node:path';
 import { parseModule, parseConfig } from 'tla-ts';
-import ts from 'typescript';
+import { createRequire } from 'node:module';
 
-const options = {
-  target: ts.ScriptTarget.ES2025, strict: true, noEmit: true, noResolve: true,
-  lib: ['lib.es2025.d.ts'], types: [], skipLibCheck: true,
-};
+const require = createRequire(import.meta.url);
 const libraries = new Map();
 
-function checked(source, fileName) {
+export class TypeScriptPeerError extends Error {
+  constructor() {
+    const range = require('../../package.json').peerDependencies.typescript;
+    super(`Model generation requires TypeScript ${range}. Run pnpm add "typescript@${range}" in your project.`);
+  }
+}
+
+function compiler() {
+  let path;
+  try {
+    path = require.resolve('typescript');
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND' && error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
+    throw new TypeScriptPeerError();
+  }
+  const ts = require(path);
+  if (ts.versionMajorMinor?.split('.')[0] !== '6' || typeof ts.createProgram !== 'function') {
+    throw new TypeScriptPeerError();
+  }
+  return ts;
+}
+
+function checked(ts, source, fileName) {
+  const options = {
+    target: ts.ScriptTarget.ES2025, strict: true, noEmit: true, noResolve: true,
+    lib: ['lib.es2025.d.ts'], types: [], skipLibCheck: true,
+  };
   const host = ts.createCompilerHost(options, true);
   const file = ts.createSourceFile('model.ts', source, options.target, true);
   if (/@ts-(?:ignore|expect-error|nocheck)\b/.test(source) || file.referencedFiles.length ||
@@ -58,7 +81,6 @@ const bind = (defs, body) => defs.length
   ? `${prefix('LET ', defs.join('\n'))}\n${prefix('IN  ', body)}` : body;
 const definition = (name, body) => `${name} ==\n${prefix('  ', body)}`;
 const conjunction = terms => terms.map(term => prefix('/\\ ', term)).join('\n');
-const statements = node => !node ? [] : ts.isBlock(node) ? node.statements : [node];
 
 // Generate the config from the parsed operators. Reject drift from the
 // TypeScript interface before the module can be used for a check or replay.
@@ -96,7 +118,9 @@ function generateConfig(source, { name, variables, operators, recursive, checks,
 }
 
 export function compile(source, fileName) {
-  const { file, checker } = checked(source, fileName);
+  const ts = compiler();
+  const { file, checker } = checked(ts, source, fileName);
+  const statements = node => !node ? [] : ts.isBlock(node) ? node.statements : [node];
   const name = basename(fileName, '.ts').replace(/^./, c => c.toUpperCase());
   function fail(node, message = 'Unsupported model syntax') {
     const pos = file.getLineAndCharacterOfPosition(node.getStart(file));

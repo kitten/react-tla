@@ -216,7 +216,8 @@ The [lock inventory](dependency-audit.tsv) joins the two lockfile documents
 before and after migration by package name. A dash indicates absence. Read
 each held transitive version with its incoming range in pnpm-lock.yaml.
 The registry column is the latest tag at the audit. The three direct
-columns identify the current declaration in each manifest. A dash there
+columns list declaration sections in each manifest, separated by commas.
+A section uses the resolved version unless followed by `@range`. A dash there
 means no direct declaration, including when a transitive edge remains.
 See [installed dependencies](0001-project-setup.guide.md#installed-dependencies). For platform packages
 use the version required by pnpm even when the tag points to 0.0.0.
@@ -237,7 +238,9 @@ use the version required by pnpm even when the tag points to 0.0.0.
   Node 22. Version 26.1.0 constructs a document in that check. The inherited
   whatwg-encoding deprecation remains until this constraint changes.
 * TypeScript 7.1.2 lacks the classic createProgram API used here. Keep
-  TypeScript 6.0.3 for the model frontend and trace types. The two
+  TypeScript 6.0.3 for workspace checks and trace types. Installed
+  generators use the [required peer](0001-project-setup.guide.md#installed-dependencies)
+  `typescript@^6.0.3` under Q121. The two
   optional peer extensions and the deliberate react-cache peer exception
   in [setup](0001-project-setup.guide.md) still apply.
 * React 19.3.1, react-reconciler 0.34.0 and the companion packages keep

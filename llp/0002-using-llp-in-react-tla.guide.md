@@ -195,7 +195,7 @@ cat > package.json <<'JSON'
 {
   "private": true,
   "packageManager": "pnpm@12.30.1",
-  "dependencies": { "react-tla": "file:./react-tla.tgz" }
+  "dependencies": { "react-tla": "file:./react-tla.tgz", "typescript": "^6.0.3" }
 }
 JSON
 pnpm install

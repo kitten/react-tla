@@ -186,10 +186,13 @@
     "react-dom": "19.3.1",
     "react-reconciler": "0.34.0",
     "scheduler": "0.28.0",
-    "tla-ts": "0.0.22",
-    "typescript": "6.0.3"
+    "tla-ts": "0.0.22"
+  },
+  "peerDependencies": {
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
 }

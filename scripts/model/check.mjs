@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { checkModuleAsync } from '../checker.mjs';
 import { deep } from './check-deep.mjs';
-import { compile } from './generate.mjs';
+import { compile, TypeScriptPeerError } from './generate.mjs';
 import { detail, failureReport, modelVerdict, mutantVerdict, pool, stateCounts } from '../check-report.mjs';
 import { annotation, configuredSpecs, filesUnder, moduleImports, moduleIndex, moduleLibraries, publicDir, read } from '../specs.mjs';
 
@@ -281,6 +281,10 @@ try {
       console.log(`Checked ${specs.length} modules and ${mutants.length} mutants (checked at bounds)`);
     }
   }
+} catch (error) {
+  if (!(error instanceof TypeScriptPeerError)) throw error;
+  console.error(error.message);
+  process.exitCode = 1;
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

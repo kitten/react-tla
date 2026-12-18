@@ -49,6 +49,10 @@ include a pinned React release for conformance. Your application can use
 its own React version. Only `compare-flight` needs you to install the
 separate release packages in the calling project.
 
+TypeScript `^6.0.3` is a required peer. Model generation and even a
+selected `check --only` use its compiler API. Proof lookup, `listRulings()`
+and trace replay can run without the peer.
+
 From the repository root, pack committed `HEAD` into a fresh temporary
 directory and install it in a separate project. The helper archives tracked
 files and writes the revision stamp and transient version only inside
@@ -64,7 +68,7 @@ that archive before invoking `pnpm pack`. The repository manifest omits
   cd "$consumer"
   pnpm init
   pnpm --version
-  pnpm add "file:$tarball"
+  pnpm add "file:$tarball" "typescript@^6.0.3"
   pnpm exec react-tla --help
   cat node_modules/react-tla/react-tla.sha node_modules/react-tla/react.sha
 )

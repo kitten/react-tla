@@ -194,7 +194,7 @@ tldts	6.1.86	6.1.86	7.6.9	-	-	-
 tldts-core	6.1.86	6.1.86	7.6.9	-	-	-
 tough-cookie	5.1.2	5.1.2	6.1.1	-	-	-
 tr46	5.1.1	5.1.1	7.0.0	-	-	-
-typescript	6.0.3	6.0.3	7.1.2	dependencies	devDependencies	-
+typescript	6.0.3	6.0.3	7.1.2	devDependencies,peerDependencies@^6.0.3	devDependencies	-
 use-subscription	1.13.0	1.13.0	1.13.0	-	devDependencies	-
 use-sync-external-store	1.7.0	1.7.0	1.7.0	-	devDependencies	-
 vite	7.3.8	8.4.4	8.4.4	-	-	-

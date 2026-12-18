@@ -147,17 +147,21 @@ test('the direct dependency inventory follows the installed and workspace manife
   const [, ...rows] = read(new URL('../../llp/dependency-audit.tsv', import.meta.url)).trimEnd().split('\n');
   for (const [index, pkg] of packages.entries()) {
     const declarations = {};
-    if (pkg.packageManager) declarations.pnpm = ['packageManager', pkg.packageManager.split('@')[1]];
+    if (pkg.packageManager) declarations.pnpm = [['packageManager', pkg.packageManager.split('@')[1]]];
     for (const section of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
       for (const [name, version] of Object.entries(pkg[section] ?? {})) {
-        expect(declarations).not.toHaveProperty(name);
-        declarations[name] = [section, version];
+        (declarations[name] ??= []).push([section, version]);
       }
     }
     const recorded = {};
     for (const row of rows) {
       const fields = row.split('\t');
-      if (fields[index + 4] !== '-') recorded[fields[0]] = [fields[index + 4], fields[2]];
+      const sections = fields[index + 4];
+      if (sections === '-') continue;
+      recorded[fields[0]] = sections.split(',').map(value => {
+        const [section, version = fields[2]] = value.split('@');
+        return [section, version];
+      });
     }
     expect(recorded).toEqual(declarations);
   }
@@ -176,8 +180,11 @@ test('loads the documented archive and semantic exports with the runtime depende
   });
   expect(manifest).not.toHaveProperty('version');
   expect(Object.keys(manifest.dependencies).sort()).toEqual([
-    '2g', 'everystate', 'jsdom', 'react', 'react-dom', 'react-reconciler', 'scheduler', 'tla-ts', 'typescript',
+    '2g', 'everystate', 'jsdom', 'react', 'react-dom', 'react-reconciler', 'scheduler', 'tla-ts',
   ]);
+  expect(manifest.peerDependencies).toEqual({typescript: '^6.0.3'});
+  expect(manifest.peerDependenciesMeta?.typescript?.optional).not.toBe(true);
+  expect(manifest.devDependencies.typescript).toBe('6.0.3');
   expect(manifest).not.toHaveProperty('main');
   expect(manifest.bin).toEqual({ 'react-tla': './bin/react-tla.mjs' });
   expect(Array.isArray(manifest.files) && manifest.files.length > 0).toBe(true);
@@ -338,7 +345,7 @@ test('a checker signal cannot turn a partial violation into a witness', async ()
   await expect(checkModuleAsync('M.tla', 'M.cfg', root)).rejects.toThrow(diagnostic);
 });
 
-test('packed tarball installed in clean temp consumer runs bin, SKILL.md, exports, and tsc', () => {
+test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with TypeScript %s', typescript => {
   const repoRoot = realpathSync(new URL('../../', import.meta.url));
   vi.stubEnv('NODE_PATH', undefined);
   const staged = join(root, 'staged');
@@ -411,11 +418,16 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
 
   const consumer = join(root, 'consumer');
   mkdirSync(consumer);
+  if (!typescript) {
+    // Prevent pnpm from filling the missing peer via tla-ts's transitive alias.
+    writeFileSync(join(consumer, 'pnpm-workspace.yaml'),
+      'autoInstallPeers: false\nstrictPeerDependencies: false\ndedupePeerDependents: false\nhoist: false\n');
+  }
   writeFileSync(join(consumer, 'package.json'), JSON.stringify({
     name: 'pack-consumer',
     private: true,
     type: 'module',
-    dependencies: { 'react-tla': `file:${tarball}` },
+    dependencies: { 'react-tla': `file:${tarball}`, typescript: typescript ?? undefined },
   }, null, 2) + '\n');
 
   const installed = spawnSync('pnpm', ['install', '--store-dir', join(repoRoot, '.react/pnpm-store')], {
@@ -431,6 +443,35 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   const help = execBin(['--help']);
   expect(help.status, help.stderr).toBe(0);
   const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));
+  if (!typescript) {
+    const message = 'Model generation requires TypeScript ^6.0.3. Run pnpm add "typescript@^6.0.3" in your project.';
+    const missing = execBin(['check', '--only', 'SelectorStore.alt']);
+    expect(missing, missing.stderr).toMatchObject({status: 1, stdout: '', stderr: message + '\n'});
+    const lookup = execBin(['explain', 'R-371']);
+    expect(lookup.status, lookup.stderr).toBe(0);
+    expect(lookup.stdout).toContain('Status  EXTERNAL-FINDING');
+    const replay = spawnSync(process.execPath, ['--input-type=module'], {
+      cwd: consumer, encoding: 'utf8', timeout: 30_000, input: `
+        import assert from 'node:assert/strict';
+        import { createRequire } from 'node:module';
+        import { pathToFileURL } from 'node:url';
+        import { listRulings } from 'react-tla';
+        const consumer = createRequire(import.meta.url);
+        const installed = createRequire(consumer.resolve('react-tla/package.json'));
+        for (const load of [consumer, installed]) {
+          assert.throws(() => load.resolve('typescript'), {code: 'MODULE_NOT_FOUND'});
+        }
+        assert.equal(listRulings().length, 314);
+        const local = path => import(pathToFileURL(installed.resolve(path)));
+        const { compile } = await local('./scripts/model/generate.mjs');
+        assert.throws(() => compile('let n = 0;', 'test.ts'), {message: ${JSON.stringify(message)}});
+        await local('./scripts/check-store-consumer.mjs');
+      `,
+    });
+    expect(replay.status, replay.stderr).toBe(0);
+    expect(JSON.parse(replay.stdout).claim.evidence).toBe('model + real trace replay');
+    return;
+  }
   const surface = spawnSync(process.execPath, ['--input-type=module'], {
     cwd: consumer, encoding: 'utf8', input: `
       import assert from 'node:assert/strict';
@@ -444,13 +485,21 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
       const consumer = createRequire(import.meta.url);
       const installed = createRequire(consumer.resolve('react-tla/package.json'));
       const manifest = installed('./package.json');
+      const compiler = consumer('typescript');
+      const tla = createRequire(installed.resolve('tla-ts/package.json'));
+      assert.equal(compiler.versionMajorMinor.split('.')[0], '6');
+      if (${JSON.stringify(typescript)} === '6.0.3') assert.equal(compiler.version, '6.0.3');
+      assert.ok(installed('typescript') === compiler);
+      assert.ok(tla('@typescript/typescript6') === compiler);
+      assert.deepEqual(manifest.peerDependencies, { typescript: '^6.0.3' });
+      assert.equal(manifest.dependencies.typescript, undefined);
       const harness = installed('./harness/package.json');
       for (const name of Object.keys(harness.devDependencies)) {
-        if (!(name in manifest.dependencies)) {
+        if (!(name in manifest.dependencies || name in manifest.peerDependencies)) {
           assert.throws(() => installed.resolve(name), { code: 'MODULE_NOT_FOUND' }, name);
         }
       }
-      for (const name of ['react', 'react-dom', 'typescript', 'vitest']) {
+      for (const name of ['react', 'react-dom', 'vitest']) {
         assert.throws(() => consumer.resolve(name), { code: 'MODULE_NOT_FOUND' }, name);
       }
       for (const [key, target] of Object.entries(manifest.exports)) {
@@ -573,7 +622,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   expect(claim.caveats).not.toContain('react-tla revision unknown');
 
   // Verify every typed export compiles under strict NodeNext TypeScript without @types/node.
-  const tscBin = join(repoRoot, 'harness/node_modules/.bin/tsc');
+  const tscBin = join(consumer, 'node_modules/.bin/tsc');
   const typedEntries = Object.entries(stagedManifest.exports)
     .filter(([, target]) => typeof target === 'object' && target !== null && 'types' in target);
   expect(typedEntries.length).toBeGreaterThan(0);
