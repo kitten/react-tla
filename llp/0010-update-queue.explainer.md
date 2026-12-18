@@ -601,6 +601,25 @@ in the strict gate.
 
 ## Verification and completion
 
+Run `pnpm check --only UpdateQueueThreeClass` and
+`pnpm exec vitest run tree/l0/update-queue/three-class.test.mjs`
+for the three-call bound. Two transitions append 1 and 2 in separate
+groups. A synchronous update appends 3. Yield after the first request,
+after both deferred requests, or neither. The initial empty publication
+is followed by `3` and then `123` in both modes on both hosts at
+`bd1b10d8245d` and on React 19.3.1. The pin exposes the two distinct
+transition lanes and the sync lane. On release the groups, interrupted
+attempt and rebase form a possible model path for the public observations.
+
+The full trace matcher rejects changing both the last publication and
+the drain to `13`. The separate replay into `UpdateQueueThreeClass`
+rejects a lost second append and its early publication alongside 3.
+Two faults violate `ThreeClassUpdates` directly. One loses the second
+deferred class on discard while sync work waits. The other wrongly
+requires a drained screen to equal the history alone, excluding the
+adjustment case in [R-158](#r-158). The unchanged profile reaches
+943,180 distinct states on everystate 0.4.7 and Java TLC 2.19.
+
 Run `pnpm check` for exhaustive checking, refinement and model mutants.
 Run `pnpm check pairing` and `pnpm check llp-refs` for the two-way mapping.
 Run `pnpm check gate --mode both --host both` and `pnpm check self-test`
