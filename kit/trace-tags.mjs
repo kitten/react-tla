@@ -1,5 +1,7 @@
 // @ref LLP 0457#b2
 export const traceCodecVersion = 1;
+// Only the fixed store model has a known literal screen column.
+export const storeText = Symbol('store text');
 
 // JSON escape sequences such as backspace and \u0000 are not TLA
 // escapes. Encode those strings as code units, including lone surrogates.

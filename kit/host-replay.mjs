@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { moduleCode } from '../public/module-code.mjs';
 import { checkCaptureEvents, isCapturedRows } from './release-capture.mjs';
-import { replayValues } from './trace-tags.mjs';
+import { replayValues, storeText } from './trace-tags.mjs';
 import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
 
 const exec = promisify(execFile);
@@ -568,17 +568,8 @@ function resolveFaultSpec(spec, goodWord, tamperedWord, defaultConfig, label) {
   throw new TypeError(`${label} must be a source string, render function, or { source, config?, modules? } object`);
 }
 
-export function replayWordTrace(options) {
-  return replayWord(options, false);
-}
-
-// Internal entry for the fixed StoreReplay model. Only it knows that the
-// text column is a literal screen even in a legacy word.
-export function replayStoreWord(options) {
-  return replayWord(options, true);
-}
-
-function replayWord({
+export function replayWordTrace({
+  [storeText]: store = false,
   model,
   renderModule,
   safetyConfig,
@@ -598,7 +589,7 @@ function replayWord({
   minStates,
   prefix = 'react-tla-word-replay-',
   workers = 1,
-} = {}, store) {
+} = {}) {
   if (typeof model !== 'string' || !tlaIdentifier.test(model)) {
     throw new TypeError('model must be a valid TLA+ module name');
   }
