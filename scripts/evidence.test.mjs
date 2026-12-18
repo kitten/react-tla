@@ -47,6 +47,10 @@ NeverRevealed == view # "content"
     const wrong = {model:'Gate', observer:'StoreReplay', property:'StoreAgreement', artifact:'counter@2', inputs:['write']};
     const different = consumerVerdict({...options, replayMapping:{Safe:wrong}});
     expect(different.claim.correspondence.warnings.join(' ')).toContain('projection, input schedule, artifact');
+    const other = run('other','ready','NeverRevealed');
+    const mislabeled = consumerVerdict({...options, pristine:other.result});
+    expect(mislabeled.claim.correspondence.warnings).toContain('Unverified property Safe in profile 1');
+    expect(mislabeled.claim.correspondence.files[0].properties).toEqual({NeverRevealed:'INVARIANT'});
     const notice = {id:'permissiveReplayEnvironment', declared:false, contracts:[], reason:'loose'};
     expect(consumerVerdict({...options,replay:{accepted:false,notices:[notice]}}).claim.notices).toContainEqual(notice);
   });

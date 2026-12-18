@@ -39,7 +39,8 @@ replayMapping: {
 ```
 
 For a replay or additional profile read `claim.correspondence`. It records
-the model and dependency digests, configuration digest, distinct normalized
+the model and dependency digests, checked property names and sections,
+configuration digest, distinct normalized
 bounds, encoded word digest, observed properties, projection, React version,
 package revision, input labels and declared artifact where available.
 The bounds comparison ignores property selection, line comments and
@@ -84,7 +85,9 @@ and [the six serviced outcomes](0448-resource-attempt.explainer.md#b2).
 MODEL-ERROR in evidence attribution. The reproduced Gate safety property
 and a genuine store recording with a repeated pristine profile passed the
 legacy checks. The regression reports one distinct bound and an unmatched
-replay for Safe. The fixture also changes the artifact and input schedule.
+replay for Safe. Changing the artifact or input schedule also warns. Declaring a
+property absent from the actual solver configuration is flagged even
+when the supplied text names it.
 The original verdict, evidence label, caveats and profile count retain their
 existing meanings. These correspondence findings are advisory. Upgrading
 them to a failing grade remains a separate decision.

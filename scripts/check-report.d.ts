@@ -66,6 +66,7 @@ export interface CheckedWitnessSummary {
 }
 
 interface EvidenceFiles {
+  properties: Record<string, 'INVARIANT' | 'PROPERTY'>;
   model: string;
   sources: Record<string, string>;
   config: string;

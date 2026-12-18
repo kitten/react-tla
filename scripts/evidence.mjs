@@ -33,8 +33,9 @@ export function checkedFiles(tla, config, cwd, libraries, imports) {
     }
     visit(root);
     const text = readFileSync(resolve(cwd ?? '.', config), 'utf8');
-    return {model: basename(root, '.tla'), sources: Object.fromEntries([...sources].sort()),
-      config: hash(text), bounds: hash(normalizedConfig(readConfig(text).rest.join("\n")))};
+    const parsed = readConfig(text);
+    return {properties: Object.fromEntries(parsed.properties), model: basename(root, '.tla'), sources: Object.fromEntries([...sources].sort()),
+      config: hash(text), bounds: hash(normalizedConfig(parsed.rest.join('\n')))};
   } catch {
     // Checker diagnostics still own missing inputs and unsupported command forms.
     return null;
@@ -68,10 +69,18 @@ export function correspondence({pristine, alternates, replay, replayMapping, mod
     const recorded = runs.get(run);
     const cfg = i ? run?.config : config;
     const text = typeof cfg === 'string' && cfg.endsWith('.cfg') && existsSync(cfg) ? readFileSync(cfg,'utf8') : cfg;
-    const rest = typeof text === 'string' ? readConfig(text).rest : text?.rest;
+    const declared = typeof text === 'string' ? readConfig(text) : text;
+    const rest = declared?.rest;
     const synthetic = Array.isArray(rest) ? normalizedConfig(rest.join('\n')) : null;
     const key = recorded?.bounds ?? (synthetic === null ? null : hash(synthetic));
     if (!recorded) warnings.push('Unverified model files for profile ' + (i + 1));
+    if (recorded) {
+      for (const property of properties) {
+        const checked = recorded.properties[property];
+        if (!Object.hasOwn(recorded.properties, property) || checked !== declared?.properties?.get?.(property))
+          warnings.push('Unverified property ' + property + ' in profile ' + (i + 1));
+      }
+    }
     if (recorded && synthetic !== null && hash(synthetic) !== key)
       warnings.push('Declared configuration differs from checked profile ' + (i + 1));
     if (key && bounds.has(key)) warnings.push('Duplicate profile bounds ' + (i + 1) + ' and ' + bounds.get(key));
@@ -103,7 +112,9 @@ export function correspondence({pristine, alternates, replay, replayMapping, mod
       const missing = [];
       if (!files[0] || map?.model !== files[0].model) missing.push('model');
       if (!trace?.files || map?.observer !== trace.model) missing.push('observer');
-      if (!trace?.properties.includes(map?.property)) missing.push('property');
+      if (!trace?.properties.includes(map?.property) || !trace.files ||
+          !Object.hasOwn(trace.files.properties, map.property) ||
+          !files[0] || !Object.hasOwn(files[0].properties, property)) missing.push('property');
       if (!trace || projection === 'not stated' || projection !== trace.projection) missing.push('projection');
       if (!trace?.inputs.length || JSON.stringify(map?.inputs) !== JSON.stringify(trace.inputs)) missing.push('input schedule');
       if (!trace?.artifact || trace.artifact !== map?.artifact) missing.push('artifact');
