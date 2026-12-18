@@ -73,23 +73,25 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
   assert(rulings.has('R-398') && targets.size, 'Missing composition checks or ruling');
   for (const [key, entry] of targets) assert.equal(entry.profiles.size, 2, 'Unpaired profile ' + key);
 
-  const decisions = new Set([...docs.get('0003').text.matchAll(/^\| (Q\d+[a-z]?) \| <a id="q\d+[a-z]?">/gm)]
-    .map(([, id]) => id));
+  const decisions = new Map([...docs.get('0003').text.matchAll(/^\| (Q\d+[a-z]?) \| <a id="q\d+[a-z]?">.*$/gm)]
+    .map(([line, id]) => [id, line]));
   const open = new Map();
   for (const { pair, citation } of register.allow) {
-    assert(!open.has(pair) && (rulings.has(citation) || decisions.has(citation)),
-      'Invalid allowance ' + pair);
+    const record = rulings.get(citation)?.section ?? decisions.get(citation);
+    assert(!open.has(pair) && record?.includes('<!-- composition-exception ' + pair + ' -->'),
+      'Invalid allowance ' + pair + ' under ' + citation);
     open.set(pair, citation);
   }
   const borrowed = new Map();
-  for (const { pair, path, owner } of register.reuse) {
+  for (const { pair, path, owner, rule } of register.reuse) {
     assert(!borrowed.has(pair), 'Repeated reuse ' + pair);
     const checks = docs.get(owner).rules;
-    const refs = [...checks.values()].flatMap(rule => rule.targets).filter(ref => ref.startsWith(path + '#'));
+    const refs = checks.get(rule)?.targets.filter(ref => ref.startsWith(path + '#')) ?? [];
     assert(refs.length, 'Unpaired reuse ' + pair);
     borrowed.set(pair, new Set(refs));
   }
   const rows = new Map();
+  const properties = {};
   for (const [number, { text, rules, file }] of docs) {
     if (!/^04\d\d-composition-/.test(basename(file)) || number === '0459') continue;
     const local = new Set([...rules.values()].flatMap(rule => rule.targets));
@@ -100,6 +102,7 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
       if (method === 'joint') {
         const refs = [...detail.matchAll(/\b([A-Z]\w*)(?:\.tla)?#(\w+)\b/g)];
         assert(refs.length, 'Missing joint property ' + pair);
+        properties[pair] = [...new Set(refs.map(([, module, property]) => module + '#' + property))].sort().join(' ');
         for (const [, module, property] of refs) {
           const key = module + '#' + property;
           const ref = targets.get(key)?.target;
@@ -116,6 +119,7 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
   }
   assert(!borrowed.size, 'Stale reuse ' + [...borrowed.keys()]);
   assert(!open.size, 'Stale allowances ' + [...open.keys()]);
+  assert.deepEqual(properties, register.properties, 'Joint property assignment drift');
   const counts = { argument: 0, joint: 0, remaining: 0 };
   for (const [number, groups] of Object.entries(register.families)) {
     for (const [method, pairs] of Object.entries(groups)) {
@@ -129,6 +133,14 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
   }
   assert(!pilots.size, 'Missing assignments ' + [...pilots.keys()]);
   return counts;
+}
+
+export function checkControls(runs, required) {
+  const actual = runs.filter(run => run.kind === 'mutant')
+    .map(({ key, cfg, property }) => [key, cfg, property].join('\t')).sort();
+  assert(required.length && new Set(required).size === required.length, 'Empty or duplicate control');
+  assert.deepEqual(actual, required, 'Composition control drift');
+  return actual.length;
 }
 
 export function runCompositionGate() {
@@ -151,6 +163,7 @@ export function runCompositionGate() {
     execFileSync(process.execPath, ['scripts/check.mjs', '--jobs', '6', '--workers', '1',
       '--timings-json', path, ...selectors], { cwd: root, stdio: ['ignore', 2, 2] });
     const runs = JSON.parse(read(path));
+    const controls = checkControls(runs, read(join(root, 'llp/composition/controls.tsv')).trimEnd().split('\n').slice(1));
     const models = runs.filter(run => run.kind === 'model');
     assert.equal(models.length, inputs.evidence.length);
     for (const { cfg, distinct, generated } of inputs.evidence) {
@@ -158,7 +171,7 @@ export function runCompositionGate() {
       assert(run?.status === 0 && run.distinct === distinct && run.generated === generated,
         'Composition exploration drift ' + cfg);
     }
-    return { ...counts, profiles: models.length, controls: runs.length - models.length };
+    return { ...counts, profiles: models.length, controls };
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }

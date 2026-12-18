@@ -316,7 +316,7 @@ one gap write, a new name, two simultaneous roots or overlapping commits.
 
 These are finite checks under [Q116](0003-sources-and-rulings.explainer.md#q116)
 with the credit limited to the configured callers as in
-[R-127](0004-conformance-and-verification.explainer.md#r-127). The focused
+[R-398](0476-composition-coverage.guide.md#r-398). The focused
 source observations below show the named order and outcomes for the tested
 programs. They do not establish all permitted schedules or new trace-template
 coverage under [R-129](0004-conformance-and-verification.explainer.md#r-129).

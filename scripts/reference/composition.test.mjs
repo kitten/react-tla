@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkComposition, compositionInputs } from './composition.mjs';
+import { checkComposition, checkControls, compositionInputs } from './composition.mjs';
 
 const snapshot = compositionInputs();
 const copy = () => structuredClone(snapshot);
@@ -44,14 +44,43 @@ test('requires a matched recorded ruling or decision for each exception', () => 
   input.register.allow.push({ pair: 'AP', citation: 'R-999' });
   expect(() => checkComposition(input)).toThrow(/Invalid allowance/);
   input.register.allow[0].citation = 'Q116';
+  expect(() => checkComposition(input)).toThrow(/Invalid allowance/);
+  edit(input, '0003', '| Q116 | <a id="q116"></a>', '$&<!-- composition-exception AP -->');
   expect(() => checkComposition(input)).toThrow(/Stale allowances/);
   const groups = input.register.families['0468'];
   groups.argument = groups.argument.split(' ').filter(id => id !== 'AP').join(' ');
   groups.remaining = 'AP';
   edit(input, '0468', '| AP | argument |', '| AP | remaining | Q116');
   expect(checkComposition(input).remaining).toEqual(snapshot.register.allow.length + 1);
+  input.docs.get('0003').text = snapshot.docs.get('0003').text;
+  expect(() => checkComposition(input)).toThrow(/Invalid allowance/);
   input.register.allow = [];
   expect(() => checkComposition(input)).toThrow(/Unruled pair AP/);
+});
+
+test('rejects another checked property from the same caller or borrowed rule', () => {
+  const local = copy();
+  edit(local, '0460', 'CompositionCommit#EffectAttachment', 'CompositionCommit#EffectDebt');
+  expect(() => checkComposition(local)).toThrow(/Joint property assignment drift/);
+  const reused = copy();
+  edit(reused, '0470', 'ErrorBoundariesReconcilerComposition#ErrorBoundaryContractAgrees',
+    'ErrorBoundariesReconcilerComposition#RetryBeforeFailureCommit');
+  expect(() => checkComposition(reused)).toThrow(/Joint property assignment drift/);
+});
+
+test('rejects losing a second control for the same property, moving it or changing its target', () => {
+  const required = [
+    'EW drops parent layout cleanup\tCompositionCommit.cfg\tCallbackWord',
+    'EW reverses full-deletion traversal\tCompositionCommit.alt.cfg\tCallbackWord',
+  ];
+  const runs = required.map(row => {
+    const [key, cfg, property] = row.split('\t');
+    return { kind: 'mutant', key, cfg, property };
+  });
+  expect(checkControls(runs, required)).toBe(2);
+  expect(() => checkControls(runs.slice(0, 1), required)).toThrow(/control drift/);
+  expect(() => checkControls([runs[0], { ...runs[1], cfg: runs[0].cfg }], required)).toThrow(/control drift/);
+  expect(() => checkControls([runs[0], { ...runs[1], property: 'Other' }], required)).toThrow(/control drift/);
 });
 
 test('rejects stale or incomplete recorded checks', () => {

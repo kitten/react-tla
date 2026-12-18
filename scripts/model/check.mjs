@@ -71,12 +71,12 @@ function compileModel(sourcePath, output, cfg, verify = false) {
 }
 
 const timings = [];
-function timed(kind, key, run) {
+function timed(kind, key, run, control) {
   return async () => {
     const start = performance.now();
     const result = await run();
     const seconds = (performance.now() - start) / 1000;
-    timings.push({ kind, key, seconds: Math.round(seconds * 10) / 10, status: result.status, ...stateCounts(result.output) });
+    timings.push({ kind, key, ...control, seconds: Math.round(seconds * 10) / 10, status: result.status, ...stateCounts(result.output) });
     return { ...result, seconds };
   };
 }
@@ -209,7 +209,7 @@ try {
         return {
           kind: 'mutant', key, label: `${name} against ${checked.name}`,
           check: timed('mutant', key, () => checkModuleAsync(basename(mutant.moduleFile), mutant.config,
-            dirname(mutant.moduleFile), workers, mutant.libraries)),
+            dirname(mutant.moduleFile), workers, mutant.libraries), { cfg: modelKey(checked), property }),
           verdict: (result) => mutantVerdict(result, property, section),
           pass: (result) => {
             covered.get(checked.tla).add(property);

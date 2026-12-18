@@ -47,13 +47,19 @@ Run `pnpm check gate --mode both --host both` in the built workspace.
 The strict gate reconstructs the unordered pairs from the contract key
 and public exports. It checks the assignment, local property references,
 primary and alternate profiles and recorded state counts. It executes
-the composition models and their mutation controls afresh. The full
+the composition models and their mutation controls afresh. Every joint
+row must match its own property set in the register. The [control inventory](composition/controls.tsv)
+binds each of the 249 required mutations to its identity, configuration
+and violated property, including the six reused controls. The runner
+checks the violation before reporting the control as passed. The full
 suite additionally exercises the witness tests. Use
 `pnpm check pairing` to verify reciprocal property links.
 
 An allowance is a register entry with one exact pair and a citation
 to a recorded ruling or decided question. The owning row must say
-remaining and cite the same decision. Missing, stale, duplicate and
+remaining and cite the same decision. The ruling section or decision
+row itself must explicitly authorize that exact pair using the marker
+`<!-- composition-exception XY -->` with its two-letter ID in place of XY. Missing, stale, duplicate and
 unruled exceptions fail. The conformance report retains its own separate
 per-failure adjudications.
 
@@ -162,8 +168,96 @@ runtime claims.
     {
       "pair": "BR",
       "owner": "0023",
-      "path": "tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla"
+      "path": "tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla",
+      "rule": "b6"
     }
-  ]
+  ],
+  "properties": {
+    "AC": "CompositionIdentity#ActivityChildren",
+    "AD": "CompositionChildPaths#ActivityPath",
+    "AE": "VisibilityCommit#EffectSegments",
+    "AF": "VisibilityCommit#RefRetention",
+    "AI": "VisibilityCommit#VisibilityDebt",
+    "AK": "VisibilityCommit#ReplaySeparated",
+    "AL": "CompositionRefLifetimes#ActivityRef CompositionRefLifetimes#EffectsRefWindow",
+    "AR": "CompositionIdentity#ActivityRoot",
+    "AU": "HiddenBatchComposition#RetainedBatch",
+    "AW": "VisibilityCommit#OrdinaryCommit",
+    "BR": "ErrorBoundariesReconcilerComposition#ErrorBoundaryContractAgrees ErrorBoundariesReconcilerComposition#RefinesRenderCommitAndReconciler ErrorBoundariesReconcilerComposition#ReplacementRetiresFailedSubtree",
+    "BS": "CompositionResource#RejectedRoute",
+    "BT": "BoundaryActionRoute#ActionCohort BoundaryActionRoute#PublicationCut BoundaryActionRoute#ReadBeforeSearch BoundaryActionRoute#RoutedFault",
+    "BU": "BoundaryEpochReducer#BoundaryOutcome BoundaryEpochReducer#DispatchReceipts BoundaryEpochReducer#FreshReducer BoundaryEpochReducer#OwnedDispatch BoundaryEpochReducer#RetiresAtCut",
+    "BV": "CompositionResource#FaultSeparate",
+    "CD": "CompositionChildPaths#ChildNotice CompositionChildPaths#ChildNoticeEdge CompositionChildPaths#PathNormalization",
+    "CF": "CompositionRefLifetimes#EffectsRefWindow CompositionRefLifetimes#HostNoticeEdge",
+    "CL": "CompositionRefLifetimes#ChildHostBinding CompositionRefLifetimes#HostNoticeEdge",
+    "CR": "CompositionIdentity#ChildrenRoot",
+    "CS": "CompositionIdentity#ChildrenSuspense",
+    "CV": "CompositionIdentity#ChildrenTransitions",
+    "DR": "CompositionChildPaths#PathNormalization CompositionChildPaths#RootUsesRequest",
+    "EF": "CompositionCommit#EffectAttachment",
+    "EI": "CompositionCommit#EffectDebt",
+    "EK": "ReplayBatchComposition#OrdinaryAndReplay",
+    "EL": "CompositionCommit#EffectDetach",
+    "ER": "RootComposition#EffectLog",
+    "EU": "ReplayBatchComposition#OrdinaryBatch",
+    "EW": "CompositionCommit#CallbackWord",
+    "FI": "CompositionCommit#RefCommitWindow",
+    "FK": "ReplayBatchComposition#RefBoundary",
+    "FS": "HiddenView#PublicationHandoff HiddenView#RefHandoff HiddenView#ViewAndOwner",
+    "FU": "HookFollowupCommit#AttachedHookSite HookFollowupCommit#TicketHookBatch",
+    "FV": "HiddenView#PublicationHandoff HiddenView#RefHandoff HiddenView#ViewAndOwner",
+    "FW": "CompositionCommit#RefTicket",
+    "GR": "CompositionContext#RootReads",
+    "IK": "ReplayBatchComposition#CommitBoundary",
+    "IQ": "QueueComposition#MutationReceipt",
+    "IR": "RootComposition#ServiceEnabled RootComposition#SharedWindow",
+    "IU": "HookFollowupCommit#PhaseHookSite HookFollowupCommit#TicketHookBatch",
+    "IW": "CompositionCommit#TicketLifecycle CompositionCommit#TicketProjection",
+    "JM": "CompositionContext#SelectedMemoWork",
+    "JN": "CompositionWork#ContextStoreFrame",
+    "JQ": "CompositionWork#ContextQueueFrame",
+    "JR": "CompositionContext#RootReads",
+    "KL": "CompositionReplay#RefReplay",
+    "KM": "CompositionAttempt#MemoVisit CompositionAttempt#OnlyCompletedTicket CompositionAttempt#StrictVisit",
+    "KN": "StoreReplay#RefreshHandoff",
+    "KO": "StoreReplay#ReplayBatch",
+    "KP": "CompositionAttempt#JournalKeepsVisits CompositionAttempt#OnlyCompletedTicket CompositionAttempt#ResumeKeepsVisits CompositionAttempt#StrictVisit",
+    "KR": "CompositionReplay#OrdinaryCallbacks CompositionReplay#ReplayFramesRoot CompositionReplay#SeenPublishes CompositionReplay#StrictRoot",
+    "KU": "ReplayBatchComposition#ReplayBatch",
+    "KW": "ReplayBatchComposition#RenderCommitBoundary",
+    "LS": "HiddenView#PublicationHandoff HiddenView#RefHandoff HiddenView#ViewAndOwner",
+    "LU": "CompositionRefLifetimes#ReducerRef",
+    "LV": "HiddenView#PublicationHandoff HiddenView#RefHandoff HiddenView#ViewAndOwner",
+    "MN": "CompositionWork#StoreMemoCut",
+    "MP": "CompositionAttempt#MemoVisit",
+    "MQ": "CompositionWork#QueueMemoCut",
+    "MU": "CompositionAttempt#MemoVisit CompositionAttempt#ReducerVisit",
+    "NO": "StoreCut#SampledAndReviewed",
+    "NQ": "CompositionWork#NoticeRouting",
+    "NR": "StoreCut#PublicationFresh",
+    "NV": "CompositionResource#StoreUrgency",
+    "OV": "CompositionResource#StoreUrgency",
+    "OW": "StoreCut#BatchOnMutation",
+    "PQ": "QueueComposition#RenderBinding",
+    "PT": "CompositionCohort#CaptureUsesSubmissionCut CompositionCohort#WorkClassAndPreemption",
+    "PU": "CompositionAttempt#OnlyCompletedTicket CompositionAttempt#ReducerVisit",
+    "PV": "CompositionCohort#SealUsesReceivedReply CompositionCohort#SelectedViewAndOwner",
+    "QR": "QueueComposition#RootReceipts",
+    "QT": "QueueComposition#SearchBinding",
+    "QV": "CompositionCohort#AppliedReceiptsAndResult CompositionCohort#SealUsesReceivedReply",
+    "QW": "QueueComposition#BatchPayload",
+    "RS": "CompositionIdentity#RootSuspense",
+    "RT": "CompositionCohort#MembershipAndFinish CompositionCohort#SealUsesReceivedReply",
+    "RU": "HookFollowupCommit#RootHookFrame HookFollowupCommit#TicketHookBatch",
+    "RV": "CompositionIdentity#RootTransitions",
+    "RW": "RootComposition#EffectLog RootComposition#PublicationOwners RootComposition#SharedCycle",
+    "ST": "CompositionResource#RejectedAction",
+    "SU": "HiddenView#PublicationHandoff HiddenView#ReducerHandoff",
+    "SV": "CompositionResource#ReadyView",
+    "TV": "CompositionResource#PendingFlags",
+    "UV": "HiddenView#PublicationHandoff HiddenView#ReducerHandoff",
+    "UW": "HookFollowupCommit#TicketHookBatch"
+  }
 }
 ```
