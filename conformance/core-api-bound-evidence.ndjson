@@ -82,8 +82,8 @@
 {"cfg":"tree/l0/element-inputs/OptimisticSlots.cfg","verdict":"pass","status":0,"generated":32,"distinct":32,"ruling":"R-234"}
 {"cfg":"tree/l4/flight-observations/FlightTaint.cfg","verdict":"pass","status":0,"generated":28,"distinct":28,"ruling":"R-240"}
 {"cfg":"tree/l4/flight-observations/FlightDiagnosticAdapters.cfg","verdict":"pass","status":0,"generated":80,"distinct":80,"ruling":"R-243"}
-{"cfg":"tree/l4/native-sequence/NativeSequence.cfg","verdict":"pass","status":0,"generated":240,"distinct":240,"ruling":"R-244"}
-{"cfg":"tree/l4/native-sequence/NativeTransfer.cfg","verdict":"pass","status":0,"generated":240,"distinct":240,"ruling":"R-244"}
+{"cfg":"tree/l4/native-sequence/NativeSequence.cfg","verdict":"pass","status":0,"generated":588,"distinct":588,"ruling":"R-244"}
+{"cfg":"tree/l4/native-sequence/NativeTransfer.cfg","verdict":"pass","status":0,"generated":588,"distinct":588,"ruling":"R-244"}
 {"cfg":"tree/l3/hydration-entry/HydrationEntry.cfg","verdict":"pass","status":0,"generated":112,"distinct":112,"ruling":"R-248"}
 {"cfg":"tree/l3/hydration-entry/ReflectionEntry.cfg","verdict":"pass","status":0,"generated":14,"distinct":14,"ruling":"R-248"}
 {"cfg":"tree/l3/fb-client/FBClient.cfg","verdict":"pass","status":0,"generated":48,"distinct":48,"ruling":"R-251"}

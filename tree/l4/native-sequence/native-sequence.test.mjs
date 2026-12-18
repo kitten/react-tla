@@ -11,7 +11,7 @@ for (const source of ['main', 'release']) {
       const result = execFileSync(process.execPath, ['--conditions=react-server', script, source, mode], {
         env: {...process.env, NODE_ENV: mode}, encoding: 'utf8', timeout: 20000,
       });
-      expect(JSON.parse(result)).toEqual({traces: 54, controls: 4});
+      expect(JSON.parse(result)).toEqual({traces: 123, controls: 5, transfers: 123, transferControls: 5});
     }, 25000);
   }
 }

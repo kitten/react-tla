@@ -34,7 +34,10 @@ record with its own Blob. Four early calls reserve distinct slots.
 The second can settle before the first. Local C settles the fourth
 as done with undefined while the third still awaits the return Blob.
 The first Blob unlocks slot one. The return Blob unlocks slot three.
-Four calls after transport end give the same values by index.
+Starting the four calls after the second item, after local C, after
+either Blob or after transport end preserves the same indexed results.
+A newly requested slot whose writer is already ready settles by the
+next observed turn, including slot four at C.
 
 TLA tree/l4/native-sequence/NativeSequence.tla#IndexedResults
 
@@ -91,16 +94,28 @@ before demand. Deliver the suffix together, in groups split before
 and after C and after each Blob model, or a byte at a time with those
 same observation points. The empty direct stream item at a comma cut
 requires the next input. The iterator's return outline already provides
-that input before C. Each run requests all results at installation or
-after EOF. Retained slot readiness is inferred from the complete writer
-inputs. Native settlement is observed only for requested slots.
+that input before C. Each run requests all results together at one cut.
+For a whole suffix the cuts are root installation, full suffix and after
+EOF. For rows and bytes they are installation, before C, after C, after
+the item Blob, after the return Blob for iterators, and after EOF.
+Intermediate cuts allow a turn before demand to test retained results.
+Native settlement is observed only for requested slots.
 
-All 36 profiles observe stock reads. An additional pass for each of
-the 18 stream profiles wraps the host controller's enqueue and close
+All 84 profiles observe stock reads. An additional pass for each of
+the 39 stream profiles wraps the host controller's enqueue and close
 methods, records effects after the native operation and restores the
 methods. It requires identical stock read observations at each cut
 and checks that reads receive the enqueued values. React bundles stay
 unchanged. The host pass observes effects inaccessible to a late reader.
+
+Each trace also replays directly against NativeTransfer. The runtime
+projection numbers enqueues and close in host order or walks the first
+three read slots in index order up to the first pending slot. It does
+not use the model's readiness thresholds. For iterators it independently
+reports every settled index among those slots, even beyond a hole.
+Before demand, stock reads constrain no hidden log or readiness set.
+Finite traces check safety through final demand. Only the model checker
+checks fair progress.
 
 ## Rulings
 
@@ -116,12 +131,15 @@ and `pnpm build flight`. Pin tests require the current Flight build stamp.
 
 ## R-244
 
-Q69 checked bound under Q4. Each model reached 240 distinct states.
-Six mutants failed their named properties by closing early, granting
-the return at C, delaying the fourth result, appending across a hole,
+Q69 checked bound under Q4. Each model reached 588 distinct states.
+Seven mutants failed their named properties by closing early, granting
+the return at C, delaying the fourth result, losing a retained second item,
+appending across a hole,
 losing the terminal ordinal or stalling before late demand. Both sources
-and modes accepted all 54 traces per process and rejected four altered
-traces per process. The claim covers these two shapes, three direct
-values, generated order, three slicing strategies and two demand programs.
+and modes accepted 123 traces per process on each model and rejected
+five alterations per model, including a false grant at C and a log
+that jumps over a pending first slot. The claim covers these two shapes,
+three direct values, generated order, three slicing strategies and
+the specified demand cuts.
 Other Blob schedules, partial failures, additional successors and
 downstream rendering remain outside it.

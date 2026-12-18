@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { withScratch } from '../../kit/host-replay.mjs';
@@ -19,11 +19,12 @@ export function assertPinnedReactHead() {
 
 // Each cell is an independent run. Never join the last state of one
 // observation to the first state of another by an invented transition.
-export function checkObservations(model, traces, { hidden = 0, configure, rejects = [] } = {}) {
+export function checkObservations(model, traces, { hidden = 0, configure, rejects = [], libraries = [] } = {}) {
   const path = fileURLToPath(new URL('../../tree/' + model, import.meta.url));
   withScratch('residuals-', scratch => {
     const file = join(scratch, 'trace.jsonl');
     const args = ['-trace', file, '-hidden', String(hidden)];
+    if (libraries.length) args.push('-DTLA-Library=' + libraries.join(delimiter));
     if (configure) {
       const config = join(scratch, 'observed.cfg');
       writeFileSync(config, configure(readFileSync(path + '.cfg', 'utf8')));

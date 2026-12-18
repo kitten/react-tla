@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
 import {PassThrough} from 'node:stream';
 import {finished} from 'node:stream/promises';
 import {setImmediate as turn} from 'node:timers/promises';
@@ -75,7 +76,7 @@ function watch(effects, enqueued, direct) {
 }
 
 async function replay(word, profile, instrument) {
-  const {iterator, direct, delivery, late} = profile;
+  const {iterator, direct, delivery, demandAt} = profile;
   const {bytes, head, terminal, endC, endFirst} = word;
   const stream = new PassThrough();
   const response = createFromNodeStream(stream, manifest);
@@ -101,6 +102,14 @@ async function replay(word, profile, instrument) {
     }
   }
   async function record(step) {
+    if (step === demandAt) {
+      if (step !== 1 && step !== 7) await turn();
+      demand();
+    }
+    if (step === 7) {
+      assert.equal(pending.length, iterator ? 4 : 3);
+      await Promise.all(pending);
+    }
     await turn();
     const state = {step, slots: [...slots]};
     if (instrument) state.effects = [...effects];
@@ -110,7 +119,6 @@ async function replay(word, profile, instrument) {
     deliver(head);
     const {items} = await response;
     reader = iterator ? items[Symbol.asyncIterator]() : items.getReader();
-    if (!late) demand();
     await record(1);
     if (delivery === 'whole') {
       deliver(bytes.length);
@@ -131,8 +139,6 @@ async function replay(word, profile, instrument) {
     stream.end();
     await finished(stream);
     await record(6);
-    if (late) demand();
-    await Promise.all(pending);
     await record(7);
     if (!iterator) await reader.closed;
   } finally {
@@ -155,9 +161,10 @@ const traces = [], rejects = [];
 for (const iterator of [false, true]) {
   for (const direct of ['text', 'view', 'empty']) {
     const word = await capture(iterator, direct);
-    for (const late of [false, true]) {
-      for (const delivery of ['rows', 'bytes', 'whole']) {
-        const profile = {iterator, direct, late, delivery};
+    for (const delivery of ['rows', 'bytes', 'whole']) {
+      const cuts = delivery === 'whole' ? [1,5,7] : iterator ? [1,2,3,4,5,7] : [1,2,3,4,7];
+      for (const demandAt of cuts) {
+        const profile = {iterator, direct, demandAt, delivery};
         const stock = await replay(word, profile, false);
         traces.push(stock);
         if (!iterator) {
@@ -169,9 +176,11 @@ for (const iterator of [false, true]) {
     }
   }
 }
+const retained = traces.find(t => t[0].state.iterator && t[0].state.demandAt === 3);
 const streamHost = traces.find(t => t[1].state.effects);
 const iterator = traces.find(t => t[0].state.iterator);
 for (const [trace, change] of [
+  [retained, t => { t[3].state.slots[1] = 'wait'; }],
   [streamHost, t => { t[3].state.effects = ['done']; }],
   [iterator, t => { t[3].state.slots[2] = 'return'; }],
   [iterator, t => { t[3].state.slots[3] = 'wait'; }],
@@ -182,4 +191,41 @@ for (const [trace, change] of [
   rejects.push(bad);
 }
 checkObservations('l4/native-sequence/NativeSequence', traces, {rejects});
-console.log(JSON.stringify({traces: traces.length, controls: rejects.length}));
+// Derive a second observation from actual effects or settled calls. Leave
+// the model's retained log unobserved until the reader has made a request.
+function transfer(trace) {
+  const {iterator, demandAt} = trace[0].state;
+  return trace.map(({state}) => {
+    const {step, slots, effects} = state;
+    if (!effects && step < demandAt) return {state};
+    const values = effects ?? slots.slice(0, 3);
+    const log = [];
+    for (const value of values) {
+      if (value === 'wait') break;
+      log.push([log.length + 1, value]);
+    }
+    const run = {log, '...': 0};
+    if (iterator) {
+      run.ready = values.flatMap((value, index) => value === 'wait' ? [] : [index + 1]);
+    }
+    return {state: {...state, run}};
+  });
+}
+const bridges = traces.map(transfer);
+const controls = [];
+for (const [trace, change] of [
+  [retained, t => { t[3].state.run.ready = []; }],
+  [iterator, t => { t[2].state.run.log = [[2, 'text']]; }],
+  [iterator, t => { t[3].state.run.ready.push(3); }],
+  [iterator, t => { t[4].state.run.log.push([3, 'done']); }],
+  [streamHost, t => { t[4].state.run.log[2][0] = 2; }],
+]) {
+  const bad = structuredClone(transfer(trace));
+  change(bad);
+  controls.push(bad);
+}
+checkObservations('l4/native-sequence/NativeTransfer', bridges, {
+  rejects: controls, libraries: [fileURLToPath(new URL('../ordered-sequence/', import.meta.url))],
+});
+console.log(JSON.stringify({traces: traces.length, controls: rejects.length,
+  transfers: bridges.length, transferControls: controls.length}));

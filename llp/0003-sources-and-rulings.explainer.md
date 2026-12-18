@@ -772,7 +772,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-234](0410-element-inputs.explainer.md#r-234) | Default props, descriptor choices, server JSX and optimistic sibling keys. | 364, 260 and 32 distinct states. Nine mutants and 72 rejected trace changes. |
 | [R-240](0411-flight-observations.explainer.md#r-240) | Reference, string, bigint and binary taint in overlapping Node requests. | 28 distinct states. Two owners exercise retention and final release. |
 | [R-243](0411-flight-observations.explainer.md#r-243) | Node and browser console replay and side channel attachment. | 80 distinct states and four mutants. Both adapters receive the delayed debug input in development. |
-| [R-244](0412-native-sequence.explainer.md#r-244) | Two native Flight sequence shapes and their ordered certificates. | 240 distinct states per model and six mutants, including a temporal service failure. |
+| [R-244](0412-native-sequence.explainer.md#r-244) | Two native Flight sequence shapes and their ordered certificates. | 588 distinct states per model and seven mutants, including a temporal service failure. |
 | [R-248](0414-hydration-entry.explainer.md#r-248) | Direct hydration calls and reconciler constants and reflection. | 112 and 14 distinct states, seven mutants. |
 | [R-251](0415-fb-client.explainer.md#r-251) | Classic and modern FB host lookup, event handles and priority scopes. | 48 distinct states and three mutants. |
 | [R-256](0416-fragment-browser.explainer.md#r-256) | Fragment ref lifetime, native events, focus, geometry and observation in Chromium. | Six states, four mutants and five samples through full unmount. |

@@ -28,7 +28,7 @@ NativePrefix ==
   /\ (\A i \in DOMAIN run.log :
        /\ i \in run.ready /\ run.log[i] = <<i, Certificate[i]>>
        /\ (~iterator => effects[i] = run.log[i][2])
-       /\ ((~late \/ step = 7) => slots[i] = run.log[i][2]))
+       /\ (step >= demandAt => slots[i] = run.log[i][2]))
   /\ (step = 7 => Completed(run,2) /\ Observation(run,2) =
         [items |-> <<slots[1],slots[2]>>, terminal |-> slots[3]])
 
