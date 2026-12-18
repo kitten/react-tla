@@ -92,11 +92,21 @@ and `ReconcilerContract`; replacing a failed subtree or resetting a latched
 fallback with a fresh key retires the replaced lifetime token in
 `ReconcilerContract!retired`, while same-key updates keep the fallback latched.
 
+`BoundaryPublicationAgrees` binds the completed commit to the pre-cut ticket.
+The render-commit screen and visible root frame use the same ticket id. The
+root child descriptions project the committed boundary view, and the boundary
+view and report agree with both the ticket and the observation row on that
+step. Other steps preserve the boundary projection. The stale-report control
+first commits a caught fault and then publishes a reset with a valid reset
+row while leaving the caught report in `report`. The root frame and leaf row
+still advance, but the joint publication property fails.
+
 Checked profiles:
 - `ErrorBoundariesReconcilerComposition.cfg` (`MaxDepth = 2`, `MaxEpisodes = 2`, `Values = {1}`): 10,801 generated, 6,589 distinct states.
 - `ErrorBoundariesReconcilerComposition.alt.cfg` (`MaxDepth = 3`, `MaxEpisodes = 2`, `Values = {1, 2}`): 121,237 generated, 67,213 distinct states.
 
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#ErrorBoundaryContractAgrees
+TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#BoundaryPublicationAgrees
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#RetryBeforeFailureCommit
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#NoEarlyPublicationBeforeCommit
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#ReplacementRetiresFailedSubtree

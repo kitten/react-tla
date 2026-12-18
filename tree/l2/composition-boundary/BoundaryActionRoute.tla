@@ -82,17 +82,19 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0470#b4
 ActionCohort ==
-  [][ /\ (started' # started =>
-             /\ Len(started') = Len(started) + 1
-             /\ T!ActionStart(waiting, active # 0, result, active', started'[Len(started')][2])
-             /\ started' = Append(started, <<active', result>>)
-             /\ waiting' = Tail(waiting))
-      /\ IF failed' # 0
-         THEN /\ T!ActionFailure(TRUE, started' # started, frame' # frame /\ frame'.output[1] = "child")
-              /\ active' = 0 /\ waiting' = <<>> /\ result' = result
-              /\ IF failed = 0 THEN failed' = active /\ canceled' = waiting
-                 ELSE UNCHANGED <<failed, canceled>>
-         ELSE TRUE]_vars
+  [][ LET rejects == stage' = "rejected" /\ stage # "rejected"
+      IN /\ (started' # started =>
+                /\ Len(started') = Len(started) + 1
+                /\ T!ActionStart(waiting, active # 0, result, active', started'[Len(started')][2])
+                /\ started' = Append(started, <<active', result>>)
+                /\ waiting' = Tail(waiting))
+         /\ IF rejects
+            THEN /\ stage = "running" /\ active \in 1..Width /\ failed = 0
+                 /\ failed' = active /\ canceled' = waiting
+            ELSE UNCHANGED <<failed, canceled>>
+         /\ (rejects \/ failed # 0 =>
+                /\ T!ActionFailure(TRUE, started' # started, frame' # frame /\ frame'.output[1] = "child")
+                /\ active' = 0 /\ waiting' = <<>> /\ result' = result) ]_vars
 
 \* @ref LLP 0470#b4
 ReadBeforeSearch ==

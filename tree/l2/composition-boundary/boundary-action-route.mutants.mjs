@@ -14,6 +14,12 @@ export default [
     property: 'ActionCohort',
   },
   {
+    name: 'the last Action rejection erases the running request id', file,
+    find: `stage' = "rejected" /\\ failed' = active /\\ active' = 0`,
+    replace: `stage' = "rejected" /\\ failed' = (IF waiting = <<>> THEN 0 ELSE active) /\\ active' = 0`,
+    property: 'ActionCohort',
+  },
+  {
     name: 'Action rejection enters search with a fabricated render read', file,
     find: `  /\\ stage' = "rejected" /\\ failed' = active /\\ active' = 0
   /\\ canceled' = waiting /\\ waiting' = <<>>
