@@ -342,8 +342,9 @@ and any outstanding attribution questions with the relevant evidence.
 | Quotations, tests and fixtures | Follow the [documentation](../conformance/docs-index.md) and [test](../conformance/test-index.md) indexes. Identify any copied text or adapted case separately from a newly authored scenario. |
 | Recorded traces, reports and archived programs | Check the observer, fixture, original checkout, subject and run in the [evidence index](../README.md#proof-evidence) and owning LLP. Keep missing provenance explicit, including the [Q61 manifest](0162-flight-final-tree-lift.explainer.md#verification-and-completion). |
 
-There is no project licence in the root manifest or at the repository
-root. Review the proposed file set with the repository owner before any
+The [MIT licence](../LICENSE) ships in the tarball under
+[Q122](0003-sources-and-rulings.explainer.md#q122). Preserve third-party
+notices. Review the proposed file set with the repository owner before any
 distribution. Include names and quotations, historical instructions,
 third-party material, drafts and raw records. Check logs for machine paths
 and private details. Keep unresolved items local and preserve the source

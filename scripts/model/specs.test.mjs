@@ -351,7 +351,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const staged = join(root, 'staged');
   mkdirSync(staged);
   for (const entry of [
-    'package.json', 'README.md', 'AGENTS.md', 'react-tla.sha', 'react.sha', 'react-native.sha',
+    'package.json', 'LICENSE', 'README.md', 'AGENTS.md', 'react-tla.sha', 'react.sha', 'react-native.sha',
     'bin', 'skills', 'public', 'llp', 'conformance', 'harness', 'kit', 'scripts', 'tree',
   ]) {
     cpSync(join(repoRoot, entry), join(staged, entry), {
@@ -408,6 +408,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(tarEntries.some(f => /(?:^|\/)generated(?:\/|$)/.test(f))).toBe(false);
   expect(tarEntries).toContain('package/skills/react-tla/SKILL.md');
   expect(tarEntries).toContain('package/README.md');
+  expect(stagedManifest.license).toBe('MIT');
+  expect(tarEntries).toContain('package/LICENSE');
   expect(tarEntries).toContain('package/react-tla.sha');
   expect(tarEntries).toContain('package/public/api.d.ts');
   const packedStamp = spawnSync('tar', ['-xOf', tarball, 'package/react-tla.sha'], {
@@ -443,6 +445,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const help = execBin(['--help']);
   expect(help.status, help.stderr).toBe(0);
   const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));
+  expect(read(join(installedRoot, 'LICENSE'))).toBe(read(join(repoRoot, 'LICENSE')));
   if (!typescript) {
     const message = 'Model generation requires TypeScript ^6.0.3. Run pnpm add "typescript@^6.0.3" in your project.';
     const missing = execBin(['check', '--only', 'SelectorStore.alt']);
