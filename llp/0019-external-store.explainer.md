@@ -242,9 +242,11 @@ silent case changes the ruling.
 
 ## Verification and completion
 
-Run `pnpm check --only ServerSnapshot --only ServerSnapshot.alt`
-and `pnpm exec vitest run tree/l0/external-store/server-snapshot.test.mjs`.
-The latter checks 28 traces, each from initial state to removal.
+- B5 — `pnpm exec vitest run scripts/store-registration/registration.test.mjs`
+- B6 — `pnpm exec vitest run tree/l0/external-store/server-snapshot.test.mjs`
+
+For B6, also run `pnpm check --only ServerSnapshot --only ServerSnapshot.alt`.
+The server snapshot test checks 28 traces, each from initial state to removal.
 The controls drop the server commit or claim false host reuse.
 From an installed package run
 `NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/external-store/server-snapshot.mjs release production`.
@@ -259,9 +261,8 @@ records review entry, compared samples, listener and refresh inputs, and sync
 requests. Release evidence uses only reader, subscription and host
 observations.
 
-Run `pnpm exec vitest run scripts/store-registration/registration.test.mjs`
-for the registration traces and live controls. For raw JSON in either
-mode run `NODE_ENV=production pnpm exec node scripts/store-registration/capture.mjs main production`.
+For raw B5 registration traces run
+`NODE_ENV=production pnpm exec node scripts/store-registration/capture.mjs main production`.
 Use `release` for the black-box build or append `ignore-review` for the
 planted pin variant.
 

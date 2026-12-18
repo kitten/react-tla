@@ -75,6 +75,7 @@ export async function runSchedule(source, resource, schedule) {
       if (resource && target) {
         record('resource-read');
         payload = react.use(ticket);
+        record('fulfilled', {payload});
       }
       return h('primary', {payload}, slots.map(slot => h(Reader, {key: slot, slot, target})));
     }

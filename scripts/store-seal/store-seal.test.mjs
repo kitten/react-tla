@@ -21,7 +21,7 @@ function fresh(publication) {
 
 // Match the observed prefix up to the first target publication. The later
 // repair cannot supply missing evidence for this particular frame.
-async function matchFirst(resource, events, reads, publication) {
+async function matchFirst(fulfillment, events, reads, publication) {
   const at = events.indexOf('write');
   const retry = at >= 0 && at < events.indexOf('prepare');
   const late = at > events.indexOf('prepare');
@@ -32,15 +32,21 @@ async function matchFirst(resource, events, reads, publication) {
     return String.raw`Read /\ Len(samples') = ${index} /\ samples'[${index}].value = ${tla(value)}`;
   };
   const first = reads.slice(0, 2).map(read);
-  if (resource) {
+  if (fulfillment) {
     const payload = tla(publication.screen.payload);
-    await replay('CompositionResource', 'CONSTANTS Width = 1 RouteDepth = 1', [
+    const prefix = [
       'Start("transition", FALSE, <<>>)', 'ShowWaiting', 'WakeCurrent(1)',
-      `Settle("fulfilled", ${payload})`, ...first,
+      `Settle("fulfilled", ${tla(fulfillment.payload)})`, ...first,
       ...(retry ? ['Write', 'Retry', ...reads.slice(2).map(read)] : []),
       ...(late ? ['Write', 'Notify'] : []),
-      String.raw`Commit /\ version = ${live} /\ published'.values = ${values} /\ visible'.value = ${payload}`,
-    ], !late);
+    ];
+    const check = (hostValue, accepted) =>
+      replay('CompositionResource', 'CONSTANTS Width = 1 RouteDepth = 1', [
+        ...prefix,
+        String.raw`Commit /\ version = ${live} /\ published'.values = ${values} /\ visible'.value = ${hostValue}`,
+      ], accepted);
+    await check(payload, !late);
+    if (!late) await check(tla('0'), false);
   } else {
     const steps = ['Submit', ...first, ...(retry ? ['Write'] : []),
       String.raw`Review /\ review'.retry = ${tla(retry)}`, 'Seal'];
@@ -78,6 +84,7 @@ for (const source of ['main', 'release']) {
           });
 
         expect(prepare.screen).toEqual(previous);
+        const fulfilled = throughFirst.filter(row => row.event === 'fulfilled');
         if (resource) {
           expect(throughFirst.find(row => row.event === 'blocked').screen).toEqual(previous);
           expect(events.indexOf('resource-read')).toBeGreaterThanOrEqual(0);
@@ -85,11 +92,15 @@ for (const source of ['main', 'release']) {
           expect(events.indexOf('blocked')).toBeLessThan(events.indexOf('resolve'));
           expect(events.lastIndexOf('resource-read')).toBeGreaterThan(events.indexOf('resolve'));
           expect(events.indexOf('resolve')).toBeLessThan(events.indexOf('read'));
+          expect(events.indexOf('fulfilled')).toBeGreaterThan(events.indexOf('resolve'));
+          expect(events.indexOf('fulfilled')).toBeLessThan(events.indexOf('read'));
+          expect(fulfilled.map(row => row.payload)).toEqual(
+            schedule === 'before-review' ? ['ready', 'ready'] : ['ready']);
           if (source === 'main') {
             expect(throughFirst.find(row => row.event === 'suspense-ping').ticket).toBe('target');
             expect(events.indexOf('resolve')).toBeLessThan(events.indexOf('suspense-ping'));
           }
-        }
+        } else expect(fulfilled).toEqual([]);
         expect(writes).toHaveLength(schedule === 'quiet' ? 0 : 1);
         if (writes.length) expect(writes[0]).toMatchObject({live: 'v1', listeners: 2});
 
@@ -120,7 +131,7 @@ for (const source of ['main', 'release']) {
         // The real negative control violates freshness while preserving the
         // ordered coherent pair and, for Suspense, the fulfilled payload.
         expect(fresh(first)).toBe(schedule !== 'after-seal');
-        await matchFirst(resource, events, readBatch, first);
+        await matchFirst(fulfilled[0], events, readBatch, first);
         if (schedule === 'after-seal') {
           expect(events.indexOf('write')).toBeGreaterThan(events.indexOf('prepare'));
         }

@@ -331,6 +331,12 @@ folds the blocking reread into Seal while CompositionResource takes
 Retry and two new reads. Both projections reach the first target
 publication. The subsequent repair remains runtime evidence only.
 
+For Suspense, the value returned by `React.use` supplies Settle.
+The installed host prop independently supplies Commit. On each fresh
+first frame, substituting the other modeled payload `"0"` only at
+Commit prevents that step while preserving both store rows. Treating
+that altered receipt as evidence of fulfillment would be a model error.
+
 ## Verification and completion
 
 Run the [store seal tests](../scripts/store-seal/store-seal.test.mjs)
