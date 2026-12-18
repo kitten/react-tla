@@ -606,6 +606,7 @@ for the caller assumptions and library examples.
 - [0457 · Capture events and preserve trace values](llp/0457-trace-capture.guide.md)
 - [0458 · Joint consumer profiles and premise discharge](llp/0458-joint-profiles.guide.md)
 - [0459 · Composition assessment and pair inventory](llp/0459-composition-assessment.guide.md)
+- [0468 · Pair composition and publication cuts](llp/0468-composition-discharge.guide.md)
 
 ## Proof evidence
 

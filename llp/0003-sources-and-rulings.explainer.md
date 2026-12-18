@@ -558,8 +558,11 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-390](0455-cache-observations.explainer.md#r-390),
 [R-391](0456-scheduler-environment.explainer.md#r-391),
 [R-392](0457-trace-capture.guide.md#r-392),
-[R-393](0457-trace-capture.guide.md#r-393), and
-[R-394](0458-joint-profiles.guide.md#r-394).
+[R-393](0457-trace-capture.guide.md#r-393),
+[R-394](0458-joint-profiles.guide.md#r-394),
+[R-395](0468-composition-discharge.guide.md#r-395),
+[R-396](0468-composition-discharge.guide.md#r-396), and
+[R-397](0468-composition-discharge.guide.md#r-397).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -654,14 +657,14 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | UNDOCUMENTED | 18 |
 | INTENDED | 69 |
 | Q69 checked bound | 97 |
-| MODEL-ERROR | 50 |
+| MODEL-ERROR | 53 |
 | CONTRACT-VIOLATION | 5 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **287** |
+| **Total** | **290** |
 
 ### REACT-BUG
 
@@ -936,6 +939,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-389](0432-private-entries.explainer.md#r-389) | Marker timing mixed earlier commits into a fresh scenario. | Trace only the marker root and reject a stale end time. |
 | [R-392](0457-trace-capture.guide.md#r-392) | Unmeasured teardown. | Require the events requested by each profile. |
 | [R-393](0457-trace-capture.guide.md#r-393) | Loss of identity in trace values. | Preserve versioned payload tags and detect ambiguous legacy comparisons. |
+| [R-395](0468-composition-discharge.guide.md#r-395) | Idle ref publication. | Synchronize the mutation and layout steps. |
+| [R-396](0468-composition-discharge.guide.md#r-396) | Completion without readiness. | Require a separate ready sample. |
+| [R-397](0468-composition-discharge.guide.md#r-397) | Coherent batch with one reader. | Require both actual root slots. |
 
 ### CONTRACT-VIOLATION
 
