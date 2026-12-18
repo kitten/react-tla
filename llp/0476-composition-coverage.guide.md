@@ -49,8 +49,8 @@ and public exports. It checks the assignment, local property references,
 primary and alternate profiles and recorded state counts. It executes
 the composition models and their mutation controls afresh. Every joint
 row must match its own property set in the register. The [control inventory](composition/controls.tsv)
-binds each of the 261 required mutations to its identity, configuration
-and violated property, including seven for the reused caller. The runner
+binds each of the 274 required mutations to its identity, configuration
+and violated property, including seven for the reused caller and thirteen for the projection and publication checks. The runner
 checks the violation before reporting the control as passed. The full
 suite additionally exercises the witness tests. Use
 `pnpm check pairing` to verify reciprocal property links.
@@ -64,6 +64,51 @@ unruled exceptions fail. The conformance report retains its own separate
 per-failure adjudications. The [gate summary](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
 lists those allowed failure classes and witness counts separately from
 the composition register's remaining pairs.
+
+## Companion properties
+
+A joint row states the pair-specific obligation. Check that obligation
+**together with** its companions in the same execution. For example, a
+correctly attached effect can agree with a stored ref even if the caller
+never published that ref through the public ref protocol. EF also needs
+`RefProjection` to check the protocol itself. A proof lookup or a focused
+property slice must retain both sets and the caller's original premises.
+
+The Q116 source-coverage experiment examined the 85 joint rows at two
+profiles and both endpoints. Of 340 observations, 280 exercised endpoint
+expressions in the direct slice and 24 rejected a deliberately false
+endpoint predicate. The other 36 exercised the endpoint in the expanded
+slice below. Count each endpoint in CS and FW separately. This records
+observed coverage, without claiming that the sets are minimal or that
+each pair-specific property implies both endpoint contracts.
+
+| Companion | Endpoint | Pairs | Additional projection |
+| --- | --- | --- | --- |
+| CompositionIdentity#ChildrenRoot | ChildReconcileContract | AC CS CV | The local descriptions and child events agree across the publication and epoch change. |
+| CompositionIdentity#RootSuspense | SuspenseContract | CS | The published owner, view and primary satisfy the ready or fallback event. |
+| CompositionIdentity#ChildrenTransitions | SuspenseTransitionsContract | RV | The before and after transition frames form an allowed visibility change. |
+| CompositionCommit#RefProjection | EffectsRefsContract | EF FI FW | Publish and Finish follow the ref protocol through mutation and layout. |
+| CompositionCommit#TicketProjection | RenderCommitContract | EW FW | Ticket start, mutation, layout, passive events and paint form a legal execution. |
+| CompositionContext#TicketPublication | ContextPropagationContract | GR | The visible ticket changes at mutation with the projected context publication. |
+| QueueComposition#QueueProjection | UpdateQueueContract | IQ PQ QR QW | The class-selection history projects to the queue ledger and legal steps. |
+| CompositionWork#QueueMemoCut | MemoContract | MN | Hook, context and store work at the opening cut feed the memo props decision. |
+| CompositionResource#ReadyView | SuspenseTransitionsContract | NV TV | Completion and waiting obey the visibility relation for the active ticket. |
+
+Under Q118, the gate reconstructs 18 companion assignments for 16
+pairs from this table and compares them to `companions` below. It checks
+the pair, endpoint, caller, local rule and both profiles for each one.
+The full configurations already run these nine properties and their
+[13 control cases](composition/controls.tsv). Adding them to the register
+changes no model, state bound, fairness assumption or public admission.
+
+To repeat the Q118 slice check, keep the original config's specification,
+constants and constraints. Restrict its invariant and property declarations
+to the union of `properties` and `companions` for one pair, retaining their
+original categories. Run both profiles with one worker. On everystate
+0.4.13 all 32 slices passed with the full profile's generated and distinct
+counts, 618,937 and 396,057 summed across slices. Repeated callers count
+once per pair here. Matching search sizes checks the exploration only.
+The gate still runs the complete profiles and negative controls.
 
 ## Re-estimate after commit and queue
 
@@ -174,6 +219,24 @@ runtime claims.
       "rule": "b6"
     }
   ],
+  "companions": {
+    "AC": "CompositionIdentity#ChildrenRoot",
+    "CS": "CompositionIdentity#ChildrenRoot CompositionIdentity#RootSuspense",
+    "CV": "CompositionIdentity#ChildrenRoot",
+    "EF": "CompositionCommit#RefProjection",
+    "EW": "CompositionCommit#TicketProjection",
+    "FI": "CompositionCommit#RefProjection",
+    "FW": "CompositionCommit#RefProjection CompositionCommit#TicketProjection",
+    "GR": "CompositionContext#TicketPublication",
+    "IQ": "QueueComposition#QueueProjection",
+    "MN": "CompositionWork#QueueMemoCut",
+    "NV": "CompositionResource#ReadyView",
+    "PQ": "QueueComposition#QueueProjection",
+    "QR": "QueueComposition#QueueProjection",
+    "QW": "QueueComposition#QueueProjection",
+    "RV": "CompositionIdentity#ChildrenTransitions",
+    "TV": "CompositionResource#ReadyView"
+  },
   "properties": {
     "AC": "CompositionIdentity#ActivityChildren",
     "AD": "CompositionChildPaths#ActivityPath CompositionChildPaths#RootUsesRequest",

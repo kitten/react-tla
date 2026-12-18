@@ -202,7 +202,7 @@ schedules or other inputs.
 
 Regenerate the [property table](../conformance/bound-table.tsv)
 with `node scripts/reference/bound-inventory.mjs --table`. Match full configuration
-keys against [all seven runs](../README.md#proof-evidence), including
+keys against [all evidence ledgers](../README.md#proof-evidence), including
 both histories where R-158 replaces counts. Treat the original counts
 below as historical. The [collection control](0096-flight-wire-collections.explainer.md#collection-row-boundary)
 runs outside default discovery.

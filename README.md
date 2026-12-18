@@ -632,6 +632,8 @@ for the caller assumptions and library examples.
 - [0476 · Composition coverage and strict checks](llp/0476-composition-coverage.guide.md)
 - [0477 · Commit errors and boundary recovery](llp/0477-commit-errors.explainer.md)
 - [0478 · Checker comparison and decision](llp/0478-checker-choice.explainer.md)
+- [0479 · Historical limits and their disposition](llp/0479-historical-limits.explainer.md)
+- [0480 · Projection and publication proofs](llp/0480-composition-proofs.explainer.md)
 
 ## Proof evidence
 
@@ -654,8 +656,9 @@ configured profile in the run records for
 [element records and Flight scalar independence](conformance/element-and-scalar-bound-evidence.ndjson),
 [the React pin refresh](conformance/pin-refresh-bound-evidence.ndjson),
 [DevTools](conformance/devtools-bound-evidence.ndjson),
-[library contracts](conformance/library-contracts-bound-evidence.ndjson) and
-[pair composition](conformance/composition-bound-evidence.ndjson).
+[library contracts](conformance/library-contracts-bound-evidence.ndjson),
+[pair composition](conformance/composition-bound-evidence.ndjson) and
+[projection and publication](conformance/projection-kernel-bound-evidence.ndjson).
 For the three UpdateQueue profiles, the pin refresh counts supersede the baseline counts under [R-158](llp/0010-update-queue.explainer.md#r-158).
 
 For a replay, use the arguments, checkout and pin in the owning LLP’s

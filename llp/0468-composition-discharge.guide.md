@@ -15,6 +15,16 @@ automatic exemption to someone importing those two modules. The six
 [Q114 profiles and exact Q115 matching rule](0458-joint-profiles.guide.md)
 continue to govern the public audit, including the selector adapter.
 
+The [projection checks](0480-composition-proofs.explainer.md) enforce the
+structural obligations shared by these rows. Assign ports in pair order.
+The 47 separate rows have no publishing members. All other rows use
+both ports as members, with zero writers for the 12 host observations,
+one named writer for the 49 single-writer installations and two for the
+24 atomic dual installations. Use the matrix writer column in every case.
+The gate checks this partition against the rows and runs both profiles.
+The typed payload, independent inputs, stuttering and progress conditions
+below still have to hold for a use of this construction.
+
 ## Independent projections
 
 Use a private copy of every mutable variable, external input stream and
@@ -217,6 +227,48 @@ L's instance, handle and cleanup debt, M's props, ref and selected work and
 P's attempt, yield and completion inputs private. A one-leaf Visit,
 an object Attach, identical props and ref with no work, and an uninterrupted
 one-unit walk respectively witness nonempty independent projections.
+
+## Behaviour
+
+### B1: Exercise a first publication on actual contract operators
+
+[FirstPublication](../tree/l2/projection-kernel/FirstPublication.tla)
+chooses one of the 85 frame-only pairs below. The alternate chooses every
+three-element set whose three pairs are in that set of edges. The 19
+endpoint instances use separate private variables. The two preparatory
+steps and two completion steps stutter on endpoints with no work at that
+turn. On turn two, conjoin the selected actions or pure observations
+in one step. The host supplies one marker and the listed payloads.
+For H, the three Offer calls increment steps from zero to three within
+MaxSteps. A numeric key never substitutes for F's string host token.
+
+Require a successor on every proper prefix, including the two completion
+turns. When Q participates, also check the actual published fold and
+acknowledgement after the shared step. These obligations test that the
+proposed local words can occur together. The caller does not infer their
+provenance, link unmodelled callbacks or establish arbitrary triple safety.
+
+TLA tree/l2/projection-kernel/FirstPublication.tla#CanFinish
+TLA tree/l2/projection-kernel/FirstPublication.tla#PublishedQueue
+
+## R-417
+
+Q69 checked bound. The two [profiles](../conformance/projection-kernel-bound-evidence.ndjson)
+exhaust 85 × 6 = 510 and 142 × 6 = 852 distinct states on everystate
+0.4.13 with one worker. Each initial choice gives one state per turn
+through five. No bound on other inputs or longer histories follows.
+Omitting Begin or replacing reuse with an early settle blocks completion.
+Check both profiles with `pnpm check --only FirstPublication --only FirstPublication.alt --workers 1`.
+
+## R-418
+
+MODEL-ERROR in a proposed reachability control. Omitting Submit still
+permitted all 510 states under CanFinish. From an empty queue, the
+[contract](../public/contracts/UpdateQueueContract.tla#L53) admits
+publishing an empty selection. A turn could finish without the example's
+promised update. PublishedQueue now requires value one and exactly ID
+one acknowledged. Omitting Submit and excluding its class independently
+violate this property. Neither control reports a React failure.
 
 ## Dispositions by matrix ID
 

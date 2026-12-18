@@ -88,3 +88,29 @@ test('missing corruption evidence differs from a trace encoding collision', () =
   expect(report('0')).toContain('Tampered word encodes identically to the original');
   expect(report('1')).toEqual(['Unverified model files for profile 1']);
 });
+
+test('a stale file, a different configuration and an unverified replay remain distinct advisories', () => {
+  withScratch('attribution-', dir => {
+    const config = 'INIT Init\nNEXT Next\nINVARIANT Safe\nCHECK_DEADLOCK FALSE';
+    const source = `---- MODULE Attribution ----
+VARIABLE x
+Init == x = TRUE
+Next == x' = x
+Safe == x
+====`;
+    const file = stageProfile(dir, 'Attribution', source, config);
+    const pristine = checkModule('Attribution.tla', 'Attribution.cfg', dir);
+    expect(pristine.status, pristine.output).toBe(0);
+    const check = (modelFiles, cfg, replay) => correspondence(
+      {pristine, alternates: [], modelFiles, replay}, ['Safe'], 'drained', null, cfg
+    ).warnings;
+    expect(check([file], config)).toEqual([]);
+    const changed = stageProfile(join(dir, 'changed'), 'Attribution', source.replace("x' = x", "x' = TRUE"), config);
+    expect(check([changed], config)).toEqual(['Audited module differs from checked model or could not be located']);
+    expect(check([file], config.replace('FALSE', 'TRUE'))).toEqual(['Declared configuration differs from checked profile 1']);
+    expect(check([file], config, {accepted: true})).toEqual([
+      'Unverified replay manifest',
+      'Unmatched replay for Safe (model, observer, property, projection, input schedule, artifact, revision)',
+    ]);
+  });
+});

@@ -253,6 +253,19 @@ l2/composition-work/composition-work.mutants.mjs:composition-reticket-late-provi
 l2/composition-work/composition-work.mutants.mjs:composition-reticket-late-provider-store	l2/composition-work/CompositionWork.cfg	ContextStoreFrame
 l2/composition-work/composition-work.mutants.mjs:composition-stale-store-frame	l2/composition-work/CompositionWork.cfg	ContextStoreFrame
 l2/composition-work/composition-work.mutants.mjs:composition-submit-notice-as-hook-call	l2/composition-work/CompositionWork.cfg	NoticeRouting
+l2/projection-kernel/first-publication.mutants.mjs:consume the queue without a submission	l2/projection-kernel/FirstPublication.cfg	PublishedQueue
+l2/projection-kernel/first-publication.mutants.mjs:exclude the only submitted class	l2/projection-kernel/FirstPublication.alt.cfg	PublishedQueue
+l2/projection-kernel/first-publication.mutants.mjs:omit commit preparation	l2/projection-kernel/FirstPublication.cfg	CanFinish
+l2/projection-kernel/first-publication.mutants.mjs:settle before hydration reuse	l2/projection-kernel/FirstPublication.alt.cfg	CanFinish
+l2/projection-kernel/projection-kernel.mutants.mjs:attach an old receipt	l2/projection-kernel/ProjectionKernel.cfg	CohortTicket
+l2/projection-kernel/projection-kernel.mutants.mjs:consume another private input	l2/projection-kernel/ProjectionKernel.cfg	PrivateFrame
+l2/projection-kernel/projection-kernel.mutants.mjs:expose a prefix of the publication	l2/projection-kernel/ProjectionKernel.alt.cfg	AtomicDelivery
+l2/projection-kernel/projection-kernel.mutants.mjs:give the third observer a different ticket	l2/projection-kernel/ProjectionKernel.alt.cfg	CohortTicket
+l2/projection-kernel/projection-kernel.mutants.mjs:permit a turn on a frozen owner	l2/projection-kernel/ProjectionKernel.cfg	PrivateFrame
+l2/projection-kernel/projection-kernel.mutants.mjs:publish while one owner is missing	l2/projection-kernel/ProjectionKernel.cfg	AtomicDelivery
+l2/projection-kernel/projection-kernel.mutants.mjs:reserve a different reader sample	l2/projection-kernel/ProjectionKernel.cfg	SealedInput
+l2/projection-kernel/projection-kernel.mutants.mjs:retain the prior value of a writer	l2/projection-kernel/ProjectionKernel.cfg	AtomicDelivery
+l2/projection-kernel/projection-kernel.mutants.mjs:withhold continuous publication service	l2/projection-kernel/ProjectionKernel.cfg	PublicationService
 l2/reconciler/error-boundaries-reconciler.mutants.mjs:boundary reset publishes a new root frame but keeps the previous caught report	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	BoundaryPublicationAgrees
 l2/reconciler/error-boundaries-reconciler.mutants.mjs:capture publishes error report before commit	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	NoEarlyPublicationBeforeCommit
 l2/reconciler/error-boundaries-reconciler.mutants.mjs:error boundary paints during layout window violating RenderCommitContract	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	RefinesRenderCommitAndReconciler

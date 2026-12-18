@@ -576,8 +576,12 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-410](0477-commit-errors.explainer.md#r-410),
 [R-411](0477-commit-errors.explainer.md#r-411),
 [R-412](0477-commit-errors.explainer.md#r-412),
-[R-413](0477-commit-errors.explainer.md#r-413), and
-[R-414](0477-commit-errors.explainer.md#r-414).
+[R-413](0477-commit-errors.explainer.md#r-413),
+[R-414](0477-commit-errors.explainer.md#r-414),
+[R-415](0479-historical-limits.explainer.md#r-415),
+[R-416](0480-composition-proofs.explainer.md#r-416),
+[R-417](0468-composition-discharge.guide.md#r-417), and
+[R-418](0468-composition-discharge.guide.md#r-418).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -671,15 +675,15 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | REACT-BUG | 15 |
 | UNDOCUMENTED | 19 |
 | INTENDED | 74 |
-| Q69 checked bound | 99 |
-| MODEL-ERROR | 57 |
+| Q69 checked bound | 102 |
+| MODEL-ERROR | 58 |
 | CONTRACT-VIOLATION | 7 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **304** |
+| **Total** | **308** |
 
 ### REACT-BUG
 
@@ -907,6 +911,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-355](0442-child-lifetime.explainer.md#r-355) | Suspense replacement, return and late wakeup. | Two keys through five steps with retirement and publication checks. |
 | [R-398](0476-composition-coverage.guide.md#r-398) | Conditional pair callers. | Keep both profiles and their discriminating controls. |
 | [R-413](0477-commit-errors.explainer.md#r-413) | One commit fault and a healthy remount. | Two three-slot profiles with exact trace replay. |
+| [R-415](0479-historical-limits.explainer.md#r-415) | Historical proof limits. | Keep the named finite profiles and exclude unsupported extensions and source transfers. |
+| [R-416](0480-composition-proofs.explainer.md#r-416) | Private frames, common publication and service. | Check two and three ports. Apply the local projection argument only to the stated observations and assumptions. |
+| [R-417](0468-composition-discharge.guide.md#r-417) | Common publication on 19 endpoints. | One occurrence, all 85 edges and 142 triangles. |
 
 ### MODEL-ERROR
 
@@ -969,6 +976,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-404](0462-composition-root.explainer.md#r-404) | Altered linked histories. | Reject the wrong leader and the wrong first receipt separately. |
 | [R-405](0463-composition-store.explainer.md#r-405) | Coherent rows without the actual reads. | Bind each row to a fresh ordered occurrence. |
 | [R-410](0477-commit-errors.explainer.md#r-410) | Commit-error model construction and controls. | Require a consumed destroy, synchronous capture and a complete phase transition. |
+| [R-418](0468-composition-discharge.guide.md#r-418) | Publishing an empty fold remained enabled. | Require the example’s value and acknowledgement as well as enabledness. |
 
 ### CONTRACT-VIOLATION
 

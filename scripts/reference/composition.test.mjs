@@ -78,6 +78,44 @@ test('rejects a dropped or unqualified companion property on a joint row', () =>
   expect(() => checkComposition(bare)).toThrow(/Unqualified joint property PQ/);
 });
 
+test('requires all 18 companion assignments for the 16 affected pairs independently of the direct properties', () => {
+  const entries = Object.entries(snapshot.register.companions);
+  expect(entries).toHaveLength(16);
+  const assignments = entries.flatMap(([pair, keys]) => keys.split(' ').map(key => [pair, key]));
+  expect(assignments).toHaveLength(18);
+  for (const [pair, key] of assignments) {
+    const companions = { ...snapshot.register.companions };
+    const others = companions[pair].split(' ').filter(prop => prop !== key);
+    if (others.length) companions[pair] = others.join(' ');
+    else delete companions[pair];
+    const register = { ...snapshot.register, companions };
+    expect(() => checkComposition({ ...snapshot, register })).toThrow(/Companion property assignment drift/);
+  }
+});
+
+test('checks the companion endpoint, owning rule and same caller even when another profile checks the name', () => {
+  const endpoint = copy();
+  edit(endpoint, '0476', 'RefProjection | EffectsRefsContract', 'RefProjection | EffectsContract');
+  expect(() => checkComposition(endpoint)).toThrow(/Wrong companion endpoint FI/);
+  const rule = copy();
+  rule.docs.get('0460').rules.delete('b6');
+  expect(() => checkComposition(rule)).toThrow(/Unverified companion EF CompositionCommit#RefProjection/);
+  const other = copy();
+  edit(other, '0476', 'CompositionContext#TicketPublication |', 'CompositionCommit#TicketProjection |');
+  other.register.companions.GR = 'CompositionCommit#TicketProjection';
+  expect(() => checkComposition(other)).toThrow(/Invalid companion caller/);
+});
+
+test('fails when a companion is missing in one or both executable profiles', () => {
+  const input = copy();
+  const profiles = input.profiles.filter(spec => spec.tla.endsWith('/CompositionCommit.tla'));
+  expect(profiles).toHaveLength(2);
+  profiles[0].properties.delete('RefProjection');
+  expect(() => checkComposition(input)).toThrow(/Unpaired profile CompositionCommit#RefProjection/);
+  profiles[1].properties.delete('RefProjection');
+  expect(() => checkComposition(input)).toThrow(/Unverified companion EF CompositionCommit#RefProjection/);
+});
+
 test('rejects losing a second control for the same property, moving it or changing its target', () => {
   const required = [
     'EW drops parent layout cleanup\tCompositionCommit.cfg\tCallbackWord',
@@ -102,4 +140,24 @@ test('rejects stale or incomplete recorded checks', () => {
   input.evidence.push(record);
   input.evidence.at(-2).distinct = record.distinct;
   expect(() => checkComposition(input)).toThrow(/Invalid composition evidence/);
+});
+
+test('the projection must account for every writer and only the claimed shared state', () => {
+  for (const [pair, index, value] of [['AP', 4, 'frame'], ['TU', 5, 'frame=T'], ['AG', 5, 'frame=W'],
+    ['VW', 5, 'frame=V'], ['VW', 4, 'frame, life'], ['AG', 12, 'P']]) {
+    const input = copy();
+    input.matrix.find(row => row[0] === pair)[index] = value;
+    expect(() => checkComposition(input)).toThrow('Invalid projection for ' + pair);
+  }
+  const input = copy();
+  edit(input, '0468', /^(\| VW \| argument .*)atomic dual/m, '$1single-writer');
+  expect(() => checkComposition(input)).toThrow('Invalid projection for VW');
+});
+
+test('the gate requires each projection obligation on both profiles', () => {
+  const input = copy();
+  for (const profile of input.profiles) {
+    if (profile.tla.endsWith('/ProjectionKernel.tla')) profile.properties.delete('PublicationService');
+  }
+  expect(() => checkComposition(input)).toThrow(/Unchecked projection .*PublicationService/);
 });

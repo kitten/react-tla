@@ -17,19 +17,55 @@ export function compositionInputs() {
   const rulings = new Map();
   const docs = loadLLPs(root, rulings);
   const matrix = read(join(root, inventory)).trimEnd().split('\n').slice(1).map(line => line.split('\t'));
-  const evidence = read(join(root, ledger)).trimEnd().split('\n').map(line => JSON.parse(line));
+  const evidence = [ledger, 'conformance/projection-kernel-bound-evidence.ndjson']
+    .flatMap(file => read(join(root, file)).trimEnd().split('\n').map(line => JSON.parse(line)));
   const blocks = [...docs.get('0476').text.matchAll(/^```json\n([\s\S]*?)\n```$/gm)];
   assert.equal(blocks.length, 1, 'Expected one composition register');
   const register = JSON.parse(blocks[0][1]);
   const reused = new Set(register.reuse.map(entry => entry.path));
   const profiles = configuredSpecs(join(root, 'tree'), filesUnder(join(root, 'tree/l2'))
     .filter(file => relative(root, file).startsWith('tree/l2/composition-') ||
+      relative(root, file).startsWith('tree/l2/projection-kernel/') ||
       reused.has(relative(root, file).replace(/(?:\.alt)?\.cfg$/, '.tla'))));
   for (const line of read(join(root, 'conformance/library-contracts-bound-evidence.ndjson')).trimEnd().split('\n')) {
     const record = JSON.parse(line);
     if (reused.has(record.cfg.replace(/(?:\.alt)?\.cfg$/, '.tla'))) evidence.push(record);
   }
   return { docs, rulings, matrix, evidence, profiles, register };
+}
+
+function companionAssignments(text, names, register) {
+  const assignments = new Map();
+  const row = /^\| (\w+#\w+) \| (\w+Contract) \| ([A-Z ]+) \| (.+) \|$/gm;
+  for (const [, key, endpoint, pairs] of text.matchAll(row)) {
+    for (const pair of pairs.split(' ')) {
+      assert([...pair].some(letter => names.get(letter) === endpoint), 'Wrong companion endpoint ' + pair);
+      const keys = assignments.get(pair) ?? [];
+      assert(!keys.includes(key), 'Repeated companion ' + pair + ' ' + key);
+      keys.push(key);
+      assignments.set(pair, keys);
+    }
+  }
+  assert(assignments.size, 'Missing companion table');
+  const expected = Object.fromEntries([...assignments].map(([pair, keys]) => [pair, keys.sort().join(' ')]));
+  assert.deepEqual(register.companions, expected, 'Companion property assignment drift');
+  return assignments;
+}
+
+// LLP 0468 fixes the endpoint order and the four projections into LLP 0480.
+function checkProjection(row, detail) {
+  const [pair, , , kind, shared, writers] = row;
+  const none = '–';
+  const matches = (label, bound, owner) =>
+    detail.endsWith(' under ' + label + '.') && row[12] === bound && writers === owner;
+  const separate = kind === 'D' && shared === none && writers === none && row[12] === none &&
+    detail.startsWith('Separate ');
+  const common = shared === 'frame' && (
+    (kind === 'R' && matches('host observation', 'F', none)) ||
+    (kind === 'W' && [...pair].some(port => matches('single-writer installation', 'F', 'frame=' + port))) ||
+    (kind === 'W' && matches('atomic dual installation', 'P', 'frame=' + pair))
+  );
+  assert(separate || common, 'Invalid projection for ' + pair);
 }
 
 export function checkComposition({ docs, rulings, matrix, profiles, register, evidence }) {
@@ -51,6 +87,8 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
   for (const row of evidence) {
     assert(!checked.has(row.cfg) && row.status === 0 && row.verdict === 'pass' &&
       (!row.cfg.startsWith('tree/l2/composition-') || row.ruling === 'R-398') &&
+      (!row.cfg.startsWith('tree/l2/projection-kernel/') ||
+        row.ruling === (row.cfg.includes('/FirstPublication.') ? 'R-417' : 'R-416')) &&
       Number.isSafeInteger(row.distinct) && row.distinct > 1 && Number.isSafeInteger(row.generated) &&
       row.generated >= row.distinct, 'Invalid composition evidence ' + row.cfg);
     checked.set(row.cfg, row);
@@ -73,6 +111,16 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
   assert(rulings.has('R-398') && targets.size, 'Missing composition checks or ruling');
   for (const [key, entry] of targets) assert.equal(entry.profiles.size, 2, 'Unpaired profile ' + key);
 
+  const projections = new Map(matrix.map(row => [row[0], row]));
+  assert(rulings.has('R-416'), 'Missing projection ruling');
+  assert(rulings.has('R-417'), 'Missing first publication ruling');
+  const kernel = ['0480', '0468'].flatMap(id => [...docs.get(id).rules.values()].flatMap(rule => rule.targets));
+  assert(kernel.length, 'Missing projection rules');
+  for (const ref of kernel) {
+    const key = basename(ref).replace('.tla#', '#');
+    assert.equal(targets.get(key)?.target, ref, 'Unchecked projection ' + ref);
+  }
+
   const decisions = new Map([...docs.get('0003').text.matchAll(/^\| (Q\d+[a-z]?) \| <a id="q\d+[a-z]?">.*$/gm)]
     .map(([line, id]) => [id, line]));
   const open = new Map();
@@ -90,6 +138,7 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
     assert(refs.length, 'Unpaired reuse ' + pair);
     borrowed.set(pair, new Set(refs));
   }
+  const companions = companionAssignments(docs.get('0476').text, names, register);
   const rows = new Map();
   const properties = {};
   for (const [number, { text, rules, file }] of docs) {
@@ -99,6 +148,7 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
       assert(pilots.has(pair) && !rows.has(pair) && detail.trim(), 'Invalid or duplicate discharge ' + pair);
       const pilot = pilots.get(pair);
       assert(pilot === '–' || basename(file).includes('-composition-' + pilot + '.'), 'Wrong pilot ' + pair);
+      if (method === 'argument' && number === '0468') checkProjection(projections.get(pair), detail);
       if (method === 'joint') {
         const refs = [...detail.matchAll(/\b([A-Z]\w*)(?:\.tla)?#(\w+)\b/g)];
         assert(refs.length, 'Missing joint property ' + pair);
@@ -108,12 +158,19 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
           const [module, property] = key.split('#');
           assert(!modules.has(module) || !bare.has(property), 'Unqualified joint property ' + pair + ' ' + key);
         }
-        properties[pair] = [...new Set(refs.map(([, module, property]) => module + '#' + property))].sort().join(' ');
-        for (const [, module, property] of refs) {
-          const key = module + '#' + property;
-          const ref = targets.get(key)?.target;
-          assert((borrowed.get(pair) ?? local).has(ref), 'Unverified joint reference ' + pair + ' ' + key);
+        const direct = new Set(refs.map(([, module, property]) => module + '#' + property));
+        const allowed = borrowed.get(pair) ?? local;
+        properties[pair] = [...direct].sort().join(' ');
+        for (const key of direct) {
+          assert(allowed.has(targets.get(key)?.target), 'Unverified joint reference ' + pair + ' ' + key);
         }
+        for (const key of companions.get(pair) ?? []) {
+          assert(modules.has(key.split('#')[0]) && !direct.has(key),
+            'Invalid companion caller or repeated direct property ' + pair + ' ' + key);
+          assert(allowed.has(targets.get(key)?.target),
+            'Unverified companion ' + pair + ' ' + key);
+        }
+        companions.delete(pair);
         borrowed.delete(pair);
       }
       if (method === 'remaining') {
@@ -123,6 +180,7 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
       rows.set(pair, { number, method });
     }
   }
+  assert(!companions.size, 'Companion without a joint row ' + [...companions.keys()]);
   assert(!borrowed.size, 'Stale reuse ' + [...borrowed.keys()]);
   assert(!open.size, 'Stale allowances ' + [...open.keys()]);
   assert.deepEqual(properties, register.properties, 'Joint property assignment drift');
@@ -137,6 +195,12 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
       }
     }
   }
+  const witness = profiles.find(spec => spec.name === 'FirstPublication');
+  const choices = read(witness.source).match(/^Pairs == \{([\s\S]*?)^\}/m)?.[1] ?? '';
+  const edges = [...choices.matchAll(/\{"([A-Z])","([A-Z])"\}/g)].map(([, a, b]) => a + b);
+  const expectedEdges = register.families['0468'].argument.split(' ').filter(id => projections.get(id)?.[4] === 'frame');
+  assert.deepEqual(edges.sort(), expectedEdges.sort(), 'First publication pair drift');
+
   assert(!pilots.size, 'Missing assignments ' + [...pilots.keys()]);
   return counts;
 }

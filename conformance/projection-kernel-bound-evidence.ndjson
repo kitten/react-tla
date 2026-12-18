@@ -1,0 +1,4 @@
+{"cfg":"tree/l2/projection-kernel/ProjectionKernel.alt.cfg","verdict":"pass","status":0,"generated":76251,"distinct":15488,"ruling":"R-416"}
+{"cfg":"tree/l2/projection-kernel/ProjectionKernel.cfg","verdict":"pass","status":0,"generated":2297,"distinct":704,"ruling":"R-416"}
+{"cfg":"tree/l2/projection-kernel/FirstPublication.cfg","verdict":"pass","status":0,"generated":510,"distinct":510,"ruling":"R-417"}
+{"cfg":"tree/l2/projection-kernel/FirstPublication.alt.cfg","verdict":"pass","status":0,"generated":852,"distinct":852,"ruling":"R-417"}

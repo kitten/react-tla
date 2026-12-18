@@ -73,6 +73,34 @@ An unrelated accepted replay can change the evidence label from
 `claim.correspondence?.warnings` before using that label. The warnings
 are advisory and leave the label, caveats, profile count and verdict unchanged.
 
+## Resolve correspondence advisories
+
+Under [Q112](0003-sources-and-rulings.explainer.md#q112) each warning
+qualifies a particular inference. A passing grade is still a pass. Decide
+which observations to credit separately, following [R-379](#r-379).
+
+| Warning in the claim | What the evidence supports and how to resolve it |
+| --- | --- |
+| Duplicate solver output | Coincident text cannot authenticate a run. Retain the original checker results for both profiles. |
+| Unverified model files | The run has no recorded file identity. Pass the original result object in this process. |
+| Unverified property | The recorded name or property section disagrees. Check that exact property in its original section. |
+| Declared configuration differs | Use the config read by the checker, including constraints and symmetry. |
+| Duplicate profile bounds | Count the bound once. Change a real bound and rerun to claim another profile. |
+| Audited module differs or is missing | Supply the checked root file to the boundary audit before editing or cleaning up. |
+| Different model sources | Compare like implementations. Check transitive imports and generated observation suffixes as well as roots. |
+| Unverified replay manifest | A copied acceptance flag provides no attribution. Keep the original replay. |
+| No tampered word | The positive observation says nothing about rejection. Replay one deliberately changed observation. |
+| Identical tampered encoding | The intended change disappeared. Use [tagged values](#value-alphabet) and check the encoded words differ. |
+| Unmatched replay | Credit only mapped observations. Reconcile each named field against the model, observer and actual capture. |
+
+The [consumer test](../scripts/evidence.test.mjs) separates file, configuration,
+property, copy and corruption errors. The [joint tests](../scripts/joint-consumer.test.mjs)
+distinguish a changed observer from a second bound. The
+[store example](../scripts/check-store-consumer.mjs) requires a clean
+manifest. An unresolved notice about an arbitrary combination remains
+subject to [Q115](0458-joint-profiles.guide.md). The table grants no
+exception to that audit.
+
 ## Value alphabet
 
 <a id="b2"></a>
