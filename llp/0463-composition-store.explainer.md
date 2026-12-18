@@ -1,0 +1,367 @@
+# Store composition pilot
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Hydration ownership, StrictMode replay, store publication and commit windows
+
+## Intent and status
+
+[Q116](0003-sources-and-rulings.explainer.md#q116) uses the pair keys in the
+[assessment](0459-composition-assessment.guide.md) and
+[directional inventory](composition/pairs.tsv). The claims below apply to
+the stated callers and observations. A caller using React must separately
+establish the read, write, listener and commit mapping on the same execution.
+[Q114 and Q115](0458-joint-profiles.guide.md) retain their existing scope.
+
+| Pair | Discharge | Claim |
+| --- | --- | --- |
+| HN | argument | An isolated text leaf uses the same measured first reading for shell matching and the hydration observation. The three branch derivations and the listener ownership witness are in B1. |
+| KN | joint | StoreReplay's RefreshHandoff, ReplayObservations and ListenerOwnership connect the measured write while the left listener is absent to the refresh request, seen mount and actual replacement edges. |
+| KO | joint | StoreReplay's ReplayBatch and ReplayPublications bind the next ordinal and both actual reader slots to the replay write. A coherent stale pair fails ReplayBatch. |
+| NO | joint | StoreCut's SampledAndReviewed, PublicationFresh and BatchOnMutation bind the two registered reads through review and any blocking reread to the coherent publication at the next ordinal. |
+| NR | joint | StoreCut's PublicationFresh and RootSteps bind the same final cut to the two ordered root store reads and the supplied root receipt. |
+| OR | argument | Project the root frame's ordered storeReads into the batch at the same ordinal. Reverse acceptance also needs an authentic two-slot inventory and eligible root metadata. Both width controls preserve BatchOnMutation and violate RootSteps. |
+| OW | joint | StoreCut's BatchOnMutation checks consecutive coherent batch publication on the same screen assignment as RenderCommit Mutation, with the other commit turns preserving the batch. |
+
+## Boundary contract
+
+| Caller | Shared observations and writers | Input provenance and interference |
+| --- | --- | --- |
+| HydrationOwnership | One region owns the retained or replaced shell. The store reading supplies the text observation and its settled word. Subscription tracks the committed client attempt. | Supply the emitted text, an independent first successful hydration reading and the live client reading. Server and client stores are isolated. Only this leaf's branch and owned registrations may change during the handoff. |
+| StoreReplay | The store owns `version`. The left reader's installed snapshot and listener log enter the K mount and N refresh. Both slots in `samples` enter the same O `batch`. The left slot supplies both K publication values. | Development, a strict root, a selected left component and one distinct write during the cleanup gap. Supply a genuine getter for each slot with stable equality tokens. The right subscription may remain attached, with any resulting publication coalesced into the common follow-up. |
+| StoreCut | The store owns `version`. Two ordered samples belong to one attempt. RenderCommit owns `ticket` and `screen`. O's `published` is that same screen. R's `visible` is `Frame(screen)`, retaining the ID and ordered store reads. | Only the store write action changes the common source. It can interleave through the post-review state. The final gate's sampling and the interval from gate to Mutation exclude writes. Supply a completed, fixed two-position chain and one eligible root request, with an empty keyed child list. |
+
+The store models use one token per distinguishable snapshot with a
+stable meaning for the lifetime of the observed binding. StoreCut
+increments a source revision and maps it injectively to a snapshot
+token. StoreReplay supplies one changed token that remains current
+through the follow-up. Getter failure, write-back with token reuse,
+selector effects and additional publishers would need their own mapping.
+Neither pilot extends the automatic audit exemptions.
+
+## Behaviour
+
+<a id="b1"></a>
+### B1: Derive shell disposition and the realized store word
+
+For HN, write `shell`, `first` and `live` for the emitted text, the
+first hydration getter's projected text and the current live getter's
+projected text. Supply successful reads and a stable text interpretation.
+Use the one-leaf markup decision that compares `first` to the emitted
+`shell`. In the split branch the recovery reads the unchanged live
+client value. No sibling or racing producer rewrites this region in
+the initial hydration and refresh word.
+
+Start from the H initial view with one available server region, no
+work and no deliveries. N's hydration word starts empty. H's
+`begin` reserves that region. The markup comparison chooses the next
+action independently of either contract's output predicate.
+
+- Equal initial client reading and shell retain the server node.
+  H's `reuse` stages server origin; `settle` simultaneously publishes
+  that origin and marks the region ready. The store's initial
+  publication is the live text and refresh leaves the word unchanged.
+- A transferred server reading equals the shell with a different
+  live client reading. The same H steps retain the node. The first
+  store publication is the shell text. The subsequent comparison
+  uses the independent live getter and appends that text. H keeps
+  the settled origin and ready bit during this text update.
+- A mismatched first reading comes from the client store in the
+  split fixture, so `first = live`. H's `replace` stages client origin
+  and `settle` publishes it with readiness. The recovered attempt
+  publishes the live text once. Equal server and client local
+  counters have no role in the decision.
+
+The preconditions of `begin`, the decision and `settle` follow in
+that order from the initial view and the preceding action. The resulting
+retention bit and one- or two-entry word satisfy N's `Hydrated`.
+H's other observations are preserved through the store-only refresh.
+A separately offered H delivery is legal once ready. For a delivery
+whose callback is framed from this binding, the store projection
+stutters. The two checked HydrationOwnership profiles exercise the
+handoff through refresh and disposal.
+
+Subscription transfers the retained attempt's registration or installs
+the recovered attempt's registration and clears the abandoned provisional
+ownership. The retained path has owner 1. The split path may provision
+owners 1 and 2 before committing just owner 2. A subsequent store
+notification observes the committed owner, and disposal clears it.
+This relies on the caller's ownership and disposal policy. H supplies
+no registration identity and neither initial state needs the other
+side's conclusion. [The existing ownership check](0447-store-attempt.explainer.md#b3)
+and its counter-equality, skipped-refresh and abandoned-reader mutants
+exercise these premises and observations.
+
+Prose-only.
+
+<a id="b2"></a>
+### B2: Connect a replay write to the refresh, next batch and listener replacement
+
+For KN and KO, StoreReplay assigns the source token at the write,
+after the selected left cleanup and before its second setup. The
+alternate preserves the right subscription during the gap. Getter
+outputs are collected by position, current cache is taken from the
+first installed publication, and the later refresh compares that cache
+with the source. The N observation and K replay window share those
+operands. Operational refresh requests the update on change. The K
+mount row is constructed after refresh from the trace accumulated by
+the mount read, publication, setup, cleanup and replay setup. K's
+expected ordinary list has one passive callback and no layout callbacks.
+
+The next read collects both source results. The next publication
+uses those actual render results and forms the update's publication
+entry from its left value. Replacement supplies the update's ordinary
+passive cleanup and setup log. K's expected update, including the
+required value from the previous seen mount, is checked against this
+history. O's rule checks both publication edges independently. The K
+successor's value constrains the other slot only through the shared
+O batch and the common getter history. The stale-pair control keeps
+both values equal and the ID consecutive while losing the measured
+value.
+
+Active identities are tracked separately from reported N listener
+rows. Replay removes and restores the same left subscription identity.
+The follow-up atomically removes the old left identity and adds a
+different one. Right ownership stays distinct. The edge checks match
+the reported left before/desired identities against actual active
+membership and check the corresponding removal/addition with N's
+relation. An independently visible removal-to-add gap on this
+replacement or a late callback from a retired registration would need
+a finer protocol. The model admits at most one live registration per
+identity.
+
+TLA tree/l2/composition-store/StoreReplay.tla#RefreshHandoff
+TLA tree/l2/composition-store/StoreReplay.tla#ListenerOwnership
+TLA tree/l2/composition-store/StoreReplay.tla#ReplayObservations
+TLA tree/l2/composition-store/StoreReplay.tla#ReplayBatch
+TLA tree/l2/composition-store/StoreReplay.tla#ReplayPublications
+
+<a id="b3"></a>
+### B3: Recheck the registered reads at the final store gate
+
+For NO and NR, StoreCut reads slot 1, then slot 2, with a yield
+permitted between them. Each successful sample is registered. Review
+compares the returned tokens to actual getter results. The observation
+is a set of comparisons, so duplicate rows can collapse there. The
+ordered sample inventory still contains both occurrences.
+
+A failed review takes the blocking path. An accepted review allows a
+later write up to the final gate. At that gate a comparison to the
+current source also takes the blocking path if either sample is stale.
+The blocking path reads both getters at the gate with no write
+interleaved. The fast path uses the saved samples. Mutation consumes
+that ticket with the source fenced from the gate through publication.
+These scheduling premises concern who can write and when. The
+publication comparison checks the resulting two actual values against
+the independent source at Mutation.
+
+For NO, the two-slot inventory is projected intact into the next O
+batch. For NR, it is projected intact into R's ordered store reads,
+alongside the independent receipt and context inputs described in B4.
+The checks catch incorrect review, a changed write between review and
+gate, and a write admitted after sealing. The stale pair from trusting
+review still satisfies O.
+
+TLA tree/l2/composition-store/StoreCut.tla#SampledAndReviewed
+TLA tree/l2/composition-store/StoreCut.tla#PublicationFresh
+
+<a id="b4"></a>
+### B4: Project the root publication to a coherent batch of exactly two readers
+
+For OR, initialize both observers at ID zero with no store values.
+Project each noninitial root frame to `[id |-> frame.id, values |->
+frame.storeReads]`. Root Publication advances exactly once. Its
+`Consistent` guard requires domain `1..2` and at most one distinct
+value, hence O's nonempty sequence and pairwise equality. Request,
+Layout, Passive and Paint preserve the root frame. Under this map they
+stutter in O. This induction establishes the forward implication for
+the direct relations without a history bound. It uses one shared
+frame source, with no independent O writes on that stream.
+
+For the synchronized reverse edge the actual inventory must supply
+both ordered slots. With that inventory, O supplies coherence and the
+next ID if the preceding IDs agree. The caller separately supplies the
+settled phase, receipt eligibility, matching children and context,
+continuity, retired-name exclusion and valid callback inputs. In
+StoreCut these follow from one submitted request with an empty keyed
+child list, fixed provider value zero with two context observations,
+the previous receipt retained, empty attachments and retirement set,
+and a fixed callback schedule. Check the combined root action on the
+actual target frame. W's Begin stutters in R. W's Layout, Passive and
+Paint project to the corresponding R actions.
+
+R-397 exposes the missing reverse width premise. The
+[archived counterexample](composition/tlc/Fits.log) offers a singleton
+that O accepts but R cannot accept, even with the other inputs fixed
+and valid. The pilot also offers three equal entries. Both width
+controls satisfy O's full publication property with consecutive IDs,
+and both fail the R projection. Fitting one publication or raising
+an explorer bound cannot supply a second actual read or eliminate an
+extra one. Padding or truncating would change the observation.
+
+TLA tree/l2/composition-store/StoreCut.tla#RootSteps
+
+<a id="b5"></a>
+### B5: Align the store batch with the commit mutation
+
+For OW, StoreCut makes the two completed fixed-chain positions the O
+reader slots in the same order. The caller allocates the next ID
+when sealing the W ticket from the final store cut. W's Begin saves
+that ticket. Mutation assigns the ticket to the shared screen and
+replaces the callback log. O sees that assignment as its sole
+publication. Read, review, write, Begin, Layout, Passive and Paint
+preserve the shared screen. Paint may occur after layout while passive
+work is still owed or after the window becomes idle. A skipped
+generation is a legal W offer that violates O on the ensuing Mutation.
+
+The checked chain has two positions with no deletion, an empty
+mutation log, layout setup at position 2 then position 1, and passive
+setup at position 1, using one slot per position and a fixed passive
+debt. The caller supplies the complete log for that chain and
+schedule. W checks the callback order for the supplied log. The
+StoreCut property establishes the additional O rule on W's actual
+screen transitions.
+
+TLA tree/l2/composition-store/StoreCut.tla#BatchOnMutation
+
+<a id="b6"></a>
+### B6: Service the finite histories under explicit weak fairness
+
+For KN and KO, `WF(Write)` represents delivery of the one external
+write in the enabled gap. Inside the caller, `WF(Service)` services the
+mount, reconnect, comparison and linked update and replacement turns.
+The current internal action is continuously enabled while it is
+owed, except in the gap where the supplied write is enabled. The
+phase advances through a finite sequence and can stutter at its
+terminal state. The safety facts are next-operation and completed
+batch constraints. Eventual completion comes from these service
+premises. Omitting write supply permits a fair internal history stuck
+in the gap.
+
+For NO, NR and OW, `WF(Service)` services the prescribed sequential
+work through sampling, review, sealing, mutation, layout and passive
+flush. At most `LastVersion` writes can interleave, and every such
+write leaves the current service turn eligible. Each completed
+passive turn either ends the script or strictly increases the completed
+commit count before a new attempt. `WF(Paint)` services the final
+visible frame once layout has run. Earlier frames may be superseded
+before paint. Omitting paint service leaves an otherwise completed
+history able to stutter before final paint. No strong fairness is used.
+
+For HN, the branch argument is safety over supplied actions.
+Settling, delivery and refresh need external host and store service.
+With the selected one-region attempts and explicit service of each
+continuously enabled turn, the modeled script advances through its
+finite sequence. No HN fairness property was checked. For OR, the
+frame projection preserves safety on every step. It carries a
+specific R publication to the corresponding O publication but supplies
+no obligation to initiate a root publication. The finite StoreCut
+caller provides that service and its layout, passive and final paint
+turns under the premises above.
+
+TLA tree/l2/composition-store/StoreCut.tla#CutServiced
+TLA tree/l2/composition-store/StoreReplay.tla#ReplayServiced
+
+## Sources
+
+- [Hydration and readiness](0076-hydration.explainer.md),
+  [external store observations](0019-external-store.explainer.md) and
+  [hydration ownership and disposal](0447-store-attempt.explainer.md).
+- [StrictMode replay and reader interleavings](0024-strict-mode.explainer.md#b6)
+  and [paired store work](0043-external-stores.explainer.md).
+- [Public root observation](0060-reconciler.explainer.md#b1) and
+  [public commit window](0040-render-commit-cycle.explainer.md).
+- [Composition proof rule and archived TLC width check](0459-composition-assessment.guide.md#sound-proof-rule-for-an-llp).
+
+## Invariants
+
+INV-CUT keeps the observed source and both published slots aligned at Mutation. TLA tree/l2/composition-store/StoreCut.tla#PublicationFresh
+
+INV-LISTENER keeps the actual left/right owners aligned with mount, replay gap, reconnect and replacement. TLA tree/l2/composition-store/StoreReplay.tla#ListenerOwnership
+
+## Model
+
+The two models use the existing observation operators and
+StoreWorkBoundary's sample storage and RenderCommit's commit actions.
+The profiles and existential write sites are part of the caller model.
+No state constraints discard overflow. The primary and alternate are
+separate configurations.
+
+| Caller and profiles | Bounds of the admitted history | Generated / distinct |
+| --- | --- | ---: |
+| StoreCut | One request, two reader slots, two context slots, one shared source, one changing write, two publications. | 158 / 114 |
+| StoreCut.alt | Same inventory, two changing writes, three publications. | 1,000 / 652 |
+| StoreReplay | Two slots, two consecutive publications, one gap write to `v1`, zero active listeners at the write. | 11 / 11 |
+| StoreReplay.alt | Same shape, one gap write chosen from `v2` and `v5`, one right listener active at the write. | 17 / 17 |
+| HydrationOwnership | One region, one leaf, equal, transferred and replaced shell words. | 22 / 22 |
+| HydrationOwnership.alt | Same region and leaf, transferred and replaced words. | 15 / 15 |
+
+Bound transfer follows the actual operand and trace maps.
+
+- **HN.** The H image has one region and three operations through
+  settlement. These dimensions fit both H explorers. N's shell-text
+  predicate consumes one or two initial publications as a direct
+  call. Its event explorer does not exercise that predicate. The
+  ownership evidence is the three named fixture histories.
+- **KN and KO.** The primary K explorer has one value and cannot
+  exhibit a changed replay write. Its alternate has two values,
+  enough to encode an initial/changed pair in each individual
+  StoreReplay history. The replay alternate has three possible
+  values across its two branches, and the supplied effect and
+  subscription IDs come from the pilot. K's direct event relation
+  accepts caller lists and tokens independently of `MaxEffects` and
+  `Values`. N's alternate sizes cover the union of three source
+  tokens and three subscription identities, and the relevant
+  refresh and listen rows are direct predicate calls. O's work
+  explorers have width two, with respectively two/three tokens and
+  three/two commits. Count agreement does not give an explorer
+  trace mapping for replay or listener replacement.
+- **NO and NR.** Each N review set has at most two rows, over
+  two/three possible snapshot tokens in the two profiles. The O work
+  bound admits two slots, but its use of notification work and its
+  mutation-time write fence differ. The StoreCut alternate has three
+  commits and three values together. No single O work explorer has
+  that tuple. Both R explorers stop after one publication, although
+  the direct action can be called repeatedly. R's two context and
+  two store positions are relation requirements in both profiles.
+- **OR and OW.** O's direct rule accepts any nonempty coherent
+  sequence. Only the common two-reader mapping can be used for the
+  synchronized reverse check with R. W's direct actions have no
+  exploration budget. The two-position, one-slot caller has at most
+  two/three tickets under the respective StoreCut profiles. The
+  standalone W work profiles have sizes two/three, slots two/one and
+  attempt ceilings three/two. The pilot checks its own assembled
+  turns and projections with direct calls to `Begin` and `Mutation`.
+
+## Rulings
+
+The unconditional reverse inference in R-397 is refuted. The conditional
+OR result uses evidence for the two actual slots. The checked freshness
+guarantees also require the final write fence. Applying the claim to
+React or to a caller that allows reentrant writes in that interval,
+additional publishers or unrelated replay writes requires additional
+evidence or a separate scope ruling. This pilot supplies no new runtime
+refinement.
+
+## Verification and completion
+
+The [focused test](../scripts/composition-store.test.mjs) checks both
+configurations of each model, including the existing hydration witness.
+It checks 17 negative controls and confirms that the two wrong-width
+root offers and the two stale pairs still satisfy O. The registered
+model runner additionally checks the existing hydration model's other
+two mutants when selecting its profiles.
+
+```sh
+pnpm exec vitest run scripts/composition-store.test.mjs
+pnpm check --only StoreCut --only StoreCut.alt --only StoreReplay --only StoreReplay.alt \
+  --only HydrationOwnership --only HydrationOwnership.alt --workers 1 --timings \
+  --timings-json .scratch/composition-store-runs.json
+```
+
+For the bound ledger, take the four new model rows from the timings
+report. Prefix their config keys with `tree/`, use `verdict: "pass"`
+for status zero, and preserve the actual generated and distinct
+counts. The two existing HydrationOwnership rows are reusable. The
+negative controls are recorded by the model runner as mutations of
+those specific profiles.
