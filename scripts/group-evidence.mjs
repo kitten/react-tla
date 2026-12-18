@@ -2,8 +2,8 @@
 // Internal evidence inventory only. No entry here grants a consumer a joint premise.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
-import {basename, join, resolve} from 'node:path';
+import {existsSync, readFileSync, realpathSync} from 'node:fs';
+import {basename, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {checkedFiles} from './evidence.mjs';
 import {moduleImports, moduleIndex, moduleLibraries, readConfig} from './specs.mjs';
@@ -54,6 +54,6 @@ export function groupEvidence() {
   });
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   console.log(JSON.stringify(groupEvidence(),null,2));
 }

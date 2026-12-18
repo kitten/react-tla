@@ -544,12 +544,18 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   for (const [path, args] of [
     ['tree/l0/external-store/server-snapshot.mjs', ['release', 'production']],
     ['scripts/check-store-consumer.mjs', []],
+    ['scripts/group-evidence.mjs', []],
     ['kit/capture-fixtures.mjs', ['release']],
   ]) {
-    const fixture = spawnSync(process.execPath, [join(installedRoot, path), ...args], {
+    const fixture = spawnSync(process.execPath, [join(consumer, 'node_modules/react-tla', path), ...args], {
       cwd: consumer, env: {...process.env, NODE_ENV: 'production'}, encoding: 'utf8', timeout: 30_000,
     });
     expect(fixture.status, path + '\n' + fixture.stderr).toBe(0);
+    if (path.includes('group-evidence')) {
+      const groups = JSON.parse(fixture.stdout);
+      expect(groups).toHaveLength(6);
+      for (const group of groups) expect(group.checks).toHaveLength(2);
+    }
     if (path.includes('check-store')) {
       expect(JSON.parse(fixture.stdout).claim.evidence).toBe('model + real trace replay');
     }

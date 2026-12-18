@@ -122,3 +122,9 @@ and the composition notice when combining instances. Declaring a premise
 does not prove it. Grade the library separately using
 [the correspondence check](0450-evidence.guide.md#b1). Finite serviced
 drains and conditional temporal progress have distinct premises.
+
+MODEL-ERROR in the first installed evidence driver. Comparing the
+invocation path directly with the module URL skipped output through
+pnpm's package link. Resolve that link before checking the entry point.
+The installation test now parses all six groups and both profiles per
+group from `pnpm exec node node_modules/react-tla/scripts/group-evidence.mjs`.
