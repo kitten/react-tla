@@ -110,12 +110,20 @@ Recheck ==
              !.queued = reader = "store" /\ run.snapshot # visible.storeReads[1]]
   /\ UNCHANGED <<root, ref>>
 
-SetupWord(log) == [i \in DOMAIN log |-> <<"setup", log[i].id>>]
+IsPassive(event) == event.kind \in {"passive-clean", "passive-setup"}
+CallbackWord(log) ==
+  [i \in DOMAIN log |->
+    LET event == log[i]
+        kind == CASE event.kind \in {"layout-clean", "passive-clean"} -> "cleanup"
+                  [] event.kind \in {"layout-setup", "passive-setup"} -> "setup"
+                  [] OTHER -> event.kind
+    IN <<kind, event.id>>]
+
 Offer ==
   /\ run.stage = "offer"
   /\ LET value == visible.storeReads[1]
-         layout == SetupWord(SelectSeq(callbacks, LAMBDA e: e.kind = "layout-setup"))
-         passive == SetupWord(SelectSeq(callbacks, LAMBDA e: e.kind = "passive-setup"))
+         layout == CallbackWord(SelectSeq(callbacks, LAMBDA e: ~IsPassive(e)))
+         passive == CallbackWord(SelectSeq(callbacks, IsPassive))
          window == IF ~Mounting \/ run.snapshot = value THEN K!NoWindow
                    ELSE K!Window(reader, IF reader = "store" THEN "seen" ELSE "missed", run.snapshot)
          offer == K!Event(dev, TRUE, IF Mounting THEN "mount" ELSE "update",
@@ -162,6 +170,12 @@ StrictRoot ==
        /\ visible.storeReads = <<run.mount.replayWindow.value, run.mount.replayWindow.value>>
        /\ visible.children = <<Child>> /\ visible.applied = {1})
   /\ (run.last.operation = "update" => K!Follows(run.mount, run.last))
+
+\* @ref LLP 0474#b7
+OrdinaryCallbacks ==
+  callbacks = (CASE visible.id # 1 \/ phase = "layout" -> <<>>
+                  [] phase = "passive" -> <<LayoutEvent>>
+                  [] OTHER -> <<LayoutEvent, PassiveEvent>>)
 
 \* @ref LLP 0474#b7
 ReplayFramesRoot ==

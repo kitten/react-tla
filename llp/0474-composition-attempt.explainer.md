@@ -17,10 +17,10 @@ a refinement for arbitrary React schedules.
 | Pair | Disposition | Checked conditional claim |
 | --- | --- | --- |
 | KL | joint | CompositionReplay#RefReplay follows one callback ref through ordinary attach and development cleanup and reattach on the same host. The ref word is separate from the StrictMode effect word. |
-| KM | joint | CompositionAttempt#MemoVisit and CompositionAttempt#StrictVisit distinguish the equal-input skip from ordinary and doubled body entry on a retained memo target. Only a publishing entered walk is offered as a StrictMode update. |
-| KP | joint | CompositionAttempt#StrictVisit, CompositionAttempt#ResumeKeepsVisits and CompositionAttempt#OnlyCompletedTicket bind both development entries to one unit and only the completed walk to the settled operation. Earlier discarded words remain observable in the attempt journal. |
-| KR | joint | CompositionReplay#StrictRoot and CompositionReplay#ReplayFramesRoot align ordinary callback phases with the root and frame the replay. CompositionReplay#SeenPublishes checks the separately serviced publication for the snapshot written in the replay gap. |
-| MP | joint | CompositionAttempt#MemoVisit binds the memo decision to the target visit, which can have zero entries. Other visits in the projected chain are host-only. |
+| KM | joint | CompositionAttempt#MemoVisit and CompositionAttempt#StrictVisit distinguish the equal-input skip from ordinary and doubled body entry on a retained memo target. CompositionAttempt#OnlyCompletedTicket binds the word consumed by the StrictMode offer to the completed walk. |
+| KP | joint | CompositionAttempt#StrictVisit, CompositionAttempt#ResumeKeepsVisits and CompositionAttempt#OnlyCompletedTicket bind both development entries to one unit and the consumed word to the completed walk. CompositionAttempt#JournalKeepsVisits preserves earlier visits across resume, unwind and restart. |
+| KR | joint | CompositionReplay#OrdinaryCallbacks checks the exact root callback ledger at each phase. CompositionReplay#StrictRoot and CompositionReplay#ReplayFramesRoot align the StrictMode offer with the publication and frame the replay. CompositionReplay#SeenPublishes checks the separately serviced publication for the snapshot written in the replay gap. |
+| MP | joint | CompositionAttempt#MemoVisit checks the empty body word and pruned descendants of a skipped target. On entered paths any further visits in the projected chain are host-only. |
 | MU | joint | CompositionAttempt#MemoVisit and CompositionAttempt#ReducerVisit use the same retained reducer cell and selected work. A selected equal-state dispatch enters once and leaves the host unchanged. |
 | PU | joint | CompositionAttempt#ReducerVisit and CompositionAttempt#OnlyCompletedTicket keep the ordinary render-phase rerender inside its unit. The completed ticket alone supplies the reducer state and frame count, even after a whole-walk retry. |
 
@@ -53,7 +53,8 @@ target is a retained plain function using default memo comparison. Compare
 the same current and incoming enumerable prop tokens and the same ref
 identity. For the skip fixture the target is visited, the comparison is equal
 and selected target and descendant work and context changes are absent.
-The visit produces an empty word and prunes the rest of the chain. The
+The visit produces an empty word. Every attempt in the skip fixture has
+at most that one visit, including when a retry reaches the target. The
 prop-change and ref-change fixtures reach the body. Subsequent host visits
 carry empty body words. The model checks the required observations of these
 fixtures in addition to the one-way `MemoContract!Props` predicate.
@@ -73,11 +74,12 @@ KP and KM use the production control or development under StrictMode for
 plain, pure, retained updates. There are no render-phase dispatches in
 these K cases. The second development body entry happens inside the same
 `renderWithHooks` visit. The driver records that word in the unit step.
-K's caller takes the observed body values from the published ticket's word
-and appends the host publication. The code checks `StrictModeContract!Allows`
-on that offer, with empty ordinary logs for this fixture. A dropped walk's
-body word is still checked as an entry word. It cannot enter the settled K
-offer just because its component and props match the winner's.
+K's caller projects the observed body values from the word actually consumed
+by the decision and appends the host publication. The code checks
+`StrictModeContract!Allows` on that offer, with empty ordinary logs for
+this fixture. The discarded walk's word stays in the attempt journal and
+is checked as an entry word. B5 establishes which word can reach the offer,
+including when the discarded and accepted bodies read equal values.
 
 TLA tree/l2/composition-attempt/CompositionAttempt.tla#StrictVisit
 
@@ -88,17 +90,19 @@ from an event supplies one nonempty selected pure batch. Its body executes even
 if the selected operations fold to the previous token, including the
 alternate's overwrite followed by restore. Without other dirty work, an equal
 result causes the post-hook bailout, consumes the measured work and leaves
-the host view alone. Use the hook batch's final `Object.is` token to decide whether it changed the
-host. Action identity and memo comparison are inputs to earlier decisions.
+the host view alone. Use the hook batch's final `Object.is` token to decide
+whether it changed the host. Action identity and memo comparison are inputs
+to earlier decisions.
 
 In the render case a changed prop introduces one terminating render-phase
 dispatch, including an equal-state sample. There is one first call and one
 `renderWithHooksAgain` call in the same visit, then one host frame for the
 changed prop. No class switch or new walk ID occurs between those calls.
 `UseReducerContract!Dispatch` checks the settled ordinary batch against the
-recorded state, entries and frame count. The raw journal retains entries of
-dropped walks. U's count is per admitted measured batch on its accepted
-walk. A dispatch across interrupted walks can generate more raw body entries.
+decision's state and frame count and the length of its consumed word. The
+raw journal retains entries of dropped walks. U's count is per admitted
+measured batch on its accepted walk. A dispatch across interrupted walks
+can generate more raw body entries.
 
 TLA tree/l2/composition-attempt/CompositionAttempt.tla#ReducerVisit
 
@@ -108,12 +112,20 @@ The walk driver owns class, cursor and attempt ID through the imported
 RenderPhase actions. On `Resume` it preserves the open attempt's cursor and
 word. A different-class `Restart` opens a fresh attempt atomically and
 discards the prior one. `Unwind` followed by `Start` can retry the same class,
-with a fresh ID. This model admits abandonment at a projected unit boundary,
+with a fresh ID. A unit visit appends exactly one word and keeps all earlier
+words. Starting or restarting appends an empty attempt and preserves every
+earlier word. Unwinding preserves the journal while marking the current
+attempt discarded. This model admits abandonment at a projected unit boundary,
 including after target entry and before the host tail finishes. Failures
 inside a component body and suspension replay inside a unit need finer cuts.
 
-Only `Complete` records a whole begun chain. Only `Decide` consumes that
-record, deriving the decision from the accepted word and its originating ID.
+Only `Complete` records a whole begun chain. `Decide` records the completed
+ticket ID and the consumed body word with its origin separately. Each
+entry carries the ID of the walk that wrote it. The check compares the
+consumed word with the original target word in the completed attempt's
+journal and checks the origin against the recorded ID. Keeping that ID
+while substituting a discarded attempt's word violates the check even
+when both words have equal props, state and entry counts.
 Finishing the host tail and accepting a ticket are distinct modeled actions.
 Render attempts and dropped words leave the host result framed. The finite
 caller resolves one operation, with no second publish and no interleaved
@@ -122,6 +134,8 @@ writer of the accepted cut.
 TLA tree/l2/composition-attempt/CompositionAttempt.tla#OnlyCompletedTicket
 
 TLA tree/l2/composition-attempt/CompositionAttempt.tla#ResumeKeepsVisits
+
+TLA tree/l2/composition-attempt/CompositionAttempt.tla#JournalKeepsVisits
 
 ### B6: Detach and reattach the physical ref during replay
 
@@ -154,9 +168,14 @@ token. Its two store readings have distinct positions and use one stable
 source. The two sample transitions record the accepted body's slot reads
 before publication. Their serialization relies on a stable source throughout
 the body and sample window. The caller supplies those recorded readings to
-publication. In each ordinary commit, R owns the mutation,
-layout and passive phases, and K reads the ordinary callback lists from those
-phases. K's ordered trace also includes the separately tagged replay effects.
+publication. R owns the ordinary mutation, layout and passive phases. The
+ordinary root ledger is empty at mount mutation, contains exactly the
+layout setup after layout, and contains that setup followed by the passive
+setup after passive service. The retained refresh has an empty ordinary
+ledger throughout. These checks compare complete sequences with callback
+kind, identity and order. The K projection partitions the full ledger,
+retaining cleanup entries in their phase, and K's ordered trace also
+includes the separately tagged replay effects.
 During mount replay every R field stays fixed, including the ordinary
 callback ledger and visible generation. The commit cut owns visible state
 and the request receipt. The replay cannot create a receipt.
@@ -177,6 +196,8 @@ separate offer. Lost freshness can pass R's coherence check with two equal
 stale values, so the joint property checks it independently.
 
 TLA tree/l2/composition-attempt/CompositionReplay.tla#StrictRoot
+
+TLA tree/l2/composition-attempt/CompositionReplay.tla#OrdinaryCallbacks
 
 TLA tree/l2/composition-attempt/CompositionReplay.tla#ReplayFramesRoot
 
@@ -316,7 +337,7 @@ Run both profiles of each module and keep the timing and state records.
 mkdir -p .scratch
 pnpm check --only CompositionAttempt --only CompositionAttempt.alt \
   --only CompositionReplay --only CompositionReplay.alt \
-  --timings-json .scratch/composition-wave-2.json
+  --timings-json .scratch/composition-wave-2-follow-up.json
 pnpm test scripts/composition-attempt.test.mjs
 ```
 
@@ -327,31 +348,45 @@ pnpm test scripts/composition-attempt.test.mjs
 | [CompositionReplay.cfg](../tree/l2/composition-attempt/CompositionReplay.cfg) | Store reader and no-write controls; development and production where no gap write occurs. | 59 / 59 |
 | [CompositionReplay.alt.cfg](../tree/l2/composition-attempt/CompositionReplay.alt.cfg) | Also a missed passive subscriber, with written token two instead of one. | 79 / 79 |
 
-Everystate 0.4.7 rejected all eleven controls through the named checks.
-The [attempt controls](../tree/l2/composition-attempt/composition-attempt.mutants.mjs)
-reach a host visit after a changed input, a development body visit, an
-equal selected dispatch, a discarded already-entered walk followed by a
-winner, an alternate continuation after a visited unit, and the alternate
-overwrite/restore batch. They respectively introduce a false body, omit
-the dev entry, skip the equal dispatch, use the discarded body's ticket,
-erase the paused visit on resume and publish the restored state.
+Everystate 0.4.7 rejected all nineteen controls through the named checks.
 
-The [replay controls](../tree/l2/composition-attempt/composition-replay.mutants.mjs)
-reach a real detach window, a store reader's second publication, a dev
-replay callback, the alternate missed reader and the alternate seen reader.
-They respectively leave the ref attached, publish a coherent stale pair,
-write replay into the ordinary root ledger, schedule a missed reader and
-drop service for the seen reader. The last control can reach a fair terminal
-stutter with an unsatisfied seen obligation. The runner checks the named
-property for each fault.
+- The [attempt controls](../tree/l2/composition-attempt/composition-attempt.mutants.mjs)
+  insert a false host body, visit a host descendant after a memo skip, omit
+  the dev entry, skip the equal selected dispatch, or publish the restored
+  state. The skip control reaches a second visit with an empty host body
+  word, violating the visit bound.
+- After a discarded walk has already entered the target, one fault chooses
+  its ticket and two other faults choose only its body word. The word faults
+  keep the valid completed ticket and declared origin and reproduce the
+  same body values and counts in the two attempts. The different entry IDs
+  expose the substitution in both the dev StrictMode and ordinary
+  render-phase reducer cases.
+- Other faults erase a recorded visit during resume, different-class
+  restart, unwind or the start after unwind. The restart and post-unwind
+  start still append the new attempt. The unwind preserves the attempt
+  count. The controls expose changes to the earlier words independently
+  of the journal length.
+- The [replay controls](../tree/l2/composition-attempt/composition-replay.mutants.mjs)
+  omit the ordinary layout setup or add a legal `passive-clean` entry
+  before the ordinary mount passive setup. `OrdinaryCallbacks` rejects
+  the resulting ledger at the phase cut even though R accepts either
+  altered list.
+- The remaining replay faults leave the ref attached in the replay gap,
+  publish a coherent stale pair on the second frame, write replay into the
+  ordinary root ledger, schedule a missed reader, or drop service for the
+  seen reader. The last fault reaches fair terminal stutter with an
+  unsatisfied seen obligation.
 
 The [source probes](../scripts/composition-attempt.test.mjs) check four runs
 across the pin and release. They observe memo skip, ordinary equal-event
-entry with no host change, an ordinary hook rerender, two StrictMode body
-calls in a yielded transition and a different winning sync publication.
-They also observe one dev mount with a same-instance ref cleanup and
-reattach, both store listeners absent at the write, two stable context
-readings and two accepted store slots moving together on the separate update.
-The probes observe actual bodies, listener counts and frames. They do not trace all of
-`performUnitOfWork`, reproduce every model word or use actual browser paint
-as an oracle.
+entry with no host change and an ordinary hook rerender. A yielded
+StrictMode transition publishes on continuation without more target calls.
+A second yielded transition records two entries, then a sync update wins
+without publishing the discarded value. The replay probe checks the first
+frame before ordinary callbacks, a same-instance ref cleanup and reattach,
+both store listeners absent at the write, two stable context readings and
+two accepted store slots moving together on the separate update. Its
+drained callback word equals the one observed at the update frame. The
+probes observe bodies, listener counts and host frames. Complete
+`performUnitOfWork` traces, every model word and browser paint are outside
+their observation scope.

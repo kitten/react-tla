@@ -59,15 +59,24 @@ test.each(['main', 'release'])('%s separates memo skips, hook rerenders and drop
   ));
   strict.flush();
   expect(calls.splice(0)).toEqual(['base', 'base']);
+  strict.react.startTransition(() => update('continued'));
+  strict.host.drainMicrotasks();
+  strict.scheduler.unstable_flushNumberOfYields(1);
+  expect(calls.splice(0)).toEqual(['continued', 'continued']);
+  expect(publications).toEqual(['base']);
+  strict.flush();
+  expect(calls).toEqual([]);
+  expect(publications).toEqual(['base', 'continued']);
+
   strict.react.startTransition(() => update('dropped'));
   strict.host.drainMicrotasks();
   strict.scheduler.unstable_flushNumberOfYields(1);
   expect(calls.splice(0)).toEqual(['dropped', 'dropped']);
-  expect(publications).toEqual(['base']);
+  expect(publications).toEqual(['base', 'continued']);
   strict.sync(() => update('winner'));
   strict.flush();
   expect(calls).toEqual(['winner', 'winner']);
-  expect(publications).toEqual(['base', 'winner']);
+  expect(publications).toEqual(['base', 'continued', 'winner']);
 });
 
 test.each(['main', 'release'])('%s keeps a replayed host ref on the same lifetime across a store refresh', source => {
@@ -117,13 +126,16 @@ test.each(['main', 'release'])('%s keeps a replayed host ref on the same lifetim
     },
   });
 
-  expect(rows.filter(row => row.kind === 'frame').map(row => [row.text, row.snapshots])).toEqual([
+  const frames = rows.filter(row => row.kind === 'frame');
+  expect(frames.map(row => [row.text, row.snapshots])).toEqual([
     ['0', [0, 0]], ['1', [1, 1]],
   ]);
+  expect(frames[0].log).toEqual([['body', 0, 0, 0, 0], ['body', 0, 0, 0, 0]]);
   expect(rows.at(-1).kind).toBe('drained');
-  expect(rows.at(-1).log).toEqual([
+  expect(frames[1].log).toEqual([
     ['body', 0, 0, 0, 0], ['body', 0, 0, 0, 0], ['attach', true], ['layout-setup'], ['passive-setup', 2],
     ['layout-cleanup'], ['ref-cleanup', true], ['passive-cleanup', 0],
     ['attach', true], ['layout-setup'], ['passive-setup', 2], ['body', 1, 1, 0, 0], ['body', 1, 1, 0, 0],
   ]);
+  expect(rows.at(-1).log).toEqual(frames[1].log);
 });
