@@ -1,6 +1,6 @@
+import { releasePins as pins } from '../../../harness/release-pins.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
@@ -10,7 +10,6 @@ import { observeJson, stageModelFiles, traceAccepted, withScratch } from '../../
 
 const observer = fileURLToPath(new URL('./observe.mjs',import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha',import.meta.url),'utf8').trim();
-const pins = createRequire(import.meta.url)('../../../harness/package.json').dependencies;
 const release = Object.fromEntries(['react','react-dom','react-reconciler','scheduler'].map(k => [k,pins[k]]));
 
 export async function observePair({source,mode}, id, mutant = '') {

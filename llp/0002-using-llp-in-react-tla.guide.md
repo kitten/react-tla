@@ -177,32 +177,20 @@ expectations, and the ordered exchange pairs. Field order matters here.
 Inspect any changed inputs against the pinned sources before adopting
 new hashes.
 
-## Use the checker from a local archive
+## Install the checker
 
-From a local react-tla clone at a commit containing this section, record
-the full revision and install its archive in a fresh consumer directory.
-Use Node 22 or newer and pnpm's default isolated linker. The checker
-resolves everystate from react-tla's own dependencies.
+Use Node 22 or newer and pnpm's default isolated linker. In a project with
+a package manifest, install the registry package.
 
 ```sh
-revision=$(git rev-parse --verify HEAD)
-printf '%s\n' "$revision"
-consumer=$(mktemp -d)
-git archive --format=tar.gz --prefix=package/ --output="$consumer/react-tla.tgz" "$revision"
-cd "$consumer"
-cat > package.json <<'JSON'
-{
-  "private": true,
-  "packageManager": "pnpm@12.30.1",
-  "dependencies": { "react-tla": "file:./react-tla.tgz", "typescript": "^6.0.3" }
-}
-JSON
-pnpm install
+pnpm add react-tla
 ```
 
-Keep the archive and consumer lockfile with that commit ID. Repeat the
-install with `pnpm install --frozen-lockfile`. Add `--offline` when the
-packages and metadata are cached. Try upgrades in a fresh directory.
+The required peers are `react@19.3.1`, `react-dom@19.3.1` and
+`typescript@^6.0.3`. Provide them explicitly if automatic peer installation
+is disabled. Use a separate project when your application targets a
+different React release. The checker resolves everystate from its own
+dependencies. Keep the lockfile and record the installed revision.
 
 Save scripts that import `react-tla` inside the consumer project. Node
 resolves the package from the script's directory, so a script stored
@@ -211,15 +199,9 @@ the project. You can also pass the script on standard input to
 `pnpm exec node --input-type=module` from the consumer directory as below.
 
 For trace replay, `reactTlaRevision()` from `react-tla/host-replay` reads
-`HEAD` in a clean Git checkout. Outside a checkout it checks `gitHead` in
-`package.json`, then [react-tla.sha](../react-tla.sha). `git archive`
-fills that file through `export-subst`. A staged `pnpm pack` writes the
-same 40-character commit with
-[`scripts/pack-stamp.mjs`](../scripts/pack-stamp.mjs) before packing
-(archive staging). The repository
-manifest still has no `version`. Omit `reactTlaRevision` when the stamp
-is that commit. Pass it only when the install does not identify one
-([rule 6](#check-your-own-library-model)).
+the clean checkout revision or the installed package's `gitHead` or
+[revision stamp](../react-tla.sha). Supply an explicit revision only
+when the install does not identify one ([rule 6](#check-your-own-library-model)).
 
 Under package exports, the package exposes a
 root entry point (`react-tla`), focused subpath exports with TypeScript
@@ -274,7 +256,7 @@ if the captured output contains a violation.
 
 ## Isolate a caller's mutant
 
-Run this block in the [consumer directory](#use-the-checker-from-a-local-archive)
+Run this block in the [consumer directory](#install-the-checker)
 with a revision containing this section. Use the default checker. Leave `TLA_CHECKER` unset.
 
 The caller chooses a read or a notification over two ordinary snapshot
@@ -659,7 +641,7 @@ the session, starting at zero. Put payloads in `fields`. The
 | `host:queue-yield` | Return control before a drain, with no payload. |
 | `host:queue-drain` | End a run with the final string `value`, even if unchanged. |
 
-From an [archive consumer](#use-the-checker-from-a-local-archive), run
+From an [installed consumer](#install-the-checker), run
 both projections from [LLP 0005 B6](0005-composition-contracts.explainer.md#b6-name-the-observation-projection-of-a-rewrite-claim).
 Neither needs a React build. The declared runtime version must match the
 handshake. Run each command even though each exits 1.
@@ -745,7 +727,7 @@ writeFileSync(receipt, JSON.stringify([identity, hash('sha256', bytes)]))
 JS
 ```
 
-Grade from an installed source archive of the same exact `revision`.
+Grade from an installed package of the same exact `revision`.
 Pass the two paths above in the same shell or restore them from your
 own storage. Set `revision` from your project pin, independently of the
 recording. Use the default checker. This step needs no Git, React
@@ -869,7 +851,7 @@ and choices only, with the [trace limit](0004-conformance-and-verification.expla
 
 ### Capture release commits
 
-From an [archive consumer](#use-the-checker-from-a-local-archive), use
+From an [installed consumer](#install-the-checker), use
 `captureReleaseTrace` for synchronous work on the release mutation host.
 No React build is needed. Use the supplied React instance for hooks.
 `read` projects the committed host children to cloneable fields for
@@ -1029,8 +1011,7 @@ before retrying. Run the gate again without writes to check drift.
 ## Compare two queue adapters
 
 Use one clean [proof revision](../README.md#pin-the-proofs) containing
-this example and its frozen install for both subjects. Keep `revision` from
-the archive step, or set `revision=$(git rev-parse HEAD)` in that checkout.
+this example and its frozen install for both subjects. Set `revision=$(git rev-parse HEAD)` in that checkout.
 Run the control first.
 Then change `candidate` to the path of a trusted local adapter using the
 [same protocol](#try-a-local-adapter). Save its bytes and the baseline's
@@ -1184,7 +1165,7 @@ checks the generated words and their individual counterexamples.
 
 ### Replay an allowed witness
 
-From the [archive consumer](#use-the-checker-from-a-local-archive), list
+From the [installed consumer](#install-the-checker), list
 every witness of [R-158](0010-update-queue.explainer.md#r-158) in
 [allowed.json](../conformance/allowed.public.json). JSON serialization preserves
 the complete sequences and counter positions in all four scopes.
@@ -1288,7 +1269,7 @@ Expect exit 1 with four unexpected failures (`rebase`, `interrupt`,
 ## Check a bounded rewrite
 
 Can one bit replace a stored snapshot in a listener's change test?
-Try this in the [consumer directory](#use-the-checker-from-a-local-archive)
+Try this in the [consumer directory](#install-the-checker)
 with the default checker. Leave `TLA_CHECKER` unset. Model the decision at
 [LLP 0019 B3](0019-external-store.explainer.md#b3)
 and the [read at B1](0019-external-store.explainer.md#b1). Use only
@@ -1800,9 +1781,9 @@ JavaScript-to-TLA+ semantic projection — such as `Object.is` snapshot token
 mapping ([R-161](0329-library-selector-store.explainer.md#r-161)) and `inc`
 class attribution — remains a caller-justified obligation under Rule 8.
 
-## Verify the installed archive
+## Verify the installed package
 
-Use the [local dependency](#use-the-checker-from-a-local-archive) for the
+Use the [installed package](#install-the-checker) for the
 selector check, isolated caller mutant and bounded rewrite in this guide.
 These examples use the following package paths at the pinned revision.
 Recheck them on each upgrade, including the WebAssembly path when distributing across architectures.

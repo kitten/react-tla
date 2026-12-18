@@ -131,16 +131,18 @@ test('removed checker overrides fail before checking', () => {
 });
 
 const guide = read(new URL('../../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url));
-const install = guide.split('## Verify the installed archive\n')[1];
+const install = guide.split('## Verify the installed package\n')[1];
 
 test('the direct dependency inventory follows the installed and workspace manifests', () => {
   const manifest = path => JSON.parse(read(new URL('../../' + path + 'package.json', import.meta.url)));
   const packages = [manifest(''), manifest('harness/'), manifest('kit/')];
   const [installed, harness, kit] = packages;
   expect(Object.keys(harness.devDependencies).sort()).toEqual([
-    'jest-react', 'react-art', 'react-cache', 'react-is', 'react-refresh', 'react-server-dom-webpack',
+    'jest-react', 'react', 'react-art', 'react-cache', 'react-dom', 'react-is', 'react-refresh', 'react-server-dom-webpack',
     'react-test-renderer', 'typescript', 'use-subscription', 'use-sync-external-store',
   ]);
+  expect(harness.peerDependencies).toEqual({react: '19.3.1', 'react-dom': '19.3.1'});
+  expect(harness.devDependencies).toMatchObject(harness.peerDependencies);
   for (const workspace of [harness, kit]) {
     expect(installed.dependencies).toMatchObject(workspace.dependencies);
   }
@@ -180,10 +182,11 @@ test('loads the documented archive and semantic exports with the runtime depende
   });
   expect(manifest).not.toHaveProperty('version');
   expect(Object.keys(manifest.dependencies).sort()).toEqual([
-    '2g', 'everystate', 'jsdom', 'react', 'react-dom', 'react-reconciler', 'scheduler', 'tla-ts',
+    '2g', 'everystate', 'jsdom', 'react-reconciler', 'scheduler', 'tla-ts',
   ]);
-  expect(manifest.peerDependencies).toEqual({typescript: '^6.0.3'});
+  expect(manifest.peerDependencies).toEqual({react: '19.3.1', 'react-dom': '19.3.1', typescript: '^6.0.3'});
   expect(manifest.peerDependenciesMeta?.typescript?.optional).not.toBe(true);
+  expect(manifest.devDependencies).toMatchObject({react: '19.3.1', 'react-dom': '19.3.1'});
   expect(manifest.devDependencies.typescript).toBe('6.0.3');
   expect(manifest).not.toHaveProperty('main');
   expect(manifest.bin).toEqual({ 'react-tla': './bin/react-tla.mjs' });
@@ -434,7 +437,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     name: 'pack-consumer',
     private: true,
     type: 'module',
-    dependencies: { 'react-tla': `file:${tarball}`, typescript: typescript ?? undefined },
+    dependencies: { 'react-tla': `file:${tarball}`, react: '19.3.1', 'react-dom': '19.3.1', typescript: typescript ?? undefined },
   }, null, 2) + '\n');
 
   const installed = spawnSync('pnpm', ['install', '--store-dir', join(repoRoot, '.react/pnpm-store')], {
@@ -509,7 +512,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       if (${JSON.stringify(typescript)} === '6.0.3') assert.equal(compiler.version, '6.0.3');
       assert.ok(installed('typescript') === compiler);
       assert.ok(tla('@typescript/typescript6') === compiler);
-      assert.deepEqual(manifest.peerDependencies, { typescript: '^6.0.3' });
+      assert.deepEqual(manifest.peerDependencies, { react: '19.3.1', 'react-dom': '19.3.1', typescript: '^6.0.3' });
       assert.equal(manifest.dependencies.typescript, undefined);
       const harness = installed('./harness/package.json');
       for (const name of Object.keys(harness.devDependencies)) {
@@ -517,7 +520,12 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
           assert.throws(() => installed.resolve(name), { code: 'MODULE_NOT_FOUND' }, name);
         }
       }
-      for (const name of ['react', 'react-dom', 'vitest']) {
+      for (const name of ['react', 'react-dom']) {
+        assert.equal(consumer(name).version, '19.3.1');
+        assert.equal(installed(name), consumer(name));
+        assert.equal(manifest.dependencies[name], undefined);
+      }
+      for (const name of ['vitest']) {
         assert.throws(() => consumer.resolve(name), { code: 'MODULE_NOT_FOUND' }, name);
       }
       for (const [key, target] of Object.entries(manifest.exports)) {

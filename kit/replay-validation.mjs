@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 export const releaseReactVersion = JSON.parse(
   readFileSync(new URL('../harness/package.json', import.meta.url), 'utf8'),
-).dependencies.react;
+).peerDependencies.react;
 const replayCountsPattern = /([\d,]+) states generated, ([\d,]+) distinct states found(?:, ([\d,]+) states left on queue\.)?/g;
 const canonicalCount = /^(?:0|[1-9]\d{0,2}(?:,\d{3})*|[1-9]\d*)$/;
 

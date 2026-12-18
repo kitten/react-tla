@@ -8,7 +8,7 @@ import { checkHostObservation, observeJson, tlaHostValue as tla, traceAccepted }
 
 const observe = fileURLToPath(new URL('./observe.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
-const releaseDOM = createRequire(import.meta.url)('../../../harness/package.json').dependencies['react-dom'];
+const releaseDOM = createRequire(import.meta.url)('../../../harness/package.json').peerDependencies['react-dom'];
 const jsdomVersion = createRequire(import.meta.url)('../../../harness/package.json').dependencies.jsdom;
 export const fixtures = ['ordered-edits', 'direct-and-managed-text', 'activity-visibility', 'commit-reads'];
 

@@ -200,7 +200,7 @@ describe('consumerVerdict', () => {
   });
 
   test('checks replay versions, final state counts and the tampered-word run', () => {
-    const version = JSON.parse(readFileSync(join(repoRoot, 'harness/package.json'), 'utf8')).dependencies.react;
+    const version = JSON.parse(readFileSync(join(repoRoot, 'harness/package.json'), 'utf8')).peerDependencies.react;
     const grade = replay => gradeSynthetic({
       pristine: makePristine(5),
       properties: ['Safe'],

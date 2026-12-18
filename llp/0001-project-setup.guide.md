@@ -41,6 +41,16 @@ The first lint pass checked 978 files against 96 rules. Of 54 diagnostics,
 | 2 | Worker pools allocate result slots by input count before workers complete out of order. |
 | 1 | The trace codec must detect control characters to select the code-unit encoding. |
 
+## Report citations
+
+Checkouts, source archives and installed packages use the public Flight
+rule keys `0130#b8` and `0138#b6` from `react-tla/allowed.json` by default.
+For historical comparisons in a source tree, set
+`REACT_TLA_PRIVATE_CITATIONS=1` before starting the process. This selects
+the historical citations and matching source allow-list together. Without
+the private citation file, the public keys remain active. Committed report
+snapshots always use public keys.
+
 ## Installed dependencies
 
 The root [manifest](../package.json) controls a tarball install. The nested
@@ -56,15 +66,13 @@ the section for each direct pin.
 | Capture and replay events | The harness imports `2g`, the kit imports `2g/api`, and both resolve through the root in the tarball. |
 | Capture the reference release | `react`, `react-reconciler` and `scheduler` supply a version-checked renderer with a mock scheduler. `react-dom` supplies DOM and server entry points. `jsdom` supplies the document. |
 
-The reference release must work in an empty project and in a project using
-a different React. Host peers could substitute the application's version
-or require it to install the fixture. Optional dependencies would allow
-installs missing required replay or checker functionality. The workspace's
-optional Jest and webpack peer extensions apply only to checkout fixtures.
+React and React DOM are required peers at exactly 19.3.1. This lets the
+application and the reference renderer share a single React instance
+while preserving the version checked by the conformance traces. Both
+workspace manifests also pin those development dependencies. For another
+application version, install the checker in a separate project.
 
-TypeScript is
-the sole required peer. Install the tarball with
-`pnpm add file:/path/to/react-tla.tgz "typescript@^6.0.3"`.
+TypeScript is a required peer at `^6.0.3`.
 The floor is the compiler tested in this workspace, pinned at 6.0.3 for
 development. The range allows compatible 6.x releases with the classic
 compiler API. Model generation loads the peer on demand, including for

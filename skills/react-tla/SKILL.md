@@ -29,9 +29,11 @@ Trace replay reads the commit from a clean checkout, a `git archive` install, or
 In a project with a `package.json`, install the same tarball before using `pnpm exec` or importing `react-tla`.
 
 ```sh
-pnpm add file:/path/to/react-tla.tgz "typescript@^6.0.3"
+pnpm add file:/path/to/react-tla.tgz react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
 pnpm exec react-tla --help
 ```
+
+React and React DOM are required peers at exactly 19.3.1. Use an isolated project if the application needs a different release.
 
 TypeScript `^6.0.3` is a required peer for model generation, including `check --only`. If the compiler is missing, run `pnpm add "typescript@^6.0.3"` in the calling project and use `pnpm exec react-tla`. Proof lookup, `listRulings()` and trace replay work without the peer.
 

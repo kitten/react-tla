@@ -1,3 +1,4 @@
+import { releasePins as dependencies } from '../../../harness/release-pins.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -10,7 +11,6 @@ const root = new URL('../../../', import.meta.url);
 const pin = readFileSync(new URL('react.sha', root), 'utf8');
 const main = source === 'main';
 const published = createRequire(new URL('harness/package.json', root));
-const { dependencies } = published('./package.json');
 const { JSDOM } = published('jsdom');
 const { window } = new JSDOM('<!doctype html><div id="root"><i>old</i></div>');
 Object.assign(globalThis, { window, document: window.document });

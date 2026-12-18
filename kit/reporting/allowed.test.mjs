@@ -75,7 +75,7 @@ test('full grading reports malformed allow-list ids even when no check uses them
   expect(grade(false)).toEqual({ unexpected: [], unused: [] });
 });
 
-test('Q64 allows only the sealed pinned failure and leaves it in the failed tally', async () => {
+test('0130#b8 allows only the sealed pinned failure and leaves it in the failed tally', async () => {
   const { readFile } = await import('node:fs/promises');
   const { rejectingRepeatableFinding } = await import('./flight-wire-findings.mjs');
   const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
@@ -128,7 +128,7 @@ test('Q64 allows only the sealed pinned failure and leaves it in the failed tall
   expect(rejectingRepeatableFinding({ ...variant, hostMode: 'persistence' }, pin)).toBeNull();
 });
 
-test('Q65 allows only the audited LLP 0138 pinned failure and leaves it in the failed tally', async () => {
+test('0138#b6 allows only the audited LLP 0138 pinned failure and leaves it in the failed tally', async () => {
   const { readFile } = await import('node:fs/promises');
   const {
     latePipeOwedItemFinding, pinnedFlightFindings, rejectingRepeatableFinding,
@@ -141,8 +141,8 @@ test('Q65 allows only the audited LLP 0138 pinned failure and leaves it in the f
   const { build, checks } = JSON.parse(await read(`../../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
   expect(build).toMatchObject({ source: 'main', mode: 'production', observation: 'grey-box', sha: pin });
   expect(checks.filter(({ id }) => id === failure.id)).toEqual([failure]);
-  expect(checks.filter(({ ruling }) => ruling === 'Q64' || ruling === 'Q65')).toEqual([q64, failure]);
-  expect(pinnedFlightFindings(variant, pin).filter(({ ruling }) => ruling === 'Q64' || ruling === 'Q65'))
+  expect(checks.filter(({ ruling }) => ruling === '0130#b8' || ruling === '0138#b6')).toEqual([q64, failure]);
+  expect(pinnedFlightFindings(variant, pin).filter(({ ruling }) => ruling === '0130#b8' || ruling === '0138#b6'))
     .toEqual([q64, failure]);
   const grade = (rows, { complete = false, reports = [{ build, checks: rows }] } = {}) =>
     evaluateGate(rows, { reports, variants: [variant], complete });
@@ -158,14 +158,14 @@ test('Q65 allows only the audited LLP 0138 pinned failure and leaves it in the f
     { ...failure, mode: 'development' },
     { ...failure, hostMode: 'persistence' },
     { ...failure, ruling: undefined },
-    { ...failure, ruling: 'Q64' },
+    { ...failure, ruling: '0130#b8' },
     { ...failure, finding: q64.finding },
     { ...failure, finding: 'Adapter failed' },
     { ...q64, id: failure.id },
   ]) {
     expect((await grade([unrelated])).unexpected).toEqual([unrelated.id]);
   }
-  expect((await grade([{ ...q64, ruling: 'Q65', finding: failure.finding }])).unexpected).toEqual([q64.id]);
+  expect((await grade([{ ...q64, ruling: '0138#b6', finding: failure.finding }])).unexpected).toEqual([q64.id]);
   expect(await grade([{ ...failure, status: 'PASS' }])).toEqual({ unexpected: [], unused: [failure.id] });
   const unused = (await grade([], { complete: true })).unused;
   expect(unused).toContain(failure.id);
@@ -230,7 +230,7 @@ test('R-093 retains two FAIL rows in the exact pinned report', async () => {
     }
     for (const changed of [
       { ...failure, finding: failures[1 - index].finding },
-      { ...failure, ruling: 'Q65' },
+      { ...failure, ruling: '0138#b6' },
       { ...failure, hostMode: 'persistence' },
       { ...failure, source: 'release', id: failure.id.replace('/main/', '/release/') },
     ]) {

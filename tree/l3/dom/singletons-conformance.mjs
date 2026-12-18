@@ -1,6 +1,6 @@
+import { releasePins as pins } from '../../../harness/release-pins.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { release } from '../../../harness/adapter/load-react.mjs';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
@@ -8,7 +8,6 @@ import { checkHostObservation, observeJson, tlaHostValue as tla, traceAccepted }
 
 const observe = fileURLToPath(new URL('./observe-singletons.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
-const pins = createRequire(import.meta.url)('../../../harness/package.json').dependencies;
 const fixtures = ['lifetime', 'owner-document', 'activity', 'layout-write'];
 
 export async function replaySingletons(steps) {

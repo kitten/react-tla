@@ -60,8 +60,8 @@ describe('exported result summaries and model-check markers', () => {
       failed: 17,
       allowedFails: 17,
       unexpectedFails: 0,
-      rulings: ['Q64', 'Q65', 'R-002', 'R-093', 'R-096', 'R-158'],
-      rulingCounts: { Q64: 1, Q65: 1, 'R-002': 8, 'R-093': 2, 'R-096': 1, 'R-158': 4 },
+      rulings: ['0130#b8', '0138#b6', 'R-002', 'R-093', 'R-096', 'R-158'],
+      rulingCounts: { '0130#b8': 1, '0138#b6': 1, 'R-002': 8, 'R-093': 2, 'R-096': 1, 'R-158': 4 },
       unexpected: 0,
       unused: 0,
       drift: 0,
@@ -71,13 +71,13 @@ describe('exported result summaries and model-check markers', () => {
     const line = formatReportSummary(summary);
     expect(line).toContain('checked at bounds:');
     expect(line).toContain('17 allowed FAIL, 0 unexpected FAIL');
-    expect(line).toContain('allowed FAIL rulings: Q64 (1), Q65 (1), R-002 (8), R-093 (2), R-096 (1), R-158 (4)');
+    expect(line).toContain('allowed FAIL rulings: 0130#b8 (1), 0138#b6 (1), R-002 (8), R-093 (2), R-096 (1), R-158 (4)');
     // Pin the classes independently of the summary, including both fixtures under R-093.
     expect(summary.allowedWitnesses).toBe(1541);
     expect(line.split('\n').slice(1)).toEqual([
       'allowed witnesses: 1541 total (source/mode/host)',
-      '  Q64 flight-wire/rejecting-repeatable-surplus-next: main/prod/mut=1 (1 total)',
-      '  Q65 flight-wire/late-pipe-owed-item: main/prod/mut=1 (1 total)',
+      '  0130#b8 flight-wire/rejecting-repeatable-surplus-next: main/prod/mut=1 (1 total)',
+      '  0138#b6 flight-wire/late-pipe-owed-item: main/prod/mut=1 (1 total)',
       '  R-002 update-queue/retain-render-adjustments: main/dev/mut=1 main/dev/pers=1 main/prod/mut=1 main/prod/pers=1 ' +
         'release/dev/mut=1 release/dev/pers=1 release/prod/mut=1 release/prod/pers=1 (8 total)',
       '  R-093 flight-wire/map-bare-field-alias: main/prod/mut=1 (1 total)',

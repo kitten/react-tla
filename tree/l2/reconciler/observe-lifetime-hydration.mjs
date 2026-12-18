@@ -1,3 +1,4 @@
+import { releasePins } from '../../../harness/release-pins.mjs';
 import assert from 'node:assert/strict';
 import {setImmediate} from 'node:timers/promises';
 import {assertDOMStamps, domHostRequires, installHostDOM} from '../../../kit/host-replay.mjs';
@@ -9,7 +10,7 @@ assert.equal(process.env.NODE_ENV, mode);
 const {require, published} = domHostRequires(source);
 if (source === 'main') assertDOMStamps();
 else for (const name of ['react', 'react-dom', 'scheduler']) {
-  assert.equal(require(name + '/package.json').version, published('./package.json').dependencies[name]);
+  assert.equal(require(name + '/package.json').version, releasePins[name]);
 }
 const window = installHostDOM(published, '<div id="app"><section>owner</section></div><div id="left"></div><div id="right"></div>');
 const {createElement: h, useLayoutEffect, useState} = require('react');

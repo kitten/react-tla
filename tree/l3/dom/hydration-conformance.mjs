@@ -1,6 +1,6 @@
+import { releasePins as pins } from '../../../harness/release-pins.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
@@ -8,7 +8,6 @@ import { observeJson, tlaHostValue as tla, traceAccepted, withScratch } from '..
 
 const observe = fileURLToPath(new URL('./observe-hydration.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
-const pins = createRequire(import.meta.url)('../../../harness/package.json').dependencies;
 const release = Object.fromEntries(['react','react-dom','react-reconciler','scheduler'].map(k => [k,pins[k]]));
 export const fixtures = ['match','attributes','root','text','boundary','selective','activity','document'];
 

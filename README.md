@@ -44,9 +44,10 @@ Vitest runner requires Node 22.12+, 24 or 26+ within its supported lines.
 ### Install as a package dependency
 
 The [installed dependencies](llp/0001-project-setup.guide.md#installed-dependencies)
-include a pinned React release for conformance. Your application can use
-its own React version. Only `compare-flight` needs you to install the
-separate release packages in the calling project.
+require exact peers `react@19.3.1` and `react-dom@19.3.1` for the
+reference stack. Use a separate consumer project if your application
+targets another release. Install `react-server-dom-webpack@19.3.1` as
+well for `compare-flight`.
 
 TypeScript `^6.0.3` is a required peer. Model generation and even a
 selected `check --only` use its compiler API. Proof lookup, `listRulings()`
@@ -67,7 +68,7 @@ that archive before invoking `pnpm pack`. The repository manifest omits
   cd "$consumer"
   pnpm init
   pnpm --version
-  pnpm add "file:$tarball" "typescript@^6.0.3"
+  pnpm add "file:$tarball" react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
   pnpm exec react-tla --help
   cat node_modules/react-tla/react-tla.sha node_modules/react-tla/react.sha
 )
@@ -78,7 +79,7 @@ Its pnpm version may differ from the workspace pin. A skills approval
 notice does not prevent reading `node_modules/react-tla/skills/react-tla/SKILL.md`.
 Verify the installed CLI and both stamps after any install warnings.
 
-Trace replay reads the commit from a [Git archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive)
+Trace replay reads the commit from a [package install](llp/0002-using-llp-in-react-tla.guide.md#install-the-checker)
 or from that staged stamp. Pass `reactTlaRevision` only when the install
 does not identify a commit.
 

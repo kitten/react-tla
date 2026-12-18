@@ -164,7 +164,7 @@ export async function run({
       const manifest = new URL(source === 'main' ? '../../.react/source/build/node_modules/react/package.json'
         : '../../harness/package.json', import.meta.url);
       const metadata = JSON.parse(readFileSync(manifest, 'utf8'));
-      version = source === 'main' ? metadata.version : metadata.dependencies.react;
+      version = source === 'main' ? metadata.version : metadata.peerDependencies.react;
     }
     if (ready.protocol !== 1 || ready.source !== source ||
         ready.mode !== mode || ready.hostMode !== hostMode || !ready.version || ready.version !== version) {

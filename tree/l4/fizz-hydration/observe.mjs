@@ -1,3 +1,4 @@
+import { releasePins as pins } from '../../../harness/release-pins.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -13,7 +14,6 @@ const main = source === 'main';
 assert.equal(process.env.NODE_ENV,mode);
 assert.ok(main || source === 'release');
 const packages = ['react','react-dom','react-reconciler','scheduler'];
-const pins = release('./package.json').dependencies;
 if (main) {
   const pin = readFileSync(new URL('react.sha',root),'utf8');
   for (const stamp of ['built','dom','fizz'])

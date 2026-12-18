@@ -1,3 +1,4 @@
+import { releasePins as pins } from '../../../harness/release-pins.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -9,7 +10,6 @@ const [source, mode, id, mutant] = process.argv.slice(2);
 assert.equal(process.env.NODE_ENV, mode);
 const root = new URL('../../../', import.meta.url);
 const release = createRequire(new URL('harness/package.json', root));
-const pins = release('./package.json').dependencies;
 const fixture = fixtures[id];
 let React, server, staticAPI;
 const calls = [];
