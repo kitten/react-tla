@@ -86,11 +86,12 @@ Submit(name) ==
 
 Publish ==
   /\ phase = "settled" /\ Len(requests) = visible.id + 1
-  /\ LET request == requests[Len(requests)]
+  /\ LET receipt == Len(requests)
+         request == requests[receipt]
          ds == request.children
          next == B!Install(visible.children, ds, nextFresh)
          e == B!Notice(visible.children, ds, next)
-         frame == [id |-> visible.id + 1, applied |-> DOMAIN requests,
+         frame == [id |-> visible.id + 1, applied |-> visible.applied \cup {receipt},
                    children |-> next, context |-> request.context,
                    contextReads |-> <<request.context, request.context>>, storeReads |-> <<0, 0>>]
      IN /\ childEvent' = e
@@ -151,6 +152,9 @@ ActivityPath ==
 \* @ref LLP 0471#b4
 RootUsesRequest ==
   R!Behavior((requests' # requests /\ R!Request(requests'[Len(requests')]))
-             \/ (visible' # visible /\ R!Publication(visible', <<>>))
+             \/ (/\ visible' # visible
+                 /\ DOMAIN requests \ visible.applied = {Len(requests)}
+                 /\ visible'.applied = DOMAIN requests
+                 /\ R!Publication(visible', <<>>))
              \/ R!Layout(<<>>, FALSE))
 ====

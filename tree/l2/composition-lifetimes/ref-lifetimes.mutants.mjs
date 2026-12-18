@@ -7,6 +7,10 @@ export default [
     "target' = B!SelectedHost(newHost, turn.show)", "target' = newHost"),
   fault('composition-ref-reuses-host-on-state-replacement', 'ChildHostBinding',
     'before # after \\/ replace', 'before = 0 \\/ replace'),
+  fault('composition-ref-keeps-replacement-word-clear', 'ChildHostBinding',
+    "target' = B!SelectedHost(newHost, turn.show)",
+    "target' = IF name = \"replace\" THEN B!NoHost ELSE B!SelectedHost(newHost, turn.show)",
+    {config: 'CompositionRefLifetimes.alt.cfg'}),
   fault('composition-ref-deletion-forgets-prior-list', 'HostNoticeEdge',
     'B!Notice(before, ds, next)',
     'B!Notice(IF next = <<>> THEN <<>> ELSE before, ds, next)'),
@@ -20,5 +24,10 @@ export default [
   fault('composition-ref-resets-reducer-on-host-replacement', 'ReducerRef',
     "cell' = NextCell(cell, owner, turn.actions)",
     "cell' = NextCell(IF turn.replace THEN EmptyCell ELSE cell, owner, turn.actions)",
+    {config: 'CompositionRefLifetimes.alt.cfg'}),
+  fault('composition-ref-captures-and-folds-stale-cell', 'ReducerCaptureEdge',
+    "oldCell' = cell\n        /\\ cell' = NextCell(cell, owner, turn.actions)",
+    "oldCell' = (IF turn.replace THEN [cell EXCEPT !.value = Initialize(1)] ELSE cell)\n" +
+      "        /\\ cell' = NextCell(oldCell', owner, turn.actions)",
     {config: 'CompositionRefLifetimes.alt.cfg'}),
 ];

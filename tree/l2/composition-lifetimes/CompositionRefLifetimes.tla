@@ -120,6 +120,8 @@ ChildHostBinding ==
   /\ IF CurrentOwner = 0 THEN TRUE
      ELSE IF PreviousOwner # CurrentOwner \/ Observation.replace THEN host = B!HostName(step)
           ELSE host = oldHost
+  /\ IF step = 0 THEN target = B!NoHost
+     ELSE target = (IF Observation.show THEN host ELSE B!NoHost)
   /\ L!Paired /\ L!UpdateReplacesRef
   /\ (currentInstance # B!NoHost => held = host)
   /\ (window = "settled" => currentInstance = target)
@@ -145,4 +147,8 @@ ReducerRef ==
           /\ IF Observation.actions = <<>> THEN cell.value = oldCell.value
              ELSE U!Dispatch("event", oldCell.value, Observation.actions,
                              cell.value, cell.renders, cell.frames)
+
+\* @ref LLP 0471#b8
+ReducerCaptureEdge ==
+  [][IF step' # step THEN oldCell' = cell ELSE UNCHANGED <<oldCell, cell>>]_vars
 ====
