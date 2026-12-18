@@ -240,3 +240,8 @@ backspace and NUL as the ordinary strings b and u0000. This could approve
 a mismatched outcome. Word and outcome controls distinguish those pairs,
 form feed from f and a lone high surrogate from ud800. Versioned store
 replay also distinguishes a backspace on screen from a projected b.
+The first fix left legacy store text vulnerable to the same collision.
+The plain and snapshot-selected legacy controls both reject the wrong
+projection. Committed text is a literal string, so the legacy screen
+text none remains valid even though a selected payload with that spelling
+could be a legacy marker.

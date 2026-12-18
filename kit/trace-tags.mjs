@@ -180,7 +180,9 @@ export function replayValues({rows, codec = recorded.get(rows), valueFields = []
           }
           return mutate(value, location);
         }
-        if (!codec) return requested.has(field) ? legacyTag(tag, value, location) : tag(value, location);
+        // The recorder's committed text is literal, never a status marker.
+        if (!codec) return requested.has(field) && field !== 'text'
+          ? legacyTag(tag, value, location) : tag(value, location);
         const slot = tags?.[field];
         const token = validateTag(tag, value, index === undefined ? slot : slot?.[index], location);
         if (token.startsWith('ref:')) {

@@ -198,6 +198,13 @@ test('store projection compares committed strings without JSON escape collisions
   });
   expect(replayStoreTrace(capture)).toMatchObject({accepted:true, rejectedTampered:true});
   expect(replayStoreTrace({...capture, project:()=> 'b'}).accepted).toBe(false);
+  const {rows, reactVersion} = structuredClone(capture);
+  for (const valueFields of [[], ['snapshot']]) {
+    expect(replayStoreTrace({rows, reactVersion, valueFields}).accepted).toBe(true);
+    expect(replayStoreTrace({rows, reactVersion, valueFields, project:()=> 'b'}).accepted).toBe(false);
+  }
+  const literal = rows.map(row => ({...row, text:'none'}));
+  expect(replayStoreTrace({rows:literal, reactVersion, project:()=> 'none'}).accepted).toBe(true);
 });
 
 test('settled outcome replay distinguishes signed zeros, non-integers and escaped strings', async () => {

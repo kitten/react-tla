@@ -22,7 +22,7 @@ export function storeReplayModel(rows, project, raw = rows, encodeText = String)
   const table = new Map();
   let kind;
   for (const [i, row] of rows.entries()) {
-    if (typeof row.text !== 'string' || row.snapshots.length !== 1 ||
+    if (typeof raw[i].text !== 'string' || row.snapshots.length !== 1 ||
         !Object.is(row.snapshot, row.snapshots[0])) {
       throw new TypeError('Store replay requires one recorded reader and committed text on every row');
     }
@@ -76,11 +76,11 @@ export function replayStoreTrace({ rows, reactVersion, project = String, reactTl
   // Treat snapshot, the reader list and the StrictMode window as one alphabet.
   // A projected legacy token can still be used with its original domain.
   if (codec || valueFields.includes('snapshot')) valueFields = ['snapshot', 'snapshots', 'gap', 'gapTrace'];
-  if (codec) valueFields.push('text');
+  valueFields = [...valueFields, 'text'];
   // Let word replay check the event requirements before running caller code.
   let model;
   function renderModule(word) {
-    model ??= storeReplayModel(traceValues({rows, codec}, valueFields), project, rows, codec ? tagWord() : String);
+    model ??= storeReplayModel(traceValues({rows, codec}, valueFields), project, rows, tagWord());
     return model.renderModule(word);
   }
   const last = rows.at(-1);
