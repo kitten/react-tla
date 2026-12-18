@@ -1,0 +1,32 @@
+TLC2 Version 2026.11.28.004411 (rev: 40a7882)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-18 08:57:57.
+Error: Invariant Aligned is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ phase = "idle"
+/\ passive = FALSE
+/\ window = "settled"
+/\ tree = <<>>
+/\ finished = TRUE
+/\ refValue = "clear"
+/\ layouts = 0
+/\ published = "clear"
+/\ commits = 0
+/\ owed = 0
+
+State 2: <Next line 14, col 12 to line 17, col 68 of module CommitPair>
+/\ phase = "idle"
+/\ passive = FALSE
+/\ window = "await-layout"
+/\ tree = <<>>
+/\ finished = TRUE
+/\ refValue = "clear"
+/\ layouts = 0
+/\ published = "clear"
+/\ commits = 0
+/\ owed = 0
+
+6 states generated, 6 distinct states found, 4 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 00s at (2026-12-18 08:57:57)

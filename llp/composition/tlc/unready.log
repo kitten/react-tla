@@ -1,0 +1,30 @@
+TLC2 Version 2026.11.28.004411 (rev: 40a7882)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-18 08:57:58.
+Error: Invariant Fits is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ ok = TRUE
+/\ visible = [ view |-> "empty",
+  identity |-> 0,
+  value |-> 0,
+  pending |-> FALSE,
+  input |-> 0,
+  base |-> 10,
+  optimistic |-> 10,
+  actionPending |-> FALSE ]
+
+State 2: <Next line 11, col 14 to line 13, col 72 of module RevealPair>
+/\ ok = FALSE
+/\ visible = [ view |-> "content",
+  identity |-> 1,
+  value |-> 1,
+  pending |-> FALSE,
+  input |-> 1,
+  base |-> 10,
+  optimistic |-> 10,
+  actionPending |-> FALSE ]
+
+2 states generated, 2 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 00s at (2026-12-18 08:57:58)

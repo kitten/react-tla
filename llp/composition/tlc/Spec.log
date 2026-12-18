@@ -1,0 +1,87 @@
+TLC2 Version 2026.11.28.004411 (rev: 40a7882)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-18 08:57:58.
+Progress(8) at 2026-12-18 08:57:58: 47 states generated, 35 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 35 total distinct states at (2026-12-18 08:57:58)
+Error: Temporal property Drains was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ phase = "idle"
+/\ passive = FALSE
+/\ window = "settled"
+/\ tree = <<>>
+/\ finished = TRUE
+/\ refValue = "clear"
+/\ layouts = 0
+/\ published = "clear"
+/\ commits = 0
+/\ owed = 0
+
+State 2: <Next line 13, col 12 to line 13, col 45 of module CommitPair>
+/\ phase = "before-mutation"
+/\ passive = FALSE
+/\ window = "settled"
+/\ tree = <<>>
+/\ finished = FALSE
+/\ refValue = "clear"
+/\ layouts = 0
+/\ published = "clear"
+/\ commits = 1
+/\ owed = 0
+
+State 3: <Next line 14, col 12 to line 17, col 68 of module CommitPair>
+/\ phase = "mutation"
+/\ passive = FALSE
+/\ window = "await-layout"
+/\ tree = <<>>
+/\ finished = FALSE
+/\ refValue = "clear"
+/\ layouts = 0
+/\ published = "clear"
+/\ commits = 1
+/\ owed = 0
+
+State 4: <Next line 14, col 12 to line 17, col 68 of module CommitPair>
+/\ phase = "idle"
+/\ passive = FALSE
+/\ window = "settled"
+/\ tree = <<>>
+/\ finished = TRUE
+/\ refValue = "clear"
+/\ layouts = 1
+/\ published = "clear"
+/\ commits = 1
+/\ owed = 0
+
+State 5: <Next line 13, col 12 to line 13, col 45 of module CommitPair>
+/\ phase = "before-mutation"
+/\ passive = FALSE
+/\ window = "settled"
+/\ tree = <<"x">>
+/\ finished = FALSE
+/\ refValue = "clear"
+/\ layouts = 1
+/\ published = "clear"
+/\ commits = 2
+/\ owed = 0
+
+State 6: <Next line 14, col 12 to line 17, col 68 of module CommitPair>
+/\ phase = "mutation"
+/\ passive = FALSE
+/\ window = "await-layout"
+/\ tree = <<"x">>
+/\ finished = FALSE
+/\ refValue = "clear"
+/\ layouts = 1
+/\ published = "x"
+/\ commits = 2
+/\ owed = 0
+
+State 7: Stuttering
+Finished checking temporal properties in 00s at 2026-12-18 08:57:58
+47 states generated, 35 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 8.
+Finished in 00s at (2026-12-18 08:57:58)

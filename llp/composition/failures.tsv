@@ -1,0 +1,82 @@
+File	Test	Fixture
+scripts/model/specs.test.mjs	packed tarball installed in clean temp consumer runs bin, SKILL.md, exports, and tsc	export-subst
+tree/l0/compiler-tools/compiler.test.mjs	main development compiler plugin	compiler.sha
+tree/l0/compiler-tools/compiler.test.mjs	main development compiler helpers	compiler.sha
+tree/l0/compiler-tools/compiler.test.mjs	main production compiler plugin	compiler.sha
+tree/l0/compiler-tools/compiler.test.mjs	main production compiler helpers	compiler.sha
+tree/l0/compiler-tools/compiler.test.mjs	release development compiler plugin	compiler.sha
+tree/l0/compiler-tools/compiler.test.mjs	release development compiler helpers	compiler.sha
+tree/l0/compiler-tools/compiler.test.mjs	release production compiler plugin	compiler.sha
+tree/l0/compiler-tools/compiler.test.mjs	release production compiler helpers	compiler.sha
+tree/l0/element-inputs/inputs.test.mjs	main development element inputs server	JSX react-server
+tree/l0/element-inputs/inputs.test.mjs	main production element inputs server	JSX react-server
+tree/l0/package-helpers/helpers.test.mjs	resource a main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	resource b main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	types all main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	shared all main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	refresh all main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	scheduler native main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	scheduler fallback main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	scheduler mock main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	scheduler post main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	scheduler yield main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	stores modern main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	stores client main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	stores native main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	stores server main development	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	resource a main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	resource b main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	types all main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	shared all main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	refresh all main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	scheduler native main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	scheduler fallback main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	scheduler mock main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	scheduler post main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	scheduler yield main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	stores modern main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	stores client main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	stores native main production	helpers.sha
+tree/l0/package-helpers/helpers.test.mjs	stores server main production	helpers.sha
+tree/l3/browser-host/browser.test.mjs	Chromium fragment	Chromium 1255
+tree/l3/browser-host/browser.test.mjs	Chromium plugins	Chromium 1255
+tree/l3/browser-host/browser.test.mjs	Chromium replay	Chromium 1255
+tree/l3/browser-host/browser.test.mjs	Chromium animations	Chromium 1255
+tree/l3/compiler-health/compiler-health.test.mjs	CompilerHealth main development	compiler.sha
+tree/l3/compiler-health/compiler-health.test.mjs	CompilerHealth main production	compiler.sha
+tree/l3/compiler-health/compiler-health.test.mjs	CompilerHealth release development	compiler.sha
+tree/l3/compiler-health/compiler-health.test.mjs	CompilerHealth release production	compiler.sha
+tree/l3/compiler-lint/compiler-lint.test.mjs	CompilerLint main development	compiler.sha
+tree/l3/compiler-lint/compiler-lint.test.mjs	CompilerLint main production	compiler.sha
+tree/l3/compiler-lint/compiler-lint.test.mjs	CompilerLint release development	compiler.sha
+tree/l3/compiler-lint/compiler-lint.test.mjs	CompilerLint release production	compiler.sha
+tree/l3/compiler-snap/compiler-snap.test.mjs	CompilerSnap main development	compiler.sha
+tree/l3/compiler-snap/compiler-snap.test.mjs	CompilerSnap main production	compiler.sha
+tree/l3/compiler-snap/compiler-snap.test.mjs	CompilerSnap release development	compiler.sha
+tree/l3/compiler-snap/compiler-snap.test.mjs	CompilerSnap release production	compiler.sha
+tree/l3/compiler-tools/compiler-tools.test.mjs	CompilerTools main development	compiler.sha
+tree/l3/compiler-tools/compiler-tools.test.mjs	CompilerTools main production	compiler.sha
+tree/l3/compiler-tools/compiler-tools.test.mjs	CompilerTools release development	compiler.sha
+tree/l3/compiler-tools/compiler-tools.test.mjs	CompilerTools release production	compiler.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform node main development	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform browser main development	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform edge main development	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform storedEdge main development	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform flight main development	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform bun main development	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	private fb main development	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	markup server main development	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	markup client main development	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform node main production	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform browser main production	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform edge main production	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform storedEdge main production	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform flight main production	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	platform bun main production	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	private fb main production	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	markup server main production	fizz-platforms.sha
+tree/l4/fizz-platforms/platforms.test.mjs	markup client main production	fizz-platforms.sha
+tree/l4/flight-observations/flight-observations.test.mjs	debug browser main development	devtools.sha
+tree/l4/flight-observations/flight-observations.test.mjs	debug browser main development --disallow-code-generation-from-strings	devtools.sha
+tree/l4/flight-observations/flight-observations.test.mjs	debug browser main production	devtools.sha
+tree/l4/flight-observations/flight-observations.test.mjs	debug browser main production --disallow-code-generation-from-strings	devtools.sha

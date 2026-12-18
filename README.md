@@ -605,6 +605,7 @@ for the caller assumptions and library examples.
 - [0456 · Root selection, interruption and fair Scheduler service](llp/0456-scheduler-environment.explainer.md)
 - [0457 · Capture events and preserve trace values](llp/0457-trace-capture.guide.md)
 - [0458 · Joint consumer profiles and premise discharge](llp/0458-joint-profiles.guide.md)
+- [0459 · Composition assessment and pair inventory](llp/0459-composition-assessment.guide.md)
 
 ## Proof evidence
 

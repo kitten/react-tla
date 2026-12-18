@@ -351,8 +351,9 @@ The next free question is Q90.
 | Q113 | <a id="q113"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q113: standardise a versioned, injective trace value codec for new traces; keep reading legacy words, and reject a legacy word only where it is ambiguous for the property being checked”. | [Versioned payloads and property-specific legacy checks](0457-trace-capture.guide.md). |
 | Q114 | <a id="q114"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q114: promote all six groups to joint public guarantees, each conditional on its listed premises, matching how Q110 and Q111 widened the surface”. | [Bounded joint profiles and their component projections](0458-joint-profiles.guide.md). |
 | Q115 | <a id="q115"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q115: the audit may discharge a joint premise only when a composition exactly matches one of the six promoted groups and every listed premise is supplied; anything else keeps the notice”. | [This replaces the earlier two environment exemptions](0458-joint-profiles.guide.md). |
+| Q116 | <a id="q116"></a>Phil, 18 Dec 2026, 09:03–09:07 GMT. Close the [measured gaps](0459-composition-assessment.guide.md) across 253 contract pairs. Start with the eight pilot families and re-estimate after commit and queue. | Prove the composition premises or provide a bounded joint check. Rule any residuals. Preserve Q111, Q111a, Q114 and Q115. |
 
-The next free question is Q116. Skip Q120, which is already allocated.
+The next free question is Q117. Skip Q120, which is already allocated.
 
 <!-- Ruling records -->
 
