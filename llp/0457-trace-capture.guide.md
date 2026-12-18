@@ -245,3 +245,6 @@ The plain and snapshot-selected legacy controls both reject the wrong
 projection. Committed text is a literal string, so the legacy screen
 text none remains valid even though a selected payload with that spelling
 could be a legacy marker.
+Two consecutive raw snapshot keys, backspace and b, also collapsed in
+the solver's projection table. The corrected legacy control calls the
+projection with both original strings and checks the distinct entries.

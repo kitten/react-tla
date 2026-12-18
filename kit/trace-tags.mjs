@@ -84,6 +84,20 @@ function mapField(row, field, convert) {
   return convert(row[field]);
 }
 
+// A legacy store may use ordinary strings as its entire snapshot domain.
+// Preserve their equivalence classes through the TLA literal parser.
+export function legacyStoreStrings(rows) {
+  return rows.map(row => {
+    const copy = {...row};
+    for (const field of ['snapshot', 'snapshots', 'gap', 'gapTrace']) {
+      if (Object.hasOwn(row, field)) {
+        copy[field] = mapField(row, field, value => typeof value === 'string' ? stringTag(value) : value);
+      }
+    }
+    return copy;
+  });
+}
+
 // Only a top-level payload has an identity token. If a nested value
 // cannot be expressed by tlaTraceValue, carry that token instead.
 function structuralValue(value, path = new Set()) {

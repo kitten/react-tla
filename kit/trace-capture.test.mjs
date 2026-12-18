@@ -207,6 +207,18 @@ test('store projection compares committed strings without JSON escape collisions
   expect(replayStoreTrace({rows:literal, reactVersion, project:()=> 'none'}).accepted).toBe(true);
 });
 
+test('two distinct legacy snapshot strings keep separate projection entries', () => {
+  let value = '\b', notify;
+  const {rows, reactVersion} = structuredClone(captureReleaseTrace({
+    component:R => R.useSyncExternalStore(fn => { notify = fn; return () => {}; }, () => value),
+    steps(s) { s.drain(); value = 'b'; notify(); },
+  }));
+  const seen = [];
+  const checked = replayStoreTrace({rows, reactVersion, project(x) { seen.push(x); return x; }});
+  expect(seen).toEqual(['\b', 'b']);
+  expect(checked).toMatchObject({accepted:true, rejectedTampered:true});
+});
+
 test('settled outcome replay distinguishes signed zeros, non-integers and escaped strings', async () => {
   for (const [expected, payload] of [[-0,0], [NaN,1.5], ...escapedStrings]) {
     const row = {outcome:'fulfilled', view:'content', boundary:false, expected};

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { checkModule } from '../scripts/checker.mjs';
 import { replayWordTrace, tlaTraceValue } from './host-replay.mjs';
-import { recordedCodec, restoreValue, tagWord, traceValues } from './trace-tags.mjs';
+import { legacyStoreStrings, recordedCodec, restoreValue, tagWord, traceValues } from './trace-tags.mjs';
 
 const modules = Object.fromEntries(['ExternalStoreContract.tla', 'StrictModeContract.tla'].map(file =>
   [file, readFileSync(new URL('../public/contracts/' + file, import.meta.url), 'utf8')]));
@@ -75,12 +75,14 @@ export function replayStoreTrace({ rows, reactVersion, project = String, reactTl
   events, requiredEvents, codec = recordedCodec(rows), valueFields = [] }) {
   // Treat snapshot, the reader list and the StrictMode window as one alphabet.
   // A projected legacy token can still be used with its original domain.
+  const raw = rows;
   if (codec || valueFields.includes('snapshot')) valueFields = ['snapshot', 'snapshots', 'gap', 'gapTrace'];
+  else rows = legacyStoreStrings(raw);
   valueFields = [...valueFields, 'text'];
   // Let word replay check the event requirements before running caller code.
   let model;
   function renderModule(word) {
-    model ??= storeReplayModel(traceValues({rows, codec}, valueFields), project, rows, tagWord());
+    model ??= storeReplayModel(traceValues({rows, codec}, valueFields), project, raw, tagWord());
     return model.renderModule(word);
   }
   const last = rows.at(-1);
