@@ -200,6 +200,8 @@ source and replay evidence beyond the ordinary effect lifecycle. With
 a middle setup failure both builds clean only the first new installation
 in that phase. With a middle cleanup failure both finish the old list
 and install all replacements on update. No allowance is required.
+The [unfiled documentation draft](../docs/support/react-docs-r412-draft.md)
+compares both throw sites with a three-effect reproduction.
 
 ## R-413
 
