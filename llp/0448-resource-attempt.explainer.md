@@ -6,14 +6,12 @@
 
 ## Intent and status
 
-**Scope update.** [Q114 and Q115](0458-joint-profiles.guide.md) promote
-the six named histories at their checked bounds. Earlier internal scope
-and audit exemptions below describe the original decisions. Only an exact
-group binding with all its premises can discharge the composition notice.
-
 [Q108](0003-sources-and-rulings.explainer.md#q108) admits the
-observations in B1 to B3. B4 is now the StoreTransitionTicket profile. It supplies no
-public joint guarantee or scheduling assumption.
+observations in B1 to B3. Under [Q114](0458-joint-profiles.guide.md#b1)
+B4 supplies the public StoreTransitionTicket guarantee for registered
+samples, finite blockers, explicit settlement and blocking retry.
+[Q115](0458-joint-profiles.guide.md#b2) requires one exact binding and
+all four premises to discharge the composition notice.
 
 ## Behaviour
 
@@ -91,7 +89,7 @@ be the indicator outside the boundary.
 TLA tree/l0/suspense/ResourceAttempt.tla#FullPreview
 
 <a id="b4"></a>
-### B4: Join two registered reads to one suspended attempt internally
+### B4: Join two registered reads to one suspended attempt
 
 Start on visible content. Open urgent or transition work under a retained
 or replaced owner. Save both reader slots independently, suspend, and
@@ -130,7 +128,7 @@ and [LLP 0442](0442-child-lifetime.explainer.md) covers owner replacement.
 Pristine and altered traces use the same source disposition. The
 resource checks distinguish stale wakes, mixed generations, incorrect
 routing, truthiness gating, missing service and malformed frames.
-The internal model checks protection, fresh reads and ticket ownership.
+StoreTransitionTicket checks protection, fresh reads and ticket ownership.
 
 ## Model
 
@@ -176,7 +174,7 @@ still fails the required reveal check.
 
 ## R-376
 
-INTENDED internal schedule. In each mode of both builds the retained
+INTENDED at the StoreTransitionTicket bounds. In each mode of both builds the retained
 transition preserves content through both blocked turns. Urgent work
 and a changed owner show fallback. Success publishes two v1 values,
 and an error publishes no successful row. Eight words per build and

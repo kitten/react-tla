@@ -6,11 +6,6 @@
 
 ## Intent and status
 
-**Scope update.** [Q114 and Q115](0458-joint-profiles.guide.md) promote
-the six named histories at their checked bounds. Earlier internal scope
-and audit exemptions below describe the original decisions. Only an exact
-group binding with all its premises can discharge the composition notice.
-
 [Q108](0003-sources-and-rulings.explainer.md#q108) permits independent
 consumer observations. The joint ticket below now supplies the bounded CommitTicket profile.
 The library remains responsible for how it obtains a ticket and schedules
@@ -33,7 +28,7 @@ a required callback. Ref actions and development replay are measured
 separately in the runtime word. Arbitrary siblings, changes of owner
 inside the retained prefix and paint timing are outside this projection.
 
-The internal history requests three commits. An update can yield, be
+CommitTicket requests three commits. An update can yield, be
 abandoned and restart. Only the sealed attempt supplies the mutation
 and provider version. Layout resolves the ref window. Passive service
 discharges its ticket. Development replay leaves the host publication
@@ -94,7 +89,7 @@ development calls and ref ordering.
 ## Rulings
 
 [R-382](#r-382) covers this use of the public projections.
-[R-383](#r-383) records the scope of the internal compositions.
+[R-383](#r-383) records the original scope and its supersession by [R-394](0458-joint-profiles.guide.md#r-394).
 
 ## Verification and completion
 
@@ -114,17 +109,19 @@ attachment on each. Replay adds callbacks without a second host commit.
 
 ## R-383
 
-INTENDED. The six groups in the internal evidence index each identify
-one module, its checked profiles, observer, projections and residual premises.
-Only their named steps and bounds receive credit. StoreTransitionTicket
-and CommitTicket exercise step projections. HydrationOwnership, StoreAttempts,
+INTENDED at the original bounds. **The internal-only scope and previous
+audit exemption are superseded by [Q114 and Q115](0458-joint-profiles.guide.md).**
+The six public groups each identify one module, two checked bounds, an
+observer, projections and required premises. StoreTransitionTicket and
+CommitTicket exercise step projections. HydrationOwnership, StoreAttempts,
 LifetimeHistory and QueueSearch exercise named application schedules.
-None establishes a general joint scheduler or grants an audit exemption.
-A repeated instance, direct interface use, unused alias or matching set of
-contract names is insufficient evidence of shared state. The existing single
-Q108 joint environment remains available. Retain transitive assumptions
-and the composition notice when combining instances. Declaring a premise
-does not prove it. Grade the library separately using
+
+Only a single exact group binding with all its premises discharges the
+composition notice. The audit retains transitive assumptions. A repeated
+instance, a direct interface, an unused alias or a matching set of contract
+names does not establish shared state. The previous exemptions for
+StoreBoundaryEnvironment and TransitionSchedule no longer apply.
+Declaring a premise does not prove it. Grade the library separately using
 [the correspondence check](0450-evidence.guide.md#b1). Finite serviced
 drains and conditional temporal progress have distinct premises.
 

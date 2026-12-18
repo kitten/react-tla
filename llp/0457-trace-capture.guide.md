@@ -159,3 +159,8 @@ The three legacy markers fail only when selected. A JSON copy of the
 StrictMode store fixture restores `-0` and NaN for the caller's projection.
 This establishes the tested payload distinctions. It gives no claim about
 mutations inside an object or the injectivity of a caller's prior projection.
+
+MODEL-ERROR in the earlier settled-outcome alphabet in LLP 0446.
+The outcome replay tests accept matching negative zero and matching NaN.
+They reject zero in place of negative zero and 1.5 in place of NaN.
+The comparison uses codec v1 even when the fixture renders JSON text.

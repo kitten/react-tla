@@ -6,11 +6,6 @@
 
 ## Intent and status
 
-**Scope update.** [Q114 and Q115](0458-joint-profiles.guide.md) promote
-the six named histories at their checked bounds. Earlier internal scope
-and audit exemptions below describe the original decisions. Only an exact
-group binding with all its premises can discharge the composition notice.
-
 [Q108](0003-sources-and-rulings.explainer.md#q108) authorizes a joint
 observation for libraries that read a store and wait for a resource.
 Capture the result the source actually settled with separately from
@@ -55,17 +50,19 @@ snapshot tokens, a pure projection and the independently known source
 outcome. `replaySuspenseOutcomes` accepts a nonempty array of records.
 Each has `outcome` (fulfilled or rejected), `expected`, observed `view`,
 observed `payload` and a boolean `boundary`. Use `error` for a handled
-rejection. The checker compares scalar payloads as JSON tokens so
-`false` differs from `"false"`. Use strings, booleans, safe integers
-other than negative zero, or null. The fixture renders JSON text
-explicitly. Ordinary JSX can produce indistinguishable empty output
+rejection. The checker applies [codec v1](0457-trace-capture.guide.md#b2)
+to both values. Supply strings, booleans, null or any JavaScript number,
+including negative zero, non-integers, infinities and NaN. For example,
+`boolean:false` differs from `string:false`, and `number:-0` differs from
+`number:0`. The fixture renders JSON text explicitly. Ordinary JSX can produce indistinguishable empty output
 for several of those values.
 
 A pending host sample after source settlement can refute a specified
 retry schedule. It cannot count as a drain or establish permanent
 starvation. [LLP 0445](0445-transition-schedule.explainer.md) gives
-separate progress premises. Arbitrary combinations of other public
-interfaces still need an explicit argument for their shared schedule.
+separate progress premises. Both StoreBoundaryEnvironment and
+TransitionSchedule retain the composition notice under
+[Q115](0458-joint-profiles.guide.md#b2).
 
 ## Sources
 

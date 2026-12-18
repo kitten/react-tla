@@ -110,3 +110,9 @@ test. The corrected witness uses the painted ticket. The audit tests
 remove each premise in turn, duplicate the binding, change a projection
 and mix in an unrelated interface. Every such composition keeps its
 notice. Only the exact group supplies the shared history.
+
+MODEL-ERROR in the consumer guidance. The initial descriptions of B4
+in LLP 0448, QueueSearch in LLP 0449 and the earlier R-383 exemption
+contradicted the binding tests. The six single-instance controls
+discharge with all listed premises. Both former Q108 exemptions retain
+the notice in the audit regressions.

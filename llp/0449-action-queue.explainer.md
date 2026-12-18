@@ -6,16 +6,14 @@
 
 ## Intent and status
 
-**Scope update.** [Q114 and Q115](0458-joint-profiles.guide.md) promote
-the six named histories at their checked bounds. Earlier internal scope
-and audit exemptions below describe the original decisions. Only an exact
-group binding with all its premises can discharge the composition notice.
-
 [Q108](0003-sources-and-rulings.explainer.md#q108) admits the B1
-observations. B2 through B4 underpin the conditional QueueSearch profile. They check a
-particular caller and host under explicit scheduling assumptions. The
-public audit retains the composition notice. A joint root or scheduler
-guarantee would require a separate decision.
+observations. B2 through B4 supply the conditional QueueSearch guarantee.
+The [Q115 audit](0458-joint-profiles.guide.md#b2) discharges the composition
+notice for one exact QueueSearch binding with a single queue, bounded
+arrivals and weakly fair host, clock and network service. Direct uses of
+ActionQueueEnvironment still need a coupling premise. See the separate
+[Q111 scheduler obligations](0456-scheduler-environment.explainer.md)
+for root selection, preemption and conditional progress.
 
 ## Behaviour
 
@@ -191,7 +189,7 @@ witness matching all observations at the terminal state.
 ## Rulings
 
 [R-377](#r-377) covers public projections.
-[R-378](#r-378) covers the internal timing and application fixtures.
+[R-378](#r-378) covers the QueueSearch timing and application fixtures.
 
 ## Verification and completion
 
@@ -213,7 +211,7 @@ not discharge a scheduling premise.
 
 ## R-378
 
-INTENDED for the internal cut experiment. The one- and two-call bounds
+INTENDED for the checked QueueSearch cuts. The one- and two-call bounds
 reach 1,036 and 1,084 distinct states. Thirteen mutants fail, including
 a lost class, a canceled publication, a continued failed Action, an
 incorrectly retained preview, a text-based stale reply and each missing service

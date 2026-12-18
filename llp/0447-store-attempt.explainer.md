@@ -6,11 +6,6 @@
 
 ## Intent and status
 
-**Scope update.** [Q114 and Q115](0458-joint-profiles.guide.md) promote
-the six named histories at their checked bounds. Earlier internal scope
-and audit exemptions below describe the original decisions. Only an exact
-group binding with all its premises can discharge the composition notice.
-
 Track a successful reader separately from the render attempt that
 produced it. A selector can read before the hook, a new render can
 abandon dependency tracking, and a local version can denote different
@@ -72,7 +67,7 @@ TLA tree/l0/external-store/StoreAttempts.tla#RegistrationBalance
 <a id="b3"></a>
 ### B3: Transfer a server reading and retire abandoned hydration work
 
-The internal one-region fixture starts with a server render and a
+The HydrationOwnership one-region fixture starts with a server render and a
 distinct client store, each at version zero. The server text is
 `one`. With equal initial text it retains the node. With initial client
 text `three` it replaces the node and reports recovery. With a transferred

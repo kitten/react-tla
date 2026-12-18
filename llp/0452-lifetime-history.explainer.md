@@ -6,11 +6,6 @@
 
 ## Intent and status
 
-**Scope update.** [Q114 and Q115](0458-joint-profiles.guide.md) promote
-the six named histories at their checked bounds. Earlier internal scope
-and audit exemptions below describe the original decisions. Only an exact
-group binding with all its premises can discharge the composition notice.
-
 [Q108](0003-sources-and-rulings.explainer.md#q108) admits lifetime
 observations. A pair of consecutive frames cannot detect a retired
 token returning after an empty frame. Check the whole history. The
@@ -82,7 +77,7 @@ TLA tree/l2/reconciler/LifetimeHistory.tla#ReplacementWord
 <a id="b4"></a>
 ### B4: Separate application IDs, edits and edition readiness
 
-The internal experiment joins normalized list slots and application
+LifetimeHistory joins normalized list slots and application
 fields at one step ordinal. It chooses application IDs as keys. A row
 that leaves the window loses its token. A separately keyed cache can
 restore a draft on a fresh mount. Reordering hidden rows keeps their

@@ -772,7 +772,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-378](0449-action-queue.explainer.md#r-378) | Interrupted search experiment. | Distinguish arrival windows and service assumptions. |
 | [R-380](0450-evidence.guide.md#r-380) | Legacy trace value limits. | Distinguish value tags in a separate experiment. |
 | [R-382](0451-commit-observations.explainer.md#r-382) | Commit observation profiles. | Check completed logs, replay, refresh and reveal. |
-| [R-383](0451-commit-observations.explainer.md#r-383) | Internal group evidence. | Preserve the consumer coupling premise. |
+| [R-383](0451-commit-observations.explainer.md#r-383) | Original group evidence. | Scope superseded by [R-394](0458-joint-profiles.guide.md#r-394) under Q114 and Q115. |
 | [R-384](0452-lifetime-history.explainer.md#r-384) | Tagged lifetime histories. | Track retirement across return and replacement. |
 | [R-385](0453-hook-observations.explainer.md#r-385) | Hook observation profiles. | Separate body entry, publication and stored value. |
 | [R-390](0455-cache-observations.explainer.md#r-390) | Dependency, ref and comparator observations. | Separate cache restoration and comparator faults. |
