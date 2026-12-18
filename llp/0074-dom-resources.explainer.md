@@ -225,3 +225,23 @@ explicitly reattaches metadata in layout. LLP 0074 B3 checks the whole
 settled projection and does not treat raw head observations as publication.
 This does not change LLP 0073's ordinary mutation window or add a gate
 allowance. No upstream filing.
+
+## R-422
+
+MODEL-ERROR in the stylesheet cancellation observer. The development
+mutation-host report at the pin ended at the replacement's layout
+settlement, before the residual transition ran. Its DOM, preload and
+query snapshots matched. The pinned client starts a fresh suspension
+check for an eligible transition even when there are no resources to
+stage (ReactFiberWorkLoop.js:1596–1640 at bd1b10d8245d). A single five millisecond sleep could miss its beginWait and
+endWait calls.
+
+Holding the scheduled turn for 35 ms after replacement reproduces the
+ten-call prefix on both development and production. Wait for the next
+observed wait to open and close after cancelling the staged attempt.
+The unchanged poll bound now yields the twelve-call word in both cases.
+The [delayed-turn test](../tree/l3/dom/stylesheet-cancel.test.mjs)
+requires the delay to run. The release still observes only the DOM.
+All 28 resource rows agree with their recorded reports. The original
+steps, snapshots and report comparison remain observable and no
+allowance changes.

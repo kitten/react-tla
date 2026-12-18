@@ -318,9 +318,17 @@ switch (fixture) {
     assert.equal(link(), null);
     sample();
     if (fixture === 'stylesheet-cancel') {
+      const cancellation = steps.length;
       render(h('span', null, 'replacement'));
       preload().dispatchEvent(new window.Event('load'));
-      await sleep();
+      // The replacement cancels the staged sheet. The remaining transition
+      // can run later, after the DOM already shows the replacement.
+      if (main) {
+        await until(() => waiter === undefined &&
+          steps.slice(cancellation).some(({ call }) => call.op === 'beginWait'));
+      } else {
+        await sleep(); // The release exposes only the public DOM snapshot.
+      }
       assert.equal(link(), null);
       assert.equal(container.textContent, 'replacement');
       sample();

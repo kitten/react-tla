@@ -100,7 +100,7 @@ CompleteLog ==
 EnabledTurn == stage = "done" \/ ENABLED Next
 
 \* @ref LLP 0451#b2
-ProfileChecks ==
+ProfileChecks == Init =>
   LET before == [id |-> 1, applied |-> {1}, children |-> <<>>, context |-> 2,
                  contextReads |-> <<2,2>>, storeReads |-> <<0,0>>]
       now == [before EXCEPT !.id = 2, !.storeReads = <<1,1>>]

@@ -133,7 +133,7 @@ CallbackDelivery ==
 PublicationMatches == value = Queue!Result(Queue!Effects(Queue!Choose(requests, acknowledged)))
 
 \* @ref LLP 0311#b4
-PayloadSemantics ==
+PayloadSemantics == Init =>
   \A state \in {Initial, [x |-> 2, y |-> 3], ("y" :> 4)},
      kind \in Kinds, key \in {"x", "y"}, arg \in Args :
     LET result == ApplyAt(state, [kind |-> kind, key |-> key, arg |-> arg], Props)

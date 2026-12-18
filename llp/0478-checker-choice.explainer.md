@@ -282,6 +282,25 @@ guarded form gives an initial violation and a pass, each with one generated
 and distinct state on both releases. The unguarded false input passes on
 both. No change to the public relations, fixture inputs or gate allowances.
 
+The native checker also stopped before initialization with exit 151 on
+ten mutations of five fixed examples. They are the two ClassQueue
+payload changes, four ActionQueueCheck receipt and rebase changes,
+TransitionScheduleCheck patch order, two CommitTicket refresh and
+strict word changes, and LifetimeHistory key tagging. None reads
+changing state. Their quantifiers, literal records and substituted
+operators use only fixed inputs. Every behaviour starts in Init, so
+requiring a constant example there is equivalent on every such behaviour
+to requiring it in all states. This argument does not apply to the
+dynamic invariants beside them. A profile with no initial state would
+give no evidence.
+
+With the original controls 0.4.7 reports ten named initial violations
+(exit 12). With the initial guard 0.4.13 reports those same ten and no
+configuration failures. Neither native run printed counts for these
+initial violations. The nine positive profiles retain every generated
+and distinct count in the ledger. All 47 associated controls are caught.
+No change to checker verdict parsing is needed.
+
 ## Decision record
 
 ## Q118 — tla-ts pass scope (Phil, 18 Dec 2026, 14:40 GMT)

@@ -51,7 +51,7 @@ ApplyChanges(base, changes) ==
 PatchBase == [title |-> "base", tag |-> 1]
 Patched == [title |-> "second", tag |-> 1]
 \* @ref LLP 0445#b1
-PatchOrder ==
+PatchOrder == Init =>
   /\ T!Optimistic(ApplyChanges, PatchBase, <<"first", "second">>, Patched)
   /\ T!Optimistic(ApplyChanges, PatchBase, <<>>, PatchBase)
   /\ ~T!Optimistic(ApplyChanges, PatchBase, <<"first", "second">>, PatchBase)

@@ -39,7 +39,7 @@ CompleteCohort ==
   /\ (terminal \/ ENABLED Next)
 
 \* @ref LLP 0449#b1
-SelectedCalls ==
+SelectedCalls == Init =>
   LET one == Call(1)
       two == Call(2)
       three == Call(3)

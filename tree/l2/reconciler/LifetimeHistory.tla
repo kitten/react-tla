@@ -68,7 +68,7 @@ Next ==
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0452#b1
-KeyTags ==
+KeyTags == Init =>
   LET plain == H!Frame(1,"root",TRUE,<<Item(H!NoKey,1)>>)
       dash == List(1,<<Item(A,2)>>)
       gap == List(1,<<H!Hole, Item(H!NoKey,1)>>)
