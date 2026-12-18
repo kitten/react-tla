@@ -219,7 +219,7 @@ Use `pnpm exec react-tla explain` with the following names.
 
 - [CacheObservationEnvironment](llp/0455-cache-observations.explainer.md) covers dependency reuse, discard and restore, committed ref cells and custom comparators on the pin and release. React may evict caches elsewhere. Declare a pure, total comparator or check its explicit fault branch.
 - [SchedulerEnvironment](llp/0456-scheduler-environment.explainer.md) separates root choice, transfer, preemption and task order from progress under stated service and weak fairness premises.
-- [checkCaptureEvents and traceValues](llp/0457-trace-capture.guide.md) check optional recording requirements and codec v1 payloads. Specify the fields whose identities matter to the property when reading a legacy word.
+- [checkCaptureEvents and traceValues](llp/0457-trace-capture.guide.md) check optional recording requirements and codec v1 payloads. Specify the fields whose identities matter to the property when reading a legacy word. Supply `tamperedCodec` to `replayWordTrace` if JSON erases a negative control's changed value.
 - [jointProfile](llp/0458-joint-profiles.guide.md) provides StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts, LifetimeHistory and QueueSearch. Run `pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs` to exercise both bounds. Only an exact single binding with all its premises discharges the composition notice.
 
 An unrelated accepted replay can change the evidence label from

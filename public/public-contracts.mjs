@@ -376,14 +376,14 @@ export function auditPublicBoundary(target = library, options = {}) {
       joint = {group, bound, premises};
     }
   }
-  if ((boundary.assumptions.length > 1 || groups.length) && !joint) {
+  if ((interfaces.length > 1 || boundary.assumptions.length > 1 || groups.length) && !joint) {
     notices.push({
       id: 'multiContractComposition',
       contracts: boundary.assumptions,
       declared: declared.has('multiContractComposition'),
       ...(groups.length ? {groups, missing: [...new Set(groups.flatMap(name => jointGroups[name].premises))].filter(id => !declared.has(id))} : {}),
       reason: groups.length ? 'Use one unmodified jointProfile binding with all its listed premises. Other compositions remain caller-owned.' :
-        'Consumer composes multiple public contracts without a joint React scheduling contract; state and justify the cross-contract coupling premise explicitly.',
+        `State and justify how the observations from ${interfaces.join(', ')} are coupled. The audit has no matching joint profile.`,
     });
   }
 

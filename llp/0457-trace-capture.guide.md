@@ -72,6 +72,11 @@ recording. They do not add a temporal property to the caller's TLA model.
 | `terminal` | The terminal report includes caught, recoverable and uncaught messages through teardown, with their phase. Requiring this report rejects uncaught errors. |
 | `frame`, `drained`, `pending`, `setup`, `cleanup`, `caught`, `recoverable`, `uncaught` | Require an actual occurrence. Use `terminal` to check for the absence of uncaught errors. |
 
+Frame, drain and pending events refer to a row with the same kind and text.
+Setup and cleanup observe calls through the injected peer's insertion,
+layout and passive effect hooks. Use `listeners` to check disposal of store
+subscriptions. The recorder's own reader registration supplies no effect evidence.
+
 Requesting `terminal` or `recoverable` observes successful retries. An uncaught
 render error still aborts capture. A bounded checkpoint gives no assurance
 about later microtasks, external work or a caller promise that never settles.
@@ -92,7 +97,7 @@ word or library replay to check the same projection. The TLA predicate
 then compares expressions such as `Word[i].value = "number:-0"`.
 Leave structural fields such as the operation, control flags and
 counters in their original domains. Replay retains directly representable model domains. It tags a whole
-payload column when a value cannot be carried as an ordinary TLA scalar,
+payload column when a value cannot be carried as a TLA scalar, record or sequence,
 for example an unselected NaN snapshot that JSON has rendered as null.
 The recorder's related snapshot slots and caller payloads can therefore
 share a word even if only one column needs an identity check. Use
@@ -111,7 +116,21 @@ For hand-built observations allocate one `const tag = tagWord()` and use it
 for the entire word and corruption. The recorder tags before cloning.
 Replay uses the same reference numbers for unchanged objects and allocates
 new numbers for fresh objects in the mutation. Keep unchanged payloads by
-reference when constructing `tamperedRows`. Object tags carry identity only.
+reference when constructing `tamperedRows`. If JSON would make a changed
+slot indistinguishable from an unchanged one, supply `tamperedCodec` to
+`replayWordTrace`. For example, to change the final `value` from negative
+to positive zero before transporting both words, use
+
+```js
+const tamperedRows = rows.with(-1, {...rows.at(-1), value: 0})
+const tamperedCodec = structuredClone(codec)
+tamperedCodec.rows.at(-1).value = tagWord()(0)
+const pair = JSON.stringify({rows, codec, tamperedRows, tamperedCodec})
+```
+
+Pass the four parsed fields together. Both sides must use the same
+reference numbering. Without explicit negative tags, identical raw slots
+inherit the original tags. Object tags carry identity only.
 Project contents, array holes, key presence, statuses and literal marker
 strings into separate fields when needed. Keep raw observations within
 the recorder's structured-clone and plain-record restrictions. The tagger
@@ -121,7 +140,9 @@ rows alone also loses signed zero, nonfinite numbers and undefined fields.
 
 Store replay uses the versioned snapshot tokens automatically, including
 the reader list, gap and StrictMode render and publication values. Supply
-`project` over the original snapshot domain. Settled outcome replay tags
+`project` over the recorded snapshot domain. Object snapshots are clones.
+For comparison with the original reference, supply a stable primitive
+`snapshotToken` during capture. Settled outcome replay tags
 the supplied expected and observed payloads in the same alphabet.
 
 Without a codec the existing integer, string and boolean model domains
@@ -153,6 +174,12 @@ faults. The ordinary teardown gives zero children, zero listeners and an
 empty error report. Requiring any of the five events on an ordinary
 capture fails with that event's name.
 
+MODEL-ERROR. A store-only reader passed setup and cleanup requirements
+through the recorder's internal insertion effect. The same reader now
+fails both requirements on the pin and release in both modes. An explicit
+component insertion effect supplies one setup and cleanup. A copied frame
+with index 1000 or changed text fails the row check.
+
 ## R-393
 
 MODEL-ERROR. The legacy converter merges signed zeros and maps NaN and
@@ -176,3 +203,16 @@ the snapshot columns. The legacy converter threw before the property
 could run. Generic word and store replays now both accept the supplied
 word and reject altered observations. A separate integer-only claim
 still replays when a legacy word contains an unused null payload.
+
+MODEL-ERROR in nested payload handling. A store returning 7 beside an
+unused record containing null failed in the recursive TLA converter,
+including after JSON transport. Replay uses the outer identity token for
+that column. The controls cover null, a nested array with undefined and
+NaN, and a cycle in memory. A separate record with the sequence 1, 2
+keeps its structure. Both word and store replays reject the planted fault.
+
+MODEL-ERROR in transporting a negative word. JSON made a change from
+negative to positive zero indistinguishable from an unchanged slot, and
+likewise for NaN to null. The paired codecs distinguish both changes and
+null to infinity. The controls reject an inconsistent negative tag at the
+named field.

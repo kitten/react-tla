@@ -577,7 +577,7 @@ export function replayWordTrace({
   faults,
   rows,
   events, requiredEvents = [], codec, valueFields,
-  tamperedRows,
+  tamperedRows, tamperedCodec,
   checkModule,
   modules = {},
   libraries = [],
@@ -697,7 +697,7 @@ export function replayWordTrace({
   if (!requirements.pass) return fail(requirements.reason, {lastKind, drainedCount});
   let values;
   try {
-    values = replayValues({rows, codec, valueFields, tamperedRows}, true);
+    values = replayValues({rows, codec, valueFields, tamperedRows, tamperedCodec}, true);
   } catch (error) {
     return fail(error.message, {lastKind, drainedCount});
   }

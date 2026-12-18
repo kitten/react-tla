@@ -38,6 +38,28 @@ async function record(source, mode, fault) {
 }
 
 for (const source of ['main', 'release']) for (const mode of ['development', 'production']) {
+  test(source + ' ' + mode + ' reader bookkeeping cannot satisfy a component effect requirement', () => {
+    const capture = withEffect => captureReleaseTrace({
+      source, mode, captureEvents: ['setup', 'cleanup', 'frame'],
+      component(R) {
+        if (withEffect) R.useInsertionEffect(() => () => {}, []);
+        return String(R.useSyncExternalStore(() => () => {}, () => 7));
+      },
+    });
+    const reader = capture(false);
+    for (const kind of ['setup', 'cleanup']) {
+      expect(checkCaptureEvents(reader, [kind])).toEqual({pass:false, reason:'Missing required capture event: ' + kind});
+    }
+    const subject = capture(true);
+    expect(checkCaptureEvents(subject, ['frame', 'setup', 'cleanup'])).toEqual({pass:true});
+    expect(subject.events.filter(e => e.label === 'useInsertionEffect').map(e => e.kind)).toEqual(['setup', 'cleanup']);
+    for (const change of [{index:1000}, {text:'different'}]) {
+      const copy = structuredClone(reader);
+      Object.assign(copy.events[0], change);
+      expect(checkCaptureEvents(copy, ['frame'])).toEqual({pass:false, reason:'Invalid row for frame'});
+    }
+  });
+
   test(source + ' ' + mode + ' captures bounded checkpoints and actual teardown', async () => {
     const capture = await record(source, mode);
     expect(checkCaptureEvents(capture, requiredEvents)).toEqual({pass:true});
@@ -189,6 +211,47 @@ test.each(['throws', 'none', 'unset'])('only selected legacy payloads reject amb
   expect(replayWordTrace(wordOptions({rows, reactVersion}, 'fault', 'string:' + value))).toMatchObject({
     accepted:false, reason:expect.stringContaining('ambiguous legacy marker "' + value + '"'),
   });
+});
+
+test('a paired negative codec preserves mutations erased by JSON', () => {
+  for (const [value, mutation] of [[-0, 0], [NaN, null], [null, Infinity]]) {
+    const capture = captureReleaseTrace({component: () => 'ok', read: () => ({value})});
+    const tag = tagWord();
+    const options = wordOptions(capture, mutation, tag(value));
+    const tamperedCodec = structuredClone(capture.codec);
+    tamperedCodec.rows.at(-1).value = tag(mutation);
+    const copy = JSON.parse(JSON.stringify({...capture, tamperedRows:options.tamperedRows, tamperedCodec}));
+    expect(copy.tamperedRows).toEqual(copy.rows);
+    const checked = replayWordTrace({...options, ...copy});
+    expect(checked.accepted, checked.reason).toBe(true);
+    expect(checked.rejectedTampered).toBe(true);
+    copy.tamperedCodec.rows.at(-1).value = 'number:2';
+    expect(replayWordTrace({...options, ...copy})).toMatchObject({
+      accepted:false, reason:expect.stringContaining('rows[1].value'),
+    });
+  }
+});
+
+test('unselected nested payloads preserve structural records or use the enclosing identity', () => {
+  const circular = {};
+  circular.self = circular;
+  for (const details of [{unknown:null}, {items:[undefined, NaN]}, circular]) {
+    const capture = captureReleaseTrace({
+      component: R => String(R.useSyncExternalStore(() => () => {}, () => 7)),
+      read: () => ({details, value:7, ordinary:{items:[1, 2]}}),
+    });
+    for (const word of details === circular ? [capture] : [capture, JSON.parse(JSON.stringify(capture))]) {
+      const options = wordOptions(word, 8, 'number:7');
+      const checked = replayWordTrace({...options, renderModule(text) {
+        expect(text).toContain('ordinary |-> [items |-> <<1, 2>>]');
+        expect(text).toContain('details |-> "ref:0"');
+        return options.renderModule(text);
+      }});
+      expect(checked.accepted, checked.reason).toBe(true);
+      expect(checked.rejectedTampered).toBe(true);
+      expect(replayStoreTrace(word)).toMatchObject({accepted:true, rejectedTampered:true});
+    }
+  }
 });
 
 test('unselected store and custom slots survive a partial word projection after JSON', () => {

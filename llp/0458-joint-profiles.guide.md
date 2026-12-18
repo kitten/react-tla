@@ -82,6 +82,8 @@ interface, a second instance, a different bound or an omitted premise
 keeps `multiContractComposition`. The notice lists missing IDs. Declaring
 the notice itself cannot waive it. The older StoreBoundaryEnvironment
 and TransitionSchedule also retain this notice.
+The audit counts public instances across the supplied modules, including
+repeated bindings and environments with no underlying contract imports.
 
 The audit establishes the scope of the binding. It cannot establish
 that the declared premises hold in an application, authenticate a solver
@@ -122,3 +124,10 @@ five-second limit under parallel suite load at 5,018 ms. The isolated
 sweep passed in 711 ms with the same inputs. Give this sweep the
 20-second budget used for the pairing index test. All operator, premise
 and alias assertions still run.
+
+MODEL-ERROR in counting compositions by distinct transitive contracts
+alone. A caller using cache Reuse and scheduler RootChoice had zero
+contract imports and received no notice after declaring both operators'
+premises. The two instances now retain the notice, as do a helper with a
+second cache binding or a memo contract. One cache binding alone has no
+coupling to declare.

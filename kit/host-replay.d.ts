@@ -1,6 +1,6 @@
 import type { CheckModuleResult } from '../scripts/checker.js';
 import type { CaptureRequirements } from './release-capture.js';
-import type { TraceValuesOptions } from './trace-tags.js';
+import type { TraceCodec, TraceValuesOptions } from './trace-tags.js';
 import type { ConsumerClaim, ConsumerPropertySpec, ConsumerVerdictResult, StateCounts } from '../scripts/check-report.js';
 
 export type TraceOrigin = 'captured in this process' | 'supplied by caller';
@@ -66,6 +66,8 @@ export interface ReplayWordTraceOptions extends CaptureRequirements, TraceValues
   faults: readonly WordFaultSpec[] | Record<string, WordFaultSpec>;
   rows: readonly ObservationRow[];
   tamperedRows: readonly ObservationRow[];
+  /** Supply the negative word's own v1 tags when JSON erased the raw difference. */
+  tamperedCodec?: TraceCodec;
   checkModule: CheckModuleFn;
   modules?: Record<string, string | Uint8Array>;
   libraries?: readonly string[] | ((file: string) => readonly string[]);

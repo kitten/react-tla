@@ -6,6 +6,7 @@ import { rememberCodec, tagWord, traceCodecVersion } from './trace-tags.mjs';
 
 const capturedRows = new WeakSet();
 const recordedEvents = new WeakMap();
+const effectHooks = ['useInsertionEffect', 'useLayoutEffect', 'useEffect'];
 const eventKinds = new Set(['input', 'checkpoint', 'frame', 'drained', 'pending', 'setup', 'cleanup',
   'caught', 'recoverable', 'uncaught', 'terminal', 'unmount', 'listeners']);
 
@@ -27,6 +28,14 @@ export function checkCaptureEvents({rows, events = recordedEvents.get(rows)}, re
     for (const [i, event] of selected.entries()) {
       if (!Number.isSafeInteger(event.input) || event.input < 0) return fail('Missing input ordinal for ' + kind);
       if (kind === 'input' && (event.input !== i + 1 || !event.label)) return fail('Invalid input ordinal or label');
+      if (['frame', 'drained', 'pending'].includes(kind)) {
+        const row = rows?.[event.index];
+        if (!Number.isSafeInteger(event.index) || event.index < 0 || row?.kind !== kind ||
+            typeof event.text !== 'string' || row.text !== event.text) return fail('Invalid row for ' + kind);
+      }
+      if ((kind === 'setup' || kind === 'cleanup') && !effectHooks.includes(event.label)) {
+        return fail('Invalid effect hook for ' + kind);
+      }
       if (kind === 'checkpoint' && (!event.label || !Number.isSafeInteger(event.turns) || event.turns < 1)) {
         return fail('Invalid checkpoint label or bound');
       }
@@ -144,8 +153,10 @@ function startCapture({
   }
   let subscriptions = 0;
   let gapReader;
+  // The recorder's reader registration is never a subject effect.
+  const { useSyncExternalStore, useInsertionEffect } = react;
   if (observe || requested.has('setup') || requested.has('cleanup')) {
-    for (const name of ['useInsertionEffect', 'useLayoutEffect', 'useEffect']) {
+    for (const name of effectHooks) {
       const hook = react[name];
       react[name] = (setup, ...args) => hook(() => {
         emit('setup', {label: name});
@@ -155,7 +166,6 @@ function startCapture({
       }, ...args);
     }
   }
-  const { useSyncExternalStore, useInsertionEffect } = react;
   react.useSyncExternalStore = (subscribe, getSnapshot, getServerSnapshot) => {
     const reader = react.useRef(null);
     const listen = react.useMemo(() => {

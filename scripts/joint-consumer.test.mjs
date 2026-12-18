@@ -60,6 +60,32 @@ for (const group of Object.keys(jointGroups)) {
 }
 
 
+test('composition counts environment instances even without distinct underlying contracts', () => {
+  withScratch('environment-count-', home => {
+    const caller = join(home, 'Caller.tla');
+    const helper = join(home, 'Helper.tla');
+    const cache = 'C == INSTANCE CacheObservationEnvironment\nSame(a,b) == C!Reuse(a,b,TRUE)';
+    const schedule = 'S == INSTANCE SchedulerEnvironment\nPick == S!RootChoice({"sync"}, "sync", {}, {"sync"})';
+    const options = {declaredPremises: ['cacheStableInputs', 'schedulerRootInputs', 'multiContractComposition']};
+    const audit = (body, extra = []) => {
+      writeFileSync(caller, '---- MODULE Caller ----\n' + body + '\n====\n');
+      return auditPublicBoundary([caller, ...extra], options);
+    };
+    expect(audit(cache).notices).toEqual([]);
+    const composed = audit(cache + '\n' + schedule);
+    expect(composed.assumptions).toEqual([]);
+    expect(composed.requiredPremises).toEqual([]);
+    expect(composed.notices).toMatchObject([{id: 'multiContractComposition', declared: true}]);
+    expect(composed.notices[0].reason).toContain('CacheObservationEnvironment, SchedulerEnvironment');
+    writeFileSync(helper, '---- MODULE Helper ----\n' + cache + '\n====\n');
+    for (const other of [schedule, 'Other == INSTANCE CacheObservationEnvironment', 'Other == INSTANCE MemoContract']) {
+      const result = audit('EXTENDS Helper\n' + other, [helper]);
+      expect(result.joint).toBeUndefined();
+      expect(result.notices).toMatchObject([{id: 'multiContractComposition'}]);
+    }
+  });
+});
+
 test('substituted bounds count separately without hiding a changed caller observation', () => {
   const index = moduleIndex(tree);
   withScratch('group-bounds-', home => {
