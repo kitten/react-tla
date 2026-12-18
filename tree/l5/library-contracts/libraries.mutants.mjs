@@ -1,5 +1,9 @@
 const store = 'SelectorStore.tla';
 const router = 'CacheRouter.tla';
+function bothProfiles(fault) {
+  return [fault, {...fault, name: 'two routes - ' + fault.name, config: 'CacheRouter.alt.cfg'}];
+}
+
 export default [
   { name: 'selector read may return a cached unequal value',
     file: '../../../public/contracts/ExternalStoreContract.tla', module: store,
@@ -19,25 +23,25 @@ export default [
   { name: 'router reads the result under a different key',
     file: router, property: 'CacheCorrespondence',
     find: '/\\ view.value = cache[view.route]', replace: '/\\ TRUE' },
-  { name: 'router lets an obsolete request publish',
+  ...bothProfiles({ name: 'router lets an obsolete request publish',
     file: router, property: 'LatestAtReveal',
-    find: 'THEN /\\ view.route = wanted', replace: 'THEN /\\ TRUE' },
+    find: 'THEN /\\ view.route = wanted', replace: 'THEN /\\ TRUE' }),
   { name: 'Suspense can reveal an unresolved route',
     file: '../../../public/contracts/SuspenseContract.tla', module: router,
     property: 'CacheCorrespondence',
     find: '/\\ ready', replace: '/\\ TRUE' },
-  { name: 'incomplete route publication may swap the retained result',
+  ...bothProfiles({ name: 'incomplete route publication may swap the retained result',
     file: '../../../public/contracts/SuspenseTransitionsContract.tla', module: router,
     property: 'CacheCorrespondence',
-    find: '(~complete => after.value = before.value)', replace: 'TRUE' },
+    find: '(~complete => after.value = before.value)', replace: 'TRUE' }),
   { name: 'transition composition may hide a revealed route',
     file: '../../../public/contracts/SuspenseTransitionsContract.tla', module: router,
     config: 'CacheRouter.alt.cfg', property: 'KeepRevealed',
     find: '(before.view = "content" => kind = "urgent")', replace: 'TRUE' },
-  { name: 'transition marker clears with work still waiting',
+  ...bothProfiles({ name: 'transition marker clears with work still waiting',
     file: '../../../public/contracts/TransitionsContract.tla', module: router,
     property: 'PendingUntilReveal',
-    find: '(unfinished # {} => shown = started)', replace: 'TRUE' },
+    find: '(unfinished # {} => shown = started)', replace: 'TRUE' }),
   { name: 'router caller requires explorer budget',
     file: 'CacheRouterCaller.tla', property: 'CallerCanNavigate',
     find: '/\\ CASE stage', replace: '/\\ left > 0\n  /\\ CASE stage' },

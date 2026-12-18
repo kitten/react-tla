@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { builtReactStampMessage, loadReact } from '../../../harness/adapter/load-react.mjs';
 import { makeHost } from '../../../harness/adapter/host.mjs';
 
-const [mode, hostMode, pattern, order] = process.argv.slice(2);
+const [mode, hostMode, pattern, order, source = 'main'] = process.argv.slice(2);
+assert.ok(['main', 'release'].includes(source));
 assert.ok(['development', 'production'].includes(mode));
 assert.ok(['mutation', 'persistence'].includes(hostMode));
 process.env.NODE_ENV = mode;
@@ -10,7 +11,7 @@ process.env.NODE_ENV = mode;
 let host;
 let loaded;
 try {
-  loaded = loadReact('main', mode, (api, config) => {
+  loaded = loadReact(source, mode, (api, config) => {
     host = makeHost(api, config, () => {}, hostMode);
     return host.config;
   });
@@ -88,7 +89,9 @@ function cachedRoute(route, ready) {
 }
 
 async function router() {
-  const cache = new Map([1, 2, 3].map(route => [route, cachedRoute(route, route === 1)]));
+  const twoRoutes = order === 'suspended' || order === 'prefetched';
+  const routes = twoRoutes ? [1, 2] : [1, 2, 3];
+  const cache = new Map(routes.map(route => [route, cachedRoute(route, route === 1)]));
   let navigate;
   function Page({ route }) {
     const entry = cache.get(route);
@@ -120,9 +123,11 @@ async function router() {
   mount(h(Router));
   await drain();
   const settlements = order === 'latest-first' ? [3, 2] : [2, 3];
-  for (const [kind, route] of [
+  const operations = twoRoutes ? [['navigate', 2], ['settle', 2]] : [
     ['navigate', 2], ['navigate', 3], ...settlements.map(route => ['settle', route]), ['navigate', 2],
-  ]) {
+  ];
+  if (order === 'prefetched') operations.reverse();
+  for (const [kind, route] of operations) {
     rows.push({ kind, route });
     if (kind === 'navigate') {
       navigate(route);

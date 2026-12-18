@@ -158,6 +158,22 @@ the caller admit stuttering and impose no fairness. The caller checks
 availability and the replay checks observed drains, so neither supplies
 a progress guarantee.
 
+Run `pnpm check --only CacheRouter.alt` and
+`pnpm exec vitest run tree/l5/library-contracts/router.test.mjs` for
+the two-route bound. Both hosts in development and production on
+`bd1b10d8245d` and React 19.3.1 start on route 1. Settle route 2
+before navigation or after the first pending frame. Both orders
+publish route 1 with value 11 and pending true before revealing route 2
+with value 12. The five model steps are three publications, one
+navigation and one settlement. Peeks and drains must agree with the
+latest frame and consume no model steps.
+
+The alternate reaches 27 distinct states on everystate 0.4.7 and
+Java TLC 2.19. Each schedule rejects swapping in value 12 while
+route 1 remains visible, clearing pending early, replacing the retained
+page with fallback or completing on the obsolete route. All four
+invariants have faults checked at this bound.
+
 Follow the [setup guide](0001-project-setup.guide.md) for the pinned React
 build, then run `pnpm check libraries` for the profiles, public import check,
 mutants and trace matching. To see one raw router word, run the following
