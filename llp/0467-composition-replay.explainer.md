@@ -15,7 +15,7 @@ configured bounds and the caller premises below.
 
 | Pair | Disposition | Conditional closure |
 | --- | --- | --- |
-| AU | joint | [HiddenBatchComposition.RetainedBatch](../tree/l2/composition-replay/HiddenBatchComposition.tla#RetainedBatch) binds the hide cleanup's ordered batch to the same reducer owner and the first revealed value. |
+| AU | joint | [HiddenBatchComposition.RetainedBatch](../tree/l2/composition-replay/HiddenBatchComposition.tla#RetainedBatch) binds the actual hidden path and its cleanup batch to a hidden body entry for the same reducer owner and the first revealed value. |
 | EK | joint | [ReplayBatchComposition.OrdinaryAndReplay](../tree/l2/composition-replay/ReplayBatchComposition.tla#OrdinaryAndReplay) binds slot/dependency identities in the ordinary effect lists to the raw Strict Mode word, including the distinct replay suffix. |
 | EU | joint | [ReplayBatchComposition.OrdinaryBatch](../tree/l2/composition-replay/ReplayBatchComposition.tla#OrdinaryBatch) checks that the dispatch came from the named ordinary setup and that its measured batch accounts for the next frame. |
 | FK | joint | [ReplayBatchComposition.RefBoundary](../tree/l2/composition-replay/ReplayBatchComposition.tla#RefBoundary) checks one ref publication/layout pair per operation, with the attachment restored when mount replay drains. |
@@ -34,11 +34,13 @@ enclosing Activity boundaries makes the child invisible and records layout
 cleanup. The passive disconnect turn completes the hide log. One specified
 cleanup sends the ordered positive increments to the retained token. The
 caller admits the whole batch at one subsequent body entry while still
-hidden. Reveal displays that entry's value with the same token, reconnects
-both slots and records one owner value frame. The hide presentation change
-and the hidden body are outside the reducer frame count. The caller supplies
-that admission cut and that frame convention. No scheduler or lane implication
-is used to derive either. The Activity relation and reducer relation agree
+hidden. The invariant checks the recorded disconnect log against the actual
+mode path before reveal. The body turn requires that path and the observed
+visibility to agree that the owner is hidden. Reveal displays that entry's
+value with the same token, reconnects both slots and records one owner
+value frame. The hide presentation change and the hidden body are outside
+the reducer frame count. The caller supplies the admission cut and frame
+convention. The Activity relation and reducer relation agree
 because the former adds each increment and the latter folds the same ordered
 word with addition. The model computes the new cell from the pre-admission
 cell and checks it against the old mounted value and the cleanup's receipt.
@@ -138,10 +140,12 @@ and one reveal. The models check that weak fairness of their respective
 Next action suffices for termination. The caller owns that service,
 including delivery and eligibility to admit the recorded batch. Under
 [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111) this gives a
-conditional finite progress claim using weak fairness. An unrelated
-enabled action joining Next can leave an owed turn unserviced.
-The temporal controls add this exact interference near admission or
-reveal and find an infinitely repeating run.
+conditional finite progress claim using weak fairness. Each temporal
+control removes service fairness only at an enabled admission or reveal
+turn, leaving the transitions and other service obligations intact.
+The counterexample reaches that turn and stutters indefinitely. With
+all safety invariants enabled, each unfair model still exhausts for
+safety and its temporal check rejects the stuttering run.
 
 TLA tree/l2/composition-replay/ReplayBatchComposition.tla#EnabledTurn
 TLA tree/l2/composition-replay/ReplayBatchComposition.tla#Serviced
@@ -271,16 +275,20 @@ exhaustion.
 | HiddenBatchComposition.cfg | 20 | 20 |
 | HiddenBatchComposition.alt.cfg | 60 | 60 |
 
-The focused tests deliberately negate reachable witnesses in both
-profiles. The witnesses include replay layout dispatch, a sampled passive
-replay write before an additional frame, an ordinary passive dispatch
-without validation, a development root with Strict Mode disabled, and a
-retained inner Activity owner. The 14 mutations target callback
-omission, bad attribution, detached ref, outstanding debt, validation
-miscount, reordered action word, stale store publication, duplicate
-host receipt, reset or misaddressed owner, and disabled or starved
-service. The 12 safety controls exit 12. The two temporal controls
-exit 13.
+The focused tests deliberately negate 12 reachable witnesses across the
+four configurations. The witnesses include replay layout dispatch, a
+sampled passive replay write before an additional frame, an ordinary
+passive dispatch without validation, and a development root with Strict
+Mode disabled. For Activity they record the still-hidden inner owner
+after the passive cleanup batch runs and the first revealed value after
+a layout cleanup batch. The 15 mutations target cleanup while still
+visible, callback omission, bad attribution, detached ref, outstanding
+debt, validation miscount, reordered action word, stale store publication,
+duplicate host receipt, reset or misaddressed owner, and disabled or
+unfair service. The 13 safety controls exit 12. The two temporal controls
+exit 13 in the focused tests with every safety invariant enabled. The
+model selector also runs the repository's isolated check for each
+declared mutation.
 
 The same test file independently captures release React 19.3.1 on the
 headless mutation host. In development Strict Mode, the replayed

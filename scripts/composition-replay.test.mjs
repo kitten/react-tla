@@ -39,12 +39,15 @@ function check(profile, edit = source => source, properties) {
   });
 }
 
-test.each(profiles)('$label exhausts and services all histories', profile => {
-  const run = check(profile);
+function expectExhausted(run, profile) {
   expect(run.status, run.output).toBe(0);
   expect(run.output).toContain('No error has been found');
   expect(stateCounts(run.output)).toEqual({ generated: profile.states, distinct: profile.states });
   expect(run.output).toContain('0 states left on queue.');
+}
+
+test.each(profiles)('$label exhausts and services all histories', profile => {
+  expectExhausted(check(profile), profile);
 });
 
 function matchProperty(run, property, kind = 'INVARIANT') {
@@ -55,13 +58,23 @@ function matchProperty(run, property, kind = 'INVARIANT') {
 test.each([...hiddenMutants, ...replayMutants])('$name violates $property', mutant => {
   const config = mutant.config ?? mutant.file.replace(/\.tla$/, '.cfg');
   const profile = profiles.find(entry => join(folder, config) === entry.config);
-  const kind = readConfig(read(profile.config)).properties.get(mutant.property);
+  const { properties } = readConfig(read(profile.config));
+  const kind = properties.get(mutant.property);
   expect(kind).toBeDefined();
-  const run = check(profile, source => {
+  const edit = source => {
     expect(source.split(mutant.find)).toHaveLength(2);
     return source.replace(mutant.find, () => mutant.replace);
-  }, [kind + ' ' + mutant.property]);
+  };
+  const safety = kind === 'PROPERTY'
+    ? [...properties].filter(([, section]) => section === 'INVARIANT').map(([name]) => 'INVARIANT ' + name)
+    : [];
+  if (kind === 'PROPERTY') expectExhausted(check(profile, edit, safety), profile);
+  const run = check(profile, edit, [...safety, kind + ' ' + mutant.property]);
   matchProperty(run, mutant.property, kind);
+  if (mutant.waitAt) {
+    expect(run.output).toContain(`pc |-> "${mutant.waitAt}"`);
+    expect(run.output).toMatch(/\bStuttering\b/i);
+  }
 });
 
 const witnesses = [
@@ -87,11 +100,19 @@ const witnesses = [
         's.receipt = NoReceipt /\\ Len(s.publications) = 1',
     },
   ]),
-  ...profiles.filter(profile => profile.name === 'HiddenBatchComposition').map(profile => ({
-    profile, label: 'a cleanup batch reaches the same owner on an inner boundary reveal',
-    condition: 'h.pc = "done" /\\ h.boundary = Depth /\\ h.receipt.callback.site = "layout" /\\ ' +
-      'h.admitted = h.input /\\ h.publications[2].owner = h.publications[1].owner',
-  })),
+  ...profiles.filter(profile => profile.name === 'HiddenBatchComposition').flatMap(profile => [
+    {
+      profile, label: 'a cleanup batch runs for the hidden inner owner before reveal',
+      condition: 'h.pc = "reveal" /\\ h.boundary = Depth /\\ h.modes[Depth] = "hidden" /\\ ~h.shown /\\ ' +
+        'h.receipt.callback.site = "passive" /\\ h.admitted = h.input /\\ Len(h.publications) = 1 /\\ ' +
+        'Len(h.entries) = 1 /\\ h.entries[1].owner = h.publications[1].owner',
+    },
+    {
+      profile, label: 'a cleanup batch reaches the same owner on an inner boundary reveal',
+      condition: 'h.pc = "done" /\\ h.boundary = Depth /\\ h.receipt.callback.site = "layout" /\\ ' +
+        'h.admitted = h.input /\\ h.publications[2].owner = h.publications[1].owner',
+    },
+  ]),
 ];
 
 test.each(witnesses)('$profile.label reaches $label', ({ profile, condition }) => {
