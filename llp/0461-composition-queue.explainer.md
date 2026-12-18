@@ -308,13 +308,13 @@ binding conditions. This pilot is an internal check and supplies
 no additional automatic audit discharge.
 
 All six rows have bounded or conditional proofs at the scope stated.
-A combined React correspondence result remains open. The earlier
-QueueSearch replay supports the interruption and application
-observations described in [LLP 0449](0449-action-queue.explainer.md#r-378).
-A claim about this joint model's root frame, reader observations,
-effect logs or lifecycle atomicity on React requires a matching
-observer trace. Its synthetic chain, stable root payload, store
-token, host turns and form variant are caller fixtures.
+[R-402](0462-composition-root.explainer.md#r-402) checks two joint React histories
+for the primary queue word through reservation, mutation, root publication
+and effect service. The earlier QueueSearch replay supplies separate
+interruption and application observations in
+[LLP 0449](0449-action-queue.explainer.md#r-378). The runtime checks project
+one effect owner and a last-action field. The synthetic reader pair, store
+token, additional effect position and form variant remain caller fixtures.
 
 ## Verification and completion
 
@@ -343,3 +343,82 @@ layout and loss of each of the three service assumptions. Each
 fails at its named property. The two passing profile rows and
 the named mutant verdicts are available in the timing output for
 the [bound ledger](../conformance/composition-bound-evidence.ndjson).
+
+## Pinned lanes
+
+<a id="pinned-lanes"></a>
+
+QueueSearch uses the selected task lane to capture or continue a
+ticket and expands its modeled entanglement only when it captures a
+new ticket. QueueComposition carries that choice through its existing
+walk and publication. The paused stack retains the task lane even when
+its render includes a second class. An urgent arrival can supersede the
+paused task. An arrival after seal leaves the captured classes and cut
+intact. The linked profile assumes the two live transition lanes have
+already been entangled. The single-lane profile needs no relation
+between queues.
+
+The default mapping gives the first deferred dispatch the lower lane bit
+and therefore priority. The wrapped alternate keeps both dispatch IDs
+and their order, and makes the second dispatch higher priority. The
+finite selector uses bits 256 and 512 as representatives ordered by
+priority. At the React pin, dispatches across the ring boundary can
+receive 131072 then 256. Only the ordering within this two-lane domain
+matters to the checked branch. The dispatch ID remains the queue order
+even when the second dispatch leads the task.
+
+The ordinary single-root path here has fresh work, no suspended lane
+and no forced sync transition flush. The selector probe also covers
+fresh work taking precedence over pinged work, the prewarm fallback,
+and the pending-commit restriction on prewarming. The synthetic pending
+commit and source suspension cases are selector controls. Sealed offer
+retention remains the model's host premise. The pinned development
+bundle supplies executable selector and entanglement results. See
+[the probe](../scripts/joint-lanes/joint-lanes.test.mjs).
+
+TLA tree/l1/concurrent-updates/QueueSearch.tla#PinnedLaneTurns
+TLA tree/l2/composition-queue/QueueComposition.tla#JointPinnedLaneTurns
+
+The scoped check drains each profile with the original properties and the
+lane-turn assertion. Generated and distinct states are:
+
+| Caller | One transition | Linked, ordinary | Linked, wrapped |
+| --- | ---: | ---: | ---: |
+| QueueSearch | 1036 / 1036 | 1084 / 1084 | 1084 / 1084 |
+| QueueComposition | 3640 / 3160 | 4056 / 3448 | 4056 / 3448 |
+
+Run `pnpm test scripts/joint-lanes`. In the linked queue and cohort
+profiles, an independent paused-state assertion requires the first
+dispatch to lead in ordinary order and the second to lead at wrap. A
+separate witness requires reaching the pause in each order. The
+state counts alone would not distinguish the two. The oracle rejects reversed priority,
+lost continuation, merged fresh and pinged work, and lost expansion.
+These are model faults in the controls under R-400.
+
+## R-400
+
+Model error when a joint caller's symbolic class admissibility is used
+as exact React lane selection. A legal deferred pair in the queue
+contract can name either member as leader. For a fixed root mask, the
+pinned selector chooses the higher-priority transition update lane
+before inspecting the supplied entanglement. The task lane and the
+expanded render set have separate observations. The original symbolic
+envelopes remain evidence for the abstract callers under their stated
+premises. The production joint choices and the bounded correspondence
+probe in this section supply the missing selection check.
+
+## R-401
+
+Intended internal behavior at the pinned source. Transition update lane
+allocation wraps after the tenth slot. Ranked bitmasks can therefore
+select the second dispatch as task leader. React also consults fresh
+work before pinged work and preserves unsuspended in-progress work
+when the ordinary candidate has no greater priority. The comments and
+code in `ReactFiberLane.js` (`getNextLanes`, `getEntangledLanes` and
+`claimNextTransitionUpdateLane`) and their callers in
+`ReactFiberRootScheduler.js` and `ReactFiberWorkLoop.js` establish those
+decisions at the pin. The probe executes the built selector against
+all ten adjacent transition update lane pairs, including the wrap, and
+checks selection and entanglement expansion separately. The black-box
+release version checks identify the replay input. They supply no
+private release selector equation.

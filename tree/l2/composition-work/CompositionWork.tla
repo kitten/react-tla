@@ -13,10 +13,11 @@ N == INSTANCE ExternalStoreContract WITH Snapshots <- {"zero", "one"}, Subscript
 J == INSTANCE ContextContract WITH MaxFibers <- 2, Contexts <- {"ctx"}, InitialContext <- "ctx",
      Values <- {0, 1}, DefaultValue <- 0
 M == INSTANCE MemoContract
+LanePolicy == INSTANCE JointLanePolicy
 
 Sync == "sync"
 Classes == {Sync} \cup DeferredClasses
-ASSUME MaxInputs \in Nat /\ ProviderClass \in Classes
+ASSUME MaxInputs \in Nat /\ ProviderClass \in Classes /\ DeferredClasses \subseteq {"d", "linked"}
 
 queue == <<requests, acknowledged, value, calculations>>
 context == <<placed, kind, ctx, above, shown, earlier, reading, revised>>
@@ -74,11 +75,22 @@ Pending ==
   \cup (IF offered.provider > served.provider THEN {ProviderClass} ELSE {})
   \cup (IF offered.notice > served.notice \/ offered.parent > served.parent THEN {Sync} ELSE {})
 
+FirstLane == "d"
+WrappedFirstLane == "linked"
+SecondLane == CHOOSE lane \in {"d", "linked"} : lane # FirstLane
+Leaders(pending) == LanePolicy!Pick(pending, {}, FirstLane, SecondLane)
+\* The original envelope is also checked through a local configuration
+\* override. The default chooses through React's fixed lane order.
+EnvelopeLeaders(pending) == IF Sync \in pending THEN {Sync} ELSE pending
+RenderSets(pending, root) ==
+  {LanePolicy!Expand({root}, linked) : linked \in {{}, pending \cap DeferredClasses}}
+
 \* Reserve and seal in the same step. The caller can receive further inputs
 \* after this point, but these cannot move the captured boundary.
 Reserve(root, links, body) ==
   /\ ticket.cut = 0
-  /\ S!AdmissibleSelection(Pending, {root}, links)
+  /\ root \in Leaders(Pending)
+  /\ {root} \cup links \in RenderSets(Pending, root)
   /\ LET selected == {root} \cup links
          through == used + 1
          takeProvider == ProviderClass \in selected /\ offered.provider > served.provider
@@ -120,8 +132,9 @@ Resolve ==
                 /\ UNCHANGED offered
   /\ UNCHANGED <<used, delivery, live>>
 
-ChooseCut == \E root \in Pending, links \in SUBSET DeferredClasses, body \in BOOLEAN :
-  Reserve(root, links, body)
+ChooseCut == \E root \in Leaders(Pending) :
+  \E classes \in RenderSets(Pending, root), body \in BOOLEAN :
+    Reserve(root, classes \ {root}, body)
 
 Next ==
   IF ~placed THEN Place
@@ -138,6 +151,11 @@ Publishing == commits' # commits
 TicketIsolation ==
   /\ (Opening \/ Closing => UNCHANGED used)
   /\ (ticket.cut > 0 /\ ~Closing => UNCHANGED ticket)
+
+\* @ref LLP 0473#pinned-lanes
+PinnedLaneTurns ==
+  [][Opening => /\ ticket'.root \in Leaders(Pending)
+                /\ ticket'.classes \in RenderSets(Pending, ticket'.root)]_vars
 
 CapturedProvider(selected) == IF ProviderClass \in selected /\ served.provider < offered.provider
                               THEN offered.token ELSE shown[1]
@@ -240,9 +258,9 @@ EnabledTurns ==
   IN /\ Pending = expected
      /\ IF ~placed THEN ENABLED (Next /\ placed')
         ELSE IF ticket.cut > 0 THEN ENABLED (Next /\ Closing /\ UNCHANGED used)
-        ELSE \A root \in expected, links \in SUBSET DeferredClasses :
-          S!AdmissibleSelection(expected, {root}, links) =>
-            ENABLED (Next /\ Opening /\ ticket'.root = root /\ ticket'.links = links)
+        ELSE \A root \in Leaders(expected) :
+          \A classes \in RenderSets(expected, root) :
+            ENABLED (Next /\ Opening /\ ticket'.root = root /\ ticket'.classes = classes)
 
 \* @ref LLP 0473#b6
 BailoutOffered ==

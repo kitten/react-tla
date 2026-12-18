@@ -352,7 +352,7 @@ The next free question is Q90.
 | Q114 | <a id="q114"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q114: promote all six groups to joint public guarantees, each conditional on its listed premises, matching how Q110 and Q111 widened the surface”. | [Bounded joint profiles and their component projections](0458-joint-profiles.guide.md). |
 | Q115 | <a id="q115"></a>Phil, 18 Dec 2026, 08:21–08:29 GMT. “Q115: the audit may discharge a joint premise only when a composition exactly matches one of the six promoted groups and every listed premise is supplied; anything else keeps the notice”. | [This replaces the earlier two environment exemptions](0458-joint-profiles.guide.md). |
 | Q116 | <a id="q116"></a>Phil, 18 Dec 2026, 09:03–09:07 GMT. Close the [measured gaps](0459-composition-assessment.guide.md) across 253 contract pairs. Start with the eight pilot families and re-estimate after commit and queue. | Prove the composition premises or provide a bounded joint check. Rule any residuals. Preserve Q111, Q111a, Q114 and Q115. See the [pair register and strict gate](0476-composition-coverage.guide.md). |
-| Q117 | <a id="q117"></a>Phil, 18 Dec 2026. Show every allowed failure class, its ruling or question, witnesses per configuration and totals in gate summaries and final or round reports citing the gate. | [Gate reporting](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report) preserves grading, allowances and model bounds. |
+| Q117 | <a id="q117"></a>Phil, 18 Dec 2026. Show every allowed failure class, its ruling or question, witnesses per configuration and totals in gate summaries and final or round reports citing the gate. | [Gate reporting](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report) preserves grading, allowances and model bounds. Step 2 retains [queue and root](0462-composition-root.explainer.md#runtime-correspondence), [registration](0019-external-store.explainer.md#b5), [reader](0463-composition-store.explainer.md#b4) and [write fence](0464-composition-resource.explainer.md#r-408) correspondence. Further sweeps and wider model bounds await the tla-ts upgrade. |
 
 The next free question is Q118. Skip Q120, which is already allocated.
 
@@ -563,8 +563,16 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-394](0458-joint-profiles.guide.md#r-394),
 [R-395](0468-composition-discharge.guide.md#r-395),
 [R-396](0468-composition-discharge.guide.md#r-396),
-[R-397](0468-composition-discharge.guide.md#r-397), and
-[R-398](0476-composition-coverage.guide.md#r-398).
+[R-397](0468-composition-discharge.guide.md#r-397),
+[R-398](0476-composition-coverage.guide.md#r-398),
+[R-400](0461-composition-queue.explainer.md#r-400),
+[R-401](0461-composition-queue.explainer.md#r-401),
+[R-402](0462-composition-root.explainer.md#r-402),
+[R-403](0462-composition-root.explainer.md#r-403),
+[R-404](0462-composition-root.explainer.md#r-404),
+[R-405](0463-composition-store.explainer.md#r-405),
+[R-408](0464-composition-resource.explainer.md#r-408), and
+[R-409](0464-composition-resource.explainer.md#r-409).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -657,16 +665,16 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 15 |
 | UNDOCUMENTED | 18 |
-| INTENDED | 69 |
+| INTENDED | 73 |
 | Q69 checked bound | 98 |
-| MODEL-ERROR | 53 |
-| CONTRACT-VIOLATION | 5 |
+| MODEL-ERROR | 56 |
+| CONTRACT-VIOLATION | 6 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **291** |
+| **Total** | **299** |
 
 ### REACT-BUG
 
@@ -784,6 +792,10 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-390](0455-cache-observations.explainer.md#r-390) | Dependency, ref and comparator observations. | Separate cache restoration and comparator faults. |
 | [R-391](0456-scheduler-environment.explainer.md#r-391) | Conditional root choice and service. | Check transfer and cancellation separately from progress. |
 | [R-394](0458-joint-profiles.guide.md#r-394) | Six conditional joint profiles. | Require one exact binding and every listed premise. |
+| [R-401](0461-composition-queue.explainer.md#r-401) | Transition lane wrap and continuation. | Follow the pinned selector on the represented masks. |
+| [R-402](0462-composition-root.explainer.md#r-402) | Sync interruption before or during commit. | Match the yielded draft, queue copies and both publication receipts. |
+| [R-403](0462-composition-root.explainer.md#r-403) | Keyed replacement. | Match both frames and the attachment windows. |
+| [R-409](0464-composition-resource.explainer.md#r-409) | Fenced writes and recovery. | Distinguish first-frame freshness from a later repair. |
 
 ### Q69 checked bound
 
@@ -945,6 +957,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-395](0468-composition-discharge.guide.md#r-395) | Idle ref publication. | Synchronize the mutation and layout steps. |
 | [R-396](0468-composition-discharge.guide.md#r-396) | Completion without readiness. | Require a separate ready sample. |
 | [R-397](0468-composition-discharge.guide.md#r-397) | Coherent batch with one reader. | Require both actual root slots. |
+| [R-400](0461-composition-queue.explainer.md#r-400) | Symbolic eligibility used as exact selection. | Rank the task before expanding entanglement. |
+| [R-404](0462-composition-root.explainer.md#r-404) | Altered linked histories. | Reject the wrong leader and the wrong first receipt separately. |
+| [R-405](0463-composition-store.explainer.md#r-405) | Coherent rows without the actual reads. | Bind each row to a fresh ordered occurrence. |
 
 ### CONTRACT-VIOLATION
 
@@ -955,6 +970,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-371](0446-store-boundary.explainer.md#r-371) | Legend-State binding schedules. | Observe hook-order errors and falsy or rejected payloads left on fallback. |
 | [R-374](0447-store-attempt.explainer.md#r-374) | Planted hydration listener leak. | Reject abandoned tracking after recovery. |
 | [R-381](0450-evidence.guide.md#r-381) | Conditional hook schedules. | Separate diagnostics, exceptions and listener leaks. |
+| [R-408](0464-composition-resource.explainer.md#r-408) | Renderer writes during commit preparation. | Enforce the caller write fence through publication. |
 
 ### Contract qualification
 

@@ -32,9 +32,9 @@ attempt, `CaptureUsesSubmissionCut` compares the stored cut with one plus
 the pre-step ledger length, including the first capture that a paused
 arrival later discards. A ticket with the same owner keeps its cut across
 other steps. Selection considers still-unfinished work at that cut.
-`AdmissibleSelection` checks sync priority or one
-deferred root choice with the other eligible deferred class linked in the
-alternate. The first deferred walk begins one unit and pauses. An urgent
+The [pinned lane policy](#pinned-lanes) selects the task leader and expands
+the linked class for the alternate. `AdmissibleSelection` independently
+checks the class contract. The first deferred walk begins one unit and pauses. An urgent
 arrival here blocks resume and uses `RenderPhaseContract!Restart` to
 replace the walk and capture a fresh sync cut. The abandoned attempt
 loses publication rights and its submissions remain eligible later. In
@@ -258,7 +258,7 @@ pnpm check --only CompositionCohort --only CompositionCohort.alt --timings --tim
 
 Both profiles check four state invariants, two action safety properties
 and `Serviced`. The primary explored 500 generated and 303 distinct
-states. The alternate explored 1,210 generated and 724 distinct states.
+states. The alternate explored 581 generated and 349 distinct states.
 Of the eleven isolated controls, three use the alternate. The early-resume
 control fails immediately after resuming with sync outstanding. A second
 control drops the linked
@@ -296,3 +296,29 @@ the initial state included in the counts below.
 
 React pin `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` is the repository
 context for this check. Verification here used the abstract caller only.
+
+## Pinned lanes
+
+<a id="pinned-lanes"></a>
+
+Cohort captures the task lane from the live root mask and expands the
+render set with the supplied transition entanglement. The linked
+alternate's two participants can share a render while only one leads
+the task. On restart the paused task lane participates in selection.
+An urgent lane preempts it, while a plain resume keeps the lane and the
+captured render set. The branch after seal retains its original
+publication. Waiting for a modeled reply concerns the cohort's result
+and ownership. It does not set a React root suspension bit in this
+projection. The ordinary and wrapped allocations retain each original
+deferred leader across the two fixed rank profiles, with the same
+member IDs, stale-reply and sealed-cut checks. The original envelope
+is checked separately and still permits a different eligible leader
+on successive captures. See
+[LLP 0461](0461-composition-queue.explainer.md#pinned-lanes).
+
+TLA tree/l2/composition-cohort/CompositionCohort.tla#PinnedLaneTurns
+
+Generated and distinct state counts are 500 / 303 in the primary profile,
+581 / 349 in the ordinary alternate and 581 / 349 in the wrapped
+alternate. The original alternate envelope reaches 1210 generated and 724 distinct states.
+All four checks drain. Run `pnpm test scripts/joint-lanes`.

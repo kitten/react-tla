@@ -281,6 +281,19 @@ describe('exported result summaries and model-check markers', () => {
     });
     expect(formatReportSummary(genSummary)).not.toContain('R-999');
 
+    // With only a duplicate ID, the allowed ruling is known but its witness count is not.
+    const single = genPair[0];
+    const multiple = { ...single, counterexamples: [
+      ...single.counterexamples, { sequence: ['value'], position: null, ruling: 'R-158' },
+    ] };
+    for (const checks of [[single, multiple], [multiple, single]]) {
+      const ambiguous = summarizeReport({ checks, unexpected: [genId] });
+      expect(ambiguous).toMatchObject({
+        allowedFails: 1, unexpectedFails: 1, rulingCounts: { 'R-158': 1 }, allowedFailureClasses: [],
+      });
+      expect(formatReportSummary(ambiguous)).not.toContain('allowed witnesses:');
+    }
+
     // Manually constructed unexpected array with ambiguous duplicate IDs does not guess or leak rulings
     const manualAmbiguous = summarizeReport({
       checks: [

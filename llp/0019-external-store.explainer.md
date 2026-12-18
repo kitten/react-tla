@@ -69,6 +69,66 @@ TLA tree/l0/external-store/ExternalStore.tla#ReviewRejectsStale
 TLA tree/l0/external-store/ExternalStore.tla#RejectedCandidateNotPublished
 TLA public/contracts/ExternalStoreContract.tla#PublicReview
 
+#### Store registration during a client render
+
+The [registration fixture](../scripts/store-registration/capture.mjs)
+uses two mounting readers, one concurrent mutation root, stable getter
+and subscribe identities per slot, and at most one silent write from
+`v0` to `v1`. It runs in development and production on React pin
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` (runtime 19.3.0) and the
+19.3.1 release. The pin records calls to `pushStoreConsistencyCheck`,
+the before/current comparison, and the saved snapshot checked during
+passive work. The release records getter calls, render results, host
+publications and listener edges through the public hook and mutation
+host. The scheduler mock yields after the left reader.
+
+| Schedule | Read and listener evidence | Host publications before removal |
+| --- | --- | --- |
+| Stable Transition | Both readers capture `v0`. Both checks match. Listeners install after publication. | `[v0,v0]` |
+| Write at the yield | Zero listeners at the write. The first attempt reads `[v0,v1]`. Review sees `v0` against `v1`, and the retry reads both slots again. | `[v1,v1]` |
+| Blocking mount, write in layout | No render-time check on the pin. Zero listeners at the write. Each subscription is followed by a getter read of `v1` against the saved `v0`. | `[v0,v0]`, `[v1,v1]` |
+| Transition with a pending resource | Both speculative readers capture `v0`, with zero subscriptions while waiting. The previous view stays visible. A write while waiting precedes fulfillment and new captures of `v1`. | previous, `[v1,v1]` |
+| Transition with an already-ready resource | A write between the two reads makes a mixed candidate. Review rejects it before the resource result and reader pair publish. | previous, `[v1,v1]` |
+
+The [trace test](../scripts/store-registration/registration.test.mjs)
+replays the first two schedules through `StoreCut`'s Read, Review,
+Seal and Publish actions. Each slot has a registered sample and the
+publication carries the observed host pair. `StoreCut` combines the
+blocking retry into Seal. For the ready-resource write, the test replays
+the left read, write, observed ready result (Settle), right read, Retry,
+both new reads and Commit in `CompositionResource`. The retry observes
+the same fulfilled value. The host records its payload independently
+of the component result. A planted old payload with both correct reader
+values violates the commit correspondence and is rejected at Commit.
+For the pending resource, writes and readiness
+advance while the previous view remains visible. The projection offers
+only the new reads after fulfillment to the completion join. The raw
+trace separately checks the speculative captures and absent listeners.
+The model's `listening` input enables its notification action. This
+silent-write projection takes no Notify action and supplies no evidence
+for modeling physical subscription ownership with that input. A
+single-slot projection of the layout write also replays B4 in
+`ExternalStoreEnvironment`.
+
+These schedules are INTENDED under B2, B4 and B5. The source selects
+render-time checks by render lanes and executes the comparison as part
+of completing concurrent work. The passive store instance effect
+saves the rendered inputs and checks for a missed update. This
+evidence concerns mounting readers on these schedules. R-001 continues
+to qualify silent writes with an unchanged, unsampled reader.
+
+The planted pin variant runs the comparison and ignores its failed
+result. It publishes `[v0,v1]` before the passive repair publishes
+`[v1,v1]`. Both composition traces reject the first publication
+after accepting the preceding model actions. This is an induced
+CONTRACT-VIOLATION. Replacing the hook with a passive subscription
+that skips the refresh leaves the layout-gap fixture at `[v0,v0]`.
+That caller violates B4 if used as a substitute for the hook. Both
+controls exercise live renderers. The projection ends at publication
+for the composition joins. The layout-gap witness exercises B4 on a
+separate blocking render. This evidence leaves the final write fence
+in the composition models in place.
+
 <a id="b6"></a>
 ### B6: Read the server snapshot before switching to the live store
 
@@ -114,6 +174,9 @@ TLA tree/l0/external-store/ServerSnapshot.tla#LiveSubscription
 - COMMENTED B6, `Source packages/react-server/src/ReactFizzHooks.js:627@bd1b10d8245d`.
 - COMMENTED B6, `Source packages/react-reconciler/src/ReactFiberHooks.js:1720@bd1b10d8245d`.
 - COMMENTED B6, `Source packages/react-reconciler/src/ReactFiberHooks.js:1922@bd1b10d8245d`.
+- B5 pinned source locations for the fixture are `ReactFiberHooks.js`
+  (lines 1767, 1896, 1922 and 1945) and `ReactFiberWorkLoop.js`
+  (lines 1198 and 1703) under `packages/react-reconciler/src`.
 
 - `Docs useSyncExternalStore#caveats`.
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:1636@f732f2ad70f3` and
@@ -195,6 +258,12 @@ release stack in development and production on both host types. The pin
 records review entry, compared samples, listener and refresh inputs, and sync
 requests. Release evidence uses only reader, subscription and host
 observations.
+
+Run `pnpm exec vitest run scripts/store-registration/registration.test.mjs`
+for the registration traces and live controls. For raw JSON in either
+mode run `NODE_ENV=production pnpm exec node scripts/store-registration/capture.mjs main production`.
+Use `release` for the black-box build or append `ignore-review` for the
+planted pin variant.
 
 <!-- Ruling records -->
 

@@ -19,6 +19,7 @@ Sync == "sync"
 Deferred == IF Participants = 1 THEN {"d1"} ELSE {"d1", "d2"}
 Urgent == Participants + 2
 ParticipantIds == 2..(Urgent - 1)
+LanePolicy == INSTANCE JointLanePolicy
 P == INSTANCE RenderPhaseContract WITH MaxSize <- Span, DeferredClasses <- Deferred
 AppendId(word, call) == Append(word, call.id)
 Q == INSTANCE UpdateQueueContract WITH InitialValue <- <<>>, Apply <- AppendId,
@@ -65,21 +66,40 @@ Issue ==
 LiveAt(cut, doneIds) == (1..(cut - 1)) \ doneIds
 ClassesOf(ids) == UNION {queue[i].classes : i \in ids}
 SelectedIds(ids, classes) == {i \in ids : queue[i].classes \cap classes # {}}
-Selection(root, live) == IF root = Sync THEN {Sync} ELSE ClassesOf(live) \cap Deferred
+\* Both pending transition classes are linked by the alternate caller.
+\* A paused stack keeps its task lane, distinct from its captured classes.
+LanePending == ClassesOf(LiveAt(Len(queue) + 1, completed))
+LaneWip == IF phase = "paused" THEN {slot.root} ELSE {}
+FirstLane == "d1"
+WrappedFirstLane == "d2"
+SecondLane == IF FirstLane = "d1" THEN "d2" ELSE "d1"
+LanePick == LanePolicy!Pick(LanePending, LaneWip, FirstLane, SecondLane)
+\* Test-only configuration override for the original symbolic envelope.
+EnvelopePick ==
+  IF Sync \in LanePending THEN {Sync}
+  ELSE IF LaneWip # {} THEN LaneWip ELSE LanePending
+LaneTurn ==
+  /\ (attempt' # attempt =>
+        /\ LanePick = {slot'.root}
+        /\ slot'.classes = LanePolicy!Expand(LanePick, LanePending \cap Deferred)
+        /\ (phase = "paused" => LanePick # LaneWip))
+  /\ (phase = "paused" /\ phase' = "open" /\ attempt' = attempt =>
+        LanePick = LaneWip)
+
+Selection(root, live) == LanePolicy!Expand({root}, ClassesOf(live) \cap Deferred)
 Capture(root) ==
   LET cut == Len(queue) + 1
       live == LiveAt(cut, completed)
       classes == Selection(root, live)
   IN [NoSlot EXCEPT !.owner = attempt + 1, !.cut = cut, !.root = root,
                     !.classes = classes, !.ids = SelectedIds(live, classes)]
-DueSync == Sync \in ClassesOf(LiveAt(Len(queue) + 1, completed))
-Preempt == phase = "paused" /\ DueSync
+Preempt == phase = "paused" /\ LanePick # LaneWip
 
 PermitYield == 1 \in completed /\ P!SetYield(TRUE) /\ UNCHANGED workVars
 Start ==
   /\ slot = NoSlot /\ Rest
   /\ Len(queue) = 1 \/ (Len(queue) >= Urgent - 1 /\ yieldFlag)
-  /\ \E root \in IF DueSync THEN {Sync} ELSE ClassesOf(LiveAt(Len(queue) + 1, completed)) :
+  /\ \E root \in LanePick :
        /\ P!Start(root, Span)
        /\ slot' = Capture(root)
   /\ UNCHANGED <<dropped, staleDelivered>>
@@ -87,8 +107,10 @@ ReplyFor(work) ==
   [owner |-> work.owner, ids |-> work.ids,
    payload |-> CHOOSE i \in work.ids : \A j \in work.ids : j <= i]
 Restart ==
-  /\ Preempt /\ P!Restart(Sync, Span)
-  /\ dropped' = ReplyFor(slot) /\ slot' = Capture(Sync)
+  /\ Preempt
+  /\ \E root \in LanePick :
+       /\ P!Restart(root, Span)
+       /\ dropped' = ReplyFor(slot) /\ slot' = Capture(root)
   /\ UNCHANGED staleDelivered
 Walk ==
   /\ begun = 0 \/ ~FirstDeferred \/ slot.paused
@@ -163,6 +185,9 @@ Host == (Render \/ Publish \/ CommitTail) /\ UNCHANGED arrival
 Replies == Network /\ UNCHANGED arrival
 Next == Arrivals \/ Host \/ Replies
 Spec == Init /\ [][Next]_vars /\ WF_vars(Arrivals) /\ WF_vars(Host) /\ WF_vars(Replies)
+
+\* @ref LLP 0475#pinned-lanes
+PinnedLaneTurns == [][LaneTurn]_vars
 
 Eligible(work, doneIds) ==
   LET live == LiveAt(work.cut, doneIds)

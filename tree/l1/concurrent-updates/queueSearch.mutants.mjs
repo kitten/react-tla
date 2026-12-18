@@ -4,7 +4,7 @@ const change = (name, property, find, replace, alternate = false) =>
 
 export default [
   change('let the preempted ticket publish before the sync cut', 'Ticketed',
-    'work.stage = "paused" /\\ Sync \\notin Pending', 'work.stage = "paused"'),
+    'work.stage = "paused" /\\ LanePick = LaneWip', 'work.stage = "paused"'),
   change('collapse the two sealed input windows', 'Ticketed',
     'arrival = "sealed" -> work.stage = "sealed" /\\ ~committing',
     'arrival = "sealed" -> committing'),

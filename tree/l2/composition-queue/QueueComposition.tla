@@ -157,6 +157,9 @@ ReservationCut ==
             /\ walkPhase' = "unwound" /\ work' = W!None /\ UNCHANGED <<q, commits, recorded>>)
     ]_jointVars
 
+\* @ref LLP 0461#pinned-lanes
+JointPinnedLaneTurns == [][LaneTurn]_jointVars
+
 \* @ref LLP 0461#b3
 MutationReceipt ==
   [][ /\ (opened' > opened => /\ committing' /\ work.stage = "sealed"

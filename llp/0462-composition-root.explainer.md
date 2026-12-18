@@ -109,7 +109,10 @@ are outside this pilot's synthetic fixed-input observation. The
 [sealed ticket observations](0451-commit-observations.explainer.md#b1) give
 the nearby React evidence and its scopes. A root frame is an observation at
 publication. Mutation cleanup callbacks may see intermediate host state.
-Model paint records a paint opportunity. The pilot has no new host replay.
+Model paint records a paint opportunity. [R-403](#r-403) checks the two
+publications of the replacement word on a React mutation host, and
+[R-402](#r-402) checks the queue pilot's connection from lane selection
+through root receipt and commit service.
 
 ## Boundary contract
 
@@ -284,3 +287,155 @@ The positive profiles exhaust with zero states left on queue.
 Pass `--timings-json .scratch/root-composition-timings.json` to the model
 command for the two profile keys, statuses and counts used in the bound
 ledger.
+
+## Runtime correspondence
+
+Run `pnpm exec vitest run scripts/joint-runtime` after installing the locked
+dependencies and preparing the pinned React build. The captures isolate the
+headless mutation renderer and Scheduler mock in development mode. The pin
+is `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. The loader checks the local
+React source HEAD and build stamp, and the test checks the pinned React
+bundle's actual `React.version` of `19.3.0`. The release capture uses the
+lockfile's `19.3.1` React with `0.34.0` reconciler and `0.28.0` Scheduler,
+without reading release fiber or hook queue internals.
+
+The two phase probes derive observation words from the existing model actions.
+They consume the captured rows in order along one path. An inverted
+invariant finds a path reaching the full length and settled end state.
+An inverted prefix invariant stops at a sampled phase boundary without
+requiring settlement. A bad word must exhaust the constrained graph
+with no witness. Parser errors, evaluation errors and timeouts fail
+the test. Unobserved internal actions can stutter through the monitor.
+Cleanup and publication can emit two rows from one model action,
+as can passive cleanup and setup.
+
+## R-402
+
+INTENDED. The [queue probe](../scripts/joint-runtime/QueueRuntimeTrace.tla)
+checks the [primary joint queue pilot](0461-composition-queue.explainer.md)
+with `Linked = FALSE`, passive debt, two numbered updates and a two-node
+render chain. The application remains idle. The first update appends 1
+inside `startTransition`. A Scheduler slice yields after the retained
+reducer owner reads the draft `[1]`, with the host frame still empty.
+The second update appends 2 at discrete priority, either while the
+transition is paused or from the first `prepareForCommit` callback.
+
+| Sync dispatch | Pin render masks | Published frames on both builds | Intermediate queue at the pin |
+| --- | --- | --- | --- |
+| While paused | 256, 2, 256 | `[2]`, then `[1,2]` | At the sync layout, base state `[]` retains update 1 at lane 256 and a replay copy of update 2 at lane 0. The root still owes lane 256. |
+| During commit preparation | 256, 256, 2 | `[1]`, then `[1,2]` | At the first layout, base state `[1]` has an empty base queue and the root owes lane 2. The resumed draft belongs to the first attempt. |
+
+The [capture](../scripts/joint-runtime/queue-capture.mjs) uses React's
+scheduling profiler to record dispatch, render and commit masks. It samples
+the yielded and claimed work-in-progress hook, separately samples the
+committed hook at layout, and reads the root's pending mask after each dispatch,
+after yield and at layout. The queue view derives the committed base from
+the first skipped ID in the captured cut. The remaining queue keeps the
+original lane for skipped IDs and uses the unconditional lane for later
+included IDs. At the pin this follows the skip and `NoLane` clone branches
+of `updateReducerImpl` in `ReactFiberHooks.js`. In `ReactFiberWorkLoop.js`,
+`markRootFinished` removes the completed lanes before commit preparation.
+The monitor therefore projects pending classes at an in-window submission
+with the claimed class excluded. The host's `resetAfterCommit` sees the
+new host frame before React assigns the finished fiber to `root.current`.
+Layout samples the newly current fiber. The release comparison uses
+the reducer value, host props and effect callbacks at these boundaries.
+
+In each history the begin row matches the sealed batch, the publication row
+matches its batch and root context, and layout matches the published root
+receipt IDs and frame. The host's last-action field supplies the restricted
+context observation. Render start matches the class and attempt at reservation.
+The monitor also checks `SchedulerEnvironment!RootChoice` on that same
+transition, as in `QueueComposition#ReservationCut`. Reservation uses
+the [ranked selector](0461-composition-queue.explainer.md#pinned-lanes).
+A repeated profiler lane alone cannot identify a continuation. On both
+builds the fixture numbers every invocation of Panel after the mount
+and carries its number through the host props. Both words yield at
+invocation 1. With sync during preparation the two claim and publication
+numbers are 1 and 2. No new Panel invocation intervenes before the first
+claim, and the host installs the yielded draft. With sync at the pause
+the numbers are 2 and 3. These observations identify the Panel work
+in these traces without asserting identity of every fiber on the stack.
+There is one deferred bit, so distinct deferred grouping,
+entanglement, suspended lanes, expiration and task-heap policy lie beyond it.
+
+The controls retain the final frame while changing a first receipt,
+dropping service, changing the selected lane, retaining a lane on a replay
+copy, clearing a pending lane too early, substituting the canceled owner,
+using a new fiber frame at host reset, or moving dispatch or cleanup across
+the observed commit boundary. These planted contract violations are
+unreachable. A release control that moves dispatch immediately before
+prepare is admitted by the separate sealed-arrival path. The same frame
+word alone leaves these two late arrival windows ambiguous. The monitor
+uses the observed callback order to choose the path. Truncated prefixes
+reach their sampling points but fail the full-history check, applying
+[R-051](0015-commit-phase.explainer.md#r-051).
+
+The observer projects effects from the retained reducer owner and omits its
+bootstrap cleanups. Mutation cleanup is a callback observation, with no
+claim that the host was atomic while that callback ran.
+[R-072](0040-render-commit-cycle.explainer.md#r-072) applies. The synthetic
+second effect position, paired reader and store values, application
+continuations and model paint remain outside the capture. The transcript
+relates two exact schedules and carries no liveness claim.
+
+## R-404
+
+MODEL-ERROR for the two altered histories in the
+[linked interruption check](../scripts/joint-runtime/counter.test.mjs).
+The [monitor](../scripts/joint-runtime/LinkedRuntimeTrace.tla) uses the
+existing linked QueueComposition caller. It matches the complete
+ordered scheduler word and both mutation receipts at settlement. It
+requires one canceled ticket and all three applied IDs. This projection
+does not determine the relative order of unobserved host and scheduler
+actions. The phase probes above check those boundaries separately.
+
+On the development mutation host, dispatch A then B, yield and dispatch
+sync. The yield takes label 3, so the sync request has ID 3 and label
+4. The pin and 19.3.1 both publish the empty mount, then `4`, then
+`124` at counter positions 0 and 9. At the pin, position 0 assigns
+A and B lanes 256 and 512. Position 9 assigns 131072 and 256. The task
+starts on 256 in both cases and the hook renders both transition lanes.
+The sync task on lane 2 displaces the yielded task before commit. The
+root still owes both transition lanes after the first update commits.
+The next hook queue contains a lane-zero replay copy of request 3.
+Only the pin supplies private task and queue evidence. We infer
+cancellation from replacement of the yielded render before publication.
+
+At wrap, changing start, yield and cancellation together to name the
+first dispatch leaves all receipts intact but loses the witness.
+Publishing the deferred IDs first also loses the witness despite an
+unchanged drain. These altered histories contradict the pinned choice
+and observed receipts under [R-401](0461-composition-queue.explainer.md#r-401)
+and [R-402](#r-402). Neither is a React failure.
+
+## R-403
+
+INTENDED. The [root probe](../scripts/joint-runtime/RootRuntimeTrace.tla)
+checks the replacement word with two attempts, two publications, one real
+context read per render, one retained layout/passive owner and a keyed host
+child. It submits two serial deferred root updates. At claim the
+[capture](../scripts/joint-runtime/root-capture.mjs) records the proposed
+context/key and the currently published host row and held refs. At reset
+it records the new row and both object refs. At layout it records the row
+and checks that the attached object is the actual host child. At the pin,
+the render starter's ordinal also binds the claim, layout and passive
+callback to the same attempt.
+
+Both builds claim the first frame with the host empty, publish `(1,a)`
+with the ref clear, attach `a` during layout and service passive setup.
+The second claim observes `(1,a)` with `a` still attached. The replacement
+publication exposes `(2,b)` with both refs clear. Layout exposes `b`
+attached, and passive cleanup of context 1 precedes passive setup for
+context 2. The trace reaches the replacement publication prefix and the
+end of passive service. Replacing the claimed key while retaining the
+published key and making the incoming ref attach at publication are
+planted contract violations rejected on both builds. The early-attach
+control exercises the same boundary as [R-395](0468-composition-discharge.guide.md#r-395).
+
+The shape is one persistent effect owner with one keyed target at a time.
+The sampled key names map injectively to model child tokens in this word.
+The model's second context slot and both store slots are fixtures. Yield,
+discard, equal dependencies and the alternate remove word retain their
+model evidence. Paint is an abstract service step in the witness and
+has no runtime sample.

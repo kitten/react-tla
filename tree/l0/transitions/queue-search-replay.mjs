@@ -5,7 +5,7 @@ import {check} from '../../../scripts/model/model-check.mjs';
 
 const modules = new Map();
 for (const [directory, names] of [
-  ['../../l1/concurrent-updates', ['QueueSearch', 'ConcurrentUpdatesContract', 'HookPendingBoundary']],
+  ['../../l1/concurrent-updates', ['QueueSearch', 'ConcurrentUpdatesContract', 'HookPendingBoundary', 'JointLanePolicy']],
   ['../../l1/lanes-scheduler-work-loop', ['StarvationContract']],
   ['../../l2/reconciler', ['RootWorkBoundary']],
   ['../../../public/environments', ['ActionQueueEnvironment', 'UpdateQueueClassSelection']],

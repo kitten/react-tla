@@ -11,7 +11,7 @@ export default [
   change('resume paused cohort despite urgent arrival', 'WorkClassAndPreemption',
     '~Preempt /\\ arrival = "sealed" /\\ P!Resume', 'P!Resume'),
   change('drop the second deferred class from the capture', 'WorkClassAndPreemption',
-    'ELSE ClassesOf(live) \\cap Deferred', 'ELSE ClassesOf(live) \\cap {root}', true),
+    'LanePolicy!Expand({root}, ClassesOf(live) \\cap Deferred)', '{root}', true),
   change('accept a stale reply by matching only cohort IDs', 'SelectedViewAndOwner',
     'packet.owner = slot.owner /\\ slot.seal = NoSeal', 'packet.ids = slot.ids /\\ slot.seal = NoSeal', true),
   change('replace content with fallback on blocked deferred work', 'SelectedViewAndOwner',

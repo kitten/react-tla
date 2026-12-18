@@ -50,7 +50,8 @@ The caller uses [ContextContract](../tree/l0/context/ContextContract.tla),
 [UpdateQueueContract](../public/contracts/UpdateQueueContract.tla),
 [MemoContract](../public/contracts/MemoContract.tla) and the
 [selector's admissibility predicate](../public/environments/UpdateQueueClassSelection.tla).
-The selector instance supplies class admissibility on the whole root.
+The selector instance independently checks class admissibility on the whole root.
+The lane policy supplies the task lane and render set used by the caller.
 The joint caller owns the reservation because the selector's standalone
 queue-pending computation sees hook entries alone. Queue publication uses
 the frozen classes and boundary directly. The use of a sealed cut follows
@@ -68,8 +69,8 @@ with its saved snapshot and any registered precommit review sample.
 The winning finished render supplies the committed values. A consumer
 adapter needs to establish ordered receipt IDs, ownership of each
 pending signal and agreement of those observations at that cut.
-The model's class sets abstract lane selection. Its installed comparison
-token represents the interval after the sample has been installed. A
+The [pinned profiles](#pinned-lanes) supply the selection correspondence
+for these class sets. The installed comparison token represents the interval after the sample has been installed. A
 write in a publication-to-refresh gap requires another projection.
 [Context placement and reads](0018-context.explainer.md),
 [store delivery and review](0019-external-store.explainer.md) and
@@ -162,8 +163,8 @@ TLA tree/l2/composition-work/CompositionWork.tla#NoticeRouting
 
 `EnabledTurns` checks the pending class set against all three kinds
 of owner demand and the parent visit. It checks placement, a closing
-step for every captured cut and an opening step for each admissible
-leader/link choice through `Next`. `BailoutOffered` checks that `Next`
+step for every captured cut and an opening step for every leader and
+render set selected by the current allocation order through `Next`. `BailoutOffered` checks that `Next`
 can open a skipped sync parent visit, including with deferred hook work
 pending.
 
@@ -384,7 +385,7 @@ checks vacuously true.
 | Profile | External inputs | Deferred classes | Provider class | Generated | Distinct |
 |---|---:|---|---|---:|---:|
 | [CompositionWork](../tree/l2/composition-work/CompositionWork.cfg) | 3 | `d` | `sync` | 6,742 | 4,463 |
-| [CompositionWork.alt](../tree/l2/composition-work/CompositionWork.alt.cfg) | 4 | `d`, `linked` | `linked` | 203,906 | 124,017 |
+| [CompositionWork.alt](../tree/l2/composition-work/CompositionWork.alt.cfg) | 4 | `d`, `linked` | `linked` | 171,413 | 106,532 |
 
 Each budget charges queue dispatch, provider offer, parent visit, store
 write and either kind of listener delivery. It bounds calls and generation
@@ -438,3 +439,28 @@ the external input budget.
 | NoticeRouting | Deliver to the other listener, or write and deliver to the owner while turning its notice into a hook submit. Also write before a sync parent cut, then deliver after reserve and settle the earlier cut. Clearing the late notice on that settlement fails. |
 | EnabledTurns | Offer provider work alone and omit its root demand. Offer a parent visit with the reserve route removed from `Next`, or capture that visit with the resolve route removed from `Next`. Also capture and publish a parent cut, then capture another and block the second resolution. |
 | BailoutOffered | Submit a deferred hook call and offer a sync parent visit. Treating the unselected call as work makes the eligible skip unavailable. With an eligible parent visit, keeping only rendered reservations in `Next` also removes the skip. |
+
+## Pinned lanes
+
+<a id="pinned-lanes"></a>
+
+The production work selector takes one task lane from the pending union
+using the priority order described in [LLP 0461](0461-composition-queue.explainer.md#pinned-lanes).
+A deferred task can render alone or with its other pending transition
+lane under a supplied entanglement. Entanglement is an input to this
+cut. The model does not infer how a provider and a hook acquire that
+relationship. Both root orders are checked for the two deferred
+classes, with one fixed order per execution. One order represents
+ordinary allocation and the other the wrap. The old unconstrained
+leader envelope allowed the relative priority of the same class pair
+to change between cuts. The original envelope remains a separate check with all prior
+transitions and the same state counts. Each feasible leader and link choice still has its own enabled opening
+check in its corresponding order. The caller seals immediately and
+passes an empty in-progress task selection into the lane policy.
+
+TLA tree/l2/composition-work/CompositionWork.tla#PinnedLaneTurns
+
+Generated and distinct state counts are 6742 / 4463 in the primary profile,
+171413 / 106532 in the ordinary alternate and 175731 / 109143 in the wrapped
+alternate. The original alternate envelope reaches 203906 generated and 124017 distinct states.
+All four checks drain. Run `pnpm test scripts/joint-lanes`.

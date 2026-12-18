@@ -8,7 +8,8 @@ const fault = (name, property, find, replace, { file = model, linked = false } =
 
 export default [
   fault('link deferred work to sync', 'QueueProjection',
-    'IF root = Sync THEN {Sync} ELSE Pending', 'IF root = Sync THEN {Sync, "d"} ELSE Pending',
+    "\n        /\\ selected' = LanePolicy!Expand(LanePick, LaneLinks)",
+    `\n        /\\ selected' = IF root = Sync THEN {Sync, "d"} ELSE LanePolicy!Expand(LanePick, LaneLinks)`,
     { file: search, linked: true }),
   fault('walk in a different class', 'RenderBinding',
     "Walk!Start(work'.class, Depth)", 'Walk!Start(Sync, Depth)'),

@@ -162,6 +162,16 @@ The checks catch incorrect review, a changed write between review and
 gate, and a write admitted after sealing. The stale pair from trusting
 review still satisfies O.
 
+The [prepare-stage write probe](0464-composition-resource.explainer.md#r-408)
+runs this slice with and without Suspense. The pin checks both saved
+snapshots before selecting the commit. The renderer can still change
+the live source in `prepareForCommit`, while the old screen remains
+installed. The next mutation publishes both saved values, violating
+`PublicationFresh` while satisfying O's coherence rule. Deferring the
+same requested write until after that publication restores the fence
+for this schedule. React's review and the caller's fence are separate
+premises.
+
 TLA tree/l2/composition-store/StoreCut.tla#SampledAndReviewed
 TLA tree/l2/composition-store/StoreCut.tla#PublicationFresh
 
@@ -198,6 +208,72 @@ controls satisfy O's full publication property with consecutive IDs,
 and both fail the R projection. Fitting one publication or raising
 an explorer bound cannot supply a second actual read or eliminate an
 extra one. Padding or truncating would change the observation.
+
+#### A caller with a fixed positive reader width
+
+Let the caller supply a finite positive integer `n` and an ordered
+inventory of distinct reader positions `1..n`, fixed for the stream.
+Each completed attempt supplies one successful read occurrence for each
+position. A getter may be called more than once. Select the occurrence
+associated with the published sample at that position and retain its
+identity and token. The read-to-publication map preserves position and
+token. Other inputs to a root-shaped observation, including the context
+read inventory, retain their own premises.
+
+For an empty prefix the store batch and caller start at the same zero
+ordinal. On a publication, projecting the `n` selected rows to their
+tokens preserves the ordered domain `1..n`. It is nonempty. If every
+selected token equals the independently observed source at publication,
+then any two entries are equal by transitivity. The next ordinal and
+that coherent sequence satisfy O's direct `Publish`. The caller's
+nonpublication steps preserve the projected frame and stutter in O.
+Induction over steps gives this projection for any history of this
+caller and any finite positive `n`, with no transfer from an explorer
+bound. For the reverse check, O supplies only the next ordinal and
+coherence. Require `DOMAIN batch.values = 1..n` and for every position
+`i`, `batch.values[i] = selected[i].token`, where `selected[i]` is
+the actual recorded read for slot `i` of that attempt. Establish
+freshness separately, together with the other caller metadata. Four
+fresh zero reads and a coherent batch of four ones would otherwise
+satisfy the inventory and coherence checks independently.
+
+The literal R relation still requires two store positions and two
+context positions. For any positive `n` distinct from two, `n` copies
+of a single token at the next ordinal satisfy O and fail the literal R
+store domain guard. At width two, the synchronized reverse check still
+needs the other premises above. The parameterized claim concerns the
+caller's store projection. It adds no public root action or guarantee.
+
+The [trace test](../scripts/store-width/trace.test.mjs) observes
+`useSyncExternalStore` in a development mutation host with the
+prepared build (runtime probes disabled) on pin `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`
+(React reports `19.3.0`) and black-box release `19.3.1`. At widths
+1, 2, 4 and 6, both versions published ordinal 1 with every slot at
+zero, then a write to one notified the installed listeners, and
+ordinal 2 contained one for every slot. At width four, the host rows
+at the two publications matched getter event indices
+`[0, 2, 4, 6]` and `[18, 20, 22, 24]` respectively, on both versions.
+The independent source comes from the store write log. Each recorded
+index points to the first getter call inside the corresponding hook.
+At the pin, `ReactFiberHooks.js:1738–1742,1822–1826` takes the snapshot
+from that call and uses the second call to check caching. For 19.3.1
+the first call witnesses the same slot and token. The host observations
+cannot distinguish which equal call supplied React's value. The trace
+control substitutes the second getter call without changing the token and
+the correspondence check rejects it. This covers mount and
+one quiescent notified update. It does not establish a mapping for
+concurrent render or a write after the final gate.
+
+On each width-four runtime trace, the checker rejects altered copies
+with an extra row, missing row, repeated read identity, wrong coherent
+values, or reused stale mount rows. These controls alter the proposed
+correspondence and fall under R-405. No React implementation
+divergence was observed. Regenerate the raw traces with the following command.
+
+```sh
+mkdir -p .scratch
+STORE_WIDTH_EVIDENCE=1 pnpm exec vitest run scripts/store-width > .scratch/q117-store-width.log
+```
 
 TLA tree/l2/composition-store/StoreCut.tla#RootSteps
 
@@ -340,8 +416,20 @@ OR result uses evidence for the two actual slots. The checked freshness
 guarantees also require the final write fence. Applying the claim to
 React or to a caller that allows reentrant writes in that interval,
 additional publishers or unrelated replay writes requires additional
-evidence or a separate scope ruling. This pilot supplies no new runtime
-refinement.
+evidence or a separate scope ruling. B4 checks the indicated runtime
+observations at fixed widths.
+
+## R-405
+
+MODEL-ERROR. Width and coherence alone cannot certify
+correspondence. At width four, an extra or missing row still leaves a
+nonempty coherent batch. Repeating one position preserves the width
+while omitting other occurrences. Replacing every token with the same
+wrong value preserves both width and equality. The trace controls also reject a second
+getter identity with the same value and a stale row from the previous
+publication. Check the ordered occurrences
+against the recorded history and their tokens against the source at
+publication. R-397 continues to rule on acceptance by literal R.
 
 ## Verification and completion
 

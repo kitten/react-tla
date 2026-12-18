@@ -16,6 +16,7 @@ Urgent == Width + 1
 Final == Urgent + 1
 Call(i) == [id |-> i]
 AppendId(ids, call) == Append(ids, call.id)
+LanePolicy == INSTANCE JointLanePolicy
 P == INSTANCE ConcurrentUpdatesContract
 H == INSTANCE HookPendingBoundary
 W == INSTANCE RootWorkBoundary
@@ -58,21 +59,41 @@ Submit ==
   /\ interrupted' = IF Due THEN <<work.stage,committing>> ELSE interrupted
   /\ UNCHANGED control
 Transfer == H!Transfer /\ UNCHANGED <<q, control>>
+\* Selection uses the task lane for a continuation and
+\* checks expansion only when a fresh render stack captures a ticket.
+LaneWip == IF work.stage = "paused" THEN {work.class} ELSE {}
+FirstLane == "d"
+WrappedFirstLane == "linked"
+SecondLane == CHOOSE lane \in Deferred : lane # FirstLane
+LanePick == LanePolicy!Pick(Pending, LaneWip, FirstLane, SecondLane)
+DeferredLeader == IF Linked THEN FirstLane ELSE "d"
+LaneLinks == IF Linked THEN Pending \cap Deferred ELSE {}
+LaneTurn ==
+  /\ (ticket' > ticket =>
+         /\ LanePick = {work'.class}
+         /\ selected' = LanePolicy!Expand(LanePick, LaneLinks))
+  /\ (canceled' # canceled => LaneWip # {} /\ LanePick # LaneWip)
+  /\ (work.stage = "paused" /\ work'.stage = "running" => LanePick = LaneWip)
+
+\* @ref LLP 0461#pinned-lanes
+PinnedLaneTurns == [][LaneTurn]_vars
+
 Reserve ==
   /\ Pending # {} /\ Len(submitted) >= Width
-  /\ LET root == IF Sync \in Pending THEN Sync ELSE "d"
+  /\ LET root == CHOOSE lane \in LanePick : TRUE
      IN /\ W!Capture(Len(submitted)+1, root)
-        /\ selected' = IF root = Sync THEN {Sync} ELSE Pending
+        /\ selected' = LanePolicy!Expand(LanePick, LaneLinks)
   /\ H!Drain /\ ticket' = ticket + 1
   /\ UNCHANGED <<q, canceled, yielded, committing, commits>>
+
 Yield ==
   /\ ~yielded /\ W!Pause /\ yielded' = TRUE
   /\ UNCHANGED <<q,h,selected,ticket,canceled,committing,commits>>
 Resume ==
-  /\ work.stage = "paused" /\ Sync \notin Pending /\ W!Resume
+  /\ work.stage = "paused" /\ LanePick = LaneWip /\ W!Resume
   /\ UNCHANGED <<q,h,selected,ticket,canceled,yielded,committing,commits>>
 Abort ==
-  /\ work.stage = "paused" /\ Sync \in Pending
+  /\ work.stage = "paused" /\ LanePick # LaneWip
   /\ W!Release /\ selected' = {} /\ canceled' = canceled \cup {ticket}
   /\ UNCHANGED <<q,h,ticket,yielded,committing,commits>>
 Seal ==
@@ -173,11 +194,11 @@ First == IF arrival = "before" THEN <<Urgent>> ELSE [i \in 1..Width |-> i]
 Expected == <<First, AllIds>>
 ServiceWord ==
   <<<<"schedule","d">>>> \o (IF Linked THEN <<<<"schedule","linked">>>> ELSE <<>>)
-  \o <<<<"start","d">>, <<"yield","d">>>>
+  \o <<<<"start",DeferredLeader>>, <<"yield",DeferredLeader>>>>
   \o (IF arrival = "before"
-      THEN <<<<"schedule",Sync>>, <<"cancel","d">>, <<"start",Sync>>, <<"finish",Sync>>,
-             <<"start","d">>, <<"finish","d">>>>
-      ELSE <<<<"continue","d">>, <<"schedule",Sync>>, <<"finish","d">>,
+      THEN <<<<"schedule",Sync>>, <<"cancel",DeferredLeader>>, <<"start",Sync>>, <<"finish",Sync>>,
+             <<"start",DeferredLeader>>, <<"finish",DeferredLeader>>>>
+      ELSE <<<<"continue",DeferredLeader>>, <<"schedule",Sync>>, <<"finish",DeferredLeader>>,
              <<"start",Sync>>, <<"finish",Sync>>>>)
 
 \* @ref LLP 0449#b2

@@ -254,14 +254,98 @@ the seven table entries under their stated bindings. It leaves the
 [Q114 and Q115 decision](0458-joint-profiles.guide.md) on public profiles
 and automatic audit discharge in force.
 
-Post-seal interference is outside this atomic-cut pilot. The existing
-[StoreTransitionTicket](0448-resource-attempt.explainer.md#b4) separates
-seal and refresh under its own premises. Crediting that interleaving
-together with the pilot's separate source readiness, ErrorBoundaries
-route and Action flags would require a common sliced history and service
-binding. It receives no transfer from these profiles.
+## R-408
+
+CONTRACT-VIOLATION of the caller's write fence.
+
+The [store seal probe](../scripts/store-seal/probe.mjs) uses a mutation
+renderer and an already mounted primary with two `useSyncExternalStore`
+readers. It changes the getter identities for the target render so
+unchanged snapshots still participate in review. At the pin
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` (React runtime `19.3.0`),
+the probes record both `v0 → v0` comparisons, then `commitRoot` entry,
+then the renderer's `prepareForCommit` callback. The host can still
+read the previous screen in that callback. React has selected the
+finished work by this point, so this callback witnesses a point after
+the corresponding model seal and before mutation. `commitRoot` entry
+is an observed marker for that selection. The model's separate final
+comparison at `Seal` has no demonstrated React counterpart.
+
+The reentrant callback changes the live source to `v1` and synchronously
+notifies both mounted listeners. The first host publication, sampled at
+`resetAfterCommit`, retains the mounted primary and contains the ordered
+pair `[v0, v0]` at live `v1`. Both development builds reproduce the
+publication sequence, using the pin's internal trace and the
+`19.3.1` release's renderer and component observations. The release
+trace establishes the host order. The internal review timing comes
+from the pin.
+
+This is a caller fence violation for StoreCut's `PublicationFresh`
+and the same-source premise of CompositionResource's `CommonSample`.
+The ordered batch remains coherent. In the Suspense run, the pending
+resource retains the old screen until the independent promise is
+fulfilled. The first target publication contains the fulfilled
+payload on the same primary. A second commit publishes `[v1, v1]`. The
+counterexample concerns freshness of the first publication. It gives
+no React bug or documentation finding under these premises.
+
+The [trace check](../scripts/store-seal/store-seal.test.mjs) also
+offers the observed first target frame to the joint actions. StoreCut
+accepts the prefix through Seal, disables Write there and cannot publish
+that pair with the observed live token. CompositionResource has no
+separate sealed state. After WakeCurrent, fulfillment and both reads,
+it admits Write and Notify but cannot Commit the stale batch. This
+projection checks the obstruction to a single fresh completion. It
+does not identify notification with a particular renderer callback.
+
+## R-409
+
+INTENDED under the caller fence.
+
+Move the same write requested in `prepareForCommit` to a host microtask
+queued at `resetAfterCommit`. The first target publication now contains
+`[v0, v0]` at live `v0`. The queued write and notification then produce
+`[v1, v1]` at live `v1`. The quiet control publishes only the first
+target frame. A separate control yields after both target reads and
+writes silently before review, so listener delivery cannot interrupt
+the render. At the pin the first stale comparison fails and both
+readers rerender with `v1` before publication. The release shows the
+same reads and fresh first target frame. This distinguishes a write
+React's review can catch from a write admitted by the renderer after
+work selection.
+
+The probe covers one root, one retained primary, two ordered readers,
+one optional changed write, one target transition, and either an
+immediately available payload or one fulfilled promise inside a fixed
+Suspense boundary. It observes at most two target publications. The
+recovery publication is a separate runtime turn. The atomic resource
+pilot ends at its first successful disposition. This evidence checks
+the caller's fence for the measured schedules. The model's atomic
+step still has that fence as a premise. The probe does not extend it
+to pending host commits, rejection routing, Action flags, other
+scheduling modes, or wider histories.
+
+For the quiet and fenced controls the observed pair and live token
+match the respective Publish or Commit. For the early write StoreCut
+folds the blocking reread into Seal while CompositionResource takes
+Retry and two new reads. Both projections reach the first target
+publication. The subsequent repair remains runtime evidence only.
 
 ## Verification and completion
+
+Run the [store seal tests](../scripts/store-seal/store-seal.test.mjs)
+against the prepared pin build and locked release packages:
+
+```sh
+pnpm exec vitest run scripts/store-seal/store-seal.test.mjs
+```
+
+The four schedules run with and without a pending Suspense resource
+on both builds. All four reentrant-write runs are negative controls
+for publication freshness. The other twelve runs require a fresh
+first target publication. A separate assertion verifies the build
+stamp against the selected pin.
+
 
 Run `pnpm check --only CompositionResource --only CompositionResource.alt --workers 1 --timings`
 and `pnpm exec vitest run scripts/composition-resource.test.mjs`.
