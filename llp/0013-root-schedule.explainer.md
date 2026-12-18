@@ -1061,7 +1061,12 @@ each of default and continuous priority reproduced the lane and gesture
 observations in development and production on both hosts. The final
 render value depends on the submission order. In the discrete controls,
 the scheduler flush does no work and leaves 320. React 19.3.1 has no
-gesture entry.
+gesture entry. ReactFiberRootScheduler.js:393–408 cancels the tracked
+callback on a suspended commit. The nearby suspended-image controls
+in ReactSuspenseyCommitPhase-test.js:585 and 649 introduce a new update.
+They do not specify this idle gesture restart. No corresponding public
+scheduling guarantee was found. The experimental finding rests on
+the cancellation branch and the observed four host/mode replays.
 
 The ordinary commit and the suspended gesture need not share a drain.
 A default or continuous update with a transition, followed by a drain,

@@ -4,6 +4,12 @@
 **Status:** Active
 **Systems:** React reconciler, Fizz Node, DOM hydration, useSyncExternalStore
 
+> **First publication can be stale.** Two `useSyncExternalStore` readers
+> can agree on an old snapshot when a synchronous store write occurs
+> during DOM insertion. To require first-publication freshness, prevent
+> writes through publication. A later commit repaired both readers in
+> [the observed case](0464-composition-resource.explainer.md#r-408). Subscription alone supplies no write fence.
+
 ## Intent and status
 
 Model a client reader of an external store, its subscription, and its local

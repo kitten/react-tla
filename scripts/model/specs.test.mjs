@@ -472,7 +472,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
         for (const load of [consumer, installed]) {
           assert.throws(() => load.resolve('typescript'), {code: 'MODULE_NOT_FOUND'});
         }
-        assert.equal(listRulings().length, 313);
+        assert.equal(listRulings().length, 314);
         const local = path => import(pathToFileURL(installed.resolve(path)));
         const { compile } = await local('./scripts/model/generate.mjs');
         assert.throws(() => compile('let n = 0;', 'test.ts'), {message: ${JSON.stringify(message)}});
@@ -492,7 +492,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       import { listRulings as focused } from 'react-tla/explain';
       assert.equal(listRulings, focused);
       assert.deepEqual(focused({ category: 'CONTRACT-VIOLATION', status: 'UPSTREAM-BUG' }), []);
-      assert.equal(focused({ category: 'REACT-BUG', status: 'UPSTREAM-BUG' }).length, 13);
+      assert.equal(focused({ category: 'REACT-BUG', status: 'UPSTREAM-BUG' }).length, 16);
       const consumer = createRequire(import.meta.url);
       const installed = createRequire(consumer.resolve('react-tla/package.json'));
       const manifest = installed('./package.json');
@@ -547,7 +547,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const records = execBin(['explain', 'rulings']);
   expect(records.status, records.stderr).toBe(0);
   const ledger = JSON.parse(records.stdout);
-  expect(ledger).toHaveLength(313);
+  expect(ledger).toHaveLength(314);
   expect(ledger.some(row => row.id === 'R-371')).toBe(false);
   expect(execBin(['explain', 'R-371'])).toMatchObject({
     status: 1, stdout: '', stderr: 'Ruling R-371 is retired.\n',

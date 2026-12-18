@@ -189,9 +189,10 @@ this path.
 
 ## R-207
 
-UNDOCUMENTED. B9, `FailureDescription`. A single `:has` selector
+REACT-BUG. B9, `FailureDescription`. A single `:has` selector
 containing just the missing role reaches the formatter at line 214.
-It calls itself on the same selector. All four runs throw RangeError
+ReactTestSelectors.js:219–220 calls the formatter on the same selector
+instead of descending into the role list. All four runs throw RangeError
 for maximum call stack size. The property distinguishes this outcome
 from null and a returned explanation.
 

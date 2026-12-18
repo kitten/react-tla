@@ -326,3 +326,17 @@ supplemental pattern check. The three model-name mentions in the
 [verbatim Q118 record](0478-checker-choice.explainer.md#decision-record)
 remain for the same disclosure review. These checks cover the snapshot
 only. They do not clear history or third-party rights.
+
+## Release fixes passage map
+
+The release-fixes brief groups the planning decisions Q129–Q132. The
+crosswalk below preserves that group without assigning a narrower decision
+number to a passage. It supplements the historical line map above.
+
+| Public location | Decision record | Rationale |
+| --- | --- | --- |
+| [Installed dependencies](../0001-project-setup.guide.md#installed-dependencies), [registry installation](../0002-using-llp-in-react-tla.guide.md#install-the-checker) | Q129–Q132 | Use exact React host peers and keep the development fixture pinned. |
+| [Report citations](../0001-project-setup.guide.md#report-citations) | Q125, Q129–Q132 | Source and package reports default to the same public keys. Historical identifiers require explicit selection. |
+| [Rulings digest](../0003-sources-and-rulings.explainer.md#rulings-digest) | Q123, Q124, Q129–Q132 | Keep the approved classifications and record the additional experimental and DOM evidence. |
+| [Flight scope](../0090-flight.explainer.md#r-104) | Q129–Q132 | Separate adapter evidence, owned views and producer-error observations from unrestricted delivery. |
+| [Store publication](../0464-composition-resource.explainer.md#r-408) and [queue comparison](../0010-update-queue.explainer.md#r-423) | Q129–Q132 | Record the publication fence and five-operation difference without expanding strict allowances. |

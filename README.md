@@ -12,6 +12,12 @@ example, follow [two subscribers to a settings store](llp/0329-library-selector-
 `COMMENTED`, `OBSERVED`, and `DERIVED` mismatches are not automatically React bugs;
 minimize and triage discrepancies by hand rather than auto-filing upstream.
 
+> **First publication can be stale.** Two `useSyncExternalStore` readers
+> can agree on an old snapshot when a synchronous store write occurs
+> during DOM insertion. To require first-publication freshness, prevent
+> writes through publication. A later commit repaired both readers in
+> [the observed case](llp/0464-composition-resource.explainer.md#r-408). Subscription alone supplies no write fence.
+
 ## Choose a starting point
 
 After installing, try `pnpm exec react-tla explain useState` for an API or

@@ -1,7 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { withScratch } from '../host-replay.mjs';
+import { run } from './run.mjs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { checkQueue, makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
-import { replay, wordKey } from './explore.mjs';
+import { replay, stepsFor, wordKey } from './explore.mjs';
 
 const cases = readFileSync(new URL('../../conformance/queue-five.tsv', import.meta.url), 'utf8')
   .trimEnd().split('\n').slice(1).flatMap(line => {
@@ -11,7 +14,7 @@ const cases = readFileSync(new URL('../../conformance/queue-five.tsv', import.me
     }));
   });
 
-test('all retained five-operation discrepancies have one observation boundary', () => {
+test('the original five-operation discrepancies have one observation boundary', () => {
   const totals = {};
   for (const { shape, control, sequence, main, release } of cases) {
     expect(sequence).toHaveLength(5);
@@ -47,3 +50,48 @@ for (const source of ['main', 'release']) {
     expect(count).toBe(sample.length);
   });
 }
+
+// R-423 is outside the original R-407 population and the strict four-operation gate.
+const adjustmentWord = ['urgent-adjust', 'deferred-identity', 'adjust', 'yield', 'deferred-identity'];
+const position = 9;
+const expected = (retained) => ['', '1', '1', retained ? '3' : '13'];
+for (const hostMode of ['mutation', 'persistence']) {
+  test.each(['development','production'])('R-423 final publication ' + hostMode + ' %s', async mode => {
+    for (const source of ['main','release']) {
+      const variant = { source, mode, hostMode };
+      const check = makeTraceChecker();
+      const seen = [];
+      for await (const row of replay(variant, [{ sequence: adjustmentWord, position }], 1)) {
+        const result = await check(row.events, variant);
+        expect(result.accepted).toBe(true);
+        seen.push(result.publications);
+      }
+      expect(seen).toEqual([expected(source === 'release')]);
+    }
+  });
+}
+
+test('R-423 follows identity retirement independently of lane removal', () =>
+  withScratch('queue-retirement-', async dir => {
+    const original = readFileSync('.react/source/build/node_modules/react-reconciler/cjs/react-reconciler.production.js', 'utf8');
+    const mutatedBundle = join(dir, 'reconciler.js');
+    const cases = Array.from({length: 10}, (_, position) => ({position, steps: stepsFor(adjustmentWord)}));
+    for (const retain of [false, true]) for (const clear of [false, true]) {
+      let code = original;
+      for (const [apply, pattern, replacement] of [
+        [retain, /current\.baseQueue = null/g, 'void 0'],
+        [clear, /if \(!didSkipUpdateOrChangeState\) \{\s+workInProgress = current.lanes;[\s\S]*?~JSCompiler_inline_result\);\s+\}/g, 'current.lanes &= ~lanes;'],
+      ]) {
+        expect(code.match(pattern)).toHaveLength(1);
+        if (apply) code = code.replace(pattern, replacement);
+      }
+      writeFileSync(mutatedBundle, code);
+      const {trace} = await run({source: 'main', mode: 'production', hostMode: 'mutation', cases, mutatedBundle});
+      const words = [];
+      for (const event of trace) {
+        if (event.event === 'host:queue-case') words.push([]);
+        if (event.event === 'host:queue-publication') words.at(-1).push(event.value);
+      }
+      expect(words).toEqual(cases.map(c => c.position === position ? expected(retain) : ['', '1', '3']));
+    }
+  }));

@@ -224,10 +224,13 @@ to stdout and raw generated traces stay temporary.
 N=4 is a cost choice. In the original ten-symbol sweep the distinct
 projections per length were 1, 8, 64, 534, and 4,543. The N=5 main
 production sweep of that alphabet checked 111,111 words in 461 seconds
-with zero mismatches. Run the full fifteen-symbol N=5 sweep on the
-scheduled run with `pnpm check gate --scheduled`. The committed reports
-describe the N=4 per-change gate.
-
+with zero mismatches. The committed reports cover the four-operation per-change gate.
+`pnpm check gate --scheduled` selects five operations and uses the same
+publication comparator. That exploratory run can fail on differences
+outside the four-operation allow-list. The broad five-operation search
+was retired before exhaustion. R-407 and R-423 describe separate samples.
+The contract takes work selection as an input. It does not prescribe
+identical intermediate scheduling across builds.
 
 <a id="b6"></a>
 ### B6: Record calculations before submission
@@ -834,7 +837,9 @@ queue before the render can be discarded. React 19.3.1 keeps the
 identity. After the interrupted render, the same final value is
 published once more. On the refreshed pin the extra publication is absent
 for the observed `useState` words. The generated queue comparison records
-382 such runs in each release mode and host configuration. Each release
+382 such runs in each release mode and host configuration. This count
+compares against the observed behaviour of this pin at the four-operation
+bound. It conveys no public guarantee of a particular publication count. Each release
 publication list is the pinned main list plus one trailing copy of its
 last value. The refreshed main traces match the updated queue model, with
 zero generated mismatches. The refreshed exhaustion in the correspondence
@@ -897,7 +902,7 @@ rejection. It also checks the corrected witness with the native checker.
 UNDOCUMENTED intermediate scheduling difference between the pin and
 19.3.1. This is an observation of the production mutation host. There
 is no inferred requirement for a particular intermediate render in this
-fixture. All final values agreed. Separate this from the duplicate
+fixture. All final values agreed in the original 464 groups only. Separate this from the duplicate
 publications under [R-158](#r-158), whose historical bug classification
 stands. No additional word is allowed in the gate.
 
@@ -948,3 +953,35 @@ Likewise, increasing the length of the scripted linked queue word
 without varying its ordering establishes neither a cutoff nor runtime
 selection. Retain the [checked joint configurations](0461-composition-queue.explainer.md)
 and the ranked runtime words. No partial larger-bound result is credited.
+
+## R-423
+
+UNDOCUMENTED final-value difference in a separate five-operation
+sample. After excluding the 255,013 words in R-407, select 3,000 of
+504,362 unseen words uniformly without replacement. In generator order,
+draw the first unsigned big-endian 32 bits of SHA-256 of
+`R-407/885690ff/<counter>` starting at zero. Reject the incomplete
+multiple of the remaining population at the top of the range. Index
+by the residue and replace the selected word with the last remaining
+word. Advance the counter on every draw.
+
+At all 28,011 applicable positions per production mutation build,
+27,956 histories agreed, 45 had a trailing copy and nine an intermediate
+copy on release. Finals agreed at 28,010 positions. Both individual
+trace matchers accepted every replay. The remaining case at position 9
+was `urgent-adjust/deferred-identity/adjust/yield/deferred-identity`.
+The pin published `["","1","1","13"]` and 19.3.1 published
+`["","1","1","3"]`. Development and production on mutation and
+persistence hosts reproduced the difference. No single deletion
+retained it at any position.
+
+Run `pnpm exec vitest run kit/replay/queue-five.test.mjs`. In scratch
+copies of the production pin, omitting current queue retirement
+(ReactFiberHooks.js:1601–1610) changes the final value from 13 to 3.
+Changing only the guarded lane removal at 929–955 does not. Combining
+the changes gives 3. The other nine positions finish at 3 in all
+four controls. This localizes the effect to completed identity
+retirement in the presence of render-phase adjustments. R-002 limits
+adjustment retention. R-158 covers its own duplicate histories.
+This case supplies no cross-version final-value guarantee and adds
+no gate exception.

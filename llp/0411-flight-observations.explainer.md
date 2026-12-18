@@ -159,6 +159,18 @@ the root, leaving one outstanding unit at the normal close test. The
 successful different-byte control ends normally. The release lacks
 the operation under R-241.
 
+With a live owner and a draining PassThrough, both pinned builds still
+emitted the error and left the sink open after 100,000 immediate turns
+without abort. The different-byte control finished in each mode. A
+separate inspection at quiescence found one pending chunk, no abortable
+or pinged tasks, no queued output and no scheduled flush.
+ReactFlightServer.js:4438–4440 reserves the definition. The throw at
+6593 precedes queueing at 6607. The error drain at 8241–8253 decrements
+only the root obligation. Normal close at 8261 and 8311–8315 requires
+zero pending chunks. With this single root and no further producer,
+nothing can pay the remaining unit. Normal completion is unreachable
+in this case. The turn count alone would establish only a finite stall.
+
 ## R-243
 
 Checked bound. FlightDiagnosticAdapters reached 80 distinct states.

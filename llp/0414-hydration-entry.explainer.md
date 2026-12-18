@@ -159,9 +159,21 @@ tree and checks absence of the extra export.
 
 ## R-250
 
-UNDOCUMENTED. B7, `FragmentOrder`. For one Fragment inside a box and
+REACT-BUG. B7, `FragmentOrder`. For one Fragment inside a box and
 a sibling following that Fragment, `isFragmentContainedByFiber` returns
 true for either box or sibling as the second argument. The function at
 line 624 walks toward the Fragment's own host parent and ignores the
 second argument. All four runs agree. The separate
 `isFiberContainedByFragment` correctly excludes the sibling.
+
+The sole caller at ReactFiberConfigDOM.js:3733 validates physical
+containment for a nonempty Fragment. Ordinary siblings bypass this
+branch. Portal the Fragment from one sibling into a managed target
+under another. Comparing the Fragment with the target's parent returns
+10 (contains and preceding), just like the shared ancestor, despite
+the React-tree disagreement. The origin returns 32. Lines 3693–3707
+require the implementation-specific bit for such disagreements.
+Both React DOM builds reproduce this through `compareDocumentPosition`
+in both modes. In the checkout run
+`NODE_ENV=production pnpm exec node scripts/store-seal/dom-witnesses.mjs main`,
+then repeat with `release` and both development variants.

@@ -4,6 +4,12 @@
 **Status:** Active
 **Systems:** Suspense, transitions, error boundaries and external stores
 
+> **First publication can be stale.** Two `useSyncExternalStore` readers
+> can agree on an old snapshot when a synchronous store write occurs
+> during DOM insertion. To require first-publication freshness, prevent
+> writes through publication. A later commit repaired both readers in
+> [the observed case](0464-composition-resource.explainer.md#r-408). Subscription alone supplies no write fence.
+
 ## Intent and status
 
 This pair assessment pilot covers the
@@ -257,6 +263,23 @@ and automatic audit discharge in force.
 ## R-408
 
 CALLER-CONTRACT-BREACH of the caller's write fence.
+
+The DOM witness uses a mounted pair of subscribers. A transition
+inserts a custom element whose `connectedCallback` increments the live
+store and synchronously notifies both listeners. This is after review,
+during mutation. The first layout reads `[0,0]` at live 1. The next
+commit reads `[1,1]` at live 1. This establishes publication order,
+without a claim about a browser paint. The behaviour occurs on the pin
+and 19.3.1 in both modes. Reproduce with
+`NODE_ENV=production pnpm exec node scripts/store-seal/dom-witnesses.mjs main`
+and repeat with `release` and both development variants.
+
+A cooperative writer can defer the actual mutation in this callback
+to a microtask. The first layout then reads `[0,0]` at live 0 before
+the write. Delaying notification alone leaves the source changed.
+A subscribe adapter cannot stop unrelated writers or guarantee a
+transaction across arbitrary yields. The repair observed here does
+not establish immediate freshness or an unconditional progress bound.
 
 The [store seal probe](../scripts/store-seal/probe.mjs) uses a mutation
 renderer and an already mounted primary with two `useSyncExternalStore`

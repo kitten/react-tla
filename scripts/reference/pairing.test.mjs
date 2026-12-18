@@ -137,7 +137,7 @@ test('retired IDs stay out of the ledger and upstream bugs concern React', () =>
   expect(lookup.unknownProof('R-371')).toBe('Ruling R-371 is retired.');
   expect(listRulings().some(row => row.id === 'R-371')).toBe(false);
   const external = listRulings({ status: 'UPSTREAM-BUG' });
-  expect(external).toHaveLength(13);
+  expect(external).toHaveLength(16);
   expect(external.every(row => row.category === 'REACT-BUG')).toBe(true);
 });
 

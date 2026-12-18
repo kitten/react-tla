@@ -143,9 +143,20 @@ Both client and server reproduce both differences.
 
 ## R-237
 
-UNDOCUMENTED. The single-child update saves the real key.
+REACT-BUG on the experimental pin. The single-child update saves the real key.
 In an array the map lookup tries an exact key first and then the
 optimistic index. The matched element update reuses the fiber without
 writing the replacement key. A second change of name still retains the
 first child's state in the checked pair. Do not assume a one-use
 temporary identity for this array case.
+
+The canonical-key control assigns each mounted row a fresh state ID.
+In development and production, `[temporary,z] → [a,z] → [z,a]` renders
+`t1z2 → a1z2 → z2a3`. Starting with real key a instead gives `z2a1` on
+reorder. The transferred row loses its state even though its canonical
+key still exists. ReactAsyncActions-test.js:1858–1868 checks the initial
+transfer. ReactChildFiber.js:1735–1740 explicitly saves the real key for
+one child. The array fallback at 997–1002 fails to establish the same
+identity. React 19.3.1 lacks the sentinel. Reproduce with
+`NODE_ENV=production pnpm exec node scripts/store-seal/dom-witnesses.mjs main`
+and repeat in development.
