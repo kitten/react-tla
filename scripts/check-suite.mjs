@@ -65,7 +65,7 @@ Build-dependent suites require the source workspace.` : `Usage:
   pnpm check <suite> [suite options]
   pnpm check devtools-all   (after pnpm build react and pnpm build devtools)
   pnpm check flight-traces  (after pnpm build react and pnpm build flight)
-  pnpm check explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>
+  pnpm check explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|PublicModule|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>
 
 Model options include --list, --only <selector>, --addon <addon>, --quick,
 --jobs <n>, --workers <n>, --timings and --timings-json <path>.

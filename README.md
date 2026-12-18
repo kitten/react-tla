@@ -119,14 +119,18 @@ pnpm exec react-tla conformance --source release --mode production --host mutati
 ```
 
 Browse coverage by group or look up a package name or gap ID directly.
-Other keys include a React API name, contract operator (`Module#Operator`), LLP rule
+Other keys include a React API name, public module name,
+contract or environment operator (`Module#Operator`), LLP rule
 (`NNNN#bN`), model property (`Module#Property` or repo-relative path),
 ruling ID (`R-NNN`), decision ID (`QNN`), Flight case ID or full conformance
-check ID. A key matching more than one kind is rejected.
+check ID. Try `pnpm exec react-tla explain StoreAttemptEnvironment` and
+`pnpm exec react-tla explain StoreAttemptEnvironment#Review`. When one
+admitted relation is also a checked property, both views appear together.
+Other ambiguous keys are rejected.
 
 API results start with scope, public contracts, standard environments,
 counts of rules, rulings and profiles checked at bounds, and a command to
-run. Details include exports and mapped rules. Operator results distinguish
+run. Details include exports and mapped rules. Contract operator results distinguish
 the operator's own source tag from the contract catalogue tag and include
 the signature, linked rulings and non-guarantees. This project assigns
 source tags and ruling categories independently of the React team
@@ -580,6 +584,7 @@ for the caller assumptions and library examples.
 - [0451 · Observing commit tickets and replay windows](llp/0451-commit-observations.explainer.md)
 - [0452 · Tagged child history and keyed recovery](llp/0452-lifetime-history.explainer.md)
 - [0453 · Measuring state, reducer and hook cache behavior](llp/0453-hook-observations.explainer.md)
+- [0454 · Packed consumer verification, rounds 3 and 4](llp/0454-packed-verification.guide.md)
 
 ## Proof evidence
 

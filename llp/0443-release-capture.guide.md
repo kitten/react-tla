@@ -84,6 +84,9 @@ publication, setup, cleanup and
 second setup observations in `gapTrace` on the first frame. The replay
 checks the mount with `StrictModeContract!Window` and `Allows`, then
 requires the next frame to carry the written token via `Follows`.
+The first frame must carry both the sample and the setup log. Removing
+both from an unauthenticated copy leaves no way to tell whether the caller
+requested a window. Keep the original rows and verify the expected window.
 The recorder itself unmounts after the final row. Check listener removal
 after capture returns. [LLP 0024](0024-strict-mode.explainer.md#b6)
 covers additional schedules.

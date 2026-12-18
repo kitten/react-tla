@@ -41,8 +41,9 @@ Word == ${word}
 Project(token) == CASE ${cases.join('\n                    [] ')}
 WindowAt(i) ==
   LET row == Word[i]
-  IN IF Len(row.gap) = 0 THEN TRUE
-     ELSE IF i # 1 \/ i >= Len(Word) \/ Len(row.gap) # 1 THEN FALSE
+  IN IF Len(row.gap) = 0 THEN "gapTrace" \notin DOMAIN row
+     ELSE IF "gapTrace" \notin DOMAIN row \/ row.kind # "frame" \/
+             i # 1 \/ i >= Len(Word) \/ Len(row.gap) # 1 THEN FALSE
      ELSE LET next == Word[i+1]
               mount == Strict!Event(TRUE, TRUE, "mount", row.snapshot,
                 <<>>, <<<<"setup", "store">>>>, row.gapTrace,

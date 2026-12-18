@@ -150,8 +150,11 @@ function startCapture({
     const snapshots = [...readers.values()];
     const text = visibleText(children);
     if (onReplayGap && rows.length === 0) gapTrace.push(['publish', snapshots[0]]);
+    const fields = { ...structuredClone(read(children)) };
+    // Only the recorder can supply evidence of a replayed subscription.
+    delete fields.gapTrace;
     rows.push({
-      ...structuredClone(read(children)), kind, snapshots,
+      ...fields, kind, snapshots,
       snapshot: snapshots.length === 1 ? snapshots[0] : '', text, gap: [],
     });
     if (kind === 'drained') drainedInput = inputs.length;

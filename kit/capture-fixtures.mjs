@@ -112,6 +112,10 @@ async function verifyStore(source, mode, strict, reconnect = false) {
   await agrees(stale.rows, false);
   if (strict) {
     assert.deepEqual(rows[0].gap, [1]);
+    const { gapTrace, ...mount } = rows[0];
+    await agrees(rows.with(0, mount), false);
+    await agrees(rows.with(0, { ...mount, gapTrace, gap: [] }), false);
+    await agrees(rows.with(0, { ...mount, gapTrace, kind: 'drained' }), false);
     await agrees(rows.with(0, { ...rows[0], gapTrace: rows[0].gapTrace.slice(0, -1) }), false);
     await agrees(rows.with(1, { ...rows[1], snapshot: 0, snapshots: [0] }), false);
   }

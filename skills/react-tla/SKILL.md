@@ -86,6 +86,8 @@ pnpm exec react-tla conformance --adapter ./adapter.mjs --adapter-version 19.3.1
 
 ## Verify a library against a public contract
 
+Look up a module with `pnpm exec react-tla explain StoreAttemptEnvironment` or add a relation, for example `pnpm exec react-tla explain StoreAttemptEnvironment#Review`. An example caller shows how to use the module. Check its configuration for the specific properties it checks.
+
 Use a named TLA+ instance. The audit admits only the following relations for each import. See `react-tla/contract-catalogue.json` or [LLP 0331](../../llp/0331-contract-catalogue.guide.md) for signatures and limits.
 
 | Import | Module | Admitted relations |
@@ -180,14 +182,12 @@ Check your own model with `checkModule`, `consumerVerdict`, and `auditPublicBoun
 ```sh
 pnpm exec node --input-type=module <<'JS'
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
-  auditPublicBoundary, checkModule, consumerVerdict, stageProfile, withScratch,
+  auditPublicBoundary, checkModule, consumerVerdict, moduleIndex, moduleLibraries, stageProfile, tree, withScratch,
 } from 'react-tla';
 
-const contract = readFileSync(fileURLToPath(import.meta.resolve('react-tla/contracts/suspense.tla')));
+const index = moduleIndex(tree);
 const makeModel = (guard) => `---- MODULE Gate ----
 EXTENDS Naturals
 VARIABLES ready, screen
@@ -208,10 +208,10 @@ const witnessCfg = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT NeverRev
 withScratch('rtla-skill-', (dir) => {
   const run = (sub, source, cfg) => {
     const home = join(dir, sub);
-    stageProfile(home, 'Gate', source, cfg, { 'SuspenseContract.tla': contract });
-    const modelFiles = [join(home, 'Gate.tla')];
-    assert.deepEqual(auditPublicBoundary(modelFiles).requiredPremises, []);
-    return { home, res: checkModule('Gate.tla', 'Gate.cfg', home) };
+    const file = stageProfile(home, 'Gate', source, cfg);
+    assert.deepEqual(auditPublicBoundary([file]).requiredPremises, []);
+    const libraries = moduleLibraries(tree, index, file);
+    return { home, res: checkModule('Gate.tla', 'Gate.cfg', home, 1, libraries) };
   };
   const pristine = run('pristine', makeModel(guard), safetyCfg);
   const fault = run('fault', makeModel('TRUE'), safetyCfg);
@@ -232,7 +232,11 @@ withScratch('rtla-skill-', (dir) => {
 JS
 ```
 
-Stage local model files separately from contract helpers and audit the local files before running the checker. Use `EXTENDS Naturals, Sequences` for arithmetic and sequence operators. Initialize every variable, including inherited ones, and assign or preserve each variable on every step. Use `IF Len(rows) > 0 THEN rows[1].value ELSE 0` before indexing. Keep empty and populated states the same type, for example a record with a `present` flag.
+Audit your model and its local helpers. The example uses `moduleLibraries` to locate installed contracts and their dependencies, including those imported by environments. Adding package copies to `modelFiles` can shadow the public modules. List premise IDs as strings or provide a record of justifications, for example `declaredPremises: {multiContractComposition: 'Both observations refer to the same visible commit.'}`.
+
+When comparing snapshots in `Request` or `Review`, use string tokens such as `"version:0"`. Reserve `"throws"` for a failed getter and `"none"` for an absent subscription. Comparing a number to a string marker can stop the checker.
+
+Use `EXTENDS Naturals, Sequences` for arithmetic and sequence operators. Initialize every variable, including inherited ones, and assign or preserve each variable on every step. Use `IF Len(rows) > 0 THEN rows[1].value ELSE 0` before indexing. Keep empty and populated states the same type, for example a record with a `present` flag.
 
 Follow the eleven consumer rules in [LLP 0002](../../llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model):
 - Always grade via `checkModule` and `consumerVerdict` with `pristineConfig`, one planted fault per property, and a multi-state reachability witness.

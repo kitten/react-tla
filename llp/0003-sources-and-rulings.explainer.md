@@ -541,8 +541,10 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-381](0450-evidence.guide.md#r-381),
 [R-382](0451-commit-observations.explainer.md#r-382),
 [R-383](0451-commit-observations.explainer.md#r-383),
-[R-384](0452-lifetime-history.explainer.md#r-384), and
-[R-385](0453-hook-observations.explainer.md#r-385).
+[R-384](0452-lifetime-history.explainer.md#r-384),
+[R-385](0453-hook-observations.explainer.md#r-385),
+[R-386](0454-packed-verification.guide.md#r-386), and
+[R-387](0454-packed-verification.guide.md#r-387).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -637,14 +639,14 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | UNDOCUMENTED | 18 |
 | INTENDED | 66 |
 | Q69 checked bound | 97 |
-| MODEL-ERROR | 44 |
+| MODEL-ERROR | 46 |
 | CONTRACT-VIOLATION | 5 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **278** |
+| **Total** | **280** |
 
 ### REACT-BUG
 
@@ -910,6 +912,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-363](0443-release-capture.guide.md#r-363) | Incomplete recorder projection. | Record returned snapshots separately from committed text. |
 | [R-369](0445-transition-schedule.explainer.md#r-369) | Permissive interrupt replay. | Require sync preemption and reject the permissive replay environment. |
 | [R-379](0450-evidence.guide.md#r-379) | Unrelated replay and duplicate bounds. | Report advisory correspondence separately from the verdict. |
+| [R-386](0454-packed-verification.guide.md#r-386) | Incomplete StrictMode replay window. | Require the reconnect sample and setup trace together. |
+| [R-387](0454-packed-verification.guide.md#r-387) | Public relation lookup. | Combine evidence for one definition and resolve environment operators. |
 
 ### CONTRACT-VIOLATION
 

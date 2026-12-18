@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { runInherited } from '../kit/host-replay.mjs';
 
 export const explainKeySpec =
-  '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>';
+  '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|PublicModule|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>';
 
 export const usage = `react-tla checks React behaviour against bounded TLA+ models. Requires Node 22+.
 

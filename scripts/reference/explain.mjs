@@ -3,6 +3,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkProofIndex, conformanceHints } from '../../kit/reporting/proof.mjs';
 import { flightCases, traceCommands } from '../flight/command.mjs';
+import { contracts as publicContracts, environments } from '../../public/public-contracts.mjs';
 import { coverageIndex } from './coverage.mjs';
 import { ledgers, loadLLPs, propertyRefs } from './llps.mjs';
 import { annotation, configuredSpecs, filesUnder, isManualConfig, moduleImports, publicDir, read, readConfig } from '../specs.mjs';
@@ -900,6 +901,47 @@ function operatorIndex(docs, catalogue, cfgCache, rows, categories) {
   return result;
 }
 
+// A profile importing an environment witnesses use of the module, not
+// necessarily a check of every operator in that environment.
+function indexPublicModules(entries, specs, tlaCache) {
+  const paths = new Map(Object.entries(JSON.parse(read(join(root, 'package.json'))).exports)
+    .filter(([key]) => /^\.\/(contracts|environments)\//.test(key))
+    .map(([key, file]) => [basename(file, '.tla'), 'react-tla' + key.slice(1)]));
+  const callers = new Map();
+  for (const { cfg, tla, alternate, trace } of specs) {
+    if (alternate || trace) continue;
+    for (const dependency of new Set(readTla(local(tla), tlaCache).imports)) {
+      if (paths.has(dependency)) append(callers, dependency, local(cfg));
+    }
+  }
+  for (const [name, [, operators]] of Object.entries({ ...publicContracts, ...environments })) {
+    const environment = Object.hasOwn(environments, name);
+    const file = paths.get(name);
+    const summary = [
+      (environment ? 'Standard environment  ' : 'Public contract  ') + name,
+      'Export  ' + file,
+      'Admitted relations  ' + operators.join(', '),
+      'Lookup  pnpm exec react-tla explain ' + name + '#' + operators[0],
+      'Guide  llp/0331-contract-catalogue.guide.md',
+      ...(callers.get(name) ?? []).map(cfg => 'Example caller  pnpm exec react-tla check ' + profileSelector(cfg)),
+    ];
+    entries.set(name, summary);
+    if (!environment) continue;
+    const path = 'public/environments/' + name + '.tla';
+    const source = lines(path);
+    for (const op of operators) {
+      const location = findOperatorLine(source, op);
+      const details = [
+        'Operator  ' + name + '#' + op + '  ' + path + (location ? ':' + location : ''),
+        ...(location ? ['Signature  ' + source[location - 1].split('==')[0].trim()] : []),
+        ...summary,
+      ];
+      entries.set(name + '#' + op, details);
+      entries.set(path + '#' + op, details);
+    }
+  }
+}
+
 function recordedRuns() {
   const evidence = new Map();
   for (const name of ledgers) {
@@ -961,7 +1003,7 @@ function flightContext(key, model, rules, rulings) {
   return [];
 }
 
-const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
+const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, public module, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
 
 function editDistance(a, b, limit) {
   if (Math.abs(a.length - b.length) > limit) return Infinity;
@@ -1132,6 +1174,7 @@ export async function proofLookup(options = {}) {
   const decisionEntries = decisionIndex(docs);
   const rulingEntries = rulingIndex(rulings, docs, byRuling);
   const operatorEntries = operatorIndex(docs, catalogue, cfgCache, rows, categories);
+  indexPublicModules(operatorEntries, specs, tlaCache);
 
   const { index: coverage, apiGaps, identity: identityCases } = coverageIndex(lines, options.workspace, (key, file, closed) => {
     const rule = rules.get(key);
@@ -1273,7 +1316,14 @@ export async function proofLookup(options = {}) {
     }
 
     if (operatorEntries.has(canonical)) {
-      matches.push({ kind: 'operator', lines: operatorEntries.get(canonical) });
+      const operator = operatorEntries.get(canonical);
+      const [path, relation] = canonical.split('#');
+      const admitted = publicContracts[basename(path, '.tla')]?.[1].includes(relation);
+      // A checked invariant can itself be an admitted relation. Combine
+      // only those two views of exactly the same source definition.
+      if (admitted && propIds?.length === 1 && operatorEntries.get(propIds[0]) === operator) {
+        matches.at(-1).lines.unshift(...operator);
+      } else matches.push({ kind: 'operator', lines: operator });
     }
     if (apiEntries.has(key)) {
       matches.push({ kind: 'api', lines: apiEntries.get(key) });
@@ -1289,7 +1339,9 @@ export async function proofLookup(options = {}) {
     if (matches.length > 1) {
       throw new Error(`Ambiguous proof key: ${key} (matches ${matches.map(m => m.kind).join(', ')})`);
     }
-    const result = ['0040#b4', '0040#b6', 'R-073', 'RenderCommitContract#Passive'].includes(key)
+    const passive = operatorEntries.get('RenderCommitContract#Passive');
+    const result = ['0040#b4', '0040#b6', 'R-073'].includes(key) ||
+        (passive && operatorEntries.get(canonical) === passive)
       ? [matches[0].lines[0], ...passiveReplay, ...matches[0].lines.slice(1)]
       : matches[0].lines;
     const provenance = result.findIndex(line =>

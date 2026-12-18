@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
+import { contracts, environments } from '../../public/public-contracts.mjs';
 import { proofLookup } from './explain.mjs';
 import { checkPairing } from './pairing.mjs';
 import { ledgers, loadLLPs } from './llps.mjs';
@@ -348,7 +349,7 @@ test('explain follows the focused zero profiles to their own shell recipes', asy
   }
 });
 
-const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
+const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, public module, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
 
 test.each([
   ['usereducer', 'Unknown proof: usereducer\nDid you mean: useReducer?'],
@@ -686,6 +687,26 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
     expect(run(...args)).toMatchObject({ status: 1, stdout: '', stderr: 'explain takes exactly one proof key.\n' });
   }
 }, 20_000);
+
+test('explain resolves every audited module and relation, including properties that callers can use', async () => {
+  const lookup = await proofLookup();
+  for (const [name, [, operators]] of Object.entries({ ...contracts, ...environments })) {
+    const summary = lookup(name);
+    expect(summary).toContain('Admitted relations  ' + operators.join(', '));
+    expect(summary.join('\n')).toContain('Export  react-tla/');
+    if (Object.hasOwn(environments, name)) {
+      expect(summary.join('\n')).toContain('Example caller  pnpm exec react-tla check --only ');
+    }
+    for (const op of operators) {
+      const key = name + '#' + op;
+      const result = lookup(key);
+      expect(result[0], key).toMatch(/^Operator  /);
+      const path = result[0].split('  ')[2].split(':')[0];
+      expect(lookup(path + '#' + op), key).toEqual(result);
+    }
+  }
+  expect(lookup('ContextContract#ReadsNearest').join('\n')).toContain('ContextContract.cfg');
+});
 
 test('explain rejects a key that matches more than one kind (checked property and listed relation)', async () => {
   const baseCatalogue = JSON.parse(read('public/contract-catalogue.json'));

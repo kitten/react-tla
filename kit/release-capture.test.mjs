@@ -43,6 +43,17 @@ test('the guide captures a passive increment, replays it and rejects a doubled f
   });
 }, 30_000);
 
+test('caller fields cannot introduce a replay window into an ordinary capture', () => {
+  const result = captureReleaseTrace({
+    component: () => 'ready',
+    read: () => ({ gapTrace: [['setup', 'store']], gap: [1], note: 'kept' }),
+  });
+  for (const row of result.rows) {
+    expect(row).not.toHaveProperty('gapTrace');
+    expect(row).toMatchObject({ gap: [], note: 'kept' });
+  }
+});
+
 test('bounds passive work and isolates the scheduler and mode across captures', () => {
   const require = createRequire(import.meta.url);
   const original = require('react');
