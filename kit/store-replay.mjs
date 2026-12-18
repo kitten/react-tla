@@ -88,13 +88,12 @@ export function replayStoreTrace({ rows, reactVersion, project = String, reactTl
   }
   const last = rows.at(-1);
   const replay = replayWordTrace({
-    [storeText]: true,
     rows, reactVersion, reactTlaRevision, events, requiredEvents, codec, valueFields,
     projection: 'drained', ...storeModel, renderModule, checkModule,
     properties: ['StoreAgreement'],
     faults: { StoreAgreement: (_, tampered) => renderModule(tampered) },
     tamperedRows: rows.length ? rows.with(-1, { ...last, text: last.text + '!' }) : [],
-  });
+  }, storeText);
   if (replay.claim) replay.claim.projection = 'drained';
   if (!replay.accepted && replay.runs?.pristine.status === 12 &&
       /StoreAgreement/.test(replay.runs.pristine.output)) {

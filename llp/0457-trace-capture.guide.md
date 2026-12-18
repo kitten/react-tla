@@ -262,3 +262,6 @@ beside an empty list. Only the store replay entry now applies the exception.
 The public export sweep caught an unintended extra entry point in the
 first implementation. The store now passes its text interpretation
 internally without adding a public replay function.
+An imported symbol in a computed parameter name worked in Node but
+was unbound under Vitest. The same private token is now compared in
+the function body in both runtimes.

@@ -569,7 +569,6 @@ function resolveFaultSpec(spec, goodWord, tamperedWord, defaultConfig, label) {
 }
 
 export function replayWordTrace({
-  [storeText]: store = false,
   model,
   renderModule,
   safetyConfig,
@@ -589,7 +588,7 @@ export function replayWordTrace({
   minStates,
   prefix = 'react-tla-word-replay-',
   workers = 1,
-} = {}) {
+} = {}, context) {
   if (typeof model !== 'string' || !tlaIdentifier.test(model)) {
     throw new TypeError('model must be a valid TLA+ module name');
   }
@@ -698,7 +697,7 @@ export function replayWordTrace({
   if (!requirements.pass) return fail(requirements.reason, {lastKind, drainedCount});
   let values;
   try {
-    values = replayValues({rows, codec, valueFields, tamperedRows, tamperedCodec, store}, true);
+    values = replayValues({rows, codec, valueFields, tamperedRows, tamperedCodec, store: context === storeText}, true);
   } catch (error) {
     return fail(error.message, {lastKind, drainedCount});
   }
