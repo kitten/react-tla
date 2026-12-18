@@ -161,10 +161,12 @@ TicketHookBatch ==
   /\ (run # NoRun =>
         /\ run.id = issued.id
         /\ run.prior = (IF lazy THEN InitValue(Arg) ELSE Arg)
-        /\ (turn = "publish" => screen.id = run.id /\ ticket.id = run.id + 1)
-        /\ (turn = "done" =>
-              /\ U!Dispatch(issued.source, run.prior, payload, stored, run.entries, screen.id - run.id)
-              /\ run.result = stored))
+        /\ (turn = "publish" => screen.id = run.id /\ ticket.id = run.id + 1))
+  /\ (turn = "done" =>
+        /\ issued # NoIssue
+        /\ run # NoRun
+        /\ U!Dispatch(issued.source, run.prior, payload, stored, run.entries, screen.id - run.id)
+        /\ run.result = stored)
 
 \* @ref LLP 0469#b11
 HookTurnEnabled ==
