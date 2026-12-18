@@ -1,6 +1,14 @@
 // @ref LLP 0457#b2
 export const traceCodecVersion = 1;
 
+// JSON escape sequences such as backspace and \u0000 are not TLA
+// escapes. Encode those strings as code units, including lone surrogates.
+function stringTag(value) {
+  return /[\x00-\x1f"\\\ud800-\udfff\u2028\u2029]/u.test(value)
+    ? 'string16:' + Buffer.from(value, 'utf16le').toString('hex')
+    : 'string:' + value;
+}
+
 // Reference numbers belong to one word, including its negative control.
 function encoder(refs, next) {
   return function tag(value, path = '$') {
@@ -9,7 +17,7 @@ function encoder(refs, next) {
       case 'undefined': return 'undefined:';
       case 'number': return 'number:' + (Object.is(value, -0) ? '-0' : String(value));
       case 'boolean': return 'boolean:' + value;
-      case 'string': return 'string:' + value;
+      case 'string': return stringTag(value);
       case 'bigint': return 'bigint:' + value;
       case 'object':
       case 'function':
@@ -56,6 +64,8 @@ export function restoreValue(value, encoded) {
 }
 
 function validateTag(tag, value, encoded, path) {
+  // Normalize earlier v1 string slots before emitting solver literals.
+  if (typeof value === 'string' && encoded === 'string:' + value) return stringTag(value);
   const valid = typeof value === 'object' && value !== null
     ? typeof encoded === 'string' && /^ref:(0|[1-9]\d*)$/.test(encoded) && Number.isSafeInteger(Number(encoded.slice(4)))
     : encoded === tag(restoreValue(value, encoded), path);

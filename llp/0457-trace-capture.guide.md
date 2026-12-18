@@ -109,8 +109,14 @@ identities. An incidental column cannot supply that evidence.
 | `0`, `-0`, `NaN`, `1.5`, infinities | `number:0`, `number:-0`, `number:NaN`, `number:1.5`, `number:Infinity`, `number:-Infinity` |
 | `false`, `0n`, `null`, `undefined` | `boolean:false`, `bigint:0`, `null:`, `undefined:` |
 | Empty string, `throws`, `ref:0` | `string:`, `string:throws`, `string:ref:0` |
+| Backspace, NUL | `string16:0800`, `string16:0000` |
 | Missing selected field | `missing:` |
 | References | `ref:0`, `ref:1`, … by identity within the word |
+
+Use `tagWord()` when writing an expected token. Strings with control
+characters, quotes, backslashes, isolated surrogates or Unicode line and
+paragraph separators use hexadecimal UTF-16LE after `string16:`.
+Replay also reads the earlier v1 `string:` form for these values.
 
 For hand-built observations allocate one `const tag = tagWord()` and use it
 for the entire word and corruption. The recorder tags before cloning.
@@ -180,6 +186,10 @@ fails both requirements on the pin and release in both modes. An explicit
 component insertion effect supplies one setup and cleanup. A copied frame
 with index 1000 or changed text fails the row check.
 
+MODEL-ERROR in preflight order. A throwing store projection masked the
+missing unmount event. The five missing-event controls now use a throwing
+projection. All fail by event name before running that code.
+
 ## R-393
 
 MODEL-ERROR. The legacy converter merges signed zeros and maps NaN and
@@ -224,3 +234,9 @@ slots inherit their tags individually. That mutation no longer earns a
 counterexample. An empty record, including one left after JSON removes
 an undefined field, also uses the enclosing tag because the raw converter
 would emit an invalid empty record expression.
+
+MODEL-ERROR in solver string literals. The checker read JSON escapes for
+backspace and NUL as the ordinary strings b and u0000. This could approve
+a mismatched outcome. Word and outcome controls distinguish those pairs,
+form feed from f and a lone high surrogate from ud800. Versioned store
+replay also distinguishes a backspace on screen from a projected b.

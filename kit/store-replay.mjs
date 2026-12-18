@@ -1,10 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { checkModule } from '../scripts/checker.mjs';
 import { replayWordTrace, tlaTraceValue } from './host-replay.mjs';
-import { recordedCodec, restoreValue, traceValues } from './trace-tags.mjs';
+import { recordedCodec, restoreValue, tagWord, traceValues } from './trace-tags.mjs';
 
 const modules = Object.fromEntries(['ExternalStoreContract.tla', 'StrictModeContract.tla'].map(file =>
   [file, readFileSync(new URL('../public/contracts/' + file, import.meta.url), 'utf8')]));
+const config = 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT ';
+const storeModel = {
+  model: 'StoreReplay', modules,
+  safetyConfig: config + 'StoreAgreement\n', acceptConfig: config + 'NeverAccepted\n',
+};
 
 function tokenType(value) {
   if (typeof value === 'string' || typeof value === 'boolean' ||
@@ -13,7 +18,7 @@ function tokenType(value) {
 }
 
 // @ref LLP 0443#b1
-export function storeReplayModel(rows, project, raw = rows) {
+export function storeReplayModel(rows, project, raw = rows, encodeText = String) {
   const table = new Map();
   let kind;
   for (const [i, row] of rows.entries()) {
@@ -28,7 +33,7 @@ export function storeReplayModel(rows, project, raw = rows) {
         const value = j ? raw[i].gap[j - 1] : raw[i].snapshot;
         const text = project(restoreValue(value, token));
         if (typeof text !== 'string') throw new TypeError('project must return the expected text');
-        table.set(token, text);
+        table.set(token, encodeText(text));
       }
     }
   }
@@ -62,11 +67,7 @@ StoreAgreement == IF cursor = 0 THEN TRUE ELSE Valid(cursor)
 NeverAccepted == cursor # Len(Word) \/ ~(\A i \in 1..Len(Word) : Valid(i))
 ====
 `;
-  const config = 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT ';
-  return {
-    model: 'StoreReplay', modules, renderModule,
-    safetyConfig: config + 'StoreAgreement\n', acceptConfig: config + 'NeverAccepted\n',
-  };
+  return {...storeModel, renderModule};
 }
 
 // @ref LLP 0457#b2
@@ -75,14 +76,20 @@ export function replayStoreTrace({ rows, reactVersion, project = String, reactTl
   // Treat snapshot, the reader list and the StrictMode window as one alphabet.
   // A projected legacy token can still be used with its original domain.
   if (codec || valueFields.includes('snapshot')) valueFields = ['snapshot', 'snapshots', 'gap', 'gapTrace'];
-  const model = storeReplayModel(traceValues({rows, codec}, valueFields), project, rows);
+  if (codec) valueFields.push('text');
+  // Let word replay check the event requirements before running caller code.
+  let model;
+  function renderModule(word) {
+    model ??= storeReplayModel(traceValues({rows, codec}, valueFields), project, rows, codec ? tagWord() : String);
+    return model.renderModule(word);
+  }
   const last = rows.at(-1);
   const replay = replayWordTrace({
     rows, reactVersion, reactTlaRevision, events, requiredEvents, codec, valueFields,
-    projection: 'drained', ...model, checkModule,
+    projection: 'drained', ...storeModel, renderModule, checkModule,
     properties: ['StoreAgreement'],
-    faults: { StoreAgreement: (_, tampered) => model.renderModule(tampered) },
-    tamperedRows: rows.with(-1, { ...last, text: last.text + '!' }),
+    faults: { StoreAgreement: (_, tampered) => renderModule(tampered) },
+    tamperedRows: rows.length ? rows.with(-1, { ...last, text: last.text + '!' }) : [],
   });
   if (replay.claim) replay.claim.projection = 'drained';
   if (!replay.accepted && replay.runs?.pristine.status === 12 &&

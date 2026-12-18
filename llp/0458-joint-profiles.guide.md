@@ -142,3 +142,9 @@ alias through local importers. An inherited OwnedListener remains callable.
 The generated separator prevents continuing an alias while permitting a
 new higher-order definition such as Observed(F(_)) == F(TRUE). The first
 signature check incorrectly excluded this valid definition.
+
+MODEL-ERROR in alias scope. A LOCAL hydration instance did not export
+its alias. The solver accepted an importer reusing that name for the
+cache environment, but the inherited scan rejected the cache call.
+The importer now receives the composition notice. Private helper access
+inside the declaring module still fails.

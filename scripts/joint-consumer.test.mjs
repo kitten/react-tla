@@ -74,6 +74,15 @@ test('extending the joint caller does not expose private helpers through its ali
     expect(audit('Joint!OwnedListener').notices[0].id).toBe('multiContractComposition');
     expect(() => audit('Joint!A!Listeners(committed, provisional, active)')).toThrow('Private joint dependency');
     expect(() => audit('Joint!Private')).toThrow('Non-public relation');
+    writeFileSync(helper, p.source.replace('Joint == INSTANCE', 'LOCAL Joint == INSTANCE'));
+    writeFileSync(file, '---- MODULE Caller ----\nEXTENDS ' + p.module +
+      '\nJoint == INSTANCE CacheObservationEnvironment\nUse(a,b) == Joint!Reuse(a,b,TRUE)\n====');
+    const local = auditPublicBoundary([file, helper], {declaredPremises:[...p.premises, 'cacheStableInputs']});
+    expect(local.requiredPremises).toEqual([]);
+    expect(local.notices[0].id).toBe('multiContractComposition');
+    writeFileSync(helper, p.source.replace('Joint == INSTANCE', 'LOCAL Joint == INSTANCE')
+      .replace('====', 'Hidden == Joint!A!Listeners(committed, provisional, active)\n===='));
+    expect(() => auditPublicBoundary([file, helper])).toThrow('Private joint dependency');
   });
 });
 

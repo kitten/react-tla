@@ -100,7 +100,8 @@ test('a requirement names the missing event and cannot use a summary from a diff
   for (const event of requiredEvents) {
     const reason = 'Missing required capture event: ' + event;
     expect(checkCaptureEvents(plain, [event])).toEqual({pass:false, reason});
-    expect(replayStoreTrace({...plain, requiredEvents:[event]})).toMatchObject({accepted:false, reason});
+    expect(replayStoreTrace({...plain, requiredEvents:[event], project() { throw Error('projection ran'); }}))
+      .toMatchObject({accepted:false, reason});
     expect(replayLibraryTrace({...plain, model:'Test', config:'unused', checkModule, requiredEvents:[event]}))
       .toMatchObject({accepted:false, reason});
   }
@@ -176,8 +177,31 @@ test('the actual checker distinguishes colliding words and rejects only ambiguou
   expect(replayWordTrace(wordOptions({rows, reactVersion}, 3, 'number:2')).accepted).toBe(true);
 });
 
-test('settled outcome replay distinguishes signed zeros and non-integers', async () => {
-  for (const [expected, payload] of [[-0,0], [NaN,1.5]]) {
+const escapedStrings = [['\b','b'], ['\0','u0000'], ['\ud800','ud800'], ['\f','f']];
+
+test('selected control strings survive the solver literal parser and old v1 sidecars', () => {
+  for (const [value, collision] of escapedStrings) {
+    const capture = captureReleaseTrace({component: () => 'shown', read: () => ({value})});
+    const copy = JSON.parse(JSON.stringify(capture));
+    for (const row of copy.codec.rows) row.value = 'string:' + value;
+    for (const word of [capture, copy]) {
+      const result = replayWordTrace(wordOptions(word, collision, tagWord()(value)));
+      expect(result.accepted, result.reason).toBe(true);
+      expect(result.rejectedTampered).toBe(true);
+    }
+  }
+});
+
+test('store projection compares committed strings without JSON escape collisions', () => {
+  const capture = captureReleaseTrace({
+    component:R => R.useSyncExternalStore(() => () => {}, () => '\b'),
+  });
+  expect(replayStoreTrace(capture)).toMatchObject({accepted:true, rejectedTampered:true});
+  expect(replayStoreTrace({...capture, project:()=> 'b'}).accepted).toBe(false);
+});
+
+test('settled outcome replay distinguishes signed zeros, non-integers and escaped strings', async () => {
+  for (const [expected, payload] of [[-0,0], [NaN,1.5], ...escapedStrings]) {
     const row = {outcome:'fulfilled', view:'content', boundary:false, expected};
     expect((await replaySuspenseOutcomes([{...row, payload:expected}])).pass).toBe(true);
     expect((await replaySuspenseOutcomes([{...row, payload}])).pass).toBe(false);

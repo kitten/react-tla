@@ -100,7 +100,7 @@ function dependencyHint(name) {
     : '';
 }
 
-const namedInstance = /\b(\w+)\s*==\s*INSTANCE\s+(\w+)/g;
+const namedInstance = /\b(?:LOCAL\s+)?(\w+)\s*==\s*INSTANCE\s+(\w+)/g;
 
 export function checkPublicBoundary(target = library) {
   return scanPublicBoundary(target).boundary;
@@ -202,11 +202,13 @@ function scanPublicBoundary(target) {
       targetModule === 'ReconcilerContract' ? alias : declaration);
     assert.doesNotMatch(vocabulary, /\b(?:fibers?\w*|\w*Lanes?|reconciler\w*|workInProgress\w*|effectLists?|alternates?|hostConfig)\b/i,
       `Internal vocabulary in ${name}`);
-    for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
+    for (const [declaration, alias, targetModule] of definitions.matchAll(namedInstance)) {
       const allowed = admitted(targetModule);
       assert.ok(allowed, `Unexpected instance target: ${targetModule}${dependencyHint(targetModule)}`);
       const joint = Object.hasOwn(jointGroups, targetModule);
-      const uses = joint ? [...referencingLocalModules(name)].map(mod => localSources.get(mod)).join('\n') : definitions;
+      const uses = joint && !/^LOCAL\s/.test(declaration)
+        ? [...referencingLocalModules(name)].map(mod => localSources.get(mod)).join('\n')
+        : definitions;
       if (joint) {
         assert.doesNotMatch(uses, new RegExp(`\\b${alias}\\s*!\\s*\\w+\\s*!`), 'Private joint dependency');
       }
@@ -245,8 +247,8 @@ export function auditPublicBoundary(target = library, options = {}) {
   const callerChosenReservation = new Set();
 
   for (const [name, definitions] of localSources) {
-    const scope = referencingLocalModules(name);
-    for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
+    for (const [declaration, alias, targetModule] of definitions.matchAll(namedInstance)) {
+      const scope = /^LOCAL\s/.test(declaration) ? [name] : referencingLocalModules(name);
       const references = operator => {
         const pattern = new RegExp(`\\b${alias}\\s*!\\s*${operator}(?![\\w'])`);
         return [...scope].some(mod => pattern.test(localSources.get(mod)));
