@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
+import {checkObservations} from '../../../scripts/model/check-observations.mjs';
 import {check} from '../../../scripts/model/model-check.mjs';
 
 const root = new URL('../../../', import.meta.url);
@@ -65,6 +66,7 @@ export async function observeElementRecord({source, mode}) {
   if (mode === 'development') shapes.push(['jsxArgument', jsxDEV('span', {...props}, 'arg', false)]);
   else assert.equal(jsxDEV, undefined);
   const observations = [];
+  const alternate = [];
   for (const [name, element] of shapes) {
     const valid = isValidElement(element);
     const hasPropKey = Object.keys(element.props).includes('key');
@@ -75,7 +77,27 @@ export async function observeElementRecord({source, mode}) {
     assert.equal(await accepts(name, fields, !valid, hasPropKey, childIsArray), false);
     assert.equal(await accepts(name, fields, valid, !hasPropKey, childIsArray), false);
     assert.equal(await accepts(name, fields, valid, hasPropKey, !childIsArray), false);
+    if (['jsxKey', 'cloneNullRef', 'ordinary'].includes(name)) {
+      const result = {type, key, label, ref: fields[3], child: fields[4], hasPropKey, childIsArray,
+        tag: valid ? 'element' : 'object'};
+      alternate.push([{state: {left: 1}}, {state: {left: 0, observed: name, result}}]);
+    }
     observations.push({name, fields, valid, childIsArray});
   }
+  assert.equal(alternate.length, 3);
+  const rejects = [
+    ['jsxKey', {hasPropKey: true}],
+    ['jsxKey', {childIsArray: true}],
+    ['jsxKey', {key: 'arg'}],
+    ['cloneNullRef', {ref: 'first'}],
+    ['ordinary', {tag: 'element'}],
+  ].map(([name, change]) => {
+    const bad = structuredClone(alternate.find(trace => trace[1].state.observed === name));
+    Object.assign(bad[1].state.result, change);
+    return bad;
+  });
+  checkObservations('l0/element-record/ElementRecord', alternate, {
+    configure: () => readFileSync(new URL('ElementRecord.alt.cfg', import.meta.url), 'utf8'), rejects,
+  });
   return observations;
 }

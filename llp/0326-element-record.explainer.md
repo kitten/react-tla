@@ -100,6 +100,16 @@ Run `pnpm check --only ElementRecord --only ElementRecord.alt --only ElementReco
 The primary permits two probes over the seven shapes. The alternate
 allows one probe over `jsxKey`, `cloneNullRef` and `ordinary`.
 
+Run `pnpm exec vitest run tree/l0/element-record/alternate.test.mjs`
+to replay those three records separately under `ElementRecord.alt.cfg`.
+The four states include the initial state. Java TLC 2.19 and everystate
+0.4.7 agree on that count. Both modes at `bd1b10d8245d` and on React
+19.3.1 reject five altered observations. They expose an enumerable key,
+wrap the single child in an array, prefer the explicit JSX key over the
+spread key, retain the original ref despite an explicit null, or treat
+the ordinary object as an element. The alternate has a matching mutant
+for each change.
+
 Run `NODE_ENV=development pnpm exec node kit/replay/core-api.mjs element-record main development mutation`.
 Repeat for `release` and both modes. This fixture uses the public
 React and JSX entry points without a renderer. It compares seven
@@ -136,7 +146,8 @@ Plan 14b, Q69. ELEMENT AND JSX RECORDS. Everystate exhausted 15
 primary, 4 alternate and 3 zero-budget caller states. The primary
 checks two draws over seven fixed shapes, and the alternate one draw
 over three. The explicit caller covers the JSX spread key and the
-explicit null clone ref. Nine mutants were rejected. The pin and
+explicit null clone ref. The original nine mutant checks and four
+additional alternate checks reject their named faults. The pin and
 React 19.3.1 pass eight development observations and seven production
 observations per build, including the public `jsx`, `jsxs` and, in
 development, `jsxDEV` entries. The replay projects only ordinary

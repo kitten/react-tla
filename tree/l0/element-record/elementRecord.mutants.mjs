@@ -1,6 +1,15 @@
 const file = 'ElementRecord.tla';
 const caller = 'ElementRecordCaller.tla';
+const alternate = {file, config: 'ElementRecord.alt.cfg'};
 export default [
+  {name: 'element-alt-leaks-spread-key', ...alternate, property: 'Construction',
+    find: 'hasPropKey |-> FALSE', replace: 'hasPropKey |-> TRUE'},
+  {name: 'element-alt-wraps-single-child', ...alternate, property: 'Construction',
+    find: 'childIsArray |-> FALSE', replace: 'childIsArray |-> TRUE'},
+  {name: 'element-alt-ignores-explicit-null', ...alternate, property: 'Cloning',
+    find: 'IF ref = "absent" THEN old.ref ELSE ref', replace: 'old.ref'},
+  {name: 'element-alt-accepts-ordinary-object', ...alternate, property: 'Brand',
+    find: 'Valid(record) == record.tag = "element"', replace: 'Valid(record) == TRUE'},
   {name: 'element-shifts-numeric-key', file, property: 'Construction',
     find: 'ToString(key)', replace: 'ToString(key + 1)'},
   {name: 'element-flattens-static-jsx-child', file, property: 'Construction',
