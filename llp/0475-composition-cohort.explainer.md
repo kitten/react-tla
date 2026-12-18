@@ -10,10 +10,10 @@ This addresses PT, PV, QV and RT from [the Q116 assessment](0459-composition-ass
 
 | Pair | Discharge | Evidence |
 | --- | --- | --- |
-| PT | joint | `CompositionCohort#WorkClassAndPreemption` ties wrapped cohort members to deferred classes and preserves the reserve cut when sync arrives after seal. Sync arriving while paused forces a new attempt. |
-| PV | joint | `CompositionCohort#SelectedViewAndOwner` ties the selected fallback or content to the completed walk, its class and its sealed reply. Matching cohort IDs and payload cannot admit a stale owner. |
-| QV | joint | `CompositionCohort#AppliedReceiptsAndResult` checks the ordered fold and applied IDs at the selected cut. A blocked publication can add receipts while retaining the old payload. |
-| RT | joint | `CompositionCohort#MembershipAndFinish` ties scoped IDs to root requests and applied receipts. The selected members finish only at a publication with their sealed reply. |
+| PT | joint | `CompositionCohort#CaptureUsesSubmissionCut` checks both captures against the pre-step ledger, including discarded attempts. `CompositionCohort#WorkClassAndPreemption` checks the cohort classes and which cut survives a sync arrival. |
+| PV | joint | `CompositionCohort#SelectedViewAndOwner` ties the installed view to the completed walk and its class. `CompositionCohort#SealUsesReceivedReply` checks the reply carried from the live ticket into the seal. |
+| QV | joint | `CompositionCohort#AppliedReceiptsAndResult` checks the ordered fold, applied IDs and installed payload. `CompositionCohort#SealUsesReceivedReply` distinguishes an accepted queue call from its delivered result. |
+| RT | joint | `CompositionCohort#MembershipAndFinish` ties scoped IDs to root requests and applied receipts. `CompositionCohort#SealUsesReceivedReply` requires actual reply evidence for the publication that finishes those members. |
 
 ## Behaviour
 
@@ -27,8 +27,12 @@ to the queue and to the root request position. Only wrapped IDs enter
 tokens that the caller links for this cohort.
 
 `Capture` records one root class, all selected classes, the member IDs,
-and the exclusive submission cut. Selection considers still-unfinished
-work at that cut. `AdmissibleSelection` checks sync priority or one
+and the exclusive submission cut. On each increment of the render
+attempt, `CaptureUsesSubmissionCut` compares the stored cut with one plus
+the pre-step ledger length, including the first capture that a paused
+arrival later discards. A ticket with the same owner keeps its cut across
+other steps. Selection considers still-unfinished work at that cut.
+`AdmissibleSelection` checks sync priority or one
 deferred root choice with the other eligible deferred class linked in the
 alternate. The first deferred walk begins one unit and pauses. An urgent
 arrival here blocks resume and uses `RenderPhaseContract!Restart` to
@@ -39,6 +43,7 @@ The later submission extends the ledgers, while the sealed ticket still
 publishes its previously selected classes at its original cut.
 
 TLA tree/l2/composition-cohort/CompositionCohort.tla#WorkClassAndPreemption
+TLA tree/l2/composition-cohort/CompositionCohort.tla#CaptureUsesSubmissionCut
 
 ### B2: Selected view and reply ownership
 
@@ -47,17 +52,22 @@ and the reply available at seal. The kind is `urgent` for sync and
 `transition` for the checked deferred classes. A blocked urgent attempt
 offers fallback. Blocked deferred work retains the previously selected
 view. A ready attempt offers content with its payload. The check uses
-`SuspenseTransitionsContract!Allows` on the actual frame and checks the
-render ordinal, kind, selected view and completion evidence separately.
+`SuspenseTransitionsContract!Allows` on the actual frame. The publication
+row records `view'`, so retaining the old live view can fail even when
+the selected frame would have been legal.
 
 The network supplies a reply tagged by attempt, member IDs and payload.
 It can deliver the abandoned reply during a later attempt or after
 publication. The retry can have the same member IDs and payload as the
 abandoned attempt. A reply changes a live ticket only before its seal and
-only for its owner. Structural completion alone is insufficient for a
-result, and a stale packet cannot supply one.
+only for its owner. `SealUsesReceivedReply` uses the recorded walk change
+to identify seal and compares the new seal evidence to the live reply in
+the preceding state, including the no-reply case. Other steps preserve
+any seal that remains installed. A matching owner, member set and
+payload alone cannot establish delivery.
 
 TLA tree/l2/composition-cohort/CompositionCohort.tla#SelectedViewAndOwner
+TLA tree/l2/composition-cohort/CompositionCohort.tla#SealUsesReceivedReply
 
 ### B3: Applied receipts and the selected result
 
@@ -68,9 +78,12 @@ its ordered word and the root frame's `applied` set. Each publication
 offers a SuspenseTransitions view at that same cut. A blocked offer can
 acknowledge new calls while retaining the identity and previous payload.
 A retry can publish the result with an identical applied set. A ready
-offer requires a sealed owned reply for IDs included in that frame.
+offer requires a sealed owned reply for IDs included in that frame. The
+result check reads the installed view from the publication row and uses
+the seal step check for provenance.
 
 TLA tree/l2/composition-cohort/CompositionCohort.tla#AppliedReceiptsAndResult
+TLA tree/l2/composition-cohort/CompositionCohort.tla#SealUsesReceivedReply
 
 ### B4: Membership and finish
 
@@ -78,8 +91,9 @@ For RT, the `ReconcilerContract!Request` position, the queue call ID,
 and the input's cohort ID refer to the same submission. The mount and
 urgent submissions have root IDs but sit outside the wrapped cohort.
 A publication can finish only selected wrapped IDs with a sealed reply
-and applied receipts on that publication. The check adds those IDs to
-the preceding frame's finished set, invokes `TransitionsContract!Pending`
+and applied receipts on that publication. The seal step check connects
+that reply to the live ticket before seal. The finish check adds those IDs
+to the preceding frame's finished set, invokes `TransitionsContract!Pending`
 with all started and still-unfinished members, and checks the caller's
 empty display set when every member has finished. The display set is a
 cohort observation. The SuspenseTransitions frame's `pending` field
@@ -87,12 +101,13 @@ describes its own offer and can clear on an urgent result while the
 deferred cohort is still unfinished.
 
 TLA tree/l2/composition-cohort/CompositionCohort.tla#MembershipAndFinish
+TLA tree/l2/composition-cohort/CompositionCohort.tla#SealUsesReceivedReply
 
 ### B5: Finite service
 
-All four pair checks are safety properties. `Serviced` separately checks
-that all issued IDs finish and are acknowledged, the final root frame
-has settled and painted, and any abandoned reply has been delivered.
+The six state and step checks are safety properties. `Serviced` separately
+checks that all issued IDs finish and are acknowledged, the final root
+frame has settled and painted, and any abandoned reply has been delivered.
 The Q111/Q111a premises are weak fairness of the admitted submissions
 (`Arrivals`), host steps (`Host`), and reply delivery (`Replies`). The
 caller gives the first deferred walk its one host yield, supplies sync in
@@ -107,9 +122,11 @@ whole selected group, and all later attempts for that group require a
 reply before seal. Between captures a walk advances through finitely many
 unit steps, each live reply is accepted at most once, and the stale
 delivery bit changes once. Every nonterminal stable state has an enabled
-submission, host turn or reply. Continuous enablement on a stalled
-suffix suffices for weak fairness. Under those premises PT resumes or
-replaces the paused attempt, PV publishes ready content, QV drains the
+submission, host turn or reply. A nonterminal deadlock would fail
+`Serviced`, since stuttering there satisfies all three fairness premises.
+Continuous enablement on a stalled suffix suffices for weak fairness.
+Under those premises PT resumes or replaces the paused attempt, PV
+publishes ready content, QV drains the
 queue and publishes the separately delivered results, and RT finishes the
 cohort and services the root's layout and paint obligations. The profile
 makes no elapsed-time claim and models no expiry clock.
@@ -130,7 +147,9 @@ boundary view, and updates completion and the recorded cohort observation.
 Between seal and publication the late sync issue can append to the
 ledgers. It cannot change the selected cut. Host layout, passive and
 paint frame the queue, attempt and cohort state. The frame row records the
-actual selected ticket and ledger deltas before the next attempt can run.
+selected ticket, the actual installed view and the ledger deltas before
+the next attempt can run. The capture and seal checks compare adjacent
+states, so they cover steps that never enter the publication history.
 
 The queue accepts empty preparations and adjustments and has no separate
 noop acknowledger. The caller supplies the ID fold, fixed root child key
@@ -143,9 +162,8 @@ selected result. The model uses one boundary identity and no replacement
 of the mounted child. FIFO Action execution, failures and optimistic
 folds require different caller histories.
 
-The product checks the links directly. Its `Next` has no guards that
-invoke the four pair properties. The root and queue primitives constrain
-their own effects, and the caller proves their common receipt cut, result
+The product checks the links on reachable states and steps. The root and
+queue primitives constrain their own effects, and the caller proves their common receipt cut, result
 provenance and cohort finish by checking the resulting frames. Local
 predicates alone leave those observations free to come from different
 attempts. PT's choice checks apply to the frozen live render set. For an
@@ -173,7 +191,9 @@ to the sealed branch.
 
 ## Invariants
 
+- `INV-COHORTCUT` TLA tree/l2/composition-cohort/CompositionCohort.tla#CaptureUsesSubmissionCut. A new attempt captures the pre-step submission boundary and keeps it for its lifetime.
 - `INV-COHORTOWNER` TLA tree/l2/composition-cohort/CompositionCohort.tla#SelectedViewAndOwner. A result publication has the reply sealed by its recorded walk owner.
+- `INV-COHORTSEAL` TLA tree/l2/composition-cohort/CompositionCohort.tla#SealUsesReceivedReply. Every installed seal takes its evidence from the reply present at render completion.
 - `INV-COHORTFINISH` TLA tree/l2/composition-cohort/CompositionCohort.tla#MembershipAndFinish. Each newly finished member comes from a selected, ready and applied publication for the wrapped cohort.
 
 ## Model
@@ -233,14 +253,15 @@ everystate 0.4.7.
 mkdir -p .scratch
 pnpm check llp-refs
 pnpm check pairing
-pnpm check --only CompositionCohort --only CompositionCohort.alt --timings --timings-json .scratch/composition-cohort-timings.json
+pnpm check --only CompositionCohort --only CompositionCohort.alt --timings --timings-json .scratch/composition-cohort-followup-timings.json
 ```
 
-Both profiles check four safety properties and `Serviced`. The primary
-explored 500 generated and 303 distinct states. The alternate explored
-1,210 generated and 724 distinct states. The eight isolated controls
-include two on the alternate. The early-resume control fails immediately
-after resuming with sync outstanding. The alternate drops the linked
+Both profiles check four state invariants, two action safety properties
+and `Serviced`. The primary explored 500 generated and 303 distinct
+states. The alternate explored 1,210 generated and 724 distinct states.
+Of the eleven isolated controls, three use the alternate. The early-resume
+control fails immediately after resuming with sync outstanding. A second
+control drops the linked
 class at capture and independently admits an old reply with the same IDs
 and payload. The blocked-view control chooses fallback for retained
 content. The receipt controls substitute submitted IDs for applied IDs
@@ -249,12 +270,25 @@ finishes on acknowledgement. The fairness control still requires mount
 and stale-reply service and can stutter while a later current reply is
 owed.
 
+Three controls target the capture, seal and installed-view links. The
+alternate truncates the first `d1` cut in the paused branch and omits
+`d2`. `CaptureUsesSubmissionCut` fails at capture, before the ticket is
+discarded. An unreplied deferred walk seals with an invented reply in
+the second control. `SealUsesReceivedReply` fails at seal even though
+the packet fields match. The third preserves the old live view on the
+last ready publication. `SelectedViewAndOwner` fails on the installed
+frame, and the same change independently fails `AppliedReceiptsAndResult`.
+The faulty histories pass when the corresponding action property is
+omitted or the history records the planned view for the final control.
+
 Temporary negated reachability probes exercised the unmodified actions in
 each profile. Probe violations are expected and establish a witness, with
 the initial state included in the counts below.
 
 | Reachable observation | Primary trace states | Alternate trace states |
 | --- | ---: | ---: |
+| Sync restarts a paused walk at the complete pre-step cut | 18 | 20 |
+| A nonmount walk seals with the no-reply marker from its live slot | 19 | 22 |
 | Urgent fallback after preemption applies mount and urgent IDs, cohort still unfinished | 22 | 25 |
 | Blocked deferred ticket keeps content after a post-seal sync issue and acknowledges the cohort at the frozen cut | 21 | 24 |
 | A later reply finishes an already applied cohort without growing the receipt set | 38 | 43 |

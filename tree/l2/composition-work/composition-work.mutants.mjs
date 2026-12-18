@@ -6,6 +6,14 @@ const fault = (name, property, find, replace) => ({
   replace,
 });
 
+const lateProvider = (name, property) => fault(name, property,
+  "  /\\ offered' = [offered EXCEPT !.provider = @ + 1, !.token = token]\n" +
+  '  /\\ UNCHANGED <<live, cutState, queue, context, observation>>',
+  "  /\\ offered' = [offered EXCEPT !.provider = @ + 1, !.token = token]\n" +
+  "  /\\ ticket' = IF ticket.cut > 0 /\\ ~ticket.rendered\n" +
+  '               THEN [ticket EXCEPT !.provider = token] ELSE ticket\n' +
+  '  /\\ UNCHANGED <<live, served, visibleStore, commits, queue, context, observation>>');
+
 export default [
   fault('composition-stale-store-frame', 'ContextStoreFrame',
     "                /\\ visibleStore' = ticket.sample",
@@ -13,6 +21,10 @@ export default [
     "                                     THEN visibleStore ELSE ticket.sample"),
   fault('composition-publish-failed-review', 'ContextStoreFrame',
     'IF retry\n           THEN', 'IF FALSE\n           THEN'),
+  fault('composition-drop-successful-review', 'ContextStoreFrame',
+    'IF yieldingRead\n           THEN', 'IF retry\n           THEN'),
+  lateProvider('composition-reticket-late-provider-store', 'ContextStoreFrame'),
+  lateProvider('composition-reticket-late-provider-queue', 'ContextQueueFrame'),
   fault('composition-extend-sealed-cut', 'ContextQueueFrame',
     'Q!Publish(ticket.classes, ticket.cut, <<>>)', 'Q!Publish(ticket.classes, used + 1, <<>>)'),
   {
@@ -37,9 +49,15 @@ export default [
     "                /\\ served' = [ticket.served EXCEPT !.notice = offered.notice]"),
   fault('composition-block-second-publication', 'EnabledTurns',
     "  /\\ ticket' = Empty", "  /\\ commits = 0\n  /\\ ticket' = Empty"),
+  fault('composition-remove-resolve-route', 'EnabledTurns',
+    '\\/ ChooseCut \\/ Resolve', '\\/ ChooseCut'),
+  fault('composition-remove-reserve-route', 'EnabledTurns',
+    '\\/ ChooseCut \\/ Resolve', '\\/ Resolve'),
   fault('composition-omit-provider-root-demand', 'EnabledTurns',
     'IF offered.provider > served.provider THEN {ProviderClass} ELSE {}',
     '{}'),
   fault('composition-count-all-pending-as-memo-work', 'BailoutOffered',
     '(work # {} => body)', '(work # {} \\/ Waiting # {} => body)'),
+  fault('composition-remove-bailout-route', 'BailoutOffered',
+    '\\/ ChooseCut \\/ Resolve', "\\/ (ChooseCut /\\ ticket'.rendered) \\/ Resolve"),
 ];

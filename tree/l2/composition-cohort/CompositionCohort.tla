@@ -106,9 +106,10 @@ WorkKind(root) == IF root = Sync THEN "urgent" ELSE "transition"
 Seal ==
   /\ ~NeedsReply \/ slot.reply # NoReply
   /\ P!Complete
-  /\ LET selectedView == IF slot.reply # NoReply THEN "content"
+  /\ LET received == slot.reply
+         selectedView == IF received # NoReply THEN "content"
                          ELSE IF slot.root = Sync THEN "fallback" ELSE view.view
-     IN slot' = [slot EXCEPT !.seal = [view |-> selectedView, evidence |-> slot.reply]]
+     IN slot' = [slot EXCEPT !.seal = [view |-> selectedView, evidence |-> received]]
   /\ UNCHANGED <<dropped, staleDelivered>>
 Render ==
   /\ PermitYield \/ Start \/ Restart \/ Walk \/ Pause \/ Resume \/ Seal
@@ -142,12 +143,11 @@ Publish ==
   /\ R!Publication(RootFrame(acknowledged'), <<>>)
   /\ LET kind == WorkKind(renderClass)
          ready == slot.seal.evidence # NoReply
-         after == ViewFrame(kind, ready)
          finished == completed' \cap started
      IN /\ completed' = IF ready THEN completed \cup slot.ids ELSE completed
-        /\ view' = after
+        /\ view' = ViewFrame(kind, ready)
         /\ history' = Append(history, [work |-> slot, walk |-> recorded, kind |-> kind,
-                  before |-> view, after |-> after, ready |-> ready, seen |-> acknowledged,
+                  before |-> view, after |-> view', ready |-> ready, seen |-> acknowledged,
                   ack |-> acknowledged', word |-> queueWord', applied |-> visible'.applied,
                   started |-> started, prior |-> completed, finished |-> finished,
                   shown |-> IF started = finished THEN {} ELSE started])
@@ -171,6 +171,12 @@ Eligible(work, doneIds) ==
      /\ work.ids = SelectedIds(live, work.classes)
      /\ (work.root \in Deferred => work.classes = ClassesOf(live))
 
+\* @ref LLP 0475#b1 @invariant INV-COHORTCUT
+CaptureUsesSubmissionCut ==
+  [][ /\ (attempt' # attempt => slot'.cut = Len(queue) + 1)
+      /\ (slot'.owner = slot.owner => slot'.cut = slot.cut)
+    ]_vars
+
 \* @ref LLP 0475#b1
 WorkClassAndPreemption ==
   /\ \A i \in DOMAIN queue :
@@ -190,6 +196,14 @@ WorkClassAndPreemption ==
                                    /\ history[2].work.root = Sync
        ELSE /\ dropped = NoReply /\ history[2].work.root \in Deferred
             /\ history[2].work.cut = Urgent)
+
+\* @ref LLP 0475#b2 @ref LLP 0475#b3 @ref LLP 0475#b4 @invariant INV-COHORTSEAL
+SealUsesReceivedReply ==
+  [][ IF recorded' # recorded
+      THEN /\ slot'.owner = slot.owner /\ slot'.seal # NoSeal
+           /\ slot'.seal.evidence = slot.reply
+      ELSE (slot'.seal # NoSeal => /\ slot'.owner = slot.owner /\ slot'.seal = slot.seal)
+    ]_vars
 
 \* @ref LLP 0475#b2 @invariant INV-COHORTOWNER
 SelectedViewAndOwner ==
