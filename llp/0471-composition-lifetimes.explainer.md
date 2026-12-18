@@ -91,9 +91,11 @@ this publication's ended names. An unchanged path across a hide retains
 the epoch. In the same word, shifting an unkeyed source leaf across a
 hole changes the generated path; returning to its earlier path still
 uses a fresh epoch. The accepted request carries the input turn as its
-context token. The check looks up the expected mode through the published
-receipt, so an omitted hide fails even if the path and state epoch stay
-unchanged. The caller serializes the input turns. Descendant replacement
+context token. The root edge check requires consumption of that pending
+receipt, and the Activity check looks up the expected mode through its
+published context. Open and hide have identical lists and epochs, so a
+hide still requires the second receipt even when the only new observation
+is visibility. The caller serializes the input turns. Descendant replacement
 independent of the Activity path would require a new descendant binding.
 The Activity display/state explorer's limits on mode depth and change
 scripts give no path or epoch bound to the direct `Lifetime` predicate.
@@ -118,7 +120,13 @@ keyed list alone supplies none of those fields. Rejection projects to a
 root stutter. Layout follows as a separate root action.
 
 `RootUsesRequest` checks the projection to the root's actual Request,
-Publication and Layout relations on the same root variables. The root
+Publication and Layout relations on the same root variables. Before
+publication, the accepted request IDs minus the preceding applied
+receipts must be exactly the pending ID. After publication, the applied
+receipts must equal the accepted IDs. The root publication relation
+then binds the published descriptions and context to the latest receipt.
+This catches a frame that advances the publication ID while reporting a
+consistent but earlier receipt and context. The root
 standalone explorer generates one publication with one or two requests
 and fixture lists. Direct `Request` and `Publication` read the supplied
 requests, require unique keys and ordered descriptions, and enforce the
@@ -169,6 +177,12 @@ The edge check binds the notice to the previously installed child list
 and derives retirement from the two actual installed lists. Even a
 successful host detach on deletion must carry the old child's ended
 notice and advance its state retirement ledger.
+`ChildHostBinding` derives the expected target from the input turn's
+visibility and the live host. Every visible turn with a live host selects
+that host and ends layout with that host attached. A hidden turn or
+deletion selects clear. This binds the ref protocol to an actual host
+even when a clear-to-clear window would be legal for the ref contract
+alone.
 `RefsContract!Detach` clears an outgoing object ref before a different
 target is attached. `RefsContract!Attach` runs only at layout. Rely on the
 actual attachment operations for the selected host and stable object
@@ -224,9 +238,13 @@ the state epoch and reducer cell survive. The host-replacement word edits
 the cell first, applies a two-action batch under a new host at the same
 state epoch, then removes and mounts again. The measured batch belongs to
 the retained epoch and its result is observed at that publication. Ref
-attachment finishes separately. Mutations that source the initializer
-decision from a host replacement admit a wrong value even though the
-ref actions themselves are legal.
+attachment finishes separately. The capture edge checks the saved
+pre-batch cell against the actual preceding installed cell, including
+its owner and value. From initial value 11 the edit stores 13, so the
+host replacement's batch `[3, 4]` must store 20. Recording 11 as the prior
+value and returning 18 satisfies the local fold on that false record.
+The capture edge rejects the stale record before it can justify the
+result.
 
 Both profiles instantiate a pure integer initializer and addition, with
 an ordinary mount and changed measured event batches only. The primary
@@ -238,6 +256,8 @@ This word fixes batch membership and excludes overlapping dispatches,
 render-phase updates, Strict Mode mounts and ref callbacks that dispatch.
 
 TLA tree/l2/composition-lifetimes/CompositionRefLifetimes.tla#ReducerRef
+
+TLA tree/l2/composition-lifetimes/CompositionRefLifetimes.tla#ReducerCaptureEdge
 
 ### B9: Discharge the remaining lifetime joins by induction
 
@@ -431,18 +451,18 @@ the batch by key and applying it to epoch 2 can pass a local fold from
 
 | Pair | Route | Discharge |
 | --- | --- | --- |
-| AD | joint | CompositionChildPaths#ActivityPath binds a singleton Activity's retained state to the materialized path, including a hide, implicit slot change and key return. |
+| AD | joint | CompositionChildPaths#ActivityPath and CompositionChildPaths#RootUsesRequest bind a singleton Activity's path and epoch to the pending visibility receipt, including a hide whose child list stays the same. |
 | AL | joint | CompositionRefLifetimes#ActivityRef and CompositionRefLifetimes#EffectsRefWindow bind hide and reveal to a retained physical host and state epoch, and check that reveal keeps the ref clear until layout. |
 | AM | argument | B9 carries the last default memo row across visibility on the same Activity descendant, supplies authentic work, props and ref separately and starts a new baseline on replacement. |
 | CD | joint | CompositionChildPaths#PathNormalization, CompositionChildPaths#ChildNotice and CompositionChildPaths#ChildNoticeEdge check ordered, collision-screened paths, notices from the actual preceding array and irreversible retirement. |
 | CE | argument | B9 sends begins, retained effects updates and ends to separate per-epoch Effects instances and keeps the ended epoch's passive cleanup debt until its measured settlement. |
-| CF | joint | CompositionRefLifetimes#HostNoticeEdge and CompositionRefLifetimes#EffectsRefWindow bind the ended notice and selected host to the same mutation, then check layout through deletion and host-only replacement. |
+| CF | joint | CompositionRefLifetimes#HostNoticeEdge, CompositionRefLifetimes#ChildHostBinding and CompositionRefLifetimes#EffectsRefWindow bind the ended notice and live host to the same mutation and require the visible target at settled layout. |
 | CK | argument | B9 derives operation kind from the notice and keeps strict replay on the same epoch. A seen window reserves that epoch's very next observed operation for an update with the pinned snapshot. |
-| CL | joint | CompositionRefLifetimes#ChildHostBinding and CompositionRefLifetimes#HostNoticeEdge bind legal object ref actions and independent host births to the actual adjacent child lists and retirement ledger. |
+| CL | joint | CompositionRefLifetimes#ChildHostBinding and CompositionRefLifetimes#HostNoticeEdge bind the object ref target and independent host births to the actual adjacent child lists and retirement ledger, including host-only replacement. |
 | CM | argument | B9 uses adjacent child continuity to retain the correct prior memo row, and compares the actual full props, work and ref for that same instance and attempt. |
 | CU | argument | B9 binds initialization and dispatch folds to a state epoch, including measurement of no-publication batches and dropping obligations addressed to an ended epoch. |
-| DR | joint | CompositionChildPaths#PathNormalization and CompositionChildPaths#RootUsesRequest join the collision-screened traversal list to the root's eligible request, publication and layout. |
-| LU | joint | CompositionRefLifetimes#ReducerRef checks that a host/ref replacement keeps the same owner's reducer fold, while deletion and later return start a new reducer cell. |
+| DR | joint | CompositionChildPaths#PathNormalization and CompositionChildPaths#RootUsesRequest join the collision-screened list to the pending receipt and check its actual consumption before layout. |
+| LU | joint | CompositionRefLifetimes#ReducerCaptureEdge and CompositionRefLifetimes#ReducerRef check that host replacement folds from the actual preceding cell of the retained owner, while deletion and later return start a new cell. |
 
 ## Sources
 
@@ -468,9 +488,9 @@ the batch by key and applying it to epoch 2 can pass a local fold from
 
 ## Invariants
 
-All ten configured properties check safety and permit stuttering.
+All eleven configured properties check safety and permit stuttering.
 The runner reports a bad edge in RootUsesRequest, ChildNoticeEdge,
-HostNoticeEdge or EffectsRefWindow with temporal exit 13.
+HostNoticeEdge, EffectsRefWindow or ReducerCaptureEdge with temporal exit 13.
 
 INV-REFS checks the selected object ref's host pairing. TLA tree/l2/composition-lifetimes/CompositionRefLifetimes.tla#ChildHostBinding
 
@@ -534,13 +554,18 @@ pnpm check --only CompositionChildPaths --only CompositionChildPaths.alt \
 The controls reach the first explicit empty key, the duplicate offer,
 the depth-three transition in the alternate, a key return after an empty
 frame, the Activity slot shift, and a root publication with the newest
-receipt omitted. They also hold the path and state epoch steady while
-dropping the hide, and invent an empty prior list on a retained reorder.
+receipt omitted. A separate control reuses both the old receipt and its
+visible context on the hide publication. The controls also hold the path
+and state epoch steady while dropping the hide, and invent an empty prior
+list on a retained reorder.
 The ref controls reach hide, type remount, a layout attachment with the
 mutation window left open, and reducer reset on host-only replacement
 in the alternate. They also attach during reveal mutation and omit the
 prior list on deletion, losing both the ended notice and retirement.
-All fourteen fail on the declared properties. The B9 witnesses and
+In the replacement word, one control keeps the target clear on every
+turn and another substitutes the stale initial cell both at capture
+and in the fold at the host swap. All seventeen controls fail on the
+declared properties. The B9 witnesses and
 controls are concrete argument traces. The successful release production
 checks for ChildPaths and ChildLifetime are existing leaf evidence.
 A separate React 19.3.1

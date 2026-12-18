@@ -26,5 +26,8 @@ export default [
     'IF Words[scenario][request.context] = "hidden" THEN <<"hidden">> ELSE <<"visible">>',
     '<<"visible">>'),
   fault('composition-path-root-publishes-stale-receipt', 'RootUsesRequest',
-    'applied |-> DOMAIN requests', 'applied |-> (DOMAIN requests) \\ {Len(requests)}'),
+    'applied |-> visible.applied \\cup {receipt}', 'applied |-> visible.applied'),
+  fault('composition-path-root-replays-visible-receipt-instead-of-hide', 'RootUsesRequest',
+    'LET receipt == Len(requests)',
+    'LET receipt == IF offered = "hidden" THEN Len(requests) - 1 ELSE Len(requests)'),
 ];
