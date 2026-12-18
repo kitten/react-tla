@@ -135,6 +135,10 @@ Spec == Init /\ [][Next]_vars
 Opening == ticket.cut = 0 /\ ticket'.cut > 0
 Closing == ticket.cut > 0 /\ ticket'.cut = 0
 Publishing == commits' # commits
+TicketIsolation ==
+  /\ (Opening \/ Closing => UNCHANGED used)
+  /\ (ticket.cut > 0 /\ ~Closing => UNCHANGED ticket)
+
 CapturedProvider(selected) == IF ProviderClass \in selected /\ served.provider < offered.provider
                               THEN offered.token ELSE shown[1]
 CapturedNotice(selected) == IF Sync \in selected THEN offered.notice ELSE served.notice
@@ -145,22 +149,27 @@ ExpectedQueue(t) ==
 
 \* @ref LLP 0473#b1
 ContextStoreFrame ==
-  [][ /\ (Publishing =>
+  [][ /\ TicketIsolation
+      /\ (Publishing =>
              /\ Closing /\ commits' = commits + 1
              /\ reading'[2] = ticket.provider /\ visibleStore' = ticket.sample
              /\ (~ticket.rendered => visibleStore' = visibleStore)
              /\ (ticket.rendered => visibleStore' = live))
       /\ (~Publishing => UNCHANGED visibleStore)
       /\ (~Publishing /\ placed => UNCHANGED context)
+      /\ (Closing /\ ticket.root # Sync /\ ticket.rendered =>
+            LET retry == ticket.sample # live
+            IN /\ observation' = N!Reviewing({[before |-> ticket.sample, current |-> live]}, retry)
+               /\ Publishing = ~retry)
       /\ (Closing /\ ~Publishing =>
             /\ ticket.root # Sync /\ ticket.rendered /\ ticket.sample # live
-            /\ observation' = N!Reviewing({[before |-> ticket.sample, current |-> live]}, TRUE)
             /\ UNCHANGED <<queue, served>>)
     ]_vars
 
 \* @ref LLP 0473#b2
 ContextQueueFrame ==
-  [][ /\ (Opening =>
+  [][ /\ TicketIsolation
+      /\ (Opening =>
              /\ ticket'.cut = used + 1
              /\ S!AdmissibleSelection(Pending, {ticket'.root}, ticket'.links)
              /\ ticket'.classes = {ticket'.root} \cup ticket'.links
@@ -229,16 +238,16 @@ EnabledTurns ==
          \/ \E i \in DOMAIN requests :
               requests[i].id \notin acknowledged /\ lane \in requests[i].classes}
   IN /\ Pending = expected
-     /\ IF ~placed THEN ENABLED Next
-        ELSE IF ticket.cut > 0 THEN ENABLED Resolve
+     /\ IF ~placed THEN ENABLED (Next /\ placed')
+        ELSE IF ticket.cut > 0 THEN ENABLED (Next /\ Closing /\ UNCHANGED used)
         ELSE \A root \in expected, links \in SUBSET DeferredClasses :
           S!AdmissibleSelection(expected, {root}, links) =>
-            ENABLED (ChooseCut /\ ticket'.root = root /\ ticket'.links = links)
+            ENABLED (Next /\ Opening /\ ticket'.root = root /\ ticket'.links = links)
 
 \* @ref LLP 0473#b6
 BailoutOffered ==
   placed /\ ticket.cut = 0 /\ offered.parent > served.parent /\
   offered.notice = served.notice /\ Sync \notin QueueClasses /\
   (ProviderClass # Sync \/ offered.token = shown[1] \/ offered.provider = served.provider)
-  => ENABLED (ChooseCut /\ ticket'.root = Sync /\ ~ticket'.rendered)
+  => ENABLED (Next /\ Opening /\ ticket'.root = Sync /\ ~ticket'.rendered)
 ====

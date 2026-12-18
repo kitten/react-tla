@@ -17,8 +17,8 @@ its own mapping from React events to the projected actions.
 |---|---|---|
 | EM | argument | For one retained effect owner, a memo skip produces no new body packet, so the effect dispatcher preserves the installed dependency list. [B7](#b7) |
 | FM | argument | The mutation/layout projection tracks the published target and held host. Memo compares the transported ref input separately. With same-host retargeting the joint observation is at settled endpoints. [B8](#b8) |
-| JN | joint | CompositionWork#ContextStoreFrame binds the provider reading and store observation to one accepted ticket. Stale deferred reads release the ticket without publication. [B1](#b1) |
-| JQ | joint | CompositionWork#ContextQueueFrame checks the captured class union, provider revision and exact queue receipts in the same publication. [B2](#b2) |
+| JN | joint | CompositionWork#ContextStoreFrame binds the provider reading and store observation to one sealed ticket, records every deferred body review and rejects stale reads before publication. [B1](#b1) |
+| JQ | joint | CompositionWork#ContextQueueFrame checks that the sealed cut survives intervening inputs and binds the captured class union, provider revision and exact queue receipts to the same publication. [B2](#b2) |
 | LM | argument | A binding change at the same host invalidates memo eligibility, and a handle replacement can leave the ref input unchanged. The ref dispatcher maintains attachment and cleanup state. [B9](#b9) |
 | MN | joint | CompositionWork#StoreMemoCut checks selected owner notification work and authentic samples on rendered body visits. [B3](#b3) |
 | MQ | joint | CompositionWork#QueueMemoCut uses unacknowledged hook IDs in the selected prefix together with selected context and store work to check Memo. [B4](#b4) |
@@ -84,9 +84,11 @@ The fixed placement gives consumer 2 the reading of provider 1. A cut
 selects the offered provider value only when its generation is outstanding
 and its class is selected. A body visit reads the real model getter. A
 deferred body visit registers that read and resolves against the same
-getter, so a difference causes a retry before any frame or hook receipts
-change. Store-only work can publish with no context revision. Context-only
-work can sample even without a notice. A permitted skip retains the
+getter. Both outcomes record the registered sample, the current token
+and the review decision. A difference causes a retry before any frame
+or hook receipts change. An input between reserve and close preserves
+the entire sealed ticket. Store-only work can publish with no context
+revision. Context-only work can sample even without a notice. A permitted skip retains the
 published store token. The assertion couples the provider reading and
 store token at each successful frame and frames both on failed reviews.
 The B6 service argument covers the review and the later sync cut.
@@ -104,8 +106,9 @@ classes. Only calls below the cut are eligible. Already acknowledged
 calls remain in the ordered rebase, while fresh receipts require a class
 intersection. A selected provider revision requires the body even if the
 hook receipt set is empty. Context and queue publish together. A call
-arriving after reserve can belong to the same class and still wait for
-the next cut. B6 covers eventual service of those outstanding calls.
+or provider offer arriving after reserve leaves the sealed ticket
+unchanged and waits for another cut even if it belongs to the selected
+class. B6 covers eventual service of that outstanding work.
 
 TLA tree/l2/composition-work/CompositionWork.tla#ContextQueueFrame
 
@@ -158,11 +161,11 @@ TLA tree/l2/composition-work/CompositionWork.tla#NoticeRouting
 ### B6: Check available service separately from safety
 
 `EnabledTurns` checks the pending class set against all three kinds
-of owner demand and the parent visit. It checks placement, resolution
-of every captured cut and availability of each admissible leader/link
-choice in the configured transition relation. `BailoutOffered` tests
-that eligible sync parent visits can skip, including with deferred hook
-work pending.
+of owner demand and the parent visit. It checks placement, a closing
+step for every captured cut and an opening step for each admissible
+leader/link choice through `Next`. `BailoutOffered` checks that `Next`
+can open a skipped sync parent visit, including with deferred hook work
+pending.
 
 The checked specification admits stuttering. For conditional progress
 under [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111), assume
@@ -217,6 +220,14 @@ effect event rules apply slotwise with the caller's configured size.
 [Effects actions](../tree/l0/effects/EffectsContract.tla#L43) and
 [Memo props](../public/contracts/MemoContract.tla).
 
+Worked control for EM. Mount one layout slot with dependency 0 and
+settle it. Discard a body packet with dependency 1, then take a memo
+skip with unchanged props and ref and no owner work. The legal skip
+leaves the layout slot installed at 0. Dispatching the discarded packet
+on the skip would take `Update(<<1>>)` and record cleanup and setup.
+The Effects leaf can accept that update in isolation. The joint
+dispatcher rejects it because the winning skip supplies no packet.
+
 <a id="b8"></a>
 ### B8: Compare the ref input independently of its host target
 
@@ -250,6 +261,12 @@ at each well-typed publication, with no numeric identity or history
 cutoff inferred from the EffectsRefs explorer.
 [EffectsRefs actions](../tree/l1/effects-refs/EffectsRefsContract.tla).
 
+Worked control for FM. Mount host `h` with callback `a` and finish layout.
+With the same props and no owner work, offer callback `b` for that same
+host. The legal body visit commits the changed binding and layout
+settles with `h` held again. A skip justified by the two equal held host
+tokens fails because Memo compares `a` with `b` at the cut.
+
 <a id="b9"></a>
 ### B9: Keep the ref ledger and memo row on their own coordinates
 
@@ -257,9 +274,14 @@ Prose-only. For LM, an attach plan takes the winning ref prop token and
 its mode as inputs together with the host and optional handle tokens.
 The caller preserves equality in each namespace and uses distinct host,
 handle and clear alphabets for the Ref contract. Init is detached with
-zero cleanup debt. At mount the caller attaches a well-typed instance
-and mode. After that Memo compares old and incoming ref identity at
-the render cut. A skip uses the prior plan and changes none of the
+zero cleanup debt. Every fresh attach uses a well-typed instance
+and mode. A fresh imperative attach must expose the configured
+`InitialHandle` at that attach observation. A later winning body
+visit can request a different token in `Handles` through
+`ReplaceHandle`. A caller that exposes a different token on the
+fresh attach needs a matching initialization mapping. After mount,
+Memo compares old and incoming ref identity at the render cut.
+A skip uses the prior plan and changes none of the
 attachment state. A render can retarget the same instance to a different
 callback with the same `held` host. Such a change is a callback
 `Retarget` on settlement, with the caller running the old cleanup
@@ -283,6 +305,13 @@ the two actions. A settled observation can hide their intermediate
 state. The induction applies to arbitrary finite sequences of legal
 actions with the caller's lifetime allocation.
 [Ref actions](../tree/l0/refs/RefsContract.tla#L20).
+
+Worked control for LM. Attach callback `a` to host `h`, which leaves one
+cleanup owed. A winning visit changes the ref to callback `b` on the
+same host. Run `a`'s cleanup, then attach `b`, settling with `h` held and
+one cleanup owed for `b`. Attaching `b` before running `a`'s cleanup can
+produce the same settled fields. The caller's invocation-order premise
+rejects that order even though the leaf's final debt bit matches.
 
 <a id="b10"></a>
 ### B10: Bind Memo to the retained name in the applied frame
@@ -327,6 +356,14 @@ width of two per kind is fixed by that operator. There is no transfer
 of the root explorer's one-publication or small request budget to a
 general React trace.
 [Reconciler actions](../public/contracts/ReconcilerContract.tla#L17).
+
+Worked control for MR. Publish and lay out request 1 with one child
+named `n`, ref `a` and props `{label: 0}`. Submit request 2 with label 1
+and request 3 with label 2 for the same description and ref. At the cut
+with applied ordinals `{1, 2}`, keep `n` and publish the winning
+render's label 1. A render using the sidecar for request 3 could
+retain the same child and attachment and satisfy Memo on its own row.
+The binding rejects label 2 because request 3 was outside the applied cut.
 
 ## Sources
 
@@ -394,10 +431,10 @@ the external input budget.
 
 | Property | Reachable control |
 |---|---|
-| ContextStoreFrame | Offer context 1, write the store and deliver to the owner, then publish both selected sources. Retaining the old store token fails. Separately, reserve a deferred hook visit then write the store before resolving. Publishing the failed review fails. |
-| ContextQueueFrame | Reserve a sync cut with one sync hook call, append another sync call and publish. Extending the old cut includes the late call. In the alternate, offer provider work and a deferred hook call, choose the hook's class with `linked` as a link and drop the link from the captured selection. |
+| ContextStoreFrame | Offer context 1, write the store and deliver to the owner, then publish both selected sources. Retaining the old store token fails. Reserve a deferred hook visit and write before closing to test publishing a failed review. Resolve such a visit without the write to test suppressing a successful review. Reserve a sync parent skip, then offer provider value 1 to test rewriting the ticket. |
+| ContextQueueFrame | Reserve a sync cut with one sync hook call, append another sync call and publish. Extending the old cut includes the late call. Reserve a sync parent skip, then offer provider value 1 to test rewriting the ticket. In the alternate, offer provider work and a deferred hook call, choose the hook's class with `linked` as a link and drop the link from the captured selection. |
 | StoreMemoCut | Write and deliver a changed snapshot, then select the store's sync work with equal props and ref. Allowing a skip by omitting store work fails. |
 | QueueMemoCut | Submit a hook call, select its class and omit its work contribution on reserve. The receipt belongs to the selected prefix and the missing work fails. |
 | NoticeRouting | Deliver to the other listener, or write and deliver to the owner while turning its notice into a hook submit. Also write before a sync parent cut, then deliver after reserve and settle the earlier cut. Clearing the late notice on that settlement fails. |
-| EnabledTurns | Offer provider work alone and omit its root demand. Separately, capture and publish a parent cut, then capture another and block the second resolution. |
-| BailoutOffered | Submit a deferred hook call and offer a sync parent visit. Treating the unselected call as work makes the eligible skip unavailable. |
+| EnabledTurns | Offer provider work alone and omit its root demand. Offer a parent visit with the reserve route removed from `Next`, or capture that visit with the resolve route removed from `Next`. Also capture and publish a parent cut, then capture another and block the second resolution. |
+| BailoutOffered | Submit a deferred hook call and offer a sync parent visit. Treating the unselected call as work makes the eligible skip unavailable. With an eligible parent visit, keeping only rendered reservations in `Next` also removes the skip. |
