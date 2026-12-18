@@ -620,6 +620,7 @@ for the caller assumptions and library examples.
 - [0471 · Composition of child paths, state lifetimes and host refs](llp/0471-composition-lifetimes.explainer.md)
 - [0472 · Hidden-view composition](llp/0472-composition-hidden.explainer.md)
 - [0473 · Work selection, memo and identity in a retained component](llp/0473-composition-work.explainer.md)
+- [0474 · Attempt, body entry and development replay composition](llp/0474-composition-attempt.explainer.md)
 - [0475 · Work class, receipts and transition cohorts](llp/0475-composition-cohort.explainer.md)
 - [0476 · Composition coverage and strict checks](llp/0476-composition-coverage.guide.md)
 
