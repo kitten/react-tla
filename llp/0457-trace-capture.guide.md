@@ -257,3 +257,5 @@ Each of the four reader selectors now accepts the ordinary word, rejects
 an ambiguous marker and still checks an additional selected zero. Only
 literal screen strings in recorder rows have the committed-text exception.
 An arbitrary legacy payload named text still requires an unambiguous value.
+The initial test for a snapshots array also matched an unrelated payload
+beside an empty list. Only the store replay entry now applies the exception.

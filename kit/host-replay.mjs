@@ -568,7 +568,17 @@ function resolveFaultSpec(spec, goodWord, tamperedWord, defaultConfig, label) {
   throw new TypeError(`${label} must be a source string, render function, or { source, config?, modules? } object`);
 }
 
-export function replayWordTrace({
+export function replayWordTrace(options) {
+  return replayWord(options, false);
+}
+
+// Internal entry for the fixed StoreReplay model. Only it knows that the
+// text column is a literal screen even in a legacy word.
+export function replayStoreWord(options) {
+  return replayWord(options, true);
+}
+
+function replayWord({
   model,
   renderModule,
   safetyConfig,
@@ -588,7 +598,7 @@ export function replayWordTrace({
   minStates,
   prefix = 'react-tla-word-replay-',
   workers = 1,
-} = {}) {
+} = {}, store) {
   if (typeof model !== 'string' || !tlaIdentifier.test(model)) {
     throw new TypeError('model must be a valid TLA+ module name');
   }
@@ -697,7 +707,7 @@ export function replayWordTrace({
   if (!requirements.pass) return fail(requirements.reason, {lastKind, drainedCount});
   let values;
   try {
-    values = replayValues({rows, codec, valueFields, tamperedRows, tamperedCodec}, true);
+    values = replayValues({rows, codec, valueFields, tamperedRows, tamperedCodec, store}, true);
   } catch (error) {
     return fail(error.message, {lastKind, drainedCount});
   }

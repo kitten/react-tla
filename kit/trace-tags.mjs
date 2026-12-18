@@ -145,7 +145,7 @@ function validateCodec(rows, codec) {
 
 // A field is a payload slot. The recorder also owns three sequences of
 // payload slots. Keep operations, callback names and row structure intact.
-export function replayValues({rows, codec = recorded.get(rows), valueFields = [], tamperedRows, tamperedCodec}, serialize = false) {
+export function replayValues({rows, codec = recorded.get(rows), valueFields = [], tamperedRows, tamperedCodec, store = false}, serialize = false) {
   validateCodec(rows, codec);
   if (tamperedCodec !== undefined) {
     if (!codec) throw new TypeError('A tampered codec requires a versioned original word');
@@ -195,7 +195,7 @@ export function replayValues({rows, codec = recorded.get(rows), valueFields = []
           return mutate(value, location);
         }
         // The recorder's committed text is literal, never a status marker.
-        const committedText = field === 'text' && typeof value === 'string' && Array.isArray(row.snapshots);
+        const committedText = store && field === 'text' && typeof value === 'string';
         if (!codec) return requested.has(field) && !committedText
           ? legacyTag(tag, value, location) : tag(value, location);
         const slot = tags?.[field];

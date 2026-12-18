@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { checkModule } from '../scripts/checker.mjs';
-import { replayWordTrace, tlaTraceValue } from './host-replay.mjs';
-import { legacyStoreStrings, recordedCodec, restoreValue, tagWord, traceValues } from './trace-tags.mjs';
+import { replayStoreWord, tlaTraceValue } from './host-replay.mjs';
+import { legacyStoreStrings, recordedCodec, replayValues, restoreValue, tagWord } from './trace-tags.mjs';
 
 const modules = Object.fromEntries(['ExternalStoreContract.tla', 'StrictModeContract.tla'].map(file =>
   [file, readFileSync(new URL('../public/contracts/' + file, import.meta.url), 'utf8')]));
@@ -83,11 +83,11 @@ export function replayStoreTrace({ rows, reactVersion, project = String, reactTl
   // Let word replay check the event requirements before running caller code.
   let model;
   function renderModule(word) {
-    model ??= storeReplayModel(traceValues({rows, codec}, valueFields), project, raw, tagWord());
+    model ??= storeReplayModel(replayValues({rows, codec, valueFields, store:true}).rows, project, raw, tagWord());
     return model.renderModule(word);
   }
   const last = rows.at(-1);
-  const replay = replayWordTrace({
+  const replay = replayStoreWord({
     rows, reactVersion, reactTlaRevision, events, requiredEvents, codec, valueFields,
     projection: 'drained', ...storeModel, renderModule, checkModule,
     properties: ['StoreAgreement'],

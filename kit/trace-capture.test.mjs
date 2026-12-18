@@ -210,6 +210,7 @@ test('store projection compares committed strings without JSON escape collisions
 test('each store field selects the reader alphabet and retains extra selected fields', () => {
   for (const text of [0, null, {}, 'none']) {
     expect(() => traceValues({rows:[{kind:'drained', text}]}, ['text'])).toThrow('ambiguous legacy');
+    expect(() => traceValues({rows:[{kind:'drained', text, snapshots:[]}]}, ['text'])).toThrow('ambiguous legacy');
   }
   const legacy = value => {
     const {rows, reactVersion} = structuredClone(captureReleaseTrace({
