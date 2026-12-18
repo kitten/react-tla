@@ -143,7 +143,7 @@ test('loads the documented archive and semantic exports with the runtime depende
   });
   expect(manifest).not.toHaveProperty('version');
   expect(Object.keys(manifest.dependencies).sort()).toEqual([
-    '2g', 'everystate', 'react', 'react-reconciler', 'scheduler', 'tla-ts-legacy',
+    '2g', 'everystate', 'jsdom', 'react', 'react-dom', 'react-reconciler', 'scheduler', 'tla-ts-legacy',
   ]);
   expect(manifest).not.toHaveProperty('main');
   expect(manifest.bin).toEqual({ 'react-tla': './bin/react-tla.mjs' });
@@ -539,6 +539,21 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     cwd: consumer, encoding: 'utf8', timeout: 30_000,
   });
   expect(tsRes.status, tsRes.stdout + tsRes.stderr).toBe(0);
+
+  // Exercise the isolated install before any caller-provided Flight dependencies.
+  for (const [path, args] of [
+    ['tree/l0/external-store/server-snapshot.mjs', ['release', 'production']],
+    ['scripts/check-store-consumer.mjs', []],
+    ['kit/capture-fixtures.mjs', ['release']],
+  ]) {
+    const fixture = spawnSync(process.execPath, [join(installedRoot, path), ...args], {
+      cwd: consumer, env: {...process.env, NODE_ENV: 'production'}, encoding: 'utf8', timeout: 30_000,
+    });
+    expect(fixture.status, path + '\n' + fixture.stderr).toBe(0);
+    if (path.includes('check-store')) {
+      expect(JSON.parse(fixture.stdout).claim.evidence).toBe('model + real trace replay');
+    }
+  }
 
   // Only the live comparison gets the caller's release packages.
   const flight = spawnSync('pnpm', ['add', '--store-dir', join(repoRoot, '.react/pnpm-store'),

@@ -243,3 +243,9 @@ Q108 extends R-185 to seven cases per mode and 70 generated and
 distinct states. The alternate remains at 20. Two additional mutants
 trust an equal counter and skip the transferred snapshot respectively.
 The pin and React 19.3.1 agree in development and production.
+
+The first isolated consumer run failed to resolve `react-dom/package.json`
+because only the workspace harness declared the DOM fixtures' dependencies.
+This was a packaging MODEL-ERROR. The root package now supplies the same
+React DOM and jsdom versions. The packed test runs the release hydration
+fixture before adding any caller dependencies for Flight.
