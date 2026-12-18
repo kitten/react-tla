@@ -6,6 +6,19 @@
 
 ## Use the register
 
+Of the 253 pairs, 168 have a conditional safety argument, 85 use a
+bounded joint check and none are left on the composition allow-list.
+The claim is specific to the observations, caller and bounds in the
+owning LLP. In particular, an argument for independent observations
+does not cover additional sharing through client callbacks.
+
+| Assignment | Arguments | Joint checks by pair | Total |
+| --- | ---: | ---: | ---: |
+| Eight pilots, 0460–0467 | 11 | 44 | 55 |
+| [Disjoint slices and shared publication only](0468-composition-discharge.guide.md) | 132 | 0 | 132 |
+| Seven further families, 0469–0475 | 25 | 41 | 66 |
+| Total | 168 | 85 | 253 |
+
 Look up the two codes in the [assessment key](0459-composition-assessment.guide.md#pair-key).
 Read the [directional inputs](composition/pairs.tsv) and find the ordered
 two-letter ID in the register. The number is the LLP with the argument or
@@ -18,7 +31,12 @@ exploration of the named caller. Neither changes the import audit.
 ## R-398
 
 Q69 checked bound. Under [Q116](0003-sources-and-rulings.explainer.md#q116),
-credit only the profiles in the [composition ledger](../conformance/composition-bound-evidence.ndjson).
+credit the 21 new callers at both profiles in the
+[composition ledger](../conformance/composition-bound-evidence.ndjson).
+BR also reruns the two existing ErrorBoundariesReconcilerComposition
+profiles under [0023](0023-error-boundaries.explainer.md#b6), retaining
+their [original ledger](../conformance/library-contracts-bound-evidence.ndjson)
+and [reuse argument](0470-composition-boundary.explainer.md#b12-root-publication-retires-the-replaced-subtree).
 Read the checked configurations and LLP for each property in the
 [bound table](../conformance/bound-table.tsv). Passing a negative control
 means reaching the expected violation. Two passing profiles establish no
@@ -111,8 +129,41 @@ runtime claims.
     },
     "0468": {
       "argument": "AG AH AJ AN AO AP AT BD BG BH BI BJ BN BO BP BQ BW CG CH CI CJ CN CO CP CQ CT CW DE DF DG DH DI DJ DK DL DM DN DO DP DQ DS DT DU DV DW EG EH EJ EN EO EP EQ ET FG FH FJ FN FO FP FQ FT GH GI GK GL GM GN GO GP GQ GS GT GU GV HI HJ HK HL HM HO HP HQ HR HS HT HU HV HW IJ IL IM IN IO IS IT IV JK JL JO JP JS JT JU JV KQ KT LN LO LP LQ LT LW MO MT MW NP NS NT NU NW OP OQ OS OT OU PR PS QS SW TU TW VW"
+    },
+    "0469": {
+      "joint": "AE AF AI AK AW FU IU RU UW",
+      "argument": "AQ"
+    },
+    "0470": {
+      "argument": "AB BC BE BF BK BL BM",
+      "joint": "BR BT BU"
+    },
+    "0471": {
+      "joint": "AD AL CD CF CL DR LU",
+      "argument": "AM CE CK CM CU"
+    },
+    "0472": {
+      "argument": "AS AV ES EV KS KV MS MV",
+      "joint": "FS FV LS LV SU UV"
+    },
+    "0473": {
+      "argument": "EM FM LM MR",
+      "joint": "JN JQ MN MQ NQ"
+    },
+    "0474": {
+      "joint": "KL KM KP KR MP MU PU"
+    },
+    "0475": {
+      "joint": "PT PV QV RT"
     }
   },
-  "allow": []
+  "allow": [],
+  "reuse": [
+    {
+      "pair": "BR",
+      "owner": "0023",
+      "path": "tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla"
+    }
+  ]
 }
 ```

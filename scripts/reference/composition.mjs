@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { contracts } from '../../public/public-contracts.mjs';
+import { configuredSpecs, filesUnder, read } from '../specs.mjs';
+import { loadLLPs } from './llps.mjs';
+import { checkPairing } from './pairing.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const inventory = 'llp/composition/pairs.tsv';
+const ledger = 'conformance/composition-bound-evidence.ndjson';
+
+export function compositionInputs() {
+  const rulings = new Map();
+  const docs = loadLLPs(root, rulings);
+  const matrix = read(join(root, inventory)).trimEnd().split('\n').slice(1).map(line => line.split('\t'));
+  const evidence = read(join(root, ledger)).trimEnd().split('\n').map(line => JSON.parse(line));
+  const blocks = [...docs.get('0476').text.matchAll(/^```json\n([\s\S]*?)\n```$/gm)];
+  assert.equal(blocks.length, 1, 'Expected one composition register');
+  const register = JSON.parse(blocks[0][1]);
+  const reused = new Set(register.reuse.map(entry => entry.path));
+  const profiles = configuredSpecs(join(root, 'tree'), filesUnder(join(root, 'tree/l2'))
+    .filter(file => relative(root, file).startsWith('tree/l2/composition-') ||
+      reused.has(relative(root, file).replace(/(?:\.alt)?\.cfg$/, '.tla'))));
+  for (const line of read(join(root, 'conformance/library-contracts-bound-evidence.ndjson')).trimEnd().split('\n')) {
+    const record = JSON.parse(line);
+    if (reused.has(record.cfg.replace(/(?:\.alt)?\.cfg$/, '.tla'))) evidence.push(record);
+  }
+  return { docs, rulings, matrix, evidence, profiles, register };
+}
+
+export function checkComposition({ docs, rulings, matrix, profiles, register, evidence }) {
+  const names = new Map([...docs.get('0459').text.matchAll(/^\|([A-Z])\|\[(\w+)\]\(/gm)]
+    .map(([, id, name]) => [id, name + 'Contract']));
+  assert.deepEqual([...names.values()].sort(), Object.keys(contracts).sort(), 'Contract key drift');
+  const expected = new Set();
+  for (const a of names.keys()) for (const b of names.keys()) if (a < b) expected.add(a + b);
+  const pilots = new Map();
+  for (const [id, a, b, ...fields] of matrix) {
+    assert(expected.delete(id), 'Unknown or repeated assessment pair ' + id);
+    assert.equal(names.get(id[0]), a + 'Contract', id);
+    assert.equal(names.get(id[1]), b + 'Contract', id);
+    assert(fields.length === 13 && fields.every(Boolean), 'Incomplete matrix row ' + id);
+    pilots.set(id, fields[10]);
+  }
+  assert(!expected.size, 'Missing assessment pairs ' + [...expected]);
+  const checked = new Map();
+  for (const row of evidence) {
+    assert(!checked.has(row.cfg) && row.status === 0 && row.verdict === 'pass' &&
+      (!row.cfg.startsWith('tree/l2/composition-') || row.ruling === 'R-398') &&
+      Number.isSafeInteger(row.distinct) && row.distinct > 1 && Number.isSafeInteger(row.generated) &&
+      row.generated >= row.distinct, 'Invalid composition evidence ' + row.cfg);
+    checked.set(row.cfg, row);
+  }
+  const targets = new Map();
+  for (const spec of profiles) {
+    const cfg = relative(root, spec.cfg);
+    assert(checked.has(cfg) && !spec.trace && spec.properties.size, 'Missing composition evidence ' + cfg);
+    const module = basename(spec.tla, '.tla');
+    for (const property of spec.properties.keys()) {
+      const key = module + '#' + property;
+      const target = relative(root, spec.tla) + '#' + property;
+      const entry = targets.get(key) ?? { target, profiles: new Set() };
+      assert.equal(entry.target, target, 'Ambiguous model ' + module);
+      entry.profiles.add(spec.alternate ? 'alternate' : 'primary');
+      targets.set(key, entry);
+    }
+  }
+  assert.equal(checked.size, profiles.length, 'Stale composition evidence');
+  assert(rulings.has('R-398') && targets.size, 'Missing composition checks or ruling');
+  for (const [key, entry] of targets) assert.equal(entry.profiles.size, 2, 'Unpaired profile ' + key);
+
+  const decisions = new Set([...docs.get('0003').text.matchAll(/^\| (Q\d+[a-z]?) \| <a id="q\d+[a-z]?">/gm)]
+    .map(([, id]) => id));
+  const open = new Map();
+  for (const { pair, citation } of register.allow) {
+    assert(!open.has(pair) && (rulings.has(citation) || decisions.has(citation)),
+      'Invalid allowance ' + pair);
+    open.set(pair, citation);
+  }
+  const borrowed = new Map();
+  for (const { pair, path, owner } of register.reuse) {
+    assert(!borrowed.has(pair), 'Repeated reuse ' + pair);
+    const checks = docs.get(owner).rules;
+    const refs = [...checks.values()].flatMap(rule => rule.targets).filter(ref => ref.startsWith(path + '#'));
+    assert(refs.length, 'Unpaired reuse ' + pair);
+    borrowed.set(pair, new Set(refs));
+  }
+  const rows = new Map();
+  for (const [number, { text, rules, file }] of docs) {
+    if (!/^04\d\d-composition-/.test(basename(file)) || number === '0459') continue;
+    const local = new Set([...rules.values()].flatMap(rule => rule.targets));
+    for (const [, pair, method, detail] of text.matchAll(/^\| ([A-Z]{2}) \| (argument|joint|remaining) \| (.+) \|$/gm)) {
+      assert(pilots.has(pair) && !rows.has(pair) && detail.trim(), 'Invalid or duplicate discharge ' + pair);
+      const pilot = pilots.get(pair);
+      assert(pilot === '–' || basename(file).includes('-composition-' + pilot + '.'), 'Wrong pilot ' + pair);
+      if (method === 'joint') {
+        const refs = [...detail.matchAll(/\b([A-Z]\w*)(?:\.tla)?#(\w+)\b/g)];
+        assert(refs.length, 'Missing joint property ' + pair);
+        for (const [, module, property] of refs) {
+          const key = module + '#' + property;
+          const ref = targets.get(key)?.target;
+          assert((borrowed.get(pair) ?? local).has(ref), 'Unverified joint reference ' + pair + ' ' + key);
+        }
+        borrowed.delete(pair);
+      }
+      if (method === 'remaining') {
+        assert(open.has(pair) && detail.match(/\b(?:Q\d+[a-z]?|R-\d+)\b/g)?.includes(open.get(pair)), 'Unruled pair ' + pair);
+        open.delete(pair);
+      }
+      rows.set(pair, { number, method });
+    }
+  }
+  assert(!borrowed.size, 'Stale reuse ' + [...borrowed.keys()]);
+  assert(!open.size, 'Stale allowances ' + [...open.keys()]);
+  const counts = { argument: 0, joint: 0, remaining: 0 };
+  for (const [number, groups] of Object.entries(register.families)) {
+    for (const [method, pairs] of Object.entries(groups)) {
+      assert(Object.hasOwn(counts, method), 'Unknown disposition ' + method);
+      for (const pair of pairs.split(' ')) {
+        assert(pilots.delete(pair), 'Unknown or repeated assignment ' + pair);
+        assert.deepEqual(rows.get(pair), { number, method }, 'Missing or changed discharge ' + pair);
+        counts[method]++;
+      }
+    }
+  }
+  assert(!pilots.size, 'Missing assignments ' + [...pilots.keys()]);
+  return counts;
+}
+
+export function runCompositionGate() {
+  const { errors } = checkPairing(root);
+  assert(!errors.length, errors.join('\n'));
+  const inputs = compositionInputs();
+  const counts = checkComposition(inputs);
+  const table = new Map(read(join(root, 'conformance/bound-table.tsv')).trimEnd().split('\n')
+    .map(line => line.split('\t')).map(([key, , , passing]) => [key, passing.split(', ')]));
+  for (const { tla, cfg, properties } of inputs.profiles) {
+    for (const property of properties.keys()) {
+      const key = relative(root, tla) + '#' + property;
+      assert(table.get(key)?.includes(relative(root, cfg)), 'Unrecorded bound for ' + key);
+    }
+  }
+  const temp = mkdtempSync(join(tmpdir(), 'react-tla-composition-'));
+  try {
+    const path = join(temp, 'timings.json');
+    const selectors = inputs.profiles.flatMap(spec => ['--only', spec.name]);
+    execFileSync(process.execPath, ['scripts/check.mjs', '--jobs', '6', '--workers', '1',
+      '--timings-json', path, ...selectors], { cwd: root, stdio: ['ignore', 2, 2] });
+    const runs = JSON.parse(read(path));
+    const models = runs.filter(run => run.kind === 'model');
+    assert.equal(models.length, inputs.evidence.length);
+    for (const { cfg, distinct, generated } of inputs.evidence) {
+      const run = models.find(item => 'tree/' + item.key === cfg);
+      assert(run?.status === 0 && run.distinct === distinct && run.generated === generated,
+        'Composition exploration drift ' + cfg);
+    }
+    return { ...counts, profiles: models.length, controls: runs.length - models.length };
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
