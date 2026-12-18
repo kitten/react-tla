@@ -345,7 +345,7 @@ The next free question is Q90.
 | Q107 | <a id="q107"></a>Driver ruling under [Q75](#q75) and [Q90](#q90), subject to owner override. Admit Activity visibility, effect edges, retained state and keyed lifetimes, default memo bailout eligibility and published props, ordinary reducer initialization and single-batch dispatch equivalence, and deferred-value publication. Keep internal explorers and comparator-specific observations outside the allow-list. A caller combining interfaces still supplies the joint scheduling premise. | [R-357](0022-activity.explainer.md#r-357), [R-358](0317-memoization.explainer.md#r-358), [R-359](0333-usereducer-bailout.explainer.md#r-359), [R-360](0021-transitions.explainer.md#r-360) and [LLP 0331](0331-contract-catalogue.guide.md) list the interfaces and limits. |
 | Q108 | <a id="q108"></a>Phil authorized widening the library surface on 18 Dec 2026 at 01:29 GMT (t206u). Extend store and transition observations, Suspense outcomes, Strict Mode replay and release capture. Admit context, refs, effects, error boundaries, hydration, render phase and child reconciliation. Supply checked compositions, conditional progress and tighter queue replay. Q107 remains in force for its original scope. | [LLP 0331](0331-contract-catalogue.guide.md) lists callable relations. [LLP 0446](0446-store-boundary.explainer.md) specifies the joint observations. |
 
-The next free question is Q108. Skip Q120, which is already allocated.
+The next free question is Q109. Skip Q120, which is already allocated.
 
 <!-- Ruling records -->
 

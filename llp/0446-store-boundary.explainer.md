@@ -123,6 +123,15 @@ about every library API, a deadline on React, or upstream intent.
 The package ships independent controls and fault schedules, without
 the external library bundle.
 
+In a fresh isolated install the same selector and a three-write batch
+also passed the StorePublication consumer check. The caller encoded
+versions 0 and 1 as `v0` and `v1` with labels `server` and `client`.
+Both drained rows matched. The grade was model plus captured release
+replay at one profile, with 645 generated and 181 distinct states,
+a changed-version witness and a rejected stale-text fault. This
+covers the two observed publications, without generalizing the grade
+to the schedules that failed above.
+
 ## R-372
 
 INTENDED under Q108. Consumers may use the named lifecycle and tree
