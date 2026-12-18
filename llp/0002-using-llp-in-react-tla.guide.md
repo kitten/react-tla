@@ -1793,11 +1793,12 @@ Recheck them on each upgrade, including the WebAssembly path when distributing a
 | [scripts/checker.mjs](../scripts/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` (also `react-tla/checker`) |
 | [scripts/specs.mjs](../scripts/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` (also `react-tla/specs`) |
 | [scripts/check-report.mjs](../scripts/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `consumerVerdict`, `stateCounts` (also `react-tla/mutants`) |
-| [kit/host-replay.mjs](../kit/host-replay.mjs) | `withScratch`, `reactTlaRevision`, `replayLibraryTrace`, `replayWordTrace` (also `react-tla/host-replay`) |
+| [kit/host-replay.mjs](../kit/host-replay.mjs) | `completedModelCheck`, `tlaTraceValue`, `withScratch`, `reactTlaRevision`, `replayLibraryTrace`, `replayWordTrace` (also `react-tla/host-replay`) |
 | [kit/reporting/allowed.mjs](../kit/reporting/allowed.mjs) | `evaluateAllowList`, `evaluateGate` (also `react-tla/gate`) |
 | [kit/replay/run.mjs](../kit/replay/run.mjs) | `run`, `releaseAdapterLeaves` (also `react-tla/run`) |
 | [kit/reporting/report.mjs](../kit/reporting/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` (also `react-tla/report`) |
 
+The `react-tla/public-contracts` export supplies `library` and `tree` for locating installed models.
 The root exports `captureReleaseTrace`, `replay`, `positionsFor` and
 `sequentialQueueAdapterPath` under queue adapter.
 Read the full allowance data from `react-tla/allowed.json`.

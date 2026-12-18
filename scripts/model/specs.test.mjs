@@ -230,7 +230,7 @@ test('loads the documented archive and semantic exports with the runtime depende
   symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts'));
   for (const entry of ['bin', 'skills', 'public', 'react-tla.sha', 'react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
   const imports = new Map();
-  const aliases = new Map();
+  const aliases = new Map([['react-tla/public-contracts', 'library, tree']]);
   for (const [, path, rest] of install.matchAll(/^\| \[([^\]]+\.mjs)\]\(.+?\) \| (.+) \|$/gm)) {
     const [, rawNames, alias] = rest.match(/^(.+?)(?: \(also `([^`]+)`\))?$/);
     const names = rawNames.replaceAll('`', '');
@@ -243,7 +243,8 @@ test('loads the documented archive and semantic exports with the runtime depende
     'react-tla/kit/reporting/allowed.mjs', 'react-tla/kit/replay/run.mjs', 'react-tla/kit/reporting/report.mjs',
   ]);
   for (const [, names, path] of guide.matchAll(/^import \{ (.+) \} from '(react-tla\/.+)'$/gm)) {
-    for (const name of names.split(', ')) expect(imports.get(path)?.split(', ')).toContain(name);
+    const documented = imports.get(path) ?? aliases.get(path);
+    for (const name of names.split(', ')) expect(documented?.split(', '), path).toContain(name);
   }
   const input = [
     `import * as rootApi from 'react-tla'; for (const k of ['checkModule', 'consumerVerdict', 'checkPublicBoundary', 'auditPublicBoundary', 'proofLookup', 'replayWordTrace', 'captureReleaseTrace', 'sequentialQueueAdapterPath', 'positionsFor', 'replay', 'run', 'runReport']) if (!(k in rootApi)) throw new Error('react-tla:' + k);`,
