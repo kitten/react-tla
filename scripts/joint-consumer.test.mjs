@@ -2,7 +2,7 @@ import {expect, test} from 'vitest';
 import {correspondence} from './evidence.mjs';
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {auditPublicBoundary, checkModule, moduleIndex, moduleLibraries, tree, jointGroups, jointProfile, proofLookup, withScratch} from 'react-tla';
+import {auditPublicBoundary, checkModule, moduleIndex, moduleLibraries, stageProfile, tree, jointGroups, jointProfile, proofLookup, withScratch} from 'react-tla';
 
 test('every public joint group and operator resolves with the same profile and premises', async () => {
   const lookup = await proofLookup();
