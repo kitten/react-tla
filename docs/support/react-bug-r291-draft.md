@@ -14,4 +14,4 @@ At bd1b10d8245dafb4aa78bd459ea546464fd0faa0 the import is in
 from the source checkout lets the same published matcher compare real
 test renderer output with the expected JSX using Jest expect. A packaged
 matcher could avoid the repository-only console assertion or include
-its required support. See [R-291](../llp/0426-test-output.explainer.md#r-291).
+its required support. See [R-291](../../llp/0426-test-output.explainer.md#r-291).

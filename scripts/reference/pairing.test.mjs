@@ -1,5 +1,5 @@
 import { execFile, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { promisify } from 'node:util';
@@ -178,6 +178,15 @@ test('inventory totals and linked closures agree with their proofs and replays',
   }
   const summary = inventory.split('## IDs by disposition')[1].split('### Scope decisions')[0];
   expect(summary.match(/\bG\d+\b/g).sort()).toEqual([...indexed].sort());
+});
+
+test('proof lookup cites local draft evidence only when available', () => {
+  for (const [key, path] of [['0138#b1', 'docs/support/react-bug-q65-draft.md#evidence'],
+    ['0477#b1', 'docs/support/react-docs-r412-draft.md']]) {
+    const lines = lookup(key);
+    expect(lines.includes('Cited  ' + path)).toBe(existsSync(path.split('#')[0]));
+    expect(lines.some(line => line.startsWith('Cited  conformance/react-bug-'))).toBe(false);
+  }
 });
 
 test('coverage offers only the checks linked from the gap and keeps the scope visible', async () => {

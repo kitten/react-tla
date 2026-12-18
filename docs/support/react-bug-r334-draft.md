@@ -21,4 +21,4 @@ throwing default case. The file-level catch ignores it. Updating the
 mapping and testing that failed components contribute to the total
 would protect against an incorrectly perfect result.
 
-See [R-334](../llp/0437-compiler-health.explainer.md#r-334).
+See [R-334](../../llp/0437-compiler-health.explainer.md#r-334).

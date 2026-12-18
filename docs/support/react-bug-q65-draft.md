@@ -1,6 +1,6 @@
 # Draft: Flight repeatable async iterable changes an item result with pipe() time
 
-Local draft only, not filed. [Q65](../llp/0003-sources-and-rulings.explainer.md#q65) classifies this as
+Local draft only, not filed. [Q65](../../llp/0003-sources-and-rulings.explainer.md#q65) classifies this as
 a React bug at experimental pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 This is a pinned-source result with abstract model witnesses. No React
 build ran, no runtime test exists, and no wire probe was taken. The
@@ -68,14 +68,14 @@ reserved cell before the owed item arrives. Prompt piping keeps item 2 first.
 
 ## Evidence
 
-[LLP 0138 B1–B7](../llp/0138-flight-late-pipe-owed-item.explainer.md#b1-fix-the-inputs-and-the-one-varying-parameter)
+[LLP 0138 B1–B7](../../llp/0138-flight-late-pipe-owed-item.explainer.md#b1-fix-the-inputs-and-the-one-varying-parameter)
 derives both complete schedules from pinned source and the sealed Node
 v24.12.0 `writable.js`, at corpus commit
 `07fdc1b80927fbeb47927f8fb41e1f422d3ded5f`. Its seal SHA256SUMS
 digest is
 `db03d4735ea45239bee23fd638ea56b85aab46821449457975b59763f79dcf31`.
 
-[LLP 0138 B8](../llp/0138-flight-late-pipe-owed-item.explainer.md#b8-checked-abstract-witnesses-for-both-schedules)
+[LLP 0138 B8](../../llp/0138-flight-late-pipe-owed-item.explainer.md#b8-checked-abstract-witnesses-for-both-schedules)
 scripts both schedules as runs of the LLP 0136 abstract model with the
 same constants, and checks their outcomes. The model has no bytes,
 writable or client runtime, and the script takes its flush cuts from
@@ -83,4 +83,4 @@ the source derivation. These are model witnesses, not wire captures or
 runtime results. The gate records the convergence failure, not the
 success of the model checks.
 
-The [R-156 replays](../llp/0090-flight.explainer.md#r-156) are later observations on separate builds.
+The [R-156 replays](../../llp/0090-flight.explainer.md#r-156) are later observations on separate builds.

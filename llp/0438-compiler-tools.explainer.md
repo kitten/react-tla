@@ -90,7 +90,7 @@ its nested Zod 3.24.3 object validator. Its call to keyValidator._parse
 fails. Retain the original failure in both modes. The separate control
 changes only the server entry's schema import in memory. Compiler
 schemas and both transports remain intact. See the
-[unfiled draft](../conformance/react-bug-r336-draft.md).
+[unfiled draft](../docs/support/react-bug-r336-draft.md).
 
 ## R-337
 

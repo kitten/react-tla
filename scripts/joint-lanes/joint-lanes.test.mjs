@@ -73,7 +73,7 @@ function rows() {
 const mutations = [
   ['rank the union of fresh and pinged', 'IF fresh # {} THEN fresh', 'IF fresh # {} THEN fresh \\cup retry'],
   ['discard the in-progress task', 'IF candidate # {} /\\ retain THEN wip ELSE candidate', 'candidate'],
-  ['treat the render set as the task set', 'THEN selection \\cup entangled ELSE selection', 'THEN selection ELSE selection'],
+  ['omit entanglement expansion', 'THEN selection \\cup entangled ELSE selection', 'THEN selection ELSE selection'],
   ['reverse transition priority', '[] lane = first -> 256', '[] lane = first -> 1024'],
 ];
 

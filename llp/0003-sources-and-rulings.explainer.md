@@ -82,7 +82,7 @@ Give each backwards failure one verdict: MODEL-ERROR, CONTRACT-VIOLATION,
 REACT-BUG, INTENDED, or UNDOCUMENTED. Record the counterexample, replay,
 sources, verdict, decision maker and affected LLP rules and TLA properties
 in the owning LLP or TLA annotation. See the [rulings](0003-sources-and-rulings.explainer.md#category-counts). Rule during the work and leave
-owner review until the end. Draft upstream reports under `conformance/`
+owner review until the end. Draft upstream reports under `docs/support/`
 and keep them local. Keep new scope questions separate and start their
 numbering at the next free number in [Decisions](#decisions).
 
@@ -162,7 +162,7 @@ later decisions on Q32 through Q46.
 | # | Decision | Effect |
 |---|---|---|
 | Q22 | <a id="q22"></a>Skip React-tRace. | No differential run; it stays in [prior art](../conformance/source-index.md#prior-art) as background only. |
-| Q23 | <a id="q23"></a>Keep upstream drafts local and unfiled pending owner approval. The cleanup moves the drafts to `conformance/`. | |
+| Q23 | <a id="q23"></a>Keep upstream drafts local and unfiled pending owner approval. | Q118 keeps all local drafts together under `docs/support/`. |
 | Q24 | <a id="q24"></a>Citation rule via indexes. | LLPs cite `Docs <page>#<anchor>`, `Test <file> "<title>"`, `Source <file>:<line>@<sha>` through [indexes](0002-using-llp-in-react-tla.guide.md#behaviour-explainers) in `conformance/`; no external URLs in LLPs. |
 | Q25 | <a id="q25"></a>Copy graphql-tla patterns, shared package only for a third project. | |
 | Q26 | <a id="q26"></a>Seed a dedicated repository with private access from the brief and LLP corpus, with project setup as its first goal. | Do not record machine-local checkout paths in the repository. |
@@ -236,8 +236,8 @@ Driver decisions. None of these reopens Q28–Q31. Q32 is the gesture probe, not
 | Q61 | <a id="q61"></a>Driver ruling subject to owner override. INV-WIRE requires convergence of the completed decoded model. For fixed render inputs it also requires the same final rendered tree when the renderer does not retain delivery history. | Plan 9 public contract and LLPs 0090 and 0093. R-088 records the render-domain boundary, not a round-trip waiver. |
 | Q62 | <a id="q62"></a>Driver ruling subject to owner override. No qualified pass; Plan 9 round 3 may land only once every allowed arrival order is proved or has a Q60 justified bound. Q61 did not relax decoded-model convergence. | [Plan 9 round 3 schedule proof and evidence limits](0090-flight.explainer.md#wire-schedule-obligations). A finite check needs a justification that it represents every size. Neither bounded evidence alone nor deferral to Plan 12 qualifies. |
 | Q63 | <a id="q63"></a>Driver ruling subject to owner override. Include serviced next() calls beyond each reader’s first rejection in INV-WIRE completed decoded equality. They are part of consuming the decoded iterable, so the current rejecting-iterable pair disagrees and round 3 must not land. Do not shrink the observation to get a pass. | Plan 9 public contract and [LLP 0130 B6–B8](0130-flight-repeatable-iterator.explainer.md#b6-ordinary-rejecting-x-has-one-same-handle-terminal) at `611ff304f94876e3c34baeb3b531fc3b7190278b`. See the [coverage and sealed evidence](0093-flight-wire.explainer.md#q63-rejecting-repeatable-iterable). |
-| Q64 | <a id="q64"></a>REACT-BUG at the existing pin. The audited Ordinary Rejecting X pair differs on the serviced surplus `next()` outcome. Retain the failed check and allow-list that case only. Draft an upstream report locally without filing. | [Draft and sealed evidence](../conformance/react-bug-q64-draft.md). No change to the Q63 observation, Q62 coverage requirement, Q1–Q63, R-088, the pin or its fidelity model. |
-| Q65 | <a id="q65"></a>Late and prompt `pipe()` are both in-scope INV-WIRE schedules. REACT-BUG at the existing pin: the authored-item disagreement in audited [LLP 0138](0138-flight-late-pipe-owed-item.explainer.md) B6 is a React bug. Allow-list only that exact case as a counted failure. Draft an upstream report locally without filing. | [Draft and evidence](../conformance/react-bug-q65-draft.md). No change to the pin or its fidelity model, Q1–Q64, R-088 or the Q62 coverage requirement. |
+| Q64 | <a id="q64"></a>REACT-BUG at the existing pin. The audited Ordinary Rejecting X pair differs on the serviced surplus `next()` outcome. Retain the failed check and allow-list that case only. Draft an upstream report locally without filing. | [Draft and sealed evidence](../docs/support/react-bug-q64-draft.md). No change to the Q63 observation, Q62 coverage requirement, Q1–Q63, R-088, the pin or its fidelity model. |
+| Q65 | <a id="q65"></a>Late and prompt `pipe()` are both in-scope INV-WIRE schedules. REACT-BUG at the existing pin: the authored-item disagreement in audited [LLP 0138](0138-flight-late-pipe-owed-item.explainer.md) B6 is a React bug. Allow-list only that exact case as a counted failure. Draft an upstream report locally without filing. | [Draft and evidence](../docs/support/react-bug-q65-draft.md). No change to the pin or its fidelity model, Q1–Q64, R-088 or the Q62 coverage requirement. |
 | Q66 | <a id="q66"></a>Keep round 3 in Plan 9, just apply the speedups. The question was whether Plan 9's scope was flawed or blowing up. The driver's scope analysis found the explosion was in proof obligations: round 3 used 572 of 585 children, with no new ruling since Q65, because it walked every combination one cell at a time. | Round 3 (wire / INV-WIRE) stays in Plan 9; there is no checkpoint and no carry-over to Plan 12. Speedups the driver adopted within Q58/Q60: (1) general lemmas instead of per-cell proofs: data independence for scalar leaf types, composition lemmas per leaf class, and one dev-vs-prod noninterference lemma; a new cell cites a lemma unless it adds a new wait or readiness class; (2) parallel children in separate worktrees, with the coverage matrix and the LLP index merged only by the driver; (3) one audit per family of same-lemma instances, with a separate different-model audit for each new argument; (4) a burndown of remaining obligations with exit criteria and an ETA; the optional Q61 renderer read-syntax lifts stay frozen. No decided Q is reopened. |
 | Q67 | <a id="q67"></a>Prose proofs must become TLAPS or models. | Audited prose proofs (for example the LLP 0156/0162 B-item "S" arguments) do not count as proof under Q58/Q60. Each one must become a model-checked property or a TLAPS proof checked by tla-ts or tlapm (Q59). A model-checked property must have a recorded bound justification (Q60), such as a cutoff, data independence, symmetry, or an inductive invariant checked at the bound. TLAPS is used only where no justified bound exists (Q60). LLP prose stays as explanation and justification; it cites the TLA module or proof that carries the guarantee. Existing prose-only items count as open until they are converted. Refines Q58/Q60; nothing is reopened. |
 | Q68 | <a id="q68"></a>Note that these learnings will now have to become part of the review plans, as prior steps may have gone down the same paths and made the same mistakes. LLPs are guidance not proofs. | LLPs are guidance, not proofs: an LLP explains and justifies, and the guarantee lives only in a TLA property (justified-bound model per Q60, or TLAPS per Q59). The Q66/Q67 learnings become required checks in every review, and above all in the independent review-pass phases that revisit and reopen the full repo (Plan 12, Plan 14, and any later full-repo review phase). Not just the end of each plan but the independent review pass phases that readdress/reopen the full repo. Those phases get one explicit step for this sweep. Each plan's post-completion pass runs the same sweep only over that plan's own work, never over the full repo. Plan 9 shouldn't cover the full repo, as this bloats this ongoing plan and is redundant given the later review. Each full-repo review re-sweeps all earlier plans (Plans 1 to 9 onward) for (a) guarantees that rest only on LLP prose or audited prose proofs; these count as open until converted (Q67); (b) per-cell enumeration of a cross-product where a general lemma (data independence, composition, noninterference, symmetry) would do; these are replaced by the lemma plus mutants; and (c) optional or speculative lifts that grew the corpus without adding a guarantee. Findings reopen the affected plan's own design choices, but not decided Qs. Extends Q58/Q67; nothing is reopened. |
@@ -300,7 +300,7 @@ scope. The next free question is Q74.
 | Q76 | <a id="q76"></a>Approves Plan 4 as specification work: a standard React environment for UpdateQueueContract, a consumer class-selection relation, and a check of Apply independence. If no sound class-selection premise rejects the tampered frame, record that selection stays open as a negative result. This does not implement the change, and it does not authorize publishing. | LLP 0010 B7–B9 and specification modules under tree/l0/update-queue/ and tree/l1/concurrent-updates/. |
 | Q77 | <a id="q77"></a>Plan 6 is not approved. The scratch history hook and subscription hook stay out of the repo. This does not decide Plan 7. | Scratch history and subscription hooks remain excluded from the repository. |
 | Q78 | <a id="q78"></a>Plan 7 is not approved for lanes. Local adapters stay on the release adapter areas already opened on the usability branch. | Local adapter leaves exclude lanes in kit/replay/run.mjs and kit/adapter-protocol.schema.json. |
-| Q79 | <a id="q79"></a>No security assessment of the unfiled bug drafts is required before release. The drafts stay unfiled. Filing upstream stays a hard stop (Q23). This does not authorize publishing or a visibility change. | Unfiled drafts remain local under conformance/ under Q23. |
+| Q79 | <a id="q79"></a>No security assessment of the unfiled bug drafts is required before release. The drafts stay unfiled. Filing upstream stays a hard stop (Q23). This does not authorize publishing or a visibility change. | Q23 keeps the drafts local in `docs/support/`. |
 | Q80 | <a id="q80"></a>The licence stays undecided. Do not add a licence file. This does not authorize publishing or a visibility change. | No licence file added to the repository. |
 | Q81 | <a id="q81"></a>The docs cleanup resolves the 218 disclosure-review matches as part of emptying docs, rather than leaving them pending until a distribution review. This does not authorize publishing, a visibility change, or filing upstream. | Resolved during docs cleanup when docs/ was emptied. |
 | Q82 | <a id="q82"></a>Do not rewrite Git history now. Decide whether to rewrite private references in Git history when release is considered. This does not authorize publishing or a visibility change. | Git history remains unrewritten. |
@@ -581,8 +581,10 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-415](0479-historical-limits.explainer.md#r-415),
 [R-416](0480-composition-proofs.explainer.md#r-416),
 [R-417](0468-composition-discharge.guide.md#r-417),
-[R-418](0468-composition-discharge.guide.md#r-418), and
-[R-419](0471-composition-lifetimes.explainer.md#r-419).
+[R-418](0468-composition-discharge.guide.md#r-418),
+[R-419](0471-composition-lifetimes.explainer.md#r-419),
+[R-406](0010-update-queue.explainer.md#r-406), and
+[R-407](0010-update-queue.explainer.md#r-407).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -649,18 +651,21 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 
 ### Existing drafts and notes
 
-- [Experimental gesture scheduling draft for R-039](../conformance/react-bug-r039-draft.md)
-- [Experimental server transition draft for R-217](../conformance/react-bug-r217-draft.md)
-- [Production optimistic key draft for R-236](../conformance/react-bug-r236-draft.md)
-- [Unfinished tainted binary stream draft for R-242](../conformance/react-bug-r242-draft.md)
-- [Published matcher import draft for R-291](../conformance/react-bug-r291-draft.md)
-- [Compiler healthcheck count draft for R-334](../conformance/react-bug-r334-draft.md)
-- [Tool server validation draft for R-336](../conformance/react-bug-r336-draft.md)
-- [Compiler noEmit draft for R-348](../conformance/react-bug-r348-draft.md)
-- [Compiler guard draft for R-351](../conformance/react-bug-r351-draft.md)
-- [Render counter draft for R-352](../conformance/react-bug-r352-draft.md)
-- [Flight surplus read draft for Q64](../conformance/react-bug-q64-draft.md)
-- [Flight pipe-time draft for Q65](../conformance/react-bug-q65-draft.md)
+- [Release identity update note for R-158](../docs/support/react-bug-r158-draft.md)
+
+- [Experimental gesture scheduling draft for R-039](../docs/support/react-bug-r039-draft.md)
+- [Experimental server transition draft for R-217](../docs/support/react-bug-r217-draft.md)
+- [Production optimistic key draft for R-236](../docs/support/react-bug-r236-draft.md)
+- [Unfinished tainted binary stream draft for R-242](../docs/support/react-bug-r242-draft.md)
+- [Published matcher import draft for R-291](../docs/support/react-bug-r291-draft.md)
+- [Compiler healthcheck count draft for R-334](../docs/support/react-bug-r334-draft.md)
+- [Tool server validation draft for R-336](../docs/support/react-bug-r336-draft.md)
+- [Compiler noEmit draft for R-348](../docs/support/react-bug-r348-draft.md)
+- [Compiler guard draft for R-351](../docs/support/react-bug-r351-draft.md)
+- [Render counter draft for R-352](../docs/support/react-bug-r352-draft.md)
+- [Throwing effect callbacks documentation draft for R-412](../docs/support/react-docs-r412-draft.md)
+- [Flight surplus read draft for Q64](../docs/support/react-bug-q64-draft.md)
+- [Flight pipe-time draft for Q65](../docs/support/react-bug-q65-draft.md)
 - [Superseded undefined-field draft for R-087](0093-flight-wire.explainer.md#undefined-record-fields)
 
 ### Documentation gaps
@@ -674,17 +679,17 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Recorded category | Count |
 | --- | ---: |
 | REACT-BUG | 15 |
-| UNDOCUMENTED | 19 |
+| UNDOCUMENTED | 20 |
 | INTENDED | 74 |
 | Q69 checked bound | 102 |
-| MODEL-ERROR | 59 |
+| MODEL-ERROR | 60 |
 | CONTRACT-VIOLATION | 7 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **309** |
+| **Total** | **311** |
 
 ### REACT-BUG
 
@@ -729,6 +734,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-327](0435-act-continuations.explainer.md#r-327) | A rejected development act can leave work for the next successful scope. | An empty scope drains the outstanding mount and effect on both builds. |
 | [R-349](0440-plugin-entry.explainer.md#r-349) | The unannotated input with target 30 throws only in the JavaScript plugin. | The Rust plugin passes this program through unchanged. |
 | [R-412](0477-commit-errors.explainer.md#r-412) | Throwing layout and passive callbacks. | Stop only the failed setup list and consume each installed destroy once. [Documentation draft and repro](../docs/support/react-docs-r412-draft.md). |
+| [R-407](0010-update-queue.explainer.md#r-407) | Release and pin can select different intermediate updates. | Keep all 32 nonduplicate differences outside the four-operation gate. |
 
 ### INTENDED
 
@@ -979,6 +985,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-410](0477-commit-errors.explainer.md#r-410) | Commit-error model construction and controls. | Require a consumed destroy, synchronous capture and a complete phase transition. |
 | [R-418](0468-composition-discharge.guide.md#r-418) | Publishing an empty fold remained enabled. | Require the example’s value and acknowledgement as well as enabledness. |
 | [R-419](0471-composition-lifetimes.explainer.md#r-419) | Counting Activity hide as one host publication. | Retain the child element for the one-step witness. Check the extra hidden commit separately. |
+| [R-406](0010-update-queue.explainer.md#r-406) | Render adjustments consumed setter IDs past the fixed trace limit. | Bound both submission paths by the observed calls. |
 
 ### CONTRACT-VIOLATION
 

@@ -18,4 +18,4 @@ allows the same server to compile this component and distinguish Hook
 bailouts from parse errors. Consider aligning schema and SDK versions
 and covering a compile call over the actual transport.
 
-See [R-336](../llp/0438-compiler-tools.explainer.md#r-336).
+See [R-336](../../llp/0438-compiler-tools.explainer.md#r-336).

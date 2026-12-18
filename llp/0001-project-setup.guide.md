@@ -252,17 +252,17 @@ and [Q4 and Q23](0003-sources-and-rulings.explainer.md#decisions). Keep the verd
 [the ruling index](0003-sources-and-rulings.explainer.md#category-counts). A draft or a passing gate cannot
 settle a disagreement.
 
-Keep drafts under `conformance/` and unfiled. Use the
+Keep drafts under `docs/support/` and unfiled. Use the
 [existing drafts and notes](0003-sources-and-rulings.explainer.md#existing-drafts-and-notes)
 to check the status before working from a report.
 
-- The [gesture draft](../conformance/react-bug-r039-draft.md) records
+- The [gesture draft](../docs/support/react-bug-r039-draft.md) records
   the original build and hosts. Follow [R-039](0013-root-schedule.explainer.md#r-039)
   and the [review evidence](0003-sources-and-rulings.explainer.md#react-bug-evidence-check)
   for the witness and later check.
 - Keep the original source and model evidence in the
-  [surplus read](../conformance/react-bug-q64-draft.md) and
-  [pipe timing](../conformance/react-bug-q65-draft.md) drafts separate
+  [surplus read](../docs/support/react-bug-q64-draft.md) and
+  [pipe timing](../docs/support/react-bug-q65-draft.md) drafts separate
   from the later replays in [R-156](0090-flight.explainer.md#r-156).
 - Keep the [superseded draft](0093-flight-wire.explainer.md#undefined-record-fields)
   with [R-087](0093-flight-wire.explainer.md#r-087). Trace each

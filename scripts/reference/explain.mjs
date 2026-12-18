@@ -82,7 +82,6 @@ function reviewMentions() {
 // conformance links (for example reports or the gate policy).
 const evidencePaths = [
   /^[\w-]+-index\.md$/,
-  /^react-bug-[\w-]+-draft\.md$/,
   /^external-store-r001\/trace-uses(?:-silent)?\.ndjson$/,
   /^flight\/flight-date-roundtrip\/(?:pin|release)\.json$/,
   /^flight\/flight-(?:blob-render|promise-rejection|demand-render)\/replay\.mjs$/,
@@ -107,7 +106,9 @@ function evidenceLocations(file, text, mentions) {
     for (const [ref] of line.matchAll(/(?<![\w-])[\da-f]{7,40}(?![\w-])\^?/g)) {
       if (/[a-f]/.test(ref)) append(revisions, ref, i + 1);
     }
-    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(conformance\/[^)]+|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
+    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(conformance\/[^)]+|docs\/support\/react-(?:bug|docs)-[\w-]+-draft\.md(?:#[\w-]+)?|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
+      // The installed package omits local upstream drafts.
+      if (path.startsWith('docs/support/') && !existsSync(join(root, path.split('#')[0]))) continue;
       if (path.startsWith('conformance/')) {
         const file = path.slice('conformance/'.length).split('#')[0];
         if (!ledgers.includes(file) && !evidencePaths.some(pattern => pattern.test(file))) continue;

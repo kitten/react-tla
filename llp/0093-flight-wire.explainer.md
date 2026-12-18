@@ -2711,10 +2711,10 @@ Neither proves client refinement through the common-error edge.
 ### Q63 rejecting repeatable iterable
 
 Count every serviced outcome at the same designated sites, even after
-rejection. The [Q64 source and model seals](../conformance/react-bug-q64-draft.md#evidence)
+rejection. The [Q64 source and model seals](../docs/support/react-bug-q64-draft.md#evidence)
 show the third read rejecting versus returning done. The proposed
 fixed-ordinal rule in LLP 0130 B11 is a separate comparison. The
-[Q65 source seal and models](../conformance/react-bug-q65-draft.md#evidence)
+[Q65 source seal and models](../docs/support/react-bug-q65-draft.md#evidence)
 show the second read fulfilling with null versus rejecting with late
 pipe. Both are completed disagreements. Neither original audit ran
 React. See [R-156](0090-flight.explainer.md#r-156) for later replays.

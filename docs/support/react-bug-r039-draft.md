@@ -1,6 +1,6 @@
 # Draft: a queued root callback escapes cancellation during a suspended gesture commit
 
-Local draft only. Not filed. See R-039 in [rulings](../llp/0013-root-schedule.explainer.md#r-039).
+Local draft only. Not filed. See R-039 in [rulings](../../llp/0013-root-schedule.explainer.md#r-039).
 
 ## Build
 
@@ -48,6 +48,6 @@ in r2's commit renders r1's gesture without cancelling its tracked task
 (`rr8-m1-paint`). Both start the gesture twice. Reversing task age by
 submitting all three together gives one start. Only cancelling in the
 sync pass fixes this site (one start, 576). See the
-[diagnostic fixtures](../llp/0013-root-schedule.explainer.md#r-039)
+[diagnostic fixtures](../../llp/0013-root-schedule.explainer.md#r-039)
 and the original full run record at `60478f12:docs/support/react-bug-r039-draft.md`
 for the partial and multiple-callback schedules.

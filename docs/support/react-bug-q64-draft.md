@@ -1,6 +1,6 @@
 # Draft: Flight repeatable async iterable changes a surplus next() result with delivery timing
 
-Local draft only, not filed. [Q64](../llp/0003-sources-and-rulings.explainer.md#q64) classifies this as
+Local draft only, not filed. [Q64](../../llp/0003-sources-and-rulings.explainer.md#q64) classifies this as
 a React bug at experimental pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 This is a pinned-source result backed by an abstract slot model, not
 a newly executed React reproduction.
@@ -60,12 +60,12 @@ done/undefined. Compare the successful-close control in the source derivation.
 
 ## Evidence
 
-[LLP 0130 B6–B8](../llp/0130-flight-repeatable-iterator.explainer.md#b6-ordinary-rejecting-x-has-one-same-handle-terminal)
+[LLP 0130 B6–B8](../../llp/0130-flight-repeatable-iterator.explainer.md#b6-ordinary-rejecting-x-has-one-same-handle-terminal)
 derives the two completed observations from pinned source, at corpus
 commit `611ff304f94876e3c34baeb3b531fc3b7190278b`. Source seal SHA256
 `1df6ea54d1ab5b06657cb6bc516488307b2f5ba35622b6ef7dcc7b38e1cd9d9b`.
 
-[LLP 0130 B9–B10](../llp/0130-flight-repeatable-iterator.explainer.md#b9-the-pinned-state-machine-preserves-the-receipt-frontier)
+[LLP 0130 B9–B10](../../llp/0130-flight-repeatable-iterator.explainer.md#b9-the-pinned-state-machine-preserves-the-receipt-frontier)
 checks the reservation law and retains the two witnesses at the
 configured abstract profiles at corpus commit
 `f28675e96114023d748021dcf30030021528bdb9`. The early and late
@@ -75,4 +75,4 @@ Model seal SHA256
 These are not wire captures. The gate records the convergence failure,
 not the success of the model fidelity checks.
 
-The [R-156 replays](../llp/0090-flight.explainer.md#r-156) are later observations on separate builds.
+The [R-156 replays](../../llp/0090-flight.explainer.md#r-156) are later observations on separate builds.

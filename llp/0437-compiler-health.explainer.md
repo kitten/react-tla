@@ -77,4 +77,4 @@ members such as InvalidReact. Its default throws before recording
 the failure, and the outer catch ignores it. The CLI loses the
 denominator entry in both modes. Keep the discrepancy live alongside
 the independent compiler assertion. See the
-[unfiled draft](../conformance/react-bug-r334-draft.md).
+[unfiled draft](../docs/support/react-bug-r334-draft.md).

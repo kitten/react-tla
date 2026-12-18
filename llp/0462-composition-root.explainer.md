@@ -360,15 +360,16 @@ There is one deferred bit, so distinct deferred grouping,
 entanglement, suspended lanes, expiration and task-heap policy lie beyond it.
 
 The controls retain the final frame while changing a first receipt,
-dropping service, changing the selected lane, retaining a lane on a replay
+changing the selected lane, retaining a lane on a replay
 copy, clearing a pending lane too early, substituting the canceled owner,
 using a new fiber frame at host reset, or moving dispatch or cleanup across
 the observed commit boundary. These planted contract violations are
 unreachable. A release control that moves dispatch immediately before
 prepare is admitted by the separate sealed-arrival path. The same frame
 word alone leaves these two late arrival windows ambiguous. The monitor
-uses the observed callback order to choose the path. Truncated prefixes
-reach their sampling points but fail the full-history check, applying
+uses the observed callback order to choose the path. The prefix through the first queue publication
+reaches its sampling point but fails the full-history check. This control
+truncates the observed word and makes no claim about service, applying
 [R-051](0015-commit-phase.explainer.md#r-051).
 
 The observer projects effects from the retained reducer owner and omits its

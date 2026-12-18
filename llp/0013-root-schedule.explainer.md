@@ -1150,7 +1150,7 @@ cancels a tracked task only when a walk or the root's own task end
 reaches it. It cannot cancel a task that a commit already unlinked,
 and the sync pass inside a Scheduler run does not reach the root's
 tracked task. The forward contract models the observed behavior. A
-[draft upstream report](../conformance/react-bug-r039-draft.md) is local only.
+[draft upstream report](../docs/support/react-bug-r039-draft.md) is local only.
 
 ## R-040
 

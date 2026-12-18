@@ -100,7 +100,7 @@ provide it. The source checkout contains that module and a raw Node
 import there requires source transformation. Keep the release failure
 as an assertion before supplying the transformed pinned mock for this
 single import. The comparison uses real Jest expect and React Test
-Renderer. See the [unfiled draft](../conformance/react-bug-r291-draft.md).
+Renderer. See the [unfiled draft](../docs/support/react-bug-r291-draft.md).
 
 ## R-292
 

@@ -387,7 +387,7 @@ exact allowance. [Q65](0003-sources-and-rulings.explainer.md#q65)
 puts late and prompt `pipe()` in scope as INV-WIRE schedules and
 rules the B6 disagreement a React bug at the pin. Only this audited
 case is allow-listed, as one counted FAIL. See the
-[local draft](../conformance/react-bug-q65-draft.md). Q62 remains open
+[local draft](../docs/support/react-bug-q65-draft.md). Q62 remains open
 with no qualified pass.
 
 ## Verification and completion
@@ -400,7 +400,7 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks the second position at thre
    `pnpm check pairing` in this checkout.
    The original source argument is archived at `07fdc1b8`, where the
    checker scripts are `pnpm check:llp-refs` and `pnpm check:pairing`.
-   [Q65 evidence record](../conformance/react-bug-q65-draft.md#evidence).
+   [Q65 evidence record](../docs/support/react-bug-q65-draft.md#evidence).
 2. **Checked abstract witnesses.**
 
    ```sh

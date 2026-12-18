@@ -7,6 +7,7 @@ TraceInit == Init /\ cursor = 0 /\ working = FALSE
 Classes == {"sync", "deferred-1", "deferred-2"}
 AsSet(items) == {items[i] : i \in DOMAIN items}
 CallLimit == Len(CallLabels)
+SubmissionLimit == IF CallLimit = 0 THEN 1 ELSE CallLimit
 Labels(calls) == [i \in DOMAIN calls |-> CallLabels[calls[i]]]
 QueueView(queue) ==
   [i \in DOMAIN queue |-> LET u == queue[i]

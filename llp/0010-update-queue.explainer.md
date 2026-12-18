@@ -165,8 +165,8 @@ the driver, using the host publications and the fixture's inputs. Call IDs
 follow setter invocation order, even when a fixture label appears in
 multiple calls. Fixture labels identify the displayed effects on the host.
 Replay uses the number of observed setter calls to bound the hook
-actions and the trace config's `MaxCalls = 5` to bound public
-submissions. The trace checker validates the schema and requires one
+actions and public submissions. [R-406](#r-406) explains the
+positive lower limit on the trace config. The trace checker validates the schema and requires one
 behavior to consume the trace in full. Reaching the endpoint violates
 `NeverAccepted` and counts as acceptance. The committed fixture grader
 also compares the observed publication sequence to the fixture's
@@ -871,3 +871,81 @@ as a finished no-op only for `useState` (`basicStateReducer`).
 [B2](#b2) and [B4](#b4) need no new exception. `UpdateQueueContract`
 admits equal publications, no contract property failed and the queue
 conformance fixtures drive only `useState`.
+
+## R-406
+
+MODEL-ERROR in the trace adapter's public submission limit.
+[A trace](../kit/replay/queue-five.test.mjs) can consume more setter calls
+than the length of the driving word. At transition position zero,
+`transition-a/urgent-adjust/transition-b/urgent/transition-a` publishes
+the empty string, 2, 42 and 13452 on both production mutation hosts.
+Render adjustments use call IDs too. The sixth call is an external
+submission and the fixed five-call guard excluded it, even though both
+histories agree. The correct domain of setter IDs is the length of
+CallLabels, including repeated labels. Use one as the minimum positive
+config parameter on the empty word. The action guard still enforces the
+actual zero length. This affects trace replay only. It changes no
+exhaustive queue or refinement configuration.
+
+Of the five-operation records below, all 600 rejected on both builds
+with the fixed guard, then passed on both with the word-local guard.
+The regression reinstates the old guard on a saved example and requires
+rejection. It also checks the corrected witness with the native checker.
+
+## R-407
+
+UNDOCUMENTED intermediate scheduling difference between the pin and
+19.3.1. This is an observation of the production mutation host. There
+is no inferred requirement for a particular intermediate render in this
+fixture. All final values agreed. Separate this from the duplicate
+publications under [R-158](#r-158), whose historical bug classification
+stands. No additional word is allowed in the gate.
+
+| Length five, positions counted separately | Count | Disposition |
+| --- | ---: | --- |
+| Identical publications rejected on both builds | 600 | R-406 |
+| One extra trailing copy | 2,550 | R-158 mechanism outside its gate population |
+| Two extra trailing copies | 2 | R-158 repeated duplicate |
+| One duplicate before a later value | 63 | R-158 duplicate at an intermediate cut |
+| Extra intermediate value | 30 | R-407 |
+| Different intermediate value | 2 | R-407 |
+
+For example, `transition-a/value/repeat-adjust/deferred-identity/transition-b`
+at position zero adds 23 between 2 and 253 on release. At position seven
+`eager/transition-b/repeat-adjust/deferred-identity/transition-b` shows
+25 at the pin and 23 on release before 253. The two distinct prefixes
+represent different selections of pending work. Both pass the trace
+matcher. They do not justify accepting a wrong final fold.
+
+The [replay inputs](../conformance/queue-five.tsv) group the exact
+publication arrays and transition positions. The observed scope was
+464 saved groups of at most 6,144 positions each, numbered 0–465
+excluding 459 and 464. This includes all 54,241 words and 475,981
+positions through length four, then **255,013** of the 759,375
+length-five words at **2,372,983** positions. Through four the only
+discrepancies were the 382 enrolled R-158 cases. Of the 2,550 single
+trailing copies at five, deleting one operation at the same counter
+position reduces 2,142 to an enrolled word. The other 408 do not
+reduce that way. None of the 32 distinct intermediate-value differences
+has a same-shape witness through four.
+
+All 3,629 saved discrepant inputs were rerun on both builds. The trace
+checks accepted every one after R-406. As a causal control on the
+production pin, temporarily omit the current queue retirement in
+ReactFiberHooks.js:1601–1610, or replace the guarded lane removal
+at 929–955 with the unconditional removal in the release reconciler
+at 2841–2844. Use the same steps and transition positions. Omitting only
+queue retirement reproduced 300 of the 382 and 748 of the new trailing
+copies. Changing only lane removal reproduced the other 82 and 1,802
+respectively and all 97 other publication differences. Together they
+reproduced all 3,029 release arrays. These controlled changes localize
+the effect. They do not equate the implementations. See the [local
+note](../docs/support/react-bug-r158-draft.md).
+
+The focused test runs one representative of each shape and control
+on both builds in development and production. The broad five-operation
+search is retired here. It provides no exhaustive result at five.
+Likewise, increasing the length of the scripted linked queue word
+without varying its ordering establishes neither a cutoff nor runtime
+selection. Retain the [checked joint configurations](0461-composition-queue.explainer.md)
+and the ranked runtime words. No partial larger-bound result is credited.
