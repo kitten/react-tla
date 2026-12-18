@@ -107,7 +107,7 @@ const pinned = [
   ['l5/library-contracts/SelectorStore.tla',
    'bf230944fcd7ff78fe450ffb6bc66b4e238319e3e588a26916b7299f4644f340'],
   ['../public/contracts/ExternalStoreContract.tla',
-   '7a419fc245eb0efbbbe6beb104a7d7217d216efb2561d0ae9da8084a0cf4e007'],
+   '930141a5989e12c182a78b7ef91c92428ff27044dbb292c263656cecaf2048ad'],
 ]
 assert.deepEqual(inputs(), pinned)
 
@@ -305,7 +305,7 @@ const name = 'ExternalStoreContract.tla'
 const pinned = new URL('public/contracts/' + name, import.meta.resolve('react-tla/package.json'))
 const contract = readFileSync(pinned)
 assert.equal(createHash('sha256').update(contract).digest('hex'),
-  '7a419fc245eb0efbbbe6beb104a7d7217d216efb2561d0ae9da8084a0cf4e007')
+  '930141a5989e12c182a78b7ef91c92428ff27044dbb292c263656cecaf2048ad')
 
 const step = String.raw`Next ==
   \/ \E a,b \in {"off","on"} :
@@ -1336,7 +1336,7 @@ const name = 'ExternalStoreContract.tla'
 const pinned = new URL('public/contracts/' + name, import.meta.resolve('react-tla/package.json'))
 const contract = readFileSync(pinned)
 assert.equal(hash('sha256', contract),
-  '7a419fc245eb0efbbbe6beb104a7d7217d216efb2561d0ae9da8084a0cf4e007')
+  '930141a5989e12c182a78b7ef91c92428ff27044dbb292c263656cecaf2048ad')
 
 const model = String.raw`
 ---- MODULE Consumer ----

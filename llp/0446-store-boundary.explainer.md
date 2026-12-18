@@ -134,3 +134,11 @@ explicitly and encode the equality test as comparable old and new
 tokens for the request predicate. The profile explores 12 distinct
 states with 12 planted faults. The 24 runtime outcomes cover both modes
 of both builds. Each rejects an altered view, report and payload.
+
+Two further MODEL-ERRORs in the verification material surfaced during
+integration. The archived examples in [LLP 0002](0002-using-llp-in-react-tla.guide.md)
+still tested the store module's pre-Q108 digest. Its added projection and
+hydration predicates change that digest from `7a419fc245eb` to
+`930141a5989e`. All three examples now check the updated file.
+The input survey in [LLP 0000 B4](0000-boundaries.explainer.md#b4)
+also needed the new interrupt premise, as the link check demonstrated.
