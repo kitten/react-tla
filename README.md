@@ -22,6 +22,9 @@ check a fork or assess a rewrite. Property lookups show direct imports and
 callers. Internal profiles can be checked in place. Use the public catalogue
 when writing a caller.
 
+The [rulings digest](llp/0003-sources-and-rulings.explainer.md#plan-17-end-of-run-rulings-digest)
+links each finding to its evidence and lists the scope of the checked bounds.
+
 ## Pin the proofs
 
 Record the full `react-tla` commit alongside the proof keys you rely on. The

@@ -1,12 +1,12 @@
 # A mounted component disappears from the compiler render counter registry
 
-Local draft for R-352. Unfiled.
+Local draft for [R-352](../../llp/0441-compiler-helpers.explainer.md#r-352). Unfiled.
 
 After building React and the compiler at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`, run in this repository.
 
 ```sh
-NODE_ENV=development node --input-type=module - release development <<'JS'
+NODE_ENV=development pnpm exec node --input-type=module - release development <<'JS'
 import {compatibility, R, session} from './tree/l0/compiler-tools/runtime.mjs';
 const lib = compatibility(), publish = session();
 function Widget() {

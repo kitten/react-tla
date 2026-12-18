@@ -1712,6 +1712,11 @@ Unlike R-091 this difference persists after drain. Q53 does not equate
 null with a Map, and Q54 has no documented intentional loss here. No
 equivalence, arrival-order or final-tree qualification and no upstream action.
 
+The Q118 replay of `checkDeferredPath` used the webpack Node bundles at
+bd1b10d8245d and 19.3.1 in development and production. In each of the four
+runs the original word lost the nested Map alias after drain. Eight of 24
+delivery orders preserved it. See the [local reproduction](../docs/support/react-bug-r092-draft.md).
+
 ## R-095
 
 Plan 9 round 3, Q61, Q66 and Q69. SERVICED LATER SUBMISSION. A fixed

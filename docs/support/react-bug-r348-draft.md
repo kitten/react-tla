@@ -1,12 +1,12 @@
 # The JavaScript compiler still emits a cache with noEmit enabled
 
-Local draft for R-348. Unfiled.
+Local draft for [R-348](../../llp/0440-plugin-entry.explainer.md#r-348). Unfiled.
 
 At `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`, after building the
 compiler workspace, run this in the repository root.
 
 ```sh
-node <<'JS'
+pnpm exec node <<'JS'
 const load = require('node:module').createRequire(process.cwd() + '/.react/source/compiler/package.json');
 for (const options of [{noEmit:true}, {outputMode:'lint'}]) {
   console.log(load('@babel/core').transformSync('function Card({x}) {"use memo";return [x+1]}', {

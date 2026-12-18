@@ -1,6 +1,6 @@
 # Flight emits the taint error but leaves the Node output open
 
-Local draft for R-242. Unfiled.
+Local draft for [R-242](../../llp/0411-flight-observations.explainer.md#r-242). Unfiled.
 
 React's experimental server at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` rejects an equal typed array
@@ -10,7 +10,7 @@ writes the root error row. The receiving Writable remains open.
 Run in this repository after building React and Flight.
 
 ```sh
-NODE_ENV=development node --conditions=react-server --input-type=module <<'JS'
+NODE_ENV=development pnpm exec node --conditions=react-server --input-type=module <<'JS'
 import {createRequire} from 'node:module';
 import {PassThrough} from 'node:stream';
 import {setImmediate as turn} from 'node:timers/promises';

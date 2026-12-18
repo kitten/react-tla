@@ -384,212 +384,21 @@ qualifies only the authored Date round trip.
 
 ## Plan 17 end-of-run rulings digest
 
-Q4 review snapshot. The review baseline is react-tla
-`620569a417a34ccce65dd339d9140e47921e1727`. The current React pin is
-`bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. The original pin cited in
-historical entries is `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+The [category ledger](#category-counts) indexes each of 314 ruling headings
+once. The six primary categories account for 281 entries. The other 33
+record qualifications, observation boundaries, correspondence gaps,
+coverage and refresh evidence. Q64 and Q65 are separate bug decisions.
+The [local drafts](#existing-drafts-and-notes) cover all 15 bug rulings,
+both decisions and four documentation topics. Nothing has been filed.
 
-The baseline inventory is archived at react-tla commit `1a41df10a89ddde26777898639dc76d01fe8f4f6`.
-The [ruling ledger](0003-sources-and-rulings.explainer.md#category-counts) records the dispositions, and the
-[allow-list](../conformance/allowed.json) defines exact variants and
-scoped allowances.
-
-All 125 distinct ruling IDs in the baseline reference scan match ledger
-headings. Gaps in the numbering are unused in the audited corpus.
-The classifications below follow the ledger and group its informal
-coverage, observation and correspondence dispositions by purpose. Q64
-and Q65 are decision IDs and appear in the review notes below, outside
-the 125 baseline rulings. R-156 records their refresh evidence.
-The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
-[R-167](0044-suspense-transitions.explainer.md#r-167),
-[R-168](0332-usestate-bailout.explainer.md#r-168),
-[R-169](0333-usereducer-bailout.explainer.md#r-169),
-[R-170](0334-usedeferredvalue-objectis.explainer.md#r-170),
-[R-171](0335-useoptimistic-passthrough.explainer.md#r-171),
-[R-172](0336-context-objectis.explainer.md#r-172),
-[R-173](0333-usereducer-bailout.explainer.md#r-173),
-[R-174](0334-usedeferredvalue-objectis.explainer.md#r-174),
-[R-175](0335-useoptimistic-passthrough.explainer.md#r-175),
-[R-176](0336-context-objectis.explainer.md#r-176),
-[R-177](0333-usereducer-bailout.explainer.md#r-177),
-[R-178](0335-useoptimistic-passthrough.explainer.md#r-178),
-[R-181](0262-flight-transport-envelope.explainer.md#r-181),
-[R-182](0245-flight-native-constructor-row.explainer.md#r-182),
-[R-183](0133-flight-date-symbol.explainer.md#r-183),
-[R-184](0024-strict-mode.explainer.md#r-184),
-[R-185](0019-external-store.explainer.md#r-185),
-[R-200](0400-debug-values.explainer.md#r-200),
-[R-213](0404-client-wrappers.explainer.md#r-213),
-[R-214](0404-client-wrappers.explainer.md#r-214),
-[R-209](0403-ledger-aggregation.explainer.md#r-209),
-[R-210](0403-ledger-aggregation.explainer.md#r-210),
-[R-205](0402-test-selectors.explainer.md#r-205),
-[R-206](0402-test-selectors.explainer.md#r-206),
-[R-207](0402-test-selectors.explainer.md#r-207),
-[R-208](0402-test-selectors.explainer.md#r-208),
-[R-201](0401-dom-hints.explainer.md#r-201),
-[R-202](0401-dom-hints.explainer.md#r-202),
-[R-203](0401-dom-hints.explainer.md#r-203),
-[R-233](0409-reconciler-priority.explainer.md#r-233),
-[R-215](0405-request-cache.explainer.md#r-215),
-[R-216](0405-request-cache.explainer.md#r-216),
-[R-217](0405-request-cache.explainer.md#r-217),
-[R-218](0405-request-cache.explainer.md#r-218),
-[R-220](0406-reconciler-entry.explainer.md#r-220),
-[R-221](0406-reconciler-entry.explainer.md#r-221),
-[R-222](0406-reconciler-entry.explainer.md#r-222),
-[R-223](0406-reconciler-entry.explainer.md#r-223),
-[R-226](0407-dom-entry.explainer.md#r-226),
-[R-227](0407-dom-entry.explainer.md#r-227),
-[R-228](0408-dom-forms.explainer.md#r-228),
-[R-229](0408-dom-forms.explainer.md#r-229),
-[R-230](0408-dom-forms.explainer.md#r-230),
-[R-231](0408-dom-forms.explainer.md#r-231),
-[R-232](0408-dom-forms.explainer.md#r-232),
-[R-234](0410-element-inputs.explainer.md#r-234),
-[R-235](0410-element-inputs.explainer.md#r-235),
-[R-236](0410-element-inputs.explainer.md#r-236),
-[R-237](0410-element-inputs.explainer.md#r-237),
-[R-240](0411-flight-observations.explainer.md#r-240),
-[R-241](0411-flight-observations.explainer.md#r-241),
-[R-242](0411-flight-observations.explainer.md#r-242),
-[R-243](0411-flight-observations.explainer.md#r-243),
-[R-244](0412-native-sequence.explainer.md#r-244),
-[R-248](0414-hydration-entry.explainer.md#r-248),
-[R-249](0414-hydration-entry.explainer.md#r-249),
-[R-250](0414-hydration-entry.explainer.md#r-250),
-[R-251](0415-fb-client.explainer.md#r-251),
-[R-252](0415-fb-client.explainer.md#r-252),
-[R-256](0416-fragment-browser.explainer.md#r-256),
-[R-257](0417-browser-events.explainer.md#r-257),
-[R-258](0417-browser-events.explainer.md#r-258),
-[R-259](0417-browser-events.explainer.md#r-259),
-[R-287](0424-fabric-compat.explainer.md#r-287),
-[R-288](0424-fabric-compat.explainer.md#r-288),
-[R-260](0418-animated-host.explainer.md#r-260),
-[R-261](0418-animated-host.explainer.md#r-261),
-[R-289](0425-art-surface.explainer.md#r-289),
-[R-266](0419-child-paths.explainer.md#r-266),
-[R-267](0419-child-paths.explainer.md#r-267),
-[R-290](0426-test-output.explainer.md#r-290),
-[R-291](0426-test-output.explainer.md#r-291),
-[R-292](0426-test-output.explainer.md#r-292),
-[R-293](0427-test-utils.explainer.md#r-293),
-[R-294](0427-test-utils.explainer.md#r-294),
-[R-295](0427-test-utils.explainer.md#r-295),
-[R-274](0420-legacy-html.explainer.md#r-274),
-[R-275](0421-fizz-platforms.explainer.md#r-275),
-[R-276](0422-request-storage.explainer.md#r-276),
-[R-277](0422-request-storage.explainer.md#r-277),
-[R-278](0422-request-storage.explainer.md#r-278),
-[R-279](0423-markup.explainer.md#r-279),
-[R-280](0423-markup.explainer.md#r-280),
-[R-316](0432-private-entries.explainer.md#r-316),
-[R-317](0432-private-entries.explainer.md#r-317),
-[R-318](0433-id-dispatch.explainer.md#r-318),
-[R-331](0436-compiler-lint.explainer.md#r-331),
-[R-332](0436-compiler-lint.explainer.md#r-332),
-[R-333](0437-compiler-health.explainer.md#r-333),
-[R-334](0437-compiler-health.explainer.md#r-334),
-[R-321](0434-memo-attempts.explainer.md#r-321),
-[R-322](0434-memo-attempts.explainer.md#r-322),
-[R-323](0434-memo-attempts.explainer.md#r-323),
-[R-325](0435-act-continuations.explainer.md#r-325),
-[R-326](0435-act-continuations.explainer.md#r-326),
-[R-327](0435-act-continuations.explainer.md#r-327),
-[R-335](0438-compiler-tools.explainer.md#r-335),
-[R-336](0438-compiler-tools.explainer.md#r-336),
-[R-337](0438-compiler-tools.explainer.md#r-337),
-[R-338](0438-compiler-tools.explainer.md#r-338),
-[R-339](0439-compiler-snap.explainer.md#r-339),
-[R-340](0439-compiler-snap.explainer.md#r-340),
-[R-301](0428-resources-and-types.explainer.md#r-301),
-[R-302](0428-resources-and-types.explainer.md#r-302),
-[R-303](0428-resources-and-types.explainer.md#r-303),
-[R-304](0429-refresh-families.explainer.md#r-304),
-[R-305](0429-refresh-families.explainer.md#r-305),
-[R-306](0430-scheduler-hosts.explainer.md#r-306),
-[R-307](0430-scheduler-hosts.explainer.md#r-307),
-[R-308](0431-store-adapters.explainer.md#r-308),
-[R-309](0431-store-adapters.explainer.md#r-309),
-[R-310](0431-store-adapters.explainer.md#r-310),
-[R-346](0440-plugin-entry.explainer.md#r-346),
-[R-347](0440-plugin-entry.explainer.md#r-347),
-[R-348](0440-plugin-entry.explainer.md#r-348),
-[R-349](0440-plugin-entry.explainer.md#r-349),
-[R-350](0441-compiler-helpers.explainer.md#r-350),
-[R-351](0441-compiler-helpers.explainer.md#r-351),
-[R-352](0441-compiler-helpers.explainer.md#r-352),
-[R-353](0441-compiler-helpers.explainer.md#r-353),
-[R-354](0442-child-lifetime.explainer.md#r-354),
-[R-355](0442-child-lifetime.explainer.md#r-355),
-[R-356](0442-child-lifetime.explainer.md#r-356),
-[R-357](0022-activity.explainer.md#r-357),
-[R-358](0317-memoization.explainer.md#r-358),
-[R-359](0333-usereducer-bailout.explainer.md#r-359),
-[R-360](0021-transitions.explainer.md#r-360),
-[R-361](0040-render-commit-cycle.explainer.md#r-361),
-[R-362](0004-conformance-and-verification.explainer.md#r-362),
-[R-363](0443-release-capture.guide.md#r-363),
-[R-364](0443-release-capture.guide.md#r-364),
-[R-365](0444-external-store-environment.explainer.md#r-365),
-[R-366](0024-strict-mode.explainer.md#r-366),
-[R-367](0019-external-store.explainer.md#r-367),
-[R-368](0445-transition-schedule.explainer.md#r-368),
-[R-369](0445-transition-schedule.explainer.md#r-369),
-[R-370](0445-transition-schedule.explainer.md#r-370),
-[R-371](0446-store-boundary.explainer.md#r-371),
-[R-372](0446-store-boundary.explainer.md#r-372),
-[R-373](0447-store-attempt.explainer.md#r-373),
-[R-374](0447-store-attempt.explainer.md#r-374),
-[R-375](0448-resource-attempt.explainer.md#r-375),
-[R-376](0448-resource-attempt.explainer.md#r-376),
-[R-377](0449-action-queue.explainer.md#r-377),
-[R-378](0449-action-queue.explainer.md#r-378),
-[R-379](0450-evidence.guide.md#r-379),
-[R-380](0450-evidence.guide.md#r-380),
-[R-381](0450-evidence.guide.md#r-381),
-[R-382](0451-commit-observations.explainer.md#r-382),
-[R-383](0451-commit-observations.explainer.md#r-383),
-[R-384](0452-lifetime-history.explainer.md#r-384),
-[R-385](0453-hook-observations.explainer.md#r-385),
-[R-386](0454-packed-verification.guide.md#r-386),
-[R-387](0454-packed-verification.guide.md#r-387),
-[R-388](0454-packed-verification.guide.md#r-388),
-[R-389](0432-private-entries.explainer.md#r-389),
-[R-390](0455-cache-observations.explainer.md#r-390),
-[R-391](0456-scheduler-environment.explainer.md#r-391),
-[R-392](0457-trace-capture.guide.md#r-392),
-[R-393](0457-trace-capture.guide.md#r-393),
-[R-394](0458-joint-profiles.guide.md#r-394),
-[R-395](0468-composition-discharge.guide.md#r-395),
-[R-396](0468-composition-discharge.guide.md#r-396),
-[R-397](0468-composition-discharge.guide.md#r-397),
-[R-398](0476-composition-coverage.guide.md#r-398),
-[R-400](0461-composition-queue.explainer.md#r-400),
-[R-401](0461-composition-queue.explainer.md#r-401),
-[R-402](0462-composition-root.explainer.md#r-402),
-[R-403](0462-composition-root.explainer.md#r-403),
-[R-404](0462-composition-root.explainer.md#r-404),
-[R-405](0463-composition-store.explainer.md#r-405),
-[R-408](0464-composition-resource.explainer.md#r-408),
-[R-409](0464-composition-resource.explainer.md#r-409),
-[R-410](0477-commit-errors.explainer.md#r-410),
-[R-411](0477-commit-errors.explainer.md#r-411),
-[R-412](0477-commit-errors.explainer.md#r-412),
-[R-413](0477-commit-errors.explainer.md#r-413),
-[R-414](0477-commit-errors.explainer.md#r-414),
-[R-415](0479-historical-limits.explainer.md#r-415),
-[R-416](0480-composition-proofs.explainer.md#r-416),
-[R-417](0468-composition-discharge.guide.md#r-417),
-[R-418](0468-composition-discharge.guide.md#r-418),
-[R-419](0471-composition-lifetimes.explainer.md#r-419),
-[R-406](0010-update-queue.explainer.md#r-406),
-[R-407](0010-update-queue.explainer.md#r-407),
-[R-420](0481-model-links.guide.md#r-420),
-[R-421](0478-checker-choice.explainer.md#r-421), and
-[R-422](0074-dom-resources.explainer.md#r-422).
-The drafts remain local. The documentation gaps accompany their rulings.
+The Q4 review baseline is react-tla `620569a417a34ccce65dd339d9140e47921e1727`.
+All 125 distinct IDs in its reference scan had matching headings. The original
+inventory is archived at `1a41df10a89ddde26777898639dc76d01fe8f4f6`.
+Historical observations at `f732f2ad70f3334c7631b4cf7da413b0471521ea` retain
+their original scope. [Q118](0478-checker-choice.explainer.md#decision-under-q118)
+keeps React at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and the black-box
+release at 19.3.1. The R-157 and R-158 release witnesses are already
+corrected on the pin. R-407 separately records intermediate observations.
 
 ### Q4 review sign-off (digest)
 
@@ -639,44 +448,93 @@ coverage is claimed.
 | Recorded finding | Cross-check | Review disposition |
 | --- | --- | --- |
 | R-039 | At the refreshed pin the archived `gesture-ordinary-keeps-detached-transition-task` fixture still reaches a null root callback with one pending callback, then logs the transition and gesture during an otherwise idle flush and leaves lane 64. Replayed in development and production with both hosts. | The symptom still reproduces. The ledger labels the violated suspension boundary COMMENTED and the replay OBSERVED. The owner confirmed the bug classification at Q4 end review. The rerun checks the named first trigger. |
-| R-092 | React 19.3.1 production, `harness/flight/flight-wire.mjs release forward`. The original word loses the Map alias; eight of 24 audited orders preserve it after drain. | The result changes a Map into null, outside the ordinary identity waiver. Historical main evidence is recorded; no refreshed main R-092 replay was available in this check. |
+| R-092 | The original word loses the Map alias in both modes on the pin and 19.3.1. Eight of 24 delivery orders preserve it after drain in each run. | The result changes a Map into null, outside the ordinary identity waiver. See the [replay](0093-flight-wire.explainer.md#r-092). |
 | R-093 | The collection admission audit holds the authored iteration fixed and changes only the two admitted delivery orders. The partition splits or stays shared. R-156 records the refreshed pin replay and the strict report retains two exact FAILs. | The completed Map and Set partition remains observable under Q53. Refreshed-pin evidence is the recorded Plan 14c replay. |
 | R-096 | React 19.3.1 production replay reproduced positions 1 and 4 as null under early demand and shared under late demand. The 243-byte word digest, surviving bytes and FormData order match. R-156 records refreshed-pin corroboration. | A missing completed value exceeds the qualified identity and metadata observations. The exact combined pair remains enrolled. |
 | R-157 | React 19.3.1 replay in both modes replaces only the long lone surrogate in the configured cases. The archived refreshed pin retains U+D800 through the JSON route. | The release changes the actual code unit on round trip. Main already corrects this witness. |
 | R-158 | Each generated `useState` release/host/mode row records 382 exact extra trailing copies of the final publication. The corresponding main rows pass. The strict allowance verifies the shape. | The release discrepancy is real and the main fix is recorded. The ledger supplies a queue publication requirement; no independent public promise of a precise publish count was found in the cited evidence. The owner signed off the release behavior as a historical bug. |
 | Q64 and Q65, confirmed by R-156 | The existing pin-refresh runner in React 19.3.1 production reproduces the A3 terminal outcome split and A2 item versus rejection split under their respective audited schedules. The refreshed-pin production results are archived in Plan 14c. | These affect serviced outcomes, so the Q63 comparison keeps each difference. The exact decisions and allowances stand. |
 
-The release checks can be rerun with
-`pnpm flight pin-refresh --mode production -- release`
-and the development equivalent for the text case. The refreshed Flight
-bundle was unavailable at the runner's expected path. Its confirmation
-here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evidence) and the
-[committed conformance reports](../conformance/reports).
+The Q118 production replays on both builds reproduced Q64, Q65 and
+R-096. The text control for R-157 also ran in development. Use
+`pnpm flight pin-refresh --mode production -- main .react` and
+`pnpm flight pin-refresh --mode production -- release .react`.
+The command name refers to the [original refresh](0090-flight.explainer.md#pin-refresh-evidence).
+It reads the prepared bundles without advancing the pin.
 
 ### Existing drafts and notes
 
-- [Release identity update note for R-158](../docs/support/react-bug-r158-draft.md)
+**Flight delivery and identity**
 
-- [Experimental gesture scheduling draft for R-039](../docs/support/react-bug-r039-draft.md)
-- [Experimental server transition draft for R-217](../docs/support/react-bug-r217-draft.md)
-- [Production optimistic key draft for R-236](../docs/support/react-bug-r236-draft.md)
-- [Unfinished tainted binary stream draft for R-242](../docs/support/react-bug-r242-draft.md)
-- [Published matcher import draft for R-291](../docs/support/react-bug-r291-draft.md)
-- [Compiler healthcheck count draft for R-334](../docs/support/react-bug-r334-draft.md)
-- [Tool server validation draft for R-336](../docs/support/react-bug-r336-draft.md)
-- [Compiler noEmit draft for R-348](../docs/support/react-bug-r348-draft.md)
-- [Compiler guard draft for R-351](../docs/support/react-bug-r351-draft.md)
-- [Render counter draft for R-352](../docs/support/react-bug-r352-draft.md)
-- [Throwing effect callbacks documentation draft for R-412](../docs/support/react-docs-r412-draft.md)
-- [Flight surplus read draft for Q64](../docs/support/react-bug-q64-draft.md)
-- [Flight pipe-time draft for Q65](../docs/support/react-bug-q65-draft.md)
-- [Superseded undefined-field draft for R-087](0093-flight-wire.explainer.md#undefined-record-fields)
+- [Q64 — Flight’s third iterator read can reject or complete depending on delivery](../docs/support/react-bug-q64-draft.md)
+- [Q65 — Changing Flight pipe timing can replace a null item with a rejection](../docs/support/react-bug-q65-draft.md)
+- [R-092 — Flight can leave a cyclic Map entry pointing to null after the stream ends](../docs/support/react-bug-r092-draft.md)
+- [R-093 — Flight splits a shared Map or Set when the bare promise settles first](../docs/support/react-bug-r093-draft.md)
+- [R-096 — Early demand can replace repeated Blob and FormData values with null in Flight](../docs/support/react-bug-r096-draft.md)
+
+**Experimental scheduling, JSX and server behavior**
+
+- [R-039 — A queued root callback escapes cancellation during a suspended gesture commit](../docs/support/react-bug-r039-draft.md)
+- [R-217 — Experimental server startTransition throws before calling its scope](../docs/support/react-bug-r217-draft.md)
+- [R-236 — Production JSX tests the separate key while processing a spread key](../docs/support/react-bug-r236-draft.md)
+- [R-242 — Flight emits the taint error but leaves the Node output open](../docs/support/react-bug-r242-draft.md)
+
+**Published tools and compiler behavior**
+
+- [R-291 — jest-react 0.18.0 imports a missing internal test utility](../docs/support/react-bug-r291-draft.md)
+- [R-334 — Compiler healthcheck omits a component with a Hook error](../docs/support/react-bug-r334-draft.md)
+- [R-336 — React MCP server rejects compile requests with the locked SDK](../docs/support/react-bug-r336-draft.md)
+- [R-348 — The JavaScript compiler still emits a cache with noEmit enabled](../docs/support/react-bug-r348-draft.md)
+- [R-351 — The first compiler guard cannot read the React 19 dispatcher](../docs/support/react-bug-r351-draft.md)
+- [R-352 — A mounted component disappears from the compiler render counter registry](../docs/support/react-bug-r352-draft.md)
+
+**Release regression tests already passing on the pin**
+
+- [R-157 — React 19.3.1 Flight changes a lone surrogate at the end of a long string](../docs/support/react-bug-r157-draft.md)
+- [R-158 — An interrupted identity update can repeat a useState publication in 19.3.1](../docs/support/react-bug-r158-draft.md)
+
+**Documentation clarifications**
+
+- [R-001 — Spell out the notification premise for external store consistency](../docs/support/react-docs-r001-draft.md)
+- [R-002 — Clarify how render-time state adjustments interact with deferred updates](../docs/support/react-docs-r002-draft.md)
+- [R-072 — Clarify which host values a layout cleanup can observe](../docs/support/react-docs-r072-draft.md)
+- [R-412 — Clarify which effects still run when setup or cleanup throws](../docs/support/react-docs-r412-draft.md)
+
+Q54 superseded the [R-087 undefined-field draft](0093-flight-wire.explainer.md#undefined-record-fields).
 
 ### Documentation gaps
 
 - [R-001](0019-external-store.explainer.md#r-001) qualifies the Transition caveat.
 - [R-002](0010-update-queue.explainer.md#r-002) and [R-003](0010-update-queue.explainer.md#r-003) cover render adjustments.
 - [R-072](0040-render-commit-cycle.explainer.md#r-072) and [R-073](0040-render-commit-cycle.explainer.md#r-073) cover layout cleanup.
+
+### Q118 verification
+
+The single `pnpm test` run passed 1,194 of 1,207 cases. The four affected
+files passed 44/44 after fixing the initial invariant checks and loader
+identity. The full model run and focused replacements cover 702 core
+profiles and 2,823 controls, plus four DevTools profiles and eight controls.
+All 706 profile verdicts and available state counts match the baseline.
+
+The single `pnpm check gate --mode both --host both` run exited with one
+report difference. Under R-422 the stylesheet observer now waits for host
+completion. All 28 DOM resource checks passed on replay. Replacing those
+rows by ID changed only `stylesheet-cancel/main/development/mutation`.
+Complete strict evaluation of the combined evidence found no drift, no
+unused allowances and no unexpected failures. Of 10,701 checks, 8,564
+passed, 2,120 skipped and 17 matched the [allow-list](../conformance/allowed.json).
+Neither the allow-list nor the report snapshots changed.
+
+| Ruling | Class | Witnesses per configuration | Allowed rows | Witnesses |
+| --- | --- | --- | ---: | ---: |
+| Q64 | rejecting-repeatable-surplus-next | 1 on pin production mutation | 1 | 1 |
+| Q65 | late-pipe-owed-item | 1 on pin production mutation | 1 | 1 |
+| R-002 | retain-render-adjustments | 1 on each build × mode × host | 8 | 8 |
+| R-093 | map-bare-field-alias | 1 on pin production mutation | 1 | 1 |
+| R-093 | set-bare-field-alias | 1 on pin production mutation | 1 | 1 |
+| R-096 | blob-formdata-root-alias | 1 on pin production mutation | 1 | 1 |
+| R-158 | generated queue | 382 on each release mode × host | 4 | 1,528 |
+| **Total** | | | **17** | **1,541** |
 
 ### Category counts
 
@@ -700,7 +558,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Ruling and evidence | Observation or scope | Recorded disposition |
 | --- | --- | --- |
 | [R-039](0013-root-schedule.explainer.md#r-039) | A queued task can restart a suspended gesture commit without a new update. | Historical experimental-pin finding. Refresh confirmation is separate from the old capture. |
-| [R-092](0093-flight-wire.explainer.md#r-092) | A nested Map alias can remain null after all rows and handlers drain. | Historical pin and release observations. No refreshed-main replay is recorded. |
+| [R-092](0093-flight-wire.explainer.md#r-092) | A nested Map alias can remain null after all rows and handlers drain. | Both modes reproduce on bd1b10d8245d and 19.3.1. Eight of 24 orders preserve the alias. |
 | [R-093](0096-flight-wire-collections.explainer.md#r-093) | Bare-result-first Map or Set delivery can split an alias that field-first delivery preserves. | Two exact pinned failures stay enrolled and were rechecked at refresh. |
 | [R-096](0245-flight-native-constructor-row.explainer.md#r-096) | Early demand can leave repeated Blob and FormData destinations null after clean EOF. | Exact combined pinned failure stays enrolled and was rechecked at refresh. |
 | [R-157](0327-flight-lone-surrogate.explainer.md#r-157) | React 19.3.1 replaces a lone surrogate in outlined text with the replacement character. | Fixed on the refreshed main pin. |

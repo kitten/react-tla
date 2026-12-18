@@ -1,10 +1,18 @@
-# Draft: Flight repeatable async iterable changes an item result with pipe() time
+# Changing Flight pipe timing can replace a null item with a rejection
 
-Local draft only, not filed. [Q65](../../llp/0003-sources-and-rulings.explainer.md#q65) classifies this as
-a React bug at experimental pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
-This is a pinned-source result with abstract model witnesses. No React
-build ran, no runtime test exists, and no wire probe was taken. The
-fragments below show the scenario. They were not executed.
+Local draft for [Q65](../../llp/0003-sources-and-rulings.explainer.md#q65). Unfiled.
+The second read returns the authored null item with prompt piping
+and rejects with digest `fixed-digest` with late piping.
+
+The original source analysis used `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+The production replay reproduces this split on
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and 19.3.1.
+After building the pinned Flight bundles, run both fixtures.
+
+```sh
+pnpm flight pin-refresh --mode production -- main .react
+pnpm flight pin-refresh --mode production -- release .react
+```
 
 ## Minimal authored scenario
 
@@ -51,7 +59,7 @@ has digest `fixed-digest`. The input, producer outcomes, writable,
 high-water mark, sink and calls are the same in both schedules. Both
 reach complete receipt and normal end, and every call is serviced.
 
-Expected: A's second call has the same outcome for both `pipe` times.
+I expect A's second call to have the same outcome for both `pipe` times.
 The failure is fulfillment versus rejection of an authored item at the
 same call site. It is not timing, identity or a call after the first
 rejection.

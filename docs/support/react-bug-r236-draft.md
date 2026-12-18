@@ -1,12 +1,12 @@
 # Production JSX tests the separate key while processing a spread key
 
-Local draft for R-236. Unfiled.
+Local draft for [R-236](../../llp/0410-element-inputs.explainer.md#r-236). Unfiled.
 
 At React `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`, run from this
 repository after `pnpm build react`.
 
 ```sh
-NODE_ENV=production node --input-type=module <<'JS'
+NODE_ENV=production pnpm exec node --input-type=module <<'JS'
 import {createRequire} from 'node:module';
 const load = createRequire(process.cwd() + '/.react/source/build/node_modules/react/package.json');
 const {optimisticKey} = load('react');

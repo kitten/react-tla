@@ -1,9 +1,18 @@
-# Draft: Flight repeatable async iterable changes a surplus next() result with delivery timing
+# Flight’s third iterator read can reject or complete depending on delivery
 
-Local draft only, not filed. [Q64](../../llp/0003-sources-and-rulings.explainer.md#q64) classifies this as
-a React bug at experimental pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
-This is a pinned-source result backed by an abstract slot model, not
-a newly executed React reproduction.
+Local draft for [Q64](../../llp/0003-sources-and-rulings.explainer.md#q64). Unfiled.
+The third read rejects with digest `fixed-digest` under early demand
+and fulfills with `done: true` after delivery.
+
+The original source analysis used `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+The production replay reproduces this split on
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and 19.3.1.
+After building the pinned Flight bundles, run both fixtures.
+
+```sh
+pnpm flight pin-refresh --mode production -- main .react
+pnpm flight pin-refresh --mode production -- release .react
+```
 
 ## Minimal public-API scenario
 
@@ -48,7 +57,7 @@ and service all five calls in both schedules.
 
 The item is `{done: false, value: 1}`. Each rejection uses the
 same decoded Error within that response, with digest `fixed-digest`.
-Expected: for the same producer outcomes, bytes and reader call sites,
+I expect that for the same producer outcomes, bytes and reader call sites,
 A3 has the same outcome regardless of when those bytes are delivered.
 The failure is rejection versus fulfillment, not settlement order,
 cross-response object identity, or comparison of different call counts.

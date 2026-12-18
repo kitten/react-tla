@@ -1,21 +1,22 @@
-# Draft: a queued root callback escapes cancellation during a suspended gesture commit
+# A queued root callback escapes cancellation during a suspended gesture commit
 
 Local draft only. Not filed. See R-039 in [rulings](../../llp/0013-root-schedule.explainer.md#r-039).
 
 ## Build
 
-Experimental React at `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
-Reproduced in development and production using both mutation and
+The original observation used experimental React at `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+The first trigger also reproduces at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`
+in development and production using both mutation and
 persistence of the custom reconciler host with the Scheduler mock.
 The eager transition probe is off and the host does not expose
 `startViewTransition`. The stable release has no gesture entry.
 
 ## Reproduction
 
-From this repository after `pnpm build react`, the witness is:
+Run the fixture from this repository after `pnpm build react`.
 
 ```sh
-NODE_ENV=development node tree/l0/root-schedule/drive.mjs gesture \
+NODE_ENV=development pnpm exec node tree/l0/root-schedule/drive.mjs gesture \
   development mutation gesture-ordinary-keeps-detached-transition-task
 ```
 

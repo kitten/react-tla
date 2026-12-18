@@ -1,12 +1,12 @@
 # The first compiler guard cannot read the React 19 dispatcher
 
-Local draft for R-351. Unfiled.
+Local draft for [R-351](../../llp/0441-compiler-helpers.explainer.md#r-351). Unfiled.
 
 After building React and the pinned compiler workspace, run the
 compatibility bundle with its React import bound to React 19.3.1.
 
 ```sh
-NODE_ENV=development node --input-type=module - release development <<'JS'
+NODE_ENV=development pnpm exec node --input-type=module - release development <<'JS'
 import {compatibility, R} from './tree/l0/compiler-tools/runtime.mjs';
 console.log(R.version);
 compatibility().$dispatcherGuard(0);
