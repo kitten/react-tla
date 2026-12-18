@@ -224,7 +224,7 @@ witness concerns the selected host frames and quiet checkpoints in B6.
 
 ## R-167
 
-MODEL-ERROR in `SuspenseTransitionsEnvironment`, ruled by the driver
+MODEL-CORRECTION in `SuspenseTransitionsEnvironment`, ruled by the driver
 subject to owner override. OBSERVED on pin `bd1b10d8245d` and React
 19.3.1, development and production, mutation and persistence hosts,
 one stable boundary. Every fallback frame reached at the [B7 bounds](#b7)

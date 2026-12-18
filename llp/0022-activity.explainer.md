@@ -200,7 +200,7 @@ Pass only tokens retired before the step. For example, after replacing
 token 1 with 2, a return to the original key satisfies
 `Lifetime("b", "a", 2, 3, {1})`. Only after checking this replacement
 add token 2 to the retired set for later steps. Supplying `{1, 2}` to
-this check is a MODEL-ERROR because 2 is still the outgoing live token.
+this check is incorrect because 2 is still the outgoing live token.
 Initialize the new child independently.
 The old library allow-list excluded these observations. B1–B3 support
 the first three predicates and [LLP 0442 B5](0442-child-lifetime.explainer.md#b5)

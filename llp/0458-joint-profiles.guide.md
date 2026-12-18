@@ -108,32 +108,32 @@ eventual wall-clock service are outside those traces.
 INTENDED under Q114 and Q115. The twelve generated callers reproduce
 the distinct counts above. Each inverted observation exits 12. For
 CommitTicket the final paint is 3 and the next commit counter is 4.
-A draft witness equating that counter to 3 was a MODEL-ERROR in the
+A draft witness equating that counter to 3 was a mistake in the
 test. The corrected witness uses the painted ticket. The audit tests
 remove each premise in turn, duplicate the binding, change a projection
 and mix in an unrelated interface. Every such composition keeps its
 notice. Only the exact group supplies the shared history.
 
-MODEL-ERROR in the consumer guidance. The initial descriptions of B4
+MODEL-CORRECTION in the consumer guidance. The initial descriptions of B4
 in LLP 0448, QueueSearch in LLP 0449 and the earlier R-383 exemption
 contradicted the binding tests. The six single-instance controls
 discharge with all listed premises. Both former Q108 exemptions retain
 the notice in the audit regressions.
 
-MODEL-ERROR in the lookup test budget. The full index sweep hit Vitest's
+MODEL-CORRECTION in the lookup test budget. The full index sweep hit Vitest's
 five-second limit under parallel suite load at 5,018 ms. The isolated
 sweep passed in 711 ms with the same inputs. Give this sweep the
 20-second budget used for the pairing index test. All operator, premise
 and alias assertions still run.
 
-MODEL-ERROR in counting compositions by distinct transitive contracts
+MODEL-CORRECTION in counting compositions by distinct transitive contracts
 alone. A caller using cache Reuse and scheduler RootChoice had zero
 contract imports and received no notice after declaring both operators'
 premises. The two instances now retain the notice, as do a helper with a
 second cache binding or a memo contract. One cache binding alone has no
 coupling to declare.
 
-MODEL-ERROR in the audit. Continuing the final OwnedListener definition
+MODEL-CORRECTION in the audit. Continuing the final OwnedListener definition
 with a false conjunct preserved the prefix but failed the invariant in
 the initial state. Such continuations keep the composition notice. A
 local importer could also reach the private Listeners helper through
@@ -143,30 +143,30 @@ The generated separator prevents continuing an alias while permitting a
 new higher-order definition such as Observed(F(_)) == F(TRUE). The first
 signature check incorrectly excluded this valid definition.
 
-MODEL-ERROR in alias scope. A LOCAL hydration instance did not export
+MODEL-CORRECTION in alias scope. A LOCAL hydration instance did not export
 its alias. The solver accepted an importer reusing that name for the
 cache environment, but the inherited scan rejected the cache call.
 The importer now receives the composition notice. Private helper access
 inside the declaring module still fails.
 
-MODEL-ERROR in the three-module variant. A middle module using LOCAL
+MODEL-CORRECTION in the three-module variant. A middle module using LOCAL
 INSTANCE could see the hydration alias, but its importer could not.
 The audit followed that edge too far and rejected an unrelated cache
 alias. The corrected scan stops at the middle module, where it still
 rejects private access. Removing LOCAL restores the inherited check.
 
-MODEL-ERROR in treating a LET instance as exported and in attributing
+MODEL-CORRECTION in treating a LET instance as exported and in attributing
 an importer's own cache call to the inherited hydration alias. Both legal
 uses of Reuse now pass the operator check with the coupling notice.
 Removing the local cache binding and calling the inherited private
 Listeners helper still fails. A LET instance is checked inside its
 declaring module. The scan remains conservative about name reuse there.
 
-MODEL-ERROR in the companion CLI test budget. The five-process check
+MODEL-CORRECTION in the companion CLI test budget. The five-process check
 of full conformance IDs took 5,942 ms under suite load and 3,441 ms
 in a focused pass. It now uses the pairing suite's 20-second CLI budget.
 
-MODEL-ERROR in forwarding an additional binding. A middle module
+MODEL-CORRECTION in forwarding an additional binding. A middle module
 exporting the cache Reuse operator under the inherited hydration alias
 passed the solver, but its caller failed the audit. Resolve the admitted
 operators at each use site, including re-exports. The caller passes with

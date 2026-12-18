@@ -382,7 +382,7 @@ relates two exact schedules and carries no liveness claim.
 
 ## R-404
 
-MODEL-ERROR for the two altered histories in the
+MODEL-CORRECTION for the two altered histories in the
 [linked interruption check](../scripts/joint-runtime/counter.test.mjs).
 The [monitor](../scripts/joint-runtime/LinkedRuntimeTrace.tla) uses the
 existing linked QueueComposition caller. It matches the complete

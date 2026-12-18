@@ -95,7 +95,7 @@ states. R-176 supersedes the consumer invocation claim.
 
 ## R-176
 
-MODEL-ERROR. The parent reducer could absorb equal offers. A fresh child
+MODEL-CORRECTION. The parent reducer could absorb equal offers. A fresh child
 could also read a changed value through ordinary reconciliation with
 context propagation disabled. Both faults masked the provider comparison.
 The stable child now exposes a missed change when both context comparisons

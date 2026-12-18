@@ -200,7 +200,7 @@ capture completeness.
 
 ## R-162
 
-Plan 16, MODEL-ERROR in the first cache-router pending invariant. After
+Plan 16, MODEL-CORRECTION in the first cache-router pending invariant. After
 the first route is visible, record navigation to another route before
 any React work publishes. The initial invariant mistook the current
 request and the last published frame for a single new observation and
@@ -214,7 +214,7 @@ property.
 
 ## R-164
 
-Plan 16, MODEL-ERROR in the initial router environment. The standalone
+Plan 16, MODEL-CORRECTION in the initial router environment. The standalone
 candidate could navigate to route 2 before publishing any page, receive
 that result, and reveal route 2 as its first frame. In the pinned replay
 the app first reveals cached route 1 and exposes navigation during

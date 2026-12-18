@@ -468,7 +468,7 @@ quiescence and cache comparisons 532–600).
 
 ## R-362
 
-MODEL-ERROR in the consumer instructions and proof routing. At f3ddff15
+MODEL-CORRECTION in the consumer instructions and proof routing. At f3ddff15
 the first command for reducer equality selected the shared queue.
 For layout reentry it selected root scheduling. The checks that decide
 these questions are LLP 0333 B1–B5 and LLP 0407 B2. The pin lookup led to
@@ -487,6 +487,6 @@ report rows are under `reports[].checks[]`. The audit continues to reject
 private tree operators. Q107 supplies the missing consumer premises.
 Unassigned variables, missing standard modules, mismatched TLA value
 kinds and empty sequence access in scratch checks were consumer
-MODEL-ERRORs. Initialize all inherited variables, use matching value
+modelling errors. Initialize all inherited variables, use matching value
 domains and guard partial expressions with IF. None of those errors
 provides evidence about React.

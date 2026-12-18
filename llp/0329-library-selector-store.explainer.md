@@ -311,7 +311,7 @@ and possible interleavings.
 
 ## R-161
 
-Plan 16, MODEL-ERROR in the first caller embedding. An integer selector
+Plan 16, MODEL-CORRECTION in the first caller embedding. An integer selector
 result sent directly to `ExternalStoreContract!Request` reaches the
 comparison to its string `Unreadable` sentinel. Everystate 0.4.7 rejected
 the first notification with “Attempted to check equality of integer 0
@@ -344,7 +344,7 @@ sequences, reader counts or route counts.
 
 ## R-165
 
-Plan 16, MODEL-ERROR in the initial selector matcher. After writing
+Plan 16, MODEL-CORRECTION in the initial selector matcher. After writing
 settings 1, a forged repeat of the initial [0, 0] host frame could be
 classified as stutter, even if the legitimate [1, 0] frame followed.
 The committed pinned replay observes [1, 0] at that publication.

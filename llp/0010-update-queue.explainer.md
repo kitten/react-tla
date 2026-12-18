@@ -706,7 +706,7 @@ Documentation gap. The useState discussion of same-component setters and equalit
 
 ## R-004
 
-Lane, 2026-12-01 (Q4). MODEL-ERROR.
+Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
 
 `silent-sync-commit` submits a transition append followed by a sync
 identity. It publishes empty then `1`. `silent-transition-commit`
@@ -722,7 +722,7 @@ commit, with the host value unchanged when there is no publication.
 
 ## R-005
 
-Lane, 2026-12-01 (Q4). MODEL-ERROR.
+Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
 
 In `eager-without-yield`, cancel the transition adjustment prop before
 the first render, after submitting the sync append. All four builds
@@ -736,7 +736,7 @@ complete match.
 
 ## R-006
 
-Lane, 2026-12-01 (Q4). MODEL-ERROR.
+Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
 
 `eager-after-unchanged-yield` first commits adjustment `1`. It yields
 during a transition with the same adjustment prop, then submits sync
@@ -751,7 +751,7 @@ and the `NeverAccepted` witness cover the result.
 
 ## R-007
 
-Lane, 2026-12-01 (Q4). MODEL-ERROR.
+Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
 
 `eager-with-base-identity` submits a deferred identity, requests a
 same-class adjustment, yields, submits a sync append, and drains. All
@@ -774,7 +774,7 @@ a request to carry adjustments from a previously calculated value.
 
 ## R-008
 
-Lane, 2026-12-01 (Q4). MODEL-ERROR.
+Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
 
 `separate-deferred-classes` requests a deferred adjustment, yields,
 submits a sync append and a later deferred append, then drains. All
@@ -793,7 +793,7 @@ witness check the correction.
 
 ## R-009
 
-Lane, 2026-12-01 (Q4). MODEL-ERROR.
+Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
 
 `yield-after-silent-commit` submits a sync append and a deferred identity,
 runs the single-yield window, and drains. All four builds in both host
@@ -807,7 +807,7 @@ attempt is still open, as recorded in LLP 0010 B4 and checked by the
 
 ## R-010
 
-Lane, 2026-12-01 (Q4). MODEL-ERROR.
+Lane, 2026-12-01 (Q4). MODEL-CORRECTION.
 
 Q29 generated a deferred append in one transition group followed by a
 deferred append in the other group. Either order is a minimal failure of
@@ -874,7 +874,7 @@ conformance fixtures drive only `useState`.
 
 ## R-406
 
-MODEL-ERROR in the trace adapter's public submission limit.
+MODEL-CORRECTION in the trace adapter's public submission limit.
 A [queue trace](../tree/l0/update-queue/TraceUpdateQueue.tla) can consume more setter calls
 than the length of the driving word. See the [source-checkout regression](../kit/replay/queue-five.test.mjs).
 At transition position zero,

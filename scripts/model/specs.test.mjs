@@ -436,6 +436,11 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
       import assert from 'node:assert/strict';
       import { existsSync } from 'node:fs';
       import { createRequire } from 'node:module';
+      import { listRulings } from 'react-tla';
+      import { listRulings as focused } from 'react-tla/explain';
+      assert.equal(listRulings, focused);
+      assert.deepEqual(focused({ category: 'CONTRACT-VIOLATION', status: 'EXTERNAL-FINDING' })
+        .map(row => row.id), ['R-371']);
       const consumer = createRequire(import.meta.url);
       const installed = createRequire(consumer.resolve('react-tla/package.json'));
       const manifest = installed('./package.json');
@@ -464,6 +469,14 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     expect(path).toBe(join(installedRoot, file));
     expect(read(path)).toBe(read(join(repoRoot, file)));
   }
+  const records = execBin(['explain', 'rulings']);
+  expect(records.status, records.stderr).toBe(0);
+  const ledger = JSON.parse(records.stdout);
+  expect(ledger).toHaveLength(314);
+  expect(ledger.find(row => row.id === 'R-371')).toMatchObject({
+    category: 'CALLER-CONTRACT-BREACH', status: 'EXTERNAL-FINDING',
+    disposition: expect.stringContaining('external fix is unverified'),
+  });
   const evidence = execBin(['explain', 'R-407']);
   expect(evidence.status, evidence.stderr).toBe(0);
   expect(evidence.stdout).toContain('Cited  conformance/queue-five.tsv');
@@ -488,8 +501,8 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],
     ['FlightCollectionRowBoundary#Publication', 'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#Publication'],
     ['R-001', 'Ruling  R-001'],
-    ['R-167', 'Category  MODEL-ERROR'],
-    ['R-414', 'Category  CONTRACT-VIOLATION'],
+    ['R-167', 'Category  MODEL-CORRECTION'],
+    ['R-414', 'Category  CALLER-CONTRACT-BREACH'],
     ['Q75', 'Decision  Q75'],
     ['Q90', 'Decision  Q90'],
     ['pin-refresh', 'React pin comparison'],
@@ -582,6 +595,12 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   }, null, 2));
   writeFileSync(join(consumer, 'types-check.ts'), [
     ...importsTs,
+    `import { listRulings, type Ruling } from 'react-tla';`,
+    `import { listRulings as focused, type RulingStatus } from 'react-tla/explain';`,
+    `const recorded: Ruling[] = listRulings({category: 'MODEL-ERROR'});`,
+    `const resolution: RulingStatus = focused({category: 'MODEL-CORRECTION'})[0].status;`,
+    `// @ts-expect-error A run verdict is not a resolution.`,
+    `listRulings({status: 'PASS'});`,
     `void [${typedEntries.map((_, i) => `m${i}`).join(', ')}];`,
     `import { consumerVerdict, type CheckerRun, type ReplayWordTraceResult, type ReplayLibraryTraceResult } from 'react-tla';`,
     `import { captureReleaseTrace, replay as replayQueue, positionsFor, sequentialQueueAdapterPath } from 'react-tla';`,

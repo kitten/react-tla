@@ -161,12 +161,12 @@ confirmed both ordered string updates, rebasing and reversion on a
 record. The replay rejects a dropped pending indicator, hidden primary,
 misclassified store, missed final passive observation and stale tag.
 An initial replay omitted the frame's action-pending field and failed
-evaluation. This was a MODEL-ERROR in the projection. The fixture has
+evaluation. This was a mistake in the projection. The fixture has
 no Action state, so its complete frame supplies false for that field.
 
 ## R-369
 
-MODEL-ERROR when crediting the Q76 over-approximation as an interrupt
+MODEL-CORRECTION when crediting the Q76 over-approximation as an interrupt
 replay. The historical relation admits the wrong intermediate 1
 instead of 2, even when another altered word is correctly rejected.
 The stricter check accepts the original trace in both modes on the pin
@@ -183,6 +183,6 @@ states. Four safety mutants fail B1. Four temporal mutants fail B3
 when a delivered notification schedules no work, an already settled
 retry stays disabled, passive servicing is unfair or microtask servicing
 is unfair. An initial unassigned primed readiness expression was a
-MODEL-ERROR. Settlement explicitly assigns true. A mocked drain that
+MODEL-CORRECTION. Settlement explicitly assigns true. A mocked drain that
 finishes on both builds witnesses the bounded schedule. The progress
 result depends on the fairness and finite-input premises of B3.

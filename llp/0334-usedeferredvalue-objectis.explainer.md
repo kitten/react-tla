@@ -100,7 +100,7 @@ observation of publications.
 
 ## R-174
 
-MODEL-ERROR. The previous trace accepted a render that returned `0`
+MODEL-CORRECTION. The previous trace accepted a render that returned `0`
 while the host still displayed `-0`. Removing the background update mark
 in the pin reproduced that error. The corrected trace rejects the missing
 publication even when every rendered value agrees with the oracle.

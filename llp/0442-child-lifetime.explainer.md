@@ -175,7 +175,7 @@ The duplicate controls have no claimed child output.
 [R-354](#r-354) and [R-355](#r-355) bound the checks. [R-356](#r-356)
 covers unsupported duplicate keys. A development check initially passed
 the post-step retired set to ActivityContract. Hiding A then replacing
-it by hidden B rejected A's just-retired token. This was a MODEL-ERROR
+it by hidden B rejected A's just-retired token. This was a modelling error
 in the call. Both runtimes show a new token for B. The corrected
 caller excludes tokens retired in the current step from that premise.
 

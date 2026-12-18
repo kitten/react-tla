@@ -125,7 +125,7 @@ and [the six serviced outcomes](0448-resource-attempt.explainer.md#b2).
 
 ## R-379
 
-MODEL-ERROR in evidence attribution. The reproduced Gate safety property
+MODEL-CORRECTION in evidence attribution. The reproduced Gate safety property
 and a genuine store recording with a repeated pristine profile passed the
 legacy checks. The regression reports one distinct bound and an unmatched
 replay for Safe. Changing the artifact or input schedule also warns. Declaring a
@@ -134,13 +134,13 @@ when the supplied text names it.
 The original verdict, evidence label, caveats and profile count retain their
 existing meanings. These correspondence findings are advisory. Q112 confirms this behavior.
 
-MODEL-ERROR in the original advisory. A spread copy without configuration
+MODEL-CORRECTION in the original advisory. A spread copy without configuration
 lost the file association and escaped duplicate detection. A regression
 now checks the output warning even in that case. Another distinguishes
 an absent negative word from a signed-zero encoding collision. The
 isolated replay test stages both evidence and configuration helpers.
 
-MODEL-ERROR in the first joint bound comparison. HydrationOwnership
+MODEL-CORRECTION in the first joint bound comparison. HydrationOwnership
 reached 22 and 15 states with the same configuration text and different
 Cases substitutions. It incorrectly reported one bound and different
 model sources. Both checked substitutions now count. Repeating the same
@@ -158,7 +158,7 @@ is rewritten or rejected by this experiment. [Q113](0457-trace-capture.guide.md#
 
 ## R-381
 
-CONTRACT-VIOLATION in the deliberately conditional hook callers. On each
+CALLER-CONTRACT-BREACH in the deliberately conditional hook callers. On each
 development build the 39 schedules give 27 controls, eight exceptions,
 two diagnostic-only failures and two silent list-to-missing or
 empty-to-missing changes. The silent cases leave a listener at teardown

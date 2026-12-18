@@ -685,7 +685,7 @@ renderer counts, root counts or callback histories.
 
 ## R-160
 
-Plan 15, MODEL-ERROR in the initial replay expectation. The single-host
+Plan 15, MODEL-CORRECTION in the initial replay expectation. The single-host
 child at root a mounted with a commit alone. Removing it produced
 unmount, commit and post-commit in both pinned modes and host
 configurations, even without a user passive effect. The same sequence

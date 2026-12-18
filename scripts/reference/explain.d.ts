@@ -10,3 +10,30 @@ export type ProofLookupFn = (key: string) => string[] | undefined;
 export function proofLookup(options?: ProofLookupOptions): Promise<ProofLookupFn & {
   unknownProof(key: string): string;
 }>;
+
+export type RulingCategory =
+  | 'MODEL-CORRECTION' | 'CALLER-CONTRACT-BREACH' | 'REACT-BUG' | 'INTENDED'
+  | 'UNDOCUMENTED' | 'Q69 checked bound' | 'Contract qualification' | 'Observation boundary'
+  | 'Correspondence gap' | 'Coverage ruling' | 'Refresh confirmation';
+
+export type RulingStatus =
+  | 'CORRECTED' | 'SUPERSEDED' | 'EXPECTED-REJECTION' | 'EXTERNAL-FINDING'
+  | 'FIXED-ON-PIN' | 'ACCEPTED' | 'RECORDED' | 'BOUNDED' | 'SCOPED' | 'EVIDENCE-GAP';
+
+export interface Ruling {
+  id: `R-${number}`;
+  category: RulingCategory;
+  /** Resolution of the original finding, independent of a run's verdict. */
+  status: RulingStatus;
+  scope: string;
+  disposition: string;
+  /** Package-relative LLP path and heading anchor. */
+  evidence: string;
+  /** One-based ledger line in LLP 0003. */
+  line: number;
+}
+
+export function listRulings(filter?: {
+  category?: RulingCategory | 'MODEL-ERROR' | 'CONTRACT-VIOLATION';
+  status?: RulingStatus;
+}): Ruling[];

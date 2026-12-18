@@ -41,8 +41,8 @@ export type {
   RequiredPremise,
   StandardEnvironmentName,
 } from './public-contracts.js';
-export { proofLookup } from '../scripts/reference/explain.js';
-export type { ProofLookupFn, ProofLookupOptions } from '../scripts/reference/explain.js';
+export { listRulings, proofLookup } from '../scripts/reference/explain.js';
+export type { ProofLookupFn, ProofLookupOptions, Ruling, RulingCategory, RulingStatus } from '../scripts/reference/explain.js';
 export {
   reactTlaRevision,
   replayLibraryTrace,

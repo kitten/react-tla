@@ -236,7 +236,7 @@ Documentation gap. The child-first live effect order does not apply inside a del
 
 ## R-361
 
-CONTRACT-VIOLATION in the planted adapter. The unmodified React 19.3.1
+CALLER-CONTRACT-BREACH in the planted adapter. The unmodified React 19.3.1
 mutation host passes all eight render-commit fixtures. Moving passive
 mount ahead of unmount in the development reconciler's
 `flushPassiveEffects` makes the live-update trace set up nodes 2 and 1

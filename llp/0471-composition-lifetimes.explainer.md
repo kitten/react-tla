@@ -538,7 +538,7 @@ broader topology or service has its own evidence scope.
 
 ## R-419
 
-MODEL-ERROR in a proposed Activity trace adapter. Counting exactly one
+MODEL-CORRECTION in a proposed Activity trace adapter. Counting exactly one
 host publication per hide failed with a fresh child element. The mutation
 host recorded two reset-after-commit calls on hide even though the same
 host instance survived and the settled ref was clear. This occurred on

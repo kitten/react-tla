@@ -103,7 +103,10 @@ a changed-version witness, stale-text counterexample and release replay.
 
 ## R-371
 
-CONTRACT-VIOLATION in the binding under the supplied hook and settled
+The finding concerns the external binding at the revision below. A fix
+in that binding remains unverified.
+
+CALLER-CONTRACT-BREACH in the binding under the supplied hook and settled
 resource obligations. A local check used the Legend-State React bundle
 from revision `2b808d1a47abbf3a0c8f5cda61152207bf4f6ac8` with its
 external React import bound to the recorder's instance. On both builds
@@ -140,13 +143,13 @@ INTENDED under Q108. Consumers may use the named lifecycle and tree
 relations in [LLP 0331](0331-contract-catalogue.guide.md) and the joint
 observations above. The original development model compared an integer
 version to the store's string exception marker and left Boolean initial
-values unassigned. Both were MODEL-ERRORs. Bind the initial flags
+values unassigned. Both were modelling errors. Bind the initial flags
 explicitly and encode the equality test as comparable old and new
 tokens for the request predicate. The profile explores 12 distinct
 states with 12 planted faults. The 24 runtime outcomes cover both modes
 of both builds. Each rejects an altered view, report and payload.
 
-Two further MODEL-ERRORs in the verification material surfaced during
+Two further modelling errors in the verification material surfaced during
 integration. The archived examples in [LLP 0002](0002-using-llp-in-react-tla.guide.md)
 still tested the store module's pre-Q108 digest. Its added projection and
 hydration predicates change that digest from `7a419fc245eb` to
@@ -154,12 +157,12 @@ hydration predicates change that digest from `7a419fc245eb` to
 The input survey in [LLP 0000 B4](0000-boundaries.explainer.md#b4)
 also needed the new interrupt premise, as the link check demonstrated.
 
-The public Suspense event check also exposed a MODEL-ERROR. An
+The public Suspense event check also exposed a modelling mistake. An
 `unknown` kind could publish unready content from an empty screen
 because none of the four event implications applied. The Q108 caller
 test failed on that event. `Allows` now checks the same five kinds as
 the explorer and the test accepts the fallback control.
-Restricting the check to those five kinds alone was also a MODEL-ERROR.
+Restricting the check to those five kinds alone was also incorrect.
 The Flight Suspense bridge checks the initial observation before any
 event. Accept its exact empty idle record and reject an idle record
 that changes the screen. The bridge and the caller check both cases.

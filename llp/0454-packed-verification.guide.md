@@ -86,7 +86,7 @@ a stale price while retaining the composition premise.
 
 ## R-386
 
-MODEL-ERROR in the store replay. The seat counter fell from 12 to 6
+MODEL-CORRECTION in the store replay. The seat counter fell from 12 to 6
 during the disconnected interval and advanced from version 0 to 1
 at reconnect. With the setup log still present, deleting the version
 sample skipped the window entirely. [The recorder and replay](0443-release-capture.guide.md#b1)
@@ -98,7 +98,7 @@ An ordinary capture has neither observation.
 
 ## R-387
 
-MODEL-ERROR in proof discovery. Eleven admitted context, effect and
+MODEL-CORRECTION in proof discovery. Eleven admitted context, effect and
 ref relations were also checked properties. Asking for either spelling
 of the same definition returned an ambiguity. Lookup now combines the
 two views only for an admitted relation and the identical checked
@@ -118,7 +118,7 @@ a map of justifications. The installed example uses this procedure.
 
 ## R-388
 
-MODEL-ERROR in two consumer entry points. The context module printed
+MODEL-CORRECTION in two consumer entry points. The context module printed
 `react-tla/contracts/context.tla` as its export, but copying that value
 into `explain` returned an unknown proof. The lookup now indexes the same
 module summary under its exact package export. The sweep checks every

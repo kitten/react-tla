@@ -245,13 +245,17 @@ function decisionIndex(docs) {
   return result;
 }
 
-function rulingCategories(docs) {
+const categoryAliases = new Map([
+  ['MODEL-ERROR', 'MODEL-CORRECTION'],
+  ['CONTRACT-VIOLATION', 'CALLER-CONTRACT-BREACH'],
+]);
+
+function rulingCategories(docs, rulings) {
   const categories = new Map();
-  const doc = docs.get('0003');
-  if (!doc) return categories;
-  const all = doc.text.split('\n');
+  const all = docs.get('0003').text.split('\n');
   const start = all.indexOf('### Category counts');
-  if (start < 0) return categories;
+  const glossary = all.slice(all.indexOf('### Resolution status'), start).join('\n');
+  const statuses = new Set([...glossary.matchAll(/^\| ([A-Z-]+) \| \d+ \| /gm)].map(match => match[1]));
   let category;
   for (let i = start + 1; i < all.length; i++) {
     const line = all[i];
@@ -260,18 +264,35 @@ function rulingCategories(docs) {
       category = line.slice(4).trim();
       continue;
     }
-    if (!category) continue;
-    const row = /^\|\s*\[(R-\d+)\]\([^)]+\)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|$/.exec(line);
-    if (row) {
-      const [, id, scope, disposition] = row;
-      categories.set(id, { category, line: i + 1, scope, disposition });
+    if (!category || !line.startsWith('| [R-')) continue;
+    const row = /^\| \[(R-\d+)\]\(([^)]+)\) \| ([^|]+) \| ([^|]+) \| ([A-Z-]+) \|$/.exec(line);
+    if (!row || !statuses.has(row[5])) throw new Error(`Invalid ruling or status at ${decisions}:${i + 1}`);
+    const [, id, link, scope, disposition, status] = row;
+    if (categories.has(id)) throw new Error('Duplicate ledger entry for ' + id);
+    const evidence = 'llp/' + link;
+    const owner = rulings.get(id);
+    if (!owner || evidence !== 'llp/' + basename(owner.file) + '#' + id.toLowerCase()) {
+      throw new Error('Incorrect ruling evidence for ' + id);
     }
+    categories.set(id, { id, category, status, scope, disposition, evidence, line: i + 1 });
+  }
+  for (const id of rulings.keys()) {
+    if (!categories.has(id)) throw new Error('Missing ruling in ledger: ' + id);
   }
   return categories;
 }
 
-function rulingIndex(rulings, docs, byRuling) {
-  const categories = rulingCategories(docs);
+export function listRulings({ category, status } = {}) {
+  const rulings = new Map();
+  const docs = loadLLPs(root, rulings);
+  const entries = rulingCategories(docs, rulings);
+  const canonical = categoryAliases.get(category) ?? category;
+  return [...entries.values()].filter(entry =>
+    (canonical === undefined || entry.category === canonical) &&
+    (status === undefined || entry.status === status));
+}
+
+function rulingIndex(rulings, categories, byRuling) {
   const result = new Map();
   for (const [id, { file, section }] of rulings) {
     const rel = local(file);
@@ -284,6 +305,7 @@ function rulingIndex(rulings, docs, byRuling) {
     const meta = categories.get(id);
     if (meta) {
       out.push(`Category  ${meta.category}  ${decisions}:${meta.line}`);
+      out.push(`Status  ${meta.status}`);
       if (meta.scope) out.push(`Scope  ${meta.scope}`);
       if (meta.disposition) out.push(`Disposition  ${meta.disposition}`);
     }
@@ -1021,7 +1043,7 @@ function flightContext(key, model, rules, rulings) {
   return [];
 }
 
-const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, public module, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
+const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, public module, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, rulings, ruling category, QNN, Flight case ID, full conformance check ID.';
 
 function editDistance(a, b, limit) {
   if (Math.abs(a.length - b.length) > limit) return Infinity;
@@ -1200,9 +1222,9 @@ export async function proofLookup(options = {}) {
     append(reverse, basename(module, '.tla') + '#' + property, id);
   }
 
-  const categories = rulingCategories(docs);
+  const categories = rulingCategories(docs, rulings);
   const decisionEntries = decisionIndex(docs);
-  const rulingEntries = rulingIndex(rulings, docs, byRuling);
+  const rulingEntries = rulingIndex(rulings, categories, byRuling);
   const operatorEntries = operatorIndex(docs, catalogue, cfgCache, rows, categories);
   indexPublicModules(operatorEntries, specs, tlaCache, docs);
   for (const [name, group] of Object.entries(jointGroups)) {
@@ -1364,7 +1386,13 @@ export async function proofLookup(options = {}) {
       '  Render composition  pnpm exec react-tla explain 0023#b6']);
   }
 
+  const ledgerRows = [...categories.values()];
+  const categoryNames = new Set(ledgerRows.map(row => row.category));
   function lookup(key) {
+    const category = categoryAliases.get(key) ?? key;
+    if (key === 'rulings' || categoryNames.has(category)) {
+      return [JSON.stringify(key === 'rulings' ? ledgerRows : ledgerRows.filter(row => row.category === category))];
+    }
     let canonical = key;
     if (/^(?:tree|public)\/(?:[\w-]+\/)+\w+\.tla#\w+$/.test(canonical)) {
       const [file, property] = canonical.split('#');

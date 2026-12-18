@@ -177,7 +177,7 @@ origin through the release word grader.
 
 ## R-363
 
-MODEL-ERROR. A read model that assigns the selected text to the version
+MODEL-CORRECTION. A read model that assigns the selected text to the version
 by construction misses a binding that memoizes an old label. The
 previous recorder did not observe that pair. In the two-version
 fixture a stale binding returns token 1 with text `before`, while
@@ -188,7 +188,7 @@ recording reaches a drain. The async option preserves that pending
 observation separately. Neither result extends a later-read proof
 to arbitrary hooks or scheduling.
 
-Sampling the replay window before reconnect was another MODEL-ERROR.
+Sampling the replay window before reconnect also needed correction.
 The [R-371](0446-store-boundary.explainer.md#r-371) selector on each
 development build read version 0 with `one`. A write of `two` while
 disconnected left its version at 0 until the second subscribe advanced
@@ -200,7 +200,7 @@ next frame and missing second setup must fail in both cases.
 
 ## R-364
 
-CONTRACT-VIOLATION in the planted callers. Both development builds
+CALLER-CONTRACT-BREACH in the planted callers. Both development builds
 reject the observer argument switch, omitted dependencies followed by
 a list in each of two hooks, and a list component gaining `each`.
 The last schedule logs the missing static flag despite publishing
@@ -210,7 +210,7 @@ binding in R-363 violates the stated projection. These fixtures exercise
 small implementations of the branches. They do not establish the
 behaviour of an untested third-party package.
 
-MODEL-ERROR in recovery reporting. A successful retry entered the
+MODEL-CORRECTION in recovery reporting. A successful retry entered the
 uncaught queue even with an observer attached. A component throwing
 once and then returning `recovered` now gives one frame, one recoverable
 event and one drain on both builds in both modes. A permanent throw

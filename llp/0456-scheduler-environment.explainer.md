@@ -197,11 +197,11 @@ of the supplied scripts. The separate mock words observe callback
 IDs, start and expiry times, timeout flags and continuation order.
 Each replay rejects thirteen corrupted words. An initial consumer
 audit rejected the new root-turn relation before its registration.
-That was a MODEL-ERROR in the public inventory. The audit now checks
+That was a mistake in the public inventory. The audit now checks
 the three premises for this relation.
 
 The four profiles caught 23 mutants. Wrong task or root order,
-lost transfers and stale publications are CONTRACT-VIOLATION controls.
+lost transfers and stale publications are CALLER-CONTRACT-BREACH controls.
 Omitting a fairness, clock, arrival, delivery, cancellation or
 settlement premise permits a stalled or lost request. Those temporal
 counterexamples are INTENDED and receive no gate allowance.

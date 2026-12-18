@@ -121,7 +121,7 @@ The planted pin variant runs the comparison and ignores its failed
 result. It publishes `[v0,v1]` before the passive repair publishes
 `[v1,v1]`. Both composition traces reject the first publication
 after accepting the preceding model actions. This is an induced
-CONTRACT-VIOLATION. Replacing the hook with a passive subscription
+CALLER-CONTRACT-BREACH. Replacing the hook with a passive subscription
 that skips the refresh leaves the layout-gap fixture at `[v0,v0]`.
 That caller violates B4 if used as a substitute for the hook. Both
 controls exercise live renderers. The projection ends at publication
@@ -299,7 +299,7 @@ The bound covers one Fizz Node shell and one DOM hydration root.
 
 ## R-367
 
-INTENDED hydration recovery and a CONTRACT-VIOLATION in the split
+INTENDED hydration recovery and a CALLER-CONTRACT-BREACH in the split
 reader's projection. Two independent stores can have the same version
 without the same value. In the split case version zero maps to both
 `one` and `three`. The server and initial client text disagree. Both
@@ -324,6 +324,6 @@ The pin and React 19.3.1 agree in development and production.
 
 The first isolated consumer run failed to resolve `react-dom/package.json`
 because only the workspace harness declared the DOM fixtures' dependencies.
-This was a packaging MODEL-ERROR. The root package now supplies the same
+The packaging needed correction. The root package now supplies the same
 React DOM and jsdom versions. The packed test runs the release hydration
 fixture before adding any caller dependencies for Flight.

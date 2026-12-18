@@ -129,7 +129,7 @@ Only the primary receives credit for the unstable entry behaviours.
 
 ## R-389
 
-MODEL-ERROR in the B4 fixture. The model starts a fresh marker scenario.
+MODEL-CORRECTION in the B4 fixture. The model starts a fresh marker scenario.
 The observer installed tracing on the root used for the earlier visibility
 and scope probes. The development run failed at the marker completion
 because its end preceded the transition start. Waiting two animation

@@ -204,7 +204,7 @@ Use `development` in both places for that build.
 INTENDED under Q108. The two Action bounds reach 15 and 21 distinct
 states. Eight mutants cover ordered starts, predecessor transfer,
 terminal status, adjustment inclusion, acknowledgement, fold order
-and reported result. A continued failed cohort is a CONTRACT-VIOLATION
+and reported result. A continued failed cohort is a CALLER-CONTRACT-BREACH
 of the Action observation. The public interface offers projections
 only. Its independently supplied class and Action observations do
 not discharge a scheduling premise.
@@ -219,7 +219,7 @@ assumption. The pin and React 19.3.1 in production and development
 each witness all 48 hook words. Each complete replay rejects a
 corruption of a queue frame, completion, stale display, extra display
 or continued failed Action. Claiming that a transfer of sync work
-always invalidates an earlier ticket would be a MODEL-ERROR. The
+always invalidates an earlier ticket would be a modelling error. The
 sealed and in-commit controls publish the captured value first.
 [R-369](0445-transition-schedule.explainer.md#r-369) remains specific
 to the paused pre-seal case.

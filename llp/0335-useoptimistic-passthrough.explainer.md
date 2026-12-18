@@ -125,7 +125,7 @@ distinct states. R-175 withdraws the inferred hook skip on equality.
 
 ## R-175
 
-MODEL-ERROR. An equal update to the parent reducer could prevent the
+MODEL-CORRECTION. An equal update to the parent reducer could prevent the
 child from receiving the offer. Directly offering repeated NaN reached
 the hook on both builds. Also, flushing background work before the offer
 could retire an identity action, leaving no action to rebase. Checking the
@@ -139,7 +139,7 @@ on both React builds in both modes and on both hosts.
 
 ## R-178
 
-MODEL-ERROR. Replacing the folded-state comparison with `===` on the pin
+MODEL-CORRECTION. Replacing the folded-state comparison with `===` on the pin
 passed all 24 prop updates. New props could cause publication independently
 of the fold, and reverting from `9` distinguished neither comparator.
 With fixed props the fault publishes twice for repeated NaN and suppresses

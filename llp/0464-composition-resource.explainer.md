@@ -256,7 +256,7 @@ and automatic audit discharge in force.
 
 ## R-408
 
-CONTRACT-VIOLATION of the caller's write fence.
+CALLER-CONTRACT-BREACH of the caller's write fence.
 
 The [store seal probe](../scripts/store-seal/probe.mjs) uses a mutation
 renderer and an already mounted primary with two `useSyncExternalStore`

@@ -133,12 +133,12 @@ INTENDED. The public tagged alphabet separates the two former fixture
 markers from absence. The pin and release agree on 25 ordinary words
 and eight boundary words per mode, each with a rejected token edit.
 The seven-step application schedule passes in both modes on both
-builds. Replacing application keys with indices is a CONTRACT-VIOLATION
+builds. Replacing application keys with indices is a CALLER-CONTRACT-BREACH
 of that caller's ID policy. A revived wizard draft, lost cache, failed
 reset and early print each break replay. The model reaches 29 and 21
 distinct states and catches eleven faults across the two bounds.
 
-Two setup discrepancies were MODEL-ERRORs. The initial shell token was
+Two setup discrepancies were modelling errors. The initial shell token was
 one in the host and ten in the model. The checked fixture uses one.
 An immediate observation with two pending report boundaries still
 showed the previous hidden order. Advancing the controlled scheduler

@@ -5,7 +5,7 @@ import { basename, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { auditPublicBoundary, checkPublicBoundary, contracts, environments } from '../../public/public-contracts.mjs';
-import { proofLookup } from './explain.mjs';
+import { listRulings, proofLookup } from './explain.mjs';
 import { checkPairing } from './pairing.mjs';
 import { ledgers, loadLLPs } from './llps.mjs';
 import { configuredSpecs, moduleIndex, moduleImports, read, readConfig } from '../specs.mjs';
@@ -100,6 +100,54 @@ test('LLP 0003 counts each ruling in the category reported by explain', async ()
   expect([...counts.keys()]).toEqual([]);
   expect(summary).toContain(`| **Total** | **${rulings.size}** |`);
   expect(lookup('R-185').join('\n')).toContain('Category  Coverage ruling');
+});
+
+test('every ruling has one resolution and one matching evidence anchor in text and JSON', () => {
+  const owners = new Map();
+  const ledger = loadLLPs('.', owners).get('0003').text;
+  const records = listRulings();
+  const ledgerLines = ledger.split('\n');
+  expect(JSON.parse(lookup('rulings')[0])).toEqual(records);
+  expect(records).toHaveLength(owners.size);
+  const counts = new Map();
+  for (const { id, category, status, scope, disposition, evidence, line } of records) {
+    expect(owners.delete(id), id).toBe(true);
+    expect(ledgerLines[line - 1]).toContain(`[${id}]`);
+    const lines = lookup(id);
+    expect(lines.filter(l => l.startsWith('Status  '))).toEqual(['Status  ' + status]);
+    expect(lines).toContain('Anchor  ' + evidence);
+    expect(lines).toContain('Scope  ' + scope);
+    expect(lines).toContain('Disposition  ' + disposition);
+    expect(lines.some(l => l.startsWith('Category  ' + category + '  '))).toBe(true);
+    counts.set(status, (counts.get(status) ?? 0) + 1);
+  }
+  const glossary = ledger.split('### Resolution status\n')[1].split('### Category counts')[0];
+  for (const [, status, count] of glossary.matchAll(/^\| ([A-Z-]+) \| (\d+) \| /gm)) {
+    expect(counts.get(status), status).toBe(Number(count));
+    counts.delete(status);
+  }
+  expect(counts.size).toBe(0);
+  expect(lookup('R-032')).toContain('Status  SUPERSEDED');
+  expect(lookup('R-157')).toContain('Status  FIXED-ON-PIN');
+  expect(lookup('Q119')[0]).toContain('Decision  Q119');
+});
+
+test('old category names select canonical records and status filters apply independently', () => {
+  for (const [alias, category, count] of [
+    ['MODEL-ERROR', 'MODEL-CORRECTION', 63],
+    ['CONTRACT-VIOLATION', 'CALLER-CONTRACT-BREACH', 7],
+  ]) {
+    const selected = listRulings({ category });
+    expect(selected).toHaveLength(count);
+    expect(listRulings({ category: alias })).toEqual(selected);
+    expect(lookup(alias)).toEqual(lookup(category));
+    expect(JSON.parse(lookup(alias)[0])).toEqual(selected);
+  }
+  expect(listRulings({category: 'CONTRACT-VIOLATION', status: 'EXTERNAL-FINDING'})).toEqual([
+    expect.objectContaining({id: 'R-371', category: 'CALLER-CONTRACT-BREACH',
+      disposition: expect.stringContaining('external fix is unverified')}),
+  ]);
+  expect(listRulings({category: 'MODEL-CORRECTION', status: 'EXTERNAL-FINDING'})).toEqual([]);
 });
 
 test('LLP 0000 B4 links the input scope survey and Flight reply and action profiles', () => {
@@ -360,7 +408,7 @@ test('explain follows the focused zero profiles to their own shell recipes', asy
   }
 });
 
-const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, public module, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
+const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, public module, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, rulings, ruling category, QNN, Flight case ID, full conformance check ID.';
 
 test.each([
   ['usereducer', 'Unknown proof: usereducer\nDid you mean: useReducer?'],
@@ -634,7 +682,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(reducer).toContain('useReducer');
   const fallback = lookup('R-167').join('\n');
   expect(fallback).toContain('Anchor  llp/0044-suspense-transitions.explainer.md#r-167');
-  expect(fallback).toContain('Category  MODEL-ERROR');
+  expect(fallback).toContain('Category  MODEL-CORRECTION');
   expect(fallback).toContain('SuspenseTransitionsEnvironment');
 
   // Decision ID: Q28 (table row) and Q69 (subheading)

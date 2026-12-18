@@ -282,7 +282,7 @@ segment check in both builds.
 
 ## R-021
 
-Scheduler, 2026-12-02. MODEL-ERROR.
+Scheduler, 2026-12-02. MODEL-CORRECTION.
 
 Equal expirations are ordered by the scheduling counter, not by the task
 id. On the pinned mock and on scheduler 0.28.0, development and
@@ -296,7 +296,7 @@ uses it to break ties.
 
 ## R-022
 
-Scheduler, 2026-12-02. MODEL-ERROR.
+Scheduler, 2026-12-02. MODEL-CORRECTION.
 
 A callback may schedule another task. On the pinned mock and on
 scheduler 0.28.0, development and production, `t1`'s callback schedules
@@ -309,7 +309,7 @@ accepts scheduling from inside it.
 
 ## R-023
 
-Scheduler, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
+Scheduler, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
 Affected rules and checks are LLP 0012 B8, `SchedulerGeneratedCases.ExpiryOverridesYield`.
 
 Generated main logs were compared with themselves. Before the correction,

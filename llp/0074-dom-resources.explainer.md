@@ -228,7 +228,7 @@ allowance. No upstream filing.
 
 ## R-422
 
-MODEL-ERROR in the stylesheet cancellation observer. The development
+MODEL-CORRECTION in the stylesheet cancellation observer. The development
 mutation-host report at the pin ended at the replacement's layout
 settlement, before the residual transition ran. Its DOM, preload and
 query snapshots matched. The pinned client starts a fresh suspension

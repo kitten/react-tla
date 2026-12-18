@@ -19,7 +19,7 @@ export {
   publicRoot,
   tree,
 } from './public-contracts.mjs';
-export { proofLookup } from '../scripts/reference/explain.mjs';
+export { listRulings, proofLookup } from '../scripts/reference/explain.mjs';
 export {
   reactTlaRevision,
   replayLibraryTrace,

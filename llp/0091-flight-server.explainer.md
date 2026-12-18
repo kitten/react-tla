@@ -157,7 +157,7 @@ See [round evidence](0091-flight-server.explainer.md#server-replay-evidence).
 
 ## R-079
 
-Plan 9 round 1, 2026-12-05 (Q4). MODEL-ERROR in the grey-box observation.
+Plan 9 round 1, 2026-12-05 (Q4). MODEL-CORRECTION in the grey-box observation.
 A probe at abort entry counted a redundant call as a second cancellation.
 In `abort-pending`, the root is written, two promises are pending, and
 abort produces one shared error and two aliases. Calling abort again

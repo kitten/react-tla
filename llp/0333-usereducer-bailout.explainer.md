@@ -179,7 +179,7 @@ supersedes the mount evidence and the inferred Strict Mode ordering.
 
 ## R-173
 
-MODEL-ERROR. Counting calls admitted an initializer receiving `undefined`
+MODEL-CORRECTION. Counting calls admitted an initializer receiving `undefined`
 and could not distinguish two calls in the first body from one in each.
 The corrected trace checks `init(4)` returning `8`, the unchanged input log
 after dispatching `10`, and the sequence `body, init(4), init(4), body`
@@ -194,7 +194,7 @@ on mutation and persistence hosts.
 
 ## R-177
 
-MODEL-ERROR. Boolean observations admitted a missing restart or two
+MODEL-CORRECTION. Boolean observations admitted a missing restart or two
 publications. The second-argument case checked only the stored value.
 The React traces already counted these events. The model now requires
 two body entries and one publication for B3. B4 checks that neither mode

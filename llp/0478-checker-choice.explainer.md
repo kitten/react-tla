@@ -267,7 +267,7 @@ use the version required by pnpm even when the tag points to 0.0.0.
 
 ## R-421
 
-MODEL-ERROR in the three constant observation tests for resource preview,
+MODEL-CORRECTION in the three constant observation tests for resource preview,
 transition patches and lifetime history. On the same one-state cursor
 model, everystate 0.4.7 returns an initial violation for a constant false
 invariant. Version 0.4.13 rejects it at configuration. Counting a checker

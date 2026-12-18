@@ -162,14 +162,14 @@ observable had zero listeners after teardown. The six rows agreed in
 both modes on both builds. This observation concerns this input word
 and supplies no coverage for other binding components.
 
-MODEL-ERROR in the initial driver. Setting sync priority alone left
+MODEL-CORRECTION in the initial driver. Setting sync priority alone left
 the sibling write unobserved when the harness checked the queue. Flush
 the render before checking the queued flag, then service the microtask.
 The queued step now records both the parent and notification commits.
 
 ## R-374
 
-CONTRACT-VIOLATION of the fixture's disposal premise in the planted
+CALLER-CONTRACT-BREACH of the fixture's disposal premise in the planted
 adapter. Its recovered client has two registrations and retains one
 after unmount. The control has one then zero. Both render the later
 update. The one-region model reaches 22 and 15 distinct states and

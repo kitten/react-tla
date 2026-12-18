@@ -25,10 +25,11 @@ when writing a caller.
 The [rulings digest](llp/0003-sources-and-rulings.explainer.md#plan-17-end-of-run-rulings-digest)
 links each finding to its evidence and lists the scope of the checked bounds.
 
-Read `Category` as the cause of the original finding and `Disposition`
-as its outcome. [MODEL-ERROR and CONTRACT-VIOLATION](llp/0003-sources-and-rulings.explainer.md#reading-a-failure-category)
-include corrected checks and deliberately invalid callers. Use the run's
-verdict to assess your own result.
+Read `Category` for the kind of finding, `Status` for its resolution and
+`Disposition` for the evidence and limits. A corrected model and an
+external finding can require different action from the reader.
+See the [status definitions](llp/0003-sources-and-rulings.explainer.md#resolution-status).
+Use the conformance verdict to assess your own run.
 
 ## Pin the proofs
 
@@ -171,12 +172,36 @@ Exact proof keys take precedence.
 Unexpected `FAIL` rows include the same LLP pointer. Pass the JSON row's
 `proof.key` to `explain`, for example `pnpm exec react-tla explain '0010#b4'`.
 
+### Filter the rulings
+
+`pnpm exec react-tla explain R-371` shows one finding with its supporting
+text. For JSON, use `pnpm exec react-tla explain rulings` or pass one
+category such as `CALLER-CONTRACT-BREACH` instead of `rulings`.
+The same records are available from `react-tla` and `react-tla/explain`.
+
+```js
+import { listRulings } from 'react-tla';
+
+const findings = listRulings({
+  category: 'CALLER-CONTRACT-BREACH',
+  status: 'EXTERNAL-FINDING',
+});
+for (const { id, disposition, evidence } of findings) {
+  console.log(id, disposition, evidence);
+}
+```
+
+The previous category keys `MODEL-ERROR` and `CONTRACT-VIOLATION` still
+work as lookup and filter aliases. Results use `MODEL-CORRECTION` and
+`CALLER-CONTRACT-BREACH`. Scripts parsing the previous display strings
+should use the structured records.
+
 ## Package exports
 
 Under [Q90](llp/0003-sources-and-rulings.explainer.md#q90), all JavaScript
 exports ship TypeScript `.d.ts` declarations:
 
-- `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `operatorPremises`, `jointGroups`, `jointProfile`, `checkCaptureEvents`, `traceCodecVersion`, `tagWord`, `traceValues`, `proofLookup`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
+- `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `operatorPremises`, `jointGroups`, `jointProfile`, `checkCaptureEvents`, `traceCodecVersion`, `tagWord`, `traceValues`, `proofLookup`, `listRulings`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
 - Focused subpaths: `react-tla/checker`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
 - Data and skill assets: `react-tla/allowed.json`, `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
 - Twenty-three public contracts under Q75, Q107 and Q108 include `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration,children,commit-phase,context-propagation,effects-refs,external-stores}.tla`.

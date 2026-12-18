@@ -155,12 +155,12 @@ Settle, reveal and invalidate leave a visible
 claim needs independent readiness and service evidence.
 [R-372](0446-store-boundary.explainer.md#r-372) already rejects unknown event kinds.
 
-CONTRACT-VIOLATION under the declared reveal and handling policies for
+CALLER-CONTRACT-BREACH under the declared reveal and handling policies for
 each planted stuck fallback. The six separate terminal witnesses include
 zero, false, the empty string, null, ready and a rejection. Every altered
 view, missing service and wrong payload is rejected. Both builds and modes
 agree on the five rejection policies and both late-wake controls. An
-initial MODEL-ERROR used the rejection token `failure` for the existing
+initial modelling error used the rejection token `failure` for the existing
 fixture's `failed`, which blocked only its sixth witness. Using the
 independent source token restores that witness. ResourceAttempt reaches
 675 and 225 distinct states with eleven mutants across the two bounds.

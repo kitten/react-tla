@@ -421,7 +421,7 @@ observations at fixed widths.
 
 ## R-405
 
-MODEL-ERROR. Width and coherence alone cannot certify
+MODEL-CORRECTION. Width and coherence alone cannot certify
 correspondence. At width four, an extra or missing row still leaves a
 nonempty coherent batch. Repeating one position preserves the width
 while omitting other occurrences. Replacing every token with the same

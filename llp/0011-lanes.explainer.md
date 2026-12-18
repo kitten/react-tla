@@ -243,7 +243,7 @@ observation. A driver or seek failure is not mutant evidence.
 
 ## R-011
 
-Lane, 2026-12-02. MODEL-ERROR.
+Lane, 2026-12-02. MODEL-CORRECTION.
 
 On the pinned build, development, one render of an entangled hook queue
 clears every lane in that queue. `wrap-ten-lane-counter` renders lane 256
@@ -256,7 +256,7 @@ render lanes 2 then 256).
 
 ## R-012
 
-Lanes, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
+Lanes, 2026-12-02. MODEL-CORRECTION. Plan 3 ruling.
 Affected rules and checks are LLP 0011 B8, `TraceLanes.NeverAccepted`.
 
 The trace checker could infer an arbitrary entangled set from disappeared

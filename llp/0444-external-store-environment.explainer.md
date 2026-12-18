@@ -122,15 +122,15 @@ distinct states. Seven mutants accept an incorrect read, yield on retry, approve
 candidate, lose a refresh, clear pending work, keep the wrong subscription
 or trust unrelated text.
 
-MODEL-ERROR in an initial pending-bit assignment. After a successful
+MODEL-CORRECTION in an initial pending-bit assignment. After a successful
 refresh of v0, notification of v1 requested work but the bit stayed
 false. Parenthesizing the disjunction makes the next-state equality
 cover both alternatives. The queued-work mutant checks a subsequent
-unchanged notification. A second MODEL-ERROR allowed a forged getter
+unchanged notification. A second modelling error allowed a forged getter
 to replace both sides of the read comparison. Recording the offered
 getter separately exposes the wrong-return mutant.
 
-CONTRACT-VIOLATION in a planted split reader. Both React builds commit
+CALLER-CONTRACT-BREACH in a planted split reader. Both React builds commit
 `server` when the selector reads that string, the fixture changes the
 store and the hook then returns v1, whose declared text is `client`.
 The environment rejects that real history. Each control also rejects

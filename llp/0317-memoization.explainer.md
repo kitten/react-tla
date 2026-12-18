@@ -157,7 +157,7 @@ both work flags, B4 reaches 294 distinct states. Four mutants ignore
 the ref gate, keep a stale callback, keep a stale object or force a
 skip. The inline-row replay checks two retained rows with fresh callback
 and object references on the pin and React 19.3.1. Assigning both
-fields the same token was a MODEL-ERROR that concealed a copy from one
+fields the same token was a modelling error that concealed a copy from one
 field into the other. The three frames now use twelve distinct tokens.
 The replay rejects both directions of copying and either stale field.
 Eligibility grants no render-count guarantee.

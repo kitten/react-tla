@@ -174,7 +174,7 @@ fixtures exercise capture directly.
 
 ## R-392
 
-MODEL-ERROR. A final drain alone accepted the same visible word when an
+MODEL-CORRECTION. A final drain alone accepted the same visible word when an
 unsubscribe leaked or threw. One write between two drains and a two-turn
 checkpoint reach both cases in development and production on the pin and
 release. The listener and terminal requirements respectively reject the
@@ -182,19 +182,19 @@ faults. The ordinary teardown gives zero children, zero listeners and an
 empty error report. Requiring any of the five events on an ordinary
 capture fails with that event's name.
 
-MODEL-ERROR. A store-only reader passed setup and cleanup requirements
+MODEL-CORRECTION. A store-only reader passed setup and cleanup requirements
 through the recorder's internal insertion effect. The same reader now
 fails both requirements on the pin and release in both modes. An explicit
 component insertion effect supplies one setup and cleanup. A copied frame
 with index 1000 or changed text fails the row check.
 
-MODEL-ERROR in preflight order. A throwing store projection masked the
+MODEL-CORRECTION in preflight order. A throwing store projection masked the
 missing unmount event. The five missing-event controls now use a throwing
 projection. All fail by event name before running that code.
 
 ## R-393
 
-MODEL-ERROR. The legacy converter merges signed zeros and maps NaN and
+MODEL-CORRECTION. The legacy converter merges signed zeros and maps NaN and
 1.5 to the same empty record. Cloning each frame also loses cross-frame
 object identity. Version 1 word replay checks a two-row control and rejects
 each of the three corresponding mutations. The legacy controls retain
@@ -204,32 +204,32 @@ StrictMode store fixture restores `-0` and NaN for the caller's projection.
 This establishes the tested payload distinctions. It gives no claim about
 mutations inside an object or the injectivity of a caller's prior projection.
 
-MODEL-ERROR in the earlier settled-outcome alphabet in LLP 0446.
+MODEL-CORRECTION in the earlier settled-outcome alphabet in LLP 0446.
 The outcome replay tests accept matching negative zero and matching NaN.
 They reject zero in place of negative zero and 1.5 in place of NaN.
 The comparison uses codec v1 even when the fixture renders JSON text.
 
-MODEL-ERROR in partial projections. The parcel weight capture returned
+MODEL-CORRECTION in partial projections. The parcel weight capture returned
 NaN and then 1.5. Selecting just the weight after JSON left null in
 the snapshot columns. The legacy converter threw before the property
 could run. Generic word and store replays now both accept the supplied
 word and reject altered observations. A separate integer-only claim
 still replays when a legacy word contains an unused null payload.
 
-MODEL-ERROR in nested payload handling. A store returning 7 beside an
+MODEL-CORRECTION in nested payload handling. A store returning 7 beside an
 unused record containing null failed in the recursive TLA converter,
 including after JSON transport. Replay uses the outer identity token for
 that column. The controls cover null, a nested array with undefined and
 NaN, and a cycle in memory. A separate record with the sequence 1, 2
 keeps its structure. Both word and store replays reject the planted fault.
 
-MODEL-ERROR in transporting a negative word. JSON made a change from
+MODEL-CORRECTION in transporting a negative word. JSON made a change from
 negative to positive zero indistinguishable from an unchanged slot, and
 likewise for NaN to null. The paired codecs distinguish both changes and
 null to infinity. The controls reject an inconsistent negative tag at the
 named field.
 
-MODEL-ERROR in the converse control. Copying reader arrays through JSON
+MODEL-CORRECTION in the converse control. Copying reader arrays through JSON
 retagged an unchanged negative zero as positive zero. An unrelated label
 change then appeared to break a snapshot property. Matching primitive
 slots inherit their tags individually. That mutation no longer earns a
@@ -237,7 +237,7 @@ counterexample. An empty record, including one left after JSON removes
 an undefined field, also uses the enclosing tag because the raw converter
 would emit an invalid empty record expression.
 
-MODEL-ERROR in solver string literals. The checker read JSON escapes for
+MODEL-CORRECTION in solver string literals. The checker read JSON escapes for
 backspace and NUL as the ordinary strings b and u0000. This could approve
 a mismatched outcome. Word and outcome controls distinguish those pairs,
 form feed from f and a lone high surrogate from ud800. Versioned store
@@ -251,7 +251,7 @@ Two consecutive raw snapshot keys, backspace and b, also collapsed in
 the solver's projection table. The corrected legacy control calls the
 projection with both original strings and checks the distinct entries.
 
-MODEL-ERROR in selecting the reader list separately. The unversioned
+MODEL-CORRECTION in selecting the reader list separately. The unversioned
 string same was tagged twice in the list and once in the single reading.
 Each of the four reader selectors now accepts the ordinary word, rejects
 an ambiguous marker and still checks an additional selected zero. Only

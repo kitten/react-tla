@@ -397,8 +397,8 @@ These are model faults in the controls under R-400.
 
 ## R-400
 
-Model error when a joint caller's symbolic class admissibility is used
-as exact React lane selection. A legal deferred pair in the queue
+MODEL-CORRECTION. A joint caller treated symbolic class
+admissibility as exact React lane selection. A legal deferred pair in the queue
 contract can name either member as leader. For a fixed root mask, the
 pinned selector chooses the higher-priority transition update lane
 before inspecting the supplied entanglement. The task lane and the

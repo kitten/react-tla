@@ -162,7 +162,7 @@ for the finite scope. [R-414](#r-414) covers the import audit.
 
 ## R-410
 
-MODEL-ERROR. In the first caller, the mount failure at layout slot two
+MODEL-CORRECTION. In the first caller, the mount failure at layout slot two
 reached a throw and target one with the sync flag still false. Grouping
 the disjunction on the right of the assignment makes capture mandatory.
 The checker also rejected an unbound imported variable tuple, mixed
@@ -214,7 +214,7 @@ No cutoff for other trees, callback counts or schedules is claimed.
 
 ## R-414
 
-CONTRACT-VIOLATION. The first implementation indexed every importer as
+CALLER-CONTRACT-BREACH. The first implementation indexed every importer as
 an example caller. The consumer audit rejected the render profiles'
 private selection helper and the upward profile's private
 `ReconcilerContract!Descriptions` call. Both now use the admitted

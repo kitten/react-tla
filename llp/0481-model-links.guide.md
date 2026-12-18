@@ -62,7 +62,7 @@ A missing dependency is a setup failure and cannot count as detection.
 
 ## R-420
 
-MODEL-ERROR in the consumer evidence index. A direct import was being
+MODEL-CORRECTION in the consumer evidence index. A direct import was being
 presented as a reusable example even when the public audit rejected the
 file. FirstPublication calls `ErrorBoundariesContract!Init`, outside the
 admitted surface. It remains useful as a checked internal profile.

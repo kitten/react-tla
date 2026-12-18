@@ -265,7 +265,7 @@ Check both profiles with `pnpm check --only FirstPublication --only FirstPublica
 
 ## R-418
 
-MODEL-ERROR in a proposed reachability control. Omitting Submit still
+MODEL-CORRECTION in a proposed reachability control. Omitting Submit still
 permitted all 510 states under CanFinish. From an empty queue, the
 [contract](../public/contracts/UpdateQueueContract.tla#L53) admits
 publishing an empty selection. A turn could finish without the example's
@@ -412,7 +412,7 @@ violate this property. Neither control reports a React failure.
 
 ## R-395
 
-MODEL-ERROR, Q116 coordinator. In [loose](composition/tlc/loose.log)
+MODEL-CORRECTION, Q116 coordinator. In [loose](composition/tlc/loose.log)
 the second state of [CommitPair](composition/tlc/CommitPair.tla) has
 await-layout with the commit phase still idle. The free product admitted
 [Publish](../tree/l1/effects-refs/EffectsRefsContract.tla#L7) without
@@ -426,7 +426,7 @@ with no evidence of a React execution.
 
 ## R-396
 
-MODEL-ERROR, Q116 coordinator. [RevealPair](composition/tlc/RevealPair.tla)
+MODEL-CORRECTION, Q116 coordinator. [RevealPair](composition/tlc/RevealPair.tla)
 guessed that complete entailed resource readiness. The second state of
 [unready](composition/tlc/unready.log) publishes identity one and fails
 Fits. [Allows](../public/contracts/SuspenseTransitionsContract.tla#L12)
@@ -439,7 +439,7 @@ pass. No implementation trace was involved.
 
 ## R-397
 
-MODEL-ERROR, Q116 coordinator. [StorePair](composition/tlc/StorePair.tla)
+MODEL-CORRECTION, Q116 coordinator. [StorePair](composition/tlc/StorePair.tla)
 attempted to lift every [coherent batch](../tree/l1/external-stores/ExternalStoresContract.tla#L7)
 into a [root publication](../public/contracts/ReconcilerContract.tla#L29).
 [Fits](composition/tlc/Fits.log) fails at ID one on a singleton.

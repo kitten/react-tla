@@ -136,7 +136,7 @@ altered observation. On the clear equal NaN event both hooks preserve
 the value with zero additional frames. State enters zero times and
 the reducer enters once. A claim of equal body counts would fail.
 
-MODEL-ERROR in the first pin harness configuration. Disabling
+MODEL-CORRECTION in the first pin harness configuration. Disabling
 instrumentation also disabled the eager-hit counter while keeping its
 assertion. The state hook skipped the body as expected on the clear
 equal event. Restoring the existing pin probe recorded the hit. The
