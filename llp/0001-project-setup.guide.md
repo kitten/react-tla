@@ -77,7 +77,12 @@ headless Chromium executable.
 For an individual closed inventory row, `pnpm check explain G43` for
 example lists the model selectors and the Vitest command for its React
 observations. The model selectors alone do not execute React. Focused
-tests check the builds used by the selected cases.
+tests check the builds used by the selected cases. If an explainer has
+several Vitest commands, list one per line under Verification and
+completion. Start each line with the behaviours it checks, as in
+[the DOM forms replays](0408-dom-forms.explainer.md#verification-and-completion).
+Use `-t` to select the relevant tests within a shared file. A single
+unlabelled command applies to every linked behaviour in that explainer.
 
 Run from a fresh local clone:
 

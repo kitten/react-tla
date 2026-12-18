@@ -118,10 +118,13 @@ surface. R-242 records the outstanding binary write.
 ## Verification and completion
 
 Run `pnpm check --only FlightTaint --only FlightDiagnosticAdapters` and, after
-`pnpm build react`, `pnpm build flight` and `pnpm build devtools`,
-`pnpm exec vitest run tree/l4/flight-observations/flight-observations.test.mjs`. Pin runs require
-the current Flight build stamp. The pin browser runs also need
-the DevTools build stamp.
+`pnpm build react`, `pnpm build flight` and `pnpm build devtools`, choose the matching replay.
+
+- B1, B2, B3 — `pnpm exec vitest run tree/l4/flight-observations/flight-observations.test.mjs -t 'taint node'`
+- B4, B5 — `pnpm exec vitest run tree/l4/flight-observations/flight-observations.test.mjs -t 'debug'`
+
+Pin runs require the current Flight build stamp. The pin browser
+runs also need the DevTools build stamp.
 
 <!-- Ruling records -->
 

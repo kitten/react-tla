@@ -83,7 +83,7 @@ Run `pnpm check --only ContextObjectIs --only ContextObjectIs.alt`.
 and the same command for `main production`, `release development`, and
 `release production` each check 8 provider offers.
 
-Run `pnpm exec vitest run tree/l0/hook-dispatch/equality-conformance.test.mjs`
+Run `pnpm exec vitest run tree/l0/hook-dispatch/equality-conformance.test.mjs -t 'equality trace context|context trace rejects'`
 for both hosts and the pinned fault controls.
 
 <!-- Ruling records -->

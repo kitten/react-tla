@@ -203,7 +203,7 @@ BYOB offsets, other authors and arbitrary turns stay outside it.
 
 For B5 run `pnpm check --only FlightTransportConcrete --only FlightTransportConcrete.alt`.
 After `pnpm build react` and `pnpm build flight`, run
-`pnpm exec vitest run scripts/flight/residuals/check.test.mjs`.
+`pnpm exec vitest run scripts/flight/residuals/check.test.mjs -t 'flight residual transport'`.
 It checks all four source and mode combinations. The six pin cases
 require the current Flight stamp. The six release cases use the
 published packages.

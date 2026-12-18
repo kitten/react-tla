@@ -143,7 +143,7 @@ and the same command for `main production`, `release development`, and
 `release production` each check 110 dispatch cells. The mount edges agree
 on the pin and on React 19.3.1 in both modes.
 
-Run `pnpm exec vitest run tree/l0/hook-dispatch/equality-conformance.test.mjs`
+Run `pnpm exec vitest run tree/l0/hook-dispatch/equality-conformance.test.mjs -t 'equality trace reducer|reducer trace rejects'`
 for both hosts and the pinned fault controls.
 
 <!-- Ruling records -->

@@ -158,9 +158,13 @@ R-217 and R-218 record the two server exceptions.
 ## Verification and completion
 
 Run `pnpm check --only RequestCache --only ClientCache --only OverlappingRequests`. After
-`pnpm build react` and `pnpm build flight`, run
-`pnpm exec vitest run tree/l0/request-cache/request-cache.test.mjs`. The pinned server
-processes require the current Flight build stamp.
+`pnpm build react` and `pnpm build flight`, choose the matching replay.
+
+- B1, B2, B3, B6 — `pnpm exec vitest run tree/l0/request-cache/request-cache.test.mjs`
+- B4 — `pnpm exec vitest run tree/l0/request-cache/request-cache.test.mjs -t 'cache and use on client'`
+- B5 — `pnpm exec vitest run tree/l0/request-cache/request-cache.test.mjs -t 'cache and use on server'`
+
+The pinned server processes require the current Flight build stamp.
 
 <!-- Ruling records -->
 

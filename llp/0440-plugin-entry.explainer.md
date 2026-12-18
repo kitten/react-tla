@@ -96,10 +96,14 @@ end-to-end result on React 18.
 ## Verification and completion
 
 After `pnpm build react` and `pnpm build compiler`, run
-`pnpm check --only PluginEntry --only RuntimeEntry` and
-`pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs`. React 19.3.1 runs in
-both modes alongside the pin. The plugin and helper cases require the
-current compiler stamp. The package entry cases can run independently.
+`pnpm check --only PluginEntry --only RuntimeEntry`. Choose the matching replay.
+
+- B1, B2 — `pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs -t 'compiler plugin'`
+- B3 — `pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs -t 'compiler (entry|plugin)'`
+
+React 19.3.1 runs in both modes alongside the pin. The plugin
+cases require the current compiler stamp. The package entry cases
+can run independently.
 
 ## R-346
 

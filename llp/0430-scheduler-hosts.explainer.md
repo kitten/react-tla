@@ -84,8 +84,8 @@ R-306 bounds the traces. R-307 records the error paths.
 
 Run `pnpm check --only PostTask --only NativeScheduler --only MockControls` and, after
 `pnpm build react` and `pnpm build helpers`,
-`pnpm exec vitest run tree/l0/package-helpers/helpers.test.mjs`. The pin tests require
-the current helpers build. Refresh also needs Babel from the checkout.
+`pnpm exec vitest run tree/l0/package-helpers/helpers.test.mjs -t 'scheduler'`. The pin tests require
+the current helpers build.
 
 <!-- Ruling records -->
 

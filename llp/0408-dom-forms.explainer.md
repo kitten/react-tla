@@ -119,9 +119,12 @@ other bindings and overlapping submissions remain outside the check.
 
 ## Verification and completion
 
-Run `pnpm build react`, `pnpm build flight`,
-`pnpm check --only DOMForms --only NodePostback` and
-`pnpm exec vitest run tree/l3/dom-entry/conformance.test.mjs`.
+Run `pnpm build react`, `pnpm build flight` and
+`pnpm check --only DOMForms --only NodePostback`. Choose the matching replay.
+
+- B1, B2, B3 — `pnpm exec vitest run tree/l3/dom-entry/conformance.test.mjs -t 'DOM forms'`
+- B4 — `pnpm exec vitest run tree/l3/dom-entry/conformance.test.mjs -t 'DOM postback'`
+
 The tests use development and production at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1, with
 published reconciler 0.34.0 for the release host. The pin postback

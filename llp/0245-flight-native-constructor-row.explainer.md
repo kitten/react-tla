@@ -157,7 +157,7 @@ evidence remains the LLP 0098 slice.
 
 ## Verification and completion
 
-Run `pnpm exec vitest run scripts/flight/residuals/check.test.mjs` after
+Run `pnpm exec vitest run scripts/flight/residuals/check.test.mjs -t 'flight residual file'` after
 `pnpm build react` and `pnpm build flight`.
 
 For B3 run `pnpm check --only FlightFileMetadata --only FlightFileMetadata.alt`

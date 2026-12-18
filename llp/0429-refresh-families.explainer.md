@@ -75,7 +75,7 @@ R-304 bounds the cases. R-305 records the production guards.
 
 Run `pnpm check --only RefreshFamilies` and, after
 `pnpm build react` and `pnpm build helpers`,
-`pnpm exec vitest run tree/l0/package-helpers/helpers.test.mjs`. The pin tests require
+`pnpm exec vitest run tree/l0/package-helpers/helpers.test.mjs -t 'refresh all'`. The pin tests require
 the current helpers build. Refresh also needs Babel from the checkout.
 
 <!-- Ruling records -->

@@ -113,7 +113,7 @@ and the same command for `main production`, `release development`, and
 `release production` each check 24 passthrough cells and eight actions
 with fixed props.
 
-Run `pnpm exec vitest run tree/l0/hook-dispatch/equality-conformance.test.mjs`
+Run `pnpm exec vitest run tree/l0/hook-dispatch/equality-conformance.test.mjs -t 'equality trace optimistic|optimistic trace rejects'`
 for both hosts and the pinned fault controls.
 
 <!-- Ruling records -->

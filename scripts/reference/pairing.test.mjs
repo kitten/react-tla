@@ -199,10 +199,71 @@ test('coverage offers only the checks linked from the gap and keeps the scope vi
   expect(lookup('useDebugValue')).toContain('  Gap  pnpm exec react-tla explain G38');
   expect(replays('G38')).toEqual(['Replay  pnpm check --only l0/hook-dispatch/DebugValue.cfg']);
   expect(replays('G5')).toEqual([]);
-  expect(replays('G43')).toContain('Replay  pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs');
+  expect(replays('G43')).toContain("Replay  pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs -t 'compiler plugin'");
   expect(replays('G76')).toContain('Replay  pnpm exec vitest run tree/l3/hydration-entry/entry.test.mjs');
-  expect(replays('G168')).toContain('Replay  pnpm exec vitest run scripts/flight/residuals/check.test.mjs');
+  expect(replays('G168')).toContain("Replay  pnpm exec vitest run scripts/flight/residuals/check.test.mjs -t 'flight residual date'");
   expect(replays('G170').filter(line => line.includes('vitest run'))).toHaveLength(4);
+});
+
+test('closed gaps select only their own cases in shared React test files', async () => {
+  const lookup = await proofLookup({ workspace: true });
+  const prefix = 'Replay  pnpm exec vitest run ';
+  function check(ids, file, ...patterns) {
+    for (const id of ids.split(' ')) {
+      const commands = lookup(id).filter(line => line.startsWith(prefix + file + ' ') || line === prefix + file);
+      const expected = patterns.map(pattern => prefix + file + (pattern ? ' -t ' + pattern : ''));
+      expect(commands, id).toEqual(expected);
+    }
+  }
+
+  const browser = 'tree/l3/browser-host/browser.test.mjs';
+  check('G154', browser, "'Chromium plugins'");
+  check('G155', browser, "'Chromium replay'");
+  check('G69', browser, 'fragment', "'Chromium plugins'", "'Chromium replay'");
+  const dom = 'tree/l3/dom-entry/conformance.test.mjs';
+  check('G36', dom, "'DOM postback'");
+  check('G103 G106 G145', dom, "'DOM forms'");
+  const flight = 'scripts/flight/residuals/check.test.mjs';
+  check('G166', flight, "'flight residual transport'");
+  check('G167', flight, "'flight residual file'");
+  check('G168', flight, "'flight residual date'");
+  const observations = 'tree/l4/flight-observations/flight-observations.test.mjs';
+  check('G20 G21', observations, "'taint node'");
+  check('G58', observations, "'debug'");
+  const platform = 'tree/l4/fizz-platforms/platforms.test.mjs';
+  check('G72', platform, "'markup'");
+  check('G79', platform, "'private fb'");
+  check('G84', platform, "'platform'");
+  check('G109 G114', platform, "'platform (node|bun)'");
+  check('G110 G111 G112 G113', platform, "'platform (node|browser|edge|bun)'");
+  const helpers = 'tree/l0/package-helpers/helpers.test.mjs';
+  check('G57', helpers, "'resource'");
+  check('G71', helpers, "'types all'");
+  check('G77', helpers, "'refresh all'");
+  check('G88', helpers, "'scheduler'");
+  check('G89', helpers, "'shared all'");
+  check('G90 G91', helpers, "'stores'");
+  const compiler = 'tree/l0/compiler-tools/compiler.test.mjs';
+  check('G43 G44', compiler, "'compiler plugin'");
+  check('G46 G48', compiler, "'compiler helpers'");
+  check('G87', compiler, "'compiler (entry|plugin)'");
+  const cache = 'tree/l0/request-cache/request-cache.test.mjs';
+  check('G8 G9 G32 G35 G170', cache, '');
+  check('G34', cache, "'cache and use on client'");
+  check('G26', cache, "'cache and use on server'");
+  for (const [index, kind] of ['reducer', 'deferred', 'optimistic', 'context'].entries()) {
+    check('G' + (index + 1), 'tree/l0/hook-dispatch/equality-conformance.test.mjs',
+      "'equality trace " + kind + '|' + kind + " trace rejects'");
+  }
+
+  for (const [id, profiles] of Object.entries({
+    G88: ['PostTask', 'NativeScheduler', 'MockControls'],
+    G91: ['StoreAdapters', 'SelectorMemo'],
+    G157: ['NativeSequence', 'NativeTransfer'],
+  })) {
+    const configs = lookup(id).filter(line => line.startsWith('Replay  pnpm check --only '));
+    expect(configs.map(line => basename(line, '.cfg')).sort(), id).toEqual(profiles.sort());
+  }
 });
 
 test('explain joins exact keys without merging owners, profiles or evidence runs', async () => {

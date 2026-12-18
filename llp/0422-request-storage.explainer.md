@@ -83,8 +83,13 @@ R-276 bounds the cases. R-277 records the private surface and R-278 the retry co
 
 Run `pnpm check --only RequestStorage --only PrivateFizz`. After
 `pnpm build react`, `pnpm build flight`, `pnpm build fizz` and
-`pnpm build fizz-platforms`, run `pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs`.
-The suite requires the current pin builds and Bun on PATH.
+`pnpm build fizz-platforms`, choose the matching replay.
+
+- B1 — `pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs -t 'platform'`
+- B2, B3 — `pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs -t 'private fb'`
+
+The platform replay includes the Bun and Flight targets. The private
+FB replay uses Node and the current platform build.
 
 <!-- Ruling records -->
 

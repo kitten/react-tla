@@ -97,7 +97,10 @@ and [R-259](#r-259) explains the timing difference.
 
 ## Verification and completion
 
-The workspace replay is `pnpm exec vitest run tree/l3/browser-host/browser.test.mjs`.
+Replay the relevant Chromium profile.
+
+- B1 — `pnpm exec vitest run tree/l3/browser-host/browser.test.mjs -t 'Chromium plugins'`
+- B2 — `pnpm exec vitest run tree/l3/browser-host/browser.test.mjs -t 'Chromium replay'`
 
 Run `pnpm check --only BrowserPlugins --only ReplaySchedule --only ReplaySchedule.alt --only DOMReplayBridge --only DOMReplayBridge.alt`.
 With the [browser setup](0416-fragment-browser.explainer.md#verification-and-completion)

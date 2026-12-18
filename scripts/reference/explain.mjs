@@ -21,6 +21,25 @@ const apiMaps = [
   'tree/l5/api-coverage/renderer-api-coverage.md',
 ];
 
+// A shared suite can cover several rules. Each recipe in a list names
+// its owners so unrelated tests and their build requirements stay out.
+function verificationReplays(text, key) {
+  const section = text.split(/^## Verification and completion$/m)[1]?.split(/^## /m, 1)[0] ?? '';
+  const lines = section.split('\n').filter(line => line.includes('`pnpm exec vitest run '));
+  const anchor = key.split('#')[1].toUpperCase();
+  const commands = [];
+  for (const line of lines) {
+    const owners = /^- (B\d+(?:, B\d+)*) — /.exec(line);
+    if (lines.length > 1 && !owners) throw new Error('Missing replay owners for ' + key);
+    if (owners && !owners[1].split(', ').includes(anchor)) continue;
+    const recipe = /`(pnpm exec vitest run [\w./-]+\.test\.mjs(?: -t (?:[\w.-]+|'[\w ().|-]+'))?)`/.exec(line);
+    if (!recipe) throw new Error('Invalid Vitest replay for ' + key);
+    commands.push(recipe[1]);
+  }
+  if (!commands.length) throw new Error('Missing Vitest replay for ' + key);
+  return commands;
+}
+
 function append(map, key, value) {
   if (!map.has(key)) map.set(key, []);
   map.get(key).push(value);
@@ -1049,12 +1068,7 @@ export async function proofLookup(options = {}) {
     const doc = docs.get(key.slice(0, 4));
     if (!rule || local(doc.file) !== file) throw new Error('Unknown coverage rule: ' + key);
     const commands = [...rule.suites, ...rule.props.flatMap(id => rows.get(id)?.commands ?? [])];
-    if (closed) {
-      const verification = doc.text.split(/^## Verification and completion$/m)[1]?.split(/^## /m, 1)[0] ?? '';
-      for (const [, command] of verification.matchAll(/`(pnpm exec vitest run [\w./-]+\.test\.mjs(?: -t [\w '.-]+)?)`/g)) {
-        commands.push(command);
-      }
-    }
+    if (closed) commands.push(...verificationReplays(doc.text, key));
     return commands;
   });
 
