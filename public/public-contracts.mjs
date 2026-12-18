@@ -162,6 +162,23 @@ function scanPublicBoundary(target) {
     return visible;
   }
 
+  // Track the operators visible at each use site. An importer can add
+  // a qualified operator under the same alias and re-export it.
+  const bindings = new Map();
+  for (const [name, definitions] of localSources) {
+    for (const match of definitions.matchAll(namedInstance)) {
+      const [, alias, target] = match;
+      if (!admitted(target)) continue;
+      const scope = localInstance(definitions, match) ? [name] : referencingLocalModules(name);
+      for (const mod of scope) {
+        if (!bindings.has(mod)) bindings.set(mod, new Map());
+        const aliases = bindings.get(mod);
+        if (!aliases.has(alias)) aliases.set(alias, new Set());
+        aliases.get(alias).add(target);
+      }
+    }
+  }
+
   const seen = new Set();
 
   // The six shipped models own their private helpers. Do not admit those
@@ -212,22 +229,18 @@ function scanPublicBoundary(target) {
       targetModule === 'ReconcilerContract' ? alias : declaration);
     assert.doesNotMatch(vocabulary, /\b(?:fibers?\w*|\w*Lanes?|reconciler\w*|workInProgress\w*|effectLists?|alternates?|hostConfig)\b/i,
       `Internal vocabulary in ${name}`);
-    for (const match of definitions.matchAll(namedInstance)) {
-      const [, alias, targetModule] = match;
-      const allowed = admitted(targetModule);
-      assert.ok(allowed, `Unexpected instance target: ${targetModule}${dependencyHint(targetModule)}`);
-      const joint = Object.hasOwn(jointGroups, targetModule);
-      const uses = joint && !localInstance(definitions, match)
-        ? [...referencingLocalModules(name)].filter(mod => mod === name ||
-          ![...localSources.get(mod).matchAll(namedInstance)].some(other => other[1] === alias))
-          .map(mod => localSources.get(mod)).join('\n')
-        : definitions;
-      if (joint) {
-        assert.doesNotMatch(uses, new RegExp(`\\b${alias}\\s*!\\s*\\w+\\s*!`), 'Private joint dependency');
+    for (const [, , targetModule] of definitions.matchAll(namedInstance)) {
+      assert.ok(admitted(targetModule), `Unexpected instance target: ${targetModule}${dependencyHint(targetModule)}`);
+    }
+    for (const [alias, targets] of bindings.get(name) ?? []) {
+      const names = [...targets];
+      if (names.some(target => Object.hasOwn(jointGroups, target))) {
+        assert.doesNotMatch(definitions, new RegExp(`\\b${alias}\\s*!\\s*\\w+\\s*!`), 'Private joint dependency');
       }
-      for (const [, operator] of uses.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+)`, 'g'))) {
-        assert.ok(allowed[1].includes(operator),
-          `Non-public relation: ${targetModule}!${operator}. Public relations: ${allowed[1].join(', ')}`);
+      const operators = names.flatMap(target => admitted(target)[1]);
+      for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+)`, 'g'))) {
+        assert.ok(operators.includes(operator),
+          `Non-public relation: ${names.join('/')}!${operator}. Public relations: ${operators.join(', ')}`);
       }
     }
     const withoutNamedInstances = definitions.replace(namedInstance, '');

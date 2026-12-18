@@ -165,3 +165,10 @@ declaring module. The scan remains conservative about name reuse there.
 MODEL-ERROR in the companion CLI test budget. The five-process check
 of full conformance IDs took 5,942 ms under suite load and 3,441 ms
 in a focused pass. It now uses the pairing suite's 20-second CLI budget.
+
+MODEL-ERROR in forwarding an additional binding. A middle module
+exporting the cache Reuse operator under the inherited hydration alias
+passed the solver, but its caller failed the audit. Resolve the admitted
+operators at each use site, including re-exports. The caller passes with
+the composition notice. A LOCAL cache binding does not export Reuse,
+and a nested private hydration helper remains inaccessible.

@@ -109,6 +109,17 @@ test('a LOCAL unnamed import can read the joint alias but does not re-export it'
     expect(audit).toThrow('Private joint dependency');
     writeFileSync(middle, bridge.replace('LOCAL INSTANCE', 'INSTANCE'));
     expect(audit().notices[0].id).toBe('multiContractComposition');
+    const exported = bridge.replace('LOCAL INSTANCE', 'INSTANCE')
+      .replace('====', 'Joint == INSTANCE CacheObservationEnvironment\n====');
+    writeFileSync(middle, exported);
+    const caller = '---- MODULE Caller ----\nEXTENDS Middle\n' +
+      'Sample == [deps |-> <<>>, memo |-> 0, callback |-> 0]\n' +
+      'Checked == Joint!Reuse(Sample,Sample,TRUE)\n====';
+    writeFileSync(file, caller);
+    expect(audit().notices[0].id).toBe('multiContractComposition');
+    writeFileSync(middle, exported.replace('Joint == INSTANCE', 'LOCAL Joint == INSTANCE'));
+    expect(audit).toThrow('HydrationOwnership!Reuse');
+    writeFileSync(middle, exported);
     writeFileSync(file, '---- MODULE Caller ----\nEXTENDS Middle\nReadPrivate == Joint!A!Listeners(committed, provisional, active)\n====');
     expect(audit).toThrow('Private joint dependency');
   });
