@@ -20,6 +20,29 @@ const controls = [
     property: 'CompletedTicket',
   },
   {
+    name: 'recapture a later cut at finish under the same IDs',
+    find: String.raw`  /\ P!Complete
+  /\ B!Offer(recorded', <<proposal>>)
+  /\ UNCHANGED <<Commit, Root, Effects, proposal, Origins>>`,
+    replace: String.raw`  /\ P!Complete
+  /\ LET later == Env!FrameFor(DOMAIN requests, StoreValue)
+         frame == IF proposal.applied # DOMAIN requests /\ Cardinality(Positions(later)) = span
+                  THEN later ELSE proposal
+     IN /\ proposal' = frame
+        /\ B!Offer(recorded', <<frame>>)
+  /\ UNCHANGED <<Commit, Root, Effects, Origins>>`,
+    property: 'FrozenProposal',
+    alsoSatisfies: ['CompletedTicket', 'SharedCycle'],
+  },
+  {
+    name: 'attach a valid incoming name at publication',
+    file: '../../../public/contracts/ReconcilerContract.tla',
+    find: String.raw`  /\ attached' = attached \cap Names(frame.children)`,
+    replace: String.raw`  /\ attached' = Names(frame.children)`,
+    property: 'AttachmentTiming',
+    alsoSatisfies: ['PublicationOwners', 'SharedCycle'],
+  },
+  {
     name: 'attach the discarded proposal',
     find: abortWrites,
     replace: abortWith(
@@ -45,6 +68,13 @@ const controls = [
       'paintOwner, requests, visible, attached, phase, painted, retired',
     ),
     property: 'EffectLog',
+  },
+  {
+    name: 'omit required layout cleanup on publication',
+    find: 'R!Publication(ClaimedFrame, MutationLog)',
+    replace: 'R!Publication(ClaimedFrame, <<>>)',
+    property: 'EffectLog',
+    alsoSatisfies: ['SharedCycle'],
   },
   {
     name: 'lose the passive debt when claiming',
@@ -91,11 +121,11 @@ const controls = [
 ];
 
 export default controls.flatMap(control => [
-  { ...control, file: 'RootComposition.tla', config: 'RootComposition.cfg' },
+  { file: 'RootComposition.tla', ...control, config: 'RootComposition.cfg' },
   {
+    file: 'RootComposition.tla',
     ...control,
     name: control.name + ' (alternate)',
-    file: 'RootComposition.tla',
     config: 'RootComposition.alt.cfg',
   },
 ]);

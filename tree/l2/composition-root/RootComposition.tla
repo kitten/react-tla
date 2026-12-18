@@ -139,6 +139,14 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(CommitService) /\ WF_vars(PaintStep)
 AttemptOf(id) == IF id = 0 THEN 0 ELSE owners[id]
 VisibleNames == R!Names(visible.children)
 
+RefName(name, names) == IF name \in names THEN "live" ELSE "clear"
+RefWindow == IF phase = "layout" THEN "await-layout" ELSE "settled"
+F(name) == INSTANCE EffectsRefsContract WITH published <- RefName(name, VisibleNames),
+             refValue <- RefName(name, attached), window <- RefWindow
+RefStep(name) ==
+  \/ (visible' # visible /\ F(name)!Publish(RefName(name, VisibleNames')))
+  \/ (phase = "layout" /\ phase' # "layout" /\ F(name)!Finish)
+
 \* @ref LLP 0462#b1 @source DERIVED
 CompletedTicket ==
   /\ ready # B!Empty =>
@@ -151,6 +159,9 @@ CompletedTicket ==
        /\ tree = NodeList(ClaimedFrame)
        /\ span = Len(tree)
 
+\* @ref LLP 0462#b1 @source DERIVED
+FrozenProposal == [][attempt' = attempt => UNCHANGED proposal]_vars
+
 \* @ref LLP 0462#b2 @source DERIVED
 PublicationOwners ==
   /\ Len(owners) = visible.id
@@ -160,6 +171,9 @@ PublicationOwners ==
   /\ layoutOwner = AttemptOf(layouts) /\ paintOwner = AttemptOf(painted)
   /\ attached \subseteq VisibleNames /\ attached \cap retired = {}
   /\ Window # "layout" => attached = VisibleNames
+
+\* @ref LLP 0462#b2 @source DERIVED
+AttachmentTiming == \A gen \in DOMAIN Word : F(<<gen, 1>>)!Behavior(RefStep(<<gen, 1>>))
 
 \* @ref LLP 0462#b2 @source DERIVED
 DiscardIsPrivate ==
