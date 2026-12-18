@@ -6,6 +6,8 @@
 
 ## Intent and status
 
+For the present disposition of each pair use the [coverage register](0476-composition-coverage.guide.md#register). The [three safety rulings and fairness replay](0468-composition-discharge.guide.md#r-395) apply to the archived experiments.
+
 This is the historical baseline for [Q116](0003-sources-and-rulings.explainer.md#q116). All source line numbers, profiles and open counts below describe the assessment revision. At the implementation baseline `651a1865`, the same 23 contracts have 16 environments including cache and scheduler. [0458](0458-joint-profiles.guide.md) supersedes the historical exemptions.
 
 Read-only assessment of `555bf0ffa1e719504704d3711ef828b3c467d567` · 18 December 2026
