@@ -46,6 +46,7 @@ Accumulate(value, actions) ==
 
 Body ==
   /\ h.pc = "hidden"
+  /\ ~h.shown /\ A!Display(h.modes, h.shown)
   /\ LET batch == IF h.receipt.callback.owner = h.owner THEN h.receipt.actions ELSE <<>>
          result == Accumulate(h.value, batch)
      IN h' = [h EXCEPT !.pc = "reveal", !.admitted = batch, !.value = result,
@@ -65,9 +66,12 @@ RetainedBatch ==
   /\ U!Mount(Argument, FALSE, <<>>, h.publications[1].value)
   /\ A!Display(h.modes, h.shown)
   /\ A!Lifetime(Key, Key, h.publications[1].owner, h.owner, {})
+  /\ (h.pc \in {"disconnect", "hidden", "reveal"} =>
+       /\ ~h.shown
+       /\ h.modes = [VisiblePath EXCEPT ![h.boundary] = "hidden"])
+  /\ (h.pc \in {"hidden", "reveal"} =>
+       A!Effects(TRUE, h.modes, h.disconnect.layout, h.disconnect.passive))
   /\ (h.pc \in {"hidden", "reveal", "done"} =>
-       /\ A!Effects(TRUE, [VisiblePath EXCEPT ![h.boundary] = "hidden"],
-                    h.disconnect.layout, h.disconnect.passive)
        /\ h.receipt.callback = [site |-> h.site, kind |-> "cleanup", owner |-> h.owner]
        /\ h.receipt.actions = h.input)
   /\ (h.pc # "done" => Len(h.publications) = 1)

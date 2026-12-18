@@ -25,9 +25,6 @@ export default [
       'ReplayLog("layout", "cleanup") \\o <<Mark("host", "publish", "none", 0, s.val)>>)' },
   { name: 'batch-admission-blocked', file, property: 'EnabledTurn',
     find: 's.pc = "admit"\n  /\\ LET work', replace: 'FALSE\n  /\\ LET work' },
-  { name: 'interfering-turn-can-starve-admission', file, property: 'Serviced',
-    find: ' \\/ Complete \\/ Admit\nSpec',
-    replace: ' \\/ Complete \\/ Admit\n' +
-      '        \\/ (s.pc = "admit" /\\ s\' = [s EXCEPT !.rawRef = IF @ = "clear" THEN "root" ELSE "clear"]\n' +
-      '            /\\ UNCHANGED <<ev, fv, iv, wv>>)\nSpec' },
+  { name: 'unfair-admission-stutters', file, property: 'Serviced', waitAt: 'admit',
+    find: 'WF_vars(Next)', replace: 'WF_vars(Next /\\ s.pc # "admit")' },
 ];
