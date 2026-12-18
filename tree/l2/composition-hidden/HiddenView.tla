@@ -158,6 +158,8 @@ PublicationHandoff ==
           ELSE /\ V!Allows(frame, frame', work.kind, Completion)
                /\ CASE frame'.view = "fallback" ->
                          /\ work.status = "blocked" /\ S!ShowFallback(Screen(frame), Screen(frame'))
+                         /\ frame.view # "fallback" /\ work.id = serial
+                         /\ hosts'.fallback = Fallback(serial)
                          /\ frame' = [frame EXCEPT !.view = "fallback"]
                       [] Completion ->
                          /\ work.owner = epoch
@@ -170,14 +172,16 @@ PublicationHandoff ==
 
 \* @ref LLP 0472#b6
 ReducerHandoff ==
-  [][IF Mutation /\ ~Retirement /\ Completion
-     THEN /\ frame'.value = work.value
-          /\ IF frame.identity = 0
-             THEN U!Mount(1, Lazy, work.calls, frame'.value)
-             ELSE /\ frame'.value = U!Fold(frame.value, work.batch)
-                  /\ (OrdinaryDispatch =>
-                        U!Dispatch("event", frame.value, work.batch, frame'.value,
-                                   work.entries, 1))
-     ELSE IF Retirement THEN frame'.value = 0
-     ELSE UNCHANGED frame.value]_vars
+  [][ /\ (work # NoWork /\ work' # NoWork => work'.batch = work.batch)
+      /\ IF Mutation /\ ~Retirement /\ Completion
+         THEN /\ frame'.value = work.value
+              /\ IF frame.identity = 0
+                 THEN U!Mount(1, Lazy, work.calls, frame'.value)
+                 ELSE /\ frame'.value = U!Fold(frame.value, work.batch)
+                      /\ (OrdinaryDispatch =>
+                            U!Dispatch("event", frame.value, work.batch, frame'.value,
+                                       work.entries, 1))
+         ELSE IF Retirement THEN frame'.value = 0
+         ELSE UNCHANGED frame.value
+    ]_vars
 ====
