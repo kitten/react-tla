@@ -11,6 +11,7 @@ export const ledgers = [
   'pin-refresh-bound-evidence.ndjson',
   'devtools-bound-evidence.ndjson',
   'library-contracts-bound-evidence.ndjson',
+  'composition-bound-evidence.ndjson',
 ];
 
 export const llpRef = /@ref LLP (\d{4})(?:#([\w-]+))?/g;

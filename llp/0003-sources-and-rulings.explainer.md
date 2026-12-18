@@ -561,8 +561,9 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-393](0457-trace-capture.guide.md#r-393),
 [R-394](0458-joint-profiles.guide.md#r-394),
 [R-395](0468-composition-discharge.guide.md#r-395),
-[R-396](0468-composition-discharge.guide.md#r-396), and
-[R-397](0468-composition-discharge.guide.md#r-397).
+[R-396](0468-composition-discharge.guide.md#r-396),
+[R-397](0468-composition-discharge.guide.md#r-397), and
+[R-398](0476-composition-coverage.guide.md#r-398).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -656,7 +657,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | REACT-BUG | 15 |
 | UNDOCUMENTED | 18 |
 | INTENDED | 69 |
-| Q69 checked bound | 97 |
+| Q69 checked bound | 98 |
 | MODEL-ERROR | 53 |
 | CONTRACT-VIOLATION | 5 |
 | Contract qualification | 4 |
@@ -664,7 +665,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **290** |
+| **Total** | **291** |
 
 ### REACT-BUG
 
@@ -884,6 +885,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-350](0441-compiler-helpers.explainer.md#r-350) | Compiler compatibility, guard control, diagnostics and read-only tracking. | Twelve states and four mutants across native and fallback storage. |
 | [R-354](0442-child-lifetime.explainer.md#r-354) | Local slot and parent matching. | Named short histories and a two-slot array comparison. |
 | [R-355](0442-child-lifetime.explainer.md#r-355) | Suspense replacement, return and late wakeup. | Two keys through five steps with retirement and publication checks. |
+| [R-398](0476-composition-coverage.guide.md#r-398) | Conditional pair callers. | Keep both profiles and their discriminating controls. |
 
 ### MODEL-ERROR
 

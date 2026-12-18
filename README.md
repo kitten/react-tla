@@ -615,6 +615,7 @@ for the caller assumptions and library examples.
 - [0466 · Fixed context readers across memo and root publication](llp/0466-composition-context.explainer.md)
 - [0467 · Replay cleanup, effects and reducer batch composition](llp/0467-composition-replay.explainer.md)
 - [0468 · Pair composition and publication cuts](llp/0468-composition-discharge.guide.md)
+- [0476 · Composition coverage and strict checks](llp/0476-composition-coverage.guide.md)
 
 ## Proof evidence
 
@@ -636,8 +637,9 @@ configured profile in the run records for
 [core React APIs](conformance/core-api-bound-evidence.ndjson),
 [element records and Flight scalar independence](conformance/element-and-scalar-bound-evidence.ndjson),
 [the React pin refresh](conformance/pin-refresh-bound-evidence.ndjson),
-[DevTools](conformance/devtools-bound-evidence.ndjson) and
-[library contracts](conformance/library-contracts-bound-evidence.ndjson).
+[DevTools](conformance/devtools-bound-evidence.ndjson),
+[library contracts](conformance/library-contracts-bound-evidence.ndjson) and
+[pair composition](conformance/composition-bound-evidence.ndjson).
 For the three UpdateQueue profiles, the pin refresh counts supersede the baseline counts under [R-158](llp/0010-update-queue.explainer.md#r-158).
 
 For a replay, use the arguments, checkout and pin in the owning LLP’s
