@@ -86,6 +86,26 @@ test('extending the joint caller does not expose private helpers through its ali
   });
 });
 
+test('a LOCAL unnamed import can read the joint alias but does not re-export it', () => {
+  withScratch('local-edge-', home => {
+    const p = jointProfile('HydrationOwnership');
+    const helper = stageProfile(home, p.module, p.source, p.config);
+    const middle = join(home, 'Middle.tla');
+    const file = join(home, 'Caller.tla');
+    const bridge = '---- MODULE Middle ----\nVARIABLES ' + p.variables.join(', ') +
+      '\nLOCAL INSTANCE ' + p.module + '\nRead == Joint!OwnedListener\n====';
+    writeFileSync(middle, bridge);
+    writeFileSync(file, '---- MODULE Caller ----\nEXTENDS Middle\nJoint == INSTANCE CacheObservationEnvironment\n' +
+      'Use(a,b) == Joint!Reuse(a,b,TRUE)\n====');
+    const audit = () => auditPublicBoundary([file, middle, helper], {declaredPremises:[...p.premises, 'cacheStableInputs']});
+    expect(audit().notices[0].id).toBe('multiContractComposition');
+    writeFileSync(middle, bridge.replace('Joint!OwnedListener', 'Joint!A!Listeners(committed, provisional, active)'));
+    expect(audit).toThrow('Private joint dependency');
+    writeFileSync(middle, bridge.replace('LOCAL INSTANCE', 'INSTANCE'));
+    expect(audit).toThrow('HydrationOwnership!Reuse');
+  });
+});
+
 test('composition counts environment instances even without distinct underlying contracts', () => {
   withScratch('environment-count-', home => {
     const caller = join(home, 'Caller.tla');

@@ -131,25 +131,24 @@ function scanPublicBoundary(target) {
     localSources.set(name, definitions);
   }
   for (const [name, definitions] of localSources) {
-    localImports.set(
-      name,
-      new Set(moduleImports(definitions).filter(dep => localSources.has(dep) && dep !== name)),
-    );
+    const exported = new Set(moduleImports(definitions.replace(/\bLOCAL\s+INSTANCE\s+\w+/g, ' ')));
+    for (const dependency of moduleImports(definitions)) {
+      if (!localSources.has(dependency) || dependency === name) continue;
+      if (!localImports.has(dependency)) localImports.set(dependency, new Map());
+      localImports.get(dependency).set(name, exported.has(dependency));
+    }
   }
 
   function referencingLocalModules(declaring) {
-    const group = new Set([declaring]);
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const [mod, deps] of localImports) {
-        if (!group.has(mod) && [...deps].some(dep => group.has(dep))) {
-          group.add(mod);
-          changed = true;
-        }
+    const visible = new Set([declaring]);
+    const exported = new Set([declaring]);
+    for (const owner of exported) {
+      for (const [importer, reexports] of localImports.get(owner) ?? []) {
+        visible.add(importer);
+        if (reexports) exported.add(importer);
       }
     }
-    return group;
+    return visible;
   }
 
   const seen = new Set();

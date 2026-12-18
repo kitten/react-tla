@@ -148,3 +148,9 @@ its alias. The solver accepted an importer reusing that name for the
 cache environment, but the inherited scan rejected the cache call.
 The importer now receives the composition notice. Private helper access
 inside the declaring module still fails.
+
+MODEL-ERROR in the three-module variant. A middle module using LOCAL
+INSTANCE could see the hydration alias, but its importer could not.
+The audit followed that edge too far and rejected an unrelated cache
+alias. The corrected scan stops at the middle module, where it still
+rejects private access. Removing LOCAL restores the inherited check.
