@@ -49,6 +49,12 @@ const admitted = name => (Object.hasOwn(contracts, name)
   ? contracts[name]
   : Object.hasOwn(environments, name) ? environments[name] : null);
 
+function dependencyHint(name) {
+  return name === 'UseReducerBailout'
+    ? '. For audited reducer equivalence, use UseReducerContract!Mount and !Dispatch (react-tla/contracts/use-reducer.tla).'
+    : '';
+}
+
 const namedInstance = /\b(\w+)\s*==\s*INSTANCE\s+(\w+)/g;
 
 export function checkPublicBoundary(target = library) {
@@ -73,7 +79,7 @@ export function checkPublicBoundary(target = library) {
     if (standard.has(name) || seen.has(name)) return;
     seen.add(name);
     const entry = admitted(name);
-    assert.ok(local.has(name) || Boolean(entry), `Non-public dependency: ${name}`);
+    assert.ok(local.has(name) || Boolean(entry), `Non-public dependency: ${name}${dependencyHint(name)}`);
     let source;
     if (local.has(name)) {
       const file = resolve(local.get(name));
@@ -99,7 +105,7 @@ export function checkPublicBoundary(target = library) {
       `Internal vocabulary in ${name}`);
     for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
       const allowed = admitted(targetModule);
-      assert.ok(allowed, `Unexpected instance target: ${targetModule}`);
+      assert.ok(allowed, `Unexpected instance target: ${targetModule}${dependencyHint(targetModule)}`);
       for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+)`, 'g'))) {
         assert.ok(allowed[1].includes(operator),
           `Non-public relation: ${targetModule}!${operator}. Public relations: ${allowed[1].join(', ')}`);

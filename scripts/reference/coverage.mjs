@@ -28,6 +28,7 @@ export function coverageIndex(lines, workspace, ruleCommands) {
   const index = new Map();
   const groups = new Map();
   const apiGaps = new Map();
+  const identity = [];
   for (const [name, { fields, source }] of packages) {
     const [, entry, scope] = fields;
     index.set(name, [
@@ -56,6 +57,7 @@ export function coverageIndex(lines, workspace, ruleCommands) {
       keys.add(key);
       for (const command of ruleCommands(key, file, disposition === 'closed')) commands.add(command);
     }
+    if (group === 'identity') identity.push(id + '  ' + plain(gap) + ' · ' + plain(why));
     const checks = [...commands].map((command) => 'Replay  ' + command);
     if (checks.length && !workspace)
       checks.unshift('Run replays in the react-tla workspace.');
@@ -100,5 +102,5 @@ export function coverageIndex(lines, workspace, ruleCommands) {
     'Open a package with ' + explain + ' react-devtools-core',
     ...packages.keys(),
   ]);
-  return { index, apiGaps };
+  return { index, apiGaps, identity };
 }

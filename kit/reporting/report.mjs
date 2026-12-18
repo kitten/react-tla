@@ -415,7 +415,10 @@ export async function runReport(args, { gate = false, repoRoot = root } = {}) {
     for (const index of failAdjudicationFor(unexpected, checks).unexpectedFailIndices) {
       const check = checks[index];
       const proof = checkProof(check.id);
-      if (proof) check.proof = { llp: proof.llp, key: check.failedRule ?? proof.key };
+      if (proof) {
+        const key = proof.area === 'render-commit' && check.failedRule === '0040#b4' ? check.failedRule : proof.key;
+        check.proof = { llp: proof.llp, key };
+      }
     }
   }
   if (writeReports && clean) await writeCommittedReports(reports);

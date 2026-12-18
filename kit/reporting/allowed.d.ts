@@ -14,6 +14,7 @@ export interface CheckRow {
   status: 'PASS' | 'FAIL' | 'SKIP' | 'INFO';
   ruling?: string;
   proof?: { llp: string; key: string };
+  failedRule?: string;
   finding?: string;
   counterexamples?: readonly Record<string, unknown>[];
   [key: string]: unknown;

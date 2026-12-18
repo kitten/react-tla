@@ -362,6 +362,9 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
         '',
       ].join('\n'));
       expect(() => checkPublicBoundary(dir), nonPublic).toThrow(`Non-public dependency: ${nonPublic}`);
+      if (nonPublic === 'UseReducerBailout') {
+        expect(() => checkPublicBoundary(dir)).toThrow('react-tla/contracts/use-reducer.tla');
+      }
     }
 
     // StrictMode.tla also depends on non-public RenderPhaseContract and EffectsContract.

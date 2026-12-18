@@ -383,6 +383,8 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
     `  Run  pnpm exec react-tla ${command}`,
     ...(['useLayoutEffect', 'flushSync'].includes(name) ? ['  Layout flushSync  0407#b2 · DOMEntry#FlushCallback'] : []),
     ...(name === 'useEffect' ? passiveReplay : []),
+    ...(['Activity', 'Fragment', 'lazy', 'memo', 'createPortal'].includes(name)
+      ? ['  Identity  pnpm exec react-tla explain key'] : []),
     ...(name === 'Suspense' ? ['  Replacement  pnpm exec react-tla check --only l2/reconciler/ChildLifetimeSuspense.cfg'] : []),
     ...gapLinks,
     '',
@@ -1083,7 +1085,7 @@ export async function proofLookup(options = {}) {
   const rulingEntries = rulingIndex(rulings, docs, byRuling);
   const operatorEntries = operatorIndex(docs, catalogue, cfgCache, rows, categories);
 
-  const { index: coverage, apiGaps } = coverageIndex(lines, options.workspace, (key, file, closed) => {
+  const { index: coverage, apiGaps, identity: identityCases } = coverageIndex(lines, options.workspace, (key, file, closed) => {
     const rule = rules.get(key);
     const doc = docs.get(key.slice(0, 4));
     if (!rule || local(doc.file) !== file) throw new Error('Unknown coverage rule: ' + key);
@@ -1158,8 +1160,8 @@ export async function proofLookup(options = {}) {
     '          nested Suspense shell selection or state guarantees for duplicate keys.',
     '  Related  0025#b2 keyed siblings · 0316#b1 normalization · 0410#b3 experimental optimisticKey',
     '           0023#b6 error boundaries · Key (capital K) Flow declaration only',
-    ...[...coverage.values()].filter(([title]) => title.startsWith('Gap  ') && title.includes(' · identity · '))
-      .map(([title, scope, basis]) => title.split('  ')[1].split(' ')[0] + '  ' + scope.slice(7) + ' · ' + basis.slice(7)),
+    ...identityCases,
+    '  Release  NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l2/reconciler/observe-lifetime.mjs release production',
     '  Inspect  pnpm exec react-tla explain coverage/identity',
   ];
   const guides = new Map([

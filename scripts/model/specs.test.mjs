@@ -426,7 +426,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   const fixture = execBin(['explain', 'rebase']);
   expect(fixture).toMatchObject({ status: 1, stdout: '', stderr: expect.stringContaining("explain '0010#b4'") });
 
-  for (const leaf of ['strict-mode', 'update-queue']) {
+  for (const leaf of ['strict-mode', 'update-queue', 'render-commit']) {
     const conf = execBin([
       'conformance', '--source', 'release', '--mode', 'production', '--host', 'mutation', '--leaf', leaf,
     ]);
@@ -434,6 +434,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     const parsed = JSON.parse(conf.stdout);
     expect(parsed.summary.unexpectedFails).toBe(0);
     expect(parsed.summary.passed).toBeGreaterThan(0);
+    if (leaf === 'render-commit') expect(parsed.summary.passed).toBe(8);
   }
 
   const llpRefs = execBin(['check', 'llp-refs']);
@@ -538,4 +539,20 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     cwd: consumer, encoding: 'utf8', timeout: 30_000,
   });
   expect(tsRes.status, tsRes.stdout + tsRes.stderr).toBe(0);
-}, 120_000);
+
+  // Only the live comparison gets the caller's release packages.
+  const flight = spawnSync('pnpm', ['add', '--store-dir', join(repoRoot, '.react/pnpm-store'),
+    'react@19.3.1', 'react-dom@19.3.1', 'react-server-dom-webpack@19.3.1'], {
+    cwd: consumer, encoding: 'utf8', timeout: 60_000,
+  });
+  expect(flight.status, flight.stderr).toBe(0);
+  const comparison = execBin(['compare-flight', join(repoRoot, '.react')]);
+  expect(comparison.status, comparison.stderr).toBe(0);
+  const { pin, reports } = JSON.parse(comparison.stdout);
+  expect(pin).toBe(read(join(installedRoot, 'react.sha')).trim());
+  expect(reports.map(report => [report.mode, report.source,
+    report.strings.find(row => row.name === 'large-lone').lastUnit])).toEqual([
+    ['development', 'main', 0xd800], ['development', 'release', 0xfffd],
+    ['production', 'main', 0xd800], ['production', 'release', 0xfffd],
+  ]);
+}, 150_000);

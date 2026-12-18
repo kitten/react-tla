@@ -519,7 +519,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
     '  Scope  Ordered client update replay and rebase. Object.is dispatch without an eager return, including NaN and signed zero, render-phase restart, initializer and dispatcher edges.',
     '  Public contract  UpdateQueueContract, UseReducerContract',
     '  Standard environment  UpdateQueueEnvironment, UpdateQueueClassSelection',
-    expect.stringMatching(/^  Evidence  12 rules · \d+ rulings · 19 profiles checked at bounds$/),
+    '  Evidence  12 rules · 9 rulings · 19 profiles checked at bounds',
     '  Run  pnpm exec react-tla check --only l0/hook-dispatch/UseReducerBailout.cfg',
     '  Gap  pnpm exec react-tla explain G1',
     '',
