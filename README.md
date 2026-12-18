@@ -123,7 +123,9 @@ Other keys include a React API name, public module name,
 contract or environment operator (`Module#Operator`), LLP rule
 (`NNNN#bN`), model property (`Module#Property` or repo-relative path),
 ruling ID (`R-NNN`), decision ID (`QNN`), Flight case ID or full conformance
-check ID. Try `pnpm exec react-tla explain StoreAttemptEnvironment` and
+check ID. Pass any printed `Export` path directly to `explain`, for example
+`pnpm exec react-tla explain react-tla/contracts/context.tla`.
+Try `pnpm exec react-tla explain StoreAttemptEnvironment` and
 `pnpm exec react-tla explain StoreAttemptEnvironment#Review`. When one
 admitted relation is also a checked property, both views appear together.
 Other ambiguous keys are rejected.

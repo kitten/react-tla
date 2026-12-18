@@ -543,8 +543,9 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-383](0451-commit-observations.explainer.md#r-383),
 [R-384](0452-lifetime-history.explainer.md#r-384),
 [R-385](0453-hook-observations.explainer.md#r-385),
-[R-386](0454-packed-verification.guide.md#r-386), and
-[R-387](0454-packed-verification.guide.md#r-387).
+[R-386](0454-packed-verification.guide.md#r-386),
+[R-387](0454-packed-verification.guide.md#r-387), and
+[R-388](0454-packed-verification.guide.md#r-388).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -639,14 +640,14 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | UNDOCUMENTED | 18 |
 | INTENDED | 66 |
 | Q69 checked bound | 97 |
-| MODEL-ERROR | 46 |
+| MODEL-ERROR | 47 |
 | CONTRACT-VIOLATION | 5 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **280** |
+| **Total** | **281** |
 
 ### REACT-BUG
 
@@ -914,6 +915,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-379](0450-evidence.guide.md#r-379) | Unrelated replay and duplicate bounds. | Report advisory correspondence separately from the verdict. |
 | [R-386](0454-packed-verification.guide.md#r-386) | Incomplete StrictMode replay window. | Require the reconnect sample and setup trace together. |
 | [R-387](0454-packed-verification.guide.md#r-387) | Public relation lookup. | Combine evidence for one definition and resolve environment operators. |
+| [R-388](0454-packed-verification.guide.md#r-388) | Package export lookup and profile staging. | Resolve printed exports and reuse identical staged files. |
 
 ### CONTRACT-VIOLATION
 

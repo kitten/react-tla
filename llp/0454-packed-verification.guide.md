@@ -29,6 +29,17 @@ encoding, promotion of the six internal groups and discharging the
 composition premise. The [group inventory](0451-commit-observations.explainer.md#r-383)
 supplies no such waiver.
 
+### Draft 4, grading consequences
+
+In round 4, iteration 1A task 5, adding an unrelated counter replay
+and a configuration-free copy of the pristine run to GoodHistory
+changed the evidence label from `model only` to `model + real trace replay`.
+The verdict stayed `checked at bounds`. The correspondence report
+flagged the unmatched replay and duplicate output and counted one
+distinct bound. Whether those warnings should change the label,
+profile count, caveats or verdict remains open. See
+[R-379](0450-evidence.guide.md#r-379) for the current advisory scope.
+
 ## Round 4
 
 The staged archive at `cc97a08e` ran in isolated consumer projects.
@@ -83,3 +94,19 @@ environment as local code and supplying a list of premise objects all
 failed before a valid check. Use homogeneous tokens, load dependencies
 with `moduleLibraries`, audit the caller files and give premise IDs or
 a map of justifications. The installed example uses this procedure.
+
+## R-388
+
+MODEL-ERROR in two consumer entry points. The context module printed
+`react-tla/contracts/context.tla` as its export, but copying that value
+into `explain` returned an unknown proof. The lookup now indexes the same
+module summary under its exact package export. The sweep checks every
+listed contract and environment against the package manifest.
+
+An empty directory supplied by `withScratch` also raised `EEXIST`
+before `stageProfile` wrote a file. Staging now creates missing targets
+and reuses byte-identical ones. A conflicting model, configuration or
+helper still raises `EEXIST` and identifies the path. The controls stage
+the same profile twice and check that an existing conflict prevents
+adding any missing files. Use a separate directory for each different
+profile to keep the evidence independent.

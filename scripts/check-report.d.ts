@@ -134,6 +134,7 @@ export const temporalCheck: RegExp;
 export const completed: RegExp;
 
 export function namedViolation(property: string, kinds?: string): RegExp;
+/** Reuse identical files and create missing ones. A conflicting target raises EEXIST. */
 export function stageProfile(
   dir: string,
   name: string,

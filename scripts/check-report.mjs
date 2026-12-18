@@ -1,9 +1,9 @@
 import {correspondence} from './evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { reactTlaRevision as readRevision, recordedTraceOrigin } from '../kit/host-replay.mjs';
 import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from '../kit/replay-validation.mjs';
 import { normalizeDeclaredPremises } from '../public/declared-premises.mjs';
@@ -125,13 +125,23 @@ export const namedViolation = (property, kinds = 'Invariant|Temporal property') 
   new RegExp('^Error: (' + kinds + ') ' + property + ' (is|was) violated', 'm');
 
 export function stageProfile(dir, name, source, config, helpers = {}) {
-  mkdirSync(dirname(dir), { recursive: true });
-  mkdirSync(dir);
-  const file = join(dir, name + '.tla');
-  writeFileSync(file, source);
-  for (const [path, text] of Object.entries(helpers)) writeFileSync(join(dir, path), text);
-  writeFileSync(join(dir, name + '.cfg'), config);
-  return file;
+  mkdirSync(dir, { recursive: true });
+  const files = [[name + '.tla', source], [name + '.cfg', config], ...Object.entries(helpers)];
+  const pending = new Map();
+  // Check the complete profile before adding files to an existing directory.
+  for (const [filename, content] of files) {
+    const path = join(dir, filename);
+    const existing = lstatSync(path, { throwIfNoEntry: false });
+    if (existing || pending.has(path)) {
+      const bytes = pending.get(path) ?? (existing.isFile() && readFileSync(path));
+      if (bytes && bytes.equals(Buffer.from(content))) continue;
+      const error = new Error(`EEXIST: stageProfile cannot replace ${path}. Use a fresh directory for a different profile.`);
+      throw Object.assign(error, { code: 'EEXIST', path });
+    }
+    pending.set(path, Buffer.from(content));
+  }
+  for (const [path, bytes] of pending) writeFileSync(path, bytes, { flag: 'wx' });
+  return join(dir, name + '.tla');
 }
 
 export function reportProfile(dir, result, label, status, property, {

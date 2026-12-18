@@ -690,10 +690,13 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
 
 test('explain resolves every audited module and relation, including properties that callers can use', async () => {
   const lookup = await proofLookup();
+  const exports = new Set();
   for (const [name, [, operators]] of Object.entries({ ...contracts, ...environments })) {
     const summary = lookup(name);
     expect(summary).toContain('Admitted relations  ' + operators.join(', '));
-    expect(summary.join('\n')).toContain('Export  react-tla/');
+    const exportPath = summary.find(line => line.startsWith('Export  ')).slice('Export  '.length);
+    expect(lookup(exportPath), exportPath).toEqual(summary);
+    exports.add(exportPath);
     if (Object.hasOwn(environments, name)) {
       expect(summary.join('\n')).toContain('Example caller  pnpm exec react-tla check --only ');
     }
@@ -701,10 +704,15 @@ test('explain resolves every audited module and relation, including properties t
       const key = name + '#' + op;
       const result = lookup(key);
       expect(result[0], key).toMatch(/^Operator  /);
+      expect(result).toContain('Export  ' + exportPath);
       const path = result[0].split('  ')[2].split(':')[0];
       expect(lookup(path + '#' + op), key).toEqual(result);
     }
   }
+  const manifest = JSON.parse(read('package.json'));
+  expect(exports).toEqual(new Set(Object.keys(manifest.exports)
+    .filter(key => /^\.\/(contracts|environments)\//.test(key))
+    .map(key => 'react-tla' + key.slice(1))));
   expect(lookup('ContextContract#ReadsNearest').join('\n')).toContain('ContextContract.cfg');
 });
 

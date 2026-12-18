@@ -86,7 +86,7 @@ pnpm exec react-tla conformance --adapter ./adapter.mjs --adapter-version 19.3.1
 
 ## Verify a library against a public contract
 
-Look up a module with `pnpm exec react-tla explain StoreAttemptEnvironment` or add a relation, for example `pnpm exec react-tla explain StoreAttemptEnvironment#Review`. An example caller shows how to use the module. Check its configuration for the specific properties it checks.
+Look up a module with `pnpm exec react-tla explain StoreAttemptEnvironment` or paste its printed export path into `pnpm exec react-tla explain react-tla/environments/store-attempt.tla`. For one relation use `pnpm exec react-tla explain StoreAttemptEnvironment#Review`. An example caller shows how to use the module. Check its configuration for the specific properties it checks.
 
 Use a named TLA+ instance. The audit admits only the following relations for each import. See `react-tla/contract-catalogue.json` or [LLP 0331](../../llp/0331-contract-catalogue.guide.md) for signatures and limits.
 
@@ -231,6 +231,8 @@ withScratch('rtla-skill-', (dir) => {
 });
 JS
 ```
+
+`stageProfile` accepts an existing scratch directory, creates missing files and reuses byte-identical model, configuration and helper files. If a target differs, `EEXIST` names the conflict. Use separate directories for the pristine run, faults, witnesses and other bounds so each run keeps its evidence.
 
 Audit your model and its local helpers. The example uses `moduleLibraries` to locate installed contracts and their dependencies, including those imported by environments. Adding package copies to `modelFiles` can shadow the public modules. List premise IDs as strings or provide a record of justifications, for example `declaredPremises: {multiContractComposition: 'Both observations refer to the same visible commit.'}`.
 

@@ -407,6 +407,8 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     ['useState', 'Summary  useState'],
     ['coverage', 'Browse  pnpm exec react-tla explain coverage/packages'],
     ['useReducer', 'export: react-tla/environments/update-queue.tla'],
+    ['react-tla/contracts/context.tla', 'Public contract  ContextContract'],
+    ['react-tla/environments/store-attempt.tla', 'Standard environment  StoreAttemptEnvironment'],
     ['ExternalStoreContract#PublicRead', 'public/contracts/ExternalStoreContract.tla#PublicRead'],
     ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],
     ['FlightCollectionRowBoundary#Publication', 'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#Publication'],

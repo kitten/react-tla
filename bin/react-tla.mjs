@@ -56,6 +56,7 @@ export const explainUsage = `Usage:
 Read-only lookup for one exact, case-sensitive key (no lookup flags):
   Coverage              coverage, coverage/devtools, coverage/packages, G61, react-devtools-core
   API name              useState, useReducer, Suspense, StrictMode, ...
+  Public module         ContextContract, react-tla/contracts/context.tla
   LLP rule              0329#b1, 0010#b7, ...
   Model property        SelectorStore#FreshSelection, tree/.../Module.tla#Prop
   Contract operator     UpdateQueueContract#Publish, SuspenseContract#ShowContent

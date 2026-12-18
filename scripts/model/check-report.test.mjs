@@ -639,3 +639,30 @@ test('stageProfile creates missing parents and protects an existing profile', ()
     expect(readFileSync(file, 'utf8')).toBe('first');
   });
 });
+
+test('stageProfile reuses an existing scratch directory and byte-identical helper files', () => {
+  withScratch('rtla-restage-', dir => {
+    const helper = join(dir, 'Helper.tla');
+    writeFileSync(helper, 'helper');
+    const file = stageProfile(dir, 'Sample', 'first', 'cfg', { 'Helper.tla': new TextEncoder().encode('helper') });
+    expect(file).toBe(join(dir, 'Sample.tla'));
+    expect(stageProfile(dir, 'Sample', 'first', 'cfg', { 'Helper.tla': 'helper' })).toBe(file);
+    expect(readFileSync(file, 'utf8')).toBe('first');
+    expect(readFileSync(join(dir, 'Sample.cfg'), 'utf8')).toBe('cfg');
+    expect(readFileSync(helper, 'utf8')).toBe('helper');
+  });
+});
+
+test('stageProfile reports the conflicting path before adding any missing files', () => {
+  withScratch('rtla-conflict-', dir => {
+    for (const path of ['Sample.cfg', 'Helper.tla']) {
+      const home = join(dir, path + '-case');
+      mkdirSync(home);
+      writeFileSync(join(home, path), 'original');
+      const stage = () => stageProfile(home, 'Sample', 'source', 'cfg', { 'Helper.tla': 'changed' });
+      expect(stage).toThrow(/EEXIST: stageProfile cannot replace .* Use a fresh directory/);
+      expect(readdirSync(home)).toEqual([path]);
+      expect(readFileSync(join(home, path), 'utf8')).toBe('original');
+    }
+  });
+});

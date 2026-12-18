@@ -926,6 +926,7 @@ function indexPublicModules(entries, specs, tlaCache) {
       ...(callers.get(name) ?? []).map(cfg => 'Example caller  pnpm exec react-tla check ' + profileSelector(cfg)),
     ];
     entries.set(name, summary);
+    entries.set(file, summary);
     if (!environment) continue;
     const path = 'public/environments/' + name + '.tla';
     const source = lines(path);
