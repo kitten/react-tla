@@ -49,6 +49,11 @@ export function apiSurface(snapshot = surface) {
     assert(!apis.has(key), 'Duplicate API ' + key);
     const aliases = new Set([key,name]);
     if (qualifier[entry]) aliases.add(qualifier[entry] + '.' + name);
+    if (entry === 'react') {
+      const paths = {I:'index',F:'index.development',D:'index.experimental.development',P:'index.experimental',
+        TD:'index.stable.development',TP:'index.stable',FB:'index.fb',S:'react.react-server'};
+      for (const fork of forks) if (paths[fork]) aliases.add('react/' + paths[fork] + '.' + name);
+    }
     if (entry.startsWith('react-server-dom-webpack/')) {
       aliases.add(entry.replace(/\.(node|browser|edge)$/,'') + '.' + name);
       aliases.add('Flight.' + name);
@@ -59,6 +64,9 @@ export function apiSurface(snapshot = surface) {
     const observed = snapshot.runtime.filter(row => row.entries[entry]?.includes(name))
       .map(({channel,condition,mode}) => ({channel,condition,mode}));
     const record = {key,entry,name,aliases:[...aliases],forks,condition:conditions(entry),source,
+      sourceVersion:snapshot.pin,release:snapshot.release,
+      availability:observed.some(row=>row.channel==='release') ? 'sampled release' :
+        observed.some(row=>row.channel==='pin') ? 'sampled pin only' : 'source inventory only',
       rules,scope,rulings,observed,disposition,fields:[]};
     apis.set(key,record);
   }

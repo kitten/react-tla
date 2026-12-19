@@ -4,6 +4,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkProofIndex, conformanceHints } from '../../kit/reporting/proof.mjs';
 import { flightCases, traceCommands } from '../flight/command.mjs';
 import { contracts as publicContracts, environments, jointGroups, jointProfile, operatorPremises } from '../../public/public-contracts.mjs';
+import { shellCommand } from './discovery.mjs';
+import { bindNavigation, navigationFor } from './navigation.mjs';
 import { coverageIndex } from './coverage.mjs';
 import { ledgers, loadLLPs, propertyRefs } from './llps.mjs';
 import { annotation, configuredSpecs, filesUnder, isManualConfig, moduleImports, publicDir, read, readConfig } from '../specs.mjs';
@@ -947,13 +949,14 @@ function recordedRuns() {
   for (const name of ledgers) {
     const file = 'conformance/' + name;
     for (const [i, line] of lines(file).entries()) {
-      const { cfg, verdict, status, property, generated, distinct, ruling } = JSON.parse(line);
+      const record = JSON.parse(line);
+      const { cfg, verdict, status, property, generated, distinct, ruling } = record;
       const counts = `${generated} generated, ${distinct} distinct`;
       const outcome = `${verdict}${property ? ' ' + property : ''} exit ${status}`;
       const run = `${outcome}  ${counts}${ruling ? ' ' + ruling : ''}  ${file}:${i + 1}`;
       const profile = cfg.replace(/^docs\/support\/flight-collection-row-boundary\/actual\.cfg(?=$|#(?:identity|registered)$)/,
         'conformance/flight/flight-collection-row-boundary/actual.cfg');
-      append(evidence, profile, { run, property });
+      append(evidence, profile, { run, property, record, ledger:file });
     }
   }
   return evidence;
@@ -1411,7 +1414,18 @@ export async function proofLookup(options = {}) {
       matches.push({ kind: 'ruling', lines: rulingEntries.get(key) });
     }
 
-    if (!matches.length) return;
+    if (!matches.length) {
+      if (retired.has(key)) return;
+      const index = navigationFor(lookup);
+      const ids = index.exact(key);
+      if (!ids.length) return;
+      return ids.flatMap(id => {
+        const {kind,title,scope,path,disposition} = index.nodes.get(id);
+        return [kind + '  ' + title, ...(scope ? ['Scope  ' + scope] : []),
+          ...(path ? ['Source  ' + path] : []), ...(disposition ? ['Disposition  ' + disposition] : []),
+          'Explore  ' + shellCommand(['pnpm','exec','react-tla','explain',id,'--walk'])];
+      });
+    }
     if (matches.length > 1) {
       throw new Error(`Ambiguous proof key: ${key} (matches ${matches.map(m => m.kind).join(', ')})`);
     }
@@ -1435,5 +1449,10 @@ export async function proofLookup(options = {}) {
     if (near.length) message.push(`Did you mean: ${near.join(', ')}?`);
     return [...message, keyKinds].join('\n');
   };
+  const { modelCatalogue } = await import('../model/assets.mjs');
+  bindNavigation(lookup, {modelCatalogue,editDistance,categoryAliases,categoryNames,docs,rules,rows,categories,coverage,catalogue,specs,tlaByName,dependencies,
+    operatorPremises,checkProof,flightCases,citations,lines,table,local,evidence,retired,guides,operatorEntries,
+    configs:path => readCfgMeta(path,cfgCache).constants,
+  });
   return lookup;
 }
