@@ -9,6 +9,13 @@
 - [R-092 — Flight can leave a cyclic Map entry pointing to null after the stream ends](../../docs/support/react-bug-r092-draft.md)
 - [R-093 — Flight splits a shared Map or Set when the bare promise settles first](../../docs/support/react-bug-r093-draft.md)
 - [R-096 — Early demand can replace repeated Blob and FormData values with null in Flight](../../docs/support/react-bug-r096-draft.md)
+- [R-100 — Flight Node client can detach a sibling Uint8Array while decoding a byte stream](../../docs/support/react-bug-r100-draft.md)
+
+**Renderer identity and selectors**
+
+- [R-207 — Formatting an unmatched :has test selector exhausts the stack](../../docs/support/react-bug-r207-draft.md)
+- [R-237 — An optimistic list row loses its state when its canonical key moves](../../docs/support/react-bug-r237-draft.md)
+- [R-250 — Fragment position reports containment through an unrelated portal target](../../docs/support/react-bug-r250-draft.md)
 
 **Experimental scheduling, JSX and server behavior**
 
