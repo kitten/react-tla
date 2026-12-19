@@ -9,21 +9,40 @@ import { ledgers } from '../reference/llps.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const source = path => readFileSync(join(root, path), 'utf8');
-const driver = /(?:^|[\s`])(scripts\/(?:check-flight-[\w.-]+|run-flight\.mjs|[\w.-]+\.cfg))\b|(?:--java\s+\d+|java\s+[^`\n]*tla2tools\.jar)|\b(?:until [^\n]{1,50} lands|in the next round|next free (?:question|ruling)|plan\.md|round \d+ (?:task|plan|handoff))\b/i;
-const decision = /(?<![$\w])Q[1-9]\d*\b/;
+// A wire Map tag starts with a dollar. The proof also has two local indices
+// and the ordinary identity example names its two concrete promise sites.
+const decision = /(?<![$\w])q[-#]?\d+[a-z]?\b/gi;
+const planning = /\b(?:plans?|rounds?|sprints?|threads?|milestones?|phases?)(?:[._-]|[ \t]*#?[ \t]*)\d+[a-z]?\b|\b(?:ordinal|task)\s*(?:#\s*\d+|\d{2,})\b|\b(?:review|audit|task|thread|planning) ordinal\b|\bphase[ -][A-Z]\b|\b(?:todo|review|audit|fix) (?:task|round) #?\d+\b|\b(?:plan|planning|decisions)\.md\b|\b(?:driver|coordinator) (?:call|decision|asked|ruled|approved|said)\b|\b(?:next free (?:question|ruling)|in the next\s+round|until\s+[^\n]{1,50} lands|planning\s+task|round\s+handoff|task\s+burndown)\b|\b(?:t\d+u|P\d+\.\d+|P1[0-9]|S\d\d-\d\d)\b|t3-thread:\/\//gi;
+const retired = /\bscripts\/(?:check-flight-[\w.-]+|run-flight\.mjs|[\w.-]+\.cfg)\b|--java\s+\d+|java\s+[^\n`]*tla2tools\.jar/gi;
+
+function technical(file, line) {
+  if (file === 'pnpm-lock.yaml') return line.replace(/sha512-[a-zA-Z0-9+/=]+/g, '');
+  if (file.endsWith('/FlightEntryTransportProof.tla')) {
+    const offset = line.indexOf('\\*');
+    const end = offset < 0 ? line.length : offset;
+    return line.slice(0,end).replace(/\bq[12]\b/g,'') + line.slice(end);
+  }
+  if (file.endsWith('/FlightOrdinaryIdentity.tla')) return line.replace(/"q[12]"/g,'');
+  if (/^llp\/016[14]-/.test(file)) return line.replace(/(?:holds|with the ID) `q[2]`/g,'');
+  if (file.startsWith('llp/0105-')) return line.replace(/(?:state|from) q[0]\b/g,'');
+  return line;
+}
+
+export function references(file, text) {
+  const hits = [];
+  const inspect = (line, number) => {
+    for (const [kind, pattern] of [['decision', decision], ['planning', planning], ['retired instruction', retired]]) {
+      for (const [token] of line.matchAll(pattern)) hits.push({ file, number, kind, token });
+    }
+  };
+  if (file.startsWith('llp/private/')) hits.push({file, number:0, kind:'private record', token:file});
+  inspect(file, 0);
+  for (const [i,line] of text.split('\n').entries()) inspect(technical(file,line), i+1);
+  return hits;
+}
+
 export function procedures(file, text) {
-  const errors = [];
-  if (file.includes('/private/')) {
-    if (/\b(?:until [^\n]{1,50} lands|in the next round|next free (?:question|ruling)|round \d+ handoff)\b/i.test(text)) errors.push(file+' retired planning instruction');
-    return errors;
-  }
-  if (file.startsWith('docs/') || !/\.(?:md|sh|mjs|tla|ts)$/.test(file)) return errors;
-  for (const [i, line] of text.split('\n').entries()) {
-    if (!file.endsWith('.md') && !file.endsWith('.sh') && !/^\s*(?:\/\/|\/\*|\*|\\\*)/.test(line)) continue;
-    const units = /(?:0112-flight-ordinary|FlightCaptureBeforeDiscovery|FlightCapturedReuse)/.test(file);
-    if (driver.test(line) || decision.test(units ? line.replace(/\bQ[0-9]\b/g,'') : line)) errors.push(file+':'+(i+1)+' retired instruction or planning reference');
-  }
-  return errors;
+  return references(file,text).map(({number,kind,token}) => file + ':' + number + ' remove ' + kind + ' reference ' + token);
 }
 
 export function artifacts(files, read) {
@@ -40,7 +59,8 @@ export function artifacts(files, read) {
     // Equal cfg bytes in distinct modules do not mean the same check.
     const hash = createHash('sha256').update(body).digest('hex');
     const other = hashes.get(hash);
-    if (other && !(file.endsWith('.cfg') && other.endsWith('.cfg') &&
+    const mirror = other === 'conformance/allowed.json' && file === 'conformance/allowed.public.json';
+    if (other && !mirror && !(file.endsWith('.cfg') && other.endsWith('.cfg') &&
         file.split('.')[0] !== other.split('.')[0])) errors.push('Duplicate ' + file + ' and ' + other);
     hashes.set(hash, file);
     if (file.endsWith('.json') && !/^conformance\/allowed(?:\.public)?\.json$/.test(file) &&
@@ -97,7 +117,7 @@ export function packedSurface(root, contents) {
 export function verifySource() {
   const files = execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
   const errors = artifacts(files,source);
-  for (const file of files) if (/\.(?:md|sh|mjs|ts|tla)$/.test(file)) errors.push(...procedures(file,source(file)));
+  for (const file of files) errors.push(...procedures(file,source(file)));
   errors.push(...checkLinks(root,files.filter(f=>f.endsWith('.md'))));
   if (errors.length) throw Error(errors.join('\n'));
   console.log('Verified tracked artifacts, instructions and links in ' + files.length + ' files');

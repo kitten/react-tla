@@ -5,24 +5,29 @@ import { withScratch } from '../../kit/host-replay.mjs';
 import { discoveryReferences } from './compatibility.mjs';
 import { checkLinks } from '../reference/links.mjs';
 import { artifacts, procedures, packedSurface } from './surface.mjs';
-import { citationVariant, indexLLPs } from './derive.mjs';
+import { allowanceMirror, indexLLPs } from './derive.mjs';
 
-test('review flags include filenames, decisions and retired instructions, not Flight units', () => {
-  for (const text of ['pnpm check scripts/run-flight.mjs','Run scripts/check-flight-a.sh',
-    'Use scripts/Old.cfg','java -cp tla2tools.jar','Until it lands','Q123 says','In the next round']) {
+test('check names and all tracked contents including reports, tests and drafts', () => {
+  for (const text of ['pnpm check scripts/'+'run-flight.mjs','Run scripts/'+'check-flight-a.sh',
+    'Use scripts/'+'Old.cfg','java -cp tla2'+'tools.jar','Until it '+'lands','In the next '+'round',
+    'Round '+43,'plan-'+9,'ordinal '+123,'Thread #'+18,'driver '+'decision','P'+12+'.4','task #'+4]) {
     expect(procedures('llp/guide.md',text),text).toHaveLength(1);
   }
-  expect(procedures('llp/0112-flight-ordinary-end-to-end.explainer.md','Q4 emits unit four at ordinal 3.')).toEqual([]);
-  expect(procedures('llp/private/decisions.md','Q123')).toEqual([]);
-  expect(procedures('llp/private/review.md','Next free ruling')).toHaveLength(1);
-  expect(procedures('scripts/test.mjs','// Q123 in a command')).toHaveLength(1);
+  for (const file of ['docs/support/example.md','conformance/allowed.json','scripts/x.test.mjs','X.tla','example.tsv']) {
+    for (const token of ['Q'+123,'q'+64,'Q'+111+'a']) {
+      expect(procedures(file,'{"citation":"'+token+'"}')).toHaveLength(1);
+    }
+  }
+  expect(procedures('llp/'+'private/map.tsv','')).toHaveLength(1);
+  expect(procedures('docs/support/report-q'+16+'.md','')).toHaveLength(1);
+  expect(procedures('llp/example.md','R-123, 0130#b8, $Q3 at ordinal 3.')).toEqual([]);
 });
 
 test('duplicate executables, dumps and allowance copies cannot shadow the primary inputs', () => {
   const files = { 'x.mjs':'one','y.mjs':'one','M.cfg':'SPECIFICATION X','N.cfg':'SPECIFICATION X',
     'x.log':'scratch', 'copy.json':'[{"id":"x","reason":"y","citation":"R-001"}]', empty:'' };
   expect(artifacts(Object.keys(files), path => files[path])).toHaveLength(4);
-  expect(() => citationVariant('[]',{})).toThrow();
+  expect(() => allowanceMirror('[]')).toThrow();
   expect(() => indexLLPs('', new Map([['0001',{}]]))).toThrow();
 });
 
