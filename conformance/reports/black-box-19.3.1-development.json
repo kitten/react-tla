@@ -94347,6 +94347,69 @@
       "observed": [
         {
           "name": "hook-positions",
+          "server": {
+            "prefix": "scope",
+            "word": [
+              [
+                "root",
+                0
+              ],
+              [
+                "root",
+                1
+              ]
+            ]
+          },
+          "client": {
+            "prefix": "scope",
+            "word": [
+              [
+                "root",
+                0
+              ],
+              [
+                "root",
+                1
+              ]
+            ]
+          },
+          "mode": "development",
+          "encoded": [
+            "_scopeR_0_",
+            "_scopeR_0H1_"
+          ],
+          "layout": {
+            "hooks": [
+              "_scopeR_0_",
+              "_scopeR_0H1_"
+            ],
+            "attributes": [
+              "_scopeR_0_",
+              "_scopeR_0H1_"
+            ],
+            "retained": [
+              true,
+              true
+            ],
+            "warnings": 0,
+            "recoveries": 0
+          },
+          "update": {
+            "hooks": [
+              "_scopeR_0_",
+              "_scopeR_0H1_"
+            ],
+            "attributes": [
+              "_scopeR_0_",
+              "_scopeR_0H1_"
+            ],
+            "retained": [
+              true,
+              true
+            ],
+            "warnings": 0,
+            "recoveries": 0
+          },
           "match": true,
           "stable": true,
           "unique": true,
@@ -94355,11 +94418,206 @@
         },
         {
           "name": "sibling-paths",
+          "server": {
+            "prefix": "scope",
+            "word": [
+              [
+                "left",
+                0
+              ],
+              [
+                "right",
+                0
+              ]
+            ]
+          },
+          "client": {
+            "prefix": "scope",
+            "word": [
+              [
+                "left",
+                0
+              ],
+              [
+                "right",
+                0
+              ]
+            ]
+          },
+          "mode": "development",
+          "encoded": [
+            "_scopeR_1_",
+            "_scopeR_2_"
+          ],
+          "layout": {
+            "hooks": [
+              "_scopeR_1_",
+              "_scopeR_2_"
+            ],
+            "attributes": [
+              "_scopeR_1_",
+              "_scopeR_2_"
+            ],
+            "retained": [
+              true,
+              true
+            ],
+            "warnings": 0,
+            "recoveries": 0
+          },
+          "update": {
+            "hooks": [
+              "_scopeR_1_",
+              "_scopeR_2_"
+            ],
+            "attributes": [
+              "_scopeR_1_",
+              "_scopeR_2_"
+            ],
+            "retained": [
+              true,
+              true
+            ],
+            "warnings": 0,
+            "recoveries": 0
+          },
           "match": true,
           "stable": true,
           "unique": true,
           "prefix": true,
           "separate": true
+        },
+        {
+          "name": "changed-prefix",
+          "server": {
+            "prefix": "scope",
+            "word": [
+              [
+                "root",
+                0
+              ],
+              [
+                "root",
+                1
+              ]
+            ]
+          },
+          "client": {
+            "prefix": "other",
+            "word": [
+              [
+                "root",
+                0
+              ],
+              [
+                "root",
+                1
+              ]
+            ]
+          },
+          "mode": "development",
+          "encoded": [
+            "_scopeR_0_",
+            "_scopeR_0H1_"
+          ],
+          "layout": {
+            "hooks": [
+              "_otherR_0_",
+              "_otherR_0H1_"
+            ],
+            "attributes": [
+              "_scopeR_0_",
+              "_scopeR_0H1_"
+            ],
+            "retained": [
+              true,
+              true
+            ],
+            "warnings": 1,
+            "recoveries": 0
+          },
+          "update": {
+            "hooks": [
+              "_otherR_0_",
+              "_otherR_0H1_"
+            ],
+            "attributes": [
+              "_scopeR_0_",
+              "_scopeR_0H1_"
+            ],
+            "retained": [
+              true,
+              true
+            ],
+            "warnings": 1,
+            "recoveries": 0
+          }
+        },
+        {
+          "name": "changed-paths",
+          "server": {
+            "prefix": "scope",
+            "word": [
+              [
+                "root",
+                0
+              ],
+              [
+                "root",
+                1
+              ]
+            ]
+          },
+          "client": {
+            "prefix": "scope",
+            "word": [
+              [
+                "left",
+                0
+              ],
+              [
+                "right",
+                0
+              ]
+            ]
+          },
+          "mode": "development",
+          "encoded": [
+            "_scopeR_0_",
+            "_scopeR_0H1_"
+          ],
+          "layout": {
+            "hooks": [
+              "_scopeR_1_",
+              "_scopeR_2_"
+            ],
+            "attributes": [
+              "_scopeR_0_",
+              "_scopeR_0H1_"
+            ],
+            "retained": [
+              true,
+              true
+            ],
+            "warnings": 1,
+            "recoveries": 0
+          },
+          "update": {
+            "hooks": [
+              "_scopeR_1_",
+              "_scopeR_2_"
+            ],
+            "attributes": [
+              "_scopeR_0_",
+              "_scopeR_0H1_"
+            ],
+            "retained": [
+              true,
+              true
+            ],
+            "warnings": 1,
+            "recoveries": 0
+          }
         }
       ]
     },
