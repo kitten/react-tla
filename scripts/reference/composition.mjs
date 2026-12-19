@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { endpoints, pairRegister } from '../../public/composition-register.mjs';
 import { contracts } from '../../public/public-contracts.mjs';
 import { configuredSpecs, filesUnder, read } from '../specs.mjs';
 import { loadLLPs } from './llps.mjs';
@@ -69,9 +70,18 @@ function checkProjection(row, detail) {
 }
 
 export function checkComposition({ docs, rulings, matrix, profiles, register, evidence }) {
-  const names = new Map([...docs.get('0459').text.matchAll(/^\|([A-Z])\|\[(\w+)\]\(/gm)]
-    .map(([, id, name]) => [id, name + 'Contract']));
-  assert.deepEqual([...names.values()].sort(), Object.keys(contracts).sort(), 'Contract key drift');
+  const ports = endpoints(docs.get('0459').text, docs.get('0476').text);
+  const names = new Map([...ports].filter(([key]) => key.length === 1)
+    .map(([key, port]) => [key, port.module]));
+  const catalogue = Object.keys(contracts);
+  assert.deepEqual([...ports.values()].map(port => port.module).sort(), catalogue.sort(), 'Contract key drift');
+  const pairs = pairRegister(ports, matrix, register);
+  assert.equal(pairs.size, catalogue.length * (catalogue.length - 1) / 2, 'Pair count drift');
+  for (const row of pairs.values()) {
+    assert(row.dependencies.length === 2 && row.dependencies.every(value => value.trim()), 'Missing direction ' + row.id);
+    assert(row.bounds.length === 2 && row.bounds.every(value => value.trim()), 'Missing bounds ' + row.id);
+    assert.equal(row.id.includes('+'), row.method === 'unresolved', 'Disposition drift ' + row.id);
+  }
   const expected = new Set();
   for (const a of names.keys()) for (const b of names.keys()) if (a < b) expected.add(a + b);
   const pilots = new Map();
@@ -200,7 +210,7 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
   assert.deepEqual(edges.sort(), expectedEdges.sort(), 'First publication pair drift');
 
   assert(!pilots.size, 'Missing assignments ' + [...pilots.keys()]);
-  return counts;
+  return { ...counts, unresolved: pairs.size - matrix.length };
 }
 
 export function checkControls(runs, required) {

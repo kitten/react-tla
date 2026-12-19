@@ -1,3 +1,5 @@
+import { compositionRegister } from '../../public/composition-register.mjs';
+import { contracts } from '../../public/public-contracts.mjs';
 import { expect, test } from 'vitest';
 import { checkComposition, checkControls, compositionInputs } from './composition.mjs';
 
@@ -160,4 +162,25 @@ test('the gate requires each projection obligation on both profiles', () => {
     if (profile.tla.endsWith('/ProjectionKernel.tla')) profile.properties.delete('PublicationService');
   }
   expect(() => checkComposition(input)).toThrow(/Unchecked projection .*PublicationService/);
+});
+
+test('the catalogue generates each pair once with ordered residual obligations', () => {
+  const rows = compositionRegister();
+  const names = Object.keys(contracts);
+  const all = new Set([...rows.values()].map(row => [row.left, row.right].sort().join('/')));
+  for (const [i, a] of names.entries()) for (const b of names.slice(i + 1)) {
+    expect(all.delete([a, b].sort().join('/'))).toBe(true);
+  }
+  expect(all.size).toBe(0);
+  expect(rows.size).toBe(406);
+  expect(checkComposition(snapshot).unresolved).toBe(153);
+  expect(rows.get('S+FT').dependencies[0]).toContain('receiver order');
+  expect(rows.get('S+FT').dependencies[1]).toContain('ready');
+  expect(rows.get('OR').reason).toContain('exactly two');
+  const bad = copy();
+  bad.matrix[0][6] = ' ';
+  expect(() => checkComposition(bad)).toThrow('Missing direction AB');
+  const missing = copy();
+  edit(missing, '0476', /^\| DD \| .*$/m, '');
+  expect(() => checkComposition(missing)).toThrow('Contract key drift');
 });

@@ -6,7 +6,7 @@
 
 ## Use the register
 
-Of the 253 pairs, 168 have a conditional safety argument, 85 use a
+Of the original 253 pairs, 168 have a conditional safety argument, 85 use a
 bounded joint check and none are left on the composition allow-list.
 The claim is specific to the observations, caller and bounds in the
 owning LLP. In particular, an argument for independent observations
@@ -25,8 +25,35 @@ two-letter ID in the register. The number is the LLP with the argument or
 the exact bounded caller, property and conditions. Count a pair once even
 when several properties are involved. An argument proves the stated
 implication given the named caller premises. A joint row records finite
-exploration of the named caller. Neither changes the import audit.
-[exact-group audit](0458-joint-profiles.guide.md) is unchanged.
+exploration of the named caller. Use the [composition audit](0458-joint-profiles.guide.md) to check the actual binding.
+
+## Renderer and transport endpoints
+
+The current register has 29 endpoints and 406 unordered pairs. Its first
+253 IDs retain the original endpoint order. For each row below, combine
+every earlier endpoint (A through W, then preceding rows here) with this row,
+in that order, separated by `+`. For example `S+FT` couples a Suspense
+observation to a Flight transport and `DD+DP` couples dispatch to priority.
+Use `pnpm exec react-tla explain pair:S+FT --walk` to see both directions.
+
+| Code | Endpoint | Checked scope | Caller input |
+| --- | --- | --- | --- |
+| DH | DOMHostContract | 2 objects and 8 calls or 3 and 7 | finalized fresh identities and a settled single container |
+| DD | DOMDispatchContract | 5 or 2 topologies, up to 4 wrappers and 2 handlers each | matched path, portal ancestry, ordinary handler order and stop |
+| DP | DOMEventPriorityContract | isolated click, input, mousemove or image load | no ambient priority, ordinary update without a flush assumption |
+| FS | FizzStreamContract | 2 regions and 3 chunks or 3 and 4 | Node stream readiness, shell, pause, abort and success distinctions |
+| FA | FabricSurfaceContract | 2 tags and 3 revisions or 1 and 2 | one surface, direct children and separate publish and mount cuts |
+| FT | FlightTransportContract | 1 or 2 branches | immutable independent strings, reserved rows, receiver order, EOF and explicit demand |
+
+All 153 extra pairs lack generic joint evidence. Each direction still
+requires the **receiving** endpoint's inputs and bound in the table or the
+[original key](0459-composition-assessment.guide.md#pair-key). Identify the
+actual owner, input history and service for each endpoint. For DD+DP a
+path does not establish an isolated request, nor does a priority determine
+handler delivery. For S+FT, prove that a demanded handle for this boundary
+and epoch has resolved before reveal. A complete transport alone cannot
+supply this mapping. Private projections can instead use the separation
+rule when the actual actions qualify. No progress transfers from these rows.
 
 ## R-398
 
