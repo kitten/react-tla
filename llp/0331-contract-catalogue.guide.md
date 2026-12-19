@@ -13,13 +13,13 @@ Every `*Contract.tla` module under `public/contracts/` and `tree/` appears once 
 The catalogue is separate from the public library allow-list in
 [public-contracts.mjs](../public/public-contracts.mjs)
 and separate from the internal shared-field boundary table in
-@ref LLP 0005#b1. Twenty-three contract modules are public library interfaces. They include
+@ref LLP 0005#b1. Twenty-nine contract modules are public library interfaces. They include
 `ExternalStoreContract`, `SuspenseContract`, `TransitionsContract`, and
 `SuspenseTransitionsContract` from the initial library-contracts boundary, plus
 `UpdateQueueContract`, `StrictModeContract`, `RenderCommitContract`, and
 `ReconcilerContract` in the public contract catalogue, and `ActivityContract`, `MemoContract` and
 `UseReducerContract` in the contract catalogue. Consumer observation admits the existing context, effects, refs, error boundary,
-hydration, render phase and child reconciliation contracts in place. It also admits child traversal, commit phase, context propagation, effect/ref windows and coherent identical store getters. Every other contract module, including
+hydration, render phase and child reconciliation contracts in place. It also admits child traversal, commit phase, context propagation, effect/ref windows and coherent identical store getters. The six renderer and transport projections below require explicit scope premises. Every other contract module, including
 `HostConfigContract`, is marked `not a library interface`.
 
 ## Reading the columns
@@ -57,6 +57,7 @@ hydration, render phase and child reconciliation contracts in place. It also adm
 | `ContextContract` | `tree/l0/context` | `Init`, `Place`, `Publish`, `ReadsNearest`, `OneCommitOneValue`, `ContextsDoNotInterfere`, `ChangedValueReachesConsumers`, `UnchangedKeepsReading`, `OracleNearest`, `Expected` | stateful transition | environment of library model | @ref LLP 0018#model | safety | `COMMENTED` | [0018](0018-context.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `EffectsContract` | `tree/l0/effects` | `Init`, `Place`, `Mount`, `Update`, `Passive`, `Unmount`, `MountRunsSetup`, `EqualDepsSkip`, `CleanupThenSetup` | stateful transition | environment of library model | @ref LLP 0016#model | safety | `COMMENTED` | [0016](0016-effects.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ErrorBoundariesContract` | `tree/l0/error-boundaries` | `Event`, `Handler`, `Allows`, `Offer`, `Fault`, `Recovery`, `Reset` | observation offer | environment of library model | @ref LLP 0023#model | safety | `TESTED` | [0023](0023-error-boundaries.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FlightTransportContract` | `public/contracts` | `Initial`, `Reserve`, `Publish`, `Feed`, `ReadRoot`, `Demand`, `Finish`, `Again`, `Alphabet`, `Offer`, `View`, `Complete`, `Tree` | stateful transition | environment of library model | @ref LLP 0093#b4 | safety | `TESTED` | [0093](0093-flight-wire.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `MemoContract` | `public/contracts` | `CanBailOut`, `Props` | observation predicate | environment of library model | @ref LLP 0317#model, @ref LLP 0317#b2, @ref LLP 0317#b4 | safety | `DERIVED` | [0317](0317-memoization.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `UseReducerContract` | `public/contracts` | `Mount`, `Dispatch` | observation predicate | environment of library model | @ref LLP 0333#model, @ref LLP 0333#b1, @ref LLP 0333#b2, @ref LLP 0333#b3, @ref LLP 0333#b4, @ref LLP 0333#b5 | safety | `DERIVED` | [0333](0333-usereducer-bailout.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ExternalStoreContract` | `public/contracts` | `Request`, `Reads`, `NoSubscription`, `Unreadable`, `Changed`, `Replace`, `Review`, `Reading`, `Listening`, `Checking`, `Reviewing`, `Idle`, `Allows`, `Init`, `Offer`, `Projected`, `Hydrated` | observation predicate | environment of library model | @ref LLP 0019#model, @ref LLP 0019#b1, @ref LLP 0019#b3, @ref LLP 0019#r-001, @ref LLP 0019#b2, @ref LLP 0019#b4, @ref LLP 0019#b5, @ref LLP 0444#b1 | safety | `DOCUMENTED` | [0019](0019-external-store.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
@@ -77,11 +78,11 @@ hydration, render phase and child reconciliation contracts in place. It also adm
 | `RenderCommitContract` | `public/contracts` | `Init`, `Event`, `Begin`, `Mutation`, `Layout`, `Passive`, `Paint`, `Behavior` | stateful transition | environment of library model | @ref LLP 0040#boundary-contract, @ref LLP 0040#model, @ref LLP 0040#b1, @ref LLP 0040#b3, @ref LLP 0040#b4 | safety | `COMMENTED` | [0040](0040-render-commit-cycle.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `SuspenseTransitionsContract` | `public/contracts` | `Allows`, `Frame`, `Empty`, `Init`, `Publish` | frame predicate | environment of library model | @ref LLP 0044#boundary-contract, @ref LLP 0044#model, @ref LLP 0044#b5, @ref LLP 0044#b7 | safety | `DOCUMENTED` | [0044](0044-suspense-transitions.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ReconcilerContract` | `public/contracts` | `Init`, `Request`, `Publication`, `Layout`, `Passive`, `Paint`, `Behavior` | stateful transition | environment of library model | @ref LLP 0060#boundary-contract, @ref LLP 0060#model, @ref LLP 0060#b1 | safety | `DERIVED` | [0060](0060-reconciler.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
-| `DOMHostContract` | `tree/l3/dom` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0073#model | safety | `COMMENTED` | [0073](0073-dom-mutation-host.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `DOMHostContract` | `tree/l3/dom` | `Start`, `Control`, `Edge`, `Create`, `Write`, `Surface`, `Allows`, `Offer` | stateful transition | environment of library model | @ref LLP 0073#model | safety | `TESTED` | [0073](0073-dom-mutation-host.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `DOMResourcesContract` | `tree/l3/dom` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0074#model | safety | `COMMENTED` | [0074](0074-dom-resources.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `DOMSingletonsContract` | `tree/l3/dom` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0075#model | safety | `COMMENTED` | [0075](0075-dom-singletons.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
-| `DOMDispatchContract` | `tree/l3/dom/events` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0308#model | safety | `COMMENTED` | [0308](0308-dom-event-dispatch.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
-| `DOMEventPriorityContract` | `tree/l3/dom/events` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0309#boundary-contract, @ref LLP 0309#model | safety | `COMMENTED` | [0309](0309-dom-event-priority.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `DOMDispatchContract` | `tree/l3/dom/events` | `Route`, `Handlers`, `AllowedAfterStop` | stateless relation | environment of library model | @ref LLP 0308#model | safety | `TESTED` | [0308](0308-dom-event-dispatch.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `DOMEventPriorityContract` | `tree/l3/dom/events` | `Classify`, `UpdateClass` | stateless relation | environment of library model | @ref LLP 0309#boundary-contract, @ref LLP 0309#model | safety | `TESTED` | [0309](0309-dom-event-priority.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `DOMHydrationEventContract` | `tree/l3/dom/events` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0310#boundary-contract, @ref LLP 0310#model | safety | `COMMENTED` | [0310](0310-dom-event-hydration.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `DOMListenerContract` | `tree/l3/dom/events` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0306#model | safety | `COMMENTED` | [0306](0306-dom-event-listeners.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `DOMPluginContract` | `tree/l3/dom/events` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0307#model | safety | `COMMENTED` | [0307](0307-dom-event-plugins.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
@@ -91,9 +92,9 @@ hydration, render phase and child reconciliation contracts in place. It also adm
 | `FabricEventContract` | `tree/l4/fabric` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0304#boundary-contract, @ref LLP 0304#model | safety | `COMMENTED` | [0304](0304-fabric-update-priorities.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `FabricPropContract` | `tree/l4/fabric` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0303#boundary-contract, @ref LLP 0303#model | safety | `COMMENTED` | [0303](0303-fabric-imperative-props.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `FabricQueueContract` | `tree/l4/fabric` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0305#boundary-contract, @ref LLP 0305#model | safety | `COMMENTED` | [0305](0305-fabric-event-delivery.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
-| `FabricSurfaceContract` | `tree/l4/fabric` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0301#boundary-contract, @ref LLP 0301#model, @ref LLP 0302#boundary-contract, @ref LLP 0302#model | safety | `COMMENTED` | [0301](0301-fabric-persistence.explainer.md), [0302](0302-fabric-mounting.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FabricSurfaceContract` | `tree/l4/fabric` | `Snapshot`, `Replace` | stateless relation | environment of library model | @ref LLP 0301#boundary-contract, @ref LLP 0301#model, @ref LLP 0302#boundary-contract, @ref LLP 0302#model | safety | `TESTED` | [0301](0301-fabric-persistence.explainer.md), [0302](0302-fabric-mounting.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `FizzHydrationContract` | `tree/l4/fizz-hydration` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0080#boundary-contract, @ref LLP 0080#model | safety | `COMMENTED` | [0080](0080-fizz-hydration.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
-| `FizzStreamContract` | `tree/l4/fizz` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0077#model | safety | `COMMENTED` | [0077](0077-fizz-streaming.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FizzStreamContract` | `tree/l4/fizz` | `Initial`, `Event`, `Signal`, `Allows`, `Offer`, `Terminal`, `Successful` | stateful transition | environment of library model | @ref LLP 0077#model | safety | `TESTED` | [0077](0077-fizz-streaming.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `FlightClientContract` | `tree/l4/flight-client` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0092#boundary-contract, @ref LLP 0092#model | safety | `COMMENTED` | [0092](0092-flight-client.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `FlightServerContract` | `tree/l4/flight-server` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0091#boundary-contract, @ref LLP 0091#model | safety | `COMMENTED` | [0091](0091-flight-server.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `FlightWireContract` | `tree/l4/flight-wire` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0093#boundary-contract, @ref LLP 0093#model | safety | `COMMENTED` | [0093](0093-flight-wire.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
@@ -103,10 +104,20 @@ hydration, render phase and child reconciliation contracts in place. It also adm
 
 Use `StoreBoundaryEnvironment` for the checked drained publication and Strict Mode
 store replay, or `TransitionSchedule` for pending and fallback frames and
-conditional progress. Both still require a caller coupling premise under
-Exact-group audit. Outside an exact
-[public group](0458-joint-profiles.guide.md), the audit retains the
-`multiContractComposition` notice. State what links the observations.
+conditional progress. Both require a caller coupling premise.
+The [composition audit](0458-joint-profiles.guide.md) recognizes an exact
+group, verified private actions or a checked directional binding. Other
+interactions retain `multiContractComposition`. State what links the observations.
+
+For the six limited interfaces, declare and justify the listed scope for
+every operator used. The exclusions table specifies what each premise means.
+
+- `DOMHostContract` requires `settledDOMContainer`.
+- `DOMDispatchContract` requires `suppliedDispatchPath`.
+- `DOMEventPriorityContract` requires `isolatedDOMRequest`.
+- `FizzStreamContract` requires `logicalNodeStream`.
+- `FabricSurfaceContract` requires `directSurfaceChildren`.
+- `FlightTransportContract` requires `flightIndependentStrings`, `flightRowDelivery`, `flightDemandProgress`.
 
 `consumerVerdict` requires `modelFiles` unless the caller sets `skipBoundaryAudit: true`.
 An explicit skip adds `boundary not audited` to `claim.caveats`. A non-boolean
@@ -145,6 +156,12 @@ importer satisfies the scan for `PublishAny`. Neither `Env!PublishAny` nor
 
 | Module | Operator signatures | Non-guarantees |
 | --- | --- | --- |
+| `DOMHostContract` | `Start`; `Control(op)`; `Edge(op,x,p,b)`; `Create(x,k,l,v)`; `Write(op,x,k,v)`; `Surface(op,x,v,d,style,paint)`; `Allows(s,a)`; `Offer(s,a,t)` | Supply finalized, fresh identities for one container and observe only settled host.published. Exclude cleanup reads, hydration, head, portals and outside writes. |
+| `DOMDispatchContract` | `Route(container, targetContainer, path, portalAncestors, bridges)`; `Handlers(wrapper)`; `AllowedAfterStop(wrapperIndex, stopWrapper, syntheticStopped)` | Supply the matched path, portal ancestry, handlers, wrapper order and stop. Exclude reentry and throws. |
+| `DOMEventPriorityContract` | `Classify(kind)`; `UpdateClass(kind, ambient)` | Only isolated click, input, mousemove and image load with ambient "none". No ambient overlap, scroll, keydown, pointermove, flushing or service guarantee. |
+| `FizzStreamContract` | `Initial(kind, regions, ready, openingReady)`; `Event(kind, regions)`; `Signal(kind)`; `Allows(s, e)`; `Offer(s,e,t)`; `Terminal(s)`; `Successful(s)` | Supply readiness for logical Node streams and distinguish shell, pause, abort and success. No byte timing or arbitrary backpressure guarantee. |
+| `FabricSurfaceContract` | `Snapshot(children)`; `Replace(revisions, children, next)` | One direct child set on one Fabric surface. Publication and mount are separate. No coalescing, retry or delivery guarantee. |
+| `FlightTransportContract` | `Initial(input)`; `Reserve(i)`; `Publish(i)`; `Feed(i)`; `ReadRoot`; `Demand(i)`; `Finish`; `Again`; `Alphabet`; `Offer(s,e,t)`; `View(s)`; `Complete(s)`; `Tree(s)` | Supply independent immutable successful strong string handles in the plain and dollar subset, unique reserved IDs, complete rows once per receiver, authored order mapping, EOF after all feeds and fresh replay. Completion needs settlement, delivery, end and visible demand. No fairness or arbitrary payload guarantee. |
 | `ActivityContract` | `Display(modes, shown)`; `Effects(before, modes, layout, effect)`; `Retain(before, changes, after)`; `Lifetime(previousKey, nextKey, previousToken, nextToken, retired)` | Retain covers admitted integer increments within one child lifetime. The caller supplies prior visibility, stable effects, matching parent and types, and only the tokens retired before this step. Record the outgoing token after checking a replacement.; No hidden-work deadline, Strict Mode replay or joint scheduling guarantee. |
 | `MemoContract` | `CanBailOut(previous, incoming, oldRef, nextRef, hasWork)`; `Props(previous, incoming, oldRef, nextRef, hasWork, rendered, observed)` | Default comparison of enumerable own string props on a retained component. The caller supplies Object.is identity tokens, ref equality, selected work and the parent publication.; Eligibility permits a skip. No exact render count, custom comparator or joint scheduling guarantee. |
 | `UseReducerContract` | `Mount(arg, lazy, calls, stored)`; `Dispatch(site, previous, actions, stored, renders, frames)` | Ordinary mount and one isolated measured batch. The caller supplies pure Initialize and Reduce operators, ordered actions and Object.is identity tokens.; No Strict Mode replay, action admission, scheduling, interruption or rebase guarantee. |
@@ -248,7 +265,7 @@ locate the observation and the boundary of each claim.
 The [six joint profiles](0458-joint-profiles.guide.md) now admit their checked histories.
 [Cache observations](0455-cache-observations.explainer.md) and
 [scheduling](0456-scheduler-environment.explainer.md) require the listed premises.
-General renderer interfaces and transport remain internal. For fixed provider ownership use ContextPropagationContract.
+Only the named renderer and transport projections below are admitted. For fixed provider ownership use ContextPropagationContract.
 Use ExternalStoresContract only with a common getter and source.
 EffectsRefsContract checks the ref window, CommitPhaseContract the phase
 ticket. ChildrenContract observes key construction with its restricted

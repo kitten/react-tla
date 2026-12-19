@@ -966,3 +966,30 @@ describe('library-contracts built.sha stamp check', () => {
     expect(libraries.stderr).not.toMatch(/\bat\s+\S+\s+\(/);
   }, 40000);
 });
+
+describe('limited renderer and transport interfaces', () => {
+  for (const [module, ids] of Object.entries({
+    DOMHostContract: ['settledDOMContainer'],
+    DOMDispatchContract: ['suppliedDispatchPath'],
+    DOMEventPriorityContract: ['isolatedDOMRequest'],
+    FizzStreamContract: ['logicalNodeStream'],
+    FabricSurfaceContract: ['directSurfaceChildren'],
+    FlightTransportContract: ['flightIndependentStrings', 'flightRowDelivery', 'flightDemandProgress'],
+  })) {
+    test(module + ' requires the scope on every relation and rejects private helpers', () => {
+      const file = join(makeTempDir('rtla-projection-'), 'Projection.tla');
+      const audit = (op, declaredPremises) => {
+        writeFileSync(file, [
+          '---- MODULE Projection ----', 'Bound == INSTANCE ' + module,
+          'Sample == Bound!' + op, '====',
+        ].join('\n'));
+        return auditPublicBoundary([file], { declaredPremises });
+      };
+      for (const op of contracts[module][1]) {
+        expect(audit(op).requiredPremises.map(row => row.id)).toEqual(ids);
+        expect(audit(op, ids).requiredPremises).toEqual([]);
+      }
+      expect(() => audit('Private', ids)).toThrow('Non-public relation');
+    });
+  }
+});

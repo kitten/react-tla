@@ -1,4 +1,10 @@
 export type PublicContractName =
+  | 'DOMHostContract'
+  | 'DOMDispatchContract'
+  | 'DOMEventPriorityContract'
+  | 'FizzStreamContract'
+  | 'FabricSurfaceContract'
+  | 'FlightTransportContract'
   | 'ExternalStoresContract'
   | 'EffectsRefsContract'
   | 'ContextPropagationContract'
@@ -50,6 +56,14 @@ export interface BoundaryResult {
 
 export interface RequiredPremise {
   id:
+    | 'settledDOMContainer'
+    | 'suppliedDispatchPath'
+    | 'isolatedDOMRequest'
+    | 'logicalNodeStream'
+    | 'directSurfaceChildren'
+    | 'flightIndependentStrings'
+    | 'flightRowDelivery'
+    | 'flightDemandProgress'
     | 'noReplayWindowWrites'
     | 'noRenderAdjustments'
     | 'noFinishedIdentityNoops'

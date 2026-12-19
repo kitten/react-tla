@@ -152,6 +152,78 @@
       ]
     },
     {
+      "module": "FlightTransportContract",
+      "path": "public/contracts/FlightTransportContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
+      "llps": [
+        "0093"
+      ],
+      "owningLlp": "0093",
+      "imports": [
+        "Naturals"
+      ],
+      "configs": [],
+      "shape": "stateful transition",
+      "premises": [
+        "0093#b4"
+      ],
+      "safetyOrProgress": "safety",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/flight-transport.tla",
+      "admittedRelations": [
+        "Initial",
+        "Reserve",
+        "Publish",
+        "Feed",
+        "ReadRoot",
+        "Demand",
+        "Finish",
+        "Again",
+        "Alphabet",
+        "Offer",
+        "View",
+        "Complete",
+        "Tree"
+      ],
+      "callableRelations": [
+        "Initial",
+        "Reserve",
+        "Publish",
+        "Feed",
+        "ReadRoot",
+        "Demand",
+        "Finish",
+        "Again",
+        "Alphabet",
+        "Offer",
+        "View",
+        "Complete",
+        "Tree"
+      ],
+      "directionOfUse": "environment of library model",
+      "sourceTag": "TESTED",
+      "operatorSignatures": {
+        "Initial": "Initial(input)",
+        "Reserve": "Reserve(i)",
+        "Publish": "Publish(i)",
+        "Feed": "Feed(i)",
+        "ReadRoot": "ReadRoot",
+        "Demand": "Demand(i)",
+        "Finish": "Finish",
+        "Again": "Again",
+        "Alphabet": "Alphabet",
+        "Offer": "Offer(s,e,t)",
+        "View": "View(s)",
+        "Complete": "Complete(s)",
+        "Tree": "Tree(s)"
+      },
+      "nonGuarantees": [
+        "Supply independent immutable successful strong string handles in the plain and dollar subset, unique reserved IDs, complete rows once per receiver, authored order mapping, EOF after all feeds and fresh replay. Completion needs settlement, delivery, end and visible demand. No fairness or arbitrary payload guarantee."
+      ]
+    },
+    {
       "module": "MemoContract",
       "path": "public/contracts/MemoContract.tla",
       "directory": "public/contracts",
@@ -1483,18 +1555,49 @@
         "tree/l3/dom/DOMHostContract.alt.cfg",
         "tree/l3/dom/DOMHostContract.cfg"
       ],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/dom-host.tla",
+      "admittedRelations": [
+        "Start",
+        "Control",
+        "Edge",
+        "Create",
+        "Write",
+        "Surface",
+        "Allows",
+        "Offer"
+      ],
+      "callableRelations": [
+        "Start",
+        "Control",
+        "Edge",
+        "Create",
+        "Write",
+        "Surface",
+        "Allows",
+        "Offer"
+      ],
       "shape": "stateful transition",
-      "directionOfUse": "renderer, host, or transport refinement",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0073#model"
       ],
       "safetyOrProgress": "safety",
-      "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Start": "Start",
+        "Control": "Control(op)",
+        "Edge": "Edge(op,x,p,b)",
+        "Create": "Create(x,k,l,v)",
+        "Write": "Write(op,x,k,v)",
+        "Surface": "Surface(op,x,v,d,style,paint)",
+        "Allows": "Allows(s,a)",
+        "Offer": "Offer(s,a,t)"
+      },
+      "nonGuarantees": [
+        "Supply finalized, fresh identities for one container and observe only settled host.published. Exclude cleanup reads, hydration, head, portals and outside writes."
+      ]
     },
     {
       "module": "DOMResourcesContract",
@@ -1571,18 +1674,34 @@
         "Naturals"
       ],
       "configs": [],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/dom-dispatch.tla",
+      "admittedRelations": [
+        "Route",
+        "Handlers",
+        "AllowedAfterStop"
+      ],
+      "callableRelations": [
+        "Route",
+        "Handlers",
+        "AllowedAfterStop"
+      ],
       "shape": "stateless relation",
-      "directionOfUse": "renderer, host, or transport refinement",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0308#model"
       ],
       "safetyOrProgress": "safety",
-      "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Route": "Route(container, targetContainer, path, portalAncestors, bridges)",
+        "Handlers": "Handlers(wrapper)",
+        "AllowedAfterStop": "AllowedAfterStop(wrapperIndex, stopWrapper, syntheticStopped)"
+      },
+      "nonGuarantees": [
+        "Supply the matched path, portal ancestry, handlers, wrapper order and stop. Exclude reentry and throws."
+      ]
     },
     {
       "module": "DOMEventPriorityContract",
@@ -1595,19 +1714,32 @@
       "owningLlp": "0309",
       "imports": [],
       "configs": [],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/dom-event-priority.tla",
+      "admittedRelations": [
+        "Classify",
+        "UpdateClass"
+      ],
+      "callableRelations": [
+        "Classify",
+        "UpdateClass"
+      ],
       "shape": "stateless relation",
-      "directionOfUse": "renderer, host, or transport refinement",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0309#boundary-contract",
         "0309#model"
       ],
       "safetyOrProgress": "safety",
-      "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Classify": "Classify(kind)",
+        "UpdateClass": "UpdateClass(kind, ambient)"
+      },
+      "nonGuarantees": [
+        "Only isolated click, input, mousemove and image load with ambient \"none\". No ambient overlap, scroll, keydown, pointermove, flushing or service guarantee."
+      ]
     },
     {
       "module": "DOMHydrationEventContract",
@@ -1875,12 +2007,18 @@
         "FiniteSets"
       ],
       "configs": [],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/fabric-surface.tla",
+      "admittedRelations": [
+        "Snapshot",
+        "Replace"
+      ],
+      "callableRelations": [
+        "Snapshot",
+        "Replace"
+      ],
       "shape": "stateless relation",
-      "directionOfUse": "renderer, host, or transport refinement",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0301#boundary-contract",
         "0301#model",
@@ -1888,8 +2026,15 @@
         "0302#model"
       ],
       "safetyOrProgress": "safety",
-      "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Snapshot": "Snapshot(children)",
+        "Replace": "Replace(revisions, children, next)"
+      },
+      "nonGuarantees": [
+        "One direct child set on one Fabric surface. Publication and mount are separate. No coalescing, retry or delivery guarantee."
+      ]
     },
     {
       "module": "FizzHydrationContract",
@@ -1943,18 +2088,46 @@
         "tree/l4/fizz/FizzStreamContract.alt.cfg",
         "tree/l4/fizz/FizzStreamContract.cfg"
       ],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/fizz-stream.tla",
+      "admittedRelations": [
+        "Initial",
+        "Event",
+        "Signal",
+        "Allows",
+        "Offer",
+        "Terminal",
+        "Successful"
+      ],
+      "callableRelations": [
+        "Initial",
+        "Event",
+        "Signal",
+        "Allows",
+        "Offer",
+        "Terminal",
+        "Successful"
+      ],
       "shape": "stateful transition",
-      "directionOfUse": "renderer, host, or transport refinement",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0077#model"
       ],
       "safetyOrProgress": "safety",
-      "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Initial": "Initial(kind, regions, ready, openingReady)",
+        "Event": "Event(kind, regions)",
+        "Signal": "Signal(kind)",
+        "Allows": "Allows(s, e)",
+        "Offer": "Offer(s,e,t)",
+        "Terminal": "Terminal(s)",
+        "Successful": "Successful(s)"
+      },
+      "nonGuarantees": [
+        "Supply readiness for logical Node streams and distinguish shell, pause, abort and success. No byte timing or arbitrary backpressure guarantee."
+      ]
     },
     {
       "module": "FlightClientContract",

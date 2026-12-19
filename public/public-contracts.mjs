@@ -18,6 +18,41 @@ export const publicRoot = fileURLToPath(new URL('.', import.meta.url));
 export const library = fileURLToPath(new URL('../tree/l5/library-contracts/', import.meta.url));
 export const tree = fileURLToPath(new URL('../tree/', import.meta.url));
 export const contracts = Object.freeze({
+  DOMHostContract: Object.freeze([
+    'l3/dom',
+    Object.freeze(['Start', 'Control', 'Edge', 'Create', 'Write', 'Surface', 'Allows', 'Offer']),
+  ]),
+  DOMDispatchContract: Object.freeze([
+    'l3/dom/events',
+    Object.freeze(['Route', 'Handlers', 'AllowedAfterStop']),
+  ]),
+  DOMEventPriorityContract: Object.freeze([
+    'l3/dom/events',
+    Object.freeze(['Classify', 'UpdateClass']),
+  ]),
+  FizzStreamContract: Object.freeze([
+    'l4/fizz',
+    Object.freeze(['Initial', 'Event', 'Signal', 'Allows', 'Offer', 'Terminal', 'Successful']),
+  ]),
+  FabricSurfaceContract: Object.freeze(['l4/fabric', Object.freeze(['Snapshot', 'Replace'])]),
+  FlightTransportContract: Object.freeze([
+    '../public/contracts',
+    Object.freeze([
+      'Initial',
+      'Reserve',
+      'Publish',
+      'Feed',
+      'ReadRoot',
+      'Demand',
+      'Finish',
+      'Again',
+      'Alphabet',
+      'Offer',
+      'View',
+      'Complete',
+      'Tree',
+    ]),
+  ]),
   ExternalStoresContract: Object.freeze([
     'l1/external-stores',
     Object.freeze(['Init', 'Coherent', 'Publish', 'Behavior']),
@@ -371,8 +406,25 @@ export const environments = Object.freeze({
     ]),
   ]),
 });
+const projectionScopes = {
+  DOMHostContract: ['0073#model', 'settledDOMContainer'],
+  DOMDispatchContract: ['0308#model', 'suppliedDispatchPath'],
+  DOMEventPriorityContract: ['0309#model', 'isolatedDOMRequest'],
+  FizzStreamContract: ['0077#model', 'logicalNodeStream'],
+  FabricSurfaceContract: ['0301#model', 'directSurfaceChildren'],
+  FlightTransportContract: [
+    '0093#b4',
+    'flightIndependentStrings flightRowDelivery flightDemandProgress',
+  ],
+};
 // @ref LLP 0455#b3, LLP 0456#b4
 export const operatorPremises = Object.freeze({
+  ...Object.fromEntries(
+    Object.entries(projectionScopes).map(([name, [, ids]]) => [
+      name,
+      Object.freeze(Object.fromEntries(contracts[name][1].map(op => [op, ids]))),
+    ]),
+  ),
   CacheObservationEnvironment: Object.freeze({
     Reuse: 'cacheStableInputs',
     RefCell: 'cacheStableInputs',
@@ -623,7 +675,9 @@ export function auditPublicBoundary(target = library, options = {}) {
       };
       for (const [operator, ids] of Object.entries(operatorPremises[targetModule] ?? {})) {
         if (!references(operator)) continue;
-        const ref = targetModule === 'SchedulerEnvironment' ? '0456' : '0455';
+        const scope = projectionScopes[targetModule]?.[0];
+        const ref =
+          scope?.slice(0, 4) ?? (targetModule === 'SchedulerEnvironment' ? '0456' : '0455');
         for (const id of ids.split(' ')) {
           if (declared.has(id)) continue;
           const existing = requiredPremises.find(row => row.id === id);
@@ -638,24 +692,25 @@ export function auditPublicBoundary(target = library, options = {}) {
             contracts: [targetModule],
             rule: 'LLP ' + ref,
             ref:
+              scope ??
               ref +
-              '#b' +
-              {
-                Reuse: 1,
-                RefCell: 1,
-                Discard: 2,
-                Restore: 2,
-                Compare: 3,
-                ComparatorFault: 4,
-                RootChoice: 1,
-                Transfer: 1,
-                Preemption: 2,
-                RootTurn: 3,
-                TaskStart: 3,
-                Continuation: 3,
-                FairService: 4,
-                Progress: 4,
-              }[operator],
+                '#b' +
+                {
+                  Reuse: 1,
+                  RefCell: 1,
+                  Discard: 2,
+                  Restore: 2,
+                  Compare: 3,
+                  ComparatorFault: 4,
+                  RootChoice: 1,
+                  Transfer: 1,
+                  Preemption: 2,
+                  RootTurn: 3,
+                  TaskStart: 3,
+                  Continuation: 3,
+                  FairService: 4,
+                  Progress: 4,
+                }[operator],
             reason: `Declare and justify ${id} for ${targetModule}!${operator} (LLP ${ref}).`,
           });
         }
