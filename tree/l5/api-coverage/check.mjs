@@ -3,6 +3,8 @@ import {existsSync, readFileSync} from 'node:fs';
 import {relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {loadLLPs} from '../../../scripts/reference/llps.mjs';
+import {captureSurface} from './capture-surface.mjs';
+import {surface, verifySurface} from './surface.mjs';
 import {inventory} from './inventory.mjs';
 import {packageInventory} from './package-inventory.mjs';
 import {rendererInventory} from './renderer-inventory.mjs';
@@ -147,6 +149,8 @@ function checkPackageTable(llps, rulings) {
 }
 
 export function checkApiCoverage() {
+  verifySurface();
+  assert.deepEqual(captureSurface(), surface, 'Qualified source and release API snapshot drifted');
   const observed = inventory();
   for (const [build, fork] of Object.entries(buildForks)) {
     assert.deepEqual(observed[build], observed[fork], `Pinned ${build} exports differ from ${fork}`);

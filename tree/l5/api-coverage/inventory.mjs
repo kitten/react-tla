@@ -24,7 +24,7 @@ export function sourceNames(file, pkg = 'react') {
     }
   }
   const remainder = text.replace(/\bexport\s*\{[^}]+\}\s*(?:from\s*['"][^'"]+['"])?\s*;?/g, '');
-  if (/\bexport\b/.test(remainder.replace(/^\s*export type [^;]+;/gm, '')
+  if (/\bexport\b/.test(remainder.replace(/^\s*export (?:opaque )?type [^;]+;/gm, '')
     .replace(/^\s*declare export default [^;]+;/gm, '')
     .replace(/\bexport\s+(?:function|const)\s+[\w$]+\b/g, ''))) {
     throw new Error(`Unknown export declaration in ${file}`);

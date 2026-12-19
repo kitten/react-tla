@@ -1,0 +1,1879 @@
+{
+  "schemaVersion": 1,
+  "pin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+  "release": "19.3.1",
+  "extra": {
+    "react-native-renderer/fabric": [
+      "createPortal",
+      "dispatchCommand",
+      "findHostInstance_DEPRECATED",
+      "findNodeHandle",
+      "flushSync",
+      "getNodeFromInternalInstanceHandle",
+      "getPublicInstanceFromInternalInstanceHandle",
+      "getPublicInstanceFromRootTag",
+      "isChildPublicInstance",
+      "render",
+      "sendAccessibilityEvent",
+      "stopSurface",
+      "unmountComponentAtNode"
+    ],
+    "react-test-renderer": [
+      "_Scheduler",
+      "act",
+      "create",
+      "unstable_batchedUpdates",
+      "version"
+    ],
+    "scheduler": [
+      "unstable_IdlePriority",
+      "unstable_ImmediatePriority",
+      "unstable_LowPriority",
+      "unstable_NormalPriority",
+      "unstable_Profiling",
+      "unstable_UserBlockingPriority",
+      "unstable_cancelCallback",
+      "unstable_forceFrameRate",
+      "unstable_getCurrentPriorityLevel",
+      "unstable_next",
+      "unstable_now",
+      "unstable_requestPaint",
+      "unstable_runWithPriority",
+      "unstable_scheduleCallback",
+      "unstable_shouldYield",
+      "unstable_wrapCallback"
+    ],
+    "react/jsx-runtime": [
+      "Fragment",
+      "jsx",
+      "jsxs"
+    ],
+    "react/jsx-dev-runtime": [
+      "Fragment",
+      "jsxDEV"
+    ],
+    "react/compiler-runtime": [
+      "c"
+    ],
+    "scheduler/unstable_mock": [
+      "log",
+      "reset",
+      "unstable_IdlePriority",
+      "unstable_ImmediatePriority",
+      "unstable_LowPriority",
+      "unstable_NormalPriority",
+      "unstable_Profiling",
+      "unstable_UserBlockingPriority",
+      "unstable_advanceTime",
+      "unstable_cancelCallback",
+      "unstable_clearLog",
+      "unstable_flushAll",
+      "unstable_flushAllWithoutAsserting",
+      "unstable_flushExpired",
+      "unstable_flushNumberOfYields",
+      "unstable_flushUntilNextPaint",
+      "unstable_forceFrameRate",
+      "unstable_getCurrentPriorityLevel",
+      "unstable_hasPendingWork",
+      "unstable_next",
+      "unstable_now",
+      "unstable_requestPaint",
+      "unstable_runWithPriority",
+      "unstable_scheduleCallback",
+      "unstable_setDisableYieldValue",
+      "unstable_shouldYield",
+      "unstable_wrapCallback"
+    ],
+    "react-server-dom-webpack/server.node": [
+      "createClientModuleProxy",
+      "createTemporaryReferenceSet",
+      "decodeAction",
+      "decodeFormState",
+      "decodeReply",
+      "decodeReplyFromAsyncIterable",
+      "decodeReplyFromBusboy",
+      "registerClientReference",
+      "registerServerReference",
+      "renderToPipeableStream",
+      "renderToReadableStream"
+    ],
+    "react-server-dom-webpack/client.node": [
+      "createFromFetch",
+      "createFromNodeStream",
+      "createFromReadableStream",
+      "createServerReference",
+      "createTemporaryReferenceSet",
+      "encodeReply",
+      "registerServerReference"
+    ],
+    "react-server-dom-webpack/static.node": [
+      "prerender",
+      "prerenderToNodeStream"
+    ],
+    "react-server-dom-webpack/server.browser": [
+      "createClientModuleProxy",
+      "createTemporaryReferenceSet",
+      "decodeAction",
+      "decodeFormState",
+      "decodeReply",
+      "registerClientReference",
+      "registerServerReference",
+      "renderToReadableStream"
+    ],
+    "react-server-dom-webpack/client.browser": [
+      "createFromFetch",
+      "createFromReadableStream",
+      "createServerReference",
+      "createTemporaryReferenceSet",
+      "encodeReply",
+      "registerServerReference"
+    ],
+    "react-server-dom-webpack/static.browser": [
+      "prerender"
+    ],
+    "react-server-dom-webpack/server.edge": [
+      "createClientModuleProxy",
+      "createTemporaryReferenceSet",
+      "decodeAction",
+      "decodeFormState",
+      "decodeReply",
+      "decodeReplyFromAsyncIterable",
+      "registerClientReference",
+      "registerServerReference",
+      "renderToReadableStream"
+    ],
+    "react-server-dom-webpack/client.edge": [
+      "createFromFetch",
+      "createFromReadableStream",
+      "createServerReference",
+      "createTemporaryReferenceSet",
+      "encodeReply",
+      "registerServerReference"
+    ],
+    "react-server-dom-webpack/static.edge": [
+      "prerender"
+    ]
+  },
+  "fields": [
+    {
+      "file": "packages/react-dom/src/client/ReactDOMRoot.js",
+      "type": "CreateRootOptions",
+      "members": [
+        "unstable_strictMode",
+        "unstable_transitionCallbacks",
+        "identifierPrefix",
+        "onUncaughtError",
+        "onCaughtError",
+        "onRecoverableError",
+        "onDefaultTransitionIndicator",
+        "unstable_suspenseThrottle"
+      ],
+      "parents": [
+        "react-dom/client.createRoot"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/client/ReactDOMRoot.js",
+      "type": "HydrateRootOptions",
+      "members": [
+        "onHydrated",
+        "onDeleted",
+        "unstable_strictMode",
+        "unstable_transitionCallbacks",
+        "identifierPrefix",
+        "onUncaughtError",
+        "onCaughtError",
+        "onRecoverableError",
+        "onDefaultTransitionIndicator",
+        "unstable_suspenseThrottle",
+        "formState"
+      ],
+      "parents": [
+        "react-dom/client.hydrateRoot"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/client/ReactDOMRoot.js",
+      "type": "RootType",
+      "members": [
+        "render",
+        "unmount",
+        "_internalRoot"
+      ],
+      "parents": [
+        "react-dom/client.createRoot",
+        "react-dom/client.hydrateRoot"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/shared/ReactDOMTypes.js",
+      "type": "PreloadOptions",
+      "members": [
+        "as",
+        "crossOrigin",
+        "integrity",
+        "type",
+        "media",
+        "nonce",
+        "fetchPriority",
+        "imageSrcSet",
+        "imageSizes",
+        "referrerPolicy"
+      ],
+      "parents": [
+        "react-dom.preload"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/shared/ReactDOMTypes.js",
+      "type": "PreloadModuleOptions",
+      "members": [
+        "as",
+        "crossOrigin",
+        "integrity",
+        "nonce",
+        "fetchPriority"
+      ],
+      "parents": [
+        "react-dom.preloadModule"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/shared/ReactDOMTypes.js",
+      "type": "PreinitOptions",
+      "members": [
+        "as",
+        "precedence",
+        "crossOrigin",
+        "integrity",
+        "nonce",
+        "fetchPriority"
+      ],
+      "parents": [
+        "react-dom.preinit"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/shared/ReactDOMTypes.js",
+      "type": "PreinitModuleOptions",
+      "members": [
+        "as",
+        "crossOrigin",
+        "integrity",
+        "nonce",
+        "fetchPriority"
+      ],
+      "parents": [
+        "react-dom.preinitModule"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/shared/ReactDOMTypes.js",
+      "type": "PreconnectOptions",
+      "members": [
+        "crossOrigin"
+      ],
+      "parents": [
+        "react-dom.preconnect"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/server/ReactDOMFizzServerNode.js",
+      "type": "Options",
+      "members": [
+        "identifierPrefix",
+        "namespaceURI",
+        "nonce",
+        "bootstrapScriptContent",
+        "bootstrapScripts",
+        "bootstrapModules",
+        "progressiveChunkSize",
+        "onShellReady",
+        "onShellError",
+        "onAllReady",
+        "onError",
+        "onBrowserBailout",
+        "unstable_externalRuntimeSrc",
+        "importMap",
+        "formState",
+        "onHeaders",
+        "maxHeadersLength",
+        "unstable_suspenseThrottle"
+      ],
+      "parents": [
+        "react-dom/server.renderToPipeableStream"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/server/ReactDOMFizzServerNode.js",
+      "type": "ResumeOptions",
+      "members": [
+        "nonce",
+        "onShellReady",
+        "onShellError",
+        "onAllReady",
+        "onError",
+        "onBrowserBailout"
+      ],
+      "parents": [
+        "react-dom/server.resumeToPipeableStream"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/server/ReactDOMFizzStaticNode.js",
+      "type": "Options",
+      "members": [
+        "identifierPrefix",
+        "namespaceURI",
+        "bootstrapScriptContent",
+        "bootstrapScripts",
+        "bootstrapModules",
+        "progressiveChunkSize",
+        "signal",
+        "onError",
+        "onBrowserBailout",
+        "unstable_externalRuntimeSrc",
+        "importMap",
+        "onHeaders",
+        "maxHeadersLength",
+        "unstable_suspenseThrottle"
+      ],
+      "parents": [
+        "react-dom/static.prerenderToNodeStream"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/server/ReactDOMFizzStaticNode.js",
+      "type": "ResumeOptions",
+      "members": [
+        "nonce",
+        "signal",
+        "onError",
+        "onBrowserBailout"
+      ],
+      "parents": [
+        "react-dom/static.resumeAndPrerenderToNodeStream"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js",
+      "type": "Options",
+      "members": [
+        "debugChannel",
+        "environmentName",
+        "filterStackFrame",
+        "onError",
+        "identifierPrefix",
+        "temporaryReferences",
+        "startTime"
+      ],
+      "parents": [
+        "react-server-dom-webpack/server.node.renderToPipeableStream"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/server/ReactDOMFizzServerBrowser.js",
+      "type": "Options",
+      "members": [
+        "identifierPrefix",
+        "namespaceURI",
+        "nonce",
+        "bootstrapScriptContent",
+        "bootstrapScripts",
+        "bootstrapModules",
+        "progressiveChunkSize",
+        "signal",
+        "onError",
+        "onBrowserBailout",
+        "unstable_externalRuntimeSrc",
+        "importMap",
+        "formState",
+        "onHeaders",
+        "maxHeadersLength",
+        "unstable_suspenseThrottle"
+      ],
+      "parents": [
+        "react-dom/server.renderToReadableStream"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/server/ReactDOMFizzServerBrowser.js",
+      "type": "ResumeOptions",
+      "members": [
+        "nonce",
+        "signal",
+        "onError",
+        "onBrowserBailout",
+        "unstable_externalRuntimeSrc"
+      ],
+      "parents": [
+        "react-dom/server.resume"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/server/ReactDOMFizzStaticBrowser.js",
+      "type": "Options",
+      "members": [
+        "identifierPrefix",
+        "namespaceURI",
+        "bootstrapScriptContent",
+        "bootstrapScripts",
+        "bootstrapModules",
+        "progressiveChunkSize",
+        "signal",
+        "onError",
+        "onBrowserBailout",
+        "unstable_externalRuntimeSrc",
+        "importMap",
+        "onHeaders",
+        "maxHeadersLength",
+        "unstable_suspenseThrottle"
+      ],
+      "parents": [
+        "react-dom/static.prerender"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-dom/src/server/ReactDOMFizzStaticBrowser.js",
+      "type": "ResumeOptions",
+      "members": [
+        "nonce",
+        "signal",
+        "onError",
+        "onBrowserBailout",
+        "unstable_externalRuntimeSrc"
+      ],
+      "parents": [
+        "react-dom/static.resumeAndPrerender"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-server-dom-webpack/src/server/ReactFlightDOMServerBrowser.js",
+      "type": "Options",
+      "members": [
+        "debugChannel",
+        "environmentName",
+        "filterStackFrame",
+        "identifierPrefix",
+        "signal",
+        "temporaryReferences",
+        "onError",
+        "startTime"
+      ],
+      "parents": [
+        "react-server-dom-webpack/server.browser.renderToReadableStream"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js",
+      "type": "PrerenderOptions",
+      "members": [
+        "environmentName",
+        "filterStackFrame",
+        "onError",
+        "identifierPrefix",
+        "temporaryReferences",
+        "signal",
+        "startTime"
+      ],
+      "parents": [
+        "react-server-dom-webpack/static.node.prerender",
+        "react-server-dom-webpack/static.node.prerenderToNodeStream"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js",
+      "type": "Options",
+      "members": [
+        "nonce",
+        "encodeFormAction",
+        "unstable_allowPartialStream",
+        "findSourceMapURL",
+        "replayConsoleLogs",
+        "environmentName",
+        "unstable_requestId",
+        "startTime",
+        "endTime",
+        "debugChannel"
+      ],
+      "parents": [
+        "react-server-dom-webpack/client.node.createFromNodeStream"
+      ],
+      "kind": "option"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useContext",
+      "members": [
+        "Context"
+      ],
+      "parents": [
+        "react.useContext"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useState",
+      "members": [
+        "initialState"
+      ],
+      "parents": [
+        "react.useState"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useReducer",
+      "members": [
+        "reducer",
+        "initialArg",
+        "init"
+      ],
+      "parents": [
+        "react.useReducer"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useRef",
+      "members": [
+        "initialValue"
+      ],
+      "parents": [
+        "react.useRef"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useEffect",
+      "members": [
+        "create",
+        "deps"
+      ],
+      "parents": [
+        "react.useEffect"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useInsertionEffect",
+      "members": [
+        "create",
+        "deps"
+      ],
+      "parents": [
+        "react.useInsertionEffect"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useLayoutEffect",
+      "members": [
+        "create",
+        "deps"
+      ],
+      "parents": [
+        "react.useLayoutEffect"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useCallback",
+      "members": [
+        "callback",
+        "deps"
+      ],
+      "parents": [
+        "react.useCallback"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useMemo",
+      "members": [
+        "create",
+        "deps"
+      ],
+      "parents": [
+        "react.useMemo"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useImperativeHandle",
+      "members": [
+        "ref",
+        "create",
+        "deps"
+      ],
+      "parents": [
+        "react.useImperativeHandle"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useDebugValue",
+      "members": [
+        "value",
+        "formatterFn"
+      ],
+      "parents": [
+        "react.useDebugValue"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useDeferredValue",
+      "members": [
+        "value",
+        "initialValue"
+      ],
+      "parents": [
+        "react.useDeferredValue"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useSyncExternalStore",
+      "members": [
+        "subscribe",
+        "getSnapshot",
+        "getServerSnapshot"
+      ],
+      "parents": [
+        "react.useSyncExternalStore"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "use",
+      "members": [
+        "usable"
+      ],
+      "parents": [
+        "react.use"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useMemoCache",
+      "members": [
+        "size"
+      ],
+      "parents": [
+        "react.unstable_useMemoCache"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useEffectEvent",
+      "members": [
+        "callback"
+      ],
+      "parents": [
+        "react.useEffectEvent"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useOptimistic",
+      "members": [
+        "passthrough",
+        "reducer"
+      ],
+      "parents": [
+        "react.useOptimistic"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react/src/ReactHooks.js",
+      "type": "useActionState",
+      "members": [
+        "action",
+        "initialState",
+        "permalink"
+      ],
+      "parents": [
+        "react.useActionState"
+      ],
+      "kind": "argument"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "EventInterface",
+      "members": [
+        "eventPhase",
+        "bubbles",
+        "cancelable",
+        "timeStamp",
+        "defaultPrevented",
+        "isTrusted"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "UIEventInterface",
+      "members": [
+        "view",
+        "detail"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "MouseEventInterface",
+      "members": [
+        "screenX",
+        "screenY",
+        "clientX",
+        "clientY",
+        "pageX",
+        "pageY",
+        "ctrlKey",
+        "shiftKey",
+        "altKey",
+        "metaKey",
+        "getModifierState",
+        "button",
+        "buttons",
+        "relatedTarget",
+        "movementX",
+        "movementY"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "DragEventInterface",
+      "members": [
+        "dataTransfer"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "FocusEventInterface",
+      "members": [
+        "relatedTarget"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "AnimationEventInterface",
+      "members": [
+        "animationName",
+        "elapsedTime",
+        "pseudoElement"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "ClipboardEventInterface",
+      "members": [
+        "clipboardData"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "CompositionEventInterface",
+      "members": [
+        "data"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "KeyboardEventInterface",
+      "members": [
+        "key",
+        "code",
+        "location",
+        "ctrlKey",
+        "shiftKey",
+        "altKey",
+        "metaKey",
+        "repeat",
+        "locale",
+        "getModifierState",
+        "charCode",
+        "keyCode",
+        "which"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "PointerEventInterface",
+      "members": [
+        "pointerId",
+        "width",
+        "height",
+        "pressure",
+        "tangentialPressure",
+        "tiltX",
+        "tiltY",
+        "twist",
+        "pointerType",
+        "isPrimary"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "SubmitEventInterface",
+      "members": [
+        "submitter"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "TouchEventInterface",
+      "members": [
+        "touches",
+        "targetTouches",
+        "changedTouches",
+        "altKey",
+        "metaKey",
+        "ctrlKey",
+        "shiftKey",
+        "getModifierState"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "TransitionEventInterface",
+      "members": [
+        "propertyName",
+        "elapsedTime",
+        "pseudoElement"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "WheelEventInterface",
+      "members": [
+        "deltaX",
+        "deltaY",
+        "deltaZ",
+        "deltaMode"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "ToggleEventInterface",
+      "members": [
+        "newState",
+        "oldState",
+        "source"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    },
+    {
+      "file": "packages/react/src/ReactClient.js",
+      "type": "Children",
+      "members": [
+        "map",
+        "forEach",
+        "count",
+        "toArray",
+        "only"
+      ],
+      "parents": [
+        "react.Children"
+      ],
+      "kind": "method"
+    },
+    {
+      "file": "packages/react/src/ReactBaseClasses.js",
+      "type": "Component",
+      "members": [
+        "setState",
+        "forceUpdate"
+      ],
+      "parents": [
+        "react.Component",
+        "react.PureComponent"
+      ],
+      "kind": "method"
+    },
+    {
+      "file": "packages/react-reconciler/src/ReactFiberClassComponent.js",
+      "type": "Lifecycle",
+      "members": [
+        "UNSAFE_componentWillMount",
+        "UNSAFE_componentWillReceiveProps",
+        "UNSAFE_componentWillUpdate",
+        "componentDidMount",
+        "componentDidUpdate",
+        "componentWillMount",
+        "componentWillReceiveProps",
+        "componentWillUpdate",
+        "getDerivedStateFromError",
+        "getDerivedStateFromProps",
+        "getSnapshotBeforeUpdate",
+        "shouldComponentUpdate"
+      ],
+      "parents": [
+        "react.Component",
+        "react.PureComponent"
+      ],
+      "kind": "method"
+    },
+    {
+      "file": "packages/react-reconciler/src/ReactFiberCommitEffects.js",
+      "type": "Lifecycle",
+      "members": [
+        "componentWillUnmount"
+      ],
+      "parents": [
+        "react.Component",
+        "react.PureComponent"
+      ],
+      "kind": "method"
+    },
+    {
+      "file": "packages/react-reconciler/src/ReactFiberThrow.js",
+      "type": "Lifecycle",
+      "members": [
+        "componentDidCatch"
+      ],
+      "parents": [
+        "react.Component",
+        "react.PureComponent"
+      ],
+      "kind": "method"
+    },
+    {
+      "file": "packages/react-dom-bindings/src/events/SyntheticEvent.js",
+      "type": "SyntheticEvent",
+      "members": [
+        "type",
+        "nativeEvent",
+        "target",
+        "currentTarget",
+        "isDefaultPrevented",
+        "isPropagationStopped",
+        "preventDefault",
+        "defaultPrevented",
+        "stopPropagation",
+        "persist",
+        "isPersistent"
+      ],
+      "parents": [
+        "react.DOM events"
+      ],
+      "kind": "event-field"
+    }
+  ],
+  "runtime": [
+    {
+      "channel": "release",
+      "mode": "development",
+      "condition": "default",
+      "entries": {
+        "react": [
+          "Activity",
+          "Children",
+          "Component",
+          "Fragment",
+          "Profiler",
+          "PureComponent",
+          "StrictMode",
+          "Suspense",
+          "ViewTransition",
+          "__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "__COMPILER_RUNTIME",
+          "act",
+          "addTransitionType",
+          "cache",
+          "cacheSignal",
+          "captureOwnerStack",
+          "cloneElement",
+          "createContext",
+          "createElement",
+          "createRef",
+          "forwardRef",
+          "isValidElement",
+          "lazy",
+          "memo",
+          "startTransition",
+          "unstable_useCacheRefresh",
+          "use",
+          "useActionState",
+          "useCallback",
+          "useContext",
+          "useDebugValue",
+          "useDeferredValue",
+          "useEffect",
+          "useEffectEvent",
+          "useId",
+          "useImperativeHandle",
+          "useInsertionEffect",
+          "useLayoutEffect",
+          "useMemo",
+          "useOptimistic",
+          "useReducer",
+          "useRef",
+          "useState",
+          "useSyncExternalStore",
+          "useTransition",
+          "version"
+        ],
+        "react-dom": [
+          "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "browser",
+          "createPortal",
+          "flushSync",
+          "preconnect",
+          "prefetchDNS",
+          "preinit",
+          "preinitModule",
+          "preload",
+          "preloadModule",
+          "requestFormReset",
+          "unstable_batchedUpdates",
+          "useFormState",
+          "useFormStatus",
+          "version"
+        ],
+        "react-dom/client": [
+          "createRoot",
+          "hydrateRoot",
+          "version"
+        ],
+        "react/jsx-runtime": [
+          "Fragment",
+          "jsx",
+          "jsxs"
+        ],
+        "react/jsx-dev-runtime": [
+          "Fragment",
+          "jsxDEV"
+        ],
+        "scheduler": [
+          "unstable_IdlePriority",
+          "unstable_ImmediatePriority",
+          "unstable_LowPriority",
+          "unstable_NormalPriority",
+          "unstable_Profiling",
+          "unstable_UserBlockingPriority",
+          "unstable_cancelCallback",
+          "unstable_forceFrameRate",
+          "unstable_getCurrentPriorityLevel",
+          "unstable_next",
+          "unstable_now",
+          "unstable_requestPaint",
+          "unstable_runWithPriority",
+          "unstable_scheduleCallback",
+          "unstable_shouldYield",
+          "unstable_wrapCallback"
+        ],
+        "scheduler/unstable_mock": [
+          "log",
+          "reset",
+          "unstable_IdlePriority",
+          "unstable_ImmediatePriority",
+          "unstable_LowPriority",
+          "unstable_NormalPriority",
+          "unstable_Profiling",
+          "unstable_UserBlockingPriority",
+          "unstable_advanceTime",
+          "unstable_cancelCallback",
+          "unstable_clearLog",
+          "unstable_flushAll",
+          "unstable_flushAllWithoutAsserting",
+          "unstable_flushExpired",
+          "unstable_flushNumberOfYields",
+          "unstable_flushUntilNextPaint",
+          "unstable_forceFrameRate",
+          "unstable_getCurrentPriorityLevel",
+          "unstable_hasPendingWork",
+          "unstable_next",
+          "unstable_now",
+          "unstable_requestPaint",
+          "unstable_runWithPriority",
+          "unstable_scheduleCallback",
+          "unstable_setDisableYieldValue",
+          "unstable_shouldYield",
+          "unstable_wrapCallback"
+        ],
+        "react-dom/server": [
+          "renderToPipeableStream",
+          "renderToReadableStream",
+          "renderToStaticMarkup",
+          "renderToString",
+          "resume",
+          "resumeToPipeableStream",
+          "version"
+        ],
+        "react-dom/static": [
+          "prerender",
+          "prerenderToNodeStream",
+          "resumeAndPrerender",
+          "resumeAndPrerenderToNodeStream",
+          "version"
+        ]
+      }
+    },
+    {
+      "channel": "release",
+      "mode": "development",
+      "condition": "react-server",
+      "entries": {
+        "react": [
+          "Activity",
+          "Children",
+          "Fragment",
+          "Profiler",
+          "StrictMode",
+          "Suspense",
+          "ViewTransition",
+          "__SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "cache",
+          "cacheSignal",
+          "captureOwnerStack",
+          "cloneElement",
+          "createElement",
+          "createRef",
+          "forwardRef",
+          "isValidElement",
+          "lazy",
+          "memo",
+          "use",
+          "useCallback",
+          "useDebugValue",
+          "useId",
+          "useMemo",
+          "version"
+        ],
+        "react-dom": [
+          "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "preconnect",
+          "prefetchDNS",
+          "preinit",
+          "preinitModule",
+          "preload",
+          "preloadModule",
+          "version"
+        ]
+      }
+    },
+    {
+      "channel": "release",
+      "mode": "production",
+      "condition": "default",
+      "entries": {
+        "react": [
+          "Activity",
+          "Children",
+          "Component",
+          "Fragment",
+          "Profiler",
+          "PureComponent",
+          "StrictMode",
+          "Suspense",
+          "ViewTransition",
+          "__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "__COMPILER_RUNTIME",
+          "addTransitionType",
+          "cache",
+          "cacheSignal",
+          "cloneElement",
+          "createContext",
+          "createElement",
+          "createRef",
+          "forwardRef",
+          "isValidElement",
+          "lazy",
+          "memo",
+          "startTransition",
+          "unstable_useCacheRefresh",
+          "use",
+          "useActionState",
+          "useCallback",
+          "useContext",
+          "useDebugValue",
+          "useDeferredValue",
+          "useEffect",
+          "useEffectEvent",
+          "useId",
+          "useImperativeHandle",
+          "useInsertionEffect",
+          "useLayoutEffect",
+          "useMemo",
+          "useOptimistic",
+          "useReducer",
+          "useRef",
+          "useState",
+          "useSyncExternalStore",
+          "useTransition",
+          "version"
+        ],
+        "react-dom": [
+          "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "browser",
+          "createPortal",
+          "flushSync",
+          "preconnect",
+          "prefetchDNS",
+          "preinit",
+          "preinitModule",
+          "preload",
+          "preloadModule",
+          "requestFormReset",
+          "unstable_batchedUpdates",
+          "useFormState",
+          "useFormStatus",
+          "version"
+        ],
+        "react-dom/client": [
+          "createRoot",
+          "hydrateRoot",
+          "version"
+        ],
+        "react/jsx-runtime": [
+          "Fragment",
+          "jsx",
+          "jsxs"
+        ],
+        "react/jsx-dev-runtime": [
+          "Fragment",
+          "jsxDEV"
+        ],
+        "scheduler": [
+          "unstable_IdlePriority",
+          "unstable_ImmediatePriority",
+          "unstable_LowPriority",
+          "unstable_NormalPriority",
+          "unstable_Profiling",
+          "unstable_UserBlockingPriority",
+          "unstable_cancelCallback",
+          "unstable_forceFrameRate",
+          "unstable_getCurrentPriorityLevel",
+          "unstable_next",
+          "unstable_now",
+          "unstable_requestPaint",
+          "unstable_runWithPriority",
+          "unstable_scheduleCallback",
+          "unstable_shouldYield",
+          "unstable_wrapCallback"
+        ],
+        "scheduler/unstable_mock": [
+          "log",
+          "reset",
+          "unstable_IdlePriority",
+          "unstable_ImmediatePriority",
+          "unstable_LowPriority",
+          "unstable_NormalPriority",
+          "unstable_Profiling",
+          "unstable_UserBlockingPriority",
+          "unstable_advanceTime",
+          "unstable_cancelCallback",
+          "unstable_clearLog",
+          "unstable_flushAll",
+          "unstable_flushAllWithoutAsserting",
+          "unstable_flushExpired",
+          "unstable_flushNumberOfYields",
+          "unstable_flushUntilNextPaint",
+          "unstable_forceFrameRate",
+          "unstable_getCurrentPriorityLevel",
+          "unstable_hasPendingWork",
+          "unstable_next",
+          "unstable_now",
+          "unstable_requestPaint",
+          "unstable_runWithPriority",
+          "unstable_scheduleCallback",
+          "unstable_setDisableYieldValue",
+          "unstable_shouldYield",
+          "unstable_wrapCallback"
+        ],
+        "react-dom/server": [
+          "renderToPipeableStream",
+          "renderToReadableStream",
+          "renderToStaticMarkup",
+          "renderToString",
+          "resume",
+          "resumeToPipeableStream",
+          "version"
+        ],
+        "react-dom/static": [
+          "prerender",
+          "prerenderToNodeStream",
+          "resumeAndPrerender",
+          "resumeAndPrerenderToNodeStream",
+          "version"
+        ]
+      }
+    },
+    {
+      "channel": "release",
+      "mode": "production",
+      "condition": "react-server",
+      "entries": {
+        "react": [
+          "Activity",
+          "Children",
+          "Fragment",
+          "Profiler",
+          "StrictMode",
+          "Suspense",
+          "ViewTransition",
+          "__SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "cache",
+          "cacheSignal",
+          "captureOwnerStack",
+          "cloneElement",
+          "createElement",
+          "createRef",
+          "forwardRef",
+          "isValidElement",
+          "lazy",
+          "memo",
+          "use",
+          "useCallback",
+          "useDebugValue",
+          "useId",
+          "useMemo",
+          "version"
+        ],
+        "react-dom": [
+          "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "preconnect",
+          "prefetchDNS",
+          "preinit",
+          "preinitModule",
+          "preload",
+          "preloadModule",
+          "version"
+        ]
+      }
+    },
+    {
+      "channel": "pin",
+      "mode": "development",
+      "condition": "default",
+      "entries": {
+        "react": [
+          "Activity",
+          "Children",
+          "Component",
+          "Fragment",
+          "Profiler",
+          "PureComponent",
+          "StrictMode",
+          "Suspense",
+          "ViewTransition",
+          "__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "__COMPILER_RUNTIME",
+          "act",
+          "addTransitionType",
+          "cache",
+          "cacheSignal",
+          "captureOwnerStack",
+          "cloneElement",
+          "createContext",
+          "createElement",
+          "createRef",
+          "experimental_useOptimistic",
+          "forwardRef",
+          "isValidElement",
+          "lazy",
+          "memo",
+          "optimisticKey",
+          "startTransition",
+          "unstable_SuspenseList",
+          "unstable_getCacheForType",
+          "unstable_startGestureTransition",
+          "unstable_useCacheRefresh",
+          "use",
+          "useActionState",
+          "useCallback",
+          "useContext",
+          "useDebugValue",
+          "useDeferredValue",
+          "useEffect",
+          "useEffectEvent",
+          "useId",
+          "useImperativeHandle",
+          "useInsertionEffect",
+          "useLayoutEffect",
+          "useMemo",
+          "useOptimistic",
+          "useReducer",
+          "useRef",
+          "useState",
+          "useSyncExternalStore",
+          "useTransition",
+          "version"
+        ],
+        "react-dom": [
+          "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "browser",
+          "createPortal",
+          "flushSync",
+          "preconnect",
+          "prefetchDNS",
+          "preinit",
+          "preinitModule",
+          "preload",
+          "preloadModule",
+          "requestFormReset",
+          "unstable_batchedUpdates",
+          "useFormState",
+          "useFormStatus",
+          "version"
+        ],
+        "react-dom/client": [
+          "createRoot",
+          "hydrateRoot",
+          "version"
+        ],
+        "react/jsx-runtime": [
+          "Fragment",
+          "jsx",
+          "jsxs"
+        ],
+        "react/jsx-dev-runtime": [
+          "Fragment",
+          "jsxDEV"
+        ],
+        "scheduler": [
+          "unstable_IdlePriority",
+          "unstable_ImmediatePriority",
+          "unstable_LowPriority",
+          "unstable_NormalPriority",
+          "unstable_Profiling",
+          "unstable_UserBlockingPriority",
+          "unstable_cancelCallback",
+          "unstable_forceFrameRate",
+          "unstable_getCurrentPriorityLevel",
+          "unstable_next",
+          "unstable_now",
+          "unstable_requestPaint",
+          "unstable_runWithPriority",
+          "unstable_scheduleCallback",
+          "unstable_shouldYield",
+          "unstable_wrapCallback"
+        ],
+        "scheduler/unstable_mock": [
+          "log",
+          "reset",
+          "unstable_IdlePriority",
+          "unstable_ImmediatePriority",
+          "unstable_LowPriority",
+          "unstable_NormalPriority",
+          "unstable_Profiling",
+          "unstable_UserBlockingPriority",
+          "unstable_advanceTime",
+          "unstable_cancelCallback",
+          "unstable_clearLog",
+          "unstable_flushAll",
+          "unstable_flushAllWithoutAsserting",
+          "unstable_flushExpired",
+          "unstable_flushNumberOfYields",
+          "unstable_flushUntilNextPaint",
+          "unstable_forceFrameRate",
+          "unstable_getCurrentPriorityLevel",
+          "unstable_hasPendingWork",
+          "unstable_next",
+          "unstable_now",
+          "unstable_requestPaint",
+          "unstable_runWithPriority",
+          "unstable_scheduleCallback",
+          "unstable_setDisableYieldValue",
+          "unstable_shouldYield",
+          "unstable_wrapCallback"
+        ],
+        "react-server-dom-webpack/client.node": [
+          "createFromFetch",
+          "createFromNodeStream",
+          "createFromReadableStream",
+          "createServerReference",
+          "createTemporaryReferenceSet",
+          "encodeReply",
+          "registerServerReference"
+        ]
+      }
+    },
+    {
+      "channel": "pin",
+      "mode": "development",
+      "condition": "react-server",
+      "entries": {
+        "react": [
+          "Activity",
+          "Children",
+          "Fragment",
+          "Profiler",
+          "StrictMode",
+          "Suspense",
+          "ViewTransition",
+          "__SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "addToLedger",
+          "cache",
+          "cacheSignal",
+          "captureLedgers",
+          "captureOwnerStack",
+          "cloneElement",
+          "createBitLedger",
+          "createElement",
+          "createMaskLedger",
+          "createMaxLedger",
+          "createMinLedger",
+          "createRef",
+          "createSetLedger",
+          "experimental_taintObjectReference",
+          "experimental_taintUniqueValue",
+          "forwardRef",
+          "isValidElement",
+          "lazy",
+          "memo",
+          "optimisticKey",
+          "startTransition",
+          "unstable_SuspenseList",
+          "unstable_getCacheForType",
+          "use",
+          "useCallback",
+          "useDebugValue",
+          "useId",
+          "useMemo",
+          "version"
+        ],
+        "react-dom": [
+          "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "preconnect",
+          "prefetchDNS",
+          "preinit",
+          "preinitModule",
+          "preload",
+          "preloadModule",
+          "version"
+        ],
+        "react-server-dom-webpack/server.node": [
+          "createClientModuleProxy",
+          "createTemporaryReferenceSet",
+          "decodeAction",
+          "decodeFormState",
+          "decodeReply",
+          "decodeReplyFromAsyncIterable",
+          "decodeReplyFromBusboy",
+          "registerClientReference",
+          "registerServerReference",
+          "renderToPipeableStream",
+          "renderToReadableStream"
+        ],
+        "react-server-dom-webpack/static.node": [
+          "prerender",
+          "prerenderToNodeStream"
+        ]
+      }
+    },
+    {
+      "channel": "pin",
+      "mode": "production",
+      "condition": "default",
+      "entries": {
+        "react": [
+          "Activity",
+          "Children",
+          "Component",
+          "Fragment",
+          "Profiler",
+          "PureComponent",
+          "StrictMode",
+          "Suspense",
+          "ViewTransition",
+          "__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "__COMPILER_RUNTIME",
+          "addTransitionType",
+          "cache",
+          "cacheSignal",
+          "cloneElement",
+          "createContext",
+          "createElement",
+          "createRef",
+          "experimental_useOptimistic",
+          "forwardRef",
+          "isValidElement",
+          "lazy",
+          "memo",
+          "optimisticKey",
+          "startTransition",
+          "unstable_Activity",
+          "unstable_SuspenseList",
+          "unstable_getCacheForType",
+          "unstable_startGestureTransition",
+          "unstable_useCacheRefresh",
+          "use",
+          "useActionState",
+          "useCallback",
+          "useContext",
+          "useDebugValue",
+          "useDeferredValue",
+          "useEffect",
+          "useEffectEvent",
+          "useId",
+          "useImperativeHandle",
+          "useInsertionEffect",
+          "useLayoutEffect",
+          "useMemo",
+          "useOptimistic",
+          "useReducer",
+          "useRef",
+          "useState",
+          "useSyncExternalStore",
+          "useTransition",
+          "version"
+        ],
+        "react-dom": [
+          "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "browser",
+          "createPortal",
+          "flushSync",
+          "preconnect",
+          "prefetchDNS",
+          "preinit",
+          "preinitModule",
+          "preload",
+          "preloadModule",
+          "requestFormReset",
+          "unstable_batchedUpdates",
+          "useFormState",
+          "useFormStatus",
+          "version"
+        ],
+        "react-dom/client": [
+          "createRoot",
+          "hydrateRoot",
+          "version"
+        ],
+        "react/jsx-runtime": [
+          "Fragment",
+          "jsx",
+          "jsxs"
+        ],
+        "react/jsx-dev-runtime": [
+          "Fragment",
+          "jsxDEV"
+        ],
+        "scheduler": [
+          "unstable_IdlePriority",
+          "unstable_ImmediatePriority",
+          "unstable_LowPriority",
+          "unstable_NormalPriority",
+          "unstable_Profiling",
+          "unstable_UserBlockingPriority",
+          "unstable_cancelCallback",
+          "unstable_forceFrameRate",
+          "unstable_getCurrentPriorityLevel",
+          "unstable_next",
+          "unstable_now",
+          "unstable_requestPaint",
+          "unstable_runWithPriority",
+          "unstable_scheduleCallback",
+          "unstable_shouldYield",
+          "unstable_wrapCallback"
+        ],
+        "scheduler/unstable_mock": [
+          "log",
+          "reset",
+          "unstable_IdlePriority",
+          "unstable_ImmediatePriority",
+          "unstable_LowPriority",
+          "unstable_NormalPriority",
+          "unstable_Profiling",
+          "unstable_UserBlockingPriority",
+          "unstable_advanceTime",
+          "unstable_cancelCallback",
+          "unstable_clearLog",
+          "unstable_flushAll",
+          "unstable_flushAllWithoutAsserting",
+          "unstable_flushExpired",
+          "unstable_flushNumberOfYields",
+          "unstable_flushUntilNextPaint",
+          "unstable_forceFrameRate",
+          "unstable_getCurrentPriorityLevel",
+          "unstable_hasPendingWork",
+          "unstable_next",
+          "unstable_now",
+          "unstable_requestPaint",
+          "unstable_runWithPriority",
+          "unstable_scheduleCallback",
+          "unstable_setDisableYieldValue",
+          "unstable_shouldYield",
+          "unstable_wrapCallback"
+        ],
+        "react-server-dom-webpack/client.node": [
+          "createFromFetch",
+          "createFromNodeStream",
+          "createFromReadableStream",
+          "createServerReference",
+          "createTemporaryReferenceSet",
+          "encodeReply",
+          "registerServerReference"
+        ]
+      }
+    },
+    {
+      "channel": "pin",
+      "mode": "production",
+      "condition": "react-server",
+      "entries": {
+        "react": [
+          "Activity",
+          "Children",
+          "Fragment",
+          "Profiler",
+          "StrictMode",
+          "Suspense",
+          "ViewTransition",
+          "__SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "addToLedger",
+          "cache",
+          "cacheSignal",
+          "captureLedgers",
+          "cloneElement",
+          "createBitLedger",
+          "createElement",
+          "createMaskLedger",
+          "createMaxLedger",
+          "createMinLedger",
+          "createRef",
+          "createSetLedger",
+          "experimental_taintObjectReference",
+          "experimental_taintUniqueValue",
+          "forwardRef",
+          "isValidElement",
+          "lazy",
+          "memo",
+          "optimisticKey",
+          "startTransition",
+          "unstable_SuspenseList",
+          "unstable_getCacheForType",
+          "use",
+          "useCallback",
+          "useDebugValue",
+          "useId",
+          "useMemo",
+          "version"
+        ],
+        "react-dom": [
+          "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+          "preconnect",
+          "prefetchDNS",
+          "preinit",
+          "preinitModule",
+          "preload",
+          "preloadModule",
+          "version"
+        ],
+        "react-server-dom-webpack/server.node": [
+          "createClientModuleProxy",
+          "createTemporaryReferenceSet",
+          "decodeAction",
+          "decodeFormState",
+          "decodeReply",
+          "decodeReplyFromAsyncIterable",
+          "decodeReplyFromBusboy",
+          "registerClientReference",
+          "registerServerReference",
+          "renderToPipeableStream",
+          "renderToReadableStream"
+        ],
+        "react-server-dom-webpack/static.node": [
+          "prerender",
+          "prerenderToNodeStream"
+        ]
+      }
+    }
+  ]
+}
