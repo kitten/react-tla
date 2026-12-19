@@ -26,7 +26,7 @@ argument. The server, client and wire replay commands use the current
 
 ### B1: Wire composition covers the successful strong-reference slice
 
-The wire round must check INV-WIRE. Decoding an encoded serialisable value
+Wire correspondence requires INV-WIRE. Decoding an encoded serialisable value
 must yield an equivalent value. All legal arrival orders must yield equal
 completed decoded models for fixed authored inputs and outcomes. R-094
 compares completed runs of the same designated consumer program. A
@@ -618,9 +618,9 @@ declarations workspace-wide. The exhaustive suite was outside this run.
 
 ## Flight audit controls
 
-The source correspondence sweep starts at `f2e3c58a` and covers the four Flight rounds.
+The source correspondence sweep starts at `f2e3c58a` and covers server, client, wire and reply behaviour.
 
-| Round | Gap found and checked correction | Remaining scope |
+| Area | Gap found and checked correction | Remaining scope |
 | --- | --- | --- |
 | 1 · Server | Added slot-quantified reservation and abort frames, an append-only delivery check, and three named faults. Requiring the public `Offer` relation on visible work replay steps rejects an unregistered prepared value. [Server evidence](0091-flight-server.explainer.md#server-replay-evidence) | General cutoffs, nested references, callback correspondence and drain liveness still need evidence. |
 | 2 · Client | Quantified offer availability and received-row retention over slots and rows. Replay now checks checkpoint labels against their events and confirms readable EOF. Named faults and replay controls exercise those boundaries. [Client evidence](0092-flight-client.explainer.md#corrective-client-runs) | The checks use finite slot, fragment and event bounds. Development idle initialization remains outside the fixture schedules. |
@@ -771,7 +771,7 @@ in a legal extension. This is a candidate connectivity argument for that schedul
 family. A convergence proof by this route still needs every swap to
 preserve both legality and observations in context, including remaining
 service, and a correspondence between compared words. There is no such
-round-wide argument here. For example, treating two occurrences as
+transport-wide argument here. For example, treating two occurrences as
 interchangeable merely because their payloads agree forgets their distinct
 owners. Treating all IDs as symmetric does not preserve dependency shape,
 shared identity, or terminal roles. Bounds on cyclic fixture size,
@@ -807,7 +807,8 @@ response. The family argument describes a common certificate even when the
 generated words differ. Response close supplies neither component's
 service, and this is not an independent sideband close theorem.
 
-### Round-wide obligation ledger
+<a id="transport-wide-obligation-ledger"></a>
+### Transport obligation ledger
 
 The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix) maps the producer
 and observation roles to their separate delivery, readiness and
@@ -824,4 +825,4 @@ The sequence bridge has SHA256SUMS digest
 `2a9e8e0a17cf8fb73a697d9bc4237bd01cc6f404dd908e7fdc79a3ddbf148b52`.
 The separate decoded convergence run has recorded digest
 `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`.
-Its manifest remains unlocated. Neither supplies a round-wide cutoff.
+Its manifest remains unlocated. Neither supplies a transport-wide cutoff.

@@ -1,9 +1,13 @@
 # React API source index
 
+The source locations below describe the earlier React revision. For the current
+[React pin](../react.sha), use the [API inventory](../tree/l5/api-coverage/api-surface.json)
+and `pnpm exec react-tla explain React.useId --walk`.
+
 The [correspondence source reading](../llp/0315-children-traversal.explainer.md#core-api-evidence) records the earlier
 pinned core and renderer API baseline.
 
-Pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+Earlier pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 The [export inventory](../tree/l5/api-coverage/react-api-exports.json) records source names and
 actual package own-property names. The [coverage table](../tree/l5/api-coverage/react-api-coverage.md)
 records the matching LLP rules and outstanding behavior.
@@ -37,7 +41,7 @@ the checked map. The strict gate runs this check before conformance.
 ## Core API reading
 
 Baseline: react-tla `5c11a6012fcf315f133db41a51b08f261598e2cb`.
-React source: `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+Earlier React source `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
 | Surface | Implementation under packages/ |
 | --- | --- |

@@ -26,7 +26,7 @@ Render collects a proposal for the current attempt. Only completion makes
 it readable as a finished batch. A new attempt invalidates an unclaimed
 offer. A paused or unwound attempt does not publish and has no effect
 callbacks. Work-loop inputs such as the render class are supplied by the
-environment in this round.
+caller.
 
 TLA tree/l1/render-commit/RenderCommit.tla#OfferIsComplete
 

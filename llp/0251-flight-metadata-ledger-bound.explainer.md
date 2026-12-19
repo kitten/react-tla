@@ -161,7 +161,7 @@ A temporary-reference lookup would require a different client boundary:
 the public webpack Node client passes `undefined` as the temporary
 reference set in `ReactFlightDOMClientNode.js:111`, even though the
 Node server accepts a set at lines 157 and 195. Node webpack's module-loading
-exclusion and the round-4 boundary for server actions still apply.
+exclusion and the server action and reply boundary still apply.
 Other ledgers, configurations, producer work orders and metadata
 projections would require their own writer and service correspondence.
 

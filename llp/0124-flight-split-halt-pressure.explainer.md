@@ -222,11 +222,11 @@ decoded convergence for independent producer publication orders.
 
 ## Verification and completion
 
+Inspect the scope with `pnpm exec react-tla explain 0124#b5`.
+
 The recorded build uses `607fd6dc`. The derivation
 uses React `f732f2ad70f3` and Node v24.12.0 source.
-Seal the checked archive, React and Node source inputs,
-check logs and predecessor manifest. LLP 0123 predecessor SHA256SUMS
-digest:
+The LLP 0123 predecessor SHA256SUMS digest is
 `b28fe2c84be66c92d36ecd150e723cb5b5b748937108db88b3b9ba2d62b67a71`.
 
 <!-- Ruling records -->

@@ -305,7 +305,6 @@ failures.
 
 At bd1b10d8245d, `pnpm flight sync-drains` checks 28 distinct-iterator deliveries. Missing factory, shared cursor and lost suffix violate `DistinctCursor`. These are R-129 observations.
 
-Use the exact committed archive and scoped pinned React blobs for
-the source audit, and scoped static LLP reference and pairing checks.
+Evidence covers the pinned source audit and static reference and pairing checks.
 See the [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 for remaining producer, decoder and renderer obligations.

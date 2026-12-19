@@ -258,7 +258,5 @@ the counted failures.
 
 At bd1b10d8245d, `pnpm flight outline-orders` checks both captures under R-129. Reusing the first paths with the second row order and reversing the first order each violate `TwoWriters`.
 
-Use the exact committed archive for LLP reference and pairing checks.
-Seal the archive, scoped React and Node source inputs, check logs and
-verified LLP 0124 predecessor manifest. Its SHA256SUMS digest is
+The LLP 0124 predecessor manifest has SHA256SUMS digest
 `5a1c5ec274851d977d26f06702f30d9867bc03eaa77619c1977d4dc0ec5a88ce`.

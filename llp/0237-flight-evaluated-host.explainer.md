@@ -150,6 +150,8 @@ history are outside the slice.
 
 ## Verification and completion
 
+Inspect the scope with `pnpm exec react-tla explain FlightEvaluatedHost#Observed`.
+
 This section owns the synchronous evaluated-host witness and source
 replay recipes.
 [LLP 0248](0248-flight-evaluated-host-row.explainer.md#verification-and-completion)

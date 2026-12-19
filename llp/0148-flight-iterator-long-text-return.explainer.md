@@ -497,7 +497,7 @@ once each and in order.
 ### B10: Model shapes and admitted producers
 
 Prose-only. The model of LLP 0146 checks finite shapes. Only some of
-them come from an admitted producer of this round:
+them come from an admitted producer in this profile:
 
 | Shape | Admitted producer |
 |-------|-------------------|

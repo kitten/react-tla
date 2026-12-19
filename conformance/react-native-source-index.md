@@ -1,11 +1,15 @@
 # React Native source index
 
+The source locations below describe the earlier React revision. For the current
+[React pin](../react.sha), use the [API inventory](../tree/l5/api-coverage/api-surface.json)
+and `pnpm exec react-tla explain Fabric --walk`.
+
 `react-native.sha` pins the facebook/react-native source read for Fabric.
 The separate `react.sha` pins the React reconciler and Fabric renderer.
 React Native paths below are relative to `packages/react-native` at the
 [React Native pin](https://github.com/facebook/react-native/tree/f10676275fa7b6e0c56632e6b0fe6742b1887c09).
 React paths are relative to the
-[React pin](https://github.com/facebook/react/tree/f732f2ad70f3334c7631b4cf7da413b0471521ea).
+[earlier React pin](https://github.com/facebook/react/tree/f732f2ad70f3334c7631b4cf7da413b0471521ea).
 
 | Source | Read for |
 | --- | --- |

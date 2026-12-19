@@ -51,6 +51,11 @@ The first lint pass checked 978 files against 96 rules. Of 54 diagnostics,
 | 2 | Worker pools allocate result slots by input count before workers complete out of order. |
 | 1 | The trace codec must detect control characters to select the code-unit encoding. |
 
+To check the generated indexes, receipts and installation examples use
+`pnpm check style`. After verifying changed inputs, regenerate the tables
+in the source checkout with `pnpm exec node scripts/acceptance/derive.mjs --write`.
+A regenerated table records a result only when its evidence already exists.
+
 ## Report citations
 
 Checkouts, source archives and installed packages use the public Flight

@@ -94,7 +94,7 @@ try {
     '  const sourceMapResult = await fetch(getSourceMapURL(options));',
     '  if (fs.existsSync(options.out)) return;\n  const sourceMapResult = await fetch(getSourceMapURL(options));',
   )));
-  const pattern = 'FabricPlan10-itest';
+  const pattern = 'FabricSurface-itest';
   const destination = 'packages/react-native/src/private/renderer/core/__tests__';
   replace(join(destination, pattern + '.js'), path => cpSync(fixture, path));
   const result = spawnSync('corepack', ['yarn', 'fantom', pattern, '--runInBand'], {

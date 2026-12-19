@@ -321,8 +321,8 @@ the counted failures.
 
 At bd1b10d8245d, `pnpm flight joint-drains` checks 180 schedules, including twenty local cancellations. Premature sibling advancement and missing iterator results on discard violate `SiblingService`. These are R-129 observations.
 
-Seal the exact committed archive, scoped pinned React source and static
-LLP reference and pairing logs with the verified predecessor manifest
+Evidence includes pinned React source, reference and pairing checks
+and the verified predecessor manifest
 (SHA256SUMS digest
 `c9e9c691d041522aef08fed63e1027aeb44d8644e9b7ad6fa0682d1c2b8a7f0f`).
 No runtime, wire, boundary or model probes.

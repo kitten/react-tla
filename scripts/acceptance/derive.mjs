@@ -1,8 +1,8 @@
 import { resolve } from 'node:path';
 import { auditPublicBoundary, contracts, environments } from '../../public/public-contracts.mjs';
-import { configuredSpecs, moduleIndex, moduleImports } from '../specs.mjs';
+import { configuredSpecs, filesUnder, moduleIndex, moduleImports } from '../specs.mjs';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publicCitations } from '../../kit/reporting/flight-wire-findings.mjs';
@@ -123,15 +123,42 @@ function callerIndex(text) {
     '\ninclude the six group implementations.').replace(/^\| \w+ \| \d+ \| \d+ \|\n(?:\| \w+ \| \d+ \| \d+ \|\n)*/m, accepted.sort().join('\n') + '\n');
 }
 
+function supportIndex(docs) {
+  const recipes = new Map();
+  for (const [number,doc] of docs) {
+    for (const [,file] of doc.text.matchAll(/\breact-tla\/(tree\/[\w./-]+\.mjs)\b/g)) {
+      if (!existsSync(new URL(file, root))) throw Error('Missing installed recipe ' + file);
+      recipes.set(file, number);
+    }
+  }
+  const tree = fileURLToPath(new URL('tree',root));
+  const paths = filesUnder(tree).map(file => relative(fileURLToPath(root),file).replaceAll('\\','/')).sort();
+  const role = path => {
+    if (recipes.has(path)) return ['installed example','LLP '+recipes.get(path)+' only, with its inputs'];
+    if (path.endsWith('.mutants.mjs')) return ['negative controls','react-tla check --only with the owning profile'];
+    if (path.endsWith('.json')) return ['fixture or index','read data, preserve schema and provenance'];
+    if (path.endsWith('.md')) return ['scope','read alongside the owning model'];
+    if (path.endsWith('.ts')) return ['typed input','model generation or declaration, no standalone entry'];
+    if (path.endsWith('.gitkeep')) return ['compatibility marker','no entry'];
+    if (/\/(?:addons|l5)\//.test(path) || /(?:\.react\/|fromBuild|fromSource|make\w*Mutants|builtReactStamp)/.test(read(path))) {
+      return ['source driver or dependency','use the owning source suite or the installed model fixture'];
+    }
+    return ['implementation','use the owning model or conformance command'];
+  };
+  return ['Path\tRole\tEntry',...paths.filter(path=>!/\.(?:cfg|tla|test\.mjs)$/.test(path) && path!=='tree/support.tsv')
+    .map(path=>[path,...role(path)].join('\t'))].join('\n')+'\n';
+}
+
 async function derive(write) {
   const update = (path, result) => {
-    if (read(path) === result) return;
+    if (existsSync(new URL(path, root)) && read(path) === result) return;
     if (!write) throw Error('Generated data drift in ' + path + '. Review inputs and run pnpm exec node scripts/acceptance/derive.mjs --write');
     writeFileSync(new URL(path, root), result);
   };
   checkBounds({ write });
   update('conformance/allowed.json', citationVariant(read('conformance/allowed.public.json'), json('llp/private/flight-citations.json')));
   const docs = loadLLPs(fileURLToPath(root));
+  update('tree/support.tsv',supportIndex(docs));
   update('README.md', indexLLPs(read('README.md'), docs));
   const skill = 'skills/react-tla/SKILL.md';
   const table = /\| `react-tla\/contracts\/[\s\S]+?(?=\n\n)/;

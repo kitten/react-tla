@@ -20,8 +20,8 @@ separates three things that LLP 0145 handles together:
 - the delivery of the block to the client, in FIFO order (B5, B6).
 
 B1 states the premises that each use of the lemma must derive from
-source. B2–B6 give the conclusions. B7 lists the uses that this
-round derives, and B8 states the granularity of the source explanation. B9 lists
+source. B2–B6 give the conclusions. B7 lists the uses that the
+source argument establishes, and B8 states the granularity of the source explanation. B9 lists
 what the lemma does not give.
 
 The lemma reuses [LLP 0126](0126-flight-iterator-producer.explainer.md),

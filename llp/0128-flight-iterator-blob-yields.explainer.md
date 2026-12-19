@@ -309,8 +309,8 @@ the counted failures.
 
 At bd1b10d8245d, `pnpm flight mixed-blobs` checks sixteen deliveries. Early grant and wrong bytes violate `YieldLeaves`. These are R-129 observations.
 
-Seal the exact commit archive, scoped pinned React source and static LLP
-reference and pairing logs with the verified predecessor manifest
+Evidence includes pinned React source, reference and pairing checks
+and the verified predecessor manifest
 (SHA256SUMS digest
 `a873073f7bad6bedc205cf3b2d845cc722615e9d6db8236f4387901770120cab`).
 No runtime, wire, boundary or model probes.

@@ -1,0 +1,593 @@
+Path	Role	Entry
+tree/.gitkeep	compatibility marker	no entry
+tree/addons/devtools/attachments.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/backend-fixture.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/check-traces.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/debug-labels.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/debug-labels.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/addons/devtools/devtools.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/addons/devtools/discovery.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/extension.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/fusebox.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/inline.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/inspector.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/launcher.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/load-hook.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/panel-fixture.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/replay.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/session.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/shell.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/socket.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/addons/devtools/steps.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/activity/activity.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/activity/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/activity/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/child-paths/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/child-paths/paths.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/child-reconcile/child-reconcile.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/child-reconcile/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/child-reconcile/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/children-traversal/childrenMapping.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/children-traversal/childrenTraversal.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/children-traversal/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/class-queue/classQueue.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/class-queue/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/client-wrappers/observe.mjs	implementation	use the owning model or conformance command
+tree/l0/client-wrappers/wrappers.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/commit-phase/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/commit-phase/commitPhase.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/commit-phase/commitPhase.ts	typed input	model generation or declaration, no standalone entry
+tree/l0/commit-phase/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/commit-phase/fixtures.json	fixture or index	read data, preserve schema and provenance
+tree/l0/commit-phase/generated.mjs	implementation	use the owning model or conformance command
+tree/l0/commit-phase/host-trace.mjs	implementation	use the owning model or conformance command
+tree/l0/commit-phase/owed-passive.mjs	implementation	use the owning model or conformance command
+tree/l0/compiler-cache/compilerCache.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/compiler-cache/conformance.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/compiler-tools/compiler.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/compiler-tools/entry.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/compiler-tools/helpers.mjs	implementation	use the owning model or conformance command
+tree/l0/compiler-tools/plugin.mjs	implementation	use the owning model or conformance command
+tree/l0/compiler-tools/runtime.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/context/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/context/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/context/context.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/context/context.ts	typed input	model generation or declaration, no standalone entry
+tree/l0/context/contextContract.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/context/contextObjectIs.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/context/contextRefinement.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/context/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/context/fixtures.json	fixture or index	read data, preserve schema and provenance
+tree/l0/effects/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/effects/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/effects/effects.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/effects/effects.ts	typed input	model generation or declaration, no standalone entry
+tree/l0/effects/effectsContract.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/effects/effectsRefinement.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/effects/fixtures.json	fixture or index	read data, preserve schema and provenance
+tree/l0/effects/generated.mjs	implementation	use the owning model or conformance command
+tree/l0/element-inputs/inputs.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/element-inputs/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/element-record/conformance.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/element-record/elementRecord.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/error-boundaries/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/error-boundaries/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/error-boundaries/error-boundaries.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/external-store/attempts.mjs	installed example	LLP 0458 only, with its inputs
+tree/l0/external-store/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/external-store/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/external-store/external-store.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/external-store/hydration-host.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/external-store/hydration-ownership.mjs	installed example	LLP 0447 only, with its inputs
+tree/l0/external-store/hydration-ownership.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/external-store/observe-publication.mjs	installed example	LLP 0444 only, with its inputs
+tree/l0/external-store/server-snapshot.mjs	installed example	LLP 0019 only, with its inputs
+tree/l0/external-store/server-snapshot.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/external-store/store-attempts.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/external-store/store-publication.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/fragment/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/fragment/fragmentNormalization.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/hook-dispatch/cache-observations.mjs	installed example	LLP 0455 only, with its inputs
+tree/l0/hook-dispatch/cache-observations.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/hook-dispatch/conformance.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/hook-dispatch/debug-value.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/hook-dispatch/debug-value.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/hook-dispatch/deferredObjectIs.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/hook-dispatch/equality-conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/hook-dispatch/hook-observations.mjs	installed example	LLP 0453 only, with its inputs
+tree/l0/hook-dispatch/hook-observations.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/hook-dispatch/optimisticPassthrough.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/hook-dispatch/useReducerBailout.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/hook-dispatch/useStateBailout.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/hydration/hydration.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/lanes/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/lanes/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/lanes/fixtures.json	fixture or index	read data, preserve schema and provenance
+tree/l0/lanes/laneSelection.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/lanes/lanes.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/lanes/lanes.ts	typed input	model generation or declaration, no standalone entry
+tree/l0/ledger-aggregation/ledger-aggregation.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/ledger-aggregation/ledger-aggregation.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/memoization/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/memoization/inline-rows.mjs	implementation	use the owning model or conformance command
+tree/l0/memoization/memoRows.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/memoization/memoization.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/package-helpers/helpers.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/package-helpers/packages.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/package-helpers/refresh.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/package-helpers/resource.mjs	implementation	use the owning model or conformance command
+tree/l0/package-helpers/scheduler.mjs	implementation	use the owning model or conformance command
+tree/l0/package-helpers/shared.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/package-helpers/stores.mjs	implementation	use the owning model or conformance command
+tree/l0/package-helpers/types.mjs	implementation	use the owning model or conformance command
+tree/l0/refs/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/refs/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/refs/fixtures.json	fixture or index	read data, preserve schema and provenance
+tree/l0/refs/generated.mjs	implementation	use the owning model or conformance command
+tree/l0/refs/refs.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/refs/refs.ts	typed input	model generation or declaration, no standalone entry
+tree/l0/refs/refsContract.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/refs/refsRefinement.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/render-phase/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/render-phase/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/render-phase/fixtures.json	fixture or index	read data, preserve schema and provenance
+tree/l0/render-phase/host-trace.mjs	implementation	use the owning model or conformance command
+tree/l0/render-phase/renderPhase.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/render-phase/renderPhase.ts	typed input	model generation or declaration, no standalone entry
+tree/l0/request-cache/cache.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/request-cache/client.mjs	implementation	use the owning model or conformance command
+tree/l0/request-cache/overlap.mjs	implementation	use the owning model or conformance command
+tree/l0/request-cache/server.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l0/root-schedule/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/claimed-ordinary-fixtures.json	fixture or index	read data, preserve schema and provenance
+tree/l0/root-schedule/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/fixture-words.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/fixtures.json	fixture or index	read data, preserve schema and provenance
+tree/l0/root-schedule/gesture-host.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/gesture-replay.development.json	fixture or index	read data, preserve schema and provenance
+tree/l0/root-schedule/gesture-replay.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/gesture-replay.production.json	fixture or index	read data, preserve schema and provenance
+tree/l0/root-schedule/host-trace.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/neighbourhood.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/replay-mutants.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/rootSchedule.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/root-schedule/rootSchedule.ts	typed input	model generation or declaration, no standalone entry
+tree/l0/root-schedule/rr10-neighbourhood.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/rr11-neighbourhood.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/rr12-neighbourhood.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/rr8-neighbourhood.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/rr9-neighbourhood.mjs	implementation	use the owning model or conformance command
+tree/l0/scheduler/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/scheduler/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/scheduler/fixtures.json	fixture or index	read data, preserve schema and provenance
+tree/l0/scheduler/generated.mjs	implementation	use the owning model or conformance command
+tree/l0/scheduler/observe-service.mjs	installed example	LLP 0456 only, with its inputs
+tree/l0/scheduler/scheduleBoundary.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/scheduler/scheduler.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/scheduler/scheduler.ts	typed input	model generation or declaration, no standalone entry
+tree/l0/scheduler/schedulerEnvironment.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/scheduler/service-replay.mjs	implementation	use the owning model or conformance command
+tree/l0/strict-mode/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/strict-mode/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/strict-mode/residuals.mjs	installed example	LLP 0024 only, with its inputs
+tree/l0/strict-mode/strict-mode-residuals.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/strict-mode/strict-mode.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/suspense/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/suspense/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/suspense/observe-attempts.mjs	installed example	LLP 0448 only, with its inputs
+tree/l0/suspense/resourceAttempt.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/suspense/store-boundary.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/suspense/suspense.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/suspense/suspenseEnvironment.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/transitions/actionQueue.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/transitions/conformance.mjs	implementation	use the owning model or conformance command
+tree/l0/transitions/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/transitions/observe-action-queue.mjs	installed example	LLP 0449 only, with its inputs
+tree/l0/transitions/observe-schedule.mjs	installed example	LLP 0445 only, with its inputs
+tree/l0/transitions/queue-search-replay.mjs	implementation	use the owning model or conformance command
+tree/l0/transitions/schedule-replay.mjs	implementation	use the owning model or conformance command
+tree/l0/transitions/transitionSchedule.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/transitions/transitions.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/update-queue/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/update-queue/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/update-queue/fixtures.json	fixture or index	read data, preserve schema and provenance
+tree/l0/update-queue/interruptSelection.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/update-queue/queueClassRefinement.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/update-queue/threeClass.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/update-queue/updateQueue.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/update-queue/updateQueue.ts	typed input	model generation or declaration, no standalone entry
+tree/l0/update-queue/updateQueueApplyIndependence.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/update-queue/updateQueueClassSelection.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/update-queue/updateQueueContract.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/update-queue/updateQueueEnvironment.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/act-queue/actQueue.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/act-queue/conformance.mjs	implementation	use the owning model or conformance command
+tree/l1/class-lifecycle/classLifecycle.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/class-lifecycle/classShallow.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/class-lifecycle/conformance.mjs	implementation	use the owning model or conformance command
+tree/l1/concurrent-updates/concurrentUpdates.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/concurrent-updates/concurrentUpdatesClassSelection.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/concurrent-updates/conformance.mjs	implementation	use the owning model or conformance command
+tree/l1/concurrent-updates/drive.mjs	implementation	use the owning model or conformance command
+tree/l1/concurrent-updates/queueSearch.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/context-propagation/conformance.mjs	implementation	use the owning model or conformance command
+tree/l1/context-propagation/contextPropagation.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/context-propagation/drive.mjs	implementation	use the owning model or conformance command
+tree/l1/effect-event/conformance.mjs	implementation	use the owning model or conformance command
+tree/l1/effect-event/effectEvent.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/effects-refs/conformance.mjs	implementation	use the owning model or conformance command
+tree/l1/effects-refs/drive.mjs	implementation	use the owning model or conformance command
+tree/l1/effects-refs/effectsRefs.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/external-stores/conformance.mjs	implementation	use the owning model or conformance command
+tree/l1/external-stores/externalStores.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/lanes-scheduler-work-loop/conformance.mjs	implementation	use the owning model or conformance command
+tree/l1/lanes-scheduler-work-loop/drive.mjs	implementation	use the owning model or conformance command
+tree/l1/lanes-scheduler-work-loop/root-schedule-work-loop.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/lanes-scheduler-work-loop/starvation.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/profiler/conformance.mjs	implementation	use the owning model or conformance command
+tree/l1/profiler/profilerCommit.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/render-commit/conformance.mjs	implementation	use the owning model or conformance command
+tree/l1/render-commit/drive.mjs	implementation	use the owning model or conformance command
+tree/l1/render-commit/renderCommit.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/suspense-transitions/conformance.mjs	implementation	use the owning model or conformance command
+tree/l1/suspense-transitions/drive.mjs	implementation	use the owning model or conformance command
+tree/l1/suspense-transitions/store-ticket.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/suspense-transitions/suspenseTransitions.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l1/suspense-transitions/suspenseTransitionsEnvironment.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/class-reconciler/classReconciler.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/class-reconciler/conformance.mjs	implementation	use the owning model or conformance command
+tree/l2/composition-attempt/composition-attempt.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-attempt/composition-replay.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-boundary/boundary-action-route.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-boundary/boundary-epoch-reducer.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-cohort/composition-cohort.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-commit/composition-commit.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-context/compositionContext.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-edges/hook-followup-commit.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-edges/visibility-commit.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-hidden/hidden-view.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-identity/identity.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-lifetimes/child-paths.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-lifetimes/ref-lifetimes.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-queue/queueComposition.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-replay/hidden-batch.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-replay/replay-batch.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-resource/composition-resource.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-root/RootComposition.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-store/store-composition.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/composition-work/composition-work.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/projection-kernel/first-publication.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/projection-kernel/projection-kernel.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/reconciler/activity-reconciler.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/reconciler/child-lifetime.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/reconciler/commit-errors.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/reconciler/commit-ticket.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/reconciler/conformance.mjs	implementation	use the owning model or conformance command
+tree/l2/reconciler/drive.mjs	implementation	use the owning model or conformance command
+tree/l2/reconciler/error-boundaries-reconciler.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/reconciler/lifetime-history.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/reconciler/lifetime-replay.mjs	implementation	use the owning model or conformance command
+tree/l2/reconciler/observe-commit-errors.mjs	implementation	use the owning model or conformance command
+tree/l2/reconciler/observe-history.mjs	installed example	LLP 0452 only, with its inputs
+tree/l2/reconciler/observe-lifetime-hydration.mjs	implementation	use the owning model or conformance command
+tree/l2/reconciler/observe-lifetime.mjs	installed example	LLP 0442 only, with its inputs
+tree/l2/reconciler/observe-ticket.mjs	installed example	LLP 0451 only, with its inputs
+tree/l2/reconciler/reconciler.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/reconciler/rootEnvironment.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l2/reconciler/strict-mode-reconciler.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/act-continuations/act.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/act-continuations/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/animated-host/animations.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/animated-host/animations.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/art/art.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/art/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/browser-host/bridge.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/browser-host/browser.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/browser-host/fragment.mjs	implementation	use the owning model or conformance command
+tree/l3/browser-host/fragment.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/browser-host/plugins.mjs	implementation	use the owning model or conformance command
+tree/l3/browser-host/plugins.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/browser-host/replay.mjs	implementation	use the owning model or conformance command
+tree/l3/browser-host/replay.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/compiler-health/cli.mjs	implementation	use the owning model or conformance command
+tree/l3/compiler-health/compiler-health.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/compiler-health/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/compiler-lint/compiler-lint.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/compiler-lint/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/compiler-lint/tool.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/compiler-snap/compiler-snap.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/compiler-snap/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/compiler-tools/compiler-tools.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/compiler-tools/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/compiler-tools/server.mjs	implementation	use the owning model or conformance command
+tree/l3/dom-entry/entry.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/dom-entry/entry.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom-entry/forms.mjs	implementation	use the owning model or conformance command
+tree/l3/dom-entry/forms.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom-entry/host.mjs	implementation	use the owning model or conformance command
+tree/l3/dom-entry/postback.mjs	implementation	use the owning model or conformance command
+tree/l3/dom-entry/postback.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom-entry/runtime.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/dom-hints/conformance.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/dom-hints/hints.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom/conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/dom-host.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom/dom-resources.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom/dom-singletons.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom/events/conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/events/dispatch-conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/events/dispatch.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom/events/hydration-events-conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/events/hydration-events.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom/events/listener-conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/events/listeners.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom/events/observe-listeners.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/events/plugin-conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/events/plugins.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom/events/priority-conformance.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/dom/events/priority.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/dom/hydration-conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/hydration-self-test.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/instrument.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/observe-hydration.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/dom/observe-resources.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/dom/observe-singletons.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/dom/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/dom/resources-conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/resources-self-test.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/self-test.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/singletons-conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/dom/singletons-self-test.mjs	implementation	use the owning model or conformance command
+tree/l3/fb-client/client.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/fb-client/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/fb-client/roots.mjs	implementation	use the owning model or conformance command
+tree/l3/fragment-refs/conformance.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/fragment-refs/fragmentListeners.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/host-config/host-config.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/host-config/reconciler-host-bridge.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/hydration-entry/entry.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/hydration-entry/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/hydration-entry/pin.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/hydration-entry/reflection.mjs	implementation	use the owning model or conformance command
+tree/l3/id-dispatch/ids.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/id-dispatch/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/memo-attempts/memo.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/memo-attempts/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/noop/conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/noop/noop.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/noop/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/noop/self-test.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/private-entries/entries.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/private-entries/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/reconciler-entry/entry.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/reconciler-entry/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/reconciler-priority/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/reconciler-priority/priority.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/test-output/deps.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/test-output/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/test-output/test-output.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/test-selectors/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/test-selectors/selectors.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/test-utils/observe.mjs	implementation	use the owning model or conformance command
+tree/l3/test-utils/test-utils.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/test/conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/test/instrument.mjs	implementation	use the owning model or conformance command
+tree/l3/test/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/test/self-test.mjs	implementation	use the owning model or conformance command
+tree/l3/test/test-host.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l3/view-transition/conformance.mjs	implementation	use the owning model or conformance command
+tree/l3/view-transition/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l3/view-transition/viewTransitionCommit.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/fabric-compat/compat.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/fabric-compat/observe.mjs	implementation	use the owning model or conformance command
+tree/l4/fabric/fabric-events.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/fabric/fabric-queue.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/fabric/fabric-surface.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/fabric/imperative-props.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/fizz-hydration/conformance.mjs	implementation	use the owning model or conformance command
+tree/l4/fizz-hydration/fixtures.mjs	implementation	use the owning model or conformance command
+tree/l4/fizz-hydration/fizz-hydration.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/fizz-hydration/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l4/fizz-hydration/self-test.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l4/fizz-hydration/wire.mjs	implementation	use the owning model or conformance command
+tree/l4/fizz-platforms/markup.mjs	implementation	use the owning model or conformance command
+tree/l4/fizz-platforms/packages.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l4/fizz-platforms/platform.mjs	implementation	use the owning model or conformance command
+tree/l4/fizz-platforms/platforms.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/fizz-platforms/private.mjs	implementation	use the owning model or conformance command
+tree/l4/fizz/conformance.mjs	implementation	use the owning model or conformance command
+tree/l4/fizz/fixtures.mjs	implementation	use the owning model or conformance command
+tree/l4/fizz/fizz-stream.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/fizz/instructions.mjs	implementation	use the owning model or conformance command
+tree/l4/fizz/instrument.mjs	implementation	use the owning model or conformance command
+tree/l4/fizz/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l4/fizz/self-test.mjs	implementation	use the owning model or conformance command
+tree/l4/flight-action-result/action-result.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-client/flight-client.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-client/flight-suspense-bridge.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-client/instrument.mjs	implementation	use the owning model or conformance command
+tree/l4/flight-lifecycle/flight-lifecycle.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-object-cancel/object-cancel.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-object-error/object-error.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-observations/debug.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l4/flight-observations/node.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l4/flight-observations/observations.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-observations/taint.mjs	implementation	use the owning model or conformance command
+tree/l4/flight-ordinary-multipart/ordinary-multipart.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-ordinary-transport/ordinary-transport.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-server-actions/server-actions.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-server/flight-server.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-server/instrument.mjs	implementation	use the owning model or conformance command
+tree/l4/flight-transport-envelope/transport-concrete.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-transport-envelope/transport-envelope.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-transport-envelope/transport-pair.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/accepted-abort.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/addressable-collection-row.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/addressable-dag.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/async-diagnostic.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/binary-definition-alias.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/binary-owners.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/binary-window-bound.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/blob-outcome-callbacks.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/blob-render.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/byte-stream.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/capture-before-discovery.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/capture-family.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/capture-pressure-roles.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/capture-pressure.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/capture-root-pressure.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/captured-reuse.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/closed-outline.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/collection-bound.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/date-symbol-row.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/debug-sideband.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/definition-publication.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/demand-callbacks.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/demand-render.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/dense-promise.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/dev-prod-noninterference.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/development-resources.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/empty-item-demand.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/empty-placement.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/entry-transport.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/evaluated-host-bridge.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/evaluated-host.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/file-metadata.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/flight-a-m-coverage.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/flight-n-to-q.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/flight-wire.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/flush-cut.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/fresh-file-metadata.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/hint-demand.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/hint-resplit.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/inline-date-composition.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/inline-date-delivery.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/inline-tokens.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/iterator-application-error.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/iterator-callbacks.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/iterator-hints.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/iterator-return.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/iterator-service.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/joint-production.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/joint-root.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/late-pipe-witness.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/length-frame.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/long-fields-callbacks.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/long-fields-return.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/mixed-callback-pair.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/mixed-callbacks.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/mixed-collection-row.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/mixed-collections.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/mixed-iterator-slices.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/mixed-owed.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/mixed-site-pairs.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/multi-handle.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/native-byte-producer.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/native-constructors.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/nonfinite-date.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/object-stream-development.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/object-stream-empty-text.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/object-stream-empty-uint8.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/object-stream-models.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/object-stream.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/observation-service.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/ordered-completion.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/ordered-terminal.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/ordinary-date-symbol.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/ordinary-hints.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/ordinary-identity.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/ordinary-profiles.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/ordinary-reply.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/outcome-blob-owed.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/outcome-blob-slices.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/outcome-slot.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/owed-return-completion.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/paired-delivery.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/paired-stream.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/partial-slot.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/picture-lazy.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/plain-text.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/plan-9-flight-r-z.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/promise-rejection.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/publication-block.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/quiescent-render.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/r088.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/record-return.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/record-yield-callbacks.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/record-yield-slices.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/ref-release.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/rejecting-x-callbacks.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/rejecting-x-flush.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/rejecting-x-framing.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/rejecting-x-induction.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/rejecting-x-owed.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/rejecting-x-receipt.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/rejecting-x-two-calls.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/rejecting-x.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/repeatable-readers.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/reply-values.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/reservation-service.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/return-callbacks.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/return-split.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/root-blob-callbacks.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/root-blob-owed.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/root-blob-slices.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/row-completion.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/scalar-caller.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/scalar-decode.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/scalar-independence.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/scalar-run-join.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/scalar-run-wake.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/scalar-schedule.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/serviced-alternate.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/serviced-list.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/serviced-main.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/single-shot.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/split-greeting.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/surplus-dispatch.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/surplus-next-induction.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/surplus-next.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/surplus-owed.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/surplus-return-split.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/surplus-split.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/surplus-transfer.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/surrogate.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/symbol-reserve.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/sync-iterable.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/text-yield-return-bound.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/text-yield-return-callbacks.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/text-yield-slices.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/transport.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/warning-replay.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/wire-binary.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/wire-collections.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/wire-constructors.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/wire-value-eof.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/word-certificate.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/yield-induction.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/yield-return.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/form-progressive-enhancement/form-progressive-enhancement.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/native-sequence/observe.mjs	implementation	use the owning model or conformance command
+tree/l4/native-sequence/sequence.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/ordered-sequence/ordered-sequence.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/schedule-reduction/schedule-reduction.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/use-id/conformance.mjs	installed example	LLP 0319 only, with its inputs
+tree/l4/use-id/useId.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l5/api-coverage/api-surface.json	fixture or index	read data, preserve schema and provenance
+tree/l5/api-coverage/capture-surface.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l5/api-coverage/check.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l5/api-coverage/coverage-gap-inventory.md	scope	read alongside the owning model
+tree/l5/api-coverage/inventory.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l5/api-coverage/package-inventory.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l5/api-coverage/react-api-coverage.md	scope	read alongside the owning model
+tree/l5/api-coverage/react-api-exports.json	fixture or index	read data, preserve schema and provenance
+tree/l5/api-coverage/react-package-coverage.md	scope	read alongside the owning model
+tree/l5/api-coverage/react-package-inventory.json	fixture or index	read data, preserve schema and provenance
+tree/l5/api-coverage/renderer-api-coverage.md	scope	read alongside the owning model
+tree/l5/api-coverage/renderer-api-exports.json	fixture or index	read data, preserve schema and provenance
+tree/l5/api-coverage/renderer-inventory.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l5/api-coverage/surface.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l5/library-contracts/check.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l5/library-contracts/libraries.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l5/library-contracts/replay.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/l5/library-contracts/selector-attempts.mjs	source driver or dependency	use the owning source suite or the installed model fixture

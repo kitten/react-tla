@@ -361,7 +361,7 @@ output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
 pnpm check --only CompositionAttempt --only CompositionAttempt.alt \
   --only CompositionReplay --only CompositionReplay.alt \
-  --timings-json "$output/composition-wave-2-replay-follow-up.json"
+  --timings-json "$output/composition-replay.json"
 pnpm test scripts/composition-attempt.test.mjs
 ```
 

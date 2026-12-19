@@ -1291,8 +1291,6 @@ the counted failures.
 
 At bd1b10d8245d, `pnpm flight joint-drains` checks 40 captures. A missing drain, skipped yield or exchanged batch violates `ChainWrites`. These are R-129 observations.
 
-Run LLP reference and pairing checks on the exact committed archive.
-Seal that archive, the scoped pinned React source and the check logs.
 The LLP 0126 evidence manifest preceding B9 was verified separately
 and is not bundled with B9. Its SHA256SUMS digest is
 `41f311c7ee8782f79bfcdf0fac6caed39528e84551de9dc6fee298efa06e1662`.

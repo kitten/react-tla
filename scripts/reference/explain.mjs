@@ -110,6 +110,9 @@ function evidenceLocations(file, text, mentions) {
     for (const [ref] of line.matchAll(/(?<![\w-])[\da-f]{7,40}(?![\w-])\^?/g)) {
       if (/[a-f]/.test(ref)) append(revisions, ref, i + 1);
     }
+    for (const [, path] of line.matchAll(/source checkout\]\([^)]+\) `(conformance\/[^`]+)`/g)) {
+      if (evidencePaths.some(pattern => pattern.test(path.slice('conformance/'.length)))) links.add(path);
+    }
     for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(conformance\/[^)]+|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
       if (path.startsWith('conformance/')) {
         const file = path.slice('conformance/'.length).split('#')[0];
@@ -127,7 +130,10 @@ function evidenceLocations(file, text, mentions) {
   const refs = [...revisions].map(([ref, occurrences]) => ref + ' at ' + occurrences.join(', '));
   if (refs.length) locations.push('Revision and pin references  ' + file + '  ' + refs.join(' · '));
   if (mentions) locations.push('Pairing review mentions  ' + ledger + ':' + [...new Set(mentions)].join(', '));
-  for (const link of links) locations.push('Cited  ' + link);
+  for (const link of links) {
+    if (!existsSync(join(root, link.split('#')[0]))) locations.push('Source checkout only  ' + file);
+    locations.push('Cited  ' + link);
+  }
   return locations;
 }
 

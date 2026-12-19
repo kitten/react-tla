@@ -94,7 +94,7 @@ with long-wide tree BlockFairSpec 's/^  RBytes = .*/  RBytes = {102, 203, 300, 4
 check_flight_model long-wide FlightPublicationBlock pass
 with long-direct tree BlockFairSpec 's/^  RDirect = .*/  RDirect = {4}/' "$all" "$live"
 check_flight_model long-direct FlightPublicationBlock pass
-# A model shape with no admitted producer in this round: a pair and two
+# A model shape with no admitted producer under these inputs: a pair and two
 # single rows that a later single row, or a later pair, follows.
 lt='s/^  NReg = .*/  NReg = 7/;s/^  RBytes = .*/  RBytes = {102, 203, 300, 405, 505, 602, 702}/;s/^  BlockEnd = .*/  BlockEnd = 6/'
 with later tree BlockFairSpec "$lt" "$all" "$live"
