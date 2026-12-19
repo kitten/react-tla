@@ -385,8 +385,10 @@ They do not run React Compiler. Renderer host contracts remain internal.
 | UseReducerContract | Public library interface (contract catalogue). Ordinary mount and one measured batch over caller-supplied pure operations. | 0333 B5 |
 | EffectsContract, RefsContract, EffectsRefsContract, ErrorBoundariesContract | Public library interfaces. Effect/attachment publication, error observations under the topology and phase premises of the paired profiles. Several interfaces include composition-side timing or ownership. | API map entries for effects, refs, class error boundaries |
 | HydrationContract | Public interface for region observations. | 0076 |
-| FizzStreamContract, FizzHydrationContract, FlightServerContract, FlightClientContract, FlightWireContract | Not library interfaces. Host/input, transport and consumer observations under their framed-stream, delivery and supported-value premises. | Renderer map, 0076, 0080, 0090–0094 and Flight coverage matrix |
-| Renderer host and event contracts, Fabric contracts (including HostConfigContract) | Not library interfaces. Renderer-owned protocol, host publication and event handoff, rather than assumptions on ordinary hook callers. | Renderer map and package map, including LLPs 0070, 0072, 0073 and the Fabric and DOM events branches |
+| DOMHostContract, DOMDispatchContract, DOMEventPriorityContract | Bounded public relations for a settled container, a supplied dispatch path and an isolated priority request. The caller must provide the matching host and event inputs. | 0073, 0308, 0309 and 0331 |
+| FizzStreamContract, FabricSurfaceContract | Bounded public relations for logical Node stream events with supplied readiness, or replacement of one surface’s direct children. No byte timing or mount guarantee. | 0077, 0301 and 0331 |
+| FlightTransportContract | Public logical transport for the declared independent string handles, delivery and demand premises. | 0093 B4 and 0331 |
+| FizzHydrationContract, FlightServerContract, FlightClientContract, FlightWireContract, HostConfigContract and remaining renderer helpers | Implementation interfaces. No general transport, host or event assumptions for ordinary hook callers. | 0070, 0080, 0090–0094 and 0331 |
 
 The selector and cache router examples do not promise a deadline, publication per notification,
 cache key correctness, cancellation of requests, or freshness of an
@@ -394,13 +396,12 @@ old screen between writes and publication. The models expose explicit
 drain and publication actions. The zero-budget callers test availability
 of their library operations without introducing a liveness premise.
 
-The model boundary is checked transitively. Only the eleven public library
-interfaces admitted by [public-contracts.mjs](../public/public-contracts.mjs)
-(`ExternalStoreContract`, `SuspenseContract`, `TransitionsContract`,
-`SuspenseTransitionsContract`, `UpdateQueueContract`, `StrictModeContract`,
-`RenderCommitContract`, `ReconcilerContract`, `ActivityContract`,
-`MemoContract` and `UseReducerContract`), standard environments, standard TLA+ modules and
-the library's own modules appear in the allowed import graph. A lexical
+The model boundary is checked transitively. The import graph permits
+the interfaces listed in the [contract catalogue](0331-contract-catalogue.guide.md)
+and admitted by [public-contracts.mjs](../public/public-contracts.mjs),
+standard environments, standard TLA+ modules and the library’s own modules.
+Ordinary hook callers cannot assume renderer behavior from a hook alone.
+Using a renderer relation requires its own inputs and scope premises. A lexical
 check guards common implementation identifiers in library definitions.
 The import check verifies explicit contract paths as well as names.
 Pinned replays record the public view and library inputs through the

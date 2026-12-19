@@ -399,8 +399,7 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks the second position at thre
    notes. No model run checks them. Run `pnpm check llp-refs` and
    `pnpm check pairing` in this checkout.
    The original source argument is archived at `07fdc1b8`, where the
-   checker scripts are `pnpm check llp-refs` and `pnpm check pairing`.
-   late-pipe failure evidence record.
+   checker scripts are `pnpm check:llp-refs` and `pnpm check:pairing`.
 2. **Checked abstract witnesses.**
 
    ```sh
