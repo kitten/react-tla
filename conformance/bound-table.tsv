@@ -2012,3 +2012,8 @@ tree/l4/flight-wire/FlightPairedStream.tla#BytePrefix	0259#b2	tree/l4/flight-wir
 tree/l4/flight-wire/FlightPairedStream.tla#ObjectPrefix	0259#b2	tree/l4/flight-wire/FlightPairedStream.cfg	tree/l4/flight-wire/FlightPairedStream.cfg		R-100
 tree/l4/flight-wire/FlightPairedStream.tla#LocalService	0259#b2	tree/l4/flight-wire/FlightPairedStream.cfg	tree/l4/flight-wire/FlightPairedStream.cfg		R-100
 tree/l4/flight-wire/FlightPairedStream.tla#Completes	0259#b2	tree/l4/flight-wire/FlightPairedStream.cfg	tree/l4/flight-wire/FlightPairedStream.cfg		R-100
+tree/l3/dom/DOMHostLibrary.tla#ResetOutput	0073#b7	tree/l3/dom/DOMHostLibrary.cfg	tree/l3/dom/DOMHostLibrary.cfg		R-127
+tree/l3/dom/events/DOMDispatchLibrary.tla#PortalOrder	0308#b1, 0308#b2	tree/l3/dom/events/DOMDispatchLibrary.cfg	tree/l3/dom/events/DOMDispatchLibrary.cfg		R-127
+tree/l3/dom/events/DOMEventPriorityLibrary.tla#IsolatedRequest	0309#b1	tree/l3/dom/events/DOMEventPriorityLibrary.cfg	tree/l3/dom/events/DOMEventPriorityLibrary.cfg		R-127
+tree/l4/fabric/FabricSurfaceLibrary.tla#DirectChildren	0301#b2	tree/l4/fabric/FabricSurfaceLibrary.cfg	tree/l4/fabric/FabricSurfaceLibrary.cfg		R-127
+tree/l4/fizz/FizzStreamLibrary.tla#StreamOutcome	0077#b5	tree/l4/fizz/FizzStreamLibrary.cfg	tree/l4/fizz/FizzStreamLibrary.cfg		R-127
