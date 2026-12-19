@@ -11,8 +11,18 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const source = path => readFileSync(join(root, path), 'utf8');
 // A wire Map tag starts with a dollar. The proof also has two local indices
 // and the ordinary identity example names its two concrete promise sites.
-const decision = /(?<![$\w])q[-#]?\d+[a-z]?\b/gi;
-const planning = /\b(?:plans?|rounds?|sprints?|threads?|milestones?|phases?)(?:[._-]|[ \t]*#?[ \t]*)\d+[a-z]?\b|\b(?:ordinal|task)\s*(?:#\s*\d+|\d{2,})\b|\b(?:review|audit|task|thread|planning) ordinal\b|\bphase[ -][A-Z]\b|\b(?:todo|review|audit|fix) (?:task|round) #?\d+\b|\b(?:plan|planning|decisions)\.md\b|\b(?:driver|coordinator) (?:call|decision|asked|ruled|approved|said)\b|\b(?:next free (?:question|ruling)|in the next\s+round|until\s+[^\n]{1,50} lands|planning\s+task|round\s+handoff|task\s+burndown)\b|\b(?:t\d+u|P\d+\.\d+|P1[0-9]|S\d\d-\d\d)\b|t3-thread:\/\//gi;
+const decision = /(?<![$a-z0-9])q[-#]?\d+[a-z]?(?![a-z0-9])/gi;
+// Single-digit Flight task IDs and occurrence ordinals describe the wire.
+// Four-digit P labels name source-line events in the scalar model.
+const planning = new RegExp([
+  /\b(?:plans?|rounds?|sprints?|threads?|milestones?|phases?)(?:[._-]|[ \t]*#?[ \t]*)\d+[a-z]?\b/,
+  /\b(?:ordinal|task)\s*(?:#\s*\d+|\d{2,})\b|\b(?:review|audit|task|thread|planning) ordinal\b/,
+  /\bphase[ -][A-Z]\b|\b(?:todo|review|audit|fix) (?:task|round) #?\d+\b/,
+  /\b(?:plan|planning|decisions)\.md\b|\b(?:driver|coordinator) (?:call|decision|asked|ruled|approved|said)\b/,
+  /\b(?:next free (?:question|ruling)|in the next\s+round|until\s+[^\n]{1,50} lands|planning\s+task|round\s+handoff|task\s+burndown)\b/,
+  /\b(?:t\d+u|P\d+\.\d+|S\d\d-\d\d|[PS]\d{2}|P\d+(?:–P\d+)?(?= ·| (?:core|host platforms|return,|Flight (?:capture|wire)|gate\b))|P\d+(?:P\d+)?(?=--))\b/,
+  /t3-thread:\/\//,
+].map(pattern => pattern.source).join('|'), 'gi');
 const retired = /\bscripts\/(?:check-flight-[\w.-]+|run-flight\.mjs|[\w.-]+\.cfg)\b|--java\s+\d+|java\s+[^\n`]*tla2tools\.jar/gi;
 
 function technical(file, line) {

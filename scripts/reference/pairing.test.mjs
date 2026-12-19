@@ -16,6 +16,15 @@ const lookup = await proofLookup();
 const workspaceLookup = await proofLookup({ workspace: true });
 const runCli = promisify(execFile);
 
+test('explain keeps the review source lines for topic-labelled evidence', () => {
+  const rows = read('llp/0002-using-llp-in-react-tla.guide.md').split('\n');
+  for (const [key, label] of [['0005#b6', 'Core 04'], ['0319#b5', 'Hooks-']]) {
+    const line = lookup(key).find(value => value.startsWith('Pairing review mentions  '));
+    const numbers = line.split(':').at(-1).split(', ').map(Number);
+    expect(numbers.some(n => rows[n-1].startsWith('| '+label)),key).toBe(true);
+  }
+});
+
 let root;
 const write = (name, value) => writeFileSync(join(root, name), value);
 const doc = (rule, invariants = '') => write('llp/0010-example.explainer.md', `

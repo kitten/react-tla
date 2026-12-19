@@ -71,7 +71,8 @@ function reviewMentions() {
   const start = text.indexOf('## Pairing review rulings');
   if (start < 0) throw new Error('Missing pairing review in ' + ledger);
   for (let i = start + 1; i < text.length && !text[i].startsWith('## '); i++) {
-    if (!/^(?:\| (?:P\d+\.\d+|F\d+ |S\d+-\d+ \/)|\d+\. \*\*)/.test(text[i])) continue;
+    // Identify evidence rows by structure so descriptive register names can change.
+    if (!/^(?:\| [^|]*\d[^|]*\||\d+\. \*\*)/.test(text[i])) continue;
     // Count the reviewed LLPs in the text, not the owners in link destinations.
     for (const [, first, last = first] of text[i].replace(/\]\([^)]+\)/g, ']').matchAll(/\b(0\d{3})(?:–(0\d{3}))?\b/g)) {
       for (let n = Number(first); n <= Number(last); n++) append(result, String(n).padStart(4, '0'), i + 1);
