@@ -9,27 +9,14 @@ description: "Use react-tla as a consumer package: look up bounded React proofs 
 
 Property results list direct imports and callers. Use Example caller entries for public boundary examples, review notices and supply required premises. Joint profiles require the exact group and premises. Internal profiles are for reproduction. See [the model guide](../../llp/0481-model-links.guide.md).
 
-## Start from pnpx
-
-If you already ran `--help`, keep the entire command through `react-tla` and replace only `--help` with `explain coverage` or `explain useState`. In the examples below and in CLI output, substitute your full command for `pnpm exec react-tla`. For a local tarball, keep the same absolute path on every call.
-
-```sh
-pnpx --package file:/path/to/react-tla.tgz react-tla explain coverage
-pnpx --package file:/path/to/react-tla.tgz react-tla explain coverage/devtools
-```
-
-For model options shown as `pnpm check --only …` in workspace help, use `check --only …` after your launcher. Workspace `pnpm check explain <key>` becomes `explain <key>`. Build-dependent suites still require the source workspace.
-
 ## Install for project imports or repeated use
 
 Use Node 22+ and `pnpm` with its default isolated linker. Record the `react-tla` commit alongside `react.sha` from the installed package; both revisions move independently.
 
-Trace replay reads the commit from a clean checkout, a `git archive` install, or a staged `pnpm pack` whose `react-tla.sha` is the 40-character source commit. The repository manifest has no `version`. Pass `reactTlaRevision` only when the install does not identify a commit.
-
-In a project with a `package.json`, install the same tarball before using `pnpm exec` or importing `react-tla`.
+In a project with a `package.json`, install the registry package with its peers before using `pnpm exec` or importing `react-tla`.
 
 ```sh
-pnpm add file:/path/to/react-tla.tgz react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
+pnpm add react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
 pnpm exec react-tla --help
 ```
 
@@ -37,11 +24,31 @@ React and React DOM are required peers at exactly 19.3.1. Use an isolated projec
 
 TypeScript `^6.0.3` is a required peer for model generation, including `check --only`. If the compiler is missing, run `pnpm add "typescript@^6.0.3"` in the calling project and use `pnpm exec react-tla`. Proof lookup, `listRulings()` and trace replay work without the peer.
 
-No React source build is required for proof lookup, model checking, release adapter conformance, or custom `--adapter` runs.
+For webpack Node Flight replay, also run `pnpm add react-server-dom-webpack@19.3.1`. Pin comparisons require matching built artifacts. Ordinary model checks and supported release or adapter runs need no React source build.
+
+Trace replay reads the commit from a clean checkout, a `git archive` install, or a staged `pnpm pack` whose `react-tla.sha` is the 40-character source commit. The repository manifest has no `version`. Pass `reactTlaRevision` only when the install does not identify a commit.
+
+For custom release hosts, import `{ loadReact }` from `react-tla/loader`.
+Match the mode to `NODE_ENV` and use the returned React instance and
+mock scheduler. See [host configuration and binding](../../README.md#load-the-release-renderer).
 
 ## Find a proof by API name
 
-`react-tla explain` takes one exact, case-sensitive key with no lookup flags:
+Start with `pnpm exec react-tla find` to list areas. Use
+`find [query] [--area <id>] [--json]` for discovery. Plain `explain`
+takes one exact, case-sensitive key. A walk shows a compact evidence
+path. Reverse a walk to check incoming links and the owning API.
+
+```sh
+pnpm exec react-tla find useId --json
+pnpm exec react-tla find --area flight
+pnpm exec react-tla explain useId --walk
+pnpm exec react-tla explain '0319#b5' --walk --reverse --json
+```
+
+Try the [five installed walkthroughs](../../README.md#installed-walkthroughs)
+for library safety, a Flight defect, recovery, rewrite comparison and a
+public caller. For full records use the original lookups.
 
 ```sh
 pnpm exec react-tla explain coverage
@@ -140,10 +147,14 @@ Use a named TLA+ instance. The audit admits only the following relations for eac
 
 ### Choose a conditional profile
 
+Use the [renderer evidence index](../../llp/0070-host-config-contracts.explainer.md#renderer-evidence) to select a host, caller and observation phase. Justify `settledDOMContainer`, `suppliedDispatchPath`, `isolatedDOMRequest`, `logicalNodeStream` or `directSurfaceChildren` for the corresponding relation. [Fabric JS and native evidence](../../llp/0424-fabric-compat.explainer.md#fabric-capabilities) have different prerequisites. A public operator alone gives no arbitrary host, callback or service guarantee.
+
+For a [store handoff](../../llp/0019-external-store.explainer.md#subscription-handoff), compare first publication with later repair. Check [ID mismatches](../../llp/0319-use-id-hydration.explainer.md#b5), [recovery eligibility](../../llp/0477-commit-errors.explainer.md#recovery-eligibility) and [keyed lifetimes](../../llp/0442-child-lifetime.explainer.md#choosing-the-observation) at their own observation points. Use the [state mapping worksheet](../../llp/0450-evidence.guide.md#state-mapping-worksheet) for independent replay and the [rewrite fixture](../../llp/0450-evidence.guide.md#compare-a-rewrite) for intermediate frames.
+
 - Use [CacheObservationEnvironment](../../llp/0455-cache-observations.explainer.md) for bounded dependency reuse, discard and restore or committed ref cells (`cacheStableInputs`). React may evict caches outside these checks. Use `comparatorPureTotal` for Compare on the entire finite prop domain. Check a throw separately with ComparatorFault and `comparatorFault`.
 - For [SchedulerEnvironment](../../llp/0456-scheduler-environment.explainer.md) read `operatorPremises.SchedulerEnvironment` or explain the operator. Supply the named IDs in `declaredPremises`. Model the clock, cancellation, finite arrivals, delivery, settlement and weak scheduler and host fairness explicitly before claiming Progress. Test safety independently.
 - For [capture and replay](../../llp/0457-trace-capture.guide.md) pass `captureEvents` to the recorder and `requiredEvents` to replay. Use `checkCaptureEvents` for preflight. Include a listener counter for final disposal. Preserve the codec v1 sidecar and use `traceValues(capture, ['value'])` or replay's `valueFields` for identity-sensitive payloads. Pass `tamperedCodec` with `tamperedRows` when JSON erases the raw change. An ambiguous legacy field requires a new capture for that observation.
-- Import `jointGroups` and `jointProfile` from `react-tla`. Choose StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts with its selector adapter, LifetimeHistory or QueueSearch. [The consumer example](../../llp/0458-joint-profiles.guide.md) stages both bounds. Justify each listed premise, audit the single generated module and check `audit.joint`. Extra interfaces, missing premises and repeated instances keep `multiContractComposition`. Run `pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs`.
+- Import `jointGroups` and `jointProfile` from `react-tla`. Choose StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts with its selector adapter, LifetimeHistory or QueueSearch. [The consumer example](../../llp/0458-joint-profiles.guide.md) stages both bounds. Justify each listed premise, audit the single generated module and check `audit.joint`. For other bindings require verified independence or a checked interface under explicit premises. Keep `multiContractComposition` whenever coupling remains unresolved. Run `pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs`.
 
 ### Check a binding on React
 
@@ -179,7 +190,7 @@ diagnostics, completed hook lists, commits and remaining listeners separately.
 - Run `pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs` for a store model with release replay and a stale-text control. Use `ExternalStoreEnvironment` to model read, review, subscription, missed-write refresh and delivery.
 - Use the [recorder example](../../llp/0443-release-capture.guide.md) with the React instance supplied to the component. Route the library's React import to that instance too. Pass the original rows to `replayStoreTrace` with an independent version-to-text function. Supply `onReplayGap` to write between cleanup and setup.
 - For promises use `captureReleaseTraceAsync` and [replaySuspenseOutcomes](../../llp/0446-store-boundary.explainer.md#b1). Record the expected result independently of the host view. Keep a pending observation separate from a drain. To test changing hook schedules use `checkHookOrder` or run `pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release`.
-- `StoreBoundaryEnvironment` and `TransitionSchedule` supply [checked combinations](../../llp/0331-contract-catalogue.guide.md#standard-consumer-environments-and-class-selection-module). Both still carry the composition notice. State the coupling premise. State fair-turn and settlement assumptions for [progress](../../llp/0445-transition-schedule.explainer.md#b3).
+- `StoreBoundaryEnvironment` and `TransitionSchedule` supply [checked combinations](../../llp/0331-contract-catalogue.guide.md#standard-consumer-environments-and-class-selection-module). Check the verdict for unresolved coupling and state the premise. State fair-turn and settlement assumptions for [progress](../../llp/0445-transition-schedule.explainer.md#b3).
 - Run `NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/external-store/server-snapshot.mjs release production` for distinct client and server stores. Use `development` in both positions for diagnostics.
 
 For example, these bindings use caller state `screen` for the unused explorer observation. Bind `Start` and `Step` to your own pure initializer and reducer.
@@ -202,6 +213,8 @@ Run the built-in selector store profile without building React:
 ```sh
 pnpm exec react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
 ```
+
+### Check a readiness gate
 
 Check your own model with `checkModule`, `consumerVerdict`, and `auditPublicBoundary` from `react-tla` (full TypeScript declarations ship with all exports):
 
@@ -260,7 +273,7 @@ JS
 
 `stageProfile` accepts an existing scratch directory, creates missing files and reuses byte-identical model, configuration and helper files. If a target differs, `EEXIST` names the conflict. Use separate directories for the pristine run, faults, witnesses and other bounds so each run keeps its evidence.
 
-Audit your model and its local helpers. The example uses `moduleLibraries` to locate installed contracts and their dependencies, including those imported by environments. Adding package copies to `modelFiles` can shadow the public modules. List premise IDs as strings or provide a record of justifications, for example `declaredPremises: {multiContractComposition: 'Both observations refer to the same visible commit.'}`.
+Audit your model and its local helpers. The example uses `moduleLibraries` to locate installed contracts and their dependencies, including those imported by environments. Adding package copies to `modelFiles` can shadow the public modules. List premise IDs as strings or provide a record of justifications, such as `declaredPremises: {isolatedDOMRequest: 'One ordinary click with no ambient priority.'}`. Declaring a notice ID cannot prove a composition.
 
 When comparing snapshots in `Request` or `Review`, use string tokens such as `"version:0"`. Reserve `"throws"` for a failed getter and `"none"` for an absent subscription. Comparing a number to a string marker can stop the checker.
 
@@ -288,3 +301,14 @@ pnpm exec react-tla explain R-158
 - Provenance tags (`DOCUMENTED`, `TESTED`, `COMMENTED`, `OBSERVED`, `DERIVED`) and ruling categories are defined in [LLP 0003](../../llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source).
 - A passing conformance run (`clean: true`) can include allowed `FAIL` rows. The stderr summary and JSON `allowedFailureClasses` show the citation and witness counts by configuration. Compare `allowedFails` (rows) with `allowedWitnesses` (occurrences).
 - Mismatches on `COMMENTED`, `OBSERVED`, or `DERIVED` rules are not automatic React bugs; minimize and triage discrepancies by hand rather than filing upstream.
+
+## Start from pnpx
+
+If you already ran `--help`, keep the entire command through `react-tla` and replace only `--help` with `explain coverage` or `explain useState`. In the examples below and in CLI output, substitute your full command for `pnpm exec react-tla`. For [source development](../../README.md#test-a-staged-archive), keep the same absolute archive path on every call.
+
+```sh
+pnpx --package file:/path/to/react-tla.tgz react-tla explain coverage
+pnpx --package file:/path/to/react-tla.tgz react-tla explain coverage/devtools
+```
+
+For model options shown as `pnpm check --only …` in workspace help, use `check --only …` after your launcher. Workspace `pnpm check explain <key>` becomes `explain <key>`. Build-dependent suites still require the source workspace.

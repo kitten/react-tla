@@ -3,7 +3,7 @@
 Bounded TLA+ models, public consumer contracts, and a conformance harness for
 React behaviour. For a quickstart, read
 [skills/react-tla/SKILL.md](skills/react-tla/SKILL.md) (exported as `react-tla/SKILL.md`).
-For the 23 public contracts, 16 environments and six joint profiles, see the
+For public contracts, environments and joint profiles, see the
 [contract catalogue](llp/0331-contract-catalogue.guide.md). For a worked library
 example, follow [two subscribers to a settings store](llp/0329-library-selector-store.explainer.md).
 
@@ -12,6 +12,25 @@ example, follow [two subscribers to a settings store](llp/0329-library-selector-
 `COMMENTED`, `OBSERVED`, and `DERIVED` mismatches are not automatically React bugs;
 minimize and triage discrepancies by hand rather than auto-filing upstream.
 
+## Install as a package dependency
+
+Use Node 22+ and pnpm's isolated linker. In a project with a package
+manifest, install the registry package with its required peers.
+
+```sh
+pnpm add react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
+pnpm exec react-tla find
+pnpm exec react-tla explain useState --walk
+```
+
+Use a separate project if your application needs different React versions.
+Model generation, including a selected `check --only`, uses the TypeScript
+compiler. For webpack Node Flight replay or `compare-flight`, also run
+`pnpm add react-server-dom-webpack@19.3.1`. A live pin comparison needs
+[matching build artifacts](#find-a-proof). See
+[installed dependencies](llp/0001-project-setup.guide.md#installed-dependencies)
+and [testing a staged archive](#test-a-staged-archive).
+
 > **First publication can be stale.** Two `useSyncExternalStore` readers
 > can agree on an old snapshot when a synchronous store write occurs
 > during DOM insertion. To require first-publication freshness, prevent
@@ -19,6 +38,10 @@ minimize and triage discrepancies by hand rather than auto-filing upstream.
 > [the observed case](llp/0464-composition-resource.explainer.md#r-408). Subscription alone supplies no write fence.
 
 ## Choose a starting point
+
+Choose an [installed walkthrough](#installed-walkthroughs) or browse
+[renderer evidence](llp/0070-host-config-contracts.explainer.md#renderer-evidence),
+including [Fabric capabilities](llp/0424-fabric-compat.explainer.md#fabric-capabilities).
 
 After installing, try `pnpm exec react-tla explain useState` for an API or
 `pnpm exec react-tla explain SelectorStore#FreshSelection` for a library.
@@ -47,75 +70,37 @@ The CLI uses its native binary where supplied and the same engine through
 WebAssembly otherwise. Library trace replay uses WebAssembly. The repository's
 Vitest runner requires Node 22.12+, 24 or 26+ within its supported lines.
 
-### Install as a package dependency
-
-The [installed dependencies](llp/0001-project-setup.guide.md#installed-dependencies)
-require exact peers `react@19.3.1` and `react-dom@19.3.1` for the
-reference stack. Use a separate consumer project if your application
-targets another release. Install `react-server-dom-webpack@19.3.1` as
-well for `compare-flight`.
-
-TypeScript `^6.0.3` is a required peer. Model generation and even a
-selected `check --only` use its compiler API. Proof lookup, `listRulings()`
-and trace replay can run without the peer.
-
-From the repository root, pack committed `HEAD` into a fresh temporary
-directory and install it in a separate project. The helper archives tracked
-files and writes the revision stamp and transient version only inside
-that archive before invoking `pnpm pack`. The repository manifest omits
-`version`, so packing it directly fails.
-
-```sh
-(
-  set -eu
-  tarball=$(pnpm exec node scripts/staged-pack.mjs)
-  consumer=$(mktemp -d)
-  printf 'Tarball %s\nConsumer %s\n' "$tarball" "$consumer"
-  cd "$consumer"
-  pnpm init
-  pnpm --version
-  pnpm add "file:$tarball" react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
-  pnpm exec react-tla --help
-  cat node_modules/react-tla/react-tla.sha node_modules/react-tla/react.sha
-)
-```
-
-Run the remaining installed commands in the printed consumer directory.
-Its pnpm version may differ from the workspace pin. A skills approval
-notice does not prevent reading `node_modules/react-tla/skills/react-tla/SKILL.md`.
-Verify the installed CLI and both stamps after any install warnings.
-
 Trace replay reads the commit from a [package install](llp/0002-using-llp-in-react-tla.guide.md#install-the-checker)
 or from that staged stamp. Pass `reactTlaRevision` only when the install
 does not identify a commit.
 
-From an installed package, `react-tla explain`, `react-tla check`, release
-adapter `react-tla conformance`, and all JavaScript/TypeScript and TLA+ exports
-work without building React from source.
-
-### Extract a clean source workspace
-
-From a local clone, extract any verified commit without switching branches:
-
-```sh
-revision=$(git rev-parse --verify HEAD)
-proofs=$(mktemp -d)
-git archive --format=tar --prefix=react-tla/ --output="$proofs/source.tar" "$revision"
-tar -xf "$proofs/source.tar" -C "$proofs"
-cd "$proofs/react-tla"
-pnpm install --frozen-lockfile
-pnpm check --help
-pnpm flight --list
-```
-
-With packages already cached for the workspace, add `--offline` to
-`pnpm install --frozen-lockfile`.
+An installation supports lookup, ordinary model checks and release or
+adapter conformance for compatible leaves. For additional model inputs,
+use `modelCatalogue()`, `findModels(key)` and `resolveModel(key)` from
+`react-tla/models` before `runModel(key, options)`. Check each entry's
+requirements. A recorded fixture alone establishes no fresh runtime result.
 
 ## Find a proof
 
-`react-tla explain` (or `pnpm check explain` in a workspace) takes one exact,
-case-sensitive key with no lookup flags. It reads local records without
-building React or running model checks.
+Use `find` to list areas, then narrow a search with `--area` and an ID
+from the list. Quote multiword queries. Choose the host and package before
+following a name shared by DOM, Fabric, Fizz or Flight. Plain `explain`
+takes one exact, case-sensitive key and reads the full local record.
+Workspace `pnpm check explain <key>` keeps that form.
+
+```sh
+pnpm exec react-tla find
+pnpm exec react-tla find useId --json
+pnpm exec react-tla find --area flight
+pnpm exec react-tla explain useId --walk
+pnpm exec react-tla explain '0319#b5' --walk --reverse --json
+```
+
+Use `find [query] --area <id>` to restrict discovery. Add `--walk` to
+`explain` for a short evidence path and `--reverse` to that walk to see
+incoming links and API owners. Add `--json` to either discovery or a walk
+for machine-readable results. Lookup runs no model. Check the indicated
+configuration, host, build and scope before using a result.
 
 ```sh
 pnpm exec react-tla explain coverage
@@ -210,15 +195,143 @@ work as lookup and filter aliases. Results use `MODEL-CORRECTION` and
 `CALLER-CONTRACT-BREACH`. Scripts parsing the previous display strings
 should use the structured records.
 
+## Installed walkthroughs
+
+Run these in the project where you installed the package. Each example
+starts from a question, checks an observation and follows a reverse
+link back to its assumptions.
+
+### Can two subscribers show a fresh price?
+
+```sh
+pnpm exec react-tla explain useSyncExternalStore --walk
+pnpm exec react-tla explain 'SelectorStore#FreshSelection' --walk
+pnpm exec react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
+pnpm exec react-tla explain '0329#b1' --walk --reverse
+```
+
+The [two-reader caller](llp/0329-library-selector-store.explainer.md#boundary-contract)
+checks three steps and catches a cached unequal selection. Follow the
+reverse path to the hook. The library owns equality and notification.
+Both subscriptions already exist. For installation, read
+[listener ownership](llp/0019-external-store.explainer.md#b2) and
+[refresh](llp/0019-external-store.explainer.md#b4), then run the
+[three handoff schedules](llp/0019-external-store.explainer.md#subscription-handoff).
+The passive-only control stays stale. [R-408](llp/0464-composition-resource.explainer.md#r-408)
+shows why repair cannot certify the first quote.
+
+### Why did a Flight sibling lose its bytes?
+
+```sh
+pnpm exec react-tla explain R-100 --walk
+pnpm exec react-tla explain '0259#b1' --walk
+pnpm exec react-tla check --only l4/flight-wire/FlightPairedDelivery.cfg
+pnpm exec react-tla check --only l4/flight-wire/FlightPairedStream.cfg
+pnpm exec react-tla explain '0259#b2' --walk --reverse
+```
+
+The [paired profiles](llp/0259-flight-paired-stream-isolation.explainer.md)
+check exclusive allocations and independent reader prefixes. A shared
+callback fails `Exclusive`. Trace the ownership requirement back to the
+webpack Node client. To reproduce the separate [detachment](llp/0259-flight-paired-stream-isolation.explainer.md#r-100)
+with the optional Flight dependency installed, run the release probe.
+
+```sh
+NODE_ENV=production pnpm exec node node_modules/react-tla/scripts/flight/object-streams/retained-view.mjs release
+```
+
+Expect the 34-byte body to detach the sibling at cut 30. Copying the
+offered byte preserves the sibling. The pin and 19.3.1 have recorded
+evidence in both modes. A missing runtime dependency leaves only the
+recorded observation and model checks. Isolated delivery does not
+establish correctness under arbitrary chunking.
+
+### When does a boundary recover?
+
+```sh
+pnpm exec react-tla explain ErrorBoundary --walk
+pnpm exec react-tla explain 'CommitErrors#Capture' --walk
+pnpm exec react-tla check --only l2/reconciler/CommitErrors.cfg
+pnpm exec react-tla explain '0477#b1' --walk --reverse
+```
+
+Follow the [eligible sites](llp/0477-commit-errors.explainer.md#recovery-eligibility)
+back to their callback phase. [R-411](llp/0477-commit-errors.explainer.md#r-411)
+separates the faulting commit from synchronous recovery.
+[R-412](llp/0477-commit-errors.explainer.md#r-412) distinguishes setup
+and cleanup. The control that aborts later cleanups must fail.
+Do not infer async or event-handler capture.
+
+For a hydration diagnostic without recovery, start at
+`pnpm exec react-tla explain useId --walk` and compare
+[matching IDs](llp/0319-use-id-hydration.explainer.md#b1-match-ids-used-by-server-output-and-hydration)
+with [the two mismatch controls](llp/0319-use-id-hydration.explainer.md#b5).
+Run both release modes there. Reverse the walk from `0319#b5` to check
+the prefix and path assumptions.
+
+### Can a rewrite coalesce visible edits?
+
+```sh
+pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation --walk
+pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue
+pnpm exec node node_modules/react-tla/scripts/check-rewrite.mjs
+pnpm exec react-tla explain '0010#b4' --walk --reverse
+```
+
+The [rewrite fixture](llp/0450-evidence.guide.md#compare-a-rewrite)
+parses the model, resolves imports and checks the reference first.
+The matching run shows 0, 1, 2. Merging the edits loses frame 1 but
+preserves both drains. Only an actual property violation demonstrates a
+difference. Syntax, semantic, input and resource failures are inconclusive.
+Removing cursor fairness tests progress separately.
+
+Use [the sequential adapter](llp/0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue)
+to compare a different implementation. Both commands there should exit 1.
+Check the reports for 13 failures in 24 every-frame checks and one in
+23 drained checks. Follow the failing publication or retention back to
+its rule. An invalid handshake supplies no comparison.
+
+### May a caller reveal content?
+
+```sh
+pnpm exec react-tla explain Suspense --walk
+pnpm exec react-tla explain 'SuspenseContract#ShowContent' --walk --reverse
+```
+
+Check the [admitted relation](llp/0331-contract-catalogue.guide.md)
+and run the [readiness gate](skills/react-tla/SKILL.md#check-a-readiness-gate).
+It stages a caller, resolves installed imports, audits its boundary and
+grades three reachable states. A legal reveal must be reachable and
+forcing an early reveal must violate safety. Trace the relation back to
+Suspense. Readiness is a caller input. The example supplies no transport
+progress or general joint guarantee.
+
 ## Package exports
 
 All JavaScript exports ship TypeScript `.d.ts` declarations:
 
-- `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `operatorPremises`, `jointGroups`, `jointProfile`, `checkCaptureEvents`, `traceCodecVersion`, `tagWord`, `traceValues`, `proofLookup`, `listRulings`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
-- Focused subpaths: `react-tla/checker`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
+- `react-tla` — unified consumer API (`loadReact`, `checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `operatorPremises`, `jointGroups`, `jointProfile`, `checkCaptureEvents`, `traceCodecVersion`, `tagWord`, `traceValues`, `proofLookup`, `listRulings`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
+- Focused subpaths: `react-tla/loader`, `react-tla/models`, `react-tla/checker`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
 - Data and skill assets: `react-tla/allowed.json`, `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
-- Twenty-three public contracts include `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration,children,commit-phase,context-propagation,effects-refs,external-stores}.tla`.
+- Public contract paths include `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration,children,commit-phase,context-propagation,effects-refs,external-stores,dom-host,dom-dispatch,dom-event-priority,fizz-stream,fabric-surface,flight-transport}.tla`.
 - Sixteen standard consumer environments include `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root,external-store,store-boundary,transition-schedule,store-attempt,resource-attempt,action-queue,commit-observation,lifetime,hook-observation,cache-observation,scheduler}.tla`.
+
+### Load the release renderer
+
+Import `{ loadReact }` from `react-tla/loader` or `react-tla`. Call
+`loadReact('release', mode, makeHostConfig)` in a fresh Node process
+with `NODE_ENV` matching `development` or `production` (unset means
+development). The loader calls `makeHostConfig(react, constants)` with
+its React instance and reconciler constants. Return the host configuration
+for the chosen renderer. Use that same React instance in the component
+and its dependencies.
+
+The result contains `react`, `constants`, the mock `scheduler` and
+`reconciler`. The optional fourth argument `{ bind(factory, config) {
+return factory(config) } }` shows the default binding. The caller drives
+the mock scheduler. Wrong mode, incompatible package versions and invalid
+bindings prevent a usable run. Pinned instrumentation requires the
+[prepared source checkout](llp/0001-project-setup.guide.md#build-react).
 
 ### Run the selector check without building React
 
@@ -284,7 +397,7 @@ Use `pnpm exec react-tla explain` with the following names.
 - [CacheObservationEnvironment](llp/0455-cache-observations.explainer.md) covers dependency reuse, discard and restore, committed ref cells and custom comparators on the pin and release. React may evict caches elsewhere. Declare a pure, total comparator or check its explicit fault branch.
 - [SchedulerEnvironment](llp/0456-scheduler-environment.explainer.md) separates root choice, transfer, preemption and task order from progress under stated service and weak fairness premises.
 - [checkCaptureEvents and traceValues](llp/0457-trace-capture.guide.md) check optional recording requirements and codec v1 payloads. Specify the fields whose identities matter to the property when reading a legacy word. Supply `tamperedCodec` to `replayWordTrace` if JSON erases a negative control's changed value.
-- [jointProfile](llp/0458-joint-profiles.guide.md) provides StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts, LifetimeHistory and QueueSearch. Run `pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs` to exercise both bounds. Only an exact single binding with all its premises discharges the composition notice.
+- [jointProfile](llp/0458-joint-profiles.guide.md) provides StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts, LifetimeHistory and QueueSearch. Run `pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs` to exercise both bounds. Supply the exact binding and premises. Outside those profiles, require verified independence or a checked interface for the actual interaction. Retain unresolved notices.
 
 An unrelated accepted replay can change the evidence label from
 `model only` to `model + real trace replay`. Read
@@ -314,7 +427,7 @@ See [Follow an adapter session](llp/0002-using-llp-in-react-tla.guide.md#follow-
 [Test a patched npm react-reconciler](llp/0002-using-llp-in-react-tla.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter),
 and [Recheck library observations offline](llp/0002-using-llp-in-react-tla.guide.md#recheck-library-observations-offline).
 
-Full `--source main`, `--strict`, `noop`, DOM/Fizz harness leaves,
+Pin builds, `--strict` without an adapter, `noop`, source-instrumented DOM/Fizz checks,
 `pnpm check libraries`, and `pnpm check gate` require a source checkout with
 `pnpm build react` (Git, Corepack, and Java; see
 [Project setup](llp/0001-project-setup.guide.md#build-react)). A passing gate
@@ -331,6 +444,52 @@ Start with [Check a local change](llp/0001-project-setup.guide.md#check-a-local-
 [serial verification](llp/0001-project-setup.guide.md#serial-verification),
 [disagreement records](llp/0001-project-setup.guide.md#follow-a-disagreement),
 and [provenance](llp/0001-project-setup.guide.md#trace-the-material).
+
+### Test a staged archive
+
+From the repository root, pack committed `HEAD` into a fresh temporary
+directory and install it in a separate project. The helper archives tracked
+files and writes the revision stamp and transient version only inside
+that archive before invoking `pnpm pack`. The repository manifest omits
+`version`, so packing it directly fails.
+
+```sh
+(
+  set -eu
+  tarball=$(pnpm exec node scripts/staged-pack.mjs)
+  consumer=$(mktemp -d)
+  printf 'Tarball %s\nConsumer %s\n' "$tarball" "$consumer"
+  cd "$consumer"
+  pnpm init
+  pnpm --version
+  pnpm add "file:$tarball" react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
+  pnpm exec react-tla --help
+  cat node_modules/react-tla/react-tla.sha node_modules/react-tla/react.sha
+)
+```
+
+Run the remaining installed commands in the printed consumer directory.
+Its pnpm version may differ from the workspace pin. A skills approval
+notice does not prevent reading `node_modules/react-tla/skills/react-tla/SKILL.md`.
+Verify the installed CLI and both stamps after any install warnings.
+
+### Extract a clean source workspace
+
+From a local clone, extract any verified commit without switching branches:
+
+```sh
+revision=$(git rev-parse --verify HEAD)
+proofs=$(mktemp -d)
+git archive --format=tar --prefix=react-tla/ --output="$proofs/source.tar" "$revision"
+tar -xf "$proofs/source.tar" -C "$proofs"
+cd "$proofs/react-tla"
+pnpm install --frozen-lockfile
+pnpm check --help
+pnpm flight --list
+```
+
+With packages already cached for the workspace, add `--offline` to
+`pnpm install --frozen-lockfile`.
 
 ## LLP index
 
@@ -718,8 +877,9 @@ configured profile in the run records for
 [the React pin refresh](conformance/pin-refresh-bound-evidence.ndjson),
 [DevTools](conformance/devtools-bound-evidence.ndjson),
 [library contracts](conformance/library-contracts-bound-evidence.ndjson),
-[pair composition](conformance/composition-bound-evidence.ndjson) and
-[projection and publication](conformance/projection-kernel-bound-evidence.ndjson).
+[pair composition](conformance/composition-bound-evidence.ndjson),
+[projection and publication](conformance/projection-kernel-bound-evidence.ndjson) and
+[public boundary](conformance/public-bound-evidence.ndjson).
 For the three UpdateQueue profiles, the pin refresh counts supersede the baseline counts under [R-158](llp/0010-update-queue.explainer.md#r-158).
 
 For a replay, use the arguments, checkout and pin in the owning LLP’s
@@ -727,9 +887,7 @@ verification section. For a gate result, find the [report](conformance/reports/)
 for that React revision or release and build mode. See [LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report).
 Follow each R-number to the [rulings](llp/0003-sources-and-rulings.explainer.md#category-counts).
 
-The [pairing review](llp/0002-using-llp-in-react-tla.guide.md#pairing-review-rulings)
-also covers the LLP guide (P1.03) and the
-[renderer API map](tree/l5/api-coverage/renderer-api-coverage.md) (S26-10).
+For renderer entry points, see the [renderer API map](tree/l5/api-coverage/renderer-api-coverage.md).
 
 ### Apply a result to another project
 
