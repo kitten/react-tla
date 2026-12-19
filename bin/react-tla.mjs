@@ -186,6 +186,11 @@ export async function runCli(
     return clean ? 0 : 1;
   }
 
+  if (command === 'find' || (command === 'explain' && rest.includes('--walk'))) {
+    const { runDiscovery } = await import('../scripts/reference/browse.mjs');
+    return runDiscovery(command, rest, { stdout, stderr });
+  }
+
   if (command === 'explain') {
     if (rest.length === 1 && isHelpArg(rest[0])) {
       stdout(explainUsage);
@@ -213,6 +218,20 @@ export async function runCli(
   }
 
   if (command === 'check') {
+    const only =
+      rest[0] === '--only' && rest.length === 2
+        ? rest[1]
+        : rest.length === 1 && rest[0]?.startsWith('--only=')
+          ? rest[0].slice(7)
+          : undefined;
+    if (only?.endsWith('.cfg')) {
+      const { selectorDiagnostic } = await import('../scripts/reference/browse.mjs');
+      const diagnostic = await selectorDiagnostic(only);
+      if (diagnostic) {
+        stderr(diagnostic);
+        return 1;
+      }
+    }
     const checkSuite = fileURLToPath(new URL('../scripts/check-suite.mjs', import.meta.url));
     const { error, status } = runInherited({
       executable: process.execPath,
