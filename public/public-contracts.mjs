@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { jointGroups, jointProfile, jointBinding } from './joint-profiles.mjs';
 export { jointGroups, jointProfile };
+import { compositionBlocker, compatibleConfig, profileConfigs } from './composition-audit.mjs';
 import { moduleCode } from './module-code.mjs';
 import { normalizeDeclaredPremises } from './declared-premises.mjs';
 import { existsSync, realpathSync } from 'node:fs';
@@ -835,26 +836,41 @@ export function auditPublicBoundary(target = library, options = {}) {
     const binding = jointBinding(basename(files[0], '.tla'), read(files[0]));
     if (binding?.group === groups[0] && binding.premises.every(id => declared.has(id))) {
       const { group, bound, premises } = binding;
-      joint = { group, bound, premises };
+      const expected = jointProfile(group, jointProfile(group).bound !== bound);
+      if (
+        profileConfigs(files[0], options?.configs).every(cfg =>
+          compatibleConfig(expected.config, cfg, true),
+        )
+      ) {
+        joint = { group, bound, premises };
+      }
     }
   }
   if ((interfaces.length > 1 || boundary.assumptions.length > 1 || groups.length) && !joint) {
-    notices.push({
-      id: 'multiContractComposition',
-      contracts: boundary.assumptions,
-      declared: declared.has('multiContractComposition'),
-      ...(groups.length
-        ? {
-            groups,
-            missing: [...new Set(groups.flatMap(name => jointGroups[name].premises))].filter(
-              id => !declared.has(id),
-            ),
-          }
-        : {}),
-      reason: groups.length
-        ? 'Use one unmodified jointProfile binding with all its listed premises. Other compositions remain caller-owned.'
-        : `State and justify how the observations from ${interfaces.join(', ')} are coupled. The audit has no matching joint profile.`,
-    });
+    const blocker = compositionBlocker(
+      files,
+      interfaces,
+      declared,
+      options?.configs,
+      requiredPremises,
+    );
+    if (blocker)
+      notices.push({
+        id: 'multiContractComposition',
+        contracts: boundary.assumptions,
+        declared: declared.has('multiContractComposition'),
+        ...(groups.length
+          ? {
+              groups,
+              missing: [...new Set(groups.flatMap(name => jointGroups[name].premises))].filter(
+                id => !declared.has(id),
+              ),
+            }
+          : {}),
+        reason: groups.length
+          ? 'Check the jointProfile binding, directives and listed premises. ' + blocker
+          : `State and justify how the observations from ${interfaces.join(', ')} are coupled. ${blocker}`,
+      });
   }
 
   return {

@@ -308,7 +308,7 @@ function claimRevision() {
   return batchRevision;
 }
 
-function consumerBoundary(options, reasons) {
+function consumerBoundary(options, reasons, effectiveConfig) {
   const { modelFiles, declaredPremises, projection } = options;
   const skipBoundaryAudit = Object.hasOwn(options, 'skipBoundaryAudit') ? options.skipBoundaryAudit : false;
   const claim = { premises: [], notices: [], caveats: [], projection: 'not stated' };
@@ -329,7 +329,10 @@ function consumerBoundary(options, reasons) {
       claim.premises = [...normalizeDeclaredPremises(declaredPremises)].sort();
     } else if ((typeof modelFiles === 'string' && modelFiles.trim()) ||
         (Array.isArray(modelFiles) && modelFiles.length && modelFiles.every(file => typeof file === 'string' && file.trim()))) {
-      const audit = loadPublicContracts().auditPublicBoundary(modelFiles, { declaredPremises });
+      const audit = loadPublicContracts().auditPublicBoundary(modelFiles, {
+        declaredPremises, configs: [effectiveConfig, ...(Array.isArray(options.alternates)
+          ? options.alternates.map(run => run?.config) : [])],
+      });
       claim.assumptions = audit.assumptions;
       claim.premises = audit.declaredPremises;
       claim.notices = audit.notices;
@@ -524,7 +527,7 @@ export function consumerVerdict(options = {}) {
     }
   }
 
-  const boundary = consumerBoundary(options, reasons);
+  const boundary = consumerBoundary(options, reasons, effectiveConfig);
 
   const { reactPin, contracts } = requireModule('../public/contract-catalogue.json');
   const nonGuarantees = Object.fromEntries(contracts
