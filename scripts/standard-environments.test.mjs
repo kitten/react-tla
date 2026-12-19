@@ -1,6 +1,6 @@
 import { lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { consumerVerdict } from './check-report.mjs';
@@ -214,12 +214,15 @@ describe('standard environments (Suspense, SuspenseTransitions, Reconciler)', ()
       assumptions: ['ReconcilerContract'],
     });
 
-    expect(Object.keys(contracts)).toHaveLength(23);
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    const exportedContracts = Object.entries(pkg.exports)
+      .filter(([key]) => key.startsWith('./contracts/') && key.endsWith('.tla'))
+      .map(([, path]) => basename(path, '.tla'));
+    expect(Object.keys(contracts).sort()).toEqual(exportedContracts.sort());
     expect(Object.hasOwn(contracts, 'SuspenseEnvironment')).toBe(false);
     expect(Object.hasOwn(contracts, 'SuspenseTransitionsEnvironment')).toBe(false);
     expect(Object.hasOwn(contracts, 'RootEnvironment')).toBe(false);
 
-    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     expect(pkg.exports['./environments/suspense.tla']).toBe('./public/environments/SuspenseEnvironment.tla');
     expect(pkg.exports['./environments/suspense-transitions.tla']).toBe('./public/environments/SuspenseTransitionsEnvironment.tla');
     expect(pkg.exports['./environments/root.tla']).toBe('./public/environments/RootEnvironment.tla');
