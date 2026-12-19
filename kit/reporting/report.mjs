@@ -223,7 +223,10 @@ export async function report(args, { fullDefault = false, changed, gate = false,
       if (missing.length) {
         throw cliError(
           `Leaf "${name}" requires workspace harness packages (${missing.join(', ')}); ` +
-          'run from a source checkout, choose a release adapter leaf (for example --leaf update-queue), or pass --adapter <path>.',
+          'run this leaf from a prepared source checkout.' +
+          (adapterAreaSet.has(name) ? ' Alternatively, pass --adapter <path> with --adapter-version <version>.' :
+            name === 'test-renderer' ? ' For installed evidence run pnpm exec react-tla explain react-test-renderer or pnpm exec react-tla explain 0072#b1.' :
+              ' For installed coverage run pnpm exec react-tla explain coverage.'),
         );
       }
     }

@@ -25,6 +25,10 @@
       "types": "./public/api.d.ts",
       "default": "./public/api.mjs"
     },
+    "./loader": {
+      "types": "./public/loader.d.ts",
+      "default": "./public/loader.mjs"
+    },
     "./checker": {
       "types": "./scripts/checker.d.ts",
       "default": "./scripts/checker.mjs"

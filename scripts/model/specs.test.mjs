@@ -454,6 +454,19 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const help = execBin(['--help']);
   expect(help.status, help.stderr).toBe(0);
   const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));
+  if (typescript) {
+    const renderer = execBin(['conformance', '--source', 'release', '--leaf', 'test-renderer', '--mode', 'production', '--host', 'mutation']);
+    expect(renderer.status).toBe(1);
+    expect(renderer.stderr).toContain('react-test-renderer');
+    expect(renderer.stderr).not.toContain('--adapter');
+    const suggestions = [...renderer.stderr.matchAll(/pnpm exec react-tla explain ([\w#-]+)/g)];
+    expect(suggestions.map(match => match[1])).toEqual(['react-test-renderer', '0072#b1']);
+    for (const [, key] of suggestions) {
+      const result = execBin(['explain', key]);
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.stdout).toMatch(/TestHostContract|TestInstance/);
+    }
+  }
   expect(read(join(installedRoot, 'LICENSE'))).toBe(read(join(repoRoot, 'LICENSE')));
   if (!typescript) {
     const message = 'Model generation requires TypeScript ^6.0.3. Run pnpm add "typescript@^6.0.3" in your project.';
@@ -491,6 +504,22 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       import { createRequire } from 'node:module';
       import { listRulings } from 'react-tla';
       import { listRulings as focused } from 'react-tla/explain';
+      import { loadReact } from 'react-tla/loader';
+      import { loadReact as rootLoad } from 'react-tla';
+      import React from 'react';
+      assert.equal(loadReact, rootLoad);
+      const mode = process.env.NODE_ENV === 'production' ? 'production' : 'development';
+      const loaded = loadReact('release', mode, react => ({ react }), {
+        bind(factory, config) {
+          assert.equal(typeof factory, 'function');
+          return config.react;
+        }
+      });
+      assert.equal(loaded.react, React);
+      assert.equal(loaded.reconciler, React);
+      assert.equal(typeof loaded.scheduler.unstable_flushAllWithoutAsserting, 'function');
+      assert.throws(() => loadReact('main', mode, () => ({})), /release/);
+      assert.throws(() => loadReact('release', mode, () => ({}), {instrumentMain: true}), /bind/);
       assert.equal(listRulings, focused);
       assert.deepEqual(focused({ category: 'CONTRACT-VIOLATION', status: 'UPSTREAM-BUG' }), []);
       assert.equal(focused({ category: 'REACT-BUG', status: 'UPSTREAM-BUG' }).length, 17);

@@ -56,3 +56,4 @@ export {
 } from '../kit/release-capture.mjs';
 export { replaySuspenseOutcomes } from '../kit/outcome-replay.mjs';
 export { tagWord, traceCodecVersion, traceValues } from '../kit/trace-tags.mjs';
+export { loadReact } from './loader.mjs';

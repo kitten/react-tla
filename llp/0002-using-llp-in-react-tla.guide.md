@@ -1213,11 +1213,15 @@ stays restricted to `--source main` (a built React checkout). To inject a
 fault into the installed npm `react-reconciler` release bundle without building
 React from source or editing `node_modules`, write a patched copy and a thin
 `--adapter` wrapper in a temporary directory and run `pnpm exec react-tla conformance` from the consumer project.
-Resolve assets relative to the exported manifest once. The harness is
-internal. For the release loader use
-`await import(new URL('harness/adapter/load-react.mjs', import.meta.resolve('react-tla/package.json')))`.
-A bare package subpath for that file is outside the exports map. Use
-`captureReleaseTrace` for the supported consumer capture interface.
+Import `loadReact` from `react-tla/loader` or the package root. Call
+`loadReact('release', mode, (react, constants) => hostConfig)` in a fresh
+process with the matching `NODE_ENV`. The return value contains that React
+instance, reconciler constants, the mock scheduler and the reconciler.
+An optional fourth argument `{ bind(factory, config) { return factory(config) } }`
+lets the caller observe binding. Use the supplied React instance for hooks.
+The loader validates package versions and mode, and rejects source builds and
+instrumentation options. Use `captureReleaseTrace` for supported capture.
+Resolve any additional recipe assets relative to the exported package manifest.
 
 This recipe applies the `drop-replay-copy` edit from
 [mutants/react/make.mjs](../mutants/react/make.mjs) to npm

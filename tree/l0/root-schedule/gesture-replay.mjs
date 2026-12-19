@@ -1,10 +1,10 @@
 import { withUpdatePriority } from '../../../harness/adapter/drive.mjs';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadReact } from '../../../harness/adapter/load-react.mjs';
 import { makeGestureHost } from './gesture-host.mjs';
 
-const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
+const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
 
 function hostText(container) {
   const child = container.children[0];
@@ -221,7 +221,7 @@ if (isMain) {
     throw new Error('Usage: NODE_ENV=<mode> node gesture-replay.mjs <development|production>');
   }
   const log = replayGesture(mode);
-  const name = `./gesture-replay.${mode}.json`;
+  const name = `./gesture-replay.${log.pin}.${mode}.json`;
   writeFileSync(new URL(name, import.meta.url), `${JSON.stringify(log, null, 2)}\n`);
   process.stdout.write(`${JSON.stringify(log, null, 2)}\n`);
 }

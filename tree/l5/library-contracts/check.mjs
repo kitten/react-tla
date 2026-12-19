@@ -8,20 +8,8 @@ import { moduleIndex, moduleLibraries } from '../../../scripts/specs.mjs';
 import { checkPublicBoundary, library, tree } from '../../../public/public-contracts.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-export const builtReactStampMessage = 'Run pnpm build react for the current pin';
-
-export function hasBuiltReactStamp(repoRoot = root) {
-  const dir = typeof repoRoot === 'string' ? repoRoot : fileURLToPath(repoRoot);
-  const pin = readFileSync(join(dir, 'react.sha'), 'utf8');
-  let built;
-  try {
-    built = readFileSync(join(dir, '.react/built.sha'), 'utf8');
-  } catch (error) {
-    if (error?.code === 'ENOENT') return false;
-    throw error;
-  }
-  return pin.trim().length > 0 && built === pin;
-}
+import { builtReactStampMessage, hasBuiltReactStamp } from '../../../harness/adapter/load-react.mjs';
+export { builtReactStampMessage, hasBuiltReactStamp };
 
 export function requireBuiltReactStamp(repoRoot = root) {
   if (!hasBuiltReactStamp(repoRoot)) {
