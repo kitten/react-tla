@@ -91,9 +91,7 @@ TLA tree/l4/use-id/UseIdHydration.tla#RetainedIds
 - DERIVED B4 from the imported observation.
 
 - OBSERVED B5 in [the two-span replay](../tree/l4/use-id/conformance.mjs) with
-  `Source packages/react-reconciler/src/ReactFiberHooks.js:3584@bd1b10d8245d`,
-  [ReactFizzHooks.js](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFizzHooks.js#L803) and
-  [ReactFizzConfigDOM.js](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L1191).
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:3584@bd1b10d8245d`.
 
 ## Invariants
 
