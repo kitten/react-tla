@@ -187,8 +187,7 @@ both first-grant groups before the opposing rows, all publication
 before pipe, EOF before any observation, and joint service when
 the Promise result is published between the item and close.
 
-Use [the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
-with `check-flight-joint-root-source.mjs` to replay the original pin.
+`Flight case: joint-root-source`.
 
 The public source driver produced each exact word twice, with pipe
 before and after the gated releases, and compared it byte for byte.

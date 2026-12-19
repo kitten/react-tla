@@ -128,14 +128,8 @@ No change to R-087 or any shared ruling.
 pnpm flight inline-tokens -- "$new_report_dir"
 ```
 
-For the source replay, use the pre-refresh repository archive
-(`d5a96215^`) and lock-matched dependencies. Set `pinned_artifacts`
-to the `.react` directory containing the historical bundles, matching
-build stamps and React source checkout. From the archive root run:
-
-```sh
-NODE_ENV=production pnpm exec node scripts/check-flight-inline-tokens-source.mjs "$pinned_artifacts"
-```
+The recorded build uses `d5a96215^`.
+`Flight case: inline-tokens-source`.
 
 Everystate 0.4.7 exhausted safety and fair service for all 15 profiles.
 The largest single-row check generated 350,304 states with 1,683

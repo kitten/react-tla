@@ -3028,70 +3028,25 @@ NODE_ENV=production pnpm exec node conformance/flight/flight-demand-render/servi
 
 ### Historical pins
 
-Read the cited lines for B2–B8 and B12–B22 in committed React source at
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. For example:
-
-```sh
-git -C .react/source show 'f732f2ad70f3:packages/react-client/src/ReactFlightClient.js' \
-  | sed -n '4152,4226p'
-```
+The B2–B8 and B12–B22 source basis is React `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
 Repository commit `35aa168801e67a1f78ed7c452c73f271d57cc0f7` retains the
-original three abstract profiles and main witnesses. In an isolated
-checkout at that commit, install its lockfile and run
-`sh scripts/check-flight-repeatable-readers.sh <new-report-dir>`.
+original three abstract profiles and main witnesses. `Flight case: repeatable-readers`.
 It selects that checkout's tla-ts 0.0.10 directly. Its main and
 alt configs predate the two B23 invariants.
 
 Repository commit `9637fcccd3b7f5898644af5338f4bc4d245b8778` retains
 the historical React pin and direct model and source launchers for
-B23–B29. In a separate checkout at that commit, install its lockfile
-and use its stamped artifacts. If a build is needed, use
-`pnpm build:react` and `pnpm build:flight` there. The model-only
-commands require no React build. The archived shell case takes just
-an unused report directory and defaults to Everystate 0.4.7.
+B23–B29. The model checks used Everystate 0.4.7.
 
-```sh
-checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"
-reports=$(mktemp -d)
-artifacts="$PWD/.react"
-pnpm check:llp-refs
-pnpm check:pairing
-sh scripts/check-flight-repeatable-readers.sh "$reports/readers"
-pnpm exec node scripts/check-flight-mixed-iterators.mjs "$reports/iterators" "$checker"
-pnpm exec node scripts/check-flight-mixed-owed.mjs "$reports/owed" "$checker"
-pnpm exec node scripts/check-flight-mixed-site-pairs.mjs
-pnpm exec node scripts/check-flight-mixed-site-pairs-tla.mjs "$checker"
-pnpm check --only FlightServicedAlternate --only FlightServicedAlternate.alt
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-iterators-source.mjs \
-  "$artifacts" "$reports/bound" "$checker"
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-owed-source.mjs "$artifacts"
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-iterator-slices-source.mjs \
-  "$artifacts" "$reports/slices" "$checker"
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
-  "$artifacts" "$reports/callbacks"
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
-  "$artifacts" "$reports/pair" --pair
-```
+`Flight case: repeatable-readers`, `Flight case: mixed-iterators`, `Flight case: mixed-owed`, `Flight case: mixed-site-pairs`, `Flight case: mixed-site-pairs-tla`, `Flight case: mixed-iterators-source`, `Flight case: mixed-owed-source`, `Flight case: mixed-iterator-slices-source`, `Flight case: mixed-callbacks-source`.
 
-In that archived `9637fcccd3b7` checkout, the B29 serviced-alternate replay was
-run via `9637fcccd3b7:docs/support/flight-demand-render/serviced-list.mjs` with
-`NODE_ENV=production`, `"$PWD"`, `"$reports/serviced-alternate"`, and
-`alternate-callbacks` (in the current checkout
-the script lives at `conformance/flight/flight-demand-render/serviced-list.mjs`).
-
+The recorded build uses `9637fcccd3b7`.
 Use the [site-pair source replay at `9637fccc`](0253-flight-mixed-site-pair-callback-bound.explainer.md#replay-at-9637fccc).
 
-Omit the optional capture label on the iterator-bound and owed source
-commands. Their parent paths perform the replay and spawn their own
-`--conditions=react-server` children with the capture label supplied
-internally. Omit the callbacks selector for direct and single-adoption
-runs. Pass `--pair` for the two-adoption runs. The owed model command
-checks all four authored programs when the profile filter is omitted.
-The site-pair TLA
-launcher defaults to one worker when its optional second argument is
-absent. The serviced script's omitted mode selects a different list
-program, so pass `alternate-callbacks` for B29.
+The iterator and owed replays include capture children. Direct,
+single-adoption and paired callback cases are distinct. The owed model
+covers four authored programs. B29 concerns the alternate-callback list.
 
 ### Evidence needed for a library theorem
 

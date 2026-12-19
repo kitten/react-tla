@@ -228,14 +228,9 @@ pnpm flight split-writable
 
 Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
-In archive `2d5290c5` at React pin `f732f2ad70f3`, run the original
-abstract explorers and checks:
+The recorded build uses `2d5290c5`, `f732f2ad70f3`.
 
-```sh
-pnpm exec node scripts/check-flight-split-writable.mjs
-pnpm run check:llp-refs
-pnpm run check:pairing
-```
+`Flight case: split-writable`.
 
 
 Prior LLP 0119 SHA256SUMS digest:

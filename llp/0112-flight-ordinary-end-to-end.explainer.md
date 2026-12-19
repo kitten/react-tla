@@ -293,7 +293,7 @@ a producer execution.
 **Configuration and host cut.** The error and field projection script selects pinned local
 webpack Node server/client CJS artifacts, verifies the built, DOM and
 Flight pin stamps and records the loaded hashes. At the archive commit,
-`pnpm build:flight` uses experimental `NODE_PROD`. The pinned
+`pnpm build flight` uses experimental `NODE_PROD`. The pinned
 Rollup replacements give production, non-profiling and experimental,
 so `enableFlightLedgers = __EXPERIMENTAL__` is **on**. The local feature
 patch disables component performance tracks, not ledgers.
@@ -1411,13 +1411,9 @@ pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 4 
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config tree/l4/flight-wire/manual-configs/FlightR088.swap.cfg "$model.tla"
 ```
 
-For the error and field projection replay use the pre-refresh repository archive
-(`d5a96215^`) and lock-matched dependencies. Set `sealed_errors` to the
-verified error and field projection report directory and run from the archive root:
+The recorded build uses `d5a96215^`. The input is the verified error and field projection report.
 
-```sh
-pnpm exec node scripts/check-flight-r088-conformance.mjs "$sealed_errors"
-```
+`Flight case: r088-conformance`.
 
 On everystate 0.4.7, safety and separate unsymmetrized liveness both
 exhausted 21,398 generated / 1,151 distinct states at depth 17 with no
@@ -1518,13 +1514,8 @@ pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 
 pnpm --config.verify-deps-before-run=false --offline check --only FlightCapturedReuse --only l4/flight-wire/FlightCapturedReuse.alt.cfg
 ```
 
-For the source replay use the pre-refresh repository archive
-(`d5a96215^`). From the archive root, with the stamped, instrumented
-`.react` directory at `pinned_artifacts`, run:
-
-```sh
-NODE_ENV=production pnpm exec node scripts/check-flight-captured-reuse.mjs "$pinned_artifacts"
-```
+The recorded build uses `d5a96215^`.
+`Flight case: captured-reuse`.
 
 Everystate 0.4.7 exhausted 224,665 generated / 7,310 distinct states at
 depth 25 for both safety and separate unsymmetrized liveness. Both
@@ -1905,13 +1896,8 @@ dependencies:
 pnpm flight capture-before-discovery -- "$new_report_dir"
 ```
 
-Run the source adapter from the pre-refresh repository archive root
-(`d5a96215^`), with the historical stamped, instrumented `.react`
-directory at `pinned_artifacts`:
-
-```sh
-NODE_ENV=production pnpm exec node scripts/check-flight-capture-before-discovery-source.mjs "$pinned_artifacts"
-```
+The recorded build uses `d5a96215^`.
+`Flight case: capture-before-discovery-source`.
 
 Everystate 0.4.7 exhausted safety (auto workers) and fair service (one
 worker, no symmetry), each with 233,119 generated and 7,706 distinct

@@ -112,9 +112,7 @@ the separate B7 development evidence and the remaining cases.
 
 ## Verification and completion
 
-The recorded replay used React `f732f2ad70f3`. The implementation
-tree `5fddc001` ran it with
-`NODE_ENV=production pnpm exec node scripts/check-flight-object-stream-delivery.mjs "$artifacts" --ready-models`.
+The recorded replay used React `f732f2ad70f3`. Evidence revision `5fddc001` for `Flight case: object-stream-delivery`.
 For the current entry points, use artifacts matching the checkout's
 React revision and lock-matched offline tools:
 

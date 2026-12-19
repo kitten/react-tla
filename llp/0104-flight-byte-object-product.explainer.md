@@ -221,7 +221,7 @@ multiple blocked model successors, cyclic/lazy debt, failures and
 cancellation, BYOB with a pending read at close, and separate module,
 argument, ledger and debug-channel service and identity. An independently
 served endpoint needs its own close and dependency argument. A
-round-wide result is outside this family unless it covers every allowed
+protocol-wide result is outside this family unless it covers every allowed
 completed pair or a violation-preserving bound is justified. A rendered
 result likewise requires the separate decoded convergence boundary and renderer
 correspondence.

@@ -525,8 +525,7 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Re
    pnpm flight iterator-return -- <new report dir>
    ```
 
-   For the `9637fccc` archive, use
-   `pnpm exec sh scripts/check-flight-iterator-return.sh <new report dir>`.
+ Evidence revision `9637fccc` for `Flight case: iterator-return`.
    The six-entry tree checks that the done row is queued before writer
    submission and decoded after its writer. The writer-cut witness
    submits the writer with the done row still queued. The split-job
@@ -540,13 +539,7 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Re
    all match that archive's `react.sha`, use the following entry points.
    Each model run takes a fresh report directory.
 
-   ```sh
-   pnpm exec node scripts/check-flight-owed-returns.mjs --text-yields "$s17_model_reports" "$s17_everystate"
-   NODE_ENV=production pnpm exec node scripts/check-flight-owed-returns-source.mjs "$s17_artifacts" "$s17_replay_reports" "$s17_everystate" --text-yields
-   pnpm check --only FlightTextYieldSlices
-   pnpm exec node scripts/check-flight-owed-returns.mjs --text-yield-word "$s17_word_reports" "$s17_everystate"
-   NODE_ENV=production pnpm exec node scripts/check-flight-record-yield-slices-source.mjs "$s17_artifacts" "$s17_everystate" --text-yields
-   ```
+`Flight case: owed-returns`, `Flight case: owed-returns-source`, `Flight case: record-yield-slices-source`.
 
    Here `s17_artifacts` is the stamped `.react` directory and
    `s17_everystate` is the native everystate 0.4.7 executable. The shared

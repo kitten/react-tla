@@ -95,16 +95,11 @@ additional completion schedules remains open.
 
 ## Verification and completion
 
-Run the historical replay from archived tree `9f29778a`, whose
-`react.sha` matches the recorded artifact manifest. Set `artifacts`
-to the lock-matched checkout with the stamped bundles for that pin.
+The recorded build uses `9f29778a`.
 The current launcher reads the newer workspace pin, so it cannot
 replay these historical artifacts.
 
-```sh
-NODE_ENV=production pnpm --offline exec node --conditions=react-server \
-  scripts/check-flight-ordinary-reply.mjs "$artifacts"
-```
+`Flight case: ordinary-reply`.
 
 With workspace dependencies installed, run the current model and controls
 with `pnpm check --only FlightOrdinaryReply --workers 1`.

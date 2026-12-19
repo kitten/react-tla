@@ -410,14 +410,9 @@ counted failures.
 2. **Regressions.** B4 at the two sizes of the Compose configs.
 3. **Abstract completed cell agreement.** B7, by
    `pnpm check --only FlightInlineDateObserve` and its three mutants.
-4. **Source correspondence.** B1 uses the audited LLP 0158 B15. For
-   B6, use the archive commands below with a React checkout that has
-   the historical pin object and its installed `flow-remove-types`.
+4. **Source correspondence.** B1 uses the audited LLP 0158 B15.
 5. **Bounded delivery.** Run `pnpm check --only FlightInlineDateDelivery
-   --only FlightInlineDateDelivery.alt` for B8's abstract checks. For
-   the native B8 replay, use the archive commands below with
-   `built.sha`, `flight.sha`, and the React source HEAD all at the
-   historical pin.
+   --only FlightInlineDateDelivery.alt` for B8's abstract checks.
 6. **Gate grading.** Unchanged. No gate row and no pass.
 
 Run the B6 and native B8 commands from the react-tla tree at
@@ -426,11 +421,7 @@ Run the B6 and native B8 commands from the react-tla tree at
 `pnpm flight` cases read the current checkout's pin and therefore
 exercise a different React revision.
 
-```sh
-pnpm install --frozen-lockfile
-pnpm exec node scripts/check-flight-inline-date-source.mjs <local-react-checkout>
-NODE_ENV=production pnpm exec node scripts/check-flight-inline-date-delivery.mjs <local-.react-directory>
-```
+`Flight case: inline-date-source`, `Flight case: inline-date-delivery`.
 
 <!-- Ruling records -->
 
@@ -486,7 +477,7 @@ runtime, failure, security or malformed-input case.
 |---|---|
 | `node scripts/check.mjs --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --only FlightInlineDateObserve --timings` | Four models and 20 mutants in this partial check. B7 has 5,250 distinct and 13,489 generated states, and its three controls violate CellObservation |
 | `pnpm flight inline-date-source -- <local-react-checkout>` | 384 local cases at the pin. Six source controls caught: Date takes an ID, scratch leaks, Blob uses the wrong ID, Date does a lookup, Date allocates twice, and Blob wake clobbers an adjacent Date |
-| `node scripts/check-llp-refs.mjs` and `node scripts/check-pairing.mjs` | 1,013 references and 828 properties across 129 LLPs |
+| `node scripts/reference/check-llp-refs.mjs` and `node scripts/reference/check-pairing.mjs` | 1,013 references and 828 properties across 129 LLPs |
 
 | Config | Generated / distinct | Depth | Verdict |
 |---|---:|---:|---|

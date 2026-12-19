@@ -156,7 +156,7 @@ profiles above.
 
 The recorded run used lock-matched offline artifacts for the React pin above,
 Everystate 0.4.7, and archived evidence commit `7f3295c9`:
-`7f3295c9:scripts/check-flight-blob-render.sh` for the model suite and
+`Flight case: blob-render` for the model suite and
 `7f3295c9:docs/support/flight-blob-render/replay.mjs` (under
 `NODE_ENV=production`) for the pinned replay (in the current checkout the replay script lives at
 `conformance/flight/flight-blob-render/replay.mjs`).

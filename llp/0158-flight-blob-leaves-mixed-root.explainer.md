@@ -10165,62 +10165,21 @@ The replays can detect a React defect when a real observation violates
 a sampled assertion. Edited observations test rejection by the conformance
 oracle. The original records use the historical React pin below.
 
-### Historical reproduction
+<a id="historical-reproduction"></a>
 
-Set `s36_historical_artifacts` to the absolute path of stamped `.react`
-artifacts with built Flight bundles and probes for
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Extract these trees from the
-current checkout, then run from each archive root with lock-matched
-dependencies and Everystate 0.4.7. Reuse the current install only if the
-lockfile matches each extracted tree.
+### Blob callback evidence
 
-```sh
-s36_archive=$(mktemp -d)
-for s36_rev in 3b052d83 be844e8e e370a16f; do
-  mkdir "$s36_archive/$s36_rev"
-  git archive "$s36_rev" | tar -x -C "$s36_archive/$s36_rev"
-  cmp pnpm-lock.yaml "$s36_archive/$s36_rev/pnpm-lock.yaml" || break
-  ln -s "$PWD/node_modules" "$s36_archive/$s36_rev/node_modules"
-done
-```
+React `f732f2ad70f3334c7631b4cf7da413b0471521ea` supplied the production
+bundles. B36 uses the full Blob batch with callback replay. A capture-child
+selector would bypass that replay. The B35 and B37 results use separate
+artifact inputs.
 
-With all three archives and their dependencies present, run the
-original entry points directly. The historical B35 launcher calls
-`pnpm exec everystate` from the archive's model directory. B36's
-`--blob-outcomes` selects the full Blob batch. Omit the optional
-fourth argument to its source launcher. That position is an internal
-capture-child selector for other fixture paths, and supplying it
-bypasses the callback replay. B35 and B37 take just the artifact
-directory and write their summaries to standard output.
+`Flight case: outcome-blob-source`, `Flight case: iterator-callbacks`, `Flight case: iterator-callbacks-source`, `Flight case: outcome-blob-slices-source`. Evidence revision `3b052d83`, `be844e8e`, `e370a16f`.
 
-```sh
-(
-  cd "$s36_archive/3b052d83"
-  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-    scripts/check-flight-outcome-blob-source.mjs "$s36_historical_artifacts"
-)
-(
-  cd "$s36_archive/be844e8e"
-  pnpm --config.verify-deps-before-run=false --offline exec node \
-    scripts/check-flight-iterator-callbacks.mjs --blob-outcomes "$s36_archive/callback-model"
-  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-    scripts/check-flight-iterator-callbacks-source.mjs --blob-outcomes \
-    "$s36_historical_artifacts" "$s36_archive/callback-source"
-)
-(
-  cd "$s36_archive/e370a16f"
-  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-    scripts/check-flight-outcome-blob-slices-source.mjs "$s36_historical_artifacts"
-)
-```
-
-Use the audited B37 archive `e370a16f`. The initial `8e488018`
-launcher imports `produce`, while its fixture exports
-`produceOutcomeBlobs`. For the separate historical renderer replay,
+The B37 result uses `e370a16f`. At `8e488018` the producer import
+`produce` disagreed with the fixture export `produceOutcomeBlobs`.
 [LLP 0271](0271-flight-blob-render.explainer.md#verification-and-completion)
-uses evidence commit `7f3295c9`. Its two arguments are the offline
-worktree root containing the lockfile, dependencies and stamped
-`.react` with DOM and Flight bundles, and a new report directory.
+records the renderer evidence at `7f3295c9`.
 
 For a wider library verification or a rewrite claim, the next
 obligations are stable byte availability through construction,

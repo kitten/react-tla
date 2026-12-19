@@ -379,9 +379,7 @@ Run the current standalone model checker from the current repository checkout:
 pnpm flight ordered-terminal -- "$report_dir"
 ```
 
-Run each `pin` replay below in a repository checkout at `9e739783` with
-its locked dependencies and React artifacts stamped at
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Both the terminal and byte-stream
+The recorded build uses `9e739783`, `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Both the terminal and byte-stream
 harnesses check that historical pin against `react.sha`, `built.sha`,
 `flight.sha` and the React source checkout.
 
@@ -414,9 +412,6 @@ current repository checkout:
 ```sh
 pnpm flight byte-stream -- "$byte_report_dir"
 ```
-
-Use the same historical checkout and stamped artifacts for the pinned
-byte-stream replay:
 
 ```sh
 NODE_ENV=development pnpm exec node harness/flight/flight-byte-stream.mjs pin

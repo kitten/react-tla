@@ -777,7 +777,7 @@ chosen terminal.
 
 ## Rulings
 
-All-order coverage's round-wide quantifier is unrelaxed and there is no qualified pass. The
+All-order coverage's protocol-wide quantifier is unrelaxed and there is no qualified pass. The
 [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures. This is
 neither a new scope restriction nor a cutoff based on graph, item, word or
 partition size.

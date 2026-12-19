@@ -421,8 +421,7 @@ write or change its result. Each violates its named invariant.
    pnpm flight flush-cut -- <new report dir>
    ```
 
-   In the archive at `7af62e67`, invoke the shell launcher directly with
-   `pnpm exec sh scripts/check-flight-flush-cut.sh <new report dir>`.
+ Evidence revision `7af62e67` for `Flight case: flush-cut`.
 
    The script runs main, alt, zero and debug, four witnesses, four
    premise controls and nine fault controls. `pnpm check` runs the repository

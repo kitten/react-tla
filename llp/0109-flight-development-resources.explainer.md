@@ -232,12 +232,9 @@ Everystate 0.4.7 and a fresh report directory.
 pnpm flight development-resources -- "$report_dir"
 ```
 
-The original model runner in archive `54fff673` takes a TLC jar and
-a fresh report directory. Its profiles and controls are those of that archive.
+The recorded build uses `54fff673`. The profile and control counts apply to that revision.
 
-```sh
-pnpm exec sh scripts/check-flight-development-resources.sh "$tlc_jar" "$report_dir"
-```
+`Flight case: development-resources`.
 
 Prior production-resource snapshot SHA256SUMS digest
 `47dad144e3ba60c9a21ab0723bce312482859c348ac4fe4e6094a483b53c23ba`.

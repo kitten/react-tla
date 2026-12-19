@@ -142,20 +142,10 @@ does not establish a cutoff argument reduction.
 
 ### Historical profiles
 
-Run from archived tree `9f29778a` with `artifacts` pointing to a
-lock-matched checkout with that tree’s stamped React pin
-`f732f2ad70f3334c7631b4cf7da413b0471521ea` and installed release
-19.3.1 artifacts. The current launcher’s `pin` target follows the
+The recorded build uses `9f29778a`, `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The current launcher’s `pin` target follows the
 newer workspace pin.
 
-```sh
-for target in pin release; do
-  for mode in development production; do
-    NODE_ENV="$mode" pnpm --offline exec node --conditions=react-server \
-      scripts/check-flight-action-result.mjs "$target" "$artifacts" || exit 1
-  done
-done
-```
+`Flight case: action-result`.
 
 Use `pnpm check --only FlightActionResult --workers 1` in the current
 workspace with lock-matched Everystate 0.4.7. The named controls change receipt order, batch the one-byte schedule,

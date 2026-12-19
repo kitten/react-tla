@@ -334,11 +334,10 @@ B5 uses the error and field projection archive `SHA256SUMS` digest
 `bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`
 and the pinned source. Verify the digest and the entries in
 `SHA256SUMS` in the sealed error archive as described in
-[the error and field projection evidence](0093-flight-wire.explainer.md#wire-replay-results). Run the
-reference and pairing checks on the tracked checkout. The matching
+[the error and field projection evidence](0093-flight-wire.explainer.md#wire-replay-results).  The matching
 R-088 projection can be replayed at `de1068dc` with
-`pnpm exec node scripts/check-flight-r088-conformance.mjs "$sealed_errors"`,
-where `sealed_errors` is the sealed directory. It checks the two live traces
+`Flight case: r088-conformance`,
+using the sealed projection. It checks the two live traces
 and expects rejection of the two edited traces.
 
 For the earlier abstract check, the prior evidence manifest
@@ -354,13 +353,7 @@ the B6 runtime replay.
 pnpm flight quiescent-render -- "$report_dir"
 ```
 
-At original model commit `3667f2af`, run
-`pnpm exec sh scripts/check-flight-quiescent-render.sh "$tlc_jar" "$report_dir"`
-with a TLC jar and a fresh report directory. The historical launcher
-expects the plural TLC diagnostic `Temporal properties were violated`.
-A jar that prints `Temporal property OwedRender was violated` produces
-the intended counterexample but fails that launcher's diagnostic check.
-The dispatcher command above accepts both diagnostics when using TLC.
+`Flight case: quiescent-render`. The counterexample names `OwedRender`. Both singular and plural temporal diagnostics describe that failure. Evidence revision `3667f2af`.
 
 `pnpm check` runs main and alt and the mutants in
 `tree/l4/flight-wire/quiescent-render.mutants.mjs`. The unfair control

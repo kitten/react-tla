@@ -218,7 +218,7 @@ See the [checker](../scripts/flight/split-stream/split-debug-halt.mjs) and
 ## Rulings
 
 A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
-the counted failures. This is neither round-wide convergence nor a cutoff.
+the counted failures. This is neither protocol-wide convergence nor a cutoff.
 Sampled main detachment with outstanding debug producer debt remains an
 independent obligation.
 
@@ -240,16 +240,9 @@ pnpm flight split-debug-halt
 Then run the current [`split-late-debug`](0121-flight-split-late-debug.explainer.md#verification-and-completion), [`split-writable`](0120-flight-split-writable.explainer.md#verification-and-completion) checks.
 Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
-In archive `a81c36da` at React pin `f732f2ad70f3`, run the original
-abstract explorers and checks:
+The recorded build uses `a81c36da`, `f732f2ad70f3`.
 
-```sh
-pnpm exec node scripts/check-flight-split-debug-halt.mjs
-pnpm exec node scripts/check-flight-split-late-debug.mjs
-pnpm exec node scripts/check-flight-split-writable.mjs
-pnpm run check:llp-refs
-pnpm run check:pairing
-```
+`Flight case: split-debug-halt`, `Flight case: split-late-debug`, `Flight case: split-writable`.
 
 
 The predecessor LLP 0121 SHA256SUMS digest is

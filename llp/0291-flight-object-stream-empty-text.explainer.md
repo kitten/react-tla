@@ -112,10 +112,7 @@ authored suffixes above.
 
 ## Verification and completion
 
-The recorded captures use React `f732f2ad70f3`. The implementation
-tree `5595bb02` used `pnpm exec node scripts/check-flight-object-stream-empty-text.mjs`
-with `NODE_ENV` selecting the mode and the same positional arguments
-shown below. The timing-on capture uses the LLP 0263 artifact for
+The recorded captures use React `f732f2ad70f3`. Evidence revision `5595bb02` for `Flight case: object-stream-empty-text`. The timing-on capture uses the LLP 0263 artifact for
 that revision. For the current commands, use artifacts matching the
 checkout's React revision and the lock-matched checker:
 

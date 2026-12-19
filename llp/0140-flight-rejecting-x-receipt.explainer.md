@@ -321,8 +321,7 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks 30 delivery histories. Inse
    pnpm flight rejecting-x-receipt -- <new report dir>
    ```
 
-   In the archive at `7af62e67`, invoke the shell launcher directly with
-   `pnpm exec sh scripts/check-flight-rejecting-x-receipt.sh <new report dir>`.
+ Evidence revision `7af62e67` for `Flight case: rejecting-x-receipt`.
 
    The script runs main, alt and zero, three exception runs and the
    no-service control. `pnpm check` runs main and alt with the mutants.

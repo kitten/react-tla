@@ -632,10 +632,7 @@ pnpm flight object-stream-witnesses -- <new-report-directory>
 pnpm flight object-stream-delivery --mode production -- <pinned-.react-directory>
 ```
 
-The recorded production captures use React `f732f2ad70f3`. To
-reproduce the historical replay at `526f396d`, use that revision's
-artifacts and its original entry point:
-`NODE_ENV=production pnpm exec node scripts/check-flight-object-stream-delivery.mjs "$artifacts"`.
+The recorded production captures use React `f732f2ad70f3`. Evidence revision `526f396d` for `Flight case: object-stream-delivery`.
 
 Everystate 0.4.7 exhausts the three profiles with 1,270 generated and
 644 distinct states. Five mutants detect Blob publication before the

@@ -423,7 +423,7 @@ additional positive author slice or a narrowed replacement row.
 
 The recorded pre-refresh run used archived commit `deedd338`
 (`deedd338:docs/support/flight-collection-row-boundary/check.sh` and
-`deedd338:scripts/check-flight-collection-row-boundary.mjs`) against a
+`Flight case: collection-row-boundary`) against a
 lock-matched dependency checkout and existing `.react` directory stamped for
 React `f732f2ad70f3334c7631b4cf7da413b0471521ea` (in the current checkout the model and check live under
 `conformance/flight/flight-collection-row-boundary/`).

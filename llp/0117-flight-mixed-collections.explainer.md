@@ -423,13 +423,9 @@ pnpm flight mixed-collections -- "$report_dir"
 For B1–B3 there were no mixed runtime or wire probes. B4 adds the
 separate fixed-word check and public replay. From the repository root
 check the fixed model with `pnpm check --only FlightClosedOutline`.
-For the public replay, use lock-matched dependencies in the
-pre-refresh repository archive (`d5a96215^`) and set `pinned_artifacts`
-to the historical stamped `.react` directory. Run from the archive root:
+The public replay uses the instrumented production build at `d5a96215^`.
 
-```sh
-NODE_ENV=production pnpm exec node scripts/check-flight-closed-outline-source.mjs "$pinned_artifacts"
-```
+`Flight case: closed-outline-source`.
 
 Each word uses 2,281 bytes and whole-row writes. Each of the two
 publication orders exercises early root demand and root demand after EOF.
@@ -521,12 +517,9 @@ pnpm --config.verify-deps-before-run=false --offline check llp-refs
 pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
-For the recorded source replay, use the repository archive
-`d5a96215^` (`9637fccc`) with lock-matched dependencies. Set
+The recorded build uses `d5a96215^`, `9637fccc`. Set
 `react_artifacts` to the stamped `.react` directory for React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
-Run from the archive root:
 
-```sh
-NODE_ENV=production pnpm exec node scripts/check-flight-closed-outline-source.mjs "$react_artifacts"
-```
+
+`Flight case: closed-outline-source`.

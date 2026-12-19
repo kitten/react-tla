@@ -98,11 +98,6 @@ These are paper arguments for the scratch properties only. They are independent 
 
 ## Verification of the assessment
 
-The initial independent review confirmed the counts and counterexamples. Its four
-objections concerned the before-mutation case, exact exact-group audit scope, attribution of
-fairness to the historical snapshot and unsupported partial-staffing estimates.
-The proof, attribution and full-staffing arithmetic above incorporate the corrections. A second independent, read-only review verified all four corrections and the failure inventory. The opening estimate now states the same six-slot capacity as the timing table.
-
 The historical scratch suite had 719 passes, 81 failures and one skip.
 The LLP reference and pairing checks and 44 focused tests passed.
 The [failure inventory](composition/failures.tsv) preserves every failing test name and cause.

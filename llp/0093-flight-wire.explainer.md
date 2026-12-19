@@ -1871,14 +1871,10 @@ Root, left, right, side with demand after root exposes a missing Map at
 first continuation, then fills the same object. These 372 schedules
 give no general producer-order reduction.
 
-Use the existing lock-matched build and Everystate 0.4.7 for both runs.
-For the recorded replay, run from checkout `39ba62ce` with the `.react`
-directory stamped for React `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
-```sh
-NODE_ENV=production node --conditions=react-server scripts/check-flight-cyclic-row-bound.mjs \
-  <pinned-.react-directory> <everystate-binary>
-```
+The recorded build uses `39ba62ce`, `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+
+`Flight case: cyclic-row-bound`.
 
 For a refreshed-pin rerun, use the current checkout and its `.react`
 directory stamped for React `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
@@ -1887,8 +1883,6 @@ directory stamped for React `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
 pnpm flight cyclic-row-bound --mode production -- \
   <pinned-.react-directory> <everystate-binary>
 ```
-
-Run the primary model checks in the corresponding checkout.
 
 ```sh
 node scripts/check.mjs --only FlightWireCycle --only FlightWireBranchCycle \
@@ -2647,7 +2641,7 @@ at the first unproved receipt, grant or retention edge.
 LLP 0105's disjoint writer squares, the next-ordinal cases and the
 prefix/offset product motivate a proposed reduction of relative demand
 and publication at those abstract interfaces. They presume stable roles and footprints,
-not a round-wide cutoff. Progress needs its own finite decreasing
+not a protocol-wide cutoff. Progress needs its own finite decreasing
 debt and service premise. A bounded replay across producer orders and a synthetic row swap
 with the same ID set also cannot replace either lifting argument.
 

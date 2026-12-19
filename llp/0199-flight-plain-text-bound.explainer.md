@@ -132,14 +132,8 @@ shared matrix and rulings keep their existing scope.
 pnpm flight plain-text -- "$new_report_dir"
 ```
 
-For the source replay, use the pre-refresh repository archive
-(`d5a96215^`) and lock-matched dependencies. Set `pinned_artifacts`
-to the `.react` directory containing the historical bundles, matching
-build stamps and React source checkout. From the archive root run:
-
-```sh
-NODE_ENV=production pnpm exec node scripts/check-flight-plain-text-source.mjs "$pinned_artifacts"
-```
+The recorded build uses `d5a96215^`.
+`Flight case: plain-text-source`.
 
 Everystate 0.4.7 checked all four profiles with empty queues. In table
 order (root then Promise), there were 4,151, 8,413, 6,257 and 12,661

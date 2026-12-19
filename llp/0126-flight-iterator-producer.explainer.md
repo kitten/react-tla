@@ -1309,16 +1309,9 @@ pnpm flight iterator-callbacks -- --text-yield-returns "$text_return_report"
 ```
 
 The native production traces for those bounds use archived React
-`f732f2ad70f3` and its instrumented Flight artifacts. From the
-pre-refresh repository tree at `d5a96215^`, run the original source
-launchers with those artifacts and new report directories:
+`f732f2ad70f3` and its instrumented Flight artifacts. Evidence revision `d5a96215^`.
 
-```sh
-NODE_ENV=production pnpm exec node scripts/check-flight-single-shot-source.mjs "$react_artifacts" "$single_trace"
-NODE_ENV=production pnpm exec node scripts/check-flight-iterator-callbacks-source.mjs "$react_artifacts" "$callback_trace"
-NODE_ENV=production pnpm exec node scripts/check-flight-iterator-callbacks-source.mjs --returns "$react_artifacts" "$return_trace"
-NODE_ENV=production pnpm exec node scripts/check-flight-iterator-callbacks-source.mjs --text-yield-returns "$react_artifacts" "$text_return_trace"
-```
+`Flight case: single-shot-source`, `Flight case: iterator-callbacks-source`.
 
 <!-- Ruling records -->
 
@@ -1400,16 +1393,13 @@ coverage is inferred from the callback model.
 pnpm flight iterator-callbacks -- <new model report dir>
 ```
 
-For the recorded source replay, use the repository archive
-`d5a96215^` (`9637fccc`) with lock-matched dependencies. Set
+The recorded build uses `d5a96215^`, `9637fccc`. Set
 `react_artifacts` to the stamped `.react` directory for React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 Set `trace_report` to a new report directory.
-Run from the archive root:
 
-```sh
-NODE_ENV=production pnpm exec node scripts/check-flight-iterator-callbacks-source.mjs "$react_artifacts" "$trace_report"
-```
+
+`Flight case: iterator-callbacks-source`.
 
 Everystate 0.4.7, native SHA-256
 `4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.
@@ -1485,16 +1475,13 @@ event at its comma unless the same callback feeds a successor byte.
 pnpm flight single-shot -- <new model report dir>
 ```
 
-For the recorded source replay, use the repository archive
-`d5a96215^` (`9637fccc`) with lock-matched dependencies. Set
+The recorded build uses `d5a96215^`, `9637fccc`. Set
 `react_artifacts` to the stamped `.react` directory for React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 Set `trace_report` to a new report directory.
-Run from the archive root:
 
-```sh
-NODE_ENV=production pnpm exec node scripts/check-flight-single-shot-source.mjs "$react_artifacts" "$trace_report"
-```
+
+`Flight case: single-shot-source`.
 
 Use existing dependencies with everystate 0.4.7. The adapter checks
 both build stamps and the source HEAD, asserts the literal emitted

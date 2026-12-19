@@ -137,9 +137,7 @@ does not cover additional words or renderer observations.
 The primary config selects `hint`, which disables the record-specific
 guard. Run `pnpm flight demand-render` with the lock-matched worktree,
 a new report directory and `--record-yields` to exercise B1.
-At `2aea8b65`, the equivalent command was
-`pnpm exec sh scripts/check-flight-demand-render.sh` with the same
-arguments. Everystate 0.4.7 exhausted 2392/1136, 6134/2285 and
+`Flight case: demand-render`. Everystate 0.4.7 exhausted 2392/1136, 6134/2285 and Evidence revision `2aea8b65`.
 3384/1486 generated/distinct states, with depths 16, 19 and 17,
 in table order. Those counts describe the original model.
 Use the replay entry point and stamped React artifacts described in

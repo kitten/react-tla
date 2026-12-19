@@ -184,10 +184,7 @@ lock-matched worktree, a new report directory and
 All seven graphs exhausted. Each profile reaches the mixed-route
 post-EOF submission witness. The reordered-submission fault runs
 on the last profile of each mode (`text` and `b18-text`) and violates
-`SubmissionOrder`. In archive `9637fccc` invoke
-`pnpm exec sh scripts/check-flight-demand-render.sh` with the same
-arguments. For the pinned source runs use the replay from that archive
-with its matched runtime artifacts as in LLP 0254.
+`SubmissionOrder`. Evidence revision `9637fccc` for `Flight case: demand-render`.
 
 The [pinned renderer replay](../conformance/flight/flight-demand-render/replay.mjs)
 passed 108 direct-text and 72 record-yield cases. The nine policies

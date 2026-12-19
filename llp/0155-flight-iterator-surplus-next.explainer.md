@@ -2292,9 +2292,7 @@ writable close and the full decoded word.
 The three ordinary alternate profiles use four calls and four owed
 attachments. The runbook's runner derives the inline record profile
 from the record alternate by removing the return definition while
-retaining the record writer. The historical model runner is
-`scripts/check-flight-owed-returns.mjs` at
-`b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4`. The production replay at
+retaining the record writer. Evidence revision `b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4` for `Flight case: owed-returns`. The production replay at
 `95849cd9a7d3a3f224c52dc78988eeb2b5da24fc` uses the React pin of that
 archive, `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The replay checks
 observable results and the projected controller trace. Exact model read
@@ -2504,13 +2502,9 @@ At bd1b10d8245d, `pnpm flight surplus-source` compares 120 programs. Changing fi
    the four-call configurations and their mutants in B18
    (`--only FlightSurplusReturnOwed.alt --only FlightSurplusRecordOwed.alt --only FlightSurplusTextOwed.alt`),
    and the byte-slice model and its mutants in B19
-   (`--only FlightRecordYieldSlices`). Run the archive commands for
-   the derived inline record case and source replays:
+   (`--only FlightRecordYieldSlices`).
 
-   - B18 model archive: `pnpm --offline exec node scripts/check-flight-owed-returns.mjs <new-report-dir> <native-everystate>`.
-   - B18 and B19 source archive: set `NODE_ENV=production` for
-     `pnpm --offline exec node scripts/check-flight-owed-returns-source.mjs <pinned-.react-dir> <new-report-dir> <native-everystate>`
-     and `pnpm --offline exec node scripts/check-flight-record-yield-slices-source.mjs <pinned-.react-dir> <native-everystate>`.
-   - B19 normalized word in the same source archive:
-     `pnpm --offline exec node scripts/check-flight-owed-returns.mjs --record-yield-word <new-report-dir> <native-everystate>`.
+ `Flight case: owed-returns`.
+`Flight case: owed-returns-source`, `Flight case: record-yield-slices-source`.
+`Flight case: owed-returns`.
 3. **Gate grading.** Unchanged.

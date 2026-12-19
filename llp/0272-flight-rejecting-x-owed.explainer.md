@@ -147,10 +147,7 @@ evidence for review, with no general cutoff or proposed waiver.
 Offline Everystate 0.4.7 exhausted 68 distinct states in the main
 profile and 20 in the residual control. The targeted runner caught
 all five registered faults. The reference and pairing checks passed.
-At archive commit `b33873e4` the model command is the same and the
-reference and pairing scripts are `pnpm check:llp-refs` and
-`pnpm check:pairing`.
-
+The recorded build uses `b33873e4`.
 ```sh
 pnpm check --only FlightRejectingXOwed --only FlightRejectingXOwed.alt --workers 1
 ```

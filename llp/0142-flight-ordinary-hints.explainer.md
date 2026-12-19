@@ -719,9 +719,7 @@ At bd1b10d8245d, `pnpm flight hint-owners` checks sixteen ordinary deliveries. A
    pnpm flight ordinary-hints -- <new report dir>
    ```
 
-   For the `9637fccc` archive, use
-   `pnpm exec sh scripts/check-flight-ordinary-hints.sh <new report dir>`
-   with the archive's locked dependencies. The standalone cfgs live
+ Evidence revision `9637fccc` for `Flight case: ordinary-hints`. The standalone cfgs live
    under `scripts/` in that tree.
 
    For each model the script runs main, alt, zero and free, then its
@@ -730,7 +728,6 @@ At bd1b10d8245d, `pnpm flight hint-owners` checks sixteen ordinary deliveries. A
    `pnpm check` runs main and alt of both models with the eighteen
    mutants. Run
    `pnpm check llp-refs` and `pnpm check pairing` in the current tree.
-   Their archive equivalents are `pnpm check:llp-refs` and
-   `pnpm check:pairing`. No runtime, wire or boundary probe is part of
+ No runtime, wire or boundary probe is part of
    this LLP.
 3. **Gate grading.** Unchanged.

@@ -181,17 +181,15 @@ takes a lock-matched offline worktree with everystate 0.4.7 and a new
 report directory. `pnpm flight demand-render` generates the `zero`,
 `mixed` and `hint` profiles from the primary config, which itself runs
 only `hint`. On the original `008ec584` model,
-`pnpm exec sh scripts/check-flight-demand-render.sh` with those
+`Flight case: demand-render` with those
 arguments exhausted 747 / 396, 5838 / 2546 and 2132 / 1144 generated /
 distinct states, with depths 13, 19 and 14. Later versions track
 submission and reservations in the shared model and have different
 state counts. The hinted graph is common to all three producer gaps
 at the existing FIFO and client log seam.
 
-For the recorded React pin, use the replay entry point in archive
-`9637fccc` with that archive's lockfile and stamped React artifacts.
-The model launcher in that archive is
-`scripts/check-flight-demand-render.sh`.
+The recorded build uses `9637fccc`.
+`Flight case: demand-render`.
 
 The [pinned replay](0254-flight-demand-render.explainer.md#bounded-composition-replay)
 passed 69 positive runs. V8 coverage observes production `use` and

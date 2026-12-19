@@ -100,8 +100,7 @@ source heads and its React Fabric build stamp. The historical React pin
 is `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The current launcher
 requires the current `react.sha` and a matching Fabric build.
 
-In the historical checkout, install the lockfile, run `pnpm build:react`
-and then `sh scripts/build-fabric.sh`. In the current checkout the Fabric
+ In the current checkout the Fabric
 target is `pnpm build fabric`. In a disposable React Native checkout under
 `TMPDIR` at `react-native.sha`, prepare the native Fantom tester and
 JavaScript dependencies following the [Fantom build notes](0302-fabric-mounting.explainer.md#fabric-replay).

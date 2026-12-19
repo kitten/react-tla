@@ -531,10 +531,8 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Re
    Run the current `publication-block` check in [LLP 0146](0146-flight-publication-block.explainer.md#verification-and-completion).
 
    `pnpm check` runs the tree profile and the alternate profile with
-   their mutants. For the historical publication regression at `9637fccc`,
-   use the archive command in [LLP 0146](0146-flight-publication-block.explainer.md#verification-and-completion) with a new report directory.
-   In that archive use `pnpm check:llp-refs` and
-   `pnpm check:pairing`. The publication checks model the block shape.
+   their mutants. Evidence revision `9637fccc`.
+ The publication checks model the block shape.
    LLP 0151 B14 records the separate shared callback replay for the
    exact one-record word and two additional profiles.
 3. **Gate grading.** Unchanged.

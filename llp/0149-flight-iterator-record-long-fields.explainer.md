@@ -640,24 +640,16 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Re
 
    `pnpm check` runs the configured profiles with their mutants.
    Use `pnpm check llp-refs` and `pnpm check pairing` in the current
-   tree. At `9637fccc`, use the archive command in [LLP 0146](0146-flight-publication-block.explainer.md#verification-and-completion)
-   with a new report directory, plus `pnpm check:llp-refs` and `pnpm check:pairing`.
+   tree. Evidence revision `9637fccc`.
    For the additional B13 model and pinned source runs see the callback
    evidence.
 3. **B14 composition.** Use the [model and pinned replay commands](0254-flight-demand-render.explainer.md#long-field-return-composition).
    The ordinary render config selects `hint`. The `--long-fields`
    runner activates `LongFieldReadiness` on all three row layouts,
    and swapped definitions fail it on the distinct word.
-   For the recorded React pin, use archive `9637fccc` as in LLP 0254.
-   That archive exposes the direct model and source launchers
-   `scripts/check-flight-long-fields-return.mjs`,
-   `scripts/check-flight-long-fields-return-source.mjs`,
-   `scripts/check-flight-iterator-callbacks.mjs` and
-   `scripts/check-flight-iterator-callbacks-source.mjs`.
-   Invoke the callback launchers with `--long-fields` before the
-   positional arguments. The row source launcher also takes the native
-   checker path after the report directory. Use `NODE_ENV=production`
-   for the source launches.
+The recorded build uses `9637fccc`.
+`Flight case: long-fields-return`, `Flight case: long-fields-return-source`, `Flight case: iterator-callbacks`, `Flight case: iterator-callbacks-source`.
+
 4. **Gate grading.** Unchanged.
 
 <!-- Ruling records -->
@@ -822,7 +814,7 @@ special empty-header lookahead.
 
 ### Run and interpret
 
-Use the checkout's installed native everystate 0.4.7. An existing local
+ An existing local
 native binary can be passed as the second argument. No installation,
 network or build is required for the model checks.
 

@@ -255,6 +255,5 @@ pnpm flight capture-family-source --mode production -- \
   <pinned-.react-dir> <new-source-report-dir> <native-everystate>
 ```
 
-Use [the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
-with `check-flight-capture-family-source.mjs` for the original pin.
+`Flight case: capture-family-source`.
 Check LLP refs and pairing using the project scripts.

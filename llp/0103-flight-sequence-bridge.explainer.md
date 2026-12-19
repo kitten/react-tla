@@ -170,7 +170,7 @@ and the separate exact-commit decoded convergence verification (SHA256 of SHA256
 `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`).
 These are prior results, not new runtime or model runs for this bridge.
 
-**Round-wide limits.** The contract does not establish a full
+**Protocol-wide limits.** The contract does not establish a full
 in-scope authored round-trip argument or completed decoded-model
 convergence across all legal schedules under existing equivalences.
 The limits include general producer roles and installation
@@ -178,7 +178,7 @@ The limits include general producer roles and installation
 beyond the proved cases), multiple queued blocked model successors,
 and cyclic or lazy writer debt. The successful local terminal argument
 does not cover rejection, cancellation or other unsuccessful lifecycle
-interactions. A round-wide downstream result is outside this bridge
+interactions. A protocol-wide downstream result is outside this bridge
 unless it separately establishes the decoded convergence premises and renderer
 correspondence for the cases it claims. Neither bounded model discharges
 these limits.
@@ -187,7 +187,7 @@ these limits.
 and cross-channel close, client-module preload/require and bound-reference
 argument service and identity with Node webpack, and the debug sideband's
 independence guards and endpoint service can be specified independently.
-They are not prerequisites of this bridge. Where the round-wide scope
+They are not prerequisites of this bridge. Where the protocol-wide scope
 includes those channels or dependencies, their corresponding refinement
 obligations remain open as well. Bundler integration outside Node webpack and
 the server-action round are not prerequisites for this result or

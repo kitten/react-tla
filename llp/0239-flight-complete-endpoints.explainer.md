@@ -119,11 +119,9 @@ historical greeting and joint-service runs tied to their recorded revisions.
 
 The twelve source deliveries are from archive `5e7a773b`, with
 lock-matched dependencies and a Flight build stamped at that archive’s
-React pin `f732f2ad70f3`. From that archive, run:
+React pin `f732f2ad70f3`.
 
-```sh
-NODE_ENV=development pnpm exec node scripts/check-flight-complete-endpoints-source.mjs "$artifact_dir"
-```
+`Flight case: complete-endpoints-source`.
 
 For the current abstract rerun, use the commands below. The current
 source case instead requires a build stamped at the current `react.sha`.

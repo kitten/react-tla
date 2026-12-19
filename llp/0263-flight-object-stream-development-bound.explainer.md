@@ -258,9 +258,7 @@ digests were:
 From the recorded checkout, with lock-matched Everystate 0.4.7
 available on PATH, the probe exited zero:
 
-```sh
-NODE_ENV=development pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-object-stream-delivery.mjs "$artifacts" --development-timing
-```
+`Flight case: object-stream-delivery`.
 
 ```text
 Pinned development: 8 captures (8 with D), 48 conforming reader replays

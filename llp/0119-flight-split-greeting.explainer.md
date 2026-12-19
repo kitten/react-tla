@@ -310,12 +310,9 @@ Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#v
 pnpm flight split-greeting -- "$report_dir"
 ```
 
-The original model runner in archive `66bae221` takes a TLC jar and
-a fresh report directory. Its profiles and controls are those of that archive.
+The recorded build uses `66bae221`. The profile and control counts apply to that revision.
 
-```sh
-pnpm exec sh scripts/check-flight-split-greeting.sh "$tlc_jar" "$report_dir"
-```
+`Flight case: split-greeting`.
 
 Prior LLP 0118 and LLP 0095 SHA256SUMS digests, respectively:
 

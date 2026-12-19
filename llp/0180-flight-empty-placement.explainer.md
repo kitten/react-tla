@@ -600,13 +600,10 @@ operators, the other configurations of B6, and the success and
 transport premises.
 
 The scoped B7 source check extracts fixed line ranges from React
-`f732f2ad70f3`. Use the repository archive before the pin refresh
-(`d5a96215^`) and a local React object store containing that commit.
-From the archived repository root, run its original launcher:
+`f732f2ad70f3`. Evidence revision `d5a96215^`.
 
-```sh
-pnpm exec node scripts/check-flight-empty-item-source.mjs "$local_react_checkout"
-```
+
+`Flight case: empty-item-source`.
 
 The same ranges select different statements at the newer pin.
 The separate proof run remains historical beyond the checked profiles.

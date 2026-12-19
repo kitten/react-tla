@@ -160,13 +160,7 @@ At evidence commit `3986886a`, use Everystate 0.4.7 and a
 `.react` directory stamped `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 Set `artifacts` to the path to that directory.
 
-```sh
-model=l4/flight-wire/FlightEvaluatedHost
-pnpm --config.verify-deps-before-run=false --offline check \
-  --only "$model.cfg" --only "$model.alt.cfg" --jobs 4 --workers 1
-pnpm exec node scripts/check-flight-evaluated-host-witnesses.mjs
-NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host.mjs "$artifacts"
-```
+`Flight case: evaluated-host-witnesses`, `Flight case: evaluated-host`.
 
 Everystate 0.4.7 exhausted safety and separate liveness, each with
 20,205 generated states, 306 distinct states, depth 11 and no states

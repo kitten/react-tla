@@ -127,6 +127,4 @@ pnpm check --only FlightRejectingXFraming --workers 1
 
 Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
-At archive commit `754fd9f0` the model command is the same and the
-reference and pairing scripts are `pnpm check:llp-refs` and
-`pnpm check:pairing`.
+The recorded build uses `754fd9f0`.

@@ -136,8 +136,7 @@ and rejecting-program obligations remain open.
 
 ## Verification and completion
 
-At evidence commit `04437cff`, use the lock-matched offline worktree
-and stamped artifacts from LLP 0270. Run the model check on `HEAD` or from
+The recorded build uses `04437cff`. Run the model check on `HEAD` or from
 the evidence checkout:
 
 ```sh

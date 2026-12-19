@@ -185,13 +185,9 @@ diagnostic equality.
 ## Verification and completion
 
 The recorded native deliveries use archive `706f1d80` and Flight
-variants stamped at its React pin `f732f2ad70f3`. With its locked
-dependencies, run from that archive:
+variants stamped at its React pin `f732f2ad70f3`.
 
-```sh
-NODE_ENV=development pnpm exec node scripts/check-flight-complete-endpoints-source.mjs "$artifact_dir"
-NODE_ENV=development pnpm exec node scripts/check-flight-split-joint-source.mjs "$artifact_dir"
-```
+`Flight case: complete-endpoints-source`, `Flight case: split-joint-source`.
 
 The current abstract cases below use the current lockfile. The current
 source cases require Flight variants stamped at the current `react.sha`.

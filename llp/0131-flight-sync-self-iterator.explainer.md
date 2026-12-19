@@ -374,13 +374,9 @@ for the remaining producer, decoder and renderer obligations.
 
 The B6 counts and public Node traces are archived evidence at
 React `f732f2ad70f3`. Use the repository tree at `d5a96215^`,
-before the pin refresh. From that tree, run the original launchers
-with a new report directory and the matching stamped React artifacts:
+before the pin refresh.
 
-```sh
-pnpm exec node scripts/check-flight-sync-iterable.mjs "$report_dir"
-NODE_ENV=production pnpm exec node scripts/check-flight-sync-iterable-source.mjs "$react_artifacts"
-```
+`Flight case: sync-iterable`, `Flight case: sync-iterable-source`.
 
 Everystate 0.4.7 generated 28,283 states, with 986 distinct and none
 left on the queue. Eleven mutations violate the designated safety or

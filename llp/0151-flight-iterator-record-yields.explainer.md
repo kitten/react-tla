@@ -1263,15 +1263,7 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Bo
    ```
 
    `pnpm check` runs the three induction tree cfgs with their
-   thirty-four mutants. The archived equivalents at `9637fccc`
-   use `pnpm exec sh scripts/check-flight-yield-induction.sh` and
-   `pnpm exec node scripts/check-flight-record-yield-bound.mjs` with
-   fresh report directories, plus `pnpm check:llp-refs` and
-   `pnpm check:pairing`. For B14 in that archive run the direct
-   `scripts/check-flight-iterator-callbacks.mjs` and
-   `scripts/check-flight-iterator-callbacks-source.mjs` entry points
-   with `pnpm exec node` and `--record-yields` before the positional
-   arguments. The source launcher needs `NODE_ENV=production` and
+   thirty-four mutants. Evidence revision `9637fccc` for `Flight case: yield-induction`, `Flight case: record-yield-bound`. `Flight case: iterator-callbacks`, `Flight case: iterator-callbacks-source`. The source launcher needs `NODE_ENV=production` and
    the matching React artifacts described in the callback evidence.
    The induction and finite verification transport verdicts are model checks. The
    B14 production samples observe the separate callback boundary.

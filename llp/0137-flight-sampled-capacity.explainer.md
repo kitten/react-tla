@@ -255,7 +255,7 @@ failures.
    with the sealed Node lines in the Node notes. No model run checks
    them. Run `pnpm check llp-refs` and `pnpm check pairing` in this checkout.
    The source argument first appears at `fcc41e5b`, where those scripts
-   are `pnpm check:llp-refs` and `pnpm check:pairing`.
+   are `pnpm check llp-refs` and `pnpm check pairing`.
 2. **Gate grading.** Unchanged. The lemma adds no pass or fail.
 
 <!-- Ruling records -->

@@ -153,10 +153,8 @@ pnpm flight capture-family-source --mode production -- \
   <verified-.react-dir> <new-report-dir> <native-everystate> pressure
 ```
 
-For the original pin use
-[the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
-with `check-flight-capture-family-source.mjs` and the same trailing
-`pressure` argument.
+See [capture evidence](0188-flight-dense-promise-alias.explainer.md#historical-source-replay) for the earlier pin.
+`Flight case: capture-family-source`.
 
 The 16 native sessions give 144 focused conformance traces.
 The observation controls reject paid ledger debt, a lost model suffix,

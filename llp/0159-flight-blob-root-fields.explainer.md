@@ -6919,50 +6919,17 @@ sampled words and paths and can detect React defects that change asserted
 observations. Conformance projects events including inferred writer,
 availability and controller steps.
 
-### Historical reproduction
+<a id="historical-reproduction"></a>
 
-The launchers are at `bfff9d49` (B37), `83e78e1c` (B38) and `9dd81ad6`
-(B39). The evidence records' task bases are `5baac2a`, `7ad0398` and
-`a2369cc`. Extract whole trees for the relative imports, dependencies,
-probes and `react.sha`. Set `s37_historical_artifacts` to the absolute
-path of stamped `.react` output for
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. If needed, run
-`pnpm build:react` then `pnpm build:flight` in the isolated historical
-tree. Apply the same stamp, checkout, bundle and probe checks. Reuse
-installed root dependencies only after matching each archive's lockfile.
+### Root Blob observations
 
-```sh
-s37_archive=$(mktemp -d)
-(
-  set -eu
-  for s37_rev in bfff9d49 83e78e1c 9dd81ad6; do
-    mkdir "$s37_archive/$s37_rev"
-    git archive "$s37_rev" | tar -x -C "$s37_archive/$s37_rev"
-    cmp pnpm-lock.yaml "$s37_archive/$s37_rev/pnpm-lock.yaml"
-    ln -s "$PWD/node_modules" "$s37_archive/$s37_rev/node_modules"
-  done
-  cd "$s37_archive/bfff9d49"
-  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-    scripts/check-flight-root-blob-source.mjs "$s37_historical_artifacts"
-  cd "$s37_archive/83e78e1c"
-  pnpm --config.verify-deps-before-run=false --offline exec node \
-    scripts/check-flight-iterator-callbacks.mjs --root-blob "$s37_archive/callback-model"
-  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-    scripts/check-flight-root-blob-callbacks-source.mjs "$s37_historical_artifacts"
-  cd "$s37_archive/9dd81ad6"
-  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-    scripts/check-flight-root-blob-slices-source.mjs "$s37_historical_artifacts"
-)
-```
+B37, B38 and B39 use React `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+The respective source bases are `5baac2a`, `7ad0398` and `a2369cc`.
+The production callback fixture selects root Blob behavior separately
+from the base iterator case. The per-trace checker budgets were 15, 10
+and 5 seconds respectively.
 
-`--mode production` belongs to the current `pnpm flight` parent. The
-archived source launchers take one positional artifact directory, use
-`NODE_ENV=production`, and print summaries to standard output. The
-separate model callback launcher needs `--root-blob` before a new report
-directory. It otherwise defaults to the base iterator callback fixture.
-The source launchers choose their own conform config and call
-Everystate from `tree/l4/flight-wire`, with internal timeouts of up to
-15 seconds for B37, 10 seconds for B38 and 5 seconds for B39 per trace.
+`Flight case: root-blob-source`, `Flight case: iterator-callbacks`, `Flight case: root-blob-callbacks-source`, `Flight case: root-blob-slices-source`. Evidence revision `bfff9d49`, `83e78e1c`, `9dd81ad6`.
 
 ### Open proof obligations
 

@@ -433,8 +433,7 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks ten production schedules. C
    pnpm flight rejecting-x-flush -- <new report dir>
    ```
 
-   In the archive at `7af62e67`, invoke the shell launcher directly with
-   `pnpm exec sh scripts/check-flight-rejecting-x-flush.sh <new report dir>`.
+ Evidence revision `7af62e67` for `Flight case: rejecting-x-flush`.
 
    The script runs main, alt and zero, two witnesses and five fault
    controls. `pnpm check` runs the repository mutants. A pass shows only

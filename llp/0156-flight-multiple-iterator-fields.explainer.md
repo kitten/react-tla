@@ -6826,39 +6826,11 @@ pnpm flight mixed-owed -- reports/mixed-owed "$checker"
 ```
 
 Source launchers check build stamps and source against the invoking
-checkout's `react.sha`. A newer pin provides a separate comparison. For the
-`f732f2ad70f3` evidence, use a separate checkout at
-`9637fcccd3b7f5898644af5338f4bc4d245b8778` with direct launchers
-that predate `pnpm flight`,
-`pnpm install --frozen-lockfile` and matching stamped Flight artifacts and
-React source. Build missing artifacts there with `pnpm build:react` and
-`pnpm build:flight`. B47 also requires the matching DOM build and harness
-dependencies. Read cited lines from that checkout's committed React source.
+checkout's `react.sha`. A newer pin provides a separate comparison. Evidence revision `f732f2ad70f3`, `9637fcccd3b7f5898644af5338f4bc4d245b8778`. B47 also requires matching DOM and harness artifacts.
 
-```sh
-git -C .react/source show 'f732f2ad70f3:packages/react-client/src/ReactFlightClient.js' \
-  | sed -n '4152,4219p'
-```
+`Flight case: mixed-iterators-source`, `Flight case: mixed-iterator-slices-source`, `Flight case: mixed-callbacks-source`.
 
-```sh
-checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"
-artifacts="$PWD/.react"
-mkdir -p reports
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-iterators-source.mjs \
-  "$artifacts" reports/iterators-source "$checker"
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-iterator-slices-source.mjs \
-  "$artifacts" reports/slices-source "$checker"
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
-  "$artifacts" reports/callbacks-source
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
-  "$artifacts" reports/pair-source --pair
-```
-
-In that archived `9637fcccd3b7` checkout, the B47 alternate-callbacks replay
-was run via `9637fcccd3b7:docs/support/flight-demand-render/serviced-list.mjs`
-with `NODE_ENV=production`, `"$PWD"`, `reports/alternate-callbacks`, and
-`alternate-callbacks`.
-
+The recorded build uses `9637fcccd3b7`.
 At `9637fccc`, run the owed source replay in [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md#historical-pins)
 and the site-pair source replay in [LLP 0253](0253-flight-mixed-site-pair-callback-bound.explainer.md#replay-at-9637fccc).
 

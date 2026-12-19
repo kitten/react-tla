@@ -175,9 +175,7 @@ pnpm --config.verify-deps-before-run=false --offline flight metadata-ledger-sour
 pnpm --config.verify-deps-before-run=false --offline flight metadata-ledger-bound -- <new-report-dir> <everystate-binary>
 ```
 
-Use [the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
-with `check-flight-metadata-ledger-source.mjs` and
-`NODE_ENV=development` to reproduce the historical captures.
+`Flight case: metadata-ledger-source`.
 
 Eight captures passed 128 public replays with row and bytewise delivery,
 both replay settings and early and late demand. Split cases include

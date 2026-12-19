@@ -141,15 +141,9 @@ Row 52 and all-order coverage remain open.
 The [runner](../scripts/flight/blobs/binary-retained-path.mjs) checks
 the lockfile, the [existing artifact manifest](../conformance/flight/flight-date-roundtrip/pin.json),
 the two build stamps and the pinned source checkout. The manifest
-requires React `f732f2ad70f3`. Reproduce the recorded replay from the
-repository archive before the pin refresh (`d5a96215^`) with a
-lock- and manifest-matching build. From the archived repository root,
-run its original launcher:
+requires React `f732f2ad70f3`. Evidence revision `d5a96215^`.
 
-```sh
-NODE_ENV=production pnpm exec node --conditions=react-server \
-  scripts/check-flight-binary-retained-path.mjs "$lock_matched_artifact_checkout"
-```
+`Flight case: binary-retained-path`.
 
 The current `binary-retained-path` launcher stops before capture when
 the repository pin and manifest disagree. Run the static checks from

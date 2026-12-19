@@ -233,9 +233,7 @@ Run the current abstract profiles and controls with Everystate 0.4.7:
 pnpm flight debug-sideband -- "$report_dir"
 ```
 
-For the historical host observations with bundle hashes, use archive `186abb7d`, its locked
-dependencies and a Flight build of the archive’s React pin
-`f732f2ad70f3`. The harness’s `pin` argument resolves the adjacent
+The recorded build uses `186abb7d`, `f732f2ad70f3`. The harness’s `pin` argument resolves the adjacent
 build, so verify its provenance before running it. The `release`
 argument uses the archive’s locked React 19.3.1 packages.
 
@@ -246,12 +244,9 @@ NODE_ENV=development pnpm exec node harness/flight/flight-debug-sideband.mjs rel
 NODE_ENV=production pnpm exec node harness/flight/flight-debug-sideband.mjs release
 ```
 
-The original model runner in archive `16536c73` takes a TLC jar and
-a fresh report directory. Its profiles and controls are those of that archive.
+The recorded build uses `16536c73`. The profile and control counts apply to that revision.
 
-```sh
-pnpm exec sh scripts/check-flight-debug-sideband.sh "$tlc_jar" "$report_dir"
-```
+`Flight case: debug-sideband`.
 
 Main checks all five profiles at depth 1. Alternate increases depth
 to 3 and skips inline. Zero retains all five profiles at depth 0,

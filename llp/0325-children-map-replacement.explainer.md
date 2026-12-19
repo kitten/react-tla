@@ -82,13 +82,7 @@ and compares each emitted key's projection to the result of `Probe`.
 A dropped replacement prefix disables the transition. The decoder
 rejects malformed keys outside its simple fixture grammar.
 
-The source citation is at React `f732f2ad70f3`. For the R-146
-historical main replay, use react-tla archive
-`9637fcccd3b7f5898644af5338f4bc4d245b8778`, run
-`pnpm install --frozen-lockfile` and `pnpm build:react` there, then
-run the same fixture against that archive's `react.sha`. In the
-current checkout, build the SHA from `react.sha` and use the same
-command. LLP 0315 shares this archive and replay.
+The source citation is at React `f732f2ad70f3`. Evidence revision `9637fcccd3b7f5898644af5338f4bc4d245b8778`. LLP 0315 shares this revision and replay.
 
 <!-- Ruling records -->
 

@@ -109,8 +109,7 @@ records separate runs at the current pin and at `9637fccc`.
 also records the archived replay at `9637fccc`. Keep the checkout and
 arguments with each run.
 
-At evidence commit `cd92d356`, use the lock-matched offline worktree
-and stamped artifacts from LLP 0270. Run the model check on `HEAD` or from
+The recorded build uses `cd92d356`. Run the model check on `HEAD` or from
 the evidence checkout:
 
 ```sh

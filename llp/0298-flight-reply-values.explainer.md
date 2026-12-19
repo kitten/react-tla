@@ -98,21 +98,9 @@ profiles, and delivery schedules remain open.
 
 ## Verification and completion
 
-Run the historical matrix from archived tree `9f29778a`. Set
-`artifacts` to a lock-matched checkout with the stamped bundles for
-the archived `react.sha` and the installed release artifacts. The
-current launcher’s `pin` target follows the newer workspace pin.
+The recorded build uses `9f29778a`. The current `pin` target follows the workspace pin.
 
-```sh
-for target in pin release; do
-  for mode in development production; do
-    for profile in date map set form promise; do
-      NODE_ENV="$mode" pnpm --offline exec node --conditions=react-server \
-        scripts/check-flight-reply-values.mjs "$target" "$artifacts" "$profile" || exit 1
-    done
-  done
-done
-```
+`Flight case: reply-values`.
 
 Run the current model and controls with workspace dependencies
 installed using `pnpm check --only FlightReplyValues --workers 1`.

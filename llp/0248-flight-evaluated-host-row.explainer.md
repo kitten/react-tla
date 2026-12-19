@@ -348,20 +348,10 @@ This section owns the evaluated-host boundary replay recipes for the
 picture, public and bridge profiles. Each invocation keeps its own
 arguments and evidence revision.
 
-At evidence commit `ebbb815c`, use the lock-matched dependencies,
-Everystate 0.4.7 and the stamped `.react` directory from LLP 0237.
+The recorded build uses `ebbb815c`.
 Set `artifacts` and `everystate` to their absolute paths.
 
-```sh
-sync=l4/flight-wire/FlightEvaluatedHost
-picture=l4/flight-wire/FlightPictureLazy
-pnpm --config.verify-deps-before-run=false --offline check \
-  --only "$sync.cfg" --only "$sync.alt.cfg" \
-  --only "$picture.cfg" --only "$picture.alt.cfg" --jobs 4 --workers 1
-pnpm exec node scripts/check-flight-evaluated-host-witnesses.mjs
-NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host.mjs "$artifacts"
-NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host-boundary.mjs "$artifacts" "$everystate"
-```
+`Flight case: evaluated-host-witnesses`, `Flight case: evaluated-host`, `Flight case: evaluated-host-boundary`.
 
 The picture checker exercises separate safety and liveness configs.
 Named controls detach the child target, deliver on the outline LF,
@@ -381,15 +371,7 @@ The LLP reference and pairing checks passed.
 Run the bridge checks at evidence commit `94582d7c` with the same
 artifact and checker paths.
 
-```sh
-bridge=l4/flight-wire/FlightEvaluatedHostBridge
-pnpm --config.verify-deps-before-run=false --offline check \
-  --only "$bridge.cfg" --only "$bridge.alt.cfg" --jobs 4 --workers 1
-NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host-boundary.mjs \
-  "$artifacts" "$everystate" --public
-NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host-boundary.mjs \
-  "$artifacts" "$everystate" --bridge
-```
+`Flight case: evaluated-host-boundary`.
 
 The shared checker discovers the named controls from
 `evaluated-host-bridge.mutants.mjs`. They perturb context capture,

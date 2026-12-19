@@ -208,7 +208,7 @@ results, slice boundaries or the timing of hint dispatches.
 
 ### B7: Uses
 
-Prose-only. These blocks are derived from source in this round:
+Prose-only. These blocks are derived from source for this model:
 
 | Block | `k` | Definitions | Owner | Derivation |
 |-------|-----|-------------|-------|------------|
@@ -245,7 +245,7 @@ later regular entries follow: later text pairs, later yield blocks and
 `s:C`, each pushed by its own later reaction. LLP 0151 B5 adds FIFO
 across several blocks of one word. Other nonterminal shapes of the model, such as a
 block of single rows that a later entry follows, have no admitted
-producer in this round and are regressions of the lemma only
+producer for this model and are regressions of the lemma only
 (LLP 0148 B10).
 
 ### B8: Granularity of the source explanation
@@ -429,8 +429,7 @@ iterator return and yield LLPs.
    pnpm flight publication-block -- <new report dir>
    ```
 
-   For the `9637fccc` archive, use
-   `pnpm exec sh scripts/check-flight-publication-block.sh <new report dir>`.
+ Evidence revision `9637fccc` for `Flight case: publication-block`.
    `pnpm check` runs the main and alternate profiles with six mutants.
    Run the LLP reference and pairing checks listed in LLP 0142.
 3. **Gate grading.** Unchanged.

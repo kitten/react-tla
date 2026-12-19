@@ -412,8 +412,7 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks 30 schedules against the st
    pnpm flight rejecting-x-induction -- <new report dir>
    ```
 
-   In the archive at `7af62e67`, invoke the shell launcher directly with
-   `pnpm exec sh scripts/check-flight-rejecting-x-induction.sh <new report dir>`.
+ Evidence revision `7af62e67` for `Flight case: rejecting-x-induction`.
 
    The script runs both profiles. `pnpm check` runs them with the
    mutants. Run `pnpm check llp-refs` and `pnpm check pairing` in

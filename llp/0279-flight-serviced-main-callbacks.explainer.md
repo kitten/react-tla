@@ -133,8 +133,7 @@ successor byte, payload values, dispatch byte spans and DOM output.
 
 This section owns the `serviced-list.mjs main-callbacks` replay recipe.
 
-At evidence commit `12758ec6`, use the lock-matched offline worktree
-and stamped artifacts from LLP 0270. Run the model check on `HEAD` or from
+The recorded build uses `12758ec6`. Run the model check on `HEAD` or from
 the evidence checkout:
 
 ```sh

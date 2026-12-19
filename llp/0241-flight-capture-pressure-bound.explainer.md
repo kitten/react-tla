@@ -229,9 +229,7 @@ pnpm flight capture-pressure-source --mode production -- \
 ```
 
 The adapter records the Node version, source pin, bundle hashes,
-per-session writes and complete words. For the original pin use
-[the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
-with `check-flight-capture-pressure-source.mjs`. From the lock-matched
+per-session writes and complete words. `Flight case: capture-pressure-source`. From the lock-matched
 workspace run the local role profiles and the separate explicit configuration checker.
 
 ```sh

@@ -14152,10 +14152,7 @@ At bd1b10d8245d, `pnpm flight render-service` checks sixteen paired renderer pro
    A recovered copy verified all 146 entries of the sealed manifest
    with digest
    `bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`.
-   From an isolated `de1068dc` checkout with the matching lockfile,
-   historical `react.sha` and everystate 0.4.7, the
-   [LLP 0111 replay](0111-flight-quiescent-render.explainer.md#verification-and-completion)
-   accepted both production traces and rejected both edited traces.
+The recorded build uses `de1068dc`.
    This rechecks saved observations from the live pair. The launcher
    compares the trace pin with the checkout's `react.sha`.
    The earlier iterator manifest of LLP 0111 was also recovered and

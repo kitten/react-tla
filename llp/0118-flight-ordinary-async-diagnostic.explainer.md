@@ -305,12 +305,9 @@ Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#v
 pnpm flight async-diagnostic -- "$report_dir"
 ```
 
-The original model runner in archive `54f706fe` takes a TLC jar and
-a fresh report directory. Its profiles and controls are those of that archive.
+The recorded build uses `54f706fe`. The profile and control counts apply to that revision.
 
-```sh
-pnpm exec sh scripts/check-flight-async-diagnostic.sh "$tlc_jar" "$report_dir"
-```
+`Flight case: async-diagnostic`.
 
 Controls reject an uncharged result reservation, loss of the same-endpoint
 successor, premature descriptor readiness, value gated on result or

@@ -147,7 +147,7 @@ This classifies two producer placements for the fixed-word framing and
 acyclic reduction in [LLP 0105](0105-schedule-reduction.explainer.md).
 It does not establish common instances for other producer paths or
 differing legal words, or justify swaps of real decoder callbacks.
-Round-wide convergence is not established for producer role and
+Protocol-wide convergence is not established for producer role and
 installation coverage of other legal placements, faithful common
 instances or separate joins, or the remaining terminal, dependency,
 identity and service cases listed in LLP 0105.

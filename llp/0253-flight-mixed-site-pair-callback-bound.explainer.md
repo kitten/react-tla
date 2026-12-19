@@ -105,27 +105,18 @@ The [site-pair evidence](0253-flight-mixed-site-pair-callback-bound.explainer.md
 records the exhaustive model result, the independent controls, and the
 pinned replay. At evidence commit `4990f804`, use the direct launchers:
 
-```sh
-pnpm exec node scripts/check-flight-mixed-site-pairs-tla.mjs "$everystate" 6
-pnpm exec node scripts/check-flight-mixed-site-pairs.mjs
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-site-pairs-source.mjs "$artifacts" "$everystate"
-```
+`Flight case: mixed-site-pairs-tla`, `Flight case: mixed-site-pairs`, `Flight case: mixed-site-pairs-source`.
 
 Use Everystate 0.4.7 and a `.react` directory stamped
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Run LLP reference and pairing checks with the model.
 
 ### Replay at `9637fccc`
 
-For the LLP 0156 and LLP 0157 site-pair source runs, use the lock-matched
-checkout at `9637fcccd3b7f5898644af5338f4bc4d245b8778` and its Flight
-artifacts stamped at `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Set
+The recorded build uses `9637fcccd3b7f5898644af5338f4bc4d245b8778`, `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Set
 `artifacts` to that `.react` directory and `checker` to the native
-Everystate 0.4.7 executable. Run from that archive:
+Everystate 0.4.7 executable.
 
-```sh
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-site-pairs-source.mjs \
-  "$artifacts" "$checker"
-```
+`Flight case: mixed-site-pairs-source`.
 
 <!-- Ruling records -->
 

@@ -154,8 +154,7 @@ Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#v
 
 At archive commits `fb2cd191` (original check) and `04437cff`
 (wake order and reachability follow-up), the model command is the same.
-The reference and pairing scripts are `pnpm check:llp-refs` and
-`pnpm check:pairing`.
+
 
 The targeted model generated 98,580 states and exhausted 43,614
 distinct states. The named controls collapse a reserved cell, split

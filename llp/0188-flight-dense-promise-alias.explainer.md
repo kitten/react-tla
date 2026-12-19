@@ -219,50 +219,15 @@ observations use the sampled fields, not values reconstructed from
 the wire tokens. These finite traces validate the pinned seam, not
 the schedule quantification.
 
-### Historical source replay
+<a id="historical-source-replay"></a>
 
-This section owns the historical capture-family source recipe, including
-the separate invocation with the trailing `pressure` argument.
+### Capture family evidence
 
-The commands above use the [checkout pin](../react.sha). For the
-historical `f732f2ad70f3` bundle hashes and observations, use artifacts
-whose build stamp, Flight stamp and React HEAD all match that pin.
-Set `s32_artifacts` to the absolute path to those stamped artifacts.
-Extract the historical launchers and models from the current checkout,
-then run the relevant launcher from the extracted directory. Keep
-each report path unused before its run.
+The capture-family observations at React `f732f2ad70f3` include a separate
+pressure case. The metadata matrix covers development capture and replay.
+The [current pin](../react.sha) supplies a different observation basis.
 
-```sh
-s32_checker="$PWD/node_modules/.bin/everystate"
-s32_archive=$(mktemp -d)
-s32_report=$(mktemp -d)
-git archive 'd5a96215^' react.sha scripts tree/l4/flight-wire |
-  tar -x -C "$s32_archive"
-(
-  cd "$s32_archive"
-  NODE_ENV=production pnpm exec node scripts/check-flight-dense-promise-source.mjs \
-    "$s32_artifacts" "$s32_report/dense-promise" "$s32_checker"
-  NODE_ENV=production pnpm exec node scripts/check-flight-capture-family-source.mjs \
-    "$s32_artifacts" "$s32_report/capture-family" "$s32_checker"
-  NODE_ENV=production pnpm exec node scripts/check-flight-capture-family-source.mjs \
-    "$s32_artifacts" "$s32_report/root-pressure" "$s32_checker" pressure
-  NODE_ENV=production pnpm exec node scripts/check-flight-capture-pressure-source.mjs \
-    "$s32_artifacts" "$s32_report/capture-pressure"
-  NODE_ENV=production pnpm exec node scripts/check-flight-addressable-dag-source.mjs \
-    "$s32_artifacts"
-  NODE_ENV=production pnpm exec node scripts/check-flight-joint-root-source.mjs \
-    "$s32_artifacts"
-  NODE_ENV=production pnpm exec node scripts/check-flight-joint-production-source.mjs \
-    "$s32_artifacts" "$s32_report/JointProductionWords.tla"
-  NODE_ENV=development pnpm exec node scripts/check-flight-metadata-ledger-source.mjs \
-    "$s32_artifacts"
-)
-```
-
-The joint-production output argument names a file. The metadata launcher
-with only the artifacts argument runs the full development capture and
-replay matrix. Commands for the current pin use the `pnpm flight`
-dispatcher in the current checkout.
+`Flight case: dense-promise-source`, `Flight case: capture-family-source`, `Flight case: capture-pressure-source`, `Flight case: addressable-dag-source`, `Flight case: joint-root-source`, `Flight case: joint-production-source`, `Flight case: metadata-ledger-source`. Evidence revision `d5a96215^`.
 
 Historical checker SHA-256
 `4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.

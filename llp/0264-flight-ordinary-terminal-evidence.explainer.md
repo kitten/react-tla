@@ -354,9 +354,7 @@ pnpm --config.verify-deps-before-run=false --offline check llp-refs
 pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
-For the public abort fixture, use the pre-refresh repository archive
-(`d5a96215^`) with lock-matched dependencies and the stamped
-`f732f2ad70f3` build under the archive root's `.react`. From that root run:
+The recorded build uses `d5a96215^`, `f732f2ad70f3`. From that root run:
 
 ```sh
 for target in pin release; do

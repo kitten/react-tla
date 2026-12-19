@@ -119,22 +119,8 @@ in development, and requires that warning to be absent in production.
 Flipping any brand, enumerable-key or array-shape observation
 disables the replay transition.
 
-R-147's historical main run uses the archive named in
+R-147's historical main run uses the evidence revision in
 [LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion).
-After `pnpm build:react` in that archive, run this command from the
-archive root to add the two Node JSX bundles to the existing build.
-
-```sh
-(
-  if [ "$(uname -s)" = Darwin ]; then
-    export RTLA_JAVA="$(command -v java)"
-    export PATH="$PWD/scripts/react-build-bin:$PATH"
-  fi
-  cd .react/source
-  RELEASE_CHANNEL=experimental node scripts/rollup/build.js \
-    react/jsx-runtime,react/jsx-dev-runtime --type=NODE_DEV,NODE_PROD --unsafe-partial
-)
-```
 
 The current `pnpm build react` already includes these entries.
 

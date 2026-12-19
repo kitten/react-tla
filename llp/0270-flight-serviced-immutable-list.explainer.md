@@ -142,7 +142,7 @@ projected actions.
 The recorded run used a lock-matched offline worktree, Everystate 0.4.7,
 React artifacts stamped `f732f2ad70f3334c7631b4cf7da413b0471521ea`, and
 archived evidence commit `dbdc9e39`:
-`dbdc9e39:scripts/check-flight-serviced-list.mjs` for the model suite and
+`Flight case: serviced-list` for the model suite and
 `dbdc9e39:docs/support/flight-demand-render/serviced-list.mjs` (under
 `NODE_ENV=production`) for the pinned replay (in the current checkout the replay script lives at
 `conformance/flight/flight-demand-render/serviced-list.mjs`).

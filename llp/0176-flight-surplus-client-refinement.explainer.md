@@ -61,7 +61,7 @@ variables.
 ### B2: The client refines FlightSurplusNext
 
 Prose-only. No checker configuration names this rule.
-The archived proof run is historical evidence.
+
 
 **Claim.** `ClientRefines` of `FlightSurplusClientProof`: assume
 `ClientConsts`, which is `SurplusConsts` of `FlightSurplusNext` as a
@@ -493,9 +493,7 @@ handoff append. The runner isolates `TransportSteps` and detects the
 reordered publication.
 
 The standalone probe uses the same primary constants. Expect exit 12
-naming `NoPressureHandoffWithUnreadPrefix`. The original archive,
-`e63a6101fc91471d5df381a0f254a4dfb08b2c16`, uses
-`scripts/FlightEntryTransportLive.handoff.cfg` for the same probe.
+naming `NoPressureHandoffWithUnreadPrefix`. Evidence revision `e63a6101fc91471d5df381a0f254a4dfb08b2c16`.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config tree/l4/flight-wire/manual-configs/FlightEntryTransportLive.handoff.cfg tree/l4/flight-wire/FlightEntryTransportLive.tla
@@ -510,7 +508,7 @@ remains open under all-order coverage.
 ### B8: The dispatched rows are a producer state, with a checked bound
 
 Prose-only. No checker configuration names this rule.
-The archived proof run is historical evidence.
+
 
 The archived B6 theorem targeted the producer invariant on prefixes
 of the live entry word.
@@ -612,7 +610,7 @@ the edited text.
 <a id="b9-every-live-state-is-a-transport-state-with-the-live-count"></a>
 
 Prose-only. No checker configuration names this rule.
-The archived proof run is historical evidence.
+
 
 B7 and B9 record the historical TLAPS read-order and transport-step
 results for the core of B8. R-110 records the two finite transport
@@ -876,7 +874,7 @@ behaviors, or that they complete fairly. It gives no a pass for all arrival orde
 ### B12: The live plain return has certified prefixes
 
 Prose-only. No checker configuration names this rule.
-The archived proof run is historical evidence.
+
 
 **cutoff argument first.** Deleting an item or a field changes subsequent entry
 positions, definition IDs, or the writer ID. A smaller flush can also

@@ -399,7 +399,7 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks the second position at thre
    notes. No model run checks them. Run `pnpm check llp-refs` and
    `pnpm check pairing` in this checkout.
    The original source argument is archived at `07fdc1b8`, where the
-   checker scripts are `pnpm check:llp-refs` and `pnpm check:pairing`.
+   checker scripts are `pnpm check llp-refs` and `pnpm check pairing`.
    late-pipe failure evidence record.
 2. **Checked abstract witnesses.**
 
@@ -407,9 +407,7 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks the second position at thre
    pnpm flight late-pipe-witness -- <new report dir>
    ```
 
-   The abstract witness first appears at `92999323`. In the
-   archive at `7af62e67`, invoke the shell launcher directly with
-   `pnpm exec sh scripts/check-flight-late-pipe-witness.sh <new report dir>`.
+   The abstract witness first appears at `92999323`. Evidence revision `7af62e67` for `Flight case: late-pipe-witness`.
 
    The script runs the standard LLP 0136 profiles, witnesses and
    controls unchanged, then the B8 main profile, the `Agree` witness and

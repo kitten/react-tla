@@ -713,10 +713,7 @@ component and generator hint cases.
    pnpm flight iterator-hints -- <new report dir>
    ```
 
-   For the `9637fccc` archive, use
-   `pnpm exec sh scripts/check-flight-iterator-hints.sh <new report dir>`
-   and `pnpm exec sh scripts/check-flight-hint-demand.sh <new report dir>`
-   with separate report directories and the archive's locked dependencies.
+ Evidence revision `9637fccc` for `Flight case: iterator-hints`, `Flight case: hint-demand`.
    In the current tree the latter is `pnpm flight hint-demand -- <new report dir>`.
 
    For this LLP the iterator-hints script runs main, alt, zero and free, nine

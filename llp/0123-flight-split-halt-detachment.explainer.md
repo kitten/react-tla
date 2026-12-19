@@ -259,7 +259,7 @@ B5 describes the abstract model. B6 checks observed event order with
 ## Rulings
 
 A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
-the counted failures. This source explanation is not a cutoff or round-wide
+the counted failures. This source explanation is not a cutoff or protocol-wide
 convergence claim. The B6 witness uses padding to reach sampled pressure.
 The small greeting in B1–B5 still needs its own byte-level witness
 and capacity argument.
@@ -277,17 +277,9 @@ pnpm flight split-halt-detachment
 Then run the current [`split-debug-halt`](0122-flight-split-debug-halt.explainer.md#verification-and-completion), [`split-late-debug`](0121-flight-split-late-debug.explainer.md#verification-and-completion), [`split-writable`](0120-flight-split-writable.explainer.md#verification-and-completion) checks.
 Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
-In archive `2b953bfb` at React pin `f732f2ad70f3`, run the original
-abstract explorers and checks:
+The recorded build uses `2b953bfb`, `f732f2ad70f3`.
 
-```sh
-pnpm exec node scripts/check-flight-split-halt-detachment.mjs
-pnpm exec node scripts/check-flight-split-debug-halt.mjs
-pnpm exec node scripts/check-flight-split-late-debug.mjs
-pnpm exec node scripts/check-flight-split-writable.mjs
-pnpm run check:llp-refs
-pnpm run check:pairing
-```
+`Flight case: split-halt-detachment`, `Flight case: split-debug-halt`, `Flight case: split-late-debug`, `Flight case: split-writable`.
 
 
 Predecessor LLP 0122 SHA256SUMS digest:
