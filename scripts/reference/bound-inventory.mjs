@@ -67,7 +67,8 @@ const identityProfile = boundaryConfig + '#identity';
 const registeredProfile = boundaryConfig + '#registered';
 const scalarFixture = 'tree/l4/flight-wire/manual-configs/FlightSurplusScalarRecordReturn.cfg';
 
-const gateReports = filesUnder(join(root, 'conformance/reports'))
+// Table verification uses shipped receipts only. Raw reports are source evidence.
+const gateReports = process.argv.includes('--table') ? [] : filesUnder(join(root, 'conformance/reports'))
   .filter((path) => path.endsWith('.json')).map((path) => {
     const { build, checks } = JSON.parse(read(path));
     return { report: fromRoot(path), build, checks: checks.length };

@@ -1,3 +1,4 @@
+import { checkLinks } from '../reference/links.mjs';
 import { verifyModelCensus } from './census.mjs';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -380,7 +381,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const stagedManifestPath = join(staged, 'package.json');
   const stagedManifest = JSON.parse(read(stagedManifestPath));
   expect(stagedManifest).not.toHaveProperty('version');
-  // Transient pack input only. Q106 does not record it as a package version.
+  // Transient pack input only.
   stagedManifest.version = '0.0.0-pack-test';
   writeFileSync(stagedManifestPath, JSON.stringify(stagedManifest, null, 2) + '\n');
 
@@ -396,6 +397,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const tarEntries = tarList.stdout.trim().split('\n');
   const contents = new Set(tarEntries);
   verifyModelCensus(repoRoot, contents);
+  const docs = tarEntries.filter(name => name.endsWith('.md')).map(name => name.slice('package/'.length));
+  expect(checkLinks(staged, docs, contents)).toEqual([]);
   expect(tarEntries.some(file => file.startsWith('package/llp/private/'))).toBe(false);
   expect(contents.has('package/conformance/allowed.json')).toBe(false);
   const sourceAllowList = read(join(repoRoot, 'conformance/allowed.json'));

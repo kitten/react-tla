@@ -1,3 +1,4 @@
+import { checkLinks } from './links.mjs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { llpRef, loadLLPs } from './llps.mjs';
@@ -30,6 +31,11 @@ for (const file of files.filter((name) => /\.(?:md|[cm]?[jt]s|tla|sh)$/.test(nam
     count++;
   }
 }
+errors.push(...checkLinks(root, [
+  'README.md', 'skills/react-tla/SKILL.md',
+  ...files.filter(name => name.endsWith('.md')).map(path => relative(root, path)),
+  ...indexPaths.map(name => 'conformance/' + name + '.md'),
+]));
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
