@@ -25,6 +25,7 @@ export interface ReleaseReact {
     getSnapshot: () => T, getServerSnapshot?: () => T): T;
   useMemo<T>(compute: () => T, dependencies: readonly unknown[]): T;
   useCallback<T extends Function>(fn: T, dependencies: readonly unknown[]): T;
+  useId(): string;
   useRef<T>(value: T): { current: T };
   useContext<T>(context: Context<T>): T;
   use<T>(resource: PromiseLike<T> | Context<T>): T;

@@ -12,6 +12,8 @@ Model checks use everystate 0.4.13 (native or WebAssembly).
 
 Usage
   react-tla explain <key>          Look up an API, proof or coverage gap.
+  react-tla find [query] [--area <id>] [--json]
+  react-tla explain <key> --walk [--reverse] [--json]
   react-tla check [suite|options]   Run model checks. Use --list for profiles.
   react-tla conformance [options]   Compare a React build or adapter with the models.
   react-tla compare-flight <dir>    Replay R-157 with a stamped .react directory.
@@ -53,6 +55,11 @@ Options:
 
 export const explainUsage = `Usage:
   react-tla explain ${explainKeySpec}
+  react-tla find [query] [--area <id>] [--json]
+  react-tla explain <key> --walk [--reverse] [--json]
+
+Use find to browse areas or search by name. Walk a result ID to see evidence
+and available actions. Add --reverse to follow references back to their callers.
 
 Read-only lookup for one exact, case-sensitive key (no lookup flags):
   Coverage              coverage, coverage/devtools, coverage/packages, G61, react-devtools-core

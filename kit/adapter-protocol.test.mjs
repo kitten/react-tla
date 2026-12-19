@@ -298,6 +298,10 @@ describe('react-tla CLI binary', () => {
     const explainHelp = spawnSync(binPath, ['explain', '--help'], { encoding: 'utf8' });
     expect(explainHelp.status, explainHelp.stderr).toBe(0);
     expect(explainHelp.stdout).toContain('API name');
+    for (const page of [help, explainHelp]) {
+      expect(page.stdout).toContain('react-tla find [query] [--area <id>] [--json]');
+      expect(page.stdout).toContain('react-tla explain <key> --walk [--reverse] [--json]');
+    }
     const cliExplainSpec = explainHelp.stdout.match(/react-tla explain (<[^>]+>)/)?.[1];
     expect(cliExplainSpec).toBe(
       '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|PublicModule|Flight-case-ID|conformance-check-ID|API|R-NNN|rulings|category|coverage|coverage/group|GNN|package>',

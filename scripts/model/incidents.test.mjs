@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
@@ -63,6 +63,21 @@ test('missing dependencies and unavailable source routes cannot receive replay c
     await expect(reproduceIncident('R-096', { mode: 'development' })).rejects.toThrow('production mode');
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the wire replay needs only the three advertised application packages', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'react-tla-wire-'));
+  try {
+    const modules = join(dir, 'node_modules');
+    mkdirSync(modules);
+    for (const name of ['react', 'react-dom', 'react-server-dom-webpack']) {
+      symlinkSync(join(root, 'harness/node_modules', name), join(modules, name), 'junction');
+    }
+    const result = await reproduceIncident('R-092', {manifest:join(dir, 'package.json')});
+    expect(result).toMatchObject({origin:'fresh', matched:true, source:'release', mode:'production'});
+  } finally {
+    rmSync(dir, {recursive:true, force:true});
   }
 });
 

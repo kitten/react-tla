@@ -469,6 +469,13 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     const { modelCatalogue } = await import(join(installedRoot, 'scripts/model/assets.mjs'));
     const { discover } = await import(join(installedRoot, 'scripts/reference/browse.mjs'));
     const installedLookup = await proofLookup();
+    for (const {id, script} of JSON.parse(read(join(installedRoot, 'scripts/flight/cases.json'))).cases) {
+      if (id === 'pin-refresh') continue;
+      const result = installedLookup(id).join('\n');
+      expect(result, id).toContain('Source checkout only · scripts/' + script);
+      expect(result, id).toContain('Source checkout only · pnpm flight --describe ' + id);
+    }
+    expect(JSON.stringify(modelCatalogue())).not.toContain('docs/support/flight-collection-row-boundary/');
     expect(checkCoverage(navigationFor(installedLookup), installedLookup, modelCatalogue(), docs,
       path => read(join(installedRoot, path)), discover).errors).toEqual([]);
   }
@@ -739,6 +746,9 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     `import { modelCatalogue, findModels, runModel } from 'react-tla/models';`,
     `const bound = loadReact('release','production', r => ({version:r.version}), {bind: (_, c) => c.version});`,
     `const loaded: string = bound.reconciler;`,
+    `const useId: () => string = bound.react.useId;`,
+    `const usePanelId = (r: import('react-tla/loader').ReleaseReact): string => r.useId();`,
+    `void useId; void usePanelId;`,
     `declare const captured: ReleaseReact; const real: LoaderReact = captured;`,
     `// @ts-expect-error The loader returns React without the capture helper.`,
     `bound.react.ErrorBoundary;`,
