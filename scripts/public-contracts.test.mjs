@@ -39,7 +39,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     const exportedByPath = new Map();
     for (const [subpath, target] of exportEntries) {
       expect(subpath).toMatch(/^\.\/contracts\/[a-z-]+\.tla$/);
-      expect(target).toMatch(/^\.\/(?:public\/contracts|tree\/l[01]\/[a-z-]+)\/\w+Contract\.tla$/);
+      expect(target).toMatch(/^\.\/(?:public\/contracts|tree\/l[01]\/[a-z-]+|tree\/l3\/dom(?:\/events)?|tree\/l4\/(?:fizz|fabric))\/\w+Contract\.tla$/);
       const rel = target.slice('./'.length);
       expect(read(join(repoRoot, rel)).length).toBeGreaterThan(0);
       exportedByPath.set(rel, subpath);
