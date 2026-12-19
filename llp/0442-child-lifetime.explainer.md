@@ -13,6 +13,33 @@ changed. These claims concern the specified settled observations at
 the pin and React 19.3.1. They exclude arbitrary nesting, timing,
 Fast Refresh and the experimental [optimistic key](0410-element-inputs.explainer.md#b3).
 
+## Choosing the observation
+
+Start with the [parent lifetime](#b3), then match by unique explicit
+[key or unkeyed slot](#b1) under that parent and compare the
+[resolved type](#b2). Positions count holes in arrays. A stable key can
+follow a move within one sibling list but cannot transfer state to a
+different parent. For [keyed Suspense](#b8), track the replacement and
+reject the old wake. [History](0452-lifetime-history.explainer.md#b2),
+[interrupted wakes](0452-lifetime-history.explainer.md#b3) and
+[application IDs](0452-lifetime-history.explainer.md#b4) need separate mappings.
+
+### Compare hook bailouts
+
+Within a retained lifetime, Object.is equates NaN with itself and
+distinguishes signed zeros. The comparison site matters.
+
+| Observation | Checked consequence |
+| --- | --- |
+| [useState](0332-usestate-bailout.explainer.md#b1) | A clear lane allows an eager equal-state return. Pending work can enter render. |
+| [useReducer](0333-usereducer-bailout.explainer.md#b1) | The clear-lane dispatch enters render before comparing the reduced value. |
+| [useDeferredValue](0334-usedeferredvalue-objectis.explainer.md#b1) | An equal urgent input needs no background publication. |
+| [useOptimistic](0335-useoptimistic-passthrough.explainer.md#b2) | An identity action rebases onto the current passthrough. A pending replacement has its own result. |
+| [useContext](0336-context-objectis.explainer.md#b1) | An equal provider value preserves the reading in the isolated consumer. |
+
+These checks distinguish dispatch, body entry and visible publication.
+They supply no global render count or cutoff for arbitrary nesting.
+
 ## Behaviour
 
 <a id="b1"></a>

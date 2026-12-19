@@ -16,6 +16,11 @@ hidden work, simultaneous independent faults, or a retry that suspends.
 Unlike Suspense (LLP 0020),
 the error replaces the failed subtree rather than hiding it for a wakeup.
 
+Use the [recovery eligibility table](0477-commit-errors.explainer.md#recovery-eligibility)
+for one synchronous commit or cleanup fault. The render retry rules do
+not establish capture of an [event handler](0308-dom-event-dispatch.explainer.md#model)
+or an async rejection.
+
 ## Behaviour
 
 ### B1: The nearest boundary that can show a fallback handles the failure

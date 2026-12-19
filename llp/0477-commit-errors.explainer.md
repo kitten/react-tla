@@ -49,6 +49,25 @@ and their premises unchanged. CommitErrors is an internal profile. It
 uses private effect helpers and ClassCommit, which are outside the
 consumer import audit.
 
+## Recovery eligibility
+
+| Site | Eligible observation | Stop condition |
+| --- | --- | --- |
+| Render or failing fallback | [Render boundaries](0023-error-boundaries.explainer.md#b4) search outward from the fault | A boundary cannot recover its own failing fallback |
+| componentDidUpdate, componentWillUnmount or ref detach | [Capture](#b1) starts at the first still-mounted ancestor | Removed boundaries cannot catch the failure |
+| Layout or passive setup | [Effect accounting](#b2) retains earlier installations and skips the rest of that setup list | Never invent cleanup for a failed installation |
+| Layout or passive cleanup | [Consume once](#b2) clears the slot before calling cleanup and permits later cleanups | No second attempt after a throw |
+| Event listener, async rejection, throwing recovery handler or reentry | Outside this profile and the [ordinary dispatch](0308-dom-event-dispatch.explainer.md#model) premises | Require independent evidence before assigning a recovery target |
+
+For example, reject the proposed input `<<"click","inner",2,FALSE>>`.
+It is absent from `CommitErrors!Inputs`. Reclassifying it as a layout
+fault would change the callback site. The same limit covers two
+independent failures in one commit. The checked order is capture,
+[finish the current work](#b3), then [fallback or root replacement](#b4).
+Completion assumes weak fairness of service and a supplied reset.
+See [lane evidence](#r-411), [setup versus cleanup](#r-412) and
+[the slot bounds](#r-413).
+
 ## Behaviour
 
 <a id="b1"></a>
