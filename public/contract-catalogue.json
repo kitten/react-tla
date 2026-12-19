@@ -185,7 +185,8 @@
         "Offer",
         "View",
         "Complete",
-        "Tree"
+        "Tree",
+        "Ready"
       ],
       "callableRelations": [
         "Initial",
@@ -200,7 +201,8 @@
         "Offer",
         "View",
         "Complete",
-        "Tree"
+        "Tree",
+        "Ready"
       ],
       "directionOfUse": "environment of library model",
       "sourceTag": "TESTED",
@@ -217,7 +219,8 @@
         "Offer": "Offer(s,e,t)",
         "View": "View(s)",
         "Complete": "Complete(s)",
-        "Tree": "Tree(s)"
+        "Tree": "Tree(s)",
+        "Ready": "Ready(s)"
       },
       "nonGuarantees": [
         "Supply independent immutable successful strong string handles in the plain and dollar subset, unique reserved IDs, complete rows once per receiver, authored order mapping, EOF after all feeds and fresh replay. Completion needs settlement, delivery, end and visible demand. No fairness or arbitrary payload guarantee."

@@ -51,6 +51,7 @@ export const contracts = Object.freeze({
       'View',
       'Complete',
       'Tree',
+      'Ready',
     ]),
   ]),
   ExternalStoresContract: Object.freeze([
