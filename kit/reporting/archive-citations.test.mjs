@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 
-test('an extracted source archive uses public citations unless explicitly opted in', () => {
+test('an extracted source archive always grades with the published LLP citations', () => {
   const root = fileURLToPath(new URL('../../', import.meta.url));
   const cwd = mkdtempSync(join(tmpdir(), 'react-tla-archive-'));
   try {
@@ -33,7 +33,7 @@ test('an extracted source archive uses public citations unless explicitly opted 
       const output = execFileSync(process.execPath, ['--input-type=module', '-e', probe], { cwd, env });
       expect(JSON.parse(output)).toEqual({
         unexpected: [], unused: [], drift: [],
-        citations: optIn ? ['Q64', 'Q65'] : ['0130#b8', '0138#b6'],
+        citations: ['0130#b8', '0138#b6'],
       });
     }
   } finally {

@@ -58,7 +58,7 @@ commit audited for that finding. These rows record source-backed
 counterexamples as listed under [R-156](0090-flight.explainer.md#r-156).
 
 Under witness reporting, the gate summary
-and any final or round report citing the gate list each allowed failure
+and every report citing the gate list each allowed failure
 class with its ruling or LLP rule, witness count per source, mode and host,
 class total and overall total. Keep distinct fixtures separate even when
 they share a ruling. Count one witness per allowed fixture row and one
@@ -92,7 +92,7 @@ reports committed roots.
 ## Invariants
 
 The empty-root smoke check ensures one empty host commit and verifies the
-build-specific observation stream. Model invariants apply with later slices.
+build-specific observation stream. Check model invariants on the corresponding model states.
 
 ## Model
 
@@ -114,7 +114,7 @@ mutated React builds from the pin on demand for the kit's self-test.
 ## Verification and completion
 
 @ref LLP 0001#verify exercises the kit against both build sources and both
-host modes. Each later slice commits reproducible reports per graded build.
+host modes. Each graded build has a reproducible report.
 The default strict gate runs every build and host mode, rejects unused
 exceptions and checks the live result against the committed reports.
 The four mode and host pairs run at the same time, each in its own
@@ -125,17 +125,11 @@ its own counter position, so the split does not change a publication. The genera
 positions are unchanged. A release configuration is compared with the
 pinned main run of the same mode and host.
 
-Run the full gate and commands expected to take more than about two
-minutes in the background. Log output to a file and check it every few
-minutes while continuing work. Between full gates, `--per-change` uses
-[the changed-path selectors](../kit/reporting/changed.mjs) to choose changed leaves
-and their affected neighbours. It compares only the checks it regenerates.
-A clean checkout gives an empty selection.
-The full strict gate still runs in the background after the changes
-and before the result is reported. When a gate, a generator, a build,
-or a self-test gets slow, profile it and speed it up before waiting on
-it again: reuse a process, cache a React build, run configurations and
-workers together, or batch. A speed-up has to preserve the results.
+The `--per-change` option uses [the changed-path selectors](../kit/reporting/changed.mjs)
+to choose changed leaves and their affected neighbours. It compares only
+the checks it regenerates. A clean checkout gives an empty selection.
+Only the full strict gate checks the complete inventory. Any optimization
+must preserve its results.
 Do not lower a bound, an alphabet, or the transition positions, and do
 not drop a configuration. Equivalent replays may be deduplicated only
 when that is shown to be sound.

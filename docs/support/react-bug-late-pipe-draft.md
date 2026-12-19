@@ -1,6 +1,6 @@
 # Changing Flight pipe timing can replace a null item with a rejection
 
-Local draft for [Q65](../../llp/private/decisions.md#q65). Unfiled.
+Local draft for [LLP 0138 B6](../../llp/0138-flight-late-pipe-owed-item.explainer.md#b6). Unfiled.
 The second read returns the authored null item with prompt piping
 and rejects with digest `fixed-digest` with late piping.
 

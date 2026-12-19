@@ -1,6 +1,6 @@
 # React MCP server rejects compile requests with the locked SDK
 
-Local draft for owner review. Unfiled under Q23.
+Local draft. Unfiled pending owner approval.
 
 At bd1b10d8245dafb4aa78bd459ea546464fd0faa0 build react-mcp-server
 from the frozen compiler workspace. Start its standard I/O entry,

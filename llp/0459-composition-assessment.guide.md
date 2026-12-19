@@ -26,8 +26,8 @@ The [12 tree contracts](#tree-contracts) and [11 public wrappers](#public-wrappe
 |Shared with a writer|153|One or both sides advance a common projected state or event. No implied joint atomicity.|
 |Unconditional assume–guarantee closures today|0|Bare pairs have no common instance binding, and no pair establishes all the other's environment facts.|
 |Need an explicit binding, assumption or guarantee for this shared-use claim|206|53 + 153. Some can cite existing bounded callers. This is not 206 new TLA modules.|
-|Additional bound work beyond identifying one publication|144|56 data/cutoff candidates and 88 protocol or history cases. The other 62 fit only the occurrence alphabet for one event. No unrestricted whole-pair bound transfer was established.|
-|Proposed priority joint work|55 pair targets in 8 families|31 have at least one indexed bounded witness, 24 have none in this selected index. The 55 overlap the earlier counts (14 data, 40 protocol, one occurrence). Zero pairs are proved to require a new product by necessity.|
+|Bounds beyond a single publication|144|56 data/cutoff candidates and 88 protocol or history cases. The other 62 fit only the occurrence alphabet for one event. No unrestricted whole-pair bound transfer was established.|
+|Joint caller families|55 pair targets in 8 families|31 have at least one indexed bounded witness, 24 have none in this selected index. The 55 overlap the earlier counts (14 data, 40 protocol, one occurrence). Zero pairs are proved to require a new product by necessity.|
 
 At the assessment revision the [audit](../public/public-contracts.mjs#L299) recognized only two single-environment cases. The [six-group inventory](../scripts/group-evidence.mjs#L12) and [R-383](0451-commit-observations.explainer.md#L110) supply bounded evidence. Apply the exact-group exemption only to the exact promoted instance, steps, projection, bounds and premises, including the selector adapter. Three source closures have exactly two public contract names (HN, CS, QT), two have five each, and StoreAttempts has one. Neither those three pairs nor subsets of the larger groups inherit a blanket exemption.
 
@@ -41,7 +41,7 @@ At the assessment revision the [audit](../public/public-contracts.mjs#L299) reco
 
 The rule is reproducible. F requires the publication event to be the **only** overlap and at most one side to advance it. Otherwise C requires no common field with two writers and only the following fields in the intersection — ref, lifetime, key, work, fault, frame, view, readiness, pending, store or shell. Everything else goes to P. Thus 30 pairs have only the publication event in common but both advance it, requiring a protocol for who publishes when. Of the C cases, 44 touch lifetime. If the claim includes the history of all retired names, treat those as history proofs until a freshness abstraction is justified. That sensitivity case moves the split from 56/88 to 12/132 without changing 144. These are triage decisions. The matrix records no completed cutoff proof for a whole pair.
 
-I assumed one root and, where applicable, one shared component, source, boundary, queue or publication. This is a **may-overlap screening model** for a consumer asking whether two observations can describe the same execution. Local TLA names are alpha-renamed. Pure predicates and observation records read evidence, even when they constrain an output. Writing a private last-event record does not mutate the shared React object. StrictMode also reads its own previous offer. A public state transition that advances a frame, component phase, obligation or logical value counts as a writer. Hydration's state transformer counts when the caller uses its result as the next view. “frame” includes, for example, a commit mutation aligned to a store publication. CommitPhase itself records no host value. “life”, “work”, “lane” and similar entries flag potential mappings, not equality of identities, lane numbers or bits. Requirements visible only at the implementation level are called out separately in the appendices.
+The analysis assumes one root and, where applicable, one shared component, source, boundary, queue or publication. This is a **may-overlap screening model** for a consumer asking whether two observations can describe the same execution. Local TLA names are alpha-renamed. Pure predicates and observation records read evidence, even when they constrain an output. Writing a private last-event record does not mutate the shared React object. StrictMode also reads its own previous offer. A public state transition that advances a frame, component phase, obligation or logical value counts as a writer. Hydration's state transformer counts when the caller uses its result as the next view. “frame” includes, for example, a commit mutation aligned to a store publication. CommitPhase itself records no host value. “life”, “work”, “lane” and similar entries flag potential mappings, not equality of identities, lane numbers or bits. Requirements visible only at the implementation level are called out separately in the appendices.
 
 **Sensitivity matters.** 92 pairs intersect only on the candidate publication event. Removing just that alignment yields 139 disjoint candidates and 114 other overlaps. Conversely a callback, shared scheduler, provider, external getter, root disposal or adapter joining apparently separate fields can invalidate any D row. For example Refs has no commit-phase variable, yet [EffectsRefs](../tree/l1/effects-refs/EffectsRefs.tla#L31) couples attach to layout. RenderPhase and Effects likewise meet through [RenderCommit](../tree/l1/render-commit/RenderCommit.tla#L63). Thus disjoint projections support a product-free local conjunction only when the actual interleaving projects to legal component steps or stutters. They say nothing about global order or progress. A new combination must redo the intersection after adding environments, instance substitutions and client code.
 
@@ -77,7 +77,9 @@ Concrete mismatches support this split. [bounded sequence generation and observa
 * Prove that the resulting projected composition entails the desired property. A new relation such as same-ticket freshness is an extra theorem. For a consumer safety check the concrete traces must be included in the abstract allowed behaviors. Equivalence requires both inclusions. Forward refinement alone does not prove availability or realizability.
 * For liveness show machine closure, fair extensions and transport of the actual nonstuttering fair actions through the projection. Derive each required fair service from external service or a well-founded progress argument. Mutual promises to respond after the other responds permit endless waiting. Weak fairness requires continuous enablement, so it cannot force an intermittently enabled retry. Weak fairness is an explicit premise. Each proof must identify and justify its fair actions. [QueueSearch](../tree/l1/concurrent-updates/QueueSearch.tla#L152) separates host, clock and network WF. The [existing root model](../tree/l2/reconciler/Reconciler.tla#L185) uses WF(Service) **and SF(Clock)**. Its [starvation claim](../tree/l2/reconciler/Reconciler.tla#L287) also needs stable requests, readiness and store, plus eventual absence of enabled yield for idle. Reusing that result under WF alone needs a new proof.
 
-## Scratch TLC experiments
+<a id="scratch-tlc-experiments"></a>
+
+## Composition counterexamples
 
 Ran the three archived TLA experiments with Java TLC 2026.11.28.004411 rev 40a7882, breadth-first, one worker, fingerprint polynomial 0. Replay with everystate via `pnpm exec sh llp/composition/tlc/run.sh` from the root. The archived jar SHA-256 is `df7cef5d37bcca879817424c001696e07fd094d68a72690449af3045fd972469`. [Results](composition/tlc/summary.txt) include all twelve configurations. The four failures below are deliberate falsification tests for stronger claims, not React failures. Deadlock checking was disabled for terminal scripts. No product is an implementation refinement or exact-group audit certificate.
 
@@ -90,43 +92,28 @@ Ran the three archived TLA experiments with Java TLC 2026.11.28.004411 rev 40a78
 
 ### What would remove these bounds
 
-These are paper arguments for the scratch properties only. They are independent of saturation and are not machine-checked TLAPS proofs.
+These are arguments for the experimental properties only. They are independent of saturation and are not machine-checked TLAPS proofs.
 
 * **Commit count.** For the [linked steps](composition/tlc/CommitPair.tla#L13), strengthen Aligned with “in mutation, published equals Target”. Init gives idle, settled, and clear. [Begin](../tree/l0/commit-phase/CommitPhaseContract.tla#L29) moves from idle to before-mutation. It can change tree and therefore Target, while the ref stays settled with its old value. In before-mutation neither side of the mutation/await-layout equivalence holds, and the idle equality is inapplicable. Mutate and [Publish](../tree/l1/effects-refs/EffectsRefsContract.tla#L7) then enter mutation and await-layout together, keeping tree fixed and recording the new Target. Layout and Finish return to idle and settled together, copying the recorded target to the held ref. Flush and stutter preserve the invariant. No case needs an upper bound on commits. This proves Aligned for the linked one-node script only. Service and multi-node attachment require separate arguments.
 * **Identity count.** In RevealPair only a positive content ID is offered. From empty, any choice is symmetric. Once nonzero, Publish accepts only that same ID. Every reachable path therefore uses at most one nonzero name. Rename it to 1, keep zero and the independent ready bit, and preserve every step and the truth of ShowContent. This gives a one-ID cutoff for this particular safety test, including the negative control. It fails as a justification for histories with replacement, multiple boundaries or equality against other names.
 * **Reader count.** For StorePair the singleton is already a smallest failing positive width. With exactly two slots, a fresh coherent batch, no root requests, settled phase and the prescribed empty logs, the previous and current child lists are empty, id increments by one, the empty receipt set is unchanged, and both context slots equal zero. All Publication guards then hold. The next-snapshot argument repeats after Layout. Increasing the count cannot substitute for a projection that selects exactly two real readers.
 
-## Verification of the assessment
+<a id="verification-of-the-assessment"></a>
 
-The historical scratch suite had 719 passes, 81 failures and one skip.
-The LLP reference and pairing checks and 44 focused tests passed.
-The [failure inventory](composition/failures.tsv) preserves every failing test name and cause.
-There were 11 failing files. The 36 cases previously left unitemized comprise
-the first two rows below.
+## Evidence boundaries
 
-|Cause at 555bf0ff|Tests|
-|---|---:|
-|Missing helpers build stamp|28|
-|Missing compiler stamp in the leaf compiler plugin and helper checks|8|
-|Same missing compiler stamp in compiler health, lint, snap and tools (four apiece)|16|
-|Missing Fizz platforms build stamp|18|
-|Missing DevTools stamp in browser Flight checks|4|
-|Unavailable Chromium headless shell revision 1255|4|
-|Missing development and production server JSX runtime bundles|2|
-|Archive export substitution expanded the checkout revision placeholder|1|
-
-At the same revision, a clean scratch checkout with the matching complete
-builds, an explicit local Chromium via `REACT_TLA_CHROMIUM`, an unexpanded
-`react-tla.sha` and Git metadata passed **173/173 tests** in those 11 files.
-Restoring the placeholder alone in a plain archive still fails the staged-copy
-guard in [pack-stamp](../scripts/pack-stamp.mjs). These were fixture and
-checkout failures. The targeted rerun does not establish a historical full-suite pass.
-The TLC evidence below preserves the configuration, property verdict, witness
-and counts without machine-specific parsing diagnostics.
-
-The implementation baseline `651a1865` passed `pnpm check llp-refs`,
-`pnpm check pairing` and the default-parallelism `pnpm test` run
-(98 files, 847/847 tests, 115.77 s, no worker override).
+The archived checker logs preserve the configurations, verdicts,
+witnesses and state counts. The [commit](0460-composition-commit.explainer.md)
+and [queue](0461-composition-queue.explainer.md) callers check 14 pair
+assignments across their two models. The queue admits three submissions
+and up to three attempts. The commit caller admits five commits and three
+host names. Neither observation establishes a cutoff by saturation.
+The primary and alternate commit graphs reached 28,874 and 11,258 distinct
+states with 13 rejected controls. The corresponding queue graphs reached
+3,160 and 3,448 states with 15 rejected controls. Compare these only
+within the corresponding caller and projection.
+The [current register](0476-composition-coverage.guide.md#register)
+identifies each argument or joint check and its applicability conditions.
 
 ## Tree contracts
 

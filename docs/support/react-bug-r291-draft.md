@@ -1,6 +1,6 @@
 # jest-react 0.18.0 imports a missing internal test utility
 
-Local draft for owner review. Unfiled under Q23.
+Local draft. Unfiled pending owner approval.
 
 With the published jest-react 0.18.0, react-test-renderer 19.3.1 and React
 19.3.1 under pnpm's isolated linker, run `require('jest-react')` in Node

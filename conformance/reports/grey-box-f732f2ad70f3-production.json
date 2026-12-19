@@ -163584,7 +163584,7 @@
       "mode": "production",
       "hostMode": "mutation",
       "status": "FAIL",
-      "ruling": "Q64",
+      "ruling": "0130#b8",
       "finding": "A's third next() rejects if reserved before E but fulfills done/undefined if first called after E in the audited late schedule."
     },
     {
@@ -163595,7 +163595,7 @@
       "mode": "production",
       "hostMode": "mutation",
       "status": "FAIL",
-      "ruling": "Q65",
+      "ruling": "0138#b6",
       "finding": "A's second next() fulfills with null when pipe() precedes the first pass but rejects when pipe() follows the queued error in the audited LLP 0138 pair."
     },
     {

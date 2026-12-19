@@ -1,6 +1,6 @@
 # Flight’s third iterator read can reject or complete depending on delivery
 
-Local draft for [Q64](../../llp/private/decisions.md#q64). Unfiled.
+Local draft for [LLP 0130 B8](../../llp/0130-flight-repeatable-iterator.explainer.md#b8). Unfiled.
 The third read rejects with digest `fixed-digest` under early demand
 and fulfills with `done: true` after delivery.
 

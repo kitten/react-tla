@@ -58,13 +58,13 @@ A regenerated table records a result only when its evidence already exists.
 
 ## Report citations
 
-Checkouts, source archives and installed packages use the public Flight
-rule keys `0130#b8` and `0138#b6` from `react-tla/allowed.json` by default.
-For historical comparisons in a source tree, set
-`REACT_TLA_PRIVATE_CITATIONS=1` before starting the process. This selects
-the historical citations and matching source allow-list together. Without
-the private citation file, the public keys remain active. Committed report
-snapshots always use public keys.
+Checkouts, source archives and installed packages use the same
+[allowances](../conformance/allowed.public.json). The only Flight failures
+identified by rule keys are the [serviced surplus read](0130-flight-repeatable-iterator.explainer.md#b8)
+and the [late pipe](0138-flight-late-pipe-owed-item.explainer.md#b6).
+Use `react-tla/allowed.json` to load the data. Each allowance requires
+its exact witness, build and configuration. Neither failure covers a
+different schedule. The committed snapshots use these same keys.
 
 ## Installed dependencies
 
@@ -156,6 +156,10 @@ Use `--mode` before the separator for cases that take a Node build mode
 from the caller.
 
 ## Verify
+
+Check the [fixture prerequisites](composition/failures.tsv) when a test
+cannot load a build or launch a browser. A missing input provides no
+evidence for or against the property being tested.
 
 This guide owns the workspace-wide reference and pairing commands. Use
 the owning LLP for model selectors and commands specific to an archive.

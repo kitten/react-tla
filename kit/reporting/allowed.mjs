@@ -6,7 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { alphabet, wordKey } from '../replay/explore.mjs';
 import { transitionPositions } from '../../harness/adapter/transition-counter.mjs';
 import {
-  flightCitations, sourceCitations, isCollectionAliasId, matchesCollectionAliasFailure,
+  flightCitations, isCollectionAliasId, matchesCollectionAliasFailure,
   latePipeOwedItemId, matchesLatePipeOwedItemFailure, matchesRejectingRepeatableFailure, rejectingRepeatableId,
   matchesNativeConstructorAliasFailure, nativeConstructorAliasId,
 } from './flight-wire-findings.mjs';
@@ -100,7 +100,7 @@ function checkInventory(checks, { reports, variants, complete }, expected) {
 
 export async function evaluateGate(checks, options, expected) {
   if (arguments.length >= 3) checkInventory(checks, options, expected);
-  const path = sourceCitations ? 'conformance/allowed.json' : 'conformance/allowed.public.json';
+  const path = 'conformance/allowed.public.json';
   const allowed = JSON.parse(await readFile(new URL(path, root), 'utf8'));
   const rulings = new Map();
   const docs = loadLLPs(fileURLToPath(root), rulings);
@@ -109,7 +109,7 @@ export async function evaluateGate(checks, options, expected) {
     ['0130', 'b8', flightCitations.surplus],
     ['0138', 'b6', flightCitations.latePipe],
   ]) {
-    if (!docs.get(id)?.rules.has(anchor) || citations.has(citation)) {
+    if (citation !== id + '#' + anchor || !docs.get(id)?.rules.has(anchor) || citations.has(citation)) {
       throw new Error('Missing or duplicate Flight authority for ' + citation);
     }
     citations.add(citation);

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { publicCitations } from '../../kit/reporting/flight-wire-findings.mjs';
+import { flightCitations } from '../../kit/reporting/flight-wire-findings.mjs';
 import { evaluateGate } from '../../kit/reporting/allowed.mjs';
 import { summarizeReport } from '../../kit/reporting/report.mjs';
 import { listRulings } from '../reference/explain.mjs';
@@ -17,15 +17,12 @@ const root = new URL('../../', import.meta.url);
 const read = name => readFileSync(new URL(name, root), 'utf8');
 const json = name => JSON.parse(read(name));
 
-export function citationVariant(text, keys) {
+export function allowanceMirror(text) {
   const rows = JSON.parse(text);
-  for (const [key, id] of Object.entries(publicCitations)) {
-    const matches = rows.filter(row => row.citation === id);
-    assert.equal(matches.length, 1, 'Invalid citation multiplicity for ' + id);
-    assert.ok(keys[key]);
-    matches[0].citation = keys[key];
+  for (const id of Object.values(flightCitations)) {
+    assert.equal(rows.filter(row => row.citation === id).length, 1, 'Invalid citation multiplicity for ' + id);
   }
-  return JSON.stringify(rows, null, 2) + '\n';
+  return text;
 }
 
 export function tallies(text, records) {
@@ -156,7 +153,7 @@ async function derive(write) {
     writeFileSync(new URL(path, root), result);
   };
   checkBounds({ write });
-  update('conformance/allowed.json', citationVariant(read('conformance/allowed.public.json'), json('llp/private/flight-citations.json')));
+  update('conformance/allowed.json', allowanceMirror(read('conformance/allowed.public.json')));
   const docs = loadLLPs(fileURLToPath(root));
   update('tree/support.tsv',supportIndex(docs));
   update('README.md', indexLLPs(read('README.md'), docs));
@@ -169,7 +166,7 @@ async function derive(write) {
   update(links, callerIndex(read(links)));
   const records = listRulings();
   const destinations = new Map(records.map(entry => [entry.id, entry.evidence.slice(4)]));
-  for (const key of Object.values(publicCitations)) {
+  for (const key of Object.values(flightCitations)) {
     const [id, anchor] = key.split('#');
     destinations.set(key, relative(fileURLToPath(new URL('llp/', root)), docs.get(id).file) + '#' + anchor);
   }

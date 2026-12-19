@@ -1,6 +1,6 @@
 # Compiler healthcheck omits a component with a Hook error
 
-Local draft for owner review. Unfiled under Q23.
+Local draft. Unfiled pending owner approval.
 
 At bd1b10d8245dafb4aa78bd459ea546464fd0faa0 use this single Other.jsx
 file as the healthcheck CLI input.

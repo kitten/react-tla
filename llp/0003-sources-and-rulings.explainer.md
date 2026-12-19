@@ -113,7 +113,10 @@ with a fixed manifest. Evidence about the shared wire format does not
 establish bundler-specific lookup or all server action behaviour.
 The two schedule-dependent failures are the [surplus request](0130-flight-repeatable-iterator.explainer.md#b8)
 and [late pipe](0138-flight-late-pipe-owed-item.explainer.md#b6). Their witnesses
-are distinct from the numbered ruling inventory.
+are distinct from the numbered ruling inventory. Both failures are React
+bugs on the audited pins. Allow each failure only for its exact main production
+mutation witness. All other failures remain unexpected unless independently
+ruled. Keep upstream drafts local and unfiled pending owner approval.
 
 ### Queue observations
 

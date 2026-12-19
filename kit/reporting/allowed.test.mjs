@@ -137,17 +137,17 @@ test('0138#b6 allows only the audited LLP 0138 pinned failure and leaves it in t
   const pin = (await read('../../react.sha')).trim();
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
   const failure = latePipeOwedItemFinding(variant, pin);
-  const q64 = rejectingRepeatableFinding(variant, pin);
+  const surplus = rejectingRepeatableFinding(variant, pin);
   const { build, checks } = JSON.parse(await read(`../../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
   expect(build).toMatchObject({ source: 'main', mode: 'production', observation: 'grey-box', sha: pin });
   expect(checks.filter(({ id }) => id === failure.id)).toEqual([failure]);
-  expect(checks.filter(({ ruling }) => ruling === '0130#b8' || ruling === '0138#b6')).toEqual([q64, failure]);
+  expect(checks.filter(({ ruling }) => ruling === '0130#b8' || ruling === '0138#b6')).toEqual([surplus, failure]);
   expect(pinnedFlightFindings(variant, pin).filter(({ ruling }) => ruling === '0130#b8' || ruling === '0138#b6'))
-    .toEqual([q64, failure]);
+    .toEqual([surplus, failure]);
   const grade = (rows, { complete = false, reports = [{ build, checks: rows }] } = {}) =>
     evaluateGate(rows, { reports, variants: [variant], complete });
   expect(await grade([failure])).toEqual({ unexpected: [], unused: [] });
-  const both = [q64, failure];
+  const both = [surplus, failure];
   expect(await grade(both)).toEqual({ unexpected: [], unused: [] });
   expect(both.filter(({ status }) => status === 'FAIL')).toHaveLength(2);
 
@@ -159,17 +159,17 @@ test('0138#b6 allows only the audited LLP 0138 pinned failure and leaves it in t
     { ...failure, hostMode: 'persistence' },
     { ...failure, ruling: undefined },
     { ...failure, ruling: '0130#b8' },
-    { ...failure, finding: q64.finding },
+    { ...failure, finding: surplus.finding },
     { ...failure, finding: 'Adapter failed' },
-    { ...q64, id: failure.id },
+    { ...surplus, id: failure.id },
   ]) {
     expect((await grade([unrelated])).unexpected).toEqual([unrelated.id]);
   }
-  expect((await grade([{ ...q64, ruling: '0138#b6', finding: failure.finding }])).unexpected).toEqual([q64.id]);
+  expect((await grade([{ ...surplus, ruling: '0138#b6', finding: failure.finding }])).unexpected).toEqual([surplus.id]);
   expect(await grade([{ ...failure, status: 'PASS' }])).toEqual({ unexpected: [], unused: [failure.id] });
   const unused = (await grade([], { complete: true })).unused;
   expect(unused).toContain(failure.id);
-  expect(unused).toContain(q64.id);
+  expect(unused).toContain(surplus.id);
 
   const report = { build, checks: [failure] };
   for (const reports of [

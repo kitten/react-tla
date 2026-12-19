@@ -1,13 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+export const flightCitations = Object.freeze({ surplus: '0130#b8', latePipe: '0138#b6' });
 
-// Source archives contain private history. Use the packaged citation keys
-// unless the caller explicitly requests the historical identifiers.
-const source = new URL('../../llp/private/flight-citations.json', import.meta.url);
-export const sourceCitations = process.env.REACT_TLA_PRIVATE_CITATIONS === '1' && existsSync(source);
-export const publicCitations = { surplus: '0130#b8', latePipe: '0138#b6' };
-export const flightCitations = sourceCitations
-  ? JSON.parse(readFileSync(source, 'utf8'))
-  : publicCitations;
+// The compatibility exports always identify the same public evidence.
+export const publicCitations = flightCitations;
+export const sourceCitations = false;
 
 // Each SHA is backed by the exact public scenarios recorded under R-156.
 const auditedPins = new Set([

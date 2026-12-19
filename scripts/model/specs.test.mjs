@@ -403,12 +403,13 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const docs = tarEntries.filter(name => name.endsWith('.md')).map(name => name.slice('package/'.length));
   expect(checkLinks(staged, docs, contents)).toEqual([]);
   expect(tarEntries.some(file => file.startsWith('package/llp/private/'))).toBe(false);
+  expect(tarEntries.filter(file => file.startsWith('package/llp/') && /\/(?:decisions\.md|passages\.tsv)$/.test(file))).toEqual([]);
   expect(contents.has('package/conformance/allowed.json')).toBe(false);
   const sourceAllowList = read(join(repoRoot, 'conformance/allowed.json'));
   expect(read(join(repoRoot, 'conformance/allowed.public.json')))
-    .toBe(sourceAllowList.replaceAll('Q64', '0130#b8').replaceAll('Q65', '0138#b6'));
+    .toBe(sourceAllowList);
   for (const directory of ['llp', 'tree', 'public', 'conformance']) {
-    for (const path of filesUnder(join(repoRoot, directory), join(repoRoot, 'llp/private'))) {
+    for (const path of filesUnder(join(repoRoot, directory))) {
       const file = relative(repoRoot, path).replaceAll('\\', '/');
       if (directory === 'conformance' && !/^conformance\/([^/]+-bound-evidence\.ndjson|[^/]+-index\.md|allowed\.public\.json|bound-table\.tsv|queue-five\.tsv|flight\/flight-collection-row-boundary\/.*)$/.test(file)) continue;
       if (directory === 'llp' || /\.(tla|cfg|ts|mutants\.mjs|ndjson|tsv|md|json)$/.test(file)) {
