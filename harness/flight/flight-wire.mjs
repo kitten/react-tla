@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
@@ -65,7 +66,7 @@ const artifacts = [
   'react', 'react-dom', 'react-dom-client',
 ].map(name => {
   const file = uniqueFlightBundle([...Object.keys(load.cache), ...serverFiles], name, mode);
-  if (target === 'pin') assert(pathToFileURL(file).href.startsWith(built.href));
+  if (target === 'pin') assert(pathToFileURL(file).href.startsWith(pathToFileURL(realpathSync(built) + '/').href));
   return { name, sha256: flightFileHash(file) };
 });
 

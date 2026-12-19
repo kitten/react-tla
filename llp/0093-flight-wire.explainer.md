@@ -82,6 +82,71 @@ TLA tree/l4/flight-wire/FlightWireContract.tla#Progress
 TLA tree/l4/flight-wire/FlightWireContract.tla#Exhaustive
 TLA tree/l4/flight-wire/FlightWireCaller.tla#Caller
 
+TLA tree/l4/flight-wire/FlightPanelCaller.tla#Panel
+TLA tree/l4/flight-wire/FlightTransportRefinement.tla#TransportRefinement
+
+#### Streamed panel
+
+Import [FlightTransportContract](../public/contracts/FlightTransportContract.tla)
+through `react-tla/contracts/flight-transport.tla`. The
+[caller](../tree/l4/flight-wire/FlightPanelCaller.tla) sets `Branches` to its
+own width. Run `pnpm exec react-tla check --only FlightPanelCaller` for the
+two-panel example or select `FlightPanelCaller.alt` for one branch.
+[TransportRefinement](../tree/l4/flight-wire/FlightTransportRefinement.tla)
+compares the initial state, enabled events, next observations, readiness and
+completion to the wire model at both bounds above. Its mapping reads private
+state. Library callers use only the public event relation and observations.
+
+| Webpack Node entry | Observation | Limit |
+| --- | --- | --- |
+| `react-server-dom-webpack/server.node` → `renderToPipeableStream` | Reserve and publish complete logical rows | No writable callback or byte timing |
+| `react-server-dom-webpack/client.node` → `createFromNodeStream` | Feed rows, read the root and demand visible handles | No parser or loader equivalence |
+
+These paths identify the [binding fixture](../harness/flight/flight-wire.mjs).
+The DOM server API with the same render name belongs to Fizz. G83 still
+excludes bundler integration.
+
+1. Under `flightIndependentStrings`, supply an immutable function mapping
+   position 0 to `"panel"`, 1 to `"$news"` and 2 to `"weather"`. The last
+   two positions are independent successful strong references. Use the
+   validated plain and doubled-dollar grammar. Arbitrary strings, including
+   lone surrogates ([LLP 0327](0327-flight-lone-surrogate.explainer.md)),
+   are outside this comparison.
+2. Under `flightRowDelivery`, start at `Initial(input)`. Pass each event
+   through `Offer(before,event,after)`. For example, reserve 1 and 2, publish
+   0, 2 and 1 and feed 0. Use authored positions even if wire IDs differ.
+   Each child maps to slot 1 of a separate decoder with root slot 0.
+   ReadRoot makes both handles visible. Demand 1 and 2, then feed 2.
+   In `View(after).branches`, weather is fulfilled and news still waits.
+   Feed 1 and Finish. Never feed twice or before publication. Preserve
+   within-row bytes, framing, metadata and channel order. A second receiver
+   starts with Again after completion and reads the same output afresh.
+   The caller saves the first result separately.
+3. Under `flightDemandProgress`, require actual settlement, delivery, normal
+   end and visible demand to obtain completion. Finish can precede demand.
+   Ready observes fulfillment. Compare `Tree` only at Complete. The result
+   is panel, news and weather in authored order, even after reverse arrival.
+   A child-before-root replay supplies no producer scheduling guarantee.
+
+To check presentation separately, project **one** visible handle into the
+[client bridge](0092-flight-client.explainer.md#b6). That profile has no
+escaped tokens. Map a successful branch to its own plain model token and
+a pending branch to a waiting read. An urgent suspension can show fallback.
+A background update can keep the shell visible. Server errors and missing
+rows at EOF are separate decoder inputs, outside successful transport.
+Neither a combined renderer guarantee nor eventual recovery follows.
+
+For abort or stalled writes use the [server model](0091-flight-server.explainer.md).
+For arguments use [ordinary replies](0294-flight-ordinary-reply.explainer.md),
+[multipart](0296-flight-ordinary-multipart.explainer.md) and
+[reply values](0298-flight-reply-values.explainer.md). For invocation and
+results use [actions](0295-flight-server-actions.explainer.md),
+[progressive forms](0297-form-progressive-enhancement.explainer.md) and
+[action results](0300-flight-action-result.explainer.md). The
+[byte-stream profiles](0259-flight-paired-stream-isolation.explainer.md)
+require exclusive backing for the positive case. Disjoint ranges of a
+shared allocation can still detach together at native enqueue (R-100).
+
 ### B5: Incomplete fragments do not settle a pending reference
 
 The fixture commits fallback before either referenced value is available,

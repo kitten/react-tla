@@ -95,7 +95,10 @@ only when the active Flight slot is fulfilled, including after transport `End`
 for an already-delivered row; and an explicit server error row (`"rejected"`) or
 an absent slot at EOF (`"missing"`, R-080) routes to `ErrorBoundariesContract`
 as distinct fault causes (`"server-error"` vs `"missing-at-eof"`) without
-revealing content.
+revealing content. The bridge checks Suspense acceptance at every observation,
+including later fallback and content events. A fault step must report the
+caught fallback at handler 1 and preserve the cause. This is a conditional
+safety check. A scheduler may stop before the fault step or recovery.
 
 Checked profiles:
 - `FlightSuspenseBridge.cfg` (`MaxSlots = 2`, `ModelValues = {"ok1"}`, `ErrorValue = "err1"`, `MaxSteps = 6`): 322 generated, 195 distinct states.

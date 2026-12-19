@@ -195,6 +195,7 @@ TransitionPreservesContentWhileWaiting ==
 RejectionRoutesToErrorBoundary ==
   /\ EB!Allows(ebObs)
   /\ faulted =>
+       /\ ebObs = EB!Event("fault", <<<<"handles">>, <<<<"fallback", 1>>>>, <<"caught", 1>>>>)
        /\ SlotRejected(client, activeSlot)
        /\ faultCause = (IF client.results[activeSlot].kind = "rejected" THEN "server-error" ELSE "missing-at-eof")
        /\ ~suspended
@@ -207,7 +208,7 @@ ClosePreservesDeliveredContent ==
 
 \* @ref LLP 0092#b6
 RefinesFlightAndSuspenseContracts ==
-  /\ SC!Allows(scObs)
+  /\ [](SC!Allows(scObs))
   /\ [][ /\ ((\E e \in FC!Alphabet : FC!Offer(client, e, client')) \/ UNCHANGED client)
          /\ (visible' = visible \/
                \E comp \in BOOLEAN : ST!Publish(visible', updateKind', comp))
