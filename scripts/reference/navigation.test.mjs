@@ -16,6 +16,18 @@ import { prefixMap, shellCommand } from './discovery.mjs';
 const lookup = await proofLookup();
 const index = navigationFor(lookup);
 const walk = (key, reverse = false) => discover(index, { key, walk: true, reverse });
+test('historic collection paths are accepted but never advertised', () => {
+  for (const name of ['FlightCollectionRowBoundary.tla', 'actual.cfg']) {
+    const legacy = 'docs/support/flight-collection-row-boundary/' + name;
+    const current = 'conformance/flight/flight-collection-row-boundary/' + name;
+    expect(index.aliases.has(legacy)).toBe(false);
+    expect(index.exact(legacy)).toEqual(index.exact(current));
+    expect(walk(legacy)).toEqual(walk(current));
+    expect(walk(legacy).status).toBe('match');
+    expect(JSON.stringify(walk(legacy))).not.toContain('docs/support/');
+  }
+});
+
 const bin = fileURLToPath(new URL('../../bin/react-tla.mjs', import.meta.url));
 const cli = (...argv) =>
   spawnSync(process.execPath, [bin, ...argv], { encoding: 'utf8', maxBuffer: 4e6 });

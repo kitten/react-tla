@@ -1,3 +1,4 @@
+import { canonicalModelKey } from '../model/assets.mjs';
 import { basename } from 'node:path';
 import { apiSurface, surface } from '../../tree/l5/api-coverage/surface.mjs';
 import { compositionRegister } from '../../public/composition-register.mjs';
@@ -227,7 +228,7 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
 
   for (const [key,entry] of flightCases) {
     const id = put('flight:'+key,'case',key,'flight',{scope:entry.build,host:entry.host,modes:entry.modes,
-      prerequisites:entry.build,checks:entry.checks,availability:'recorded recipe'},[key,'flight/'+key]);
+      prerequisites:entry.build,checks:entry.checks,availability:'source checkout only'},[key,'flight/'+key]);
     for (const number of citations.get(key)?.keys() ?? []) edge(id,'llp:'+number,'explained-by','Case citation');
     for (const name of entry.traceTemplates ?? []) link(id,name,'observes','Trace template, needs input');
     if (entry.replayRule) link(id,entry.replayRule,'explained-by','Replay rule');
@@ -340,6 +341,7 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
   }
 
   function exact(key) {
+    key = canonicalModelKey(key);
     if (key.startsWith('action:observation:') || key.startsWith('observation:')) {
       const report = key.replace(/^(?:action:)?observation:/,'');
       if (!nodes.has(key) && checkProof(report)) exact(report);

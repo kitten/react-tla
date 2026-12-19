@@ -1,3 +1,4 @@
+import { canonicalModelKey } from '../model/assets.mjs';
 import { proofLookup } from './explain.mjs';
 import { navigationFor } from './navigation.mjs';
 import { shellCommand } from './discovery.mjs';
@@ -104,6 +105,7 @@ function traverse(index,result,selected,reverse) {
 }
 
 export function discover(index,{key='',area,walk=false,reverse=false}) {
+  key = canonicalModelKey(key);
   const query = {key,area,walk,reverse};
   const result = empty(query,'match');
   const counts = new Map(index.areas.map(area=>[area,0]));

@@ -14,6 +14,14 @@ test('matches tracked assets, aliases, dependencies and executable callers', () 
   expect(resolveModel('tree/l4/flight-wire/FlightClientContract.tla')).toBe(resolveModel('FlightClientContract'));
   expect(findModels('FlightWireContract.tla')[0].admitted).toBe(false);
   expect(findModels('FlightWireContract.cfg')[0].properties).toContain('RoundTrip');
+  for (const name of ['FlightCollectionRowBoundary.tla', 'actual.cfg']) {
+    const current = 'conformance/flight/flight-collection-row-boundary/' + name;
+    for (const prefix of ['docs/support/', 'conformance/']) {
+      const old = prefix + 'flight-collection-row-boundary/' + name;
+      expect(resolveModel('model:' + old)).toBe(resolveModel(current));
+      expect(findModels(old)[0].aliases).not.toContain(old);
+    }
+  }
   expect(findModels('FlightWireContract')).toHaveLength(2);
 }, 20000);
 

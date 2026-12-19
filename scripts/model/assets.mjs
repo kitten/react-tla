@@ -132,14 +132,6 @@ function build() {
     const aliases = [path, basename(path), name, 'model:' + path];
     if (specifier) aliases.push(specifier);
     if (path.startsWith('tree/')) aliases.push(path.slice(5));
-    if (path === 'tree/l0/scheduler/ScheduleBoundary.tla') aliases.push('tree/l0/root-schedule/ScheduleBoundary.tla');
-    if (['FlightClientContract.tla', 'FlightServerContract.tla'].includes(basename(path))) {
-      aliases.push('tree/l4/flight-wire/' + basename(path));
-    }
-    if (role === 'collection') {
-      aliases.push('docs/support/flight-collection-row-boundary/' + basename(path),
-        'conformance/flight-collection-row-boundary/' + basename(path));
-    }
     const contract = contracts.get(m.path);
     const llps = m.llps.length ? m.llps : unique(imports.flatMap(item => item.llps));
     const expected = role === 'proof' ? 'inspect' : role === 'diagnostic' ? 'diagnostic'
@@ -175,12 +167,34 @@ function build() {
   return { rows, aliases };
 }
 
+// Accept earlier spellings at input boundaries only. A path advertised by
+// the catalogue must always point into the installed package.
+const moved = new Map([
+  ['tree/l0/root-schedule/ScheduleBoundary.tla', 'tree/l0/scheduler/ScheduleBoundary.tla'],
+  ['tree/l4/flight-wire/FlightClientContract.tla', 'tree/l4/flight-client/FlightClientContract.tla'],
+  ['tree/l4/flight-wire/FlightServerContract.tla', 'tree/l4/flight-server/FlightServerContract.tla'],
+]);
+for (const name of ['FlightCollectionRowBoundary.tla', 'actual.cfg']) {
+  for (const prefix of ['docs/support/', 'conformance/']) {
+    moved.set(prefix + 'flight-collection-row-boundary/' + name,
+      'conformance/flight/flight-collection-row-boundary/' + name);
+  }
+}
+
+export function canonicalModelKey(key) {
+  const prefix = key.startsWith('model:') ? 'model:' : '';
+  const path = key.slice(prefix.length).split('#',1)[0];
+  const current = moved.get(path);
+  return current ? prefix + current + key.slice(prefix.length + path.length) : key;
+}
+
 let inventory;
 export function modelCatalogue() {
   return structuredClone((inventory ??= build()).rows);
 }
 
 export function findModels(key) {
+  key = canonicalModelKey(key);
   const aliases = (inventory ??= build()).aliases;
   const matches = aliases.get(key) ?? (key.startsWith('model:') ? aliases.get(key.slice(6)) : undefined);
   return structuredClone(matches ?? []);

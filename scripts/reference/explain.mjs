@@ -1248,8 +1248,12 @@ export async function proofLookup(options = {}) {
     const entry = flightCases.get(key);
     const result = key === 'pin-refresh' && !options.workspace
       ? ['Flight  pin-refresh · R-157', ...flightComparison]
-      : [`Flight  ${key}  scripts/${entry.script}`, 'pnpm flight --describe ' + key,
-        'Checks  ' + Object.keys(entry.checks).join(', ')];
+      : [
+          'Flight  ' + key + '  ' + (options.workspace ? '' : 'Source checkout only · ') + 'scripts/' + entry.script,
+          'pnpm flight --describe ' + key,
+          'Checks  ' + Object.keys(entry.checks).join(', '),
+          ...(options.workspace ? [] : ['Explore  pnpm exec react-tla explain flight:' + key + ' --walk']),
+        ];
     if (!citations.has(key)) {
       result.push(...flightContext(key, models.get(key), rules, rulings), 'Unbound: no direct LLP recipe');
     }
@@ -1368,13 +1372,7 @@ export async function proofLookup(options = {}) {
       try { canonical = relative(realpathSync(root), realpathSync(join(root, file))) + '#' + property; }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
     }
-    // Accept original full-path selectors without opening a file at that path.
-    canonical = canonical
-      .replace(/^(?:docs\/support|conformance)\/flight-collection-row-boundary\/FlightCollectionRowBoundary\.tla#/,
-        'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#')
-      .replace(/^tree\/l0\/root-schedule\/ScheduleBoundary\.tla#/, 'tree/l0/scheduler/ScheduleBoundary.tla#')
-      .replace(/^tree\/l4\/flight-wire\/FlightClientContract\.tla#/, 'tree/l4/flight-client/FlightClientContract.tla#')
-      .replace(/^tree\/l4\/flight-wire\/FlightServerContract\.tla#/, 'tree/l4/flight-server/FlightServerContract.tla#');
+    canonical = canonicalModelKey(canonical);
 
     const matches = [];
     if (coverage.has(key)) matches.push({ kind: 'coverage', lines: coverage.get(key) });
@@ -1443,7 +1441,11 @@ export async function proofLookup(options = {}) {
       : matches[0].lines;
     const provenance = result.findIndex(line =>
       /^(?:Category|Contract source tag|  Non-DOCUMENTED provenance|  Source tag)  /.test(line));
-    return provenance < 0 ? result : result.toSpliced(provenance + 1, 0, provenanceNote);
+    const output = provenance < 0 ? result : result.toSpliced(provenance + 1, 0, provenanceNote);
+    if (options.workspace) return output;
+    // The Flight launcher and its repository scripts are checkout recipes.
+    return output.map(line => line.replace(/\bpnpm (?:flight\b|exec vitest run scripts\/flight\/)/g,
+      'Source checkout only · $&'));
   }
 
   const checkProof = checkProofIndex(docs, { validateFixtures: true });
@@ -1456,7 +1458,7 @@ export async function proofLookup(options = {}) {
     if (near.length) message.push(`Did you mean: ${near.join(', ')}?`);
     return [...message, keyKinds].join('\n');
   };
-  const { modelCatalogue } = await import('../model/assets.mjs');
+  const { modelCatalogue, canonicalModelKey } = await import('../model/assets.mjs');
   bindNavigation(lookup, {modelCatalogue,editDistance,categoryAliases,categoryNames,docs,rules,rows,categories,coverage,catalogue,specs,tlaByName,dependencies,
     operatorPremises,checkProof,flightCases,citations,lines,table,local,evidence,retired,guides,operatorEntries,
     configs:path => readCfgMeta(path,cfgCache).constants,

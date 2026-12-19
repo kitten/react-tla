@@ -264,25 +264,25 @@ test('coverage offers only the checks linked from the gap and keeps the scope vi
   expect(replays('G61')).toEqual(['Replay  pnpm check devtools-backend', 'Replay  pnpm check devtools-socket']);
   expect(lookup('G61')).toContain("Proof  pnpm exec react-tla explain '0328#b18'");
   expect(lookup('G160')).toContain('Scope  The general partition claim remains open.');
-  expect(replays('G160')).toContain('Replay  pnpm flight length-frame-source --mode production');
+  expect(replays('G160')).toContain('Replay  Source checkout only · pnpm flight length-frame-source --mode production');
   expect(lookup('G168')).toContain('Gap  G168 · flight · closed');
-  expect(replays('G168')).not.toContain('Replay  pnpm flight date-keys --mode production');
+  expect(replays('G168')).not.toContain('Replay  Source checkout only · pnpm flight date-keys --mode production');
   expect(lookup('G203')).toContain("Proof  pnpm exec react-tla explain '0133#b9'");
-  expect(replays('G203')).toEqual(['Replay  pnpm flight date-keys --mode production']);
+  expect(replays('G203')).toEqual(['Replay  Source checkout only · pnpm flight date-keys --mode production']);
   for (const id of ['G164', 'G175']) {
     expect(replays(id)).toEqual([
-      'Replay  pnpm flight binary-mixed --mode production',
-      'Replay  pnpm flight binary-current --mode production',
+      'Replay  Source checkout only · pnpm flight binary-mixed --mode production',
+      'Replay  Source checkout only · pnpm flight binary-current --mode production',
     ]);
   }
-  expect(lookup('0293#b4')).toContain('Launcher  pnpm flight binary-current --mode production');
+  expect(lookup('0293#b4')).toContain('Launcher  Source checkout only · pnpm flight binary-current --mode production');
   expect(lookup('0293#b4')).toContain('Prose-only: no configured property');
   expect(lookup('useDebugValue')).toContain('  Gap  pnpm exec react-tla explain G38');
   expect(replays('G38')).toEqual(['Replay  pnpm check --only l0/hook-dispatch/DebugValue.cfg']);
   expect(replays('G5')).toEqual([]);
   expect(replays('G43')).toContain("Replay  pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs -t 'compiler plugin'");
   expect(replays('G76')).toContain('Replay  pnpm exec vitest run tree/l3/hydration-entry/entry.test.mjs');
-  expect(replays('G168')).toContain("Replay  pnpm exec vitest run scripts/flight/residuals/check.test.mjs -t 'flight residual date'");
+  expect(replays('G168')).toContain("Replay  Source checkout only · pnpm exec vitest run scripts/flight/residuals/check.test.mjs -t 'flight residual date'");
   expect(replays('G170').filter(line => line.includes('vitest run'))).toHaveLength(4);
 });
 
@@ -367,8 +367,8 @@ test('explain joins exact keys without merging owners, profiles or evidence runs
   expect(suites('0400#b2')).toEqual(['Suite  pnpm check devtools']);
   expect(suites('0328#b18')).toEqual(['Suite  pnpm check devtools-socket']);
   expect(suites('TraceBackendSession#Inspections')).toEqual(['Suite  pnpm check devtools-backend']);
-  expect(lookup('TraceRenderService#StableReads')).toContain('    Launcher  pnpm flight render-service --mode production');
-  expect(lookup('0300#b6')).toContain('    Launcher  pnpm flight action-result --mode development -- release .');
+  expect(lookup('TraceRenderService#StableReads')).toContain('    Launcher  Source checkout only · pnpm flight render-service --mode production');
+  expect(lookup('0300#b6')).toContain('    Launcher  Source checkout only · pnpm flight action-result --mode development -- release .');
   const help = spawnSync(process.execPath, ['scripts/check-suite.mjs', '--help'], { encoding: 'utf8' });
   expect(help.status).toBe(0);
   const registered = /^Suites: (.+)\.$/m.exec(help.stdout)[1].split(', ');
@@ -379,7 +379,7 @@ test('explain joins exact keys without merging owners, profiles or evidence runs
     const [id, , configs] = row.split('\t');
     if (!configs?.includes('.trace.cfg')) continue;
     if (id.startsWith('tree/l4/flight-')) {
-      expect(lookup(id), id).toContainEqual(expect.stringMatching(/^    Launcher  pnpm flight /));
+      expect(lookup(id), id).toContainEqual(expect.stringMatching(/^    Launcher  Source checkout only · pnpm flight /));
     }
     if (id.startsWith('tree/addons/devtools/')) {
       expect(suites(id), id).toHaveLength(1);
@@ -547,6 +547,10 @@ test('explain separates LLP evidence, archived names and direct Flight recipes',
   expect(lookup('0193#b1')).toContain('Cited  llp/0188-flight-dense-promise-alias.explainer.md#historical-source-replay');
   expect(lookup('0188#b1').join('\n')).toContain('d5a96215^ at ');
   const historical = lookup('action-result').join('\n');
+  expect(historical).toContain('Flight  action-result  Source checkout only · scripts/flight/replies/action-result.mjs');
+  expect(historical).toContain('Source checkout only · pnpm flight --describe action-result');
+  expect(historical).toContain('pnpm exec react-tla explain flight:action-result --walk');
+  expect(workspaceLookup('action-result')).toContain('pnpm flight --describe action-result');
   expect(historical).toMatch(/9f29778a at .*f732f2ad70f3[\s\S]*Historical name matches only/);
   expect(historical).toMatch(/Recipe  llp\/0300-[\s\S]*Separate model runs for LLP 0300[\s\S]*FlightActionResult.cfg[\s\S]*Historical name matches only/);
   const archivedOnly = lookup('binary-retained-path').join('\n');
