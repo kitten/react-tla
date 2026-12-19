@@ -187,6 +187,8 @@ both first-grant groups before the opposing rows, all publication
 before pipe, EOF before any observation, and joint service when
 the Promise result is published between the item and close.
 
+See [capture evidence](0188-flight-dense-promise-alias.explainer.md#historical-source-replay) for the earlier pin.
+
 `Flight case: joint-root-source`.
 
 The public source driver produced each exact word twice, with pipe

@@ -66,7 +66,8 @@ export async function compare(before, after, probes) {
     const left = await old.load(target.default), right = await next.load(target.default);
     for (const name of Object.keys(left)) if (typeof right[name] !== typeof left[name]) errors.push('Missing export '+key+' '+name);
   }
-  const commands = [['--help'],['check','--help'],['explain','--help'],['conformance','--help'],
+  const commands = [[],['-h'],['explain','-h'],['check','-h'],['conformance','-h'],['compare-flight','-h'],
+    ['lookup','useId'],['search','RSC'],['explain','--json','useState'],['--help'],['check','--help'],['explain','--help'],['conformance','--help'],
     ['compare-flight','--help'],['explain'],['explain','--invalid'],['check','--bad-option']];
   for (const args of commands) {
     const a=old.cli(args), b=next.cli(args);
@@ -108,6 +109,7 @@ export async function compare(before, after, probes) {
     if (!fresh?.length) {errors.push('Lost key '+key);continue;}
     if (isDeepStrictEqual(lines,fresh)) unchanged++;
     else {
+      for (const line of lines) if (line.startsWith('Cited  ') && !fresh.includes(line)) errors.push('Lost citation '+key+' '+line);
       const now = fields(fresh);
       for (const label of fields(lines)) if (!now.has(label)) changed.set(label,key);
     }

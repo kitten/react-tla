@@ -175,6 +175,8 @@ pnpm --config.verify-deps-before-run=false --offline flight metadata-ledger-sour
 pnpm --config.verify-deps-before-run=false --offline flight metadata-ledger-bound -- <new-report-dir> <everystate-binary>
 ```
 
+See [capture evidence](0188-flight-dense-promise-alias.explainer.md#historical-source-replay) for the earlier pin.
+
 `Flight case: metadata-ledger-source`.
 
 Eight captures passed 128 public replays with row and bytewise delivery,

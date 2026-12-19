@@ -177,6 +177,8 @@ delivery with all demands after clean EOF. The floating words are
 EOF, callback readiness and count, ordered shape, labels, handles,
 and both outer and inner identity partitions are checked.
 
+See [capture evidence](0188-flight-dense-promise-alias.explainer.md#historical-source-replay) for the earlier pin.
+
 `Flight case: addressable-dag-source`. They were
 `4efafce0e79b820c42df284119c95118f525ee57735ddfdcdd34d0b8fd2cf5dc`
 for the server and

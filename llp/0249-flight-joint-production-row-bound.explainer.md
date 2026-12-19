@@ -304,7 +304,9 @@ pnpm check --only FlightJointProduction --timings
 Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
 The historical `f732f2ad70f3` replay regenerates the same table rows
-with an archived entry-point name in the generator comment. `Flight case: joint-production-source`.
+with an archived entry-point name in the generator comment. See [capture evidence](0188-flight-dense-promise-alias.explainer.md#historical-source-replay) for the earlier pin.
+
+`Flight case: joint-production-source`.
 
 The four six-row words use 299–325 UTF-8 bytes and have two programs
 with 33 partitions each. The 48 ten-row words use 357–383 bytes and
