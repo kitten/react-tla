@@ -281,7 +281,7 @@ A subscribe adapter cannot stop unrelated writers or guarantee a
 transaction across arbitrary yields. The repair observed here does
 not establish immediate freshness or an unconditional progress bound.
 
-The [store seal probe](../scripts/store-seal/probe.mjs) uses a mutation
+The store seal probe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/store-seal/probe.mjs`) uses a mutation
 renderer and an already mounted primary with two `useSyncExternalStore`
 readers. It changes the getter identities for the target render so
 unchanged snapshots still participate in review. At the pin
@@ -312,7 +312,7 @@ payload on the same primary. A second commit publishes `[v1, v1]`. The
 counterexample concerns freshness of the first publication. It gives
 no React bug or documentation finding under these premises.
 
-The [trace check](../scripts/store-seal/store-seal.test.mjs) also
+The trace check ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/store-seal/store-seal.test.mjs`) also
 offers the observed first target frame to the joint actions. StoreCut
 accepts the prefix through Seal, disables Write there and cannot publish
 that pair with the observed live token. CompositionResource has no
@@ -362,7 +362,7 @@ that altered receipt as evidence of fulfillment would be a model error.
 
 ## Verification and completion
 
-Run the [store seal tests](../scripts/store-seal/store-seal.test.mjs)
+Run the store seal tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/store-seal/store-seal.test.mjs`)
 against the prepared pin build and locked release packages:
 
 ```sh

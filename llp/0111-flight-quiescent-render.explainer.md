@@ -115,6 +115,7 @@ inputs. Service must allow owed work to finish, not fix the order of
 earlier delivery, reveals, fallbacks or commits. There is no claim of
 progress under indefinite starvation or a claim about intermediate trees.
 
+<a id="b5"></a>
 ### B5: Certify the R-088 primary tree on the pinned DOM path
 
 Prose-only. This is the concrete B1–B4 witness for the non-hydrating

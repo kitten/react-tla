@@ -1,4 +1,4 @@
-// LLP 0112 B11. Run only the Q69 everystate checks and isolated controls.
+// LLP 0112 B11. Run only the bounded everystate checks and isolated controls.
 import assert from 'node:assert/strict';
 import {mkdirSync, readFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';

@@ -186,10 +186,10 @@ Repeat with the desired source (`main` or `release`), matching
 require complete trace matches through explicit actions, which use
 zero budget and bypass `Tick`. Acceptance means reaching the
 deliberately false end condition. The modified snapshot observation
-is rejected. The [current-pin](../conformance/reports/grey-box-bd1b10d8245d-development.json)
-and [release](../conformance/reports/black-box-19.3.1-development.json)
+is rejected. The current-pin ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/grey-box-bd1b10d8245d-development.json`)
+and release ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/black-box-19.3.1-development.json`)
 reports pass in both modes and hosts. The cited source revision has
-separate [archived results](../conformance/reports/grey-box-f732f2ad70f3-development.json).
+separate archived results ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/grey-box-f732f2ad70f3-development.json`).
 
 For a library consuming these lifecycles, the checked caller and
 replayed traces support the recorded publication and callback

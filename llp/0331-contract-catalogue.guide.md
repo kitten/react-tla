@@ -205,7 +205,7 @@ for the instance and the neutral unmount trace.
 
 ## Standard consumer environments and class-selection module
 
-Alongside the twenty-three public contracts, sixteen reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). Package exports exports them under `react-tla/environments/*.tla`.
+Alongside the twenty-nine public contracts, sixteen reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). The package exports them under `react-tla/environments/*.tla`.
 
 For queue traces, use `UpdateQueueClassSelection`. A direct instance of
 `UpdateQueueEnvironment` in the pristine trace module triggers a
@@ -231,8 +231,8 @@ For an interruptible reservation use class selection.
 
 ## Verification
 
-Automated checks in [contract-catalogue.test.mjs](../scripts/contract-catalogue.test.mjs)
-and [public-contracts.test.mjs](../scripts/public-contracts.test.mjs) verify that:
+Automated checks in contract-catalogue.test.mjs ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/contract-catalogue.test.mjs`)
+and public-contracts.test.mjs ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/public-contracts.test.mjs`) verify that:
 
 - Every real `*Contract.tla` file under `public/contracts/` and `tree/` has an entry in both
   [contract-catalogue.json](../public/contract-catalogue.json)
@@ -241,7 +241,7 @@ and [public-contracts.test.mjs](../scripts/public-contracts.test.mjs) verify tha
 - Every listed callable relation exists as a TLA+ operator definition in its module.
 - Every premise anchor resolves in its target LLP.
 - Every column of the prose table agrees with `contract-catalogue.json`.
-- For all twenty-three public contracts, `operatorSignatures` and `nonGuarantees` in `contract-catalogue.json` agree with both the TLA+ operator definitions in `public/contracts/` and the exclusions and signatures table above.
+- For all twenty-nine public contracts, `operatorSignatures` and `nonGuarantees` in `contract-catalogue.json` agree with both the TLA+ operator definitions in `public/contracts/` and the exclusions and signatures table above.
 - An uncatalogued contract file fails the check.
 
 ## Consumer capability index

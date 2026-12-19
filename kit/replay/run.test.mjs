@@ -573,7 +573,7 @@ for await (const line of createInterface({ input: process.stdin })) {
     expect(savedDrained.summary.projection).toBe('drained');
     expect(savedDrained.reports[0].projection).toBe('drained');
 
-    // 2c. --projection drained still catches wrong drained value AND still enforces Q84 version matching.
+    // 2c. --projection drained still catches wrong drained value AND still enforces version matching.
     const prevBreak = process.env.ALT_BREAK_DRAIN;
     process.env.ALT_BREAK_DRAIN = '1';
     try {

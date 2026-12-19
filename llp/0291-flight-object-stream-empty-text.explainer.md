@@ -132,7 +132,7 @@ matched both LLP 0263 webpack Node development bundle digests. The
 selected checker run passed four configurations and all 18 declared
 controls. Reference and pairing checks passed.
 
-The [public probe](../scripts/flight/object-streams/object-stream-empty-text.mjs)
+The public probe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/object-streams/object-stream-empty-text.mjs`)
 crosses the two authored suffixes, two Blob placements and Writable
 high-water marks 1 and 65,536. Each word is replayed with default
 demand from root exposure or first demand after EOF, using whole

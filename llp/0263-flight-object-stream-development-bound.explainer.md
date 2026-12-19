@@ -41,9 +41,9 @@ can precede both head readiness and the close job.
 [LLP 0163 B7 and its development proof](0163-flight-stream-ready-successors.explainer.md#development-proof-for-osr-d)
 give the source correspondence at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The
-[performance-track patch](../patches/0001-enable-scheduling-profiler.patch)
+performance-track patch ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `patches/0001-enable-scheduling-profiler.patch`)
 accounts for the observed absence of timing D. The
-[public probe](../scripts/flight/object-streams/object-stream-delivery.mjs)
+public probe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/object-streams/object-stream-delivery.mjs`)
 uses only authored native values and public Flight APIs for capture
 and replays captured bytes in order.
 

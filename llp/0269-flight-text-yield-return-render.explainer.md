@@ -186,7 +186,7 @@ post-EOF submission witness. The reordered-submission fault runs
 on the last profile of each mode (`text` and `b18-text`) and violates
 `SubmissionOrder`. Evidence revision `9637fccc` for `Flight case: demand-render`.
 
-The [pinned renderer replay](../conformance/flight/flight-demand-render/replay.mjs)
+The pinned renderer replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-demand-render/replay.mjs`)
 passed 108 direct-text and 72 record-yield cases. The nine policies
 cover full and prefix root capture, intermediate demand, pending
 terminal after the writer, all-fast demand at C and after EOF,

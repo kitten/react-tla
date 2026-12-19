@@ -6,10 +6,8 @@
 
 ## Intent and status
 
-**Coverage.** Source and hand arguments explain the proposed behaviour.
-Checked credit is limited to the properties and bounds in the cited model
-evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open beyond the checked profiles.
+**Coverage.** Only the cited finite profiles earn checked credit. See the
+[scope of the source arguments](0099-flight-wire-value-eof.explainer.md#intent-and-status).
 
 Extend [LLP 0121](0121-flight-split-late-debug.explainer.md) to a
 console-only Promise whose halt job wins. The debug endpoint transmits an
@@ -212,8 +210,8 @@ readiness is independent of diagnostic demand. The B6 trace checks only its name
 
 ## Model
 
-See the [checker](../scripts/flight/split-stream/split-debug-halt.mjs) and
-[external bounds](../scripts/flight/split-stream/bounds/split-debug-halt.bounds.json).
+See the checker ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/split-stream/split-debug-halt.mjs`) and
+external bounds ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/split-stream/bounds/split-debug-halt.bounds.json`).
 
 ## Rulings
 

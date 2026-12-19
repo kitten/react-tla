@@ -119,7 +119,7 @@ try {
       const errors = { messages, details: scope.errorDetails, empty: scope.emptyError, stack: scope.stackFilter };
       if (errorByMode.has(mode)) assert.deepEqual(errors, errorByMode.get(mode));
       else errorByMode.set(mode, errors);
-      console.log(`PASS ${name} Q54 Error-as-data observations`);
+      console.log(`PASS ${name} Error-as-data observations`);
       values ??= authored;
       assert.deepEqual(authored, values);
       const words = observations.map(({ name, steps, finalHTML, commitHistory }) => ({

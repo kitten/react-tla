@@ -54,6 +54,7 @@ TLA public/contracts/StrictModeContract.tla#PublicOrder
 
 TLA tree/l0/strict-mode/StrictMode.tla#OrderRefines
 
+<a id="b4"></a>
 ### B4: Upward Strict Mode composition with RenderCommitContract and ReconcilerContract
 
 `StrictModeReconcilerComposition.tla` composes `StrictModeContract` upward with
@@ -75,6 +76,7 @@ TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#StrictModeContractAgr
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#DoubleRenderAndReplayAddNoPublication
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#RefinesRenderCommitAndReconciler
 
+<a id="b5"></a>
 ### B5: Account for store writes between cleanup and the second setup
 
 On a development Strict Mode mount, a subscription can be absent between

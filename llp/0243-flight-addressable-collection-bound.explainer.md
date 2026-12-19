@@ -86,7 +86,7 @@ records the configured model run, independent fault controls and positive
 replays with observation controls.
 
 The public runner requires the
-[historical artifact manifest](../conformance/flight/flight-date-roundtrip/pin.json)
+historical artifact manifest ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`)
 for React `f732f2ad70f3`. Reproduce the recorded replay from the
 repository archive before the pin refresh (`d5a96215^`) with a
 manifest-matching build. The focused model check runs from the current
@@ -96,9 +96,9 @@ checkout independently of that build.
 
 ## Addressable collection measurements
 
-For the revised `7261c7d` family use [graphs and controls](../conformance/flight/flight-addressable-collection-row/check.mjs),
-[words](../conformance/flight/flight-addressable-collection-row/words.mjs) and
-[replay](../conformance/flight/flight-addressable-collection-row/replay.mjs).
+For the revised `7261c7d` family use graphs and controls ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-addressable-collection-row/check.mjs`),
+words ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-addressable-collection-row/words.mjs`) and
+replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-addressable-collection-row/replay.mjs`).
 The replay requires a source checkout matching the sealed historical
 manifest. See [the pin procedure](0133-flight-date-symbol.explainer.md#sealed-replays).
 The proposal below records the tested scope. The ruling above governs.
@@ -142,7 +142,7 @@ The aggregate SHA-256 of the 312 lowercase per-word SHA-256s in runner
 order, each followed by LF, is
 `d66b2bba349d3b2dab0c60a1dce52076de62612a4df4801000884576daf7adde`.
 The replay verifies the build stamps and resolved production bundle hashes
-against the existing [pin manifest](../conformance/flight/flight-date-roundtrip/pin.json).
+against the existing pin manifest ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`).
 
 ### Proposed exact checked-bound ruling
 

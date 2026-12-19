@@ -571,7 +571,7 @@ test('commit errors disclose the separate caller, semantics and limits', () => {
   }
 });
 
-test('explain supports Q85 API names, rulings, and Module#Operator (read-only, no new flags)', async () => {
+test('explain supports API names, rulings, and Module#Operator (read-only, no new flags)', async () => {
   const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
 
   // API name: useState maps to multiple rules of the same kind and prints them all.

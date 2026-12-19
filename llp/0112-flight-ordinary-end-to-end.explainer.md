@@ -1448,6 +1448,7 @@ versus `2,1`. A premature root and a premature EOF are rejected (exit
 20). A separately labeled 14-observation model witness covers late pipe,
 coalesced input, EOF before demand, and right commit before left.
 
+<a id="b15"></a>
 ### B15: Exhaust captured Promise reuse with one bit ledger
 
 The B9–B10 source derivations fix the producer, its two model writers

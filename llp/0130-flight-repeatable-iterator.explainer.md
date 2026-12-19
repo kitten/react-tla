@@ -6,10 +6,8 @@
 
 ## Intent and status
 
-**Coverage.** Source and hand arguments explain the proposed behaviour.
-Checked credit is limited to the properties and bounds in the cited model
-evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open beyond the checked profiles.
+**Coverage.** Only the cited finite profiles earn checked credit. See the
+[scope of the source arguments](0099-flight-wire-value-eof.explainer.md#intent-and-status).
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, extend the
 successful ordinary producer of [LLP 0126](0126-flight-iterator-producer.explainer.md)

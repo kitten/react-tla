@@ -409,7 +409,7 @@ Everystate 0.4.7 rejected all twenty-three controls through the named checks.
   seen reader. The last fault reaches fair terminal stutter with an
   unsatisfied seen obligation.
 
-The [source probes](../scripts/composition-attempt.test.mjs) check four runs
+The source probes ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/composition-attempt.test.mjs`) check four runs
 across the pin and release. They observe memo skip, ordinary equal-event
 entry with no host change and an ordinary hook rerender. A yielded
 StrictMode transition publishes on continuation without more target calls.

@@ -282,7 +282,7 @@ describe('library replay helper', () => {
     expect(staleFrameResult.reason).toContain('Invariant ReplaySelectors is violated');
   });
 
-  test('Q84: rejects missing, padded, or different React versions even if expectedReactVersion is passed', () => {
+  test('rejects missing, padded, or different React versions even if expectedReactVersion is passed', () => {
     let called = 0;
     const spyChecker = (...args) => {
       called += 1;
@@ -705,7 +705,7 @@ describe('Plan B4: replayWordTrace consumer helper', () => {
     expect(weakFault.reason).toContain('did not violate RevealRequiresReady');
   });
 
-  test('Q84: reports loadedReactVersion vs expectedReactVersion and rejects mismatches even if expectedReactVersion is passed', () => {
+  test('reports loadedReactVersion vs expectedReactVersion and rejects mismatches even if expectedReactVersion is passed', () => {
     let called = 0;
     const spyChecker = (...args) => {
       called += 1;

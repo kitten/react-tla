@@ -6,10 +6,8 @@
 
 ## Intent and status
 
-**Coverage.** Source and hand arguments explain the proposed behaviour.
-Checked credit is limited to the properties and bounds in the cited model
-evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open beyond the checked profiles.
+**Coverage.** Only the cited finite profiles earn checked credit. See the
+[scope of the source arguments](0099-flight-wire-value-eof.explainer.md#intent-and-status).
 
 Compose result ownership with complete delivery and observation without
 identifying producer settlement, server publication, client receipt, local
@@ -902,9 +900,9 @@ observation word in memory and asserts that the checker reports
 
 | Module and replay script | Generated inputs | Existing negative replay variants |
 | --- | --- | --- |
-| `TraceFlightServer` · [`pnpm flight server`](../scripts/flight/sessions/server.mjs) | [Server harness](../harness/flight/flight-server.mjs) public words from release and pin in development and production, plus pinned work words. The script defines `Observations` and `Internal`, which the config binds to `Words` and `Grey`. | `reject-truncated`, `reject-unregistered-work-value` |
-| `TraceFlightClient` · [`pnpm flight client`](../scripts/flight/sessions/client.mjs) | [Client harness](../harness/flight/flight-client.mjs) fixture steps from release and pin in both modes. The script defines `Words` from projected public steps or pinned work steps with chunk stages, and sets `Grey` for work replay. | `reject-missing-end`, `reject-premature-result`, `reject-premature-stage`, `reject-row-labeled-read`, `reject-row-labeled-continuation` |
-| `TraceFlightWire` · [`pnpm flight wire`](../scripts/flight/values/wire.mjs) | [Wire harness](../harness/flight/flight-wire.mjs) authored tokens and observations from release and pin in both modes and both delivery orders. The script defines the token domain and replay words, adding hidden reservation and publication steps. | `reject-early-prefix-result`, `reject-missing-end` |
+| `TraceFlightServer` · `pnpm flight server` ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/sessions/server.mjs`) | [Server harness](../harness/flight/flight-server.mjs) public words from release and pin in development and production, plus pinned work words. The script defines `Observations` and `Internal`, which the config binds to `Words` and `Grey`. | `reject-truncated`, `reject-unregistered-work-value` |
+| `TraceFlightClient` · `pnpm flight client` ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/sessions/client.mjs`) | [Client harness](../harness/flight/flight-client.mjs) fixture steps from release and pin in both modes. The script defines `Words` from projected public steps or pinned work steps with chunk stages, and sets `Grey` for work replay. | `reject-missing-end`, `reject-premature-result`, `reject-premature-stage`, `reject-row-labeled-read`, `reject-row-labeled-continuation` |
+| `TraceFlightWire` · `pnpm flight wire` ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/values/wire.mjs`) | [Wire harness](../harness/flight/flight-wire.mjs) authored tokens and observations from release and pin in both modes and both delivery orders. The script defines the token domain and replay words, adding hidden reservation and publication steps. | `reject-early-prefix-result`, `reject-missing-end` |
 
 The replay entries describe existing coverage. The verification run
 for this change was limited to the abstract lifecycle checks above.

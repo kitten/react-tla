@@ -476,7 +476,7 @@ TLA tree/l1/concurrent-updates/ConcurrentUpdatesClassSelectionRefinement.tla#Ref
 - B1 and B4, TESTED. `Test ReactHooksWithNoopRenderer-test.js "resumes after an interruption"`
   and `Test ReactHooksWithNoopRenderer-test.js "discards render phase updates if something suspends, but not other updates in the same component"`.
 - B2, DERIVED. @ref LLP 0003#invariant-catalogue and R-002–R-003.
-- B2, OBSERVED (idle removal and rebase). See the [frame tests](../kit/observed-frames.test.mjs),
+- B2, OBSERVED (idle removal and rebase). See the frame tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `kit/observed-frames.test.mjs`),
   `Source packages/react-reconciler/src/ReactFiberHooks.js:3689@bd1b10d8245d` and
   `Source packages/react-reconciler/src/ReactFiberHooks.js:3782@bd1b10d8245d`.
 - B2, COMMENTED (finished identity no-ops). `Source packages/react-reconciler/src/ReactFiberHooks.js:1601@bd1b10d8245d`.
@@ -880,7 +880,7 @@ conformance fixtures drive only `useState`.
 
 MODEL-CORRECTION in the trace adapter's public submission limit.
 A [queue trace](../tree/l0/update-queue/TraceUpdateQueue.tla) can consume more setter calls
-than the length of the driving word. See the [source-checkout regression](../kit/replay/queue-five.test.mjs).
+than the length of the driving word. See the source-checkout regression ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `kit/replay/queue-five.test.mjs`).
 At transition position zero,
 `transition-a/urgent-adjust/transition-b/urgent/transition-a` publishes
 the empty string, 2, 42 and 13452 on both production mutation hosts.

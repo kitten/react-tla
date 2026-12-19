@@ -81,6 +81,7 @@ and the word can include reads after end.
 
 TLA tree/l4/flight-client/TraceFlightClient.tla#Replay
 
+<a id="b6"></a>
 ### B6: Flight client bridge to Suspense, transitions, and error boundaries
 
 `FlightSuspenseBridge.tla` bridges `FlightClientContract` (L4) to

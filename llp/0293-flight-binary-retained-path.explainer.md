@@ -138,8 +138,8 @@ Row 52 and all-order coverage remain open.
 
 ## Verification and completion
 
-The [runner](../scripts/flight/blobs/binary-retained-path.mjs) checks
-the lockfile, the [existing artifact manifest](../conformance/flight/flight-date-roundtrip/pin.json),
+The runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/blobs/binary-retained-path.mjs`) checks
+the lockfile, the existing artifact manifest ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`),
 the two build stamps and the pinned source checkout. The manifest
 requires React `f732f2ad70f3`. Evidence revision `d5a96215^`.
 

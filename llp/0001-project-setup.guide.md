@@ -8,6 +8,16 @@
 
 Set up the checker, React builds and adapter entry points.
 
+## Reading source evidence
+
+A link labelled **source checkout** identifies a file relative to the
+react-tla revision stamped in `react-tla.sha`. A citation to an earlier
+revision belongs to that revision. Source tests, instrumented builds and
+raw reports require that checkout. For installed results, start with the
+[verification summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
+and use `pnpm exec react-tla explain` with the rule or property key. The
+reported bounds and premises limit what each result establishes.
+
 ## Workspace
 
 Consumers need Node 22 or newer. For repository tests use Node 22.12+, 24 or 26+
@@ -110,7 +120,7 @@ Check the installed surface with
 
 Run `pnpm build react` with Corepack and Java available. The script fetches
 the commit in [react.sha](../react.sha) under `.react/source`, applies the
-[profiling flag patch](../patches/0001-enable-scheduling-profiler.patch),
+profiling flag patch ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `patches/0001-enable-scheduling-profiler.patch`),
 and builds the targeted Node bundles for React, client and server JSX,
 the reconciler and its constants, and the scheduler and its mock.
 It also builds the pinned test
@@ -333,7 +343,7 @@ and any outstanding attribution questions with the relevant evidence.
 | --- | --- |
 | Hand-written contracts, models, explainers and tooling | Follow the [LLP index](../README.md#llp-index), file history and cited sources. Credit [prior work](../conformance/source-index.md#prior-art) separately from dependencies. |
 | Generated artifacts | Follow the generator header to its input, for example [UpdateQueue](../tree/l0/update-queue/UpdateQueue.tla) to [updateQueue.ts](../tree/l0/update-queue/updateQueue.ts). Trace records come from [the schema generator](../harness/trace/generate-trace-types.mjs). |
-| React code, excerpts, probes and patches | Check the cited commit in the [source index](../conformance/source-index.md), the [patch](../patches/0001-enable-scheduling-profiler.patch) and the [release manifest](../harness/package.json). Follow the separate [React Native sources](../conformance/react-native-source-index.md) for Fabric. |
+| React code, excerpts, probes and patches | Check the cited commit in the [source index](../conformance/source-index.md), the patch ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `patches/0001-enable-scheduling-profiler.patch`) and the [release manifest](../harness/package.json). Follow the separate [React Native sources](../conformance/react-native-source-index.md) for Fabric. |
 | Quotations, tests and fixtures | Follow the [documentation](../conformance/docs-index.md) and [test](../conformance/test-index.md) indexes. Identify any copied text or adapted case separately from a newly authored scenario. |
 | Recorded traces, reports and archived programs | Check the observer, fixture, original checkout, subject and run in the [evidence index](../README.md#proof-evidence) and owning LLP. Keep missing provenance explicit, including the [decoded convergence manifest](0162-flight-final-tree-lift.explainer.md#verification-and-completion). |
 

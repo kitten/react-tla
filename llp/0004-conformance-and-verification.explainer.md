@@ -296,7 +296,7 @@ limit the fixture space remain visible in the property table.
 | TraceLengthFrame | `pnpm flight length-frame-source` checks [five partitioned decoder words](0175-flight-length-row-framing.explainer.md#b6) and [two producer captures](0180-flight-empty-placement.explainer.md#b9) against the parser and owner properties. |
 | SelectorStore and CacheRouter (compiler) | `pnpm check libraries` uses `tree/l5/library-contracts/check.mjs` and `replay.mjs` to generate four 17-event selector words and eight 18-event router words at the pin. R-163 records the concrete replay evidence and controls. |
 
-See the [strict reports](../conformance/reports) for the concrete
+See the strict reports ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports`) for the concrete
 case IDs, status, grade and variant. Template `NeverAccepted`
 operators encode reachability of the requested observation, so the
 positive check expects that operator to be violated. The two Flight

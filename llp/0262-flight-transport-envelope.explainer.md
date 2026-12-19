@@ -207,7 +207,7 @@ It checks all four source and mode combinations. The six pin cases
 require the current Flight stamp. The six release cases use the
 published packages.
 
-The [pin production observations](../conformance/flight/residuals-pin-production.ndjson)
+The pin production observations ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/residuals-pin-production.ndjson`)
 record the capture hashes, the terminal effect of the delivered bytes
 and each schedule's serviced results. A short program can stop before
 reading the terminal, so its answer can be `none` even when the effect

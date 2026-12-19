@@ -1,4 +1,4 @@
-// Q69 checks for LLPs 0156 B40 and 0157 B23.
+// bounded checks for LLPs 0156 B40 and 0157 B23.
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

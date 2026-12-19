@@ -6,10 +6,8 @@
 
 ## Intent and status
 
-**Coverage.** Source and hand arguments explain the proposed behaviour.
-Checked credit is limited to the properties and bounds in the cited model
-evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open beyond the checked profiles.
+**Coverage.** Only the cited finite profiles earn checked credit. See the
+[scope of the source arguments](0099-flight-wire-value-eof.explainer.md#intent-and-status).
 
 Use one completion interface for ordinary text and binary definitions,
 direct values, and outlined constructor inputs. The source argument is
@@ -315,7 +313,7 @@ waiver is used for File name or lastModified. Decoded convergence governs the se
 Run `pnpm flight value-arrival` at `bd1b10d8245d`. Each of 82 combinations
 of word, stopping point and demand time runs on the stock and instrumented
 clients. Both must agree on root status, demand count and outcome.
-The [runner](../scripts/flight/values/value-arrival.mjs) checks 431 samples
+The runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/values/value-arrival.mjs`) checks 431 samples
 and compares 89 distinct loop passes to [Iter](0175-flight-length-row-framing.explainer.md#b6).
 Early publication, duplicate notification, dispatch at the empty comma
 and early fulfillment of the blocked read violate RowDependency. Mistaking

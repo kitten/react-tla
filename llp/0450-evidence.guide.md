@@ -174,8 +174,8 @@ which observations to credit separately, following [R-379](#r-379).
 | Identical tampered encoding | The intended change disappeared. Use [tagged values](#value-alphabet) and check the encoded words differ. |
 | Unmatched replay | Credit only mapped observations. Reconcile each named field against the model, observer and actual capture. |
 
-The [consumer test](../scripts/evidence.test.mjs) separates file, configuration,
-property, copy and corruption errors. The [joint tests](../scripts/joint-consumer.test.mjs)
+The consumer test ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/evidence.test.mjs`) separates file, configuration,
+property, copy and corruption errors. The joint tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/joint-consumer.test.mjs`)
 distinguish a changed observer from a second bound. The
 [store example](../scripts/check-store-consumer.mjs) requires a clean
 manifest. An unresolved notice about an arbitrary combination remains

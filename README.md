@@ -885,7 +885,7 @@ configured profile in the run records for
 For the three UpdateQueue profiles, the pin refresh counts supersede the baseline counts under [R-158](llp/0010-update-queue.explainer.md#r-158).
 
 For a replay, use the arguments, checkout and pin in the owning LLP’s
-verification section. For a gate result, find the [report](conformance/reports/)
+verification section. For a gate result, find the report ([source checkout](llp/0001-project-setup.guide.md#reading-source-evidence) `conformance/reports`)
 for that React revision or release and build mode. See [LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report).
 Follow each R-number to the [rulings](llp/0003-sources-and-rulings.explainer.md#category-counts).
 

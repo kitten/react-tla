@@ -1,4 +1,4 @@
-// LLP 0149 finite Q69 checks. No pressure-cut probes or reachability witnesses.
+// LLP 0149 finite bounded checks. No pressure-cut probes or reachability witnesses.
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

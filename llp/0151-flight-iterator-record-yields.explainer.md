@@ -6,10 +6,8 @@
 
 ## Intent and status
 
-**Coverage.** Source and hand arguments explain the proposed behaviour.
-Checked credit is limited to the properties and bounds in the cited model
-evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open beyond the checked profiles.
+**Coverage.** Only the cited finite profiles earn checked credit. See the
+[scope of the source arguments](0099-flight-wire-value-eof.explainer.md#intent-and-status).
 
 [LLP 0150](0150-flight-iterator-record-yield.explainer.md) describes one
 fresh record yield with long text fields. Its B10 leaves two or more
@@ -1037,7 +1035,7 @@ a cutoff. The two record shapes with two and one long definition
 fields exercise a multi-pair job, the next job's shifted IDs, and
 distinct item objects. The single-record profiles also exercise the
 LLP 0150 family. Use the exact generated configs from
-[the check runner](../scripts/flight/iterators/record-yield-bound.mjs).
+the check runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/iterators/record-yield-bound.mjs`).
 The lists below describe shapes, not a Cartesian product.
 
 | Checks | Exact profile basis |

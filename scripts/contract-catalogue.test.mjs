@@ -446,7 +446,7 @@ describe('contract catalogue and LLP 0331 prose guide', () => {
     }
   });
 
-  test('agrees with Q75 public interfaces and keeps HostConfigContract non-public', () => {
+  test('agrees with public interfaces and keeps HostConfigContract non-public', () => {
     const { rows } = parseProseCatalogue(proseMarkdown);
     const byModule = new Map(rows.map((row) => [row.module, row]));
 

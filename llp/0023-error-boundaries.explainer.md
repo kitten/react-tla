@@ -23,6 +23,7 @@ or an async rejection.
 
 ## Behaviour
 
+<a id="b1"></a>
 ### B1: The nearest boundary that can show a fallback handles the failure
 
 Plain ancestors do not catch. If a boundary's fallback throws, an outer

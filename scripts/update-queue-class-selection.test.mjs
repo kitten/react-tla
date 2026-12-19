@@ -122,7 +122,7 @@ function runFixtureCheck(dir, name, steps, frames, opts) {
   return checkModule(tla, cfg, dir, 1, [queueDir, publicContractsDir, publicEnvsDir]);
 }
 
-describe('UpdateQueueClassSelection (Q76)', () => {
+describe('UpdateQueueClassSelection', () => {
   it('UpdateQueueClassSelection passes the public-contract boundary check', () => {
     const result = checkPublicBoundary([join(publicEnvsDir, 'UpdateQueueClassSelection.tla')]);
     expect(result).toEqual({
@@ -185,7 +185,7 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
     });
   });
 
-  it('exercises tampered frames defined on tree/l0/update-queue/fixtures.json (rebase and interrupt) and records the Q76 negative result', () => {
+  it('exercises tampered frames defined on tree/l0/update-queue/fixtures.json (rebase and interrupt) and records the negative result', () => {
     const fixtures = JSON.parse(readFileSync(join(queueDir, 'fixtures.json'), 'utf8'));
     const rebase = fixtures.find(f => f.id === 'rebase');
     const interrupt = fixtures.find(f => f.id === 'interrupt');
@@ -215,7 +215,7 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
 
       // interrupt tampered frame 3: ["", "1", "12"] (deferred commits after sync arrives following yield).
       // Under the internal reservation-only relation (what ConcurrentUpdates refines) it is NOT rejected (exit 12):
-      // this is the recorded Q76 negative result.
+      // this is the recorded negative result.
       const interruptTamperedOpen = runFixtureCheck(dir, 'InterruptTamperedOpen', interrupt.steps, ['', '1', '12'], { reservationOnly: true });
       expect(interruptTamperedOpen.status).toBe(12);
       expect(interruptTamperedOpen.output).toContain('Invariant NeverAccepted is violated.');

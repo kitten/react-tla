@@ -14,6 +14,7 @@ gestures, view transitions, or how Suspense chooses to publish.
 
 ## Behaviour
 
+<a id="b1"></a>
 ### B1: transition marking follows the active call
 
 `startTransition` calls the Action immediately and returns nothing.
@@ -35,6 +36,7 @@ TLA tree/l0/transitions/Transitions.tla#GroupAccounting.
 TLA tree/l0/transitions/Transitions.tla#NoPrematureClear.
 TLA public/contracts/TransitionsContract.tla#PublicPending.
 
+<a id="b3"></a>
 ### B3: optimistic changes fold over the current base
 
 During an Action a publication can display an ordered sequence of

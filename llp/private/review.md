@@ -49,7 +49,7 @@ Q54 superseded the [R-087 undefined-field draft](../0093-flight-wire.explainer.m
 
 
 
-The eight families are hypotheses about reusable caller models. They target edges with a concrete failure mode, including some where separate bounded callers already exist. The matrix assigns each target once. I prioritized the synchronization, identity, freshness, replay and progress edges tested by the six existing groups or exposed by the source review. The selection is engineering judgment, not an optimized cover. One model per family is the optimistic case. Split profiles if a single over-approximation cannot preserve the needed behavior. Require a positive reachability example and a negative control for every credited edge.
+The eight families group 55 distinct edges by failure mode. Each credited edge needs a reachable example and a negative control.
 
 |Family|Targets|First distinguishing test|
 |---|---:|---|
@@ -62,36 +62,12 @@ The eight families are hypotheses about reusable caller models. They target edge
 |Context and memo|6|Shadow provider change with stable props and changed work|
 |Replay and effects|7|Replay cleanup causes a dispatch or write without a second host publish|
 
-### Timing model and confidence
-
-The assessment brief reports **six joint groups in about 40 minutes in round 3**. The [group inventory](../../scripts/group-evidence.mjs#L12) defines the unit of work used here, a bounded caller with named actions, two checked profiles, observer, projections and residual premises. Several pair targets can share a caller. The repository records those artifacts, but the brief and scratch logs do not establish the historical thread count or per-group effort. The observed aggregate rate is approximately nine groups per elapsed hour.
-
-For budgeting, assume **six staffed threads** throughout every round, including design, controls and review, with six groups per build round. Use 40 minutes for the lower estimate and allow 60 for the upper estimate. The longer round is a planning allowance. Elapsed hours equal rounds × minutes ÷ 60. Budgeted thread-hours equal elapsed hours × 6. This counts all six slots even on a partially filled final round. Actual active effort may be lower.
-
-|Scope|Bounded groups|Rounds|Elapsed time|Thread-hours at full staffing|
-|---|---:|---:|---:|---:|
-|First 55 priority pairs|8–16|4–5|2 h 40 min–5 h|16–30|
-|All 206 overlaps under the reuse assumptions below, including pilots|20–28|8–9|5 h 20 min–9 h|32–54|
-
-**First release.** Allow one round for ownership and bounds, two or three build rounds (ceiling of groups divided by six), and one round for controls, replay and review. Confidence is moderate for the eight pilot designs and low for elapsed time. This estimate excludes unbounded proofs and audit-policy changes.
-
-**Broader bounded sweep.** After the 55 pilots, 151 overlaps remain. Assume the 61 single-event bindings share one rule, the 42 data reductions share six proofs, and the 48 protocol cases average four targets per caller. That adds 12 callers, two build rounds, and two rounds for the rule, data proofs and review. Confidence is low. Neither proof reuse nor four targets per caller is measured. If each of the 48 protocol cases takes its own caller, allow eight additional build rounds instead of two, or 32–48 thread-hours for those builds alone. If all 151 need separate callers, their builds alone take 26 rounds or 104–156 thread-hours at full staffing.
-
-**Re-estimate after commit and queue pilots.** Measure active thread time, unique projection obligations discharged, reachable overflow, controls rejected, runtime and review effort. Even 253 pair checks would leave triples open. No finite ETA for universal closure follows from the reported rate.
-
-
-
-The [original estimate](0459-composition-assessment.guide.md#effort-and-release-scope)
-used an assumed six slots at 40–60 minutes per build round. At the
-pilot checkpoint, two implementation runs took 585 and 504 seconds
-from start to completion, including design, checks and writing. That
-is 0.30 thread-hours together, excluding independent review and
-integration. One solver worker per check gave the following replay.
+### Measured caller evidence
 
 | Family | Pair arguments | Joint rows | Models | Distinct primary / alternate | Solver seconds | Controls caught |
 | --- | ---: | ---: | ---: | --- | --- | ---: |
-| [Commit](0460-composition-commit.explainer.md) | 1 | 7 | 1 | 28,874 / 11,258 | 1.5 / 0.5 | 13 |
-| [Queue](0461-composition-queue.explainer.md) | 1 | 5 | 1 | 3,160 / 3,448 | 0.2 / 0.2 | 15 |
+| [Commit](../0460-composition-commit.explainer.md) | 1 | 7 | 1 | 28,874 / 11,258 | 1.5 / 0.5 | 13 |
+| [Queue](../0461-composition-queue.explainer.md) | 1 | 5 | 1 | 3,160 / 3,448 | 0.2 / 0.2 | 15 |
 
 The queue caller reaches three submissions and up to three attempts,
 beyond the standalone samples. Commit reaches five commits and three
@@ -102,15 +78,4 @@ Solver timings exclude staging the mutation copies.
 
 For the other 151 overlaps after the eight pilots, the publication
 proof handles 85. Seven more families cover the 66 data and protocol
-rows. The revised plan is two overlapping implementation rounds
-(eight and seven slots). Allow 10–20 minutes per implementation,
-including splits such as the two store models. That is 2.5–5
-thread-hours across 15 families. Allow two review rounds with
-eight slots for 5–10 minutes each (1.33–2.67 thread-hours) and one
-coordinator for 45–90 minutes including the common proof, controls,
-suite and gate (0.75–1.5 thread-hours). Total budget 4.58–9.17
-thread-hours for this conditional sweep. The coordinator overlaps
-both rounds. Confidence is moderate for model reuse and low for
-elapsed time given the two-family sample and possible review fixes.
-This estimate does not cover unrestricted combinations or larger
-runtime claims.
+rows.

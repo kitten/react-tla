@@ -64,6 +64,7 @@ conclusion without exposing lane masks, clock units or task IDs.
 
 TLA tree/l1/lanes-scheduler-work-loop/LanesSchedulerWorkLoop.tla#RefinesPublic
 
+<a id="b5"></a>
 ### B5: Runnable work on an expiring lane eventually commits
 
 Under weak fairness of root task service and finitely many new updates,

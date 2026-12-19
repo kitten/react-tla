@@ -98,8 +98,8 @@ TLA tree/l1/effects-refs/TraceEffectsRefs.tla#NeverAccepted
 - `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:264@f732f2ad70f3` (stored cleanup).
 - The original DERIVED replays used React main
   `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The committed reports
-  also record the fixtures on [React main development](../conformance/reports/grey-box-bd1b10d8245d-development.json)
-  and [React main production](../conformance/reports/grey-box-bd1b10d8245d-production.json)
+  also record the fixtures on React main development ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/grey-box-bd1b10d8245d-development.json`)
+  and React main production ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/grey-box-bd1b10d8245d-production.json`)
   at `bd1b10d8245d`. Both main revisions and React 19.3.1 with
   react-reconciler 0.34.0 and scheduler 0.28.0 have rows for both build
   and host modes.

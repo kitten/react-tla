@@ -26,7 +26,7 @@ may still need that backing allocation. Disjoint ranges can alias the
 same allocation. Keep the producer windows stable, use transferable
 storage, and assume successful allocation and no external mutation.
 
-The [fixed adapter](../scripts/flight/object-streams/paired-isolation.mjs)
+The fixed adapter ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/object-streams/paired-isolation.mjs`)
 takes one of two captured 156-byte words. Split before **each** byte
 frame header, plus one extra cut in 0 through 156 inclusive. Coalesce
 duplicate cut points, ignore empty slices and deliver all slices in

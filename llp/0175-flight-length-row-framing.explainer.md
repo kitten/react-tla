@@ -340,7 +340,7 @@ made. the surplus-read and late-pipe failures stay the two counted failures.
 At bd1b10d8245d, `pnpm flight length-projection` compares 30 pairs and 267 pass pairs. Changed index, dispatch and length violate `AdjacentSteps`. Incorrect deleted width and base violate `RebasedPass`. These are R-129 observations.
 
 Run `pnpm flight length-frame-source` on the current production pin
-`bd1b10d8245d`. The in-memory probe and [runner](../scripts/flight/values/length-frame-source.mjs)
+`bd1b10d8245d`. The in-memory probe and runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/values/length-frame-source.mjs`)
 check 123,950 passes (1,747 distinct) across 10,240 decoder partitions
 and the two producer words at the specified cuts. Changing the saved
 length, dropping a retained window, suppressing dispatch and consuming

@@ -125,7 +125,7 @@ done
   return file;
 }
 
-describe('Q84 NDJSON adapter protocol schema and mapping', () => {
+describe('NDJSON adapter protocol schema and mapping', () => {
   test('schema names the 20 wire leaf values, 21 leaf names, and 23 areas with external-stores mapped to external-store', () => {
     expect(protocolSchema['x-counts']).toEqual({ wireLeaves: 20, leafNames: 21, areas: 23 });
     expect(releaseWireLeaves).toEqual([...releaseAdapterLeaves]);
@@ -150,7 +150,7 @@ describe('Q84 NDJSON adapter protocol schema and mapping', () => {
   });
 });
 
-describe('Q84 language-neutral NDJSON adapter execution and version match rule', () => {
+describe('language-neutral NDJSON adapter execution and version match rule', () => {
   test('runs a non-Node POSIX sh executable adapter for empty-root, update-queue rebase, and external-store', async () => {
     await withTempDir(async (dir) => {
       const adapterFile = writeShellAdapter(dir, 'adapter.sh');
@@ -272,7 +272,7 @@ describe('Q84 language-neutral NDJSON adapter execution and version match rule',
   });
 });
 
-describe('Q84 react-tla CLI binary', () => {
+describe('react-tla CLI binary', () => {
   test('explain gives installed users a follow-up lookup and identifies workspace replays', () => {
     const result = spawnSync(binPath, ['explain', 'G61'], { encoding: 'utf8' });
     expect(result.status, result.stderr).toBe(0);

@@ -109,7 +109,7 @@ const bridges = [
   },
 ];
 
-describe('Q87/Q88 upward compositions and bridges', () => {
+describe('upward compositions and bridges', () => {
   test('new modules use library resolution with no symlinks and link the expected contracts', () => {
     const index = moduleIndex(tree);
     for (const item of bridges) {

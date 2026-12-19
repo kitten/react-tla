@@ -42,8 +42,8 @@ input is already FormData at the decoder API boundary.
 
 ## Sources
 
-The [workspace lockfile](../pnpm-lock.yaml) pins the webpack package and
-its React peers to 19.3.1. The [runner](../scripts/flight/replies/ordinary-multipart.mjs)
+The workspace lockfile ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `pnpm-lock.yaml`) pins the webpack package and
+its React peers to 19.3.1. The runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/replies/ordinary-multipart.mjs`)
 checks the two public entry files and their production bundle digests
 before exercising those entry points.
 
@@ -77,7 +77,7 @@ The named controls exercise the abstract contract only.
 Set `artifacts` to an existing checkout with a byte-identical lockfile
 and the installed pnpm artifacts. The runner verifies the webpack entrypoints
 and loaded production bundles, including the React and React DOM server
-peers, against the [release artifact record](../conformance/flight/flight-date-roundtrip/release.json).
+peers, against the release artifact record ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/release.json`).
 
 ```sh
 pnpm flight ordinary-multipart --mode production -- "$artifacts"

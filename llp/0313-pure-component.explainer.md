@@ -96,10 +96,10 @@ the eight fixed pairs first as props and then as internal state
 replacements, observing whether the component renders. Reaching
 the deliberately false end condition witnesses acceptance of a
 comparison. The copy-as-equal observation is rejected. The
-[current-pin](../conformance/reports/grey-box-bd1b10d8245d-development.json)
-and [release](../conformance/reports/black-box-19.3.1-development.json)
+current-pin ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/grey-box-bd1b10d8245d-development.json`)
+and release ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/black-box-19.3.1-development.json`)
 reports pass for both modes and hosts. The source citation revision
-has separate [archived results](../conformance/reports/grey-box-f732f2ad70f3-development.json).
+has separate archived results ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/grey-box-f732f2ad70f3-development.json`).
 
 For a library using the model's predicate to stand for React, a
 proof can start with stable data records whose own string properties

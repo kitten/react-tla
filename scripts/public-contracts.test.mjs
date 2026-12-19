@@ -203,7 +203,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
   });
 });
 
-describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
+describe('checkPublicBoundary on in-repo models and contracts', () => {
   test('existing tree/l5/library-contracts directory passes unchanged', () => {
     expect(checkPublicBoundary()).toEqual({
       modules: 6,
@@ -356,7 +356,7 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     expect(auditPublicBoundary(dir).requiredPremises).toEqual([]);
   });
 
-  test('still rejects non-public contracts that Q75 did not make public', () => {
+  test('still rejects non-admitted internal contracts', () => {
     for (const nonPublic of [
       'UseReducerBailout',
       'HostConfigContract',
@@ -378,13 +378,13 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       }
     }
 
-    // Q108 admits lifecycle actions, but not render-phase explorer symmetry.
+    // The scope admits lifecycle actions, but not render-phase explorer symmetry.
     const dir = makeTempDir('rtla-q108-private-');
     writeFileSync(join(dir, 'Bad.tla'), '---- MODULE Bad ----\nR == INSTANCE RenderPhaseContract\nLeak == R!DeferredSymmetry\n====');
     expect(() => checkPublicBoundary(dir)).toThrow('Non-public relation: RenderPhaseContract!DeferredSymmetry');
   });
 
-  test('still rejects non-admitted operators on the four Q75 contracts', () => {
+  test('still rejects non-admitted operators on the four contracts', () => {
     const cases = [
       ['UpdateQueueContract', 'Through', 'Q == INSTANCE UpdateQueueContract WITH InitialValue <- <<>>, Apply <- A\nBad == Q!Through(<<>>, 1)'],
       ['StrictModeContract', 'Init', 'M == INSTANCE StrictModeContract WITH MaxEffects <- 0, Values <- {}, observation <- o\nBad == M!Init'],

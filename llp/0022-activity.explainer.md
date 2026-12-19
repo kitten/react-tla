@@ -14,6 +14,7 @@ dependencies changing while visible, Suspense or starvation.
 
 ## Behaviour
 
+<a id="b1"></a>
 ### B1: Visibility follows every enclosing Activity
 
 A child is shown only when all its enclosing boundaries are visible.
@@ -34,6 +35,7 @@ cleanup relative to publication.
 
 TLA public/contracts/ActivityContract.tla#PublicEffects
 
+<a id="b3"></a>
 ### B3: Hiding and revealing do not reset state
 
 For the same child identity, a visibility change is not a state reset.
@@ -71,6 +73,7 @@ TLA tree/l0/activity/Activity.tla#CarryDeferredBase
 
 TLA tree/l0/activity/Activity.tla#BackgroundResumes
 
+<a id="b6"></a>
 ### B6: Distinguish carried work from still-tagged hidden updates
 
 On reveal, include the saved base lanes for work that is no longer

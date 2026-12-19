@@ -1,4 +1,4 @@
-// LLP 0151 finite Q69 profiles. Run with a new report directory.
+// LLP 0151 finite bounded profiles. Run with a new report directory.
 import { spawnSync } from 'node:child_process';
 import {
   closeSync, copyFileSync, mkdirSync, openSync, readFileSync, writeFileSync,

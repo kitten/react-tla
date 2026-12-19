@@ -82,6 +82,7 @@ from the reducer fails the update with a missing queue on both builds.
 
 TLA tree/l0/hook-dispatch/UseReducerBailout.tla#MountEdges
 
+<a id="b5"></a>
 ### B5: Compare ordinary mounts and dispatch batches at publication
 
 Instance `UseReducerContract` with the caller's pure `Initialize(arg)`

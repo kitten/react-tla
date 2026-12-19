@@ -80,7 +80,7 @@ Matches ==
   expect(audit.notices[0].id).toBe('multiContractComposition');
 });
 
-test('the two older environments retain the composition notice under Q115', () => {
+test('the two older environments retain the composition notice', () => {
   const body = observations + String.raw`B == INSTANCE StoreBoundaryEnvironment
 Matches == B!Settled("fulfilled", FALSE, "content", FALSE, FALSE)
    /\ ~B!Settled("rejected", "bad", "error", "bad", FALSE)`;

@@ -9,10 +9,8 @@
 The source argument uses React `f732f2ad70f3`, the revision named by
 the source anchors below.
 
-**Coverage.** Source and hand arguments explain the proposed behaviour.
-Checked credit is limited to the properties and bounds in the cited model
-evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open beyond the checked profiles.
+**Coverage.** Only the cited finite profiles earn checked credit. See the
+[scope of the source arguments](0099-flight-wire-value-eof.explainer.md#intent-and-status).
 
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B19 admits exact
 native Promises in fresh trees, each at one position. Its B29 names a

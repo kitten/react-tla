@@ -199,8 +199,8 @@ PassiveBeforePaint == (visible.id > 0 /\\ painted = visible.id) => phase # "pass
 ====
 `;
 
-describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)', () => {
-  it('all three environment modules pass checkPublicBoundary without expanding Q75 contracts and match Q90 exports', () => {
+describe('standard environments (Suspense, SuspenseTransitions, Reconciler)', () => {
+  it('all three environment modules pass checkPublicBoundary without expanding contracts and match package exports', () => {
     expect(checkPublicBoundary([join(publicEnvsDir, 'SuspenseEnvironment.tla')])).toEqual({
       modules: 1,
       assumptions: ['SuspenseContract'],

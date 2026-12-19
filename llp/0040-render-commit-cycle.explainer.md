@@ -30,6 +30,7 @@ environment in this round.
 
 TLA tree/l1/render-commit/RenderCommit.tla#OfferIsComplete
 
+<a id="b2"></a>
 ### B2: consume one batch through layout and passive
 
 Commit claims the finished snapshot once. It owns that immutable batch
@@ -61,6 +62,7 @@ on values supplied to a later attempt.
 
 TLA tree/l1/render-commit/RenderCommit.tla#AtomicAtPublication
 
+<a id="b4"></a>
 ### B4: effect order follows the commit window and traversal
 
 Layout cleanups run in mutation, layout setups after mutation and before

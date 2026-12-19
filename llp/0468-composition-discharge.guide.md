@@ -228,6 +228,7 @@ one-unit walk respectively witness nonempty independent projections.
 
 ## Behaviour
 
+<a id="b1"></a>
 ### B1: Exercise a first publication on actual contract operators
 
 [FirstPublication](../tree/l2/projection-kernel/FirstPublication.tla)

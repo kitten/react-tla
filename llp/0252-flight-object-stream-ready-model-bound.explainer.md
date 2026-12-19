@@ -53,7 +53,7 @@ the same six values and done.
 [LLP 0163 B1–B6](0163-flight-stream-ready-successors.explainer.md#b1-the-producer-queues-each-item-before-the-next-read)
 gives the production producer, dispatch and listener-chain correspondence
 at `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
-The [public probe](../scripts/flight/object-streams/object-stream-delivery.mjs)
+The public probe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/object-streams/object-stream-delivery.mjs`)
 uses the existing B8 pinned loader, writable capture, framing scan and
 conformance runner. Both producer and replay use public Flight and
 native stream APIs.

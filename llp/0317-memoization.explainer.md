@@ -48,6 +48,7 @@ both decisions true at position 1 and both false at position 2.
 TLA tree/l0/memoization/MemoizationCaller.tla#CallerProgress
 TLA tree/l0/memoization/MemoizationCaller.tla#CallerResults
 
+<a id="b4"></a>
 ### B4: Check all prop identities together on a default memo row
 
 For a retained component with the default comparator, `CanBailOut`

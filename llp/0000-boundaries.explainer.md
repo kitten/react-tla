@@ -38,6 +38,7 @@ contracts and checks its own properties, such as which state can become
 visible after a restart. State the library's input and scheduling premises
 so the result can be reused by callers within the same scope.
 
+<a id="b4"></a>
 ### B4: read input claims at the checked bounds
 
 Prose-only. Each model describes React behaviour for the inputs its LLP

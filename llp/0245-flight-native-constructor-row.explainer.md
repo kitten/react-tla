@@ -13,6 +13,7 @@ provide the existing finite producer and client slice.
 
 ## Behaviour
 
+<a id="b1"></a>
 ### B1: Complete one consumer program at both demand timings
 
 Prose-only. The historical source control captured one complete word and
@@ -161,7 +162,7 @@ Run `pnpm exec vitest run scripts/flight/residuals/check.test.mjs -t 'flight res
 
 For B3 run `pnpm check --only FlightFileMetadata --only FlightFileMetadata.alt`
 and the [Flight residual tests](0262-flight-transport-envelope.explainer.md#verification-and-completion).
-The [pin production observations](../conformance/flight/residuals-pin-production.ndjson)
+The pin production observations ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/residuals-pin-production.ndjson`)
 retain the full results. Run
 `NODE_ENV=production node --conditions=react-server scripts/flight/residuals/check.mjs file main`
 to obtain a new sample with its own clock readings.

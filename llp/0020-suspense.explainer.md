@@ -14,6 +14,7 @@ already revealed content on screen.
 
 ## Behaviour
 
+<a id="b1"></a>
 ### B1: suspension does not publish
 
 A pending thenable thrown by the children blocks the current attempt. Neither
@@ -51,6 +52,7 @@ as separate actions.
 TLA tree/l0/suspense/Suspense.tla#RetryDelivery.
 TLA tree/l0/suspense/Suspense.tla#RequestedAfterSignal.
 
+<a id="b5"></a>
 ### B5: only completed primary content can replace fallback
 
 A successful attempt publishes the primary and removes the fallback.

@@ -51,7 +51,7 @@ by name, or run the exhaustive command.
 ## Measurements at 00dfa89 (historical, tla-ts 0.0.10)
 
 This is a benchmark record, not the current engine. All on
-`git archive 00dfa89` with the edited runners, a 28-core arm64 host,
+revision 00dfa89 with the measured runners, a 28-core arm64 host,
 tla-ts 0.0.10. Sealed figures are from the 00dfa89 seal.
 
 | Command | Wall | Result |
@@ -63,13 +63,13 @@ tla-ts 0.0.10. Sealed figures are from the 00dfa89 seal.
 | same, `--jobs 8 --workers 2` | 3 min 15 s | same |
 | record section, sealed | 1 h 47 min | 96 cases |
 | record `--quick --jobs 8` | 2 min 52 s | 89 cases |
-| record `--quick --jobs 8 --java 8` | 1 min 33 s | 89 cases, 2 on Java |
+| record quick sample, eight jobs and eight Java workers | 1 min 33 s | 89 cases, 2 on Java |
 | text section, sealed | 22 min | 57 cases |
 | text `--quick --jobs 8` | 2 min 29 s | 55 cases |
-| text `--quick --jobs 8 --java 8` | 56 s | 55 cases, 1 on Java |
+| text quick sample, eight jobs and eight Java workers | 56 s | 55 cases, 1 on Java |
 
 Every quick case had the exit status, verdict and distinct-state count of
-the sealed run. Java parity, `--java 16`, one case at a time: split-refines
+the sealed run. Java parity, 16 Java workers, one case at a time: split-refines
 18,180 states, pass, 13 s (tla-ts 118 s); text-split-refines 18,108 states,
 pass, 13 s (tla-ts 129 s); split-terminal-first fails TerminalLast, 2 s.
 

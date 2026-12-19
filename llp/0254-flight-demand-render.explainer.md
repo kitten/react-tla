@@ -203,8 +203,8 @@ delivery and job boundaries beyond those sampled renderer paths.
 
 ## Renderer measurements
 
-The [renderer replay](../conformance/flight/flight-demand-render/replay.mjs)
-and [serviced-list replay](../conformance/flight/flight-demand-render/serviced-list.mjs)
+The renderer replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-demand-render/replay.mjs`)
+and serviced-list replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-demand-render/serviced-list.mjs`)
 retain distinct workloads. Commands here use current paths and require
 matching stamps. Recorded observations below refer to the original pin.
 
