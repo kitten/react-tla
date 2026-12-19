@@ -26,6 +26,15 @@ export function allowanceMirror(text) {
   return text;
 }
 
+// Object field order does not affect a witness. Array order, all witness
+// contents, statuses and rulings do. Never derive this anchor on refresh.
+export function queueDigest(rows) {
+  const normalized = JSON.stringify(rows, (_, value) =>
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.keys(value).sort().map(key => [key,value[key]])) : value);
+  return createHash('sha256').update(normalized).digest('hex');
+}
+
 // Reports include many unrelated checks. Refresh provenance only when the
 // recorded queue observations still match the two original host projections.
 export function incidentFingerprints(text, readReport) {
@@ -35,8 +44,9 @@ export function incidentFingerprints(text, readReport) {
   for (const report of reports) {
     assert.match(report.path, /^conformance\/reports\/[\w.-]+\.json$/);
     const bytes = readReport(report.path);
-    const rows = JSON.parse(bytes).checks.filter(row => row.id.startsWith('update-queue/generated/'))
-      .map(({id, bound, runs, mismatches}) => ({id, bound, runs, mismatches}));
+    const evidence = JSON.parse(bytes).checks.filter(row => row.id.startsWith('update-queue/generated/'));
+    assert.equal(queueDigest(evidence), report.queueSha256, 'Queue evidence changed in ' + report.path);
+    const rows = evidence.map(({id, bound, runs, mismatches}) => ({id, bound, runs, mismatches}));
     assert.equal(rows.length, 2);
     assert.deepEqual(rows, report.rows, 'Queue evidence changed in ' + report.path);
     report.sha256 = createHash('sha256').update(bytes).digest('hex');

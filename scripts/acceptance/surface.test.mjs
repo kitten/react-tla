@@ -5,7 +5,7 @@ import { withScratch } from '../../kit/host-replay.mjs';
 import { discoveryReferences } from './compatibility.mjs';
 import { checkLinks } from '../reference/links.mjs';
 import { artifacts, procedures, packedSurface } from './surface.mjs';
-import { allowanceMirror, incidentFingerprints, indexLLPs } from './derive.mjs';
+import { allowanceMirror, incidentFingerprints, indexLLPs, queueDigest } from './derive.mjs';
 
 test('check names and all tracked contents including reports, tests and drafts', () => {
   for (const text of ['pnpm check scripts/'+'run-flight.mjs','Run scripts/'+'check-flight-a.sh',
@@ -18,7 +18,11 @@ test('check names and all tracked contents including reports, tests and drafts',
       expect(procedures(file,'{"citation":"'+token+'"}')).toHaveLength(1);
     }
   }
-  expect(procedures('llp/'+'private/map.tsv','')).toHaveLength(1);
+  for (const marker of ['Work package '+'WP-'+12,'task-'+17,'task_'+9,'llp/'+'private/map.tsv']) {
+    expect(procedures('notes/'+marker+'.md',''),marker).toHaveLength(1);
+    expect(procedures('README.md','[see](../'+marker+')'),marker).toHaveLength(1);
+  }
+  expect(procedures('wire.mjs','Task 1 at ordinal 3, "$Q3", "$Q5".')).toEqual([]);
   expect(procedures('docs/support/report-q'+16+'.md','')).toHaveLength(1);
   expect(procedures('llp/example.md','R-123, 0130#b8, $Q3 at ordinal 3.')).toEqual([]);
 });
@@ -35,13 +39,20 @@ test('report metadata can change without accepting a different queue result', ()
   const rows = ['mutation','persistence'].map(host => ({
     id:'update-queue/generated/main/production/'+host, bound:4, runs:10, mismatches:0,
   }));
-  const text = JSON.stringify({'R-158':{reports:[{path:'conformance/reports/sample.json',rows}]}});
-  const capture = () => JSON.stringify({checks:rows, extra:'other observations'});
+  const checks = rows.map(row => ({...row, status:'FAIL', rulings:['R-158'],
+    counterexamples:[{position:1, word:['increment']}]}));
+  const text = JSON.stringify({'R-158':{reports:[{
+    path:'conformance/reports/sample.json', rows, queueSha256:queueDigest(checks),
+  }]}});
+  const capture = () => JSON.stringify({checks, extra:'other observations'});
   const result = JSON.parse(incidentFingerprints(text,capture))['R-158'].reports[0];
   expect(result.rows).toEqual(rows);
   expect(result.sha256).toMatch(/^[a-f0-9]{64}$/);
-  rows[1].mismatches++;
-  expect(() => incidentFingerprints(text,capture)).toThrow('Queue evidence changed');
+  for (const change of [{status:'PASS'}, {rulings:[]}, {counterexamples:[{position:2,word:['increment']}]},
+    {counterexamples:[{position:1,word:['reset']}]}, {mismatches:1}]) {
+    const altered = [{...checks[0], ...change}, checks[1]];
+    expect(() => incidentFingerprints(text, () => JSON.stringify({checks:altered}))).toThrow('Queue evidence changed');
+  }
 });
 
 test('logical references resolve on disk and in the package with exact case and valid fragments', async () => {

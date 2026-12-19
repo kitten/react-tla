@@ -402,7 +402,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(packedSurface(staged, contents)).toEqual([]);
   const docs = tarEntries.filter(name => name.endsWith('.md')).map(name => name.slice('package/'.length));
   expect(checkLinks(staged, docs, contents)).toEqual([]);
-  expect(tarEntries.some(file => file.startsWith('package/llp/private/'))).toBe(false);
+  expect(tarEntries.some(file => file.startsWith('package/llp/' + 'private/'))).toBe(false);
   expect(tarEntries.filter(file => file.startsWith('package/llp/') && /\/(?:decisions\.md|passages\.tsv)$/.test(file))).toEqual([]);
   expect(contents.has('package/conformance/allowed.json')).toBe(false);
   const sourceAllowList = read(join(repoRoot, 'conformance/allowed.json'));

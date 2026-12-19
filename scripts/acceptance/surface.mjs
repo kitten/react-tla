@@ -16,6 +16,8 @@ const decision = /(?<![$a-z0-9])q[-#]?\d+[a-z]?(?![a-z0-9])/gi;
 // Four-digit P labels name source-line events in the scalar model.
 const planning = new RegExp([
   /\b(?:plans?|rounds?|sprints?|threads?|milestones?|phases?)(?:[._-]|[ \t]*#?[ \t]*)\d+[a-z]?\b/,
+  /(?:^|[^a-z0-9])(?:wp|task|ordinal|work[ _-]package)[_-]\d+(?![a-z0-9])|\bwork[ _-]package\s+(?:wp[ _-]?)?\d+\b/,
+  /llp[\\/]private[\\/]/,
   /\b(?:ordinal|task)\s*(?:#\s*\d+|\d{2,})\b|\b(?:review|audit|task|thread|planning) ordinal\b/,
   /\bphase[ -][A-Z]\b|\b(?:todo|review|audit|fix) (?:task|round) #?\d+\b/,
   /\b(?:plan|planning|decisions)\.md\b|\b(?:driver|coordinator) (?:call|decision|asked|ruled|approved|said)\b/,
@@ -45,7 +47,6 @@ export function references(file, text) {
       for (const [token] of line.matchAll(pattern)) hits.push({ file, number, kind, token });
     }
   };
-  if (file.startsWith('llp/private/')) hits.push({file, number:0, kind:'private record', token:file});
   inspect(file, 0);
   for (const [i,line] of text.split('\n').entries()) inspect(technical(file,line), i+1);
   return hits;
