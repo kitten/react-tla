@@ -105,6 +105,12 @@ Use a named TLA+ instance. The audit admits only the following relations for eac
 
 | Import | Module | Admitted relations |
 | --- | --- | --- |
+| `react-tla/contracts/dom-host.tla` | `DOMHostContract` | `Start`, `Control`, `Edge`, `Create`, `Write`, `Surface`, `Allows`, `Offer` |
+| `react-tla/contracts/dom-dispatch.tla` | `DOMDispatchContract` | `Route`, `Handlers`, `AllowedAfterStop` |
+| `react-tla/contracts/dom-event-priority.tla` | `DOMEventPriorityContract` | `Classify`, `UpdateClass` |
+| `react-tla/contracts/fizz-stream.tla` | `FizzStreamContract` | `Initial`, `Event`, `Signal`, `Allows`, `Offer`, `Terminal`, `Successful` |
+| `react-tla/contracts/fabric-surface.tla` | `FabricSurfaceContract` | `Snapshot`, `Replace` |
+| `react-tla/contracts/flight-transport.tla` | `FlightTransportContract` | `Initial`, `Reserve`, `Publish`, `Feed`, `ReadRoot`, `Demand`, `Finish`, `Again`, `Alphabet`, `Offer`, `View`, `Complete`, `Tree`, `Ready` |
 | `react-tla/contracts/external-stores.tla` | `ExternalStoresContract` | `Init`, `Coherent`, `Publish`, `Behavior` |
 | `react-tla/contracts/effects-refs.tla` | `EffectsRefsContract` | `Init`, `Publish`, `Finish`, `Behavior` |
 | `react-tla/contracts/context-propagation.tla` | `ContextPropagationContract` | `Init`, `Consistent`, `Publish` |

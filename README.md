@@ -852,9 +852,9 @@ for the caller assumptions and library examples.
 - [0475 · Work class, receipts and transition cohorts](llp/0475-composition-cohort.explainer.md)
 - [0476 · Composition coverage and strict checks](llp/0476-composition-coverage.guide.md)
 - [0477 · Commit errors and boundary recovery](llp/0477-commit-errors.explainer.md)
-- [0478 · Checker comparison and decision](llp/0478-checker-choice.explainer.md)
-- [0479 · Historical limits and their disposition](llp/0479-historical-limits.explainer.md)
-- [0480 · Projection and publication proofs](llp/0480-composition-proofs.explainer.md)
+- [0478 · Choosing a checker for the React corpus](llp/0478-checker-choice.explainer.md)
+- [0479 · What the historical checks establish](llp/0479-historical-limits.explainer.md)
+- [0480 · Projecting a private step or one shared publication](llp/0480-composition-proofs.explainer.md)
 - [0481 · Following the links between React models](llp/0481-model-links.guide.md)
 
 ## Proof evidence
