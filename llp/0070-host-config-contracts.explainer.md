@@ -11,6 +11,54 @@ may assume of the published tree. The boundary is the supplied host config,
 not the reconciler's internal work representation. The shared checks here
 use noop. LLPs 0071–0073 define the renderer-specific call grammars.
 
+## Renderer evidence
+
+A caller supplies the inputs at the indicated observation point. Each
+linked configuration names the actual model to check. For example, run
+`pnpm exec react-tla check --only l3/dom/DOMHostLibrary.cfg` to test
+the reset observation and its failing control. Each of the first five
+relations has a separate scoped library premise in the linked model
+section. Their callers check safety without fairness. The remaining
+modules provide helper evidence only. A passing helper cannot establish a
+library assumption or a joint guarantee.
+
+| Module and scope | Exercising configuration | Host, observation and limit |
+| --- | --- | --- |
+| [`DOMHostContract`](0073-dom-mutation-host.explainer.md#model) | [DOMHostLibrary.cfg](../tree/l3/dom/DOMHostLibrary.cfg) | One DOM mutation container at reset. Supply finalized fresh branches. Cleanup can see intermediate writes. |
+| [`DOMDispatchContract`](0308-dom-event-dispatch.explainer.md#model) | [DOMDispatchLibrary.cfg](../tree/l3/dom/events/DOMDispatchLibrary.cfg) | DOM capture and bubble with supplied wrapper paths and stops. No reentry or throwing handlers. |
+| [`DOMEventPriorityContract`](0309-dom-event-priority.explainer.md#model) | [DOMEventPriorityLibrary.cfg](../tree/l3/dom/events/DOMEventPriorityLibrary.cfg) | Isolated DOM request class. Pin probes lanes and 19.3.1 observes first visible commit timing. |
+| [`FizzStreamContract`](0077-fizz-streaming.explainer.md#model) | [FizzStreamLibrary.cfg](../tree/l4/fizz/FizzStreamLibrary.cfg) | Node logical output from opening through terminal disposition. No byte timing. |
+| [`FabricSurfaceContract`](0301-fabric-persistence.explainer.md#model) | [FabricSurfaceLibrary.cfg](../tree/l4/fabric/FabricSurfaceLibrary.cfg) | One surface at direct-child publication. Mount is a separate observation. |
+| [`HostConfigContract`](0070-host-config-contracts.explainer.md#model) | [ReconcilerHostBridge.cfg](../tree/l3/host-config/ReconcilerHostBridge.cfg) | Abstract mutation or persistence tokens at reset. A concrete host mapping is still required. |
+| [`DOMResourcesContract`](0074-dom-resources.explainer.md#model) | [DOMResourcesCaller.cfg](../tree/l3/dom/DOMResourcesCaller.cfg) | DOM head after layout. Public output cannot reveal shared cache ownership counts. |
+| [`DOMSingletonsContract`](0075-dom-singletons.explainer.md#model) | [DOMSingletonsCaller.cfg](../tree/l3/dom/DOMSingletonsCaller.cfg) | Existing document nodes at layout. No general retirement or attribute interleaving proof. |
+| [`DOMListenerContract`](0306-dom-event-listeners.explainer.md#model) | [DOMListenersCaller.cfg](../tree/l3/dom/events/DOMListenersCaller.cfg) | DOM listener installation. No repeat mount, unmount or logical delivery proof. |
+| [`DOMPluginContract`](0307-dom-event-plugins.explainer.md#model) | [DOMPlugins.cfg](../tree/l3/dom/events/DOMPlugins.cfg) | DOM single-wrapper extraction. Tracking history and routing require a separate caller. |
+| [`DOMHydrationEventContract`](0310-dom-event-hydration.explainer.md#model) | [DOMHydrationEventsCaller.cfg](../tree/l3/dom/events/DOMHydrationEventsCaller.cfg) | One retained DOM blocker at notification. Compare the browser bridge below before relying on timing. |
+| [`NoopContract`](0071-noop-host.explainer.md#model) | [NoopCaller.cfg](../tree/l3/noop/NoopCaller.cfg) | Private test host at reset, including persistent clones. No standalone release renderer. |
+| [`TestHostContract`](0072-test-renderer-host.explainer.md#model) | [TestHostCaller.cfg](../tree/l3/test/TestHostCaller.cfg) | Mutation test host and filtered JSON. Private reset reads and wrapper identity remain separate. |
+| [`FabricEventContract`](0304-fabric-update-priorities.explainer.md#model) | [FabricEventLaneCaller.cfg](../tree/l4/fabric/FabricEventLaneCaller.cfg) | Native request at dispatch under the supplied priority policy. No combined target loss and coalescing replay. |
+| [`FabricPropContract`](0303-fabric-imperative-props.explainer.md#model) | [FabricPropCaller.cfg](../tree/l4/fabric/FabricPropCaller.cfg) | Native holder inferred from mounted testID. No runtime evidence for all intervening writes. |
+| [`FabricQueueContract`](0305-fabric-event-delivery.explainer.md#model) | [FabricEventQueueCaller.cfg](../tree/l4/fabric/FabricEventQueueCaller.cfg) | Native callback order after batch detachment. Arrivals during drain lack runtime correspondence. |
+| [`FizzHydrationContract`](0080-fizz-hydration.explainer.md#model) | [FizzHydrationCaller.cfg](../tree/l4/fizz-hydration/FizzHydrationCaller.cfg) | Node output to DOM attachment. Requires ordered receipts and supplied mismatches. No arbitrary pause or arrival schedule. |
+| [`FlightServerContract`](0091-flight-server.explainer.md#model) | [FlightServerCaller.cfg](../tree/l4/flight-server/FlightServerCaller.cfg) | Node producer publication. Abort and backpressure remain separate. |
+| [`FlightClientContract`](0092-flight-client.explainer.md#model) | [FlightClientCaller.cfg](../tree/l4/flight-client/FlightClientCaller.cfg) | Node consumer after delivery. Parser state and partial closure stay private. |
+| [`FlightWireContract`](0093-flight-wire.explainer.md#model) | [FlightWireCaller.cfg](../tree/l4/flight-wire/FlightWireCaller.cfg) | Logical Node rows at completion. Use the scoped transport interface for library assumptions. |
+| [`RootScheduleContract`](0013-root-schedule.explainer.md#model) | [RootScheduleRefinement.cfg](../tree/l0/root-schedule/RootScheduleRefinement.cfg) | Root callback selection. Experimental gesture and cutoff flags differ by build. |
+| [`SchedulerContract`](0012-scheduler.explainer.md#model) | [SchedulerLibrary.cfg](../tree/l0/scheduler/SchedulerLibrary.cfg) | Task order at supplied host times. Use SchedulerEnvironment for assumptions. No arbitrary service. |
+| [`ConcurrentUpdatesContract`](0041-concurrent-updates.explainer.md#model) | [ConcurrentUpdates.cfg](../tree/l1/concurrent-updates/ConcurrentUpdates.cfg) | Abstract submissions through publication. Actual lanes need an independent mapping. |
+| [`StarvationContract`](0046-lanes-scheduler-work-loop.explainer.md#model) | [LanesSchedulerWorkLoop.cfg](../tree/l1/lanes-scheduler-work-loop/LanesSchedulerWorkLoop.cfg) | Root work at service opportunities. Progress requires service, arrival and settlement premises. |
+| [`ScheduleReductionContract`](0105-schedule-reduction.explainer.md#model) | [ScheduleReductionContract.cfg](../tree/l4/schedule-reduction/ScheduleReductionContract.cfg) | Finite dependency graph under a fan-in budget. Real events require a separate reduction argument. |
+
+For a retained mouse event, compare the
+[paired bridge](../tree/l3/browser-host/DOMReplayBridge.cfg) and its
+[alternate](../tree/l3/browser-host/DOMReplayBridge.alt.cfg) with
+[the layout and replay observations](0417-browser-events.explainer.md#b2).
+The pin delivers before the layout microtask and 19.3.1 after it in the
+measured browser cases. A layout callback alone cannot stand in for the
+unblock notification. For native rendering, start with
+[Fabric capabilities](0424-fabric-compat.explainer.md#fabric-capabilities).
+
 ## Behaviour
 
 ### B1: The commit window gates edits to the live tree

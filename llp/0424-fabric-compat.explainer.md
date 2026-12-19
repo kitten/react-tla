@@ -10,6 +10,29 @@ Extend [R-150](0000-boundaries.explainer.md#r-150) coverage at the JS
 interface between the Fabric renderer and the native UI manager.
 The [R-288](#r-288) fixture supplies a recording native interface.
 
+## Fabric capabilities
+
+Select the host before looking up `render` or `flushSync`. A DOM
+result cannot describe a Fabric surface. The JS checks use the pinned
+Fabric renderer with a recording UI manager in both modes, driven by
+the pin or React 19.3.1. Native observations require the
+[pinned Fantom tester](0302-fabric-mounting.explainer.md#fabric-replay).
+An installed model check replays neither a device nor Fantom.
+
+| Question | Evidence and boundary |
+| --- | --- |
+| Which public instance survives a clone? | [JS refs and tags](#b1) in [FabricCompat.cfg](../tree/l4/fabric-compat/FabricCompat.cfg) |
+| Where do dispatchCommand and sendAccessibilityEvent go? | [Recorded JS targets and invalid handles](#b2), without OS effects |
+| Does stopSurface reset the root? | [JS teardown and restart](#b3), separately from [native publication](0301-fabric-persistence.explainer.md#b2) and [mount](0302-fabric-mounting.explainer.md#b3) |
+| Can setNativeProps survive a React patch? | [Imperative ownership](0303-fabric-imperative-props.explainer.md#b1) and [tracked keys](0303-fabric-imperative-props.explainer.md#b2) inferred through mounted testID |
+| Which events reach a callback? | [Queue order](0305-fabric-event-delivery.explainer.md#b1), [unique replacement](0305-fabric-event-delivery.explainer.md#b3) and [batch detachment](0305-fabric-event-delivery.explainer.md#b4) |
+| Which priority applies? | [Policy and gesture context](0304-fabric-update-priorities.explainer.md#b2) before [lane admission](0304-fabric-update-priorities.explainer.md#b3) |
+
+Only the [direct-child relation](0301-fabric-persistence.explainer.md#model)
+is admitted here. These observations give no general guarantee about
+React Native components, hooks, device layout, command execution or
+eventual delivery.
+
 ## Behaviour
 
 <a id="b1"></a>
