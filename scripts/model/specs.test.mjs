@@ -1,3 +1,4 @@
+import { verifyModelCensus } from './census.mjs';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -394,6 +395,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(tarList.status, tarList.stderr).toBe(0);
   const tarEntries = tarList.stdout.trim().split('\n');
   const contents = new Set(tarEntries);
+  verifyModelCensus(repoRoot, contents);
   expect(tarEntries.some(file => file.startsWith('package/llp/private/'))).toBe(false);
   expect(contents.has('package/conformance/allowed.json')).toBe(false);
   const sourceAllowList = read(join(repoRoot, 'conformance/allowed.json'));

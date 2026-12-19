@@ -1,6 +1,10 @@
+import { existsSync as hasSource } from 'node:fs';
 import assert from 'node:assert/strict';
 import { gradeNoop, replay } from './conformance.mjs';
-import { makeNoopMutants } from '../../../mutants/react/leaves.mjs';
+if (!hasSource(new URL('../../../mutants/react/leaves.mjs', import.meta.url))) {
+  throw new Error('Mutation drivers require the source checkout and prepared React builds.');
+}
+const { makeNoopMutants } = await import('../../../mutants/react/leaves.mjs');
 
 const call = (op, x = '', value = '') => ({ op, x, p: '', before: '', value, children: [] });
 const mounted = [['host', 'value', []]];

@@ -39,6 +39,10 @@
       "types": "./scripts/checker.d.ts",
       "default": "./scripts/checker.mjs"
     },
+    "./models": {
+      "types": "./scripts/model/catalogue.d.ts",
+      "default": "./scripts/model/catalogue.mjs"
+    },
     "./specs": {
       "types": "./scripts/specs.d.ts",
       "default": "./scripts/specs.mjs"
@@ -176,6 +180,13 @@
     "scripts/flight/shared/production-replay.mjs",
     "scripts/flight/**/*.sh",
     "scripts/model/*.mjs",
+    "scripts/model/*.d.ts",
+    "scripts/model/*.json",
+    "scripts/model/fixtures/*.json",
+    "scripts/joint-runtime/*.tla",
+    "scripts/flight/object-streams/retained-view.mjs",
+    "conformance/runner-evaluation-everystate/*.tla",
+    "conformance/runner-evaluation-everystate/*.cfg",
     "scripts/model/*.sh",
     "scripts/reference/*.mjs",
     "scripts/reference/*.d.ts",

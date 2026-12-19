@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { builtReactStampMessage, hasBuiltReactStamp } from '../harness/adapter/load-react.mjs';
 import { runInherited } from '../kit/host-replay.mjs';
 import { flightCases, traceCommands } from './flight/command.mjs';
@@ -52,9 +52,13 @@ const accepting = kind => [...suites].filter(([, suite]) => suite.options === ki
 const args = process.argv.slice(2);
 const installed = process.env.REACT_TLA_BIN === '1';
 if (!installed) {
+  const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const command = name => {
+    const [bin, ...args] = scripts[name].split(' ');
+    return ['node_modules/' + bin + '/bin/' + bin, ...args];
+  };
   suites.set('style', suite(
-    ['node_modules/oxlint/bin/oxlint', '--deny-warnings'],
-    ['node_modules/oxfmt/bin/oxfmt', '--check', 'bin', 'public'],
+    command('lint'), command('format:check'),
   ));
 }
 const usage = installed ? `Usage:
@@ -98,6 +102,12 @@ function run() {
     return 1;
   }
 
+  if (installed && (name === 'flight-traces' || name === 'api-coverage' || name === 'libraries' ||
+      (name?.startsWith('devtools') && name !== 'devtools-launcher')) && !hasBuiltReactStamp()) {
+    console.error(name + ' requires the source checkout with prepared ' +
+      (name.startsWith('devtools') ? 'DevTools' : 'React and Flight') + ' inputs. For installed models use react-tla check --list.');
+    return 1;
+  }
   if (named && requiresBuiltReact.has(name) &&
       (!hasBuiltReactStamp() || !existsSync(new URL('../mutants/react/make.mjs', import.meta.url)))) {
     console.error(builtReactStampMessage);

@@ -1,3 +1,4 @@
+import { existsSync as hasSource } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -6,7 +7,10 @@ import { makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
 import contractMutants from '../../tree/l0/update-queue/updateQueueContract.mutants.mjs';
 import modelMutants from '../../tree/l0/update-queue/updateQueue.mutants.mjs';
 import { bound, positionsFor, replay, sequences } from '../replay/explore.mjs';
-import { makeMutants } from '../../mutants/react/make.mjs';
+if (!hasSource(new URL('../../mutants/react/make.mjs', import.meta.url))) {
+  throw new Error('Mutation drivers require the source checkout and prepared React builds.');
+}
+const { makeMutants } = await import('../../mutants/react/make.mjs');
 import { fixtures } from '../../tree/l0/update-queue/drive.mjs';
 import { evaluateGate } from '../reporting/allowed.mjs';
 import { gradeFixture } from '../reporting/report.mjs';

@@ -1,3 +1,4 @@
+import { existsSync as hasSource } from 'node:fs';
 import { gradeChildReconcile } from '../../tree/l0/child-reconcile/conformance.mjs';
 import { fixtures as childReconcileFixtures } from '../../tree/l0/child-reconcile/drive.mjs';
 import { gradeStrictMode } from '../../tree/l0/strict-mode/conformance.mjs';
@@ -15,7 +16,10 @@ import { fixtures as storeFixtures } from '../../tree/l0/external-store/drive.mj
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { makeLeafMutants } from '../../mutants/react/leaves.mjs';
+if (!hasSource(new URL('../../mutants/react/leaves.mjs', import.meta.url))) {
+  throw new Error('Mutation drivers require the source checkout and prepared React builds.');
+}
+const { makeLeafMutants } = await import('../../mutants/react/leaves.mjs');
 import { gradeCommitGenerator, gradeEffectGenerator, gradeSchedulerGenerator } from '../replay/leaves.mjs';
 import { run } from '../replay/run.mjs';
 import { fixtures as contextFixtures } from '../../tree/l0/context/drive.mjs';
