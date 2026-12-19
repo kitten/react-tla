@@ -54,8 +54,8 @@ TLA tree/l3/dom/DOMHostCaller.tla#ContentAndVisibility
 
 ### B4: The caller chooses its own domains
 
-Import `Start`, the call constructors, `Allows` and `Offer`. Use
-`Result` only for permitted calls.
+Import `Start`, the call constructors, `Allows` and `Offer`. Only the
+internal explorer evaluates `Result` directly for permitted calls.
 Identities are nonempty strings and the empty string denotes the container
 or absent anchor. Values are strings in the projected surface. The
 contract keeps ordered edges, identity history, completed construction,
@@ -95,6 +95,7 @@ settled snapshot is a value of the whole ordered tree at reset, not a
 second DOM tree and not a cache of mutable references.
 
 TLA tree/l3/dom/DOMHostContract.tla#Settled
+TLA tree/l3/dom/DOMHostLibrary.tla#ResetOutput
 
 ## Sources
 
@@ -123,6 +124,26 @@ TLA tree/l3/dom/DOMHostContract.tla#Settled
 - INV-ATOMIC settled snapshot TLA tree/l3/dom/DOMHostContract.tla#Settled
 
 ## Model
+
+For `dom-host`, declare `settledDOMContainer`. Supply one ordinary HTML
+mutation container, fresh identities, finalized inserted branches and
+the complete sequence of permitted calls. Construct calls with `Control`
+(prepare, reset, clear, discard), `Edge` (initial, insert, remove),
+`Create` (element or text), `Write` (update, emptyText, hide, show)
+and `Surface` (finish or surface). Start at `Start`, check `Allows` and
+step with `Offer`. Read only `published` after reset. This excludes
+intermediate cleanup reads, hydration, document head, portals and
+external writes. The bounds are two objects and eight calls or three
+and seven. `DOMHostLibrary.cfg` checks insertion and hiding on two
+resets in eight calls. Substituting show for hide fails `ResetOutput`.
+
+`Call` bypasses the typed constructors. `Result`, `New`, `ApplySurface`,
+`Change`, `Retire`, `Put` and `Without` bypass admission. `Items`,
+`Unique`, `Walk`, `Image`, `Empty`, `Known`, `Available`, `Live`,
+`Children`, `Owner`, `Branch`, `Elements` and `Parents` inspect or
+construct internal state. `vars`, `Kinds`, `Actions`, `Init`, `Next`
+and `Spec` belong to the explorer. `WellFormed`, `Lifetime`, `Window`
+and `Settled` check that explorer's state and history.
 
 The pin observer wraps tree-relevant host calls and reads each frame from
 jsdom. Its element surface consists of the tag, a representative attribute

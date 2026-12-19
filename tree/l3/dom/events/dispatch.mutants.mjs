@@ -1,6 +1,8 @@
 const file = 'DOMDispatch.tla';
 const contract = 'DOMDispatchContract.tla';
 export default [
+  {name: 'dispatch-library-omit-ancestry', file: 'DOMDispatchLibrary.tla', property: 'PortalOrder',
+    find: '{"root"},[root', replace: '{},[root'},
   {name: 'dom-event-duplicate-portal', file: contract, module: file, property: 'RootIsolation',
     find: 'container \\in portalAncestors -> <<>>', replace: 'container \\in portalAncestors -> path'},
   {name: 'dom-event-caller-explorer-gated', file: 'DOMDispatchCaller.tla', property: 'CallerProgress',

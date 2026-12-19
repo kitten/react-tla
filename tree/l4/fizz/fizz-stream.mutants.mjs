@@ -2,6 +2,8 @@ const model = (name, property, find, replace, target = {}) =>
   ({name, file:'FizzStreamContract.tla', property, find, replace, ...target});
 
 export default [
+  {name: 'fizz-library-count-close-as-success', file: 'FizzStreamLibrary.tla', property: 'StreamOutcome',
+    find: 'Fizz!Successful(state)', replace: 'Fizz!Terminal(state)'},
   model('fizz-repeat-boundary-content', 'Addressed',
     'rs \\subseteq s.outstanding \\cap s.ready', 'rs \\subseteq s.regions \\cap s.ready',
     {config:'FizzStreamContract.alt.cfg'}),

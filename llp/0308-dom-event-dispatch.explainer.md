@@ -34,6 +34,7 @@ extraction remains.
 TLA tree/l3/dom/events/DOMDispatch.tla#PhaseOrder
 TLA tree/l3/dom/events/DOMDispatch.tla#RootIsolation
 TLA tree/l3/dom/events/DOMDispatchCaller.tla#CallerProgress
+TLA tree/l3/dom/events/DOMDispatchLibrary.tla#PortalOrder
 
 <a id="b2"></a>
 ### B2: Distinguish native and synthetic propagation stops
@@ -50,6 +51,7 @@ permits the full handler count once the live extraction has finished. The
 last check applies to this fixture's stop in its first invoked handler.
 
 TLA tree/l3/dom/events/DOMDispatch.tla#Stops
+TLA tree/l3/dom/events/DOMDispatchLibrary.tla#PortalOrder
 
 <a id="b3"></a>
 ### B3: Keep separate synthetic objects per extraction
@@ -76,6 +78,19 @@ for DOMPluginEventSystem.js, SyntheticEvent.js and SimpleEventPlugin.js.
 Listener order, stopping scope and retained object identity.
 
 ## Model
+
+For `dom-dispatch`, declare `suppliedDispatchPath`. Supply native
+delivery order, target-to-outer paths, matched containers, portal
+ancestry, bridges and any stop at the first handler. Use `Route` and
+`Handlers` to compute phase order and `AllowedAfterStop` to restrict
+subsequent invocations. The input has at most four wrappers and two
+distinct handler instances each, with the five primary or two alternate
+topologies below. `ReversePath` only implements capture. The caller
+owns the stop flags and wrapper lifetime. `DOMDispatchLibrary.cfg`
+checks all three stops at a portal. Losing the portal ancestor delivers
+a duplicate path and fails `PortalOrder`. See the
+[recovery limits](0477-commit-errors.explainer.md#recovery-eligibility)
+for handler faults.
 
 `DOMDispatchContract` selects a supplied path from container match, portal
 ancestry and outer-root host bridges. `Enter` advances in the supplied

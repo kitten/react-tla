@@ -3,6 +3,8 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'DOMHostCaller.tla' };
 
 export default [
+  {name: 'dom-library-skip-hide', file: 'DOMHostLibrary.tla', property: 'ResetOutput',
+    find: 'Host!Write("hide","box","element","")', replace: 'Host!Write("show","box","element","")'},
   model('dom-move-duplicates-node', 'WellFormed',
     'LET ys == Without(xs,x)', 'LET ys == xs', { config: 'DOMHostContract.alt.cfg' }),
   model('dom-remove-retires-only-branch-root', 'Lifetime',

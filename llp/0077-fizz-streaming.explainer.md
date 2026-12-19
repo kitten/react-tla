@@ -77,6 +77,7 @@ completion. Neither outcome can emit more output. A readiness callback
 alone proves neither EOF nor delivery of content.
 
 TLA tree/l4/fizz/FizzStreamContract.tla#Completion
+TLA tree/l4/fizz/FizzStreamLibrary.tla#StreamOutcome
 
 ### B6: Bounds belong to the explorer
 
@@ -136,6 +137,25 @@ Prose-only. INV-ATOMIC is not a stream invariant. This leaf never publishes a
 settled client tree. A handoff records a server obligation only.
 
 ## Model
+
+For `fizz-stream`, declare `logicalNodeStream`. Supply a Node live or
+prelude stream, a fixed set of independent sibling regions, a ready
+subset and shell readiness to `Initial`. Use `Event` or an empty-set
+`Signal` for available, opening-ready, opening, content, pause, saved,
+continue, abort, handoff, end or failure. Check `Allows` and consume
+each event with `Offer` through `Terminal`. Check `Successful` separately.
+The explorers allow two external actions with two regions and three
+chunks or three regions and four chunks. `FizzStreamLibrary.cfg` checks
+live completion, pause with continuation and abort with handoff.
+Counting every terminal as success fails `StreamOutcome`. This projection
+assumes delivery of the supplied word and gives no service, byte timing
+or arbitrary backpressure guarantee.
+
+`Result` and `WithChunk` bypass admission. `Writing`, `Open`, `Payload`
+and `External` are internal classifications. `Kinds`, `Init`, `Next`
+and `Spec` define the explorer. `Addressed`, `AppendOnly`, `AvailableContent`,
+`ReadyOpening`, `SavedWork`, `AbortDisposition` and `Completion` depend
+on that explorer's state, alphabet or history.
 
 `Initial` takes the mode, caller's set of regions, the subset already
 available, and whether the opening is initially ready.

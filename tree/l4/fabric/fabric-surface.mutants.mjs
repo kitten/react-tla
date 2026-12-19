@@ -1,6 +1,8 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  {name: 'fabric-library-drop-reorder', file: 'FabricSurfaceLibrary.tla', property: 'DirectChildren',
+    find: 'Word[Len(history)+1]', replace: 'Word[1]'},
   { name: 'fabric-duplicate-child', file, property: 'DraftWellFormed',
     find: '/\\ Snapshot(children)', replace: '/\\ TRUE' },
   { name: 'fabric-partial-publication', file, property: 'WholePublication',

@@ -33,6 +33,7 @@ both histories unchanged. The model assigns the submission entry from
 the draft and checks the revision history against it.
 
 TLA tree/l4/fabric/FabricSurface.tla#WholePublication
+TLA tree/l4/fabric/FabricSurfaceLibrary.tla#DirectChildren
 
 ## Boundary contract
 
@@ -58,6 +59,18 @@ INV-HOST applies to distinct direct-child identities. TLA tree/l4/fabric/FabricS
 INV-ATOMIC applies at publication. TLA tree/l4/fabric/FabricSurface.tla#WholePublication
 
 ## Model
+
+For `fabric-surface`, declare `directSurfaceChildren`. Pass one
+immutable ordered child set for one surface to `Snapshot` and append a
+successful publication with `Replace`. Supply distinct direct-child
+tags and an initially empty history. Bounds are two tags and three
+revisions or one tag and two revisions. `FabricSurfaceLibrary.cfg`
+checks the two-tag reorder followed by empty replacement. Repeating
+the first set fails `DirectChildren`. Publication does not imply
+mount. `Newest` and `MountOrder` use separate coordinator and transaction
+premises in [LLP 0302](0302-fabric-mounting.explainer.md). No coalescing,
+retry or eventual delivery follows. See the
+[JS and native evidence](0424-fabric-compat.explainer.md#fabric-capabilities).
 
 `FabricSurfaceContract` defines parameterized predicates for snapshot
 shape and history extension. The ordinary `FabricSurface` profiles

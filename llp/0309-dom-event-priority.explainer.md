@@ -27,6 +27,7 @@ ordinary requests. Render-phase updates, transition requests, wrapper exit
 restoration and priority reentrancy are outside this predicate.
 
 TLA tree/l3/dom/events/DOMEventPriority.tla#PriorityAdmission
+TLA tree/l3/dom/events/DOMEventPriorityLibrary.tla#IsolatedRequest
 
 <a id="b2"></a>
 ### B2: Separate event admission from flushing
@@ -71,6 +72,16 @@ Synchronous boundaries select the synchronous lane, and the task
 profile preserves pending synchronous work precedence.
 
 ## Model
+
+For `dom-event-priority`, declare `isolatedDOMRequest`. Use `Classify`
+and `UpdateClass` for one ordinary request on one root with ambient
+`"none"`. Supply click, input, mousemove or image load. The expected
+classes are sync, sync, continuous and default respectively.
+`DOMEventPriorityLibrary.cfg` checks each choice. Supplying ambient
+sync for load fails `IsolatedRequest`. The pin exposes lanes and the
+release exposes commit timing. The wider explorer (three or two
+admissions) gives no runtime guarantee for ambient overlap, scroll,
+keydown, pointermove, flushing or service.
 
 `Admit` uses `UpdateClass` and `LaneSelection!Request` to union the class
 into the pending set. `Flush` supplies a singleton selection with empty
