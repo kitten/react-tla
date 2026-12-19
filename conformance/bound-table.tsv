@@ -2004,3 +2004,11 @@ tree/l2/reconciler/CommitErrors.tla#CommitContinues	0477#b3	tree/l2/reconciler/C
 tree/l2/reconciler/CommitErrors.tla#Replacement	0477#b4	tree/l2/reconciler/CommitErrors.alt.cfg, tree/l2/reconciler/CommitErrors.cfg	tree/l2/reconciler/CommitErrors.alt.cfg, tree/l2/reconciler/CommitErrors.cfg		R-413
 tree/l2/reconciler/CommitErrors.tla#ConsumeOnce	0477#b2	tree/l2/reconciler/CommitErrors.alt.cfg, tree/l2/reconciler/CommitErrors.cfg	tree/l2/reconciler/CommitErrors.alt.cfg, tree/l2/reconciler/CommitErrors.cfg		R-413
 tree/l2/reconciler/CommitErrors.tla#Completes	0477#b3	tree/l2/reconciler/CommitErrors.alt.cfg, tree/l2/reconciler/CommitErrors.cfg	tree/l2/reconciler/CommitErrors.alt.cfg, tree/l2/reconciler/CommitErrors.cfg		R-413
+tree/l4/flight-wire/FlightPairedDelivery.tla#Exclusive	0259#b1	tree/l4/flight-wire/FlightPairedDelivery.cfg	tree/l4/flight-wire/FlightPairedDelivery.cfg		R-100
+tree/l4/flight-wire/FlightPairedDelivery.tla#Delivered	0259#b1	tree/l4/flight-wire/FlightPairedDelivery.cfg	tree/l4/flight-wire/FlightPairedDelivery.cfg		R-100
+tree/l4/flight-wire/FlightPairedStream.tla#FIFO	0259#b2	tree/l4/flight-wire/FlightPairedStream.cfg	tree/l4/flight-wire/FlightPairedStream.cfg		R-100
+tree/l4/flight-wire/FlightPairedStream.tla#Handles	0259#b2	tree/l4/flight-wire/FlightPairedStream.cfg	tree/l4/flight-wire/FlightPairedStream.cfg		R-100
+tree/l4/flight-wire/FlightPairedStream.tla#BytePrefix	0259#b2	tree/l4/flight-wire/FlightPairedStream.cfg	tree/l4/flight-wire/FlightPairedStream.cfg		R-100
+tree/l4/flight-wire/FlightPairedStream.tla#ObjectPrefix	0259#b2	tree/l4/flight-wire/FlightPairedStream.cfg	tree/l4/flight-wire/FlightPairedStream.cfg		R-100
+tree/l4/flight-wire/FlightPairedStream.tla#LocalService	0259#b2	tree/l4/flight-wire/FlightPairedStream.cfg	tree/l4/flight-wire/FlightPairedStream.cfg		R-100
+tree/l4/flight-wire/FlightPairedStream.tla#Completes	0259#b2	tree/l4/flight-wire/FlightPairedStream.cfg	tree/l4/flight-wire/FlightPairedStream.cfg		R-100

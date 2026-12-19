@@ -3,6 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { ledgers, loadLLPs, propertyRefs } from './llps.mjs';
 import { annotation, configuredSpecs, filesUnder, isManualConfig, read, readConfig } from '../specs.mjs';
 
+import { receiptInputs } from './receipt.mjs';
+import { isDeepStrictEqual } from 'node:util';
+
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const fromRoot = (file) => relative(root, file);
 const tree = join(root, 'tree');
@@ -13,7 +16,8 @@ const profiles = [];
 const properties = new Map();
 const rules = [];
 const treeFiles = filesUnder(tree);
-for (const spec of configuredSpecs(tree, treeFiles)) {
+const specs = configuredSpecs(tree, treeFiles);
+for (const spec of specs) {
   const cfg = fromRoot(spec.cfg);
   const module = fromRoot(spec.tla);
   profiles.push({ cfg, module, traceTemplate: spec.trace,
@@ -88,6 +92,19 @@ function printBoundTable() {
     if (record.ruling && !rulings.has(record.ruling)) throw Error(`Unknown ruling: ${record.cfg} ${record.ruling}`);
     evidence.set(record.cfg, record);
   }
+  const fingerprint = receiptInputs(root);
+  const current = read(join(root, 'conformance/public-bound-evidence.ndjson')).trim().split('\n').map(line => JSON.parse(line));
+  const seen = new Set();
+  const byPath = new Map(specs.map(spec => [fromRoot(spec.cfg), spec]));
+  for (const record of current) {
+    const spec = byPath.get(record.cfg);
+    if (seen.has(record.cfg) || !spec || spec.trace || record.verdict !== 'pass' ||
+        record.distinct < 1 || !Number.isInteger(record.generated) || record.generated < record.distinct ||
+        !isDeepStrictEqual(record.inputs, fingerprint(spec))) {
+      throw Error(`Invalid or stale bound receipt: ${record.cfg}`);
+    }
+    seen.add(record.cfg);
+  }
   for (const { cfg, traceTemplate } of profiles) {
     if (!traceTemplate && evidence.get(cfg)?.verdict !== 'pass') throw Error(`Missing exhaustion: ${cfg}`);
     if (traceTemplate && evidence.get(cfg)?.verdict === 'pass') throw Error(`Trace template credited as exhaustion: ${cfg}`);
@@ -112,7 +129,11 @@ function printBoundTable() {
   addStandalone(registeredProfile, boundaryModel, withIdentity);
   const trace = new Set(profiles.filter((profile) => profile.traceTemplate).map(({ cfg }) => cfg));
   console.log('Property\tLLP rules\tConfigured profiles\tPassing profiles or fixture evidence\tControls and counterexamples\tDisposition');
-  for (const property of properties.values()) {
+  // Preserve cited line numbers. Only the order comes from the previous table.
+  const order = new Map(read(join(root, 'conformance/bound-table.tsv')).split('\n')
+    .map((line, i) => [line.split('\t')[0], i]));
+  const rank = property => order.get(property.id) ?? Infinity;
+  for (const property of [...properties.values()].sort((a, b) => rank(a) - rank(b))) {
     const all = property.profiles.map(({ cfg }) => cfg);
     const checked = all.filter((cfg) => evidence.get(cfg)?.verdict === 'pass' && cfg !== registeredProfile);
     const fixture = all.filter((cfg) => trace.has(cfg));
