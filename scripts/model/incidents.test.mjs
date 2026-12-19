@@ -81,6 +81,19 @@ test('the wire replay needs only the three advertised application packages', asy
   }
 });
 
+test('external pinned artifacts need no second pin file in the application', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'react-tla-wire-'));
+  try {
+    const artifacts = join(dir, '.react');
+    symlinkSync(join(root, '.react'), artifacts, 'junction');
+    expect(existsSync(join(dir, 'react.sha'))).toBe(false);
+    const result = await reproduceIncident('R-100', {source:'main', artifacts});
+    expect(result).toMatchObject({origin:'fresh', matched:true, source:'main', mode:'production'});
+  } finally {
+    rmSync(dir, {recursive:true, force:true});
+  }
+});
+
 test('symlinked isolated peers reproduce R-100 with the adjacent cuts and copied byte', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'react-tla-peer-'));
   try {

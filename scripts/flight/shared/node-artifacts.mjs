@@ -73,7 +73,10 @@ export function uniqueFlightBundle(files, name, mode, message = name) {
 
 export function checkTerminalBuild(target, versions, source, pin) {
   if (target === 'pin') {
-    assertFlightStamps(pin, ['../../react.sha', '../built.sha', '../flight.sha'].map(path => new URL(path, source)));
+    // The package owns the pin. An external artifacts directory supplies
+    // the matching build stamps and source revision, even through a symlink.
+    assert.equal(readFlightPin(), pin);
+    assertFlightStamps(pin, ['../built.sha', '../flight.sha'].map(path => new URL(path, source)));
     assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(), pin);
   } else {
     assert.deepEqual(Object.values(versions), ['19.3.1', '19.3.1', '19.3.1']);
