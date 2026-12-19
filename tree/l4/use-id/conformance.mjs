@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
 import {PassThrough} from 'node:stream';
 import {fileURLToPath} from 'node:url';
 import {check} from '../../../scripts/model/model-check.mjs';
-import {modelTraceAccepted, tlaHostValue as tla} from '../../../kit/host-replay.mjs';
+import {assertDOMStamps, domHostRequires, modelTraceAccepted, tlaHostValue as tla} from '../../../kit/host-replay.mjs';
+import {releaseReactVersion} from '../../../kit/replay-validation.mjs';
 
 const project = new URL('../../../', import.meta.url);
-const published = createRequire(new URL('harness/package.json', project));
-const pinned = createRequire(new URL('.react/source/build/node_modules/react/package.json', project));
 const moduleText = readFileSync(new URL('UseId.tla', import.meta.url), 'utf8');
 
 function renderHTML(renderToPipeableStream, element, options) {
@@ -90,13 +88,25 @@ NeverAccepted == phase # "update"
 }
 
 export async function observeUseId({source, mode}) {
-  const req = source === 'main' ? pinned : published;
+  assert.ok(['main', 'release'].includes(source));
+  assert.ok(['development', 'production'].includes(mode));
+  assert.equal(process.env.NODE_ENV, mode);
+  if (source === 'main') {
+    assertDOMStamps();
+    const stamp = name => readFileSync(new URL(name, project), 'utf8').trim();
+    assert.equal(stamp('.react/fizz.sha'), stamp('react.sha'));
+  }
+  const {published, require: req} = domHostRequires(source);
   const {JSDOM} = published('jsdom');
   const {window} = new JSDOM('<div id="hydrate"></div><div id="client"></div>');
   Object.assign(globalThis, {window, document: window.document});
   const {createElement: h, useId, useLayoutEffect} = req('react');
   const {createRoot, hydrateRoot} = req('react-dom/client');
   const {flushSync} = req('react-dom');
+  if (source === 'release') {
+    assert.equal(req('react').version, releaseReactVersion);
+    assert.equal(req('react-dom').version, releaseReactVersion);
+  }
   const {renderToPipeableStream} = source === 'main'
     ? req(fileURLToPath(new URL(`.react/source/build/node_modules/react-dom/cjs/react-dom-server.node.${mode}.js`, project)))
     : req('react-dom/server');

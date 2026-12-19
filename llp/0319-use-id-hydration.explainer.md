@@ -131,8 +131,13 @@ From an install run the bounded profile and both real 19.3.1 modes.
 
 ```sh
 pnpm exec react-tla check --only l4/use-id/UseIdHydration.cfg
-NODE_ENV=development pnpm exec node node_modules/react-tla/kit/replay/core-api.mjs use-id release development mutation
-NODE_ENV=production pnpm exec node node_modules/react-tla/kit/replay/core-api.mjs use-id release production mutation
+for mode in development production; do
+  NODE_ENV=$mode pnpm exec node -e "
+    import('react-tla/tree/l4/use-id/conformance.mjs')
+      .then(m => m.observeUseId({source: 'release', mode: process.env.NODE_ENV}))
+      .then(rows => console.log(JSON.stringify(rows)))
+  "
+done
 ```
 
 Read `encoded`, then each of `layout` and `update`. The `hooks`,
