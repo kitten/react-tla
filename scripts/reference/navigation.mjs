@@ -192,6 +192,22 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
       split(controls).includes(profile) ? 'Negative control' : 'Property configuration');
     if (categories.has(row.ruling)) edge(id,'ruling:'+row.ruling,'qualified-by','Recorded disposition');
   }
+  // Experiment configurations can intentionally falsify their observation.
+  // They have no admission or passing receipt in the public property table.
+  for (const model of models) for (const prop of model.properties) {
+    const path = model.module + '#' + prop;
+    if (rows.has(path)) continue;
+    if (model.role !== 'experiment') throw Error('Missing property evidence for ' + path);
+    const name = basename(model.module, '.tla');
+    const id = 'property:' + path;
+    if (!nodes.has(id)) {
+      put(id,'property',name+'#'+prop,'models',{
+        path, disposition:'experiment', scope:'Read the selected fixture outcome. No public guarantee.',
+      },[path,name+'#'+prop]);
+      edge('module:'+name,id,'observes','Experimental observation');
+    }
+    edge(id,config(model.path),'checked-in',model.expected === prop ? 'Expected rejection' : 'Experiment configuration');
+  }
   for (const [key,value] of Object.entries(prefixMap)) {
     const cap = value && capability(value);
     const id = put('area:'+key,'selector',key,value ?? 'flight',cap || {selector:null,

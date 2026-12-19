@@ -1,3 +1,4 @@
+import { checkCoverage } from '../acceptance/compatibility.mjs';
 import { packedSurface } from '../acceptance/surface.mjs';
 import { checkLinks } from '../reference/links.mjs';
 import { verifyModelCensus } from './census.mjs';
@@ -352,7 +353,7 @@ test('a checker signal cannot turn a partial violation into a witness', async ()
   await expect(checkModuleAsync('M.tla', 'M.cfg', root)).rejects.toThrow(diagnostic);
 });
 
-test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with TypeScript %s', typescript => {
+test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with TypeScript %s', async typescript => {
   const repoRoot = realpathSync(new URL('../../', import.meta.url));
   vi.stubEnv('NODE_PATH', undefined);
   const staged = join(root, 'staged');
@@ -461,6 +462,14 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const help = execBin(['--help']);
   expect(help.status, help.stderr).toBe(0);
   const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));
+  if (typescript === '6.0.3') {
+    const { proofLookup } = await import(join(installedRoot, 'scripts/reference/explain.mjs'));
+    const { navigationFor } = await import(join(installedRoot, 'scripts/reference/navigation.mjs'));
+    const { modelCatalogue } = await import(join(installedRoot, 'scripts/model/assets.mjs'));
+    const installedLookup = await proofLookup();
+    expect(checkCoverage(navigationFor(installedLookup), installedLookup, modelCatalogue(), docs,
+      path => read(join(installedRoot, path))).errors).toEqual([]);
+  }
   if (typescript) {
     const renderer = execBin(['conformance', '--source', 'release', '--leaf', 'test-renderer', '--mode', 'production', '--host', 'mutation']);
     expect(renderer.status).toBe(1);

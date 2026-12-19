@@ -55,6 +55,30 @@ export function routes(index, models, files) {
   return {errors,edges};
 }
 
+export function checkCoverage(index, lookup, models, files, read) {
+  const errors=[];
+  let rules=0, properties=0;
+  for (const file of files) if (/^llp\/\d{4}.*\.md$/.test(file)) {
+    for (const [,b] of read(file).matchAll(/^### (B\d+):/gm)) {
+      const key=basename(file).slice(0,4)+'#'+b.toLowerCase();
+      const rule=index.nodes.get('rule:'+key);
+      if (!lookup(key)?.length || rule?.path!==file || !index.exact(key).includes(rule.id)) errors.push('Lost rule '+key);
+      rules++;
+    }
+  }
+  for (const model of models) for (const prop of model.properties) {
+    const key=model.module+'#'+prop;
+    const id='property:'+key;
+    const short=basename(model.module,'.tla')+'#'+prop;
+    if (!lookup(key)?.length || !lookup(short)?.length || !index.exact(short).includes(id) ||
+        !index.exact(key).includes(id) || !index.outgoing.get(id)?.has('checked-in:cfg:'+model.path)) {
+      errors.push('Misrouted '+key+' in '+model.path);
+    }
+    properties++;
+  }
+  return {rules,properties,errors};
+}
+
 export async function compare(before, after, probes) {
   const old = installed(before), next = installed(after);
   const errors = [];
@@ -126,12 +150,14 @@ export async function compare(before, after, probes) {
   }
   const models=(await next.load('scripts/model/catalogue.mjs')).modelCatalogue();
   for (const [label,key] of changed) errors.push('Removed field '+label+' for '+key);
+  const coverage = checkCoverage(index,b,models,next.files,next.read);
+  errors.push(...coverage.errors);
   const graph=routes(index,models,next.files);
   errors.push(...graph.errors);
   if (missingWalk.length) errors.push('Unwalkable keys '+missingWalk.length+' '+missingWalk.slice(0,10).join(' '));
   console.log({before:old.read('react-tla.sha').trim(),after:next.read('react-tla.sha').trim(),paths:old.files.size,
     exports:Object.keys(pkg.exports).length,commands:commands.length,hits,unchanged,reachable,commandsChecked,
-    edges:graph.edges,aliases:index.aliases.size,models:models.length,actions:index.actions.size,errors:errors.length});
+    rules:coverage.rules,propertyChecks:coverage.properties,edges:graph.edges,aliases:index.aliases.size,models:models.length,actions:index.actions.size,errors:errors.length});
   if(errors.length) throw Error([...new Set(errors)].slice(0,35).join('\n'));
 }
 if (isEntry(import.meta.url)) await compare(...process.argv.slice(2));
