@@ -1181,7 +1181,7 @@ export async function proofLookup(options = {}) {
     if (callers.length) result.push('  Used by  ' + callers.slice(0, 3).join(', ') +
       (callers.length > 3 ? ' and ' + (callers.length - 3) + ' more' : ''));
     const checkedProfiles = passing.split(', ').filter(cfg => evidence.has(cfg));
-    rows.set(id, { owners, result, commands, sourceTag, ruling, checkedProfiles });
+    rows.set(id, { owners, result, commands, sourceTag, ruling, checkedProfiles, premiseLinks, safetyOrProgress });
     append(reverse, basename(module, '.tla') + '#' + property, id);
   }
 
@@ -1453,6 +1453,7 @@ export async function proofLookup(options = {}) {
   bindNavigation(lookup, {modelCatalogue,editDistance,categoryAliases,categoryNames,docs,rules,rows,categories,coverage,catalogue,specs,tlaByName,dependencies,
     operatorPremises,checkProof,flightCases,citations,lines,table,local,evidence,retired,guides,operatorEntries,
     configs:path => readCfgMeta(path,cfgCache).constants,
+    sourceBounds:path => hardcodedSourceBounds(path,sourcesByTla,tlaCache,sourceBoundsCache),
   });
   return lookup;
 }

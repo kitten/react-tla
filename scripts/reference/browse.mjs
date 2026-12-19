@@ -76,7 +76,7 @@ function rank(index,key,within) {
 function traverse(index,result,selected,reverse) {
   const links = reverse ? index.incoming : index.outgoing;
   const through = new Set(reverse ? ['action','receipt','config','property','rule','ruling','relation','contract','topic','gap']
-    : ['api','topic','rule','property','config','ruling','gap','caller','selector','example']);
+    : ['api','topic','rule','property','config','ruling','gap','caller','example']);
   const queue = [result.canonicalId];
   const visited = new Set(queue);
   let limited = false;
@@ -84,7 +84,6 @@ function traverse(index,result,selected,reverse) {
     const edges = [...(links.get(here)?.values() ?? [])].sort((a,b)=>compare(a.kind,b.kind)||compare(a.to,b.to)||compare(a.from,b.from));
     for (const edge of edges) {
       const id = reverse ? edge.from : edge.to;
-      if (!reverse && edge.kind==='run-with' && here==='area:update-queue' && here!==result.canonicalId) continue;
       if (here!==result.canonicalId && !selected.has(id) && selected.size>=250) {
         limited = true;
         continue;
@@ -92,7 +91,7 @@ function traverse(index,result,selected,reverse) {
       result.edges.push(edge);
       selected.add(id);
       if (!visited.has(id) && through.has(index.nodes.get(id).kind) && edge.kind!=='imports' &&
-          (reverse || index.nodes.get(id).kind!=='selector' || edge.kind==='selected-by' && index.nodes.get(here).selector==='update-queue')) {
+          (reverse || edge.kind!=='declared-on')) {
         visited.add(id);
         queue.push(id);
       }
@@ -108,7 +107,12 @@ export function discover(index,{key='',area,walk=false,reverse=false}) {
   const query = {key,area,walk,reverse};
   const result = empty(query,'match');
   const counts = new Map(index.areas.map(area=>[area,0]));
-  for (const {area} of index.nodes.values()) counts.set(area,(counts.get(area) ?? 0)+1);
+  const memberships = node => {
+    if (node.area!=='api' && (node.kind==='api' || node.id.startsWith('member:'))) return [node.area,'api'];
+    if (node.area!=='flight' && /(?:^|[-/])flight[-/]|^Flight/.test(node.path ?? node.title)) return [node.area,'flight'];
+    return [node.area];
+  };
+  for (const node of index.nodes.values()) for (const group of memberships(node)) counts.set(group,(counts.get(group) ?? 0)+1);
   if (area && !counts.has(area)) {
     const miss = empty(query,'invalid',['Unknown area '+area+'. Browse areas with pnpm exec react-tla find.']);
     miss.suggestions = [...counts.keys()].filter(name=>index.editDistance(area,name,2)<=2).sort().slice(0,5)
@@ -119,7 +123,7 @@ export function discover(index,{key='',area,walk=false,reverse=false}) {
     result.matches = [...counts].sort(([a],[b])=>compare(a,b)).map(([id,count])=>({id,count,reason:'area',argv:next('find','--area',id)}));
     return result;
   }
-  const within = id => !area || index.nodes.get(id).area===area;
+  const within = id => !area || memberships(index.nodes.get(id)).includes(area);
   const exact = key ? index.exact(key).filter(within) : [];
   const alternatives = exact.length ? [] : key ? rank(index,key,within) :
     [...index.nodes.keys()].filter(within).sort((a,b)=>Number(b==='area:'+area)-Number(a==='area:'+area) || compare(a,b))
@@ -159,6 +163,7 @@ export function render(result) {
   if (query.walk && canonicalId) {
     const root = byId.get(canonicalId);
     if (root.path) lines.push('Source  '+root.path+(root.anchor ? '#'+root.anchor : ''));
+    if (root.claim) lines.push('Claim  '+root.claim+' at the configured bounds');
     if (root.signature) lines.push('Signature  '+root.signature);
     if (root.forks?.length) lines.push('Forks  '+root.forks.join(', '));
     if (root.role) lines.push('Model role  '+root.role);
@@ -174,23 +179,26 @@ export function render(result) {
       const node = byId.get(id);
       lines.push((query.reverse ? '← ' : '→ ')+id+'  '+edge.kind+'  '+edge.reason+'  '+node.title);
     }
-    if (query.reverse) {
-      const owners = nodes.filter(node=>node.kind==='api');
-      for (const owner of owners) {
-        const chain = [owner.id];
-        while (chain[0]!==canonicalId) {
-          const link = edges.find(edge=>edge.from===chain[0]);
-          if (!link || chain.includes(link.to)) break;
-          chain.unshift(link.to);
-        }
-        lines.push('Owner  '+chain.join(' ← '));
-      }
+    // Edges arrive in breadth-first order. Alternatives are separate choices,
+    // never owners of the preferred path merely because the name matches.
+    const paths = new Map([[canonicalId,[canonicalId]]]);
+    for (const edge of edges) {
+      const [from,to] = query.reverse ? [edge.to,edge.from] : [edge.from,edge.to];
+      if (paths.has(from) && !paths.has(to)) paths.set(to,[...paths.get(from),to]);
+    }
+    if (query.reverse) for (const [id,path] of paths) {
+      if (path.length>1 && byId.get(id).kind==='api') lines.push('Owner  '+path.join(' ← '));
     }
     const commands = actions.filter(action=>!query.reverse || action.id===canonicalId);
     const priority = target => target.includes('SelectorStore') || target.includes('FlightPaired') || target.includes('CommitErrors') || target==='R-100' ? 0 : 1;
     commands.sort((a,b)=>priority(a.target)-priority(b.target));
     for (const action of commands.slice(0,6)) {
       const cfg = byId.get(action.id.slice(7));
+      const path = paths.get(action.id);
+      if (path?.length>3) lines.push('Via  '+path.slice(1,-1).map(id=>{
+        const target = byId.get(id);
+        return target.kind==='property' ? target.title : id;
+      }).join(' → '));
       const receipts = nodes.filter(node=>node.kind==='receipt' && node.config===cfg?.path);
       if (cfg?.bounds?.length) lines.push('Bounds  '+cfg.bounds.join(', '));
       for (const receipt of receipts) lines.push('Recorded  '+receipt.title+'  '+receipt.id);

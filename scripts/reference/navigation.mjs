@@ -13,7 +13,7 @@ const split = cell => cell ? cell.split(', ') : [];
 const fieldPath = 'tree/l5/api-coverage/';
 
 function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,rules,rows,categories,coverage,catalogue,specs,tlaByName,dependencies,operatorPremises,
-  checkProof,flightCases,citations,lines,table,local,configs,evidence,retired,guides,operatorEntries}) {
+  checkProof,flightCases,citations,lines,table,local,configs,sourceBounds,evidence,retired,guides,operatorEntries}) {
   const nodes = new Map();
   const aliases = new Map();
   const outgoing = new Map();
@@ -148,6 +148,7 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
     const node = nodes.get(id);
     Object.assign(node,{role,inputs,expected,proof,limits:exclusions});
     for (const key of model.aliases) alias(key,id);
+    if (cfg && !node.bounds.length && !model.fixture) node.bounds = sourceBounds(model.module);
     if (cfg || model.fixture && model.profiles.includes(path)) {
       if (!actions.has('action:'+id)) {
         node.availability = 'installed';
@@ -181,6 +182,7 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
     const title = name+'#'+property;
     const row = rows.get(path);
     const id = put('property:'+path,'property',title,'models',{path,disposition,sourceTag:row.sourceTag,
+      premises:row.premiseLinks,claim:row.safetyOrProgress,
       passing:split(passing),controls:split(controls)},[path,title]);
     if (nodes.get('module:'+name)?.path===file) {
       edge('module:'+name,id,'observes','Configured property');
@@ -286,6 +288,8 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
     ['api:react.useId','topic:ID hydration','Compare dispatch, hydration, recovery and replay.'],
     ['api:react.useId','G39','Dispatcher coverage only.'],
     ['api:react.Suspense','SuspenseContract#ShowContent','The caller must establish readiness.'],
+    ['api:react.useState','0010#b4','Trace comparison only. Check retention separately.'],
+    ['api:react.useReducer','0010#b4','Trace comparison only. The caller supplies the reducer.'],
     ['api:react.useState','R-002','Queue retention counterexample.'],
     ['api:react.useReducer','R-002','Queue retention counterexample.'],
     ['api:react-server-dom-webpack/client.node.createFromNodeStream','R-100','Binary handoff requires exclusive backing storage.'],
@@ -333,15 +337,25 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
     if (!proof || !rules.has(proof.key)) return [];
     const [,source,mode,host] = key.match(/\/(main|release)\/(production|development)\/(mutation|persistence)$/);
     const selector = prefixMap[proof.area];
+    const cap = selector && capability(selector);
+    const runnable = cap && source==='release' && host==='mutation' && !key.startsWith('update-queue/generated/')
+      ? releaseAction(cap,mode,host) : undefined;
     const id = put('observation:'+key,'observation',key,selector ?? 'flight',{selector,source,mode,host,
-      scope:'Report ID. The owning rule does not establish that this fixture ran.'},[key]);
+      wire:cap?.wire,availability:runnable ? 'installed selection' : 'evidence only',
+      inputs:source==='main' || key.startsWith('update-queue/generated/') ? ['stamped React build'] : cap?.inputs,
+      scope:'Report ID. The owning rule does not establish that this fixture ran.'+
+        (runnable ? ' The command selects the area. Confirm the requested ID appears in its report.' :
+          ' No matching installed capture is advertised for this source, host and selection.')},[key]);
     edge(id,'rule:'+proof.key,'explained-by','Rule for the reported fixture');
     edge(id,'area:'+proof.area,'selected-by','Report prefix and selector');
-    if (selector && source==='release' && host==='mutation' && !key.startsWith('update-queue/generated/')) {
-      action(id,releaseAction(capability(selector),mode,host));
-    }
+    if (runnable) action(id,runnable);
     return [id];
   }
+  // Keep the documented example reachable from both the comparison and the rule.
+  const [example] = exact('update-queue/eager-after-yield/release/production/mutation');
+  if (!example) throw Error('Missing queue comparison fixture');
+  for (const projection of ['every-frame','drained']) edge(example,'adapter:'+projection,'compare',
+    'Deliberately incorrect comparison in development. Separate from the release observation.');
   for (const node of nodes.values()) if (node.kind==='config' && !actions.has('action:'+node.id)) {
     throw Error('Missing model action for '+node.id);
   }
