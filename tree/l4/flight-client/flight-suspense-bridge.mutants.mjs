@@ -1,5 +1,19 @@
 export default [
   {
+    name: 'later content claims a suspended slot is ready without a ready receipt',
+    file: 'FlightSuspenseBridge.tla',
+    find: 'SC!Event("content", before, after, TRUE, 1)',
+    replace: 'SC!Event("content", before, after, FALSE, 1)',
+    property: 'RefinesFlightAndSuspenseContracts',
+  },
+  {
+    name: 'fault silently keeps the initial uncaught report',
+    file: 'FlightSuspenseBridge.tla',
+    find: "ebObs' = EB!Event(",
+    replace: "ebObs' = IF TRUE THEN ebObs ELSE EB!Event(",
+    property: 'RejectionRoutesToErrorBoundary',
+  },
+  {
     name: 'Suspense reveals content while Flight slot is still waiting',
     file: 'FlightSuspenseBridge.tla',
     find: '  /\\ SlotFulfilled(client, activeSlot)\n  /\\ LET res == client.results[activeSlot]',
