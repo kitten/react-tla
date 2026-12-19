@@ -166,3 +166,5 @@ export async function runModel(key, options = {}) {
   return { ...gradeModel(result, expected), module: row.module, profile: row.path, properties,
     origin: supplied ? 'supplied' : input ? 'fixture' : 'model', fixture: input?.path };
 }
+
+export { gradeIncident, replayLadder, reproduceIncident } from './incidents.mjs';

@@ -70,3 +70,39 @@ export function resolveModel(key: string): string;
 export function modelFixture(key: string): ModelFixture;
 export function gradeModel(result: CheckModuleResult, expected: string): ModelGrade;
 export function runModel(key: string, options?: ModelOptions): Promise<ModelResult>;
+
+export interface IncidentCapture {
+  input: unknown;
+  observed: unknown;
+  control: unknown;
+}
+export interface IncidentRoute {
+  installed: boolean;
+  command: string;
+  requires: string;
+}
+export interface Incident {
+  id: string;
+  evidence: string;
+  runner: string;
+  mode: string;
+  source: string;
+  capture: IncidentCapture;
+  reports?: Array<{ path: string; sha256: string; rows: Array<{ id: string; bound: number; runs: number; mismatches: number }> }>;
+  offline: 'normalized observations';
+  release: IncidentRoute | null;
+  main: IncidentRoute;
+}
+export function replayLadder(): Incident[];
+export function gradeIncident(id: string, capture?: IncidentCapture): {
+  id: string; origin: 'offline'; observed: boolean; control: boolean; matched: boolean;
+};
+export function reproduceIncident(id: string, options?: {
+  source?: 'main' | 'release';
+  mode?: 'development' | 'production';
+  manifest?: string;
+  artifacts?: string;
+}): Promise<{
+  id: string; origin: 'fresh'; source: 'main' | 'release'; mode: 'production' | 'development';
+  matched: boolean; observed: unknown; control?: unknown;
+}>;

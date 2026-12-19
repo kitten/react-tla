@@ -3,20 +3,39 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { PassThrough } from 'node:stream';
 import { checkTerminalBuild, flightVersions, terminalBundleHashes } from '../shared/node-artifacts.mjs';
 
-const [target, role] = process.argv.slice(2);
+const [target, role, location] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(mode));
-const source = new URL('../../../.react/source/', import.meta.url);
+const source = target === 'pin' && location
+  ? new URL('source/', pathToFileURL(location + '/')) : new URL('../../../.react/source/', import.meta.url);
 const build = new URL('build/node_modules/', source);
-const load = createRequire(
-  target === 'pin' ? build : new URL('../../../harness/package.json', import.meta.url),
-);
+const manifest = new URL('../../../harness/package.json', import.meta.url);
+const release = () => {
+  if (location) return createRequire(location);
+  const local = createRequire(manifest);
+  try {
+    local.resolve('react-server-dom-webpack/package.json');
+    return local;
+  } catch {
+    return createRequire(resolve('package.json'));
+  }
+};
+const load = target === 'pin' ? createRequire(build) : release();
 const pin = 'bd1b10d8245dafb4aa78bd459ea546464fd0faa0';
-const versions = flightVersions(load, ['react', 'react-dom', 'react-server-dom-webpack']);
+let versions;
+try {
+  versions = flightVersions(load, ['react', 'react-dom', 'react-server-dom-webpack']);
+} catch (error) {
+  if (error.code !== 'MODULE_NOT_FOUND') throw error;
+  throw new Error(target === 'pin' ? 'R-100 requires the prepared React and Flight builds.'
+    : 'R-100 requires react, react-dom and react-server-dom-webpack 19.3.1 in the consumer project.');
+}
 checkTerminalBuild(target, versions, source, pin);
 const verify = side =>
   assert(
@@ -45,6 +64,7 @@ if (role === 'server') {
     import.meta.filename,
     target,
     'server',
+    ...(location ? [location] : []),
   ]);
   assert.equal(capture.status, 0, capture.stderr.toString());
   const wire = capture.stdout;
@@ -64,6 +84,7 @@ if (role === 'server') {
       });
   }
   const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };
+  const samples = [];
   async function replay(cut, copy = false) {
     const input = new PassThrough();
     const root = createFromNodeStream(input, manifest);
@@ -77,6 +98,9 @@ if (role === 'server') {
     assert.deepEqual(await reader.read(), { done: true, value: undefined });
     await reader.closed;
     assert(view instanceof Uint8Array);
+    if (Math.abs(cut - boundary) <= 1) {
+      samples.push({ cut: cut - prefix, copy, retained: view.buffer.detached ? [] : [...view], detached: view.buffer.detached });
+    }
     if (cut === boundary) assert.equal(view.buffer, backing);
     if (cut === boundary && !copy) {
       assert.equal(view.buffer.detached, true);
@@ -130,6 +154,7 @@ if (role === 'server') {
       body: body.length,
       cuts: wire.length + 1,
       detachedAt: boundary,
+      samples,
       copyPreserved: true,
     }),
   );

@@ -178,6 +178,35 @@ The 34-byte production body below uses escaped line feeds.
 1:o1,A2:r\n0:["$1","$2"]\n2:b1,B2:C\n
 ```
 
+An installed package can inspect the fixed production capture without a
+renderer. The offline grade checks the input, the failing cut and all three
+controls. It gives no credit for a fresh runtime observation.
+
+```js
+import { gradeIncident, replayLadder, reproduceIncident } from 'react-tla/models'
+
+const row = replayLadder().find(item => item.id === 'R-100')
+console.log(row.capture, gradeIncident(row.id, row.capture))
+```
+
+For fresh release evidence, install matching React, React DOM and
+`react-server-dom-webpack` 19.3.1 peers in the consumer project. On the
+tested Node 24.22.3 host, run from that project's root.
+
+```sh
+pnpm exec node --input-type=module -e "import { reproduceIncident } from 'react-tla/models'; console.log(await reproduceIncident('R-100'))"
+```
+
+The default is release production. Use `{mode: 'development'}` to include
+the timing prefix. The reported cuts exclude that prefix. For a separate
+main run, pass `{source: 'main', artifacts: '/path/to/react-tla/.react'}`
+with the matching source and build stamps. The first pass observes all
+cuts publicly. A separate diagnostic pass at cut 30 copies just the offered
+byte. A caller checking only the final stream byte can miss the detached
+sibling. The adjacent cuts 29 and 31 and the copied byte must preserve 65.
+The positive isolation check above has its own framing and allocation
+premises. None of these results grants arbitrary buffer reuse.
+
 Run `NODE_ENV=production pnpm exec node scripts/flight/object-streams/retained-view.mjs pin`
 and repeat for development and for `release`. Each run tries every single
 cut including endpoints, preserving the development timing prefix. Only

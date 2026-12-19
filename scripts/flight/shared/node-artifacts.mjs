@@ -3,8 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { compileFunction } from 'node:vm';
 
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
@@ -80,7 +79,7 @@ export function terminalBundleHashes(load, target, build, mode) {
   return Object.fromEntries(Object.keys(load.cache).filter(path =>
     /\/cjs\/(react|react-dom|react-server-dom-webpack)[^/]*\.(development|production)\.js$/.test(path)
   ).map(path => {
-    if (target === 'pin') assert(path.startsWith(fileURLToPath(build)), path);
+    if (target === 'pin') assert(realpathSync(path).startsWith(realpathSync(build) + sep), path);
     assert(path.endsWith('.' + mode + '.js'), path);
     return [basename(path), flightFileHash(path)];
   }));

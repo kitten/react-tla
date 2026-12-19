@@ -27,7 +27,7 @@ assert(['development', 'production'].includes(mode));
 
 const pin = readFlightPin();
 const built = new URL('../../.react/source/build/node_modules/', import.meta.url);
-const load = createRequire(target === 'pin' ? built : import.meta.url);
+const load = createRequire(target === 'pin' ? built : process.argv[4] ?? import.meta.url);
 const versions = checkHarnessVersions(load, target, pin, [
   'built.sha',
   'dom.sha',
