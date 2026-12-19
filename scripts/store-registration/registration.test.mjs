@@ -156,3 +156,19 @@ test.each(['development', 'production'])('main %s ignoring a failed review viola
   await cut(stale, false);
   await resource(staleResource, false);
 });
+
+test.each(builds)('$source $mode distinguishes first layout from missed-write repair', ({ source, mode }) => {
+  const log = execFileSync(process.execPath, [fileURLToPath(new URL('../store-registration.mjs', import.meta.url)), source], {
+    encoding: 'utf8', env: { ...process.env, NODE_ENV: mode },
+  });
+  const rows = log.trim().split('\n').map(line => JSON.parse(line));
+  expect(rows.map(row => row.schedule)).toEqual(['cooperative', 'unfenced', 'passive-only']);
+  const projected = rows.map(row => row.events.filter(([event]) => event !== 'get'));
+  const first = ['layout', '00', 0], stale = ['layout', '00', 1], repaired = ['layout', '11', 1];
+  const listen = [['listen', 0], ['listen', 1]], remove = [['remove', 0], ['remove', 1]];
+  expect(projected).toEqual([
+    [first, ...listen, ['write', 1, 2], repaired, ...remove],
+    [['write', 1, 0], stale, ...listen, repaired, ...remove],
+    [['write', 1, 0], stale, ...listen, ...remove],
+  ]);
+});

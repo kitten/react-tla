@@ -17,6 +17,41 @@ decision to reject a stale checked read. B6 separately checks Fizz Node
 and initial DOM hydration. The general work loop, Activity reconnects,
 render-time errors outside B6 and impure getters remain outside this leaf.
 
+## Subscription handoff
+
+Treat installation time as a caller premise. Give each reader a stable
+getter and subscribe function. The store owns the current value and
+calls each live listener after mutation. The reader samples during render,
+publishes, installs its listener and refreshes the saved sample. Clean up
+the exact previous listener before replacement and remove it on unmount.
+The [selector caller](0329-library-selector-store.explainer.md) begins
+with both subscriptions installed. It cannot justify that initialization.
+
+Run the [DOM fixture](../scripts/store-registration.mjs) in an installation.
+
+```sh
+NODE_ENV=production pnpm exec node node_modules/react-tla/scripts/store-registration.mjs release
+```
+
+It records both getters, listener ownership, writes, layout text and live
+value, then unmounts after a host turn. One synchronous mount in jsdom
+samples 0 twice across two slots. Connecting a custom element triggers
+one edit. The pin and 19.3.1 in both modes give these orders.
+
+| Schedule | Mutation and listeners | First layout | Later layout |
+| --- | --- | --- | --- |
+| Cooperative | Defer the write itself to a microtask after layout and installation. Both listeners receive it. | 00 at live 0 | 11 at live 1 |
+| Unfenced | Write during insertion before layout with zero listeners. Both post-install refreshes read 1. | 00 at live 1 | 11 at live 1 |
+| Passive only | Same missed write, subscribe without refresh. | 00 at live 1 | None before removal |
+
+To require a fresh initial quote, prevent mutations between the final
+sample and publication. Merely delaying notifications leaves the mutation
+visible. Later repair depends on refresh or notification and service of
+the requested work. Neither this finite schedule nor the
+[already-subscribed edit](0464-composition-resource.explainer.md#r-408)
+provides a general deadline. The [StrictMode reconnect](0443-release-capture.guide.md#b1)
+has a separate [window and corruption controls](0454-packed-verification.guide.md#r-386).
+
 ## Behaviour
 
 <a id="b1"></a>
