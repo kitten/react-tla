@@ -466,9 +466,10 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     const { proofLookup } = await import(join(installedRoot, 'scripts/reference/explain.mjs'));
     const { navigationFor } = await import(join(installedRoot, 'scripts/reference/navigation.mjs'));
     const { modelCatalogue } = await import(join(installedRoot, 'scripts/model/assets.mjs'));
+    const { discover } = await import(join(installedRoot, 'scripts/reference/browse.mjs'));
     const installedLookup = await proofLookup();
     expect(checkCoverage(navigationFor(installedLookup), installedLookup, modelCatalogue(), docs,
-      path => read(join(installedRoot, path))).errors).toEqual([]);
+      path => read(join(installedRoot, path)), discover).errors).toEqual([]);
   }
   if (typescript) {
     const renderer = execBin(['conformance', '--source', 'release', '--leaf', 'test-renderer', '--mode', 'production', '--host', 'mutation']);

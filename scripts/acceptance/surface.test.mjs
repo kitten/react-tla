@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 import { withScratch } from '../../kit/host-replay.mjs';
+import { discoveryReferences } from './compatibility.mjs';
 import { checkLinks } from '../reference/links.mjs';
 import { artifacts, procedures, packedSurface } from './surface.mjs';
 import { citationVariant, indexLLPs } from './derive.mjs';
@@ -13,6 +14,7 @@ test('review flags include filenames, decisions and retired instructions, not Fl
   }
   expect(procedures('llp/0112-flight-ordinary-end-to-end.explainer.md','Q4 emits unit four at ordinal 3.')).toEqual([]);
   expect(procedures('llp/private/decisions.md','Q123')).toEqual([]);
+  expect(procedures('llp/private/review.md','Next free ruling')).toHaveLength(1);
   expect(procedures('scripts/test.mjs','// Q123 in a command')).toHaveLength(1);
 });
 
@@ -43,4 +45,16 @@ test('removing declared package assets identifies the affected dispatchers and e
   const errors = packedSurface('.', new Set());
   expect(errors).toContain('dispatcher requires missing package file scripts/check.mjs');
   expect(errors).toContain('./models requires missing package file scripts/model/catalogue.mjs');
+});
+
+test('installed documentation resolves complete pair keys, reverse paths and area names', () => {
+  const index = { exact: key => key === 'pair:S+FT' ? [key] : [], incoming: new Map() };
+  const resolve = text => discoveryReferences('pnpm exec react-tla ' + text, index,
+    key => key === 'pair' ? ['unrelated'] : [], () => ({status:'invalid'}));
+  expect(resolve('explain pair:S+FT --walk')).toEqual([]);
+  expect(resolve('explain pair or pnpm exec react-tla explain missing')).toEqual(['Unresolved explain key missing']);
+  expect(resolve('explain pair:S+XX --walk')).toEqual(['Unresolved discovery key pair:S+XX']);
+  expect(resolve('explain pair:S+FT --walk --reverse')).toEqual(['No reverse evidence for pair:S+FT']);
+  expect(resolve('find --area nonexistent')).toEqual(['Unknown area nonexistent']);
+  expect(resolve('explain "bad key"')).toEqual(['Unresolved explain key bad key']);
 });

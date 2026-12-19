@@ -13,7 +13,11 @@ const driver = /(?:^|[\s`])(scripts\/(?:check-flight-[\w.-]+|run-flight\.mjs|[\w
 const decision = /(?<![$\w])Q[1-9]\d*\b/;
 export function procedures(file, text) {
   const errors = [];
-  if (file.includes('/private/') || file.startsWith('docs/') || !/\.(?:md|sh|mjs|tla|ts)$/.test(file)) return errors;
+  if (file.includes('/private/')) {
+    if (/\b(?:until [^\n]{1,50} lands|in the next round|next free (?:question|ruling)|round \d+ handoff)\b/i.test(text)) errors.push(file+' retired planning instruction');
+    return errors;
+  }
+  if (file.startsWith('docs/') || !/\.(?:md|sh|mjs|tla|ts)$/.test(file)) return errors;
   for (const [i, line] of text.split('\n').entries()) {
     if (!file.endsWith('.md') && !file.endsWith('.sh') && !/^\s*(?:\/\/|\/\*|\*|\\\*)/.test(line)) continue;
     const units = /(?:0112-flight-ordinary|FlightCaptureBeforeDiscovery|FlightCapturedReuse)/.test(file);

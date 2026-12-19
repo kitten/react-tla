@@ -55,9 +55,32 @@ export function routes(index, models, files) {
   return {errors,edges};
 }
 
-export function checkCoverage(index, lookup, models, files, read) {
+// Only resolve references. Never run shell text embedded in a guide or diagnostic.
+export function discoveryReferences(text, index, lookup, discover) {
+  const errors = [];
+  const target = /pnpm exec react-tla (find|explain)[ \t]+(?:"([^"\n]+)"|'([^'\n]+)'|([\w./#!:+-]+))(?=([^\x60\n]*))/g;
+  for (const [, command, quoted, single, plain, rest] of text.matchAll(target)) {
+    const key = quoted ?? single ?? plain.replace(/\.$/, '');
+    const flags = rest.split('pnpm exec', 1)[0].trim().split(/\s+/);
+    if (command === 'find' && key === '--area') {
+      if (discover(index, {area: flags[0]}).status !== 'match') errors.push('Unknown area ' + flags[0]);
+    } else if (command === 'find' || flags.includes('--walk')) {
+      const ids = index.exact(key);
+      if (!ids.length) errors.push('Unresolved discovery key ' + key);
+      else if (flags.includes('--reverse') && !ids.some(id => index.incoming.get(id)?.size)) {
+        errors.push('No reverse evidence for ' + key);
+      }
+    } else if (!lookup(key)?.length) errors.push('Unresolved explain key ' + key);
+  }
+  return errors;
+}
+
+export function checkCoverage(index, lookup, models, files, read, discover) {
   const errors=[];
   let rules=0, properties=0;
+  for (const file of files) if (file.endsWith('.md')) {
+    for (const error of discoveryReferences(read(file), index, lookup, discover)) errors.push(file+' '+error);
+  }
   for (const file of files) if (/^llp\/\d{4}.*\.md$/.test(file)) {
     for (const [,b] of read(file).matchAll(/^### (B\d+):/gm)) {
       const key=basename(file).slice(0,4)+'#'+b.toLowerCase();
@@ -114,6 +137,7 @@ export async function compare(before, after, probes) {
   if (!isDeepStrictEqual(stripLine(previous.listRulings()),stripLine(candidate.listRulings()))) errors.push('Changed ruling evidence');
   for (const {id,category} of previous.listRulings()) { keys.add(id); keys.add(category); }
   const a = await previous.proofLookup(), b = await candidate.proofLookup();
+  const {discover} = await next.load('scripts/reference/browse.mjs');
   const index = (await next.load('scripts/reference/navigation.mjs')).navigationFor(b);
   let hits=0, unchanged=0, commandsChecked=0, reachable=0;
   const visited = new Set(), missingWalk=[], changed = new Map();
@@ -141,16 +165,15 @@ export async function compare(before, after, probes) {
     for (const line of fresh) {
       if (visited.has(line)) continue;
       visited.add(line);
-      for (const [,quoted,single,plain] of line.matchAll(/pnpm exec react-tla explain (?:"([^"]+)"|'([^']+)'|([\w./#!-]+))/g)) {
-        const target=(quoted??single??plain).replace(/\.$/,'');
-        commandsChecked++;
-        if (!b(target)) errors.push('Broken lookup '+target+' from '+key);
+      if (line.includes('pnpm exec react-tla explain ')) {
+        commandsChecked += [...line.matchAll(/pnpm exec react-tla explain /g)].length;
+        for (const error of discoveryReferences(line,index,b,discover)) errors.push(error+' from '+key);
       }
     }
   }
   const models=(await next.load('scripts/model/catalogue.mjs')).modelCatalogue();
   for (const [label,key] of changed) errors.push('Removed field '+label+' for '+key);
-  const coverage = checkCoverage(index,b,models,next.files,next.read);
+  const coverage = checkCoverage(index,b,models,next.files,next.read,discover);
   errors.push(...coverage.errors);
   const graph=routes(index,models,next.files);
   errors.push(...graph.errors);
