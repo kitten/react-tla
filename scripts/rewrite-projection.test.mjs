@@ -77,3 +77,14 @@ describe('rewrite claim observation projection (LLP 0005 B6)', () => {
     expect(result.stdout).toContain('Prose-only: no configured property');
   });
 });
+
+test('a missing intermediate frame survives the drained rewrite comparison', () => {
+  const result = spawnSync(process.execPath, [join(root, 'scripts/check-rewrite.mjs')], {encoding: 'utf8'});
+  expect(result.status, result.stderr).toBe(0);
+  const {reference, matching, merged, outcomes} = JSON.parse(result.stdout);
+  expect(matching).toEqual(reference);
+  expect(merged.inputs).toEqual(reference.inputs);
+  expect(reference.rows.map(row => row.text)).toEqual(['0', '0', '1', '2', '2']);
+  expect(merged.rows.map(row => row.text)).toEqual(['0', '0', '2', '2']);
+  expect(outcomes).toEqual({frame: 'Agreement violated', drained: 'pass'});
+});

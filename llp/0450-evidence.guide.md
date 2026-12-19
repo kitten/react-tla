@@ -73,6 +73,54 @@ An unrelated accepted replay can change the evidence label from
 `claim.correspondence?.warnings` before using that label. The warnings
 are advisory and leave the label, caveats, profile count and verdict unchanged.
 
+## State mapping worksheet
+
+Copy this table for each checked property. Fill the right column from
+the observation independently of the candidate. The
+[executable example](../scripts/check-store-consumer.mjs) supplies the
+`replayMapping` above and checks its limits.
+
+| Field | Worked binding |
+| --- | --- |
+| Scope and initial relation | One React 19.3.1 release reader on the mutation host. Start at version 0 before any edit. The model's unset observation has empty text until publication. The first drain must show server at v0. |
+| Input and ownership | One labelled advance increments the store to v1 and notifies each live listener. Unmount removes the listener. Record the artifact and package revisions. |
+| Concrete to abstract state | Pair each captured snapshot token with independently recorded committed text. Model lastSnapshot maps to snapshot and text maps to text. |
+| Projection and stutters | Compare only drains. Preserve intermediate frames as evidence. Getter reads and repeated bodies without publication do not advance this observation. |
+| Independent expectation | A two-entry table maps v0 to server and v1 to client. Reject unknown tokens. Never compute the expectation from the candidate DOM. |
+| Coverage and service | Require both drains in order, one input, a reachable client state and a completed replay. The fixture supplies the drain. No scheduling fairness is inferred. |
+| Faults | Let the model publish stale text, corrupt the last captured text, then try a constant server projection. Each must fail. A renamed input yields an unmatched correspondence warning even for an accepted replay. |
+
+## Compare a rewrite
+
+Run the [two-edit example](../scripts/check-rewrite.mjs) from an install.
+
+```sh
+pnpm exec node node_modules/react-tla/scripts/check-rewrite.mjs
+```
+
+On the React 19.3.1 production mutation host, submit two synchronous
+increments to a reducer starting at zero. The reference flushes after
+each edit. The matching control runs in its own root. The coalescing
+driver waits for both edits. Each records the input word, render bodies
+and raw host rows, including intermediate publications. Check the
+reference against independently specified frame and drain words before
+comparing either candidate. The imported reducer relation checks only
+the ordinary mount. The observation comparison belongs to the caller.
+
+| Result | Interpretation |
+| --- | --- |
+| Syntax | A missing operand fails parsing before any check. Fix the model. |
+| Imports | Resolve the transitive libraries from the installed tree. A missing contract stops the comparison. |
+| Semantics | An undefined name passes parsing and fails checking. There is no behaviour verdict. |
+| Input | Reject mismatched edits, wrong builds, missing drains and empty projections. |
+| Resource or inconclusive | A missing engine, timeout, interrupted run or unexpected checker output establishes neither equivalence nor a counterexample. Preserve the diagnostic. |
+| Safety | The reference and matching control show 0, 1, 2. The merged frames show 0, 2 and violate Agreement at the second frame. Both drained words are 0, 2. |
+| Progress | Finished requires weak fairness for the replay cursor. Removing it admits infinite stuttering. This says nothing about eventual React service. |
+
+A passing drained comparison permits no claim about intermediate visibility.
+For an independent adapter with a failed drain as well, use
+[the sequential queue](0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue).
+
 ## Resolve correspondence advisories
 
 Each warning qualifies a particular inference. A passing grade is still a pass. Decide

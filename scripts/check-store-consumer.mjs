@@ -39,8 +39,21 @@ const capture = captureReleaseTrace({
     });
   },
 });
-assert.deepEqual(capture.rows.filter(row => row.kind === 'drained').map(row => row.text), labels);
-const replay = replayStoreTrace({...capture, project: token => token === 'v0' ? 'server' : 'client'});
+// @ref LLP 0450#state-mapping-worksheet
+// The observer never reads the component's label table or the current store.
+const expected = new Map([['v0', 'server'], ['v1', 'client']]);
+function project(token) {
+  assert.ok(expected.has(token), 'Unmapped snapshot ' + token);
+  return expected.get(token);
+}
+const drains = capture.rows.filter(row => row.kind === 'drained');
+assert.deepEqual(drains.map(row => [row.snapshot, row.text]), [...expected]);
+assert.equal(listeners.size, 0);
+const replay = replayStoreTrace({...capture, project});
+assert.ok(replay.accepted && replay.rejectedTampered, replay.reason);
+const stale = replayStoreTrace({...capture, project: () => 'server'});
+assert.equal(stale.accepted, false);
+assert.match(stale.reason, /StoreAgreement/);
 withScratch('store-projection-', dir => {
   const run = (label, model, cfg = config) => {
     const home = join(dir, label);
@@ -52,14 +65,18 @@ withScratch('store-projection-', dir => {
   const fault = run('stale', source.replace("Env!Publish(text')", 'Env!Publish(Project(sampled))'));
   const witness = run('witness', source.replace('====', 'NeverClient == text # "client"\n===='),
     config.replace('PublishedProjection', 'NeverClient'));
-  const grade = consumerVerdict({
+  const mapping = {model: 'StorePublication', observer: 'StoreReplay',
+    property: 'StoreAgreement', artifact, inputs: ['advance']};
+  const gradeWith = supplied => consumerVerdict({
     pristine: pristine.result, pristineConfig: config, modelFiles: [pristine.file],
     properties: [{name: 'PublishedProjection', statement: 'Each drained text matches its version.'}],
     faults: {PublishedProjection: fault.result}, witnesses: [{name: 'NeverClient', run: witness.result}],
     projection: 'drained', replay,
-    replayMapping: {PublishedProjection: {model: 'StorePublication', observer: 'StoreReplay',
-      property: 'StoreAgreement', artifact, inputs: ['advance']}},
+    replayMapping: {PublishedProjection: supplied},
   });
+  const grade = gradeWith(mapping);
+  const mislabeled = gradeWith({...mapping, inputs: ['skip']});
+  assert.match(mislabeled.claim.correspondence.warnings.join(' '), /Unmatched replay.*input schedule/);
   assert(grade.pass, grade.expected);
   assert.deepEqual(grade.claim.correspondence.warnings, []);
   assert.equal(grade.claim.evidence, 'model + real trace replay');
