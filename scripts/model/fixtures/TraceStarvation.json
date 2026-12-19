@@ -1,0 +1,1 @@
+{"observation":"---- MODULE StarvationObservation ----\nSteps == <<[kind |-> \"\", gained |-> {}, visible |-> {}], [kind |-> \"transition\", gained |-> {}, visible |-> {}], [kind |-> \"urgent\", gained |-> {}, visible |-> {}], [kind |-> \"\", gained |-> {2}, visible |-> {2}], [kind |-> \"\", gained |-> {1}, visible |-> {1,2}]>>\n====\n"}

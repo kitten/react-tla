@@ -9,6 +9,9 @@ export function traceCheck(base, template, dependencies) {
   const modules = new Map([template, ...dependencies].map(name => [name, read(name + '.tla')]));
   const config = read(template + '.trace.cfg');
   return observations => {
+    if (typeof observations !== 'object' || !observations || !Object.keys(observations).length) {
+      throw new TypeError(template + ' requires nonempty observations');
+    }
     const source = [
       '---- MODULE Probe ----',
       'EXTENDS ' + template,

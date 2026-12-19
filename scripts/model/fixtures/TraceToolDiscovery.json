@@ -1,0 +1,1 @@
+{"responses":[0,1,1,0,1,0],"tools":12,"failure":"Component not found: \"invalid\"","names":["createRoot()","App","test","Unknown"],"report":["createRoot()","App","test"],"labels":["initial","updated","retained"],"forwarded":[["inject","extra"],["commit",7,3,true,"tail"],["post",7,"postTail"]],"mounted":[true,true,true],"unmounted":[0,0,0]}

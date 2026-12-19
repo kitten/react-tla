@@ -1,0 +1,1 @@
+{"observation":"---- MODULE RefsObservation ----\nEXTENDS Sequences\nSteps == <<[op |-> \"mount\", kind |-> \"object\", handle |-> \"h1\", attached |-> TRUE, held |-> \"instance\", cleanup |-> FALSE, registered |-> 0, ran |-> 0]>>\nGoal == Len(Steps)\n====\n"}

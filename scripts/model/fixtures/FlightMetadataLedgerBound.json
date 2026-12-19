@@ -1,0 +1,1 @@
+{"config":"CHECK_DEADLOCK FALSE\nSPECIFICATION Spec\nCONSTANT Fault = \"none\"\nINVARIANTS Inventory Publication\nPROPERTY Completes\n"}

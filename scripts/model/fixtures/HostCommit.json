@@ -1,0 +1,1 @@
+{"observation":"---- MODULE CommitObservation ----\nSteps == <<\"prepare\", \"snapshot\", \"mutation\", \"reset\", \"layout\", \"passive\">>\nMaxCommits == 2\nEndAt == \"passive\"\n====\n","config":"INIT HostInit\nNEXT HostNext\nCHECK_DEADLOCK FALSE\nINVARIANTS WellTyped NeverAccepted\n"}

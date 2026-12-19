@@ -1,0 +1,1 @@
+{"batches":[[[1,1],[1,4]],[[1,7]]],"reads":[[2,"one"],[5,"two"],[2,"changed"],[5,"two"],[2,"not-found"],[5,"after"],[5,"after"],[8,"after"],[8,"stale"]],"profiles":[[[1,1]],[[4,1]]],"statuses":[true,false,true,false],"forwarded":0,"oldMessages":0}

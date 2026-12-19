@@ -1,0 +1,1 @@
+{"observation":"---- MODULE LaneObservation ----\nSteps == <<[op |-> \"request-transition\", lane |-> \"d1\", root |-> \"\", stillPending |-> {\"d1\"}, extra |-> {}]>>\nGoal == 1\n====\n"}
