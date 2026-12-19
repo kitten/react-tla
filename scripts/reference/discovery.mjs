@@ -101,5 +101,21 @@ export function releaseAction(cap, mode=cap.mode, host=cap.host) {
 }
 
 export function shellCommand(argv) {
-  return argv.map(arg => /^[\w./:@+-]+$/.test(arg) ? arg : "'" + arg.replaceAll("'", "'\\''") + "'").join(' ');
+  return argv.map(arg => /^[\w./:@+=-]+$/.test(arg) ? arg : "'" + arg.replaceAll("'", "'\\''") + "'").join(' ');
+}
+
+export function modelAction(model,collection) {
+  const {path,fixture} = model;
+  const expected = collection==='identity' ? 'Identity' : model.expected;
+  const outcome = expected==='pass' ? 'passed' : expected==='diagnostic' ? 'engine-diagnostic' :
+    ['WitnessAbsent','NeverAccepted'].includes(expected) ? 'witness' : 'expected-violation';
+  const args = JSON.stringify(path)+(collection ? ', '+JSON.stringify({collection}) : '');
+  return {
+    target:path+(collection ? '#'+collection : ''), selector:path, collection, availability:'installed', cwd:'consumer project',
+    argv:['pnpm','exec','node','--input-type=module','-e',
+      'import {runModel} from "react-tla/models"; console.log(await runModel('+args+'))'],
+    inputs:['Node 22+', 'installed everystate', ...(fixture ? ['packaged '+fixture.kind+' fixture'] : [])],
+    source:fixture?.source, mode:fixture?.mode, observation:fixture ? 'fixed fixture' : 'model',
+    outcome, expected:'Require matched=true and '+outcome+' ('+expected+'). Process exit alone gives no credit.',
+  };
 }

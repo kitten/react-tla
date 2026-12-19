@@ -1,7 +1,7 @@
 import { basename } from 'node:path';
 import { apiSurface, surface } from '../../tree/l5/api-coverage/surface.mjs';
 import { compositionRegister } from '../../public/composition-register.mjs';
-import { areas, areaFor, capability, checkAction, prefixMap, projections, releaseAction, topics } from './discovery.mjs';
+import { areas, areaFor, capability, checkAction, modelAction, prefixMap, projections, releaseAction, topics } from './discovery.mjs';
 
 const indexes = new WeakMap();
 export function bindNavigation(lookup, data) {
@@ -47,7 +47,7 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
   }
   const ids = key => [...(aliases.get(key) ?? [])];
   function link(id,key,kind,reason) {
-    const targets = nodes.has(key) ? [key] : ids(key);
+    const targets = nodes.has(key) ? [key] : nodes.has('module:'+key) ? ['module:'+key] : ids(key);
     if (!targets.length) throw Error('Unresolved discovery target ' + key + ' from ' + id);
     for (const target of targets) edge(id,target,kind,reason);
   }
@@ -148,10 +148,23 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
     const node = nodes.get(id);
     Object.assign(node,{role,inputs,expected,proof,limits:exclusions});
     for (const key of model.aliases) alias(key,id);
+    if (cfg || model.fixture && model.profiles.includes(path)) {
+      if (!actions.has('action:'+id)) {
+        node.availability = 'installed';
+        action(id,modelAction(model));
+      }
+      if (model.fixture) node.fixture = {kind:model.fixture.kind,source:model.fixture.source,
+        mode:model.fixture.mode,sha256:model.fixture.sha256};
+    }
     if (cfg) {
       edge(module,id,'configured-by','Profile for this module');
-      if (actions.has('action:'+id) && expected !== 'pass') {
-        actions.get('action:'+id).expected = 'Negative control. Expect ' + expected + ' at the declared bound.';
+      if (role==='collection') for (const variant of ['identity','registered']) {
+        const key = config(path+'#'+variant);
+        const run = modelAction(model,variant);
+        Object.assign(nodes.get(key),{role,availability:'installed',expected:run.expected,
+          bounds:variant==='registered' ? ['RegisterBare = TRUE'] : node.bounds});
+        edge(module,key,'configured-by','Collection input variant');
+        action(key,run);
       }
     } else {
       for (const number of model.llps) if (docs.has(number)) edge(id,'llp:'+number,'explained-by','Model scope');
@@ -328,6 +341,9 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
       action(id,releaseAction(capability(selector),mode,host));
     }
     return [id];
+  }
+  for (const node of nodes.values()) if (node.kind==='config' && !actions.has('action:'+node.id)) {
+    throw Error('Missing model action for '+node.id);
   }
   return {nodes,aliases,outgoing,incoming,actions,exact,areas,editDistance};
 }

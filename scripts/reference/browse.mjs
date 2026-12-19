@@ -84,13 +84,15 @@ function traverse(index,result,selected,reverse) {
     const edges = [...(links.get(here)?.values() ?? [])].sort((a,b)=>compare(a.kind,b.kind)||compare(a.to,b.to)||compare(a.from,b.from));
     for (const edge of edges) {
       const id = reverse ? edge.from : edge.to;
+      if (!reverse && edge.kind==='run-with' && here==='area:update-queue' && here!==result.canonicalId) continue;
       if (here!==result.canonicalId && !selected.has(id) && selected.size>=250) {
         limited = true;
         continue;
       }
       result.edges.push(edge);
       selected.add(id);
-      if (!visited.has(id) && through.has(index.nodes.get(id).kind) && edge.kind!=='imports') {
+      if (!visited.has(id) && through.has(index.nodes.get(id).kind) && edge.kind!=='imports' &&
+          (reverse || index.nodes.get(id).kind!=='selector' || edge.kind==='selected-by' && index.nodes.get(here).selector==='update-queue')) {
         visited.add(id);
         queue.push(id);
       }
@@ -192,7 +194,7 @@ export function render(result) {
       const receipts = nodes.filter(node=>node.kind==='receipt' && node.config===cfg?.path);
       if (cfg?.bounds?.length) lines.push('Bounds  '+cfg.bounds.join(', '));
       for (const receipt of receipts) lines.push('Recorded  '+receipt.title+'  '+receipt.id);
-      if (action.mode) lines.push('Target  '+[action.source,action.mode,action.host].join(' · '));
+      if (action.source) lines.push('Target  '+[action.source,action.mode,action.host,action.observation].filter(Boolean).join(' · '));
       lines.push('Requires  '+action.cwd+' · '+action.inputs.join(', '));
       lines.push('Expect  '+action.expected);
       lines.push((action.env ? 'NODE_ENV='+action.env.NODE_ENV+' ' : '')+shellCommand(action.argv));
