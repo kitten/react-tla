@@ -596,6 +596,8 @@ test('focused style and replay suites run each selection once and stop on the fi
   expect(calls('style')).toEqual([
     ['node_modules/oxlint/bin/oxlint', '--deny-warnings'],
     ['node_modules/oxfmt/bin/oxfmt', '--check', 'bin', 'public'],
+    ['scripts/acceptance/surface.mjs'],
+    ['scripts/acceptance/derive.mjs'],
   ]);
   const flight = calls('flight-traces');
   expect(new Set(flight.map(args => args.join(' '))).size).toBe(flight.length);

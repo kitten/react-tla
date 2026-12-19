@@ -1,0 +1,46 @@
+import { expect, test } from 'vitest';
+import { join } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { withScratch } from '../../kit/host-replay.mjs';
+import { checkLinks } from '../reference/links.mjs';
+import { artifacts, procedures, packedSurface } from './surface.mjs';
+import { citationVariant, indexLLPs } from './derive.mjs';
+
+test('review flags include filenames, decisions and retired instructions, not Flight units', () => {
+  for (const text of ['pnpm check scripts/run-flight.mjs','Run scripts/check-flight-a.sh',
+    'Use scripts/Old.cfg','java -cp tla2tools.jar','Until it lands','Q123 says','In the next round']) {
+    expect(procedures('llp/guide.md',text),text).toHaveLength(1);
+  }
+  expect(procedures('llp/0112-flight-ordinary-end-to-end.explainer.md','Q4 emits unit four at ordinal 3.')).toEqual([]);
+  expect(procedures('llp/private/decisions.md','Q123')).toEqual([]);
+  expect(procedures('scripts/test.mjs','// Q123 in a command')).toHaveLength(1);
+});
+
+test('duplicate executables, dumps and allowance copies cannot shadow the primary inputs', () => {
+  const files = { 'x.mjs':'one','y.mjs':'one','M.cfg':'SPECIFICATION X','N.cfg':'SPECIFICATION X',
+    'x.log':'scratch', 'copy.json':'[{"id":"x","reason":"y","citation":"R-001"}]', empty:'' };
+  expect(artifacts(Object.keys(files), path => files[path])).toHaveLength(4);
+  expect(() => citationVariant('[]',{})).toThrow();
+  expect(() => indexLLPs('', new Map([['0001',{}]]))).toThrow();
+});
+
+test('logical references resolve on disk and in the package with exact case and valid fragments', async () => {
+  await withScratch('links-', root => {
+    const note = join(root, 'Note.md');
+    writeFileSync(note,'# Words\n# Words\n<a id="b1"></a>\n');
+    writeFileSync(join(root, 'index.md'),[
+      '[one](Note.md#words-1) [two](Note.md#b1) [bad](Note.md#words-2)',
+      '[case](note.md) [line](Note.md#L4) [ok](Note.md#L1-L2)',
+      '[label]: Note.md#missing','<a href="Note.md#%zz">bad</a>',
+      '```','[example](nonexistent)','```',
+    ].join('\n'));
+    expect(checkLinks(root, ['index.md'])).toHaveLength(5);
+    expect(checkLinks(root, ['index.md'], new Set(['package/index.md']))).toHaveLength(8);
+  });
+});
+
+test('removing declared package assets identifies the affected dispatchers and exports', () => {
+  const errors = packedSurface('.', new Set());
+  expect(errors).toContain('dispatcher requires missing package file scripts/check.mjs');
+  expect(errors).toContain('./models requires missing package file scripts/model/catalogue.mjs');
+});

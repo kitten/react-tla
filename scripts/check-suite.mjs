@@ -59,6 +59,8 @@ if (!installed) {
   };
   suites.set('style', suite(
     command('lint'), command('format:check'),
+    ['scripts/acceptance/surface.mjs'],
+    ['scripts/acceptance/derive.mjs'],
   ));
 }
 const usage = installed ? `Usage:

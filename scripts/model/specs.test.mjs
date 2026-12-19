@@ -1,3 +1,4 @@
+import { packedSurface } from '../acceptance/surface.mjs';
 import { checkLinks } from '../reference/links.mjs';
 import { verifyModelCensus } from './census.mjs';
 import { spawnSync } from 'node:child_process';
@@ -397,6 +398,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const tarEntries = tarList.stdout.trim().split('\n');
   const contents = new Set(tarEntries);
   verifyModelCensus(repoRoot, contents);
+  expect(packedSurface(staged, contents)).toEqual([]);
   const docs = tarEntries.filter(name => name.endsWith('.md')).map(name => name.slice('package/'.length));
   expect(checkLinks(staged, docs, contents)).toEqual([]);
   expect(tarEntries.some(file => file.startsWith('package/llp/private/'))).toBe(false);
