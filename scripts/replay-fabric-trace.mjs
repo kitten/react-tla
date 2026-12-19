@@ -1,7 +1,6 @@
+import { isEntry } from '../kit/entry.mjs';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
-import {resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {check} from './model/model-check.mjs';
 
 const modelDirectory = new URL('../tree/l4/fabric/', import.meta.url);
@@ -126,7 +125,7 @@ async function replayProfile(observations, fixed) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isEntry(import.meta.url)) {
   const [log, extra] = process.argv.slice(2);
   if (!log || extra !== undefined) {
     throw new Error('Usage: node scripts/replay-fabric-trace.mjs <Fantom log>');

@@ -1,3 +1,4 @@
+import { isEntry } from '../../../kit/entry.mjs';
 import {fileURLToPath} from 'node:url';
 import {observeQueue} from '../../l0/class-queue/conformance.mjs';
 import {observeLifecycle, observePure} from '../../l1/class-lifecycle/conformance.mjs';
@@ -23,7 +24,7 @@ export async function gradeClassComponents(variant) {
   }));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isEntry(import.meta.url)) {
   const [name, source, mode, hostMode] = process.argv.slice(2);
   if (!Object.hasOwn(suites, name) || process.env.NODE_ENV !== mode ||
       !['main', 'release'].includes(source) || !['development', 'production'].includes(mode) ||

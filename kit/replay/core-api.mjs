@@ -1,3 +1,4 @@
+import { isEntry } from '../entry.mjs';
 import {fileURLToPath} from 'node:url';
 import {observeJson} from '../host-replay.mjs';
 
@@ -38,7 +39,7 @@ export async function gradeCoreApi(variant) {
     }));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isEntry(import.meta.url)) {
   const [name, source, mode, hostMode] = process.argv.slice(2);
   if (!Object.hasOwn(cases, name) || process.env.NODE_ENV !== mode ||
       !['main', 'release'].includes(source) || !['development', 'production'].includes(mode) ||

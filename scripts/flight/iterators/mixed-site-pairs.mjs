@@ -1,5 +1,5 @@
+import { isEntry } from '../../../kit/entry.mjs';
 import assert from 'node:assert/strict';
-import { pathToFileURL } from 'node:url';
 import { fixture, profiles } from './fixtures/mixed-iterator-fixture.mjs';
 
 export function programFor(profile, handles) {
@@ -234,7 +234,7 @@ function check(lanes, program, observers, mutation) {
   return { states: seen.size, edges, witnesses };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isEntry(import.meta.url)) {
   for (const [profile, handles] of Object.entries(profiles)) {
     const program = programFor(profile, handles);
     const { lanes } = lanesFor(handles);

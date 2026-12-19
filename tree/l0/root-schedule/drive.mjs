@@ -1,3 +1,4 @@
+import { isEntry } from '../../../kit/entry.mjs';
 import { fixtureDriver, flushWithMicrotasks, withUpdatePriority } from '../../../harness/adapter/drive.mjs';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -313,7 +314,7 @@ export function observeGesture(mode, hostMode, fixture, source = 'main') {
   });
 }
 
-const gestureMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+const gestureMain = isEntry(import.meta.url);
 if (gestureMain && process.argv[2] === 'gesture') {
   const mode = process.argv[3];
   const hostMode = process.argv[4];

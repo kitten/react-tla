@@ -1,5 +1,5 @@
+import { isEntry } from '../../../kit/entry.mjs';
 import assert from 'node:assert/strict';
-import {fileURLToPath} from 'node:url';
 import {setImmediate} from 'node:timers/promises';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
 
@@ -462,7 +462,7 @@ export function observeContextObjectIs(variant) {
   });
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isEntry(import.meta.url)) {
   const [which, source, mode, hostMode = 'mutation'] = process.argv.slice(2);
   process.env.NODE_ENV = mode;
   const fns = {

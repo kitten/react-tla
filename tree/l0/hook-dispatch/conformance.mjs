@@ -1,8 +1,8 @@
+import { isEntry } from '../../../kit/entry.mjs';
 import assert from 'node:assert/strict';
 import {mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
 
 const classes = {
@@ -359,7 +359,7 @@ export async function observeUseStateBailout(variant) {
   }};
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isEntry(import.meta.url)) {
   const [source, mode, hostMode = 'mutation'] = process.argv.slice(2);
   process.env.NODE_ENV = mode;
   const observed = await observeUseStateBailout({source, mode, hostMode});

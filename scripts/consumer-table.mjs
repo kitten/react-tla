@@ -1,5 +1,5 @@
+import { isEntry } from '../kit/entry.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
-import {pathToFileURL} from 'node:url';
 import {contracts, environments} from '../public/public-contracts.mjs';
 
 export function consumerTable() {
@@ -12,7 +12,7 @@ export function consumerTable() {
     return '| `' + path + '` | `' + module + '` | `' + ops.join('`, `') + '` |';
   }).join('\n');
 }
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+if (isEntry(import.meta.url)) {
   const file = new URL('../skills/react-tla/SKILL.md', import.meta.url);
   const text = readFileSync(file,'utf8');
   const start = text.indexOf('| `react-tla/contracts/');

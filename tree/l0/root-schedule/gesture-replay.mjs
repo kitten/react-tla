@@ -1,6 +1,6 @@
+import { isEntry } from '../../../kit/entry.mjs';
 import { withUpdatePriority } from '../../../harness/adapter/drive.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { loadReact } from '../../../harness/adapter/load-react.mjs';
 import { makeGestureHost } from './gesture-host.mjs';
 
@@ -214,7 +214,7 @@ export function replayGesture(mode) {
   };
 }
 
-const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+const isMain = isEntry(import.meta.url);
 if (isMain) {
   const mode = process.argv[2];
   if (mode !== 'development' && mode !== 'production') {

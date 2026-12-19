@@ -1,3 +1,4 @@
+import { isEntry } from '../../../kit/entry.mjs';
 import { readFileSync } from 'node:fs';
 import { hostTraceAccepted } from '../../../kit/host-replay.mjs';
 import { check } from '../../../scripts/model/model-check.mjs';
@@ -272,7 +273,7 @@ export function projectionAgrees(events, trace) {
   return projected.length === trace.length && projected.every((step, index) => sameStep(step, trace[index]));
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1))) {
+if (isEntry(import.meta.url)) {
   const bit = 1 << 8;
   const stalledCounter = project([
     { event: 'host:lane-claim', kind: 'transition', lane: bit, pending: bit },

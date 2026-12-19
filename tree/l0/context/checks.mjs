@@ -1,4 +1,4 @@
-import { pathToFileURL } from 'node:url';
+import { isEntry } from '../../../kit/entry.mjs';
 import * as checker from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';
 import { fixtureTraceChecks, runFixtureChecks } from '../../../kit/host-replay.mjs';
@@ -11,5 +11,5 @@ const blank = {
 export const { normalize, observation, checkFixture } =
   fixtureTraceChecks(import.meta.url, 'Context', blank, checker);
 
-const main = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const main = isEntry(import.meta.url);
 if (main) runFixtureChecks(fixtures, checkFixture);

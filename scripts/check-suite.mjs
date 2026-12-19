@@ -103,7 +103,7 @@ function run() {
   }
 
   if (installed && (name === 'flight-traces' || name === 'api-coverage' || name === 'libraries' ||
-      (name?.startsWith('devtools') && name !== 'devtools-launcher')) && !hasBuiltReactStamp()) {
+      name?.startsWith('devtools')) && !hasBuiltReactStamp()) {
     console.error(name + ' requires the source checkout with prepared ' +
       (name.startsWith('devtools') ? 'DevTools' : 'React and Flight') + ' inputs. For installed models use react-tla check --list.');
     return 1;
