@@ -53,7 +53,7 @@ consumer import audit.
 
 | Site | Eligible observation | Stop condition |
 | --- | --- | --- |
-| Render or failing fallback | [Render boundaries](0023-error-boundaries.explainer.md#b4) search outward from the fault | A boundary cannot recover its own failing fallback |
+| Render or failing fallback | [Render boundaries](0023-error-boundaries.explainer.md#b4-capture-walks-outward-from-the-throw-site) search outward from the fault | A boundary cannot recover its own failing fallback |
 | componentDidUpdate, componentWillUnmount or ref detach | [Capture](#b1) starts at the first still-mounted ancestor | Removed boundaries cannot catch the failure |
 | Layout or passive setup | [Effect accounting](#b2) retains earlier installations and skips the rest of that setup list | Never invent cleanup for a failed installation |
 | Layout or passive cleanup | [Consume once](#b2) clears the slot before calling cleanup and permits later cleanups | No second attempt after a throw |

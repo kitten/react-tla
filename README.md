@@ -278,6 +278,8 @@ pnpm exec node node_modules/react-tla/scripts/check-rewrite.mjs
 pnpm exec react-tla explain '0010#b4' --walk --reverse
 ```
 
+The release queue reports 23 passes and one allowed failure. Inspect
+the R-002 retention witness before comparing an adapter.
 The [rewrite fixture](llp/0450-evidence.guide.md#compare-a-rewrite)
 parses the model, resolves imports and checks the reference first.
 The matching run shows 0, 1, 2. Merging the edits loses frame 1 but
