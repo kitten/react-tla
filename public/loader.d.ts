@@ -1,8 +1,5 @@
 /** Use the same process mode for React, the reconciler and the scheduler mock. */
-export interface ReleaseReact {
-  readonly version: string;
-  readonly [api: string]: unknown;
-}
+export type ReleaseReact = Omit<import('../kit/release-capture.js').ReleaseReact, 'ErrorBoundary'>;
 export interface ReleaseScheduler {
   unstable_flushAllWithoutAsserting(): boolean;
   unstable_flushNumberOfYields(count: number): void;
@@ -16,9 +13,14 @@ export interface ReleaseBuild<R> {
   constants: ReleaseConstants;
   reconciler: R;
 }
-export function loadReact<C extends object, R = Record<string, unknown>>(
+export function loadReact<C extends object>(
   source: 'release',
   mode: 'development' | 'production',
   hostConfig: (react: ReleaseReact, constants: ReleaseConstants) => C,
-  options?: { bind: (factory: (config: C) => Record<string, unknown>, config: C) => R },
+): ReleaseBuild<Record<string, unknown>>;
+export function loadReact<C extends object, R>(
+  source: 'release',
+  mode: 'development' | 'production',
+  hostConfig: (react: ReleaseReact, constants: ReleaseConstants) => C,
+  options: { bind: (factory: (config: C) => Record<string, unknown>, config: C) => R },
 ): ReleaseBuild<R>;

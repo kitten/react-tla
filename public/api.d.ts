@@ -139,4 +139,9 @@ export type {
 } from '../kit/release-capture.js';
 export type { JointGroupName, JointProfile } from './public-contracts.js';
 export { loadReact } from './loader.js';
-export type { ReleaseBuild, ReleaseReact, ReleaseConstants, ReleaseScheduler } from './loader.js';
+export type {
+  ReleaseBuild,
+  ReleaseReact as LoaderReact,
+  ReleaseConstants,
+  ReleaseScheduler,
+} from './loader.js';

@@ -641,6 +641,14 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(llpRefs.status, llpRefs.stderr).toBe(0);
   expect(llpRefs.stdout).toMatch(/Checked \d+ LLP references/);
 
+  if (typescript === '6.0.3') {
+    const replay = spawnSync(process.execPath, ['node_modules/react-tla/kit/replay/core-api.mjs',
+      'use-id', 'release', 'production', 'mutation'], {
+      cwd: consumer, encoding: 'utf8', env: { ...process.env, NODE_ENV: 'production' },
+    });
+    expect(replay.status, replay.stderr).toBe(0);
+    expect(Object.keys(JSON.parse(replay.stdout)).length).toBeGreaterThan(0);
+  }
   const pairing = execBin(['check', 'pairing']);
   expect(pairing.status, pairing.stderr).toBe(0);
   expect(pairing.stdout).toMatch(/Checked pairing/);
@@ -714,6 +722,17 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     `void [${typedEntries.map((_, i) => `m${i}`).join(', ')}];`,
     `import { consumerVerdict, type CheckerRun, type ReplayWordTraceResult, type ReplayLibraryTraceResult } from 'react-tla';`,
     `import { captureReleaseTrace, replay as replayQueue, positionsFor, sequentialQueueAdapterPath } from 'react-tla';`,
+    `import { loadReact, type ReleaseReact, type LoaderReact } from 'react-tla';`,
+    `import { modelCatalogue, findModels, runModel } from 'react-tla/models';`,
+    `const bound = loadReact('release','production', r => ({version:r.version}), {bind: (_, c) => c.version});`,
+    `const loaded: string = bound.reconciler;`,
+    `declare const captured: ReleaseReact; const real: LoaderReact = captured;`,
+    `// @ts-expect-error The loader returns React without the capture helper.`,
+    `bound.react.ErrorBoundary;`,
+    `// @ts-expect-error The installed loader only exposes the release stack.`,
+    `loadReact('main', 'production', () => ({}));`,
+    `const sample: string[] = findModels(modelCatalogue()[0].path)[0].profiles;`,
+    `void runModel;`,
     `const capture = captureReleaseTrace({`,
     `  component(React) {`,
     `    const [value, add] = React.useReducer((n: number, d: number) => n + d, 0);`,
