@@ -25,7 +25,7 @@ const reconcilerDir = join(tree, 'l2/reconciler');
 const index = moduleIndex(tree);
 
 function withTempDir(fn) {
-  const dir = mkdtempSync(join(tmpdir(), 'react-tla-q89-env-'));
+  const dir = mkdtempSync(join(tmpdir(), 'react-tla-boundary-env-'));
   try {
     return fn(dir);
   } finally {

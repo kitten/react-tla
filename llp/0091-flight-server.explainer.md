@@ -150,7 +150,7 @@ string. The event alphabet admits that string, but the grey replay
 rejects the preparation step because the public `Offer` guard requires
 the prepared value to be a member of `Values`. Run the four model profiles above individually with
 `pnpm check --only <profile-name-without-.cfg>`.
-See [round evidence](0091-flight-server.explainer.md#server-replay-evidence).
+See [conformance evidence](0091-flight-server.explainer.md#server-replay-evidence).
 
 <!-- Ruling records -->
 
@@ -206,7 +206,7 @@ also checked the four configurations independently.
 | Alternate public bounds | 1464 | 1011 | 10 | 0 |
 | Explicit caller at zero exploration budget | 7 | 7 | 7 | 0 |
 
-### Source correspondence post-completion sweep at f2e3c58a
+### Source correspondence at f2e3c58a
 
 | LLP rule | Checked property | Named control and remaining scope |
 | --- | --- | --- |

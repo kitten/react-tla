@@ -175,7 +175,7 @@ render. The pin's instrumented bundle counts the eager return.
 
 ## R-168
 
-Plan useState bailout, finite verification. OBJECT.IS DISPATCH. The primary checks one
+Bounded useState bailout under Object.is equality. The primary checks one
 step over 110 dispatch cells and 8 mount cells. The alternate checks 8
 edge cells. Everystate exhausted 119 and 9 distinct states. Seven mutants
 were rejected: flipped bailout, flipped bailout on the edge, signed zero

@@ -130,7 +130,7 @@ test('every ruling has one resolution and one matching evidence anchor in text a
   expect(counts.size).toBe(0);
   expect(lookup('R-032')).toContain('Status  SUPERSEDED');
   expect(lookup('R-157')).toContain('Status  FIXED-ON-PIN');
-  expect(lookup('Q119')).toBeUndefined();
+  expect(lookup('UnknownAuthority')).toBeUndefined();
 });
 
 test('retired IDs stay out of the ledger and upstream bugs concern React', () => {
@@ -239,7 +239,7 @@ test('inventory totals and linked closures agree with their proofs and replays',
 
 test('proof lookup omits internal draft links even in a source checkout', () => {
   expect(lookup('R-407')).toContain('Cited  conformance/queue-five.tsv');
-  for (const [key, path] of [['0138#b1', 'docs/support/react-bug-q65-draft.md#evidence'],
+  for (const [key, path] of [['0138#b1', 'docs/support/react-bug-late-pipe-draft.md#evidence'],
     ['0477#b1', 'docs/support/react-docs-r412-draft.md']]) {
     const lines = lookup(key);
     expect(lines.includes('Cited  ' + path)).toBe(false);
@@ -694,7 +694,7 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   expect(fallback).toContain('Category  MODEL-CORRECTION');
   expect(fallback).toContain('SuspenseTransitionsEnvironment');
 
-  for (const id of ['Q28', 'Q69', 'Q90']) expect(lookup(id)).toBeUndefined();
+  for (const id of ['missing-rule', 'unknown-citation', 'unregistered-proof']) expect(lookup(id)).toBeUndefined();
 
   // Module#Operator: UpdateQueueContract#Publish (and full path)
   const publish = lookup('UpdateQueueContract#Publish');
@@ -743,7 +743,7 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   for (const unknown of [
     'usestate',
     'r-001',
-    'q28',
+    'unknown-authority',
     'UpdateQueueContract#publish',
     'UpdateQueueContract#Through',
     'HostConfigContract#Call',
@@ -807,7 +807,7 @@ test('explain rejects a key that matches more than one kind (checked property an
 
   expect(lookup.unknownProof('externalstorecontract#publicread')).not.toContain('ExternalStoreContract#PublicRead');
   expect(lookup.unknownProof('useReducr')).toContain('Did you mean: useReducer?');
-  expect(lookup.unknownProof('q28')).not.toContain('Q28');
+  expect(lookup.unknownProof('unknown-authority')).not.toContain('UnknownAuthority');
 
   // Non-colliding keys of single kinds still succeed.
   expect(lookup('ExternalStoreContract#Reads')).toBeDefined();

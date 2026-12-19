@@ -6874,14 +6874,14 @@ At bd1b10d8245d, `pnpm flight mixed-blobs` checks sixteen deliveries. Changed ro
 ### Current checkout
 
 From the root, use lock-matched dependencies and Everystate 0.4.7.
-Set `s37_artifacts` to the absolute path of `.react` from `pnpm build react`
+Set `flight_artifacts` to the absolute path of `.react` from `pnpm build react`
 and `pnpm build flight`. Reused artifacts must match `react.sha` in
 `built.sha`, `flight.sha` and source HEAD. The loader needs built React,
 React DOM and webpack Node Flight in `source/build/node_modules`. B39
 uses the project's Flight client row, stage and close probes.
 
 ```sh
-s37_reports=$(mktemp -d)
+flight_reports=$(mktemp -d)
 pnpm --config.verify-deps-before-run=false --offline check llp-refs
 pnpm --config.verify-deps-before-run=false --offline check pairing
 pnpm --config.verify-deps-before-run=false --offline check \
@@ -6889,13 +6889,13 @@ pnpm --config.verify-deps-before-run=false --offline check \
   --only FlightRootBlobCallbacks --only FlightRootBlobCallbacks.alt \
   --only FlightRootBlobSlices --only FlightRootBlobSlices.alt --timings
 pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- \
-  --root-blob "$s37_reports/callback-model"
+  --root-blob "$flight_reports/callback-model"
 pnpm --config.verify-deps-before-run=false --offline flight root-blob-source \
-  --mode production -- "$s37_artifacts"
+  --mode production -- "$flight_artifacts"
 pnpm --config.verify-deps-before-run=false --offline flight root-blob-callbacks-source \
-  --mode production -- "$s37_artifacts"
+  --mode production -- "$flight_artifacts"
 pnpm --config.verify-deps-before-run=false --offline flight root-blob-slices-source \
-  --mode production -- "$s37_artifacts"
+  --mode production -- "$flight_artifacts"
 ```
 
 The selectors run six profiles and 33 registered controls. All six

@@ -10125,21 +10125,21 @@ Use the workspace dependencies and the actual built webpack Node Flight
 bundles whose `built.sha`, `flight.sha` and React source HEAD match
 [react.sha](../react.sha). The Flight client needs the row and close probes
 from the project build for the callback and slicing replays. Set
-`s36_artifacts` to the absolute path to that stamped `.react` directory.
+`flight_artifacts` to the absolute path to that stamped `.react` directory.
 Use a fresh report directory for each batch.
 
 Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
 ```sh
-s36_reports=$(mktemp -d)
+flight_reports=$(mktemp -d)
 pnpm check --only FlightOutcomeBlobOwed --only FlightOutcomeBlobOwed.alt \
   --only FlightBlobOutcomeCallbacks --only FlightBlobOutcomeCallbacks.alt \
   --only FlightOutcomeBlobSlices --timings
-pnpm flight iterator-callbacks -- --blob-outcomes "$s36_reports/callback-model"
-pnpm flight outcome-blob-source --mode production -- "$s36_artifacts"
+pnpm flight iterator-callbacks -- --blob-outcomes "$flight_reports/callback-model"
+pnpm flight outcome-blob-source --mode production -- "$flight_artifacts"
 pnpm flight iterator-callbacks-source --mode production -- \
-  --blob-outcomes "$s36_artifacts" "$s36_reports/callback-source"
-pnpm flight outcome-blob-slices-source --mode production -- "$s36_artifacts"
+  --blob-outcomes "$flight_artifacts" "$flight_reports/callback-source"
+pnpm flight outcome-blob-slices-source --mode production -- "$flight_artifacts"
 ```
 
 The model selectors include registered mutants for their configurations.

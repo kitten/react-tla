@@ -50,7 +50,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     );
     expect([...exportedByPath.keys()].sort()).toEqual([...allowListPaths.keys()].sort());
 
-    const consumer = makeTempDir('rtla-q75-exports-');
+    const consumer = makeTempDir('rtla-boundary-exports-');
     const pkg = join(consumer, 'node_modules/react-tla');
     cpSync(join(repoRoot, 'package.json'), join(pkg, 'package.json'));
     cpSync(join(repoRoot, 'public'), join(pkg, 'public'), { recursive: true });
@@ -277,7 +277,7 @@ describe('checkPublicBoundary on in-repo models and contracts', () => {
   });
 
   test('accepts in-repo ReconcilerCaller body against ReconcilerContract (including FiniteSets) and model-checks it', () => {
-    const dir = makeTempDir('rtla-q75-reconciler-');
+    const dir = makeTempDir('rtla-boundary-reconciler-');
     const original = read(join(tree, 'l2/reconciler/ReconcilerCaller.tla'));
     const renamed = original.replace('---- MODULE ReconcilerCaller ----', '---- MODULE Caller ----');
     expect(renamed).not.toBe(original);
@@ -297,7 +297,7 @@ describe('checkPublicBoundary on in-repo models and contracts', () => {
   });
 
   test('accepts a named StrictModeContract caller using Event, Ordered, Allows, and Offer and model-checks it', () => {
-    const dir = makeTempDir('rtla-q75-strict-mode-');
+    const dir = makeTempDir('rtla-boundary-strict-mode-');
     const file = join(dir, 'StrictCaller.tla');
     const cfg = join(dir, 'StrictCaller.cfg');
     const example = read(join(repoRoot, 'llp/0024-strict-mode.explainer.md')).split('```tla\n')[1].split('\n```')[0];
@@ -365,7 +365,7 @@ describe('checkPublicBoundary on in-repo models and contracts', () => {
       'ConcurrentUpdatesContract',
       'StarvationContract',
     ]) {
-      const dir = makeTempDir('rtla-q75-nonpublic-');
+      const dir = makeTempDir('rtla-boundary-nonpublic-');
       writeFileSync(join(dir, 'Bad.tla'), [
         '---- MODULE Bad ----',
         `C == INSTANCE ${nonPublic}`,
@@ -379,7 +379,7 @@ describe('checkPublicBoundary on in-repo models and contracts', () => {
     }
 
     // The scope admits lifecycle actions, but not render-phase explorer symmetry.
-    const dir = makeTempDir('rtla-q108-private-');
+    const dir = makeTempDir('rtla-boundary-private-');
     writeFileSync(join(dir, 'Bad.tla'), '---- MODULE Bad ----\nR == INSTANCE RenderPhaseContract\nLeak == R!DeferredSymmetry\n====');
     expect(() => checkPublicBoundary(dir)).toThrow('Non-public relation: RenderPhaseContract!DeferredSymmetry');
   });
@@ -394,7 +394,7 @@ describe('checkPublicBoundary on in-repo models and contracts', () => {
       ['ReconcilerContract', 'Next', 'P == INSTANCE ReconcilerContract\nBad == P!Next'],
     ];
     for (const [contract, op, body] of cases) {
-      const dir = makeTempDir('rtla-q75-op-');
+      const dir = makeTempDir('rtla-boundary-op-');
       writeFileSync(join(dir, 'BadOp.tla'), `---- MODULE BadOp ----\n${body}\n====\n`);
       const message = `Non-public relation: ${contract}!${op}`;
       expect(() => checkPublicBoundary(dir), `${contract}!${op}`).toThrow(
@@ -419,16 +419,16 @@ describe('checkPublicBoundary on in-repo models and contracts', () => {
       ['hostConfig vocabulary', 'VARIABLE hostConfig\nP == INSTANCE ReconcilerContract'],
     ];
     for (const [label, body] of vocabCases) {
-      const dir = makeTempDir('rtla-q75-vocab-');
+      const dir = makeTempDir('rtla-boundary-vocab-');
       writeFileSync(join(dir, 'BadVocab.tla'), `---- MODULE BadVocab ----\n${body}\n====\n`);
       expect(() => checkPublicBoundary(dir), label).toThrow(/Internal vocabulary in BadVocab/);
     }
 
-    const bareDir = makeTempDir('rtla-q75-bare-');
+    const bareDir = makeTempDir('rtla-boundary-bare-');
     writeFileSync(join(bareDir, 'Bare.tla'), '---- MODULE Bare ----\nEXTENDS UpdateQueueContract\n====\n');
     expect(() => checkPublicBoundary(bareDir)).toThrow(/Use a named public instance: UpdateQueueContract/);
 
-    const shadowDir = makeTempDir('rtla-q75-shadow-');
+    const shadowDir = makeTempDir('rtla-boundary-shadow-');
     writeFileSync(join(shadowDir, 'ReconcilerContract.tla'), '---- MODULE ReconcilerContract ----\n====\n');
     expect(() => checkPublicBoundary(shadowDir)).toThrow(/Local module shadows public contract: ReconcilerContract/);
   });

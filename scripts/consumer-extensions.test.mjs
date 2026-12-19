@@ -16,7 +16,7 @@ for (const name of ['store-boundary', 'transition-schedule', 'commit-observation
 }
 
 function exercise(body) {
-  return withScratch('q108-', dir => {
+  return withScratch('boundary-', dir => {
     const home = join(dir, 'caller');
     const file = stageProfile(home, 'Caller', '---- MODULE Caller ----\nEXTENDS Naturals, Sequences\n' + body + '\n====',
       'INIT Start\nNEXT Move\nINVARIANT Matches\nCHECK_DEADLOCK FALSE', modules);

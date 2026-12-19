@@ -455,6 +455,7 @@ tree/l4/flight-wire/evaluated-host.mutants.mjs	negative controls	react-tla check
 tree/l4/flight-wire/file-metadata.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-wire/flight-a-m-coverage.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-wire/flight-n-to-q.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l4/flight-wire/flight-r-z.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-wire/flight-wire.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-wire/flush-cut.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-wire/fresh-file-metadata.mutants.mjs	negative controls	react-tla check --only with the owning profile
@@ -507,7 +508,6 @@ tree/l4/flight-wire/paired-stream.mutants.mjs	negative controls	react-tla check 
 tree/l4/flight-wire/partial-slot.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-wire/picture-lazy.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-wire/plain-text.mutants.mjs	negative controls	react-tla check --only with the owning profile
-tree/l4/flight-wire/plan-9-flight-r-z.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-wire/promise-rejection.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-wire/publication-block.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-wire/quiescent-render.mutants.mjs	negative controls	react-tla check --only with the owning profile

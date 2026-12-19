@@ -202,7 +202,7 @@ private chunk stages on the pin. Negative controls exercise missing end,
 premature results and initialization, and mismatched event labels.
 Run the four model profiles above individually with
 `pnpm check --only <profile-name-without-.cfg>`.
-See [round evidence](0092-flight-client.explainer.md#conformance) and
+See [conformance evidence](0092-flight-client.explainer.md#conformance) and
 [audit regression evidence](0092-flight-client.explainer.md#corrective-client-runs).
 
 <!-- Ruling records -->
@@ -322,7 +322,7 @@ configurations and caught all nine client model mutants. The server
 server replay regression passed six replays and rejected its truncated
 control.
 
-### Source correspondence post-completion sweep
+### Source correspondence
 
 The bounded checks and their controls are paired with
 [LLP 0092](0092-flight-client.explainer.md).

@@ -539,8 +539,7 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Re
 
 `Flight case: owed-returns`, `Flight case: owed-returns-source`, `Flight case: record-yield-slices-source`.
 
-   Here `s17_artifacts` is the stamped `.react` directory and
-   `s17_everystate` is the native everystate 0.4.7 executable. The shared
+   The shared
    evidence links in B9 and B10 identify the inputs and expected verdicts.
    The native controller traces cover reservation, post-EOF calls and
    delayed attachment. The ownership invariant checks modeled read sets;

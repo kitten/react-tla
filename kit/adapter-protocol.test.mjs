@@ -20,7 +20,7 @@ const binPath = fileURLToPath(new URL('../bin/react-tla.mjs', import.meta.url));
 const variant = { source: 'release', mode: 'production', hostMode: 'mutation' };
 
 async function withTempDir(fn) {
-  const dir = mkdtempSync(join(tmpdir(), 'rtla-q84-'));
+  const dir = mkdtempSync(join(tmpdir(), 'rtla-boundary-'));
   try {
     return await fn(dir);
   } finally {
