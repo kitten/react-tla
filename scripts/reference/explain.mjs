@@ -95,6 +95,7 @@ function evidenceLocations(file, text, mentions) {
   let start;
   for (const [i, line] of text.entries()) {
     if (/^\s*```sh\s*$/.test(line)) start = i + 1;
+    if (/Flight case: [\w-]+/.test(line)) historical.push(i + 1);
     if (start && /^\s*```\s*$/.test(line)) {
       commands.push(start + '–' + (i + 1));
       start = undefined;
@@ -178,6 +179,7 @@ function documentIndex(rulings) {
       for (const [, id] of line.matchAll(/\bflight\s+(?:--describe\s+)?([a-z][\w-]*)\b/g)) {
         if (line.includes('pnpm')) cite(id, 'recipes', location);
       }
+      for (const [, id] of line.matchAll(/Flight case: ([\w-]+)/g)) cite(id, 'historical', location);
       for (const [, id] of line.matchAll(/\bcheck-flight-([\w-]+)\.(?:sh|mjs)/g)) {
         cite(id, 'historical', location);
       }
@@ -410,6 +412,12 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
   ];
 }
 
+function evidenceRow(rows, id) {
+  const row = rows.get(id);
+  if (!row) throw new Error('Missing evidence for ' + id + ' in ' + table + '. Check the paired profile and its recorded result.');
+  return row;
+}
+
 function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
   const pubByLlp = new Map();
   for (const entry of catalogue.contracts ?? []) {
@@ -467,7 +475,7 @@ function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
     }
 
     const propIds = [...new Set(validRules.flatMap(rk => rules.get(rk).props))];
-    const properties = propIds.map(id => rows.get(id));
+    const properties = propIds.map(id => evidenceRow(rows, id));
     const rulingIds = new Set(list.flatMap(item => item.rulingIds));
     for (const rk of validRules) {
       for (const detail of rules.get(rk).details) {
@@ -551,7 +559,7 @@ function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
     if (validRules.length) {
       out.push(...new Set(validRules.flatMap(rk => rules.get(rk).details)));
       if (!propIds.length) out.push('Prose-only: no configured property');
-      else out.push(...propIds.flatMap(id => rows.get(id).result));
+      else out.push(...propIds.flatMap(id => evidenceRow(rows, id).result));
     }
     result.set(name, out);
   }
@@ -1262,7 +1270,7 @@ export async function proofLookup(options = {}) {
     const ids = [...new Set(rule.props)];
     return [
       ...rule.details,
-      ...(!ids.length ? ['Prose-only: no configured property'] : ids.flatMap(id => rows.get(id).result)),
+      ...(!ids.length ? ['Prose-only: no configured property'] : ids.flatMap(id => evidenceRow(rows, id).result)),
     ];
   }
 
@@ -1375,13 +1383,13 @@ export async function proofLookup(options = {}) {
 
     const propIds = rows.has(canonical) ? [canonical] : reverse.get(canonical);
     if (propIds) {
-      const owners = [...new Set(propIds.flatMap(id => rows.get(id).owners))];
+      const owners = [...new Set(propIds.flatMap(id => evidenceRow(rows, id).owners))];
       matches.push({
         kind: 'property',
         lines: [
           ...new Set(owners.flatMap(owner => rules.get(owner).details)),
           ...(!owners.length ? ['Unbound: no paired LLP rule'] : []),
-          ...propIds.flatMap(id => rows.get(id).result),
+          ...propIds.flatMap(id => evidenceRow(rows, id).result),
         ],
       });
     }
