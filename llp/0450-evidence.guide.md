@@ -125,7 +125,9 @@ For an independent adapter with a failed drain as well, use
 
 Each row binds one checked profile to a witness and a rejection control.
 The host observations concern the React pin and 19.3.1 in development
-and production, except for the release-only mapped store. Model checks
+and production, except for the release-only mapped store and the
+production-pin paired Flight replay. The separate R-100 detachment
+probe covers both builds and modes. Model checks
 exhaust the named configuration. A runtime fixture samples only its
 listed inputs. Each row is conditional on its premises. Combining rows
 gives no automatic group. Keep a composition notice unless the audit
