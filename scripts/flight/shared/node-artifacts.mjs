@@ -46,12 +46,17 @@ export function flightVersions(load, packages) {
   return Object.fromEntries(packages.map(pkg => [pkg, load(pkg + '/package.json').version]));
 }
 
-export function checkHarnessVersions(load, target, pin, stamps) {
+export function checkHarnessVersions(load, target, pin, stamps, tooling = load) {
   const expected = {
     react: '19.3.1', 'react-dom': '19.3.1', 'react-server-dom-webpack': '19.3.1',
     'react-reconciler': '0.34.0', scheduler: '0.28.0',
   };
-  const versions = flightVersions(load, Object.keys(expected));
+  // An installed replay loads React and Flight from the application. The
+  // reconciler and scheduler are pinned dependencies of the harness itself.
+  const versions = {
+    ...flightVersions(load, ['react', 'react-dom', 'react-server-dom-webpack']),
+    ...flightVersions(tooling, ['react-reconciler', 'scheduler']),
+  };
   if (target === 'pin') {
     assertFlightStamps(pin, stamps.map(stamp => new URL('../../../.react/' + stamp, import.meta.url)));
   } else {

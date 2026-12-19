@@ -78,6 +78,11 @@ export interface IncidentCapture {
 }
 export interface IncidentRoute {
   installed: boolean;
+  availability: 'installed' | 'source checkout only';
+  checkoutCommand: string;
+  source: 'release' | 'main';
+  mode: 'development' | 'production';
+  dependencies: Record<string, string>;
   command: string;
   requires: string;
 }
@@ -85,10 +90,11 @@ export interface Incident {
   id: string;
   evidence: string;
   runner: string;
+  runnerAvailability: 'installed' | 'source checkout only';
   mode: string;
   source: string;
   capture: IncidentCapture;
-  reports?: Array<{ path: string; sha256: string; rows: Array<{ id: string; bound: number; runs: number; mismatches: number }> }>;
+  reports?: Array<{ path: string; availability: 'source checkout only'; queueSha256: string; sha256: string; rows: Array<{ id: string; bound: number; runs: number; mismatches: number }> }>;
   offline: 'normalized observations';
   release: IncidentRoute | null;
   main: IncidentRoute;

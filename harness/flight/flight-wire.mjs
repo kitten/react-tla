@@ -32,7 +32,7 @@ const versions = checkHarnessVersions(load, target, pin, [
   'built.sha',
   'dom.sha',
   'flight.sha',
-]);
+], target === 'release' && process.argv[4] ? createRequire(import.meta.url) : load);
 
 const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
 const window = new JSDOM('<body></body>').window;

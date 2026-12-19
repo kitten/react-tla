@@ -40,18 +40,39 @@ function checkout(id, source) {
   return 'NODE_ENV=production pnpm exec node ' + cases[id].runner + ' ' + target + (id === 'R-092' ? ' forward' : '');
 }
 
+const releaseFlight = { react: release, 'react-dom': release, 'react-server-dom-webpack': release };
+const installed = (id, source) => live.has(id) && (source === 'release' || !['R-092', 'R-158'].includes(id));
+
+function route(id, source, mode) {
+  const checkoutCommand = checkout(id, source);
+  const available = installed(id, source);
+  const dependencies = !available || source === 'main' ? {} :
+    id === 'R-158' ? { react: release, 'react-dom': release } : releaseFlight;
+  const requires = !available
+    ? 'Source checkout only with test dependencies and the indicated prepared builds'
+    : source === 'main'
+      ? 'Prepared React and Flight builds at react.sha in .react under the current directory'
+      : Object.entries(dependencies).map(([name, version]) => name+'@'+version).join(' ');
+  const run = "import { reproduceIncident } from 'react-tla/models'; " +
+    "const result = await reproduceIncident('" + id + "', {source:'" + source + "',mode:'" + mode + "'}); " +
+    "console.log(result); if (!result.matched) process.exitCode = 1";
+  return {
+    installed: available, availability: available ? 'installed' : 'source checkout only',
+    command: available ? 'pnpm exec node --input-type=module -e "' + run + '"' : checkoutCommand,
+    checkoutCommand, requires, source, mode, dependencies: { ...dependencies },
+  };
+}
+
 export function replayLadder() {
   return Object.entries(cases).map(([id, data]) => {
     const releaseAvailable = !['R-039', 'R-093', 'R-217', 'R-236', 'R-237', 'R-242'].includes(id);
+    const entry = structuredClone(data);
+    for (const report of entry.reports ?? []) report.availability = 'source checkout only';
     return {
-      id, ...structuredClone(data), offline: 'normalized observations',
-      release: releaseAvailable ? {
-        installed: live.has(id), command: checkout(id, 'release'),
-        requires: live.has(id) && id !== 'R-158' ? 'webpack Flight 19.3.1 and matching peers' :
-          live.has(id) ? 'React 19.3.1' : 'prepared source checkout with test dependencies',
-      } : null,
-      main: { installed: live.has(id) && !['R-092', 'R-158'].includes(id), command: checkout(id, 'main'),
-        requires: 'prepared React checkout at react.sha with the builds used by the runner' },
+      id, ...entry, offline: 'normalized observations',
+      runnerAvailability: live.has(id) ? 'installed' : 'source checkout only',
+      release: releaseAvailable ? route(id, 'release', data.mode) : null,
+      main: route(id, 'main', data.mode),
     };
   });
 }
@@ -67,9 +88,7 @@ export function gradeIncident(id, capture = record(id).capture) {
 
 function requireRelease(id, manifest) {
   const load = createRequire(manifest);
-  const versions = { react: release, 'react-dom': release, 'react-server-dom-webpack': release };
-  if (id === 'R-092') Object.assign(versions, { 'react-reconciler': '0.34.0', scheduler: '0.28.0' });
-  for (const [name, version] of Object.entries(versions)) {
+  for (const [name, version] of Object.entries(releaseFlight)) {
     let installed;
     try {
       installed = load(name + '/package.json').version;
@@ -104,7 +123,7 @@ export async function reproduceIncident(id, { source = 'release', mode = 'produc
   if (!['release', 'main'].includes(source) || !['development', 'production'].includes(mode)) {
     throw new TypeError('Choose release or main and development or production');
   }
-  if (!live.has(id) || (source === 'main' && ['R-092', 'R-158'].includes(id))) {
+  if (!installed(id, source)) {
     throw new Error('Use a prepared checkout for ' + id + ' with ' + checkout(id, source));
   }
   if (mode !== 'production' && refresh.includes(id) && id !== 'R-157') {

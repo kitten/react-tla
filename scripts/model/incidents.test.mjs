@@ -25,6 +25,24 @@ test('each incident names its source and separates the recorded result from a pa
   expect(() => gradeIncident('constructor')).toThrow('Unknown incident');
 });
 
+test('installed incident commands use the public API and declare their inputs', () => {
+  const cases = replayLadder();
+  for (const entry of cases) {
+    for (const route of [entry.release, entry.main].filter(Boolean)) {
+      if (route.installed) {
+        expect(route.command).toContain("from 'react-tla/models'");
+        expect(route.command).toContain("reproduceIncident('" + entry.id + "'");
+        expect(route.command).toContain("mode:'" + entry.mode + "'");
+        expect(route.command).not.toMatch(/vitest|pnpm flight/);
+      } else expect(route.availability).toBe('source checkout only');
+    }
+  }
+  const wire = cases.find(row => row.id === 'R-092');
+  expect(wire.release.dependencies).toEqual({react:'19.3.1','react-dom':'19.3.1','react-server-dom-webpack':'19.3.1'});
+  expect(wire.main.installed).toBe(false);
+  expect(cases.find(row => row.id === 'R-158').reports.every(r => r.availability === 'source checkout only')).toBe(true);
+});
+
 test('six queue report fingerprints retain the distinct build, mode and host rows', () => {
   const { reports } = replayLadder().find(row => row.id === 'R-158');
   expect(reports).toHaveLength(6);
