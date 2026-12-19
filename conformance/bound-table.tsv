@@ -2019,3 +2019,4 @@ tree/l4/fabric/FabricSurfaceLibrary.tla#DirectChildren	0301#b2	tree/l4/fabric/Fa
 tree/l4/fizz/FizzStreamLibrary.tla#StreamOutcome	0077#b5	tree/l4/fizz/FizzStreamLibrary.cfg	tree/l4/fizz/FizzStreamLibrary.cfg		R-127
 tree/l4/flight-wire/FlightPanelCaller.tla#Panel	0093#b4	tree/l4/flight-wire/FlightPanelCaller.alt.cfg, tree/l4/flight-wire/FlightPanelCaller.cfg	tree/l4/flight-wire/FlightPanelCaller.alt.cfg, tree/l4/flight-wire/FlightPanelCaller.cfg		R-128
 tree/l4/flight-wire/FlightTransportRefinement.tla#TransportRefinement	0093#b4	tree/l4/flight-wire/FlightTransportRefinement.alt.cfg, tree/l4/flight-wire/FlightTransportRefinement.cfg	tree/l4/flight-wire/FlightTransportRefinement.alt.cfg, tree/l4/flight-wire/FlightTransportRefinement.cfg		R-128
+tree/l4/use-id/UseIdHydration.tla#RetainedIds	0319#b5	tree/l4/use-id/UseIdHydration.cfg	tree/l4/use-id/UseIdHydration.cfg		R-127
