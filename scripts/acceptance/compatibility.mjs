@@ -1,0 +1,135 @@
+// Compare two actual installed packages. An optional probe file supplies extra
+// application keys, one per line (only the first TSV column is used).
+import { readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { isDeepStrictEqual } from 'node:util';
+import { isEntry } from '../../kit/entry.mjs';
+
+function installed(folder) {
+  const root = realpathSync(folder);
+  const read = file => readFileSync(join(root,file),'utf8');
+  const json = file => JSON.parse(read(file));
+  const load = file => import(pathToFileURL(join(root,file)));
+  const files = new Set(readdirSync(root,{recursive:true,withFileTypes:true}).filter(d=>d.isFile())
+    .map(d=>join(d.parentPath,d.name).slice(root.length+1)).filter(s=>!s.includes('node_modules/')));
+  const cli = args => {
+    const {status,stdout,stderr} = spawnSync(process.execPath,[join(root,'bin/react-tla.mjs'),...args],
+      {cwd:root,encoding:'utf8'});
+    return {status,stdout:stdout.replaceAll(root,'<install>'),stderr:stderr.replaceAll(root,'<install>')};
+  };
+  return {read,json,load,files,cli,root};
+}
+
+export function routes(index, models, files) {
+  const errors = [];
+  let edges = 0;
+  for (const [from,group] of index.outgoing) for (const edge of group.values()) {
+    edges++;
+    if (!index.nodes.has(from) || !index.nodes.has(edge.to) ||
+        index.incoming.get(edge.to)?.get(edge.kind+':'+from) !== edge) errors.push('Missing reverse edge '+from+' '+edge.to);
+  }
+  for (const [key,ids] of index.aliases) for (const id of ids) {
+    if (!index.nodes.has(id) || !index.exact(key).includes(id)) errors.push('Lost alias '+key+' '+id);
+  }
+  for (const {id,path,kind} of index.nodes.values()) {
+    if (path && !files.has(path.split('#')[0])) errors.push('Missing '+kind+' destination '+path);
+    if (kind==='config' && !index.actions.has('action:'+id)) errors.push('Missing config route '+id);
+  }
+  for (const {path,aliases} of models) {
+    for (const alias of [path,...aliases]) {
+      if (!index.exact(alias).some(id=>index.nodes.get(id)?.path===path)) errors.push('Missing model alias '+alias+' for '+path);
+    }
+  }
+  for (const [id,{argv,expected,inputs}] of index.actions) {
+    if (argv[0]!=='pnpm' || argv[1]!=='exec' || !expected || !inputs?.length) errors.push('Invalid action '+id);
+    const selector = argv.indexOf('--only');
+    if (selector>=0) {
+      const addon = argv.indexOf('--addon');
+      const file = 'tree/'+(addon>=0?'addons/'+argv[addon+1]+'/':'')+argv[selector+1];
+      if (!files.has(file) || index.nodes.get(id.slice(7)).path!==file) errors.push('Invalid selector '+id+' '+file);
+    }
+    for (const arg of argv) if (arg.startsWith('node_modules/react-tla/') && !files.has(arg.slice('node_modules/react-tla/'.length))) errors.push('Bad file '+arg);
+  }
+  return {errors,edges};
+}
+
+export async function compare(before, after, probes) {
+  const old = installed(before), next = installed(after);
+  const errors = [];
+  const pkg = old.json('package.json'), current = next.json('package.json');
+  for (const file of old.files) if (!next.files.has(file)) errors.push('Removed file '+file);
+  for (const [key,target] of Object.entries({...pkg.exports,...pkg.bin})) {
+    if (!isDeepStrictEqual(target,current.exports[key] ?? current.bin[key])) errors.push('Changed binding '+key);
+    if (!target.default) continue;
+    const left = await old.load(target.default), right = await next.load(target.default);
+    for (const name of Object.keys(left)) if (typeof right[name] !== typeof left[name]) errors.push('Missing export '+key+' '+name);
+  }
+  const commands = [['--help'],['check','--help'],['explain','--help'],['conformance','--help'],
+    ['compare-flight','--help'],['explain'],['explain','--invalid'],['check','--bad-option']];
+  for (const args of commands) {
+    const a=old.cli(args), b=next.cli(args);
+    if (!isDeepStrictEqual(a,b)) errors.push('CLI output changed '+args.join(' '));
+  }
+  const keys = new Set(['coverage','rulings','MODEL-ERROR','CONTRACT-VIOLATION']);
+  if (probes) for (const line of readFileSync(probes,'utf8').split('\n')) keys.add(line.split('\t')[0]);
+  for (const [file] of old.read('conformance/bound-table.tsv').split('\n').slice(1).map(l=>l.split('\t'))) {
+    if (file) { keys.add(file); keys.add(basename(file).replace('.tla#','#')); }
+  }
+  for (const file of old.files) if (/^llp\/\d{4}.*\.md$/.test(file)) {
+    const id=basename(file).slice(0,4);
+    keys.add(id);
+    for (const [,b] of old.read(file).matchAll(/^### (B\d+):/gm)) keys.add(id+'#'+b.toLowerCase());
+  }
+  for (const {id} of old.json('scripts/flight/cases.json').cases) { keys.add(id); keys.add('flight/'+id); }
+  const previous = await old.load('scripts/reference/explain.mjs');
+  const candidate = await next.load('scripts/reference/explain.mjs');
+  const stripLine = rows => rows.map(({line,...record})=>record);
+  if (!isDeepStrictEqual(stripLine(previous.listRulings()),stripLine(candidate.listRulings()))) errors.push('Changed ruling evidence');
+  for (const {id,category} of previous.listRulings()) { keys.add(id); keys.add(category); }
+  const a = await previous.proofLookup(), b = await candidate.proofLookup();
+  const index = (await next.load('scripts/reference/navigation.mjs')).navigationFor(b);
+  let hits=0, unchanged=0, commandsChecked=0, reachable=0;
+  const visited = new Set(), missingWalk=[], changed = new Map();
+  const fields = lines => new Set(lines.map(l=>l.trim().split(/\s{2,}/,1)[0]).filter(label=>label.length < 45 && !label.includes('README.md:') && !/[`[({]/.test(label)));
+  const flags = text => new Set(text.match(/--[a-z][-a-z0-9]+/g));
+  for (const path of ['bin/react-tla.mjs','scripts/check-suite.mjs','scripts/check.mjs','kit/reporting/cli.mjs']) {
+    const current = flags(next.read(path)+(path==='scripts/check-suite.mjs' ? '\n'+JSON.stringify(next.json('package.json').scripts) : ''));
+    for (const flag of flags(old.read(path))) if (!current.has(flag)) errors.push('Removed option '+flag);
+  }
+  for (const key of keys) {
+    let lines;
+    try { lines=a(key); } catch { continue; }
+    if (!lines) continue;
+    hits++;
+    let fresh;
+    try { fresh=b(key); } catch(error) {errors.push(key+' '+error.message); continue;}
+    if (!fresh?.length) {errors.push('Lost key '+key);continue;}
+    if (isDeepStrictEqual(lines,fresh)) unchanged++;
+    else {
+      const now = fields(fresh);
+      for (const label of fields(lines)) if (!now.has(label)) changed.set(label,key);
+    }
+    if (index.exact(key).length) reachable++; else missingWalk.push(key);
+    for (const line of fresh) {
+      if (visited.has(line)) continue;
+      visited.add(line);
+      for (const [,quoted,single,plain] of line.matchAll(/pnpm exec react-tla explain (?:"([^"]+)"|'([^']+)'|([\w./#!-]+))/g)) {
+        const target=(quoted??single??plain).replace(/\.$/,'');
+        commandsChecked++;
+        if (!b(target)) errors.push('Broken lookup '+target+' from '+key);
+      }
+    }
+  }
+  const models=(await next.load('scripts/model/catalogue.mjs')).modelCatalogue();
+  for (const [label,key] of changed) errors.push('Removed field '+label+' for '+key);
+  const graph=routes(index,models,next.files);
+  errors.push(...graph.errors);
+  if (missingWalk.length) errors.push('Unwalkable keys '+missingWalk.length+' '+missingWalk.slice(0,10).join(' '));
+  console.log({before:old.read('react-tla.sha').trim(),after:next.read('react-tla.sha').trim(),paths:old.files.size,
+    exports:Object.keys(pkg.exports).length,commands:commands.length,hits,unchanged,reachable,commandsChecked,
+    edges:graph.edges,aliases:index.aliases.size,models:models.length,actions:index.actions.size,errors:errors.length});
+  if(errors.length) throw Error([...new Set(errors)].slice(0,35).join('\n'));
+}
+if (isEntry(import.meta.url)) await compare(...process.argv.slice(2));
