@@ -22,7 +22,7 @@ Use the [two endpoint assumptions](composition/pairs.tsv) and the
 before applying the result. The kernel does not discover whether a callback
 has a hidden write, authenticate a ticket, check a getter, or select work.
 No caller gets an import exemption from this result. The
-[exact-group audit exact match](0458-joint-profiles.guide.md) still applies.
+[public audit](0458-joint-profiles.guide.md) checks the actual caller against each supported binding.
 
 ## Checking a proposed composition
 

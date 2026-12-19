@@ -8,7 +8,7 @@
 
 Six joint profiles cover six specific histories.
 Each guarantee is conditional on the named premises and the consumer's
-mapping to that history. The audit requires an exact match to one binding. This supersedes the internal-only
+mapping to that history. To receive a named group result the audit requires an exact match to one binding. See also [private actions and shared steps](#check-a-private-product-or-a-shared-step). This supersedes the internal-only
 status recorded in [R-383](0451-commit-observations.explainer.md#r-383).
 The private helpers of each history remain private.
 
@@ -77,7 +77,7 @@ closing delimiter. The audit compares this single module against the
 generated binding, including its name and the separator closing the last
 projection. Begin the suffix with a new operator definition. Even a harmless rewrite can forgo
 automatic discharge. Pass only the caller file to the audit. The checker
-loads the canonical dependencies from the installation. An additional
+loads the canonical dependencies from the installation. Without an independent proof an additional
 interface, a second instance, a different bound or an omitted premise
 keeps `multiContractComposition`. The notice lists missing IDs. Declaring
 the notice itself cannot waive it. The older StoreBoundaryEnvironment
@@ -90,6 +90,117 @@ that the declared premises hold in an application, authenticate a solver
 run or prove a new property. Preserve the projections and directives
 when checking additional derived observations. Grade the caller and the
 original profiles separately. See [evidence correspondence](0450-evidence.guide.md).
+
+## Check a private product or a shared step
+
+A caller can also discharge coupling by showing that all actions are
+independent or by implementing a published directional implication. The
+[register](0476-composition-coverage.guide.md) names the residual inputs
+for each pair. Only the six original bindings set `joint`. An unresolved
+edge keeps the notice even if every other projection passes. A missing
+required operator premise remains a separate grading failure.
+
+The installed [profile builder](../public/composition-profiles.mjs)
+constructs closed callers from one to six components. Run this example
+in an installed project. It checks the private traversal and gate, then a
+two-reader publication. The negative observation must actually be reached.
+
+```js
+import { auditPublicBoundary, checkModule, moduleIndex, moduleLibraries,
+  stageProfile, tree, withScratch } from 'react-tla'
+const { compositionProfile } = await import(new URL(
+  './public/composition-profiles.mjs', import.meta.resolve('react-tla/package.json')))
+for (const parts of [['visit', 'reveal'], ['readers']]) {
+  const p = compositionProfile(parts)
+  withScratch('observations-', home => {
+    const check = (name, cfg) => {
+      const dir = home + '/' + name
+      const file = stageProfile(dir, p.module, p.source, cfg)
+      const libs = moduleLibraries(tree, moduleIndex(tree), file)
+      if (name === 'safe') {
+        const declaredPremises = parts.includes('readers')
+          ? { sameStoreCut: 'Both positions sample one getter in this root frame' } : {}
+        const audit = auditPublicBoundary([file], { declaredPremises })
+        if (audit.notices.length || audit.requiredPremises.length) throw Error(JSON.stringify(audit))
+      }
+      return checkModule('Composition.tla', 'Composition.cfg', dir, 1, libs)
+    }
+    const safe = check('safe', p.config)
+    const witness = check('reach', p.config.replace('INVARIANT Safe', 'INVARIANT Never'))
+    if (safe.status !== 0 || witness.status !== 12) throw Error(safe.output + witness.output)
+  })
+}
+```
+
+The [audit](../public/composition-audit.mjs) reconstructs all substitutions,
+bounds, helper bodies, guards, frames, action choices and properties from
+the binding. A comment naming a product cannot certify a different source.
+Keep the matching configuration beside the source. The verdict checks the
+supplied profiles too. The generator returns the required premise IDs.
+Justify them independently in your application. Avoid copying the list
+as evidence that the application satisfies them.
+
+* **Private steps.** Each component has its own variables, including input
+  cursors and histories. Init takes their product. A step changes only
+  its owner's state, with an explicit equality frame on the complement.
+  Each other enabled move stays enabled. The conjunction of local safety
+  obligations is therefore invariant by induction on the global prefix.
+  The terminal monitor never feeds a guard. This also covers copies of one
+  component and `transfer` or `transferSmall` with a private observer. Those
+  components preserve both HydrationOwnership checks, the original case
+  set and all four premises. No other caller imports its internal helpers.
+* **Traversal and reveal.** One leaf and one boundary have six joint
+  states. The audit also recognizes the direct one-assignment form with
+  local names, explicit frames and a nullary helper. Changing the reveal
+  guard from `ready` to `visited /\ ready` reads the other owner's cursor.
+  It leaves only five states and keeps the notice. A property can still
+  pass in this caller. The notice concerns the unproved binding.
+* **Root to batch.** In `readers`, supply `sameStoreCut`. The root has
+  no pending request, empty children and two context slots. Each allowed
+  publication gives the store batch its next ID and two equal values
+  from the same frame, each chosen from 0 and 1. This satisfies the batch
+  guard without assuming a postcondition from the batch. Layout leaves
+  the batch unchanged. The reverse direction fails on a coherent singleton.
+* **One effective word.** For `fold`, `attach` and `cohort` supply
+  `completeSyncWord` for one selected submission followed by the prepared
+  adjustment and `noFinishedIdentityNoops`. Their amounts are both 1 but
+  IDs differ. Starting from zero, the common pure operation doubles the
+  previous token then adds the amount. The complete word gives 3. In the
+  reducer projection this is one measured render-phase batch with two
+  renders and one frame. In the ref projection supply `sameAttachmentTicket`
+  for the target `three`. Mutation publishes it in the very same queue
+  step. Only finish installs it. The three-way `cohort` checks both
+  conditions together. Removing either occurrence, splitting the step
+  or changing a third participant's ticket loses the binding.
+* **Dispatch.** `dispatch` and `priority` use independent inputs.
+  `click` uses one atomic step with `oneOrdinaryClick` for the supplied
+  target's one ordinary handler issuing one isolated request. Supply
+  `suppliedDispatchPath` and `isolatedDOMRequest` as applicable.
+* **Transport.** `panel` observes one two-branch response without replay.
+  Supply `sameResponseEpoch` and the [transport premises](0331-contract-catalogue.guide.md#public-contract-exclusions-and-signatures).
+  The content guard requires both demanded handles to have arrived.
+  Try removing `Wire0!Ready(response0)` from that guard by replacing it
+  with `TRUE`. Premature content violates `Safe`. Neither delivery nor
+  eventual demand follows from the safety check.
+* **Progress.** For the finite scripts other than `panel`, passing `true`
+  as the second argument adds weak fairness for **each** move and checks
+  eventual reachability of the terminal observation. Every unfinished
+  script has a continuously available next advance until it takes that
+  advance. There are finitely many such advances and each terminal
+  observation persists. Fairness of the union alone would permit
+  starvation. No endpoint assumes another's eventual progress.
+* **Unresolved publication.** For `pair:FI`, an idle commit can coexist
+  with an independent ref publication entering its layout window.
+  [Commit phase evidence](0460-composition-commit.explainer.md) requires
+  aligned mutation and finish and the companion projection. A matching
+  pair name grants neither. Check `pnpm exec react-tla explain pair:FI --walk`.
+
+Other helper imports, shared services, additional callbacks and arbitrary
+temporal formulas require separate evidence. The audit leaves the notice
+when it cannot establish the entire product. Each bound applies to that
+component's own projection. The generator's size limit is not a cutoff
+for other histories.
+
 
 ## Verification
 

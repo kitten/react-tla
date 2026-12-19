@@ -140,7 +140,7 @@ The two new modules call the existing public observation relations with empty st
 
 ## Rulings
 
-Pair assessment covers the ten pair dispositions above. [joint profiles and exact matching](0458-joint-profiles.guide.md) still govern public profiles and automatic audit discharge. This work adds no public operators or automatic exemptions. The claims here are for the specified adapter projections and bounded join witnesses. React correspondence for a combined trace outside those witnesses, including a seen replay write whose owner faults before the linked update and generic rejection-to-boundary routes, needs additional evidence or a narrower caller claim.
+Pair assessment covers the ten pair dispositions above. The [audit](0458-joint-profiles.guide.md) requires an actual group, private product or directional binding. This work adds no public operators or automatic exemptions. The claims here are for the specified adapter projections and bounded join witnesses. React correspondence for a combined trace outside those witnesses, including a seen replay write whose owner faults before the linked update and generic rejection-to-boundary routes, needs additional evidence or a narrower caller claim.
 
 ## Verification and completion
 

@@ -11,9 +11,7 @@ Pair assessment concerns the claims in the
 rows in its contract key, both residual input columns of the
 [matrix](composition/pairs.tsv), and the bridge in its disposition below
 or in the cited family. A row proves safety for that caller. It gives no
-automatic exemption to someone importing those two modules. The six
-[joint profiles profiles and exact exact-group audit matching rule](0458-joint-profiles.guide.md)
-continue to govern the public audit, including the selector adapter.
+automatic exemption to someone importing those two modules. The [public audit](0458-joint-profiles.guide.md) checks exact groups including the selector adapter, private steps and scoped directional bindings.
 
 The [projection checks](0480-composition-proofs.explainer.md) enforce the
 structural obligations shared by these rows. Assign ports in pair order.
