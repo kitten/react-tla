@@ -5,7 +5,7 @@ import { withScratch } from '../../kit/host-replay.mjs';
 import { discoveryReferences } from './compatibility.mjs';
 import { checkLinks } from '../reference/links.mjs';
 import { artifacts, procedures, packedSurface } from './surface.mjs';
-import { allowanceMirror, indexLLPs } from './derive.mjs';
+import { allowanceMirror, incidentFingerprints, indexLLPs } from './derive.mjs';
 
 test('check names and all tracked contents including reports, tests and drafts', () => {
   for (const text of ['pnpm check scripts/'+'run-flight.mjs','Run scripts/'+'check-flight-a.sh',
@@ -29,6 +29,19 @@ test('duplicate executables, dumps and allowance copies cannot shadow the primar
   expect(artifacts(Object.keys(files), path => files[path])).toHaveLength(4);
   expect(() => allowanceMirror('[]')).toThrow();
   expect(() => indexLLPs('', new Map([['0001',{}]]))).toThrow();
+});
+
+test('report metadata can change without accepting a different queue result', () => {
+  const rows = ['mutation','persistence'].map(host => ({
+    id:'update-queue/generated/main/production/'+host, bound:4, runs:10, mismatches:0,
+  }));
+  const text = JSON.stringify({'R-158':{reports:[{path:'conformance/reports/sample.json',rows}]}});
+  const capture = () => JSON.stringify({checks:rows, extra:'other observations'});
+  const result = JSON.parse(incidentFingerprints(text,capture))['R-158'].reports[0];
+  expect(result.rows).toEqual(rows);
+  expect(result.sha256).toMatch(/^[a-f0-9]{64}$/);
+  rows[1].mismatches++;
+  expect(() => incidentFingerprints(text,capture)).toThrow('Queue evidence changed');
 });
 
 test('logical references resolve on disk and in the package with exact case and valid fragments', async () => {

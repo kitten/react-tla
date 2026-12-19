@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { auditPublicBoundary, contracts, environments } from '../../public/public-contracts.mjs';
 import { configuredSpecs, filesUnder, moduleIndex, moduleImports } from '../specs.mjs';
@@ -23,6 +24,24 @@ export function allowanceMirror(text) {
     assert.equal(rows.filter(row => row.citation === id).length, 1, 'Invalid citation multiplicity for ' + id);
   }
   return text;
+}
+
+// Reports include many unrelated checks. Refresh provenance only when the
+// recorded queue observations still match the two original host projections.
+export function incidentFingerprints(text, readReport) {
+  const entries = JSON.parse(text);
+  const reports = entries['R-158'].reports;
+  assert.equal(new Set(reports.map(row => row.path)).size, reports.length);
+  for (const report of reports) {
+    assert.match(report.path, /^conformance\/reports\/[\w.-]+\.json$/);
+    const bytes = readReport(report.path);
+    const rows = JSON.parse(bytes).checks.filter(row => row.id.startsWith('update-queue/generated/'))
+      .map(({id, bound, runs, mismatches}) => ({id, bound, runs, mismatches}));
+    assert.equal(rows.length, 2);
+    assert.deepEqual(rows, report.rows, 'Queue evidence changed in ' + report.path);
+    report.sha256 = createHash('sha256').update(bytes).digest('hex');
+  }
+  return JSON.stringify(entries, null, 2) + '\n';
 }
 
 export function tallies(text, records) {
@@ -154,6 +173,8 @@ async function derive(write) {
   };
   checkBounds({ write });
   update('conformance/allowed.json', allowanceMirror(read('conformance/allowed.public.json')));
+  const incidents = 'scripts/model/incidents.json';
+  update(incidents, incidentFingerprints(read(incidents), read));
   const docs = loadLLPs(fileURLToPath(root));
   update('tree/support.tsv',supportIndex(docs));
   update('README.md', indexLLPs(read('README.md'), docs));
