@@ -25,12 +25,14 @@ test('every public joint group and operator resolves with the same profile and p
 for (const group of Object.keys(jointGroups)) {
   test('only a single exact ' + group + ' binding with every premise discharges coupling', () => {
     withScratch('audit-joint-', dir => {
-      const {module, source, premises} = jointProfile(group);
+      const {module, source, premises, config} = jointProfile(group);
       const file = join(dir, module + '.tla');
       function audit(text, declaredPremises = premises) {
         writeFileSync(file, text);
         return auditPublicBoundary([file], {declaredPremises});
       }
+      expect(audit(source).joint).toBeUndefined();
+      writeFileSync(join(dir, module + '.cfg'), config);
       const accepted = audit(source);
       expect(accepted.joint.group).toBe(group);
       expect(accepted.notices).toEqual([]);

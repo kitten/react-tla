@@ -22,7 +22,11 @@ The module fixes the constant from its primary configuration. Passing
 `true` as the second argument to `jointProfile` selects the alternate.
 Both use the original initialization and transitions. A temporal profile
 also keeps its fairness conditions. Use the configuration returned with
-the module. Check an application assertion separately on this same history.
+the module. The audit needs that configuration beside the module or
+supplied explicitly. Keep each generated invariant and temporal property
+in its original section. You can add a monitor for an application assertion
+on this same history. A missing or reclassified obligation leaves the
+composition notice in place.
 
 | Profile and primary / alternate distinct states | Required premise IDs and scope | Conditional guarantee |
 | --- | --- | --- |

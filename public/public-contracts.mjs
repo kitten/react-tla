@@ -837,11 +837,8 @@ export function auditPublicBoundary(target = library, options = {}) {
     if (binding?.group === groups[0] && binding.premises.every(id => declared.has(id))) {
       const { group, bound, premises } = binding;
       const expected = jointProfile(group, jointProfile(group).bound !== bound);
-      if (
-        profileConfigs(files[0], options?.configs).every(cfg =>
-          compatibleConfig(expected.config, cfg, true),
-        )
-      ) {
+      const configs = profileConfigs(files[0], options?.configs);
+      if (configs.length && configs.every(cfg => compatibleConfig(expected.config, cfg, true))) {
         joint = { group, bound, premises };
       }
     }

@@ -35,6 +35,35 @@ test('all exact bounds require the full premise set and unchanged entry', () => 
   });
 });
 
+test('joint credit requires each generated obligation in its original section at both bounds', () => {
+  withScratch('obligations-', dir => {
+    for (const group of Object.keys(jointGroups)) for (const alt of [false,true]) {
+      const p = jointProfile(group, alt);
+      const audit = config => exercise(dir, p, p.source.replace('====', 'Monitor == TRUE\n===='), config).audit;
+      const lines = p.config.split('\n');
+      const obligation = /^(?:INVARIANTS?|PROPERT(?:Y|IES)) /;
+      const base = lines.filter(line => !obligation.test(line));
+      const checks = lines.filter(line => obligation.test(line)).flatMap(line => {
+        const [section, ...names] = line.split(/\s+/);
+        return names.map(name => [section, name]);
+      });
+      const check = items => audit([...base, ...items.map(item => item.join(' ')), 'INVARIANT Monitor'].join('\n'));
+      expect(check(checks).joint?.group).toBe(group);
+      const reject = items => {
+        const result = check(items);
+        expect(result.joint).toBeUndefined();
+        expect(result.notices.map(row => row.id)).toContain(notice);
+      };
+      reject([]);
+      for (const [i,[section, name]] of checks.entries()) {
+        const rest = checks.toSpliced(i,1);
+        reject(rest);
+        reject([...rest, [section.startsWith('INV') ? 'PROPERTY' : 'INVARIANT', name]]);
+      }
+    }
+  });
+});
+
 test('imports and the notice name alone never prove an edge', () => {
   withScratch('bare-', dir => {
     const file = join(dir, 'Bare.tla');

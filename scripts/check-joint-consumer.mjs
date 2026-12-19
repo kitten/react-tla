@@ -34,7 +34,7 @@ for (const group of Object.keys(jointGroups)) {
       const control = run('control', source, config);
       assert.equal(control.status, 0, control.output);
       const fault = run('negative', source.replace('====', 'NeverObserved == ~(' + witnesses[group] + ')\n===='),
-        config.replace(/^(?:INVARIANTS?|PROPERT(?:Y|IES)) .+\n/gm, '') + '\nINVARIANT NeverObserved\n');
+        config + '\nINVARIANT NeverObserved\n');
       assert.equal(fault.status, 12, fault.output);
       assert.match(fault.output, /Invariant NeverObserved is violated/);
       checks.push({group, bound, counts: stateCounts(control.output), witness: fault.status});

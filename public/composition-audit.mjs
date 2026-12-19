@@ -19,9 +19,8 @@ export function compatibleConfig(expected, value, joint = false) {
   const required = configuration(expected);
   const directives = cfg => cfg.rest.map(line => line.trim()).join('\n');
   if (directives(required) !== directives(parsed)) return false;
-  if (joint) return true;
   return (
-    required.properties.size === parsed.properties.size &&
+    (joint || required.properties.size === parsed.properties.size) &&
     [...required.properties].every(([key, section]) => parsed.properties.get(key) === section)
   );
 }
