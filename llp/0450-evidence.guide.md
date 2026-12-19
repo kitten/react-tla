@@ -121,6 +121,38 @@ A passing drained comparison permits no claim about intermediate visibility.
 For an independent adapter with a failed drain as well, use
 [the sequential queue](0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue).
 
+## Observation limits
+
+Each row binds one checked profile to a witness and a rejection control.
+The host observations concern the React pin and 19.3.1 in development
+and production, except for the release-only mapped store. Model checks
+exhaust the named configuration. A runtime fixture samples only its
+listed inputs. Each row is conditional on its premises. Combining rows
+gives no automatic group. Keep a composition notice unless the audit
+verifies the actual caller, independence or a supported interface.
+The [joint profiles](0458-joint-profiles.guide.md) have their own
+membership, premises and companion checks.
+
+| Profile and property | Host and input bound | Premise | Service | Witness | Rejected control |
+| --- | --- | --- | --- | --- | --- |
+| FlightPairedDelivery#Exclusive | Node, two 156-byte orders and one extra cut | fresh callback allocation and frame cuts | weakly fair delivery | isolated byte ownership | paired-delivery-shared-callback |
+| FlightPairedStream#LocalService | Node, one object and one byte stream | isolated handoff | weakly fair next step for completion | independent enabled reads | paired-stream-gate-byte-drain-on-object |
+| UseIdHydration#RetainedIds | DOM, two spans and one text update | retained lifetime and supplied path pairs | none | attributes diverge from hooks | id-infer-agreement-from-reuse |
+| ExternalStore#RefreshRequests | mutation, two snapshot tokens | refresh after listening | service requested work for repair | missed write requests work | external-skip-gap-repair |
+| StorePublication#PublishedProjection | release mutation, v0 to v1 | independent text mapping | explicit drain | both drained labels | store-trust-independent-text |
+| CommitErrors#EffectAccounting | mutation, one synchronous fault in three slots | surviving handler path | weakly fair next step for completion | cleanup continues after throw | abort later cleanups |
+| ChildLifetime#ParentContinuity | mutation, up to four steps | compatible type and retained parent | none | transfer resets state | lifetime-global-key |
+| ChildLifetimeSuspense#WakeIsolation | mutation, two keys and five steps | registered wake identity | none | stale wake ignored | lifetime-suspense-accept-retired-wake |
+| UseStateBailout#ClearLaneBailout | one isolated dispatch | clear lane | none | signed zeros differ | signed-zero-collapsed |
+
+Distinguish [exclusive delivery](0259-flight-paired-stream-isolation.explainer.md)
+from [logical transport](0093-flight-wire.explainer.md), and compare
+[attribute and hook values](0319-use-id-hydration.explainer.md#b5).
+A request for repair cannot establish [first publication](0019-external-store.explainer.md#subscription-handoff).
+Check the [throw site](0477-commit-errors.explainer.md#recovery-eligibility)
+and [lifetime](0442-child-lifetime.explainer.md#choosing-the-observation)
+before interpreting a later frame.
+
 ## Resolve correspondence advisories
 
 Each warning qualifies a particular inference. A passing grade is still a pass. Decide
