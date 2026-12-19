@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import {PassThrough} from 'node:stream';
 import {fileURLToPath} from 'node:url';
 import {check} from '../../../scripts/model/model-check.mjs';
+import {modelTraceAccepted, tlaHostValue as tla} from '../../../kit/host-replay.mjs';
 
 const project = new URL('../../../', import.meta.url);
 const published = createRequire(new URL('harness/package.json', project));
@@ -46,6 +47,48 @@ NeverAccepted == prefix = "none"
   return false;
 }
 
+const hydrationText = readFileSync(new URL('UseIdHydration.tla', import.meta.url), 'utf8');
+const local = [['root', 0], ['root', 1]];
+const siblings = [['left', 0], ['right', 0]];
+const input = (word, prefix = 'scope') => ({prefix, word});
+const profiles = [
+  ['hook-positions', input(local), input(local)],
+  ['sibling-paths', input(siblings), input(siblings)],
+  ['changed-prefix', input(local), input(local, 'other')],
+  ['changed-paths', input(local), input(siblings)],
+];
+
+async function acceptsRetention({server, client, mode, encoded, layout, update}) {
+  // Compare each position separately. Never infer hook IDs from the DOM.
+  const projection = observation => tla({
+    retained: observation.retained,
+    unchanged: observation.attributes.map((id, i) => id === encoded[i]),
+    agree: observation.hooks.map((id, i) => id === observation.attributes[i]),
+    stable: observation.hooks.map((id, i) => id === layout.hooks[i]),
+    warnings: observation.warnings,
+    recoveries: observation.recoveries,
+  });
+  return modelTraceAccepted(await check({
+    source: `---- MODULE RetentionReplay ----
+EXTENDS UseIdHydration
+Start == Init /\\ server = ${tla(server)} /\\ client = ${tla(client)}
+              /\\ development = ${bool(mode === 'development')}
+Step ==
+  /\\ Next
+  /\\ [retained |-> retained',
+      unchanged |-> [i \\in DOMAIN attributes' |-> attributes'[i] = Tokens(server)[i]],
+      agree |-> [i \\in DOMAIN hooks' |-> hooks'[i] = attributes'[i]],
+      stable |-> [i \\in DOMAIN hooks' |-> hooks'[i] = Tokens(client)[i]],
+      warnings |-> warnings', recoveries |-> recoveries']
+      = (IF phase' = "layout" THEN ${projection(layout)} ELSE ${projection(update)})
+Replay == Start /\\ [][Step]_vars
+NeverAccepted == phase # "update"
+====`,
+    config: 'SPECIFICATION Replay\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
+    loadModule: name => name === 'UseIdHydration' ? hydrationText : undefined,
+  }));
+}
+
 export async function observeUseId({source, mode}) {
   const req = source === 'main' ? pinned : published;
   const {JSDOM} = published('jsdom');
@@ -57,9 +100,8 @@ export async function observeUseId({source, mode}) {
   const {renderToPipeableStream} = source === 'main'
     ? req(fileURLToPath(new URL(`.react/source/build/node_modules/react-dom/cjs/react-dom-server.node.${mode}.js`, project)))
     : req('react-dom/server');
-  const options = {identifierPrefix: 'scope', onRecoverableError(error) {throw error;}};
   const result = [];
-  for (const name of ['hook-positions', 'sibling-paths']) {
+  for (const [name, server, clientInput] of profiles) {
     const hydrate = document.getElementById('hydrate');
     const client = document.getElementById('client');
     let committed;
@@ -73,25 +115,63 @@ export async function observeUseId({source, mode}) {
       useLayoutEffect(() => {committed = [first, second];});
       return [h('span', {id: first, key: 'a'}, label), h('span', {id: second, key: 'b'}, label)];
     }
-    const tree = label => name === 'hook-positions' ? h(Two, {label}) :
+    const tree = (word, label) => word === local ? h(Two, {label}) :
       [h(One, {key: 'a', label}), h(One, {key: 'b', label})];
-    hydrate.innerHTML = await renderHTML(renderToPipeableStream, tree('old'), options);
-    const idsOf = container => [...container.querySelectorAll('span')].map(node => node.id);
+    hydrate.innerHTML = await renderHTML(renderToPipeableStream, tree(server.word, 'old'),
+      {identifierPrefix: server.prefix});
+    const nodes = container => [...container.querySelectorAll('span')];
+    const idsOf = container => nodes(container).map(node => node.id);
     const encoded = idsOf(hydrate);
-    const original = [...hydrate.querySelectorAll('span')];
-    let hydrationRoot;
-    flushSync(() => {hydrationRoot = hydrateRoot(hydrate, tree('old'), options);});
-    for (let tick = 0; !committed && tick < 20; tick++) await new Promise(resolve => setImmediate(resolve));
-    assert.equal(committed?.length, 2, 'Expected two hydrated hook IDs');
-    const first = committed;
-    const retained = [...hydrate.querySelectorAll('span')];
-    assert.ok(retained.length === original.length && retained.every((node, i) => node === original[i]));
-    committed = undefined;
-    flushSync(() => hydrationRoot.render(tree('new')));
-    assert.equal(hydrate.textContent, 'newnew');
-    const after = [...committed];
+    const original = nodes(hydrate);
+    assert.equal(original.length, 2);
+    assert.equal(new Set(encoded).size, 2);
+    assert.ok(encoded.every(id => id.includes(server.prefix)));
+    const warnings = [], recoveries = [];
+    const options = {identifierPrefix: clientInput.prefix, onRecoverableError: error => recoveries.push(error)};
+    const read = () => {
+      assert.equal(committed?.length, 2, 'Expected two committed hook IDs');
+      assert.equal(new Set(committed).size, 2);
+      assert.ok(committed.every(id => id.includes(clientInput.prefix)));
+      return {hooks: [...committed], attributes: idsOf(hydrate),
+        retained: nodes(hydrate).map((node, i) => node === original[i]),
+        warnings: warnings.length, recoveries: recoveries.length};
+    };
+    let hydrationRoot, layout, update;
+    const saved = console.error;
+    try {
+      console.error = (...args) => warnings.push(args.join(' '));
+      flushSync(() => {hydrationRoot = hydrateRoot(hydrate, tree(clientInput.word, 'old'), options);});
+      for (let tick = 0; !committed && tick < 20; tick++) await new Promise(resolve => setImmediate(resolve));
+      layout = read();
+      committed = undefined;
+      flushSync(() => hydrationRoot.render(tree(clientInput.word, 'new')));
+      assert.equal(hydrate.textContent, 'newnew');
+      update = read();
+    } finally {
+      console.error = saved;
+    }
+    for (const message of warnings) assert.match(message, /attributes.*didn't match/);
+    for (const observation of [layout, update]) {
+      assert.deepEqual(observation.retained, [true, true]);
+      assert.deepEqual(observation.attributes, encoded);
+      assert.equal(observation.recoveries, 0);
+    }
+    const record = {name, server, client: clientInput, mode, encoded, layout, update};
+    if (server.word === local) {
+      assert.ok(await acceptsRetention(record), JSON.stringify(record));
+      assert.equal(await acceptsRetention({...record, update: {...update, retained: [false, true]}}), false);
+    }
+    if (server.prefix !== clientInput.prefix || server.word !== clientInput.word) {
+      assert.equal(await acceptsRetention({...record, layout: {...layout, hooks: encoded}}), false);
+      flushSync(() => hydrationRoot.unmount());
+      result.push(record);
+      continue;
+    }
+    const first = layout.hooks, after = update.hooks;
+    assert.equal(warnings.length, 0);
     const clientRoot = createRoot(client, options);
-    flushSync(() => clientRoot.render(tree('new')));
+    flushSync(() => clientRoot.render(tree(clientInput.word, 'new')));
+    assert.equal(recoveries.length, 0);
     const clientIds = idsOf(client);
     const flags = {
       match: encoded.every((id, i) => id === first[i]),
@@ -103,7 +183,7 @@ export async function observeUseId({source, mode}) {
     assert.ok(await accepts(name, flags), `useId trace rejected: ${JSON.stringify({name, first, after, encoded, clientIds, ...flags})}`);
     assert.equal(await accepts(name, {...flags, match: false}), false);
     flushSync(() => {hydrationRoot.unmount(); clientRoot.unmount();});
-    result.push({name, ...flags});
+    result.push({...record, ...flags});
   }
   window.close();
   return result;

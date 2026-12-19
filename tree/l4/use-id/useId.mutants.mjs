@@ -1,6 +1,10 @@
 const file = 'UseId.tla';
 const caller = 'UseIdCaller.tla';
 export default [
+  {name: 'id-infer-agreement-from-reuse', file: 'UseIdHydration.tla', property: 'RetainedIds',
+    find: "hooks' = Tokens(client)", replace: "hooks' = attributes"},
+  {name: 'id-recover-on-attribute-mismatch', file: 'UseIdHydration.tla', property: 'RetainedIds',
+    find: 'UNCHANGED <<attributes,recoveries>>', replace: "UNCHANGED attributes /\\ recoveries' = 1"},
   {name: 'id-hydration-uses-client-family', file, property: 'HydrationMatch',
     find: 'HydrationId(p, path, hook) == <<"server"', replace: 'HydrationId(p, path, hook) == <<"client"'},
   {name: 'id-rerender-switches-family', file, property: 'StableOnUpdate',

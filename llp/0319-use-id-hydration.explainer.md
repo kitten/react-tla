@@ -2,13 +2,14 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** React DOM client and Fizz Node at the pin
+**Systems:** React DOM client and Fizz Node at the pin and 19.3.1
 
 ## Intent and status
 
 The profile observes ID equality and distinctness for a matching tree,
 hook order and root prefix. Keep those inputs fixed when relating a Fizz
-render to a DOM hydration.
+render to a DOM hydration. [B5](#b5) isolates two cases in which the
+DOM and the hooks disagree even though both nodes survive.
 
 ## Behaviour
 
@@ -52,10 +53,47 @@ occurrences at one position.
 TLA tree/l4/use-id/UseIdCaller.tla#CallerProgress
 TLA tree/l4/use-id/UseIdCaller.tla#CallerUsesOwnPaths
 
+<a id="b5"></a>
+### B5: Compare retained attributes and committed hook values separately
+
+Supply the server and client prefix and ordered (tree path, local
+occurrence) pairs independently. One root renders two spans with identical
+initial tags and text. The server calls two hooks at one position with
+prefix `scope`. Compare the emitted IDs with both layout reads and with
+the attributes after hydration and after one text-only update.
+
+| Client | Hook IDs at both commits | Development diagnostics | Production diagnostics |
+| --- | --- | --- | --- |
+| Same prefix and occurrences | Both equal the server IDs | 0 | 0 |
+| Prefix `other` | Both differ from the corresponding server IDs | 1 | 0 |
+| Two sibling paths with one hook each | Both differ from the corresponding server IDs | 1 | 0 |
+
+On the pin and 19.3.1 both original nodes and attributes survived at both
+commits. Each mismatch emitted one development console error about
+unpatched attributes during hydration. Neither commit reported a
+recoverable error in any case. Stable hook values and retained nodes
+alone therefore cannot certify an ID association. An ID-dependent caller
+must establish matching inputs and compare the two observations directly.
+
+`UseIdHydration` checks these three pairs in both modes at the server,
+layout and update steps. It compares opaque tokens only for these inputs.
+There is no general implication from different inputs to different IDs.
+Keep [structural recovery](0407-dom-entry.explainer.md#b4), Suspense,
+replacement, multiple roots, arbitrary path encoding and
+[other dispatchers](0433-id-dispatch.explainer.md#b1) separate.
+Calling the hook inside an effect is outside the observation.
+
+TLA tree/l4/use-id/UseIdHydration.tla#RetainedIds
+
 ## Sources
 
 - COMMENTED B1–B3, `Source packages/react-reconciler/src/ReactFiberHooks.js:3511@f732f2ad70f3` and `Source packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:1159@f732f2ad70f3`.
 - DERIVED B4 from the imported observation.
+
+- OBSERVED B5 in [the two-span replay](../tree/l4/use-id/conformance.mjs) with
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:3584@bd1b10d8245d`,
+  [ReactFizzHooks.js](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFizzHooks.js#L803) and
+  [ReactFizzConfigDOM.js](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L1191).
 
 ## Invariants
 
@@ -91,9 +129,29 @@ custom roots, Flight and inspection.
 
 ## Verification and completion
 
+From an install run the bounded profile and both real 19.3.1 modes.
+
+```sh
+pnpm exec react-tla check --only l4/use-id/UseIdHydration.cfg
+NODE_ENV=development pnpm exec node node_modules/react-tla/kit/replay/core-api.mjs use-id release development mutation
+NODE_ENV=production pnpm exec node node_modules/react-tla/kit/replay/core-api.mjs use-id release production mutation
+```
+
+Read `encoded`, then each of `layout` and `update`. The `hooks`,
+`attributes`, `retained`, `warnings` and `recoveries` fields distinguish
+the ID source, node identities and cumulative diagnostics. The model has
+18 states. Controls reject an inference of hook agreement from reuse and
+a fabricated recovery. Replay rejects a replaced node and a mismatch
+whose observed hooks are overwritten with server attributes. Each
+process also checks the original matching siblings.
+
+From a prepared checkout, the matching-input profiles and pin replay are
+available separately.
+
 ```sh
 pnpm check --only UseId --only UseId.alt --only UseIdCaller
-NODE_ENV=development node kit/replay/core-api.mjs use-id main development mutation
+NODE_ENV=development pnpm exec node kit/replay/core-api.mjs use-id main development mutation
+NODE_ENV=production pnpm exec node kit/replay/core-api.mjs use-id main production mutation
 ```
 
 The selectors include six model mutants for family, prefix and occurrence

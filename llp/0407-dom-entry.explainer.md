@@ -62,6 +62,9 @@ client retry each reach the ID read. The client replaces the span,
 publishes the requested text and reports one hydration failure through
 `onRecoverableError`.
 
+An ID-only mismatch can retain the original node without triggering
+this recovery path. Compare [the hook and attribute observations](0319-use-id-hydration.explainer.md#b5).
+
 TLA tree/l3/dom-entry/DOMEntry.tla#ClientHydrateRoot
 
 <a id="b5"></a>
