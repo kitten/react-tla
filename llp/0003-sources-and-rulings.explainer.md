@@ -291,13 +291,13 @@ Neither the allow-list nor the report snapshots changed.
 
 | Ruling | Class | Witnesses per configuration | Allowed rows | Witnesses |
 | --- | --- | --- | ---: | ---: |
-| [0130#b8](0130-flight-repeatable-iterator.explainer.md#b8) | rejecting-repeatable-surplus-next | 1 on pin production mutation | 1 | 1 |
-| [0138#b6](0138-flight-late-pipe-owed-item.explainer.md#b6) | late-pipe-owed-item | 1 on pin production mutation | 1 | 1 |
-| R-002 | retain-render-adjustments | 1 on each build × mode × host | 8 | 8 |
-| R-093 | map-bare-field-alias | 1 on pin production mutation | 1 | 1 |
-| R-093 | set-bare-field-alias | 1 on pin production mutation | 1 | 1 |
-| R-096 | blob-formdata-root-alias | 1 on pin production mutation | 1 | 1 |
-| R-158 | generated queue | 382 on each release mode × host | 4 | 1,528 |
+| [0130#b8](0130-flight-repeatable-iterator.explainer.md#b8) | flight-wire/rejecting-repeatable-surplus-next | main/production/mutation × 1 | 1 | 1 |
+| [0138#b6](0138-flight-late-pipe-owed-item.explainer.md#b6) | flight-wire/late-pipe-owed-item | main/production/mutation × 1 | 1 | 1 |
+| [R-002](0010-update-queue.explainer.md#r-002) | update-queue/retain-render-adjustments | main/development/mutation × 1, main/development/persistence × 1, main/production/mutation × 1, main/production/persistence × 1, release/development/mutation × 1, release/development/persistence × 1, release/production/mutation × 1, release/production/persistence × 1 | 8 | 8 |
+| [R-093](0096-flight-wire-collections.explainer.md#r-093) | flight-wire/map-bare-field-alias | main/production/mutation × 1 | 1 | 1 |
+| [R-093](0096-flight-wire-collections.explainer.md#r-093) | flight-wire/set-bare-field-alias | main/production/mutation × 1 | 1 | 1 |
+| [R-096](0245-flight-native-constructor-row.explainer.md#r-096) | flight-wire/blob-formdata-root-alias | main/production/mutation × 1 | 1 | 1 |
+| [R-158](0010-update-queue.explainer.md#r-158) | update-queue/generated | release/development/mutation × 382, release/development/persistence × 382, release/production/mutation × 382, release/production/persistence × 382 | 4 | 1,528 |
 | **Total** | | | **17** | **1,541** |
 
 ### Resolution status

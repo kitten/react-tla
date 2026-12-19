@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { publicCitations } from '../../kit/reporting/flight-wire-findings.mjs';
+import { evaluateGate } from '../../kit/reporting/allowed.mjs';
+import { summarizeReport } from '../../kit/reporting/report.mjs';
+import { listRulings } from '../reference/explain.mjs';
+import { loadLLPs } from '../reference/llps.mjs';
+import { checkBounds } from '../reference/check-bounds.mjs';
+import { consumerTable } from '../consumer-table.mjs';
+
+const root = new URL('../../', import.meta.url);
+const read = name => readFileSync(new URL(name, root), 'utf8');
+const json = name => JSON.parse(read(name));
+
+export function citationVariant(text, keys) {
+  const rows = JSON.parse(text);
+  for (const [key, id] of Object.entries(publicCitations)) {
+    const matches = rows.filter(row => row.citation === id);
+    assert.equal(matches.length, 1, 'Invalid citation multiplicity for ' + id);
+    assert.ok(keys[key]);
+    matches[0].citation = keys[key];
+  }
+  return JSON.stringify(rows, null, 2) + '\n';
+}
+
+export function tallies(text, records) {
+  const counts = new Map();
+  for (const record of records) {
+    for (const key of [record.status, record.category]) counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const remaining = new Set(counts.keys());
+  const result = text.replace(/^(\| ([A-Za-z -]+) \| )\d+(?= \|)/gm, (row, prefix, key) => {
+    if (!counts.has(key)) return row;
+    assert.ok(remaining.delete(key), 'Repeated tally for ' + key);
+    return prefix + counts.get(key);
+  });
+  assert.equal(remaining.size, 0, 'Missing tally for ' + [...remaining].join(', '));
+  return result.replace(/indexes each of [\d,]+ ruling headings/, 'indexes each of ' + records.length + ' ruling headings')
+    .replace(/\| \*\*Total\*\* \| \*\*\d+\*\* \|/, '| **Total** | **' + records.length + '** |');
+}
+
+export function indexLLPs(text, docs) {
+  const seen = new Set();
+  const result = text.replace(/^- \[(\d{4}) · .*?\]\(llp\/[^)]+\)/gm, (_, id) => {
+    const doc = docs.get(id);
+    assert.ok(doc && !seen.has(id), 'Missing or duplicate LLP ' + id);
+    seen.add(id);
+    return '- [' + id + ' · ' + doc.text.split('\n')[0].slice(2).trim() + '](' +
+      relative(fileURLToPath(root), doc.file).replaceAll('\\', '/') + ')';
+  });
+  assert.deepEqual(seen, new Set(docs.keys()), 'Add each new LLP to a subject group');
+  return result;
+}
+
+export function gradedTable(summary, checks, destinations) {
+  assert.ok(summary.clean && summary.checks && summary.failed === summary.allowedFails);
+  const lines = ['| Ruling | Class | Witnesses per configuration | Allowed rows | Witnesses |',
+    '| --- | --- | --- | ---: | ---: |'];
+  const number = n => n.toLocaleString('en-US');
+  for (const { ruling, name, byConfiguration, total } of summary.allowedFailureClasses) {
+    const configs = Object.entries(byConfiguration).sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, count]) => key + ' × ' + count).join(', ');
+    const rows = checks.filter(row => row.status === 'FAIL' && row.id.startsWith(name + '/')).length;
+    assert.ok(rows && total);
+    const target = destinations.get(ruling);
+    assert.ok(target, 'No evidence for ' + ruling);
+    lines.push('| ' + ['[' + ruling + '](' + target + ')', name, configs, rows, number(total)].join(' | ') + ' |');
+  }
+  lines.push('| **Total** | | | **' + summary.allowedFails + '** | **' + number(summary.allowedWitnesses) + '** |');
+  return lines.join('\n');
+}
+
+async function derive(write) {
+  const update = (path, result) => {
+    if (read(path) === result) return;
+    if (!write) throw Error('Generated data drift in ' + path + '. Review inputs and run pnpm exec node scripts/acceptance/derive.mjs --write');
+    writeFileSync(new URL(path, root), result);
+  };
+  checkBounds({ write });
+  update('conformance/allowed.json', citationVariant(read('conformance/allowed.public.json'), json('llp/private/flight-citations.json')));
+  const docs = loadLLPs(fileURLToPath(root));
+  update('README.md', indexLLPs(read('README.md'), docs));
+  const skill = 'skills/react-tla/SKILL.md';
+  const table = /\| `react-tla\/contracts\/[\s\S]+?(?=\n\n)/;
+  assert.match(read(skill), table);
+  update(skill, read(skill).replace(table, () => consumerTable()));
+  const path = 'llp/0003-sources-and-rulings.explainer.md';
+  const records = listRulings();
+  const destinations = new Map(records.map(entry => [entry.id, entry.evidence.slice(4)]));
+  for (const key of Object.values(publicCitations)) {
+    const [id, anchor] = key.split('#');
+    destinations.set(key, relative(fileURLToPath(new URL('llp/', root)), docs.get(id).file) + '#' + anchor);
+  }
+  const pin = read('react.sha').trim();
+  const release = json('package.json').peerDependencies.react;
+  const reports = ['black-box-' + release, 'grey-box-' + pin.slice(0, 12)].flatMap(build =>
+    ['development', 'production'].map(mode => {
+      const report = json('conformance/reports/' + build + '-' + mode + '.json');
+      assert.equal(report.grading, 'strict');
+      assert.equal(report.build.mode, mode);
+      const main = build.startsWith('grey-box');
+      assert.equal(report.build.source, main ? 'main' : 'release');
+      assert.equal(main ? report.build.sha : report.build.release.react, main ? pin : release);
+      return report;
+    }));
+  const checks = reports.flatMap(report => report.checks);
+  const grades = await evaluateGate(checks, { reports });
+  const summary = summarizeReport({ checks, ...grades });
+  const block = /\| Ruling \| Class \| Witnesses per configuration [\s\S]+?(?=\n\n)/;
+  assert.match(read(path), block);
+  const counts = [summary.checks, summary.passed, summary.skipped, summary.allowedFails].map(n => n.toLocaleString('en-US'));
+  const description = 'Of ' + counts[0] + ' checks, ' + counts[1] + '\npassed, ' + counts[2] + ' skipped and ' + counts[3] + ' matched the';
+  update(path, tallies(read(path), records).replace(block, gradedTable(summary, checks, destinations))
+    .replace(/Of [\d,]+ checks, [\d,]+\npassed, [\d,]+ skipped and [\d,]+ matched the/, description));
+  console.log('Verified ' + docs.size + ' LLPs and ' + checks.length + ' stored conformance observations');
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) await derive(process.argv.includes('--write'));
