@@ -29,7 +29,7 @@ ResultFields == <<"symbol", "date", "set", "map", "node">>
 Date(home) == <<"Date", home, "2001-02-03T04:05:06.000Z">>
 
 Revive(r) ==
-  CASE r = "symbol" -> <<"registry", "q69.joint">>
+  CASE r = "symbol" -> <<"registry", "sym.joint">>
     [] r = "set" ->
       LET x == <<Id["set"], 0, <<7>>>>
           y == <<Id["set"], 1, <<7>>>>
@@ -55,7 +55,7 @@ Revive(r) ==
 Author(g) ==
   LET x == <<2, 0, <<7>>>>
       y == <<2, 1, <<7>>>>
-      sy == <<"registry", "q69.joint">>
+      sy == <<"registry", "sym.joint">>
       set == <<"Set", 0, "set", <<x, y>>>>
       map == <<"Map", 0, "map", <<<<y, "right">>, <<x, "left">>>>>>
       p == <<"promise", 4>>

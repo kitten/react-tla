@@ -40,7 +40,7 @@ Set itself.
   destination in the first result record.
 
 In each home, the root and the first result have separate Dates at
-`2001-02-03T04:05:06.000Z` and share `Symbol.for('q69.joint.family')`.
+`2001-02-03T04:05:06.000Z` and share `Symbol.for('sym.joint.family')`.
 The field placement uses ordered `symbol, date` fields first in each
 record. The index placement uses one initial `slots: [date, symbol]`
 field. Symbol registration is shared. Both Date slots serialize as
@@ -289,22 +289,23 @@ renderer or all-order coverage grade.
 
 ## Verification and completion
 
-Use lock-matched dependencies, native Everystate 0.4.7 and
+Use lock-matched dependencies, the installed checker and
 stamp-matched artifacts for [react.sha](../react.sha).
-Set `s32_artifacts` to the absolute path to those artifacts.
+Set `flight_artifacts` to the absolute path to those artifacts.
 
 ```sh
-s32_report=$(mktemp -d)
+capture_dir=$(mktemp -d)
 pnpm flight joint-production-source --mode production -- \
-  "$s32_artifacts" "$s32_report/JointProductionWords.tla"
-cmp "$s32_report/JointProductionWords.tla" tree/l4/flight-wire/JointProductionWords.tla
+  "$flight_artifacts" "$capture_dir/JointProductionWords.tla"
+cmp "$capture_dir/JointProductionWords.tla" tree/l4/flight-wire/JointProductionWords.tla
 pnpm check --only FlightJointProduction --timings
 ```
 
 Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
-The historical `f732f2ad70f3` replay regenerates the same table rows
-with an archived entry-point name in the generator comment. See [capture evidence](0188-flight-dense-promise-alias.explainer.md#historical-source-replay) for the earlier pin.
+The archived `f732f2ad70f3` capture used different symbol spellings.
+Equal UTF-8 lengths preserve the row offsets and dependencies, but the
+byte hashes here identify the current inputs only. See [capture evidence](0188-flight-dense-promise-alias.explainer.md#historical-source-replay) for the earlier pin.
 
 `Flight case: joint-production-source`.
 

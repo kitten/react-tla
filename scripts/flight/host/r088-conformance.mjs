@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const archive = process.argv[2];
-assert(archive, 'usage: pnpm flight r088-conformance -- <sealed q54 directory>');
+assert(archive, 'usage: pnpm flight r088-conformance -- <sealed undefined-field replay directory>');
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
 const model = fileURLToPath(new URL('../../../tree/l4/flight-wire/FlightR088.tla', import.meta.url));
 const cfg = model.replace(/\.tla$/, '.cfg');

@@ -6,7 +6,7 @@ VARIABLES writing, dedupe, creator, rootRef, stage, piped, wire, firstFlush, pen
 vars == <<writing, dedupe, creator, rootRef, stage, piped, wire, firstFlush, pending, cursor, dispatched, graph,
           demanded, handles, observed, eof, reduced>>
 
-\* K1, Y2, Q0, F0, model 3, Q3, Q4, Z4, model 0, model 4.
+\* K1, Y2, Q[0], F0, model 3, Q[3], Q[4], Z4, model 0, model 4.
 RootLedger == <<1, 2, 3, 4>>
 RetryLedger == IF writing THEN <<6, 7, 8>> ELSE <<>>
 RootWord == RootLedger \o <<5, 9>>

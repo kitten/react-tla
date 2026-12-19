@@ -10,7 +10,10 @@ import { setImmediate } from 'node:timers/promises';
 const artifacts = join(resolve(process.argv[2]), '.react');
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
 const prior = JSON.parse(readFileSync(new URL('../flight-date-roundtrip/pin.json', import.meta.url)));
-assert.equal(prior.pin, pin);
+const captured = prior.pin === pin ? prior :
+  JSON.parse(readFileSync(new URL('./artifacts.json', import.meta.url)));
+assert.equal(captured.pin, pin);
+assert.deepEqual(Object.keys(captured.artifacts).sort(), Object.keys(prior.artifacts).sort());
 assert.equal(process.env.NODE_ENV, 'production');
 assert(process.execArgv.includes('--conditions=react-server'));
 for (const file of ['built.sha', 'flight.sha']) {
@@ -22,7 +25,7 @@ const server = 'react-server-dom-webpack/server.node';
 const client = 'react-server-dom-webpack/client.node';
 const { renderToPipeableStream } = load(server);
 const { createFromNodeStream } = load(client);
-for (const [name, hash] of Object.entries(prior.artifacts)) {
+for (const [name, hash] of Object.entries(captured.artifacts)) {
   const files = name.includes('/') ? [load.resolve(name)] : Object.keys(load.cache)
     .filter(file => file.endsWith('/cjs/' + name + '.production.js'));
   assert.equal(files.length, 1, name);
@@ -33,7 +36,7 @@ for (const [name, hash] of Object.entries(prior.artifacts)) {
 const epoch = 253402300800000;
 const date = n => new Date(epoch + n);
 const dateToken = n => '$D' + date(n).toISOString();
-const keys = ['q69-ordinary-λ', '$Sline\n\ud800'];
+const keys = ['sym-ordinary-λ', '$Sline\n\ud800'];
 const [s, t] = keys.map(Symbol.for);
 const sentinel = Symbol.for('react.transitional.element');
 const model = (id, payload) => id + ':' + JSON.stringify(payload) + '\n';

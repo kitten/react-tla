@@ -647,7 +647,7 @@ B12 family. Each ledger row of a batch is therefore ahead of that
 batch's model rows on the wire. The final close test runs after the last completion, so no
 ledger row follows close. The pending count goes from 2 to 0 when the
 root and result models are written. `nextChunkId` ends at 5. With an
-early pipe the order is `K Y Q0 Q4 F4 R0 R1`. With a late pipe it is
+early pipe the order is `K Y Q[0] Q[4] F4 R0 R1`. With a late pipe it is
 the same, because both batches put rows in the queues in that order.
 
 | Row | Complete line before LF | Bytes with LF |
@@ -669,7 +669,7 @@ byte partition.
 **Client graph installation.** Dispatch is in wire order. `K` installs
 type 2 as a bit ledger. `Y` finds that type and creates total record 3
 with a pending chunk. This chunk is outside the model chunk map and has
-the total tag. `Q0` creates unit 0. `Q4` creates unit 4, links it as a
+the total tag. `Q[0]` creates unit 0. `Q[4]` creates unit 4, links it as a
 child of unit 0, marks it as capturing type 2, and queues it in
 `pendingCaptureUnits` of record 3. `F4` gives unit 4 a reference to a
 placeholder unit 1. Tracking is off, so no dirty queue forms. No ledger
@@ -729,13 +729,13 @@ batch completion has nothing left.
 | Delta | `1:Z["2",1]` | 11 |
 
 These two rows are appended to the B9 ledger queue after `F4`. Thus the
-ledger order is `K Y Q0 Q4 F4 Q1 Z1` for any pipe time. On the wire both
+ledger order is `K Y Q[0] Q[4] F4 Q[1] Z1` for any pipe time. On the wire both
 rows always come before `R1`. They come after `R0` only when the first
 batch has already flushed. The total is 103 bytes, so every flush
 stays below one view and B9's no-stop derivation applies. Reservations,
 `nextChunkId`, close and framing are as in B9.
 
-**Reachability and result.** `Q1` fills the placeholder unit 1 that
+**Reachability and result.** `Q[1]` fills the placeholder unit 1 that
 `F4` made, and links it as a child of unit 0. `Z1` sets
 its bit cell to `true`. At EOF the reduction for record 3 starts at
 unit 4 and reaches unit 1 only through the `F` reference. Unit 4 has no
@@ -831,17 +831,17 @@ follows.
 **Counters, priority and framing.** `nextChunkId` ends at 5. Ledger
 IDs and queuing do not change `pendingChunks`, which is 3 and reaches 0
 only after `R3`, `R0` and `R4` are written. With an early pipe the wire
-is `K Y Q0 F0 R3 R0`, then `Q3 Q4 Z4 R4`. With a late pipe it is
-`K Y Q0 F0 Q3 Q4 Z4 R3 R0 R4`. A pipe between the batches gives the
-early order. In every case the ledger order is `K Y Q0 F0 Q3 Q4 Z4`,
-the model order is `R3 R0 R4`, and `Q3 Q4 Z4` precede `R4`. The 110
+is `K Y Q[0] F0 R3 R0`, then `Q[3] Q[4] Z4 R4`. With a late pipe it is
+`K Y Q[0] F0 Q[3] Q[4] Z4 R3 R0 R4`. A pipe between the batches gives the
+early order. In every case the ledger order is `K Y Q[0] F0 Q[3] Q[4] Z4`,
+the model order is `R3 R0 R4`, and `Q[3] Q[4] Z4` precede `R4`. The 110
 bytes are below one view, so B9's no-stop derivation applies. The close
 test runs after the flush that writes `R4`, so no row follows close.
 IDs, tags and LLP 0100 framing are as in B9 for every admissible byte
 partition.
 
 **Client handle and value.** `K` and `Y` install type 1 and total
-record 2. `Q0` creates unit 0. `F0` gives it a reference to a
+record 2. `Q[0]` creates unit 0. `F0` gives it a reference to a
 placeholder unit 4. `R3` arrives before `R0`, so at root revival chunk
 3 holds a resolved model. `$3` initializes it: its value `$@4` is chunk
 4, and the outlined-model map returns that value unchanged. `$@4` at
@@ -850,15 +850,15 @@ canonical ordinary result is `[h, h, T]`, where `h` is the one retained
 chunk 4. `R4` fulfills `h` with `'$🍐'`, without EOF. Chunk 3 is
 internal and not exposed.
 
-**Reachability through the child edge.** `Q3` finds unit 0 and record
+**Reachability through the child edge.** `Q[3]` finds unit 0 and record
 2. It adds unit 3 to the children of unit 0, gives it the captured type
-and appends it to the pending capture units of record 2. `Q4` fills
+and appends it to the pending capture units of record 2. `Q[4]` fills
 the placeholder unit 4 and adds it to the children of unit 3. `Z4`
 sets its bit cell to `true`. The reduction for record 2 starts at
 unit 3, which has no cells and no references. Its only path is the
 child edge to unit 4, which captures no ledger and is not filtered,
 and which holds the `true` cell. The `F0` reference belongs to unit 0,
-which is not a capture unit and is not reached from unit 3. If `Q4`
+which is not a capture unit and is not reached from unit 3. If `Q[4]`
 lacked creator 3, the total would stay `false`.
 
 **EOF separation.** The graph is final once `Z4` is dispatched, which
@@ -869,7 +869,7 @@ fulfilling `T`, as in B9; without it `T` stays pending. Neither `h` nor
 the root depends on EOF. With normal EOF, `T` fulfills with `true`.
 
 If `W` did not write, unit 3 would never be dirty or an ancestor of a
-dirty unit. `Q3` would not be sent and record 2 would have no capture
+dirty unit. `Q[3]` would not be sent and record 2 would have no capture
 unit. `T` would then fulfill with `false` after normal EOF. This
 variant is the fixed no-write control below.
 
@@ -1001,7 +1001,7 @@ Promise unit, and no unit refers to it.
 `n ≥ 1`. It emits `K` and each `Y` row during the walk. Its completion
 then serves the dirty units in order of first dirtying: each `r_i` at
 its capture and unit 0 at its first direct reuse. Each gets its `Q`
-row, with `Q0` first, and then its `F` row. A `c_i` has no write or
+row, with `Q[0]` first, and then its `F` row. A `c_i` has no write or
 reference, so it stays undeclared here. The batch that retries `k_j`
 with `w_j = 1` makes `k_j` dirty with one bit cell. Its completion
 declares the undeclared ancestors from the top, then `Q_k_j` and one
@@ -1022,11 +1022,11 @@ with `w_j = 0` never becomes dirty. So the set of ledger rows is:
 
 Here `x` is `c_i` for a fresh capture and 0 otherwise. All IDs are
 lowercase hexadecimal. The set and the content of each row are
-independent of the schedule. Only the batch of `Q0` and the order of
+independent of the schedule. Only the batch of `Q[0]` and the order of
 the write batches depend on settlement, ping and batch timing.
 
 **Queue service.** For hexadecimal lengths `|x|`, the line lengths with
-LF are: `K` `|K| + 4`, `Y` `|y| + |K| + 3`, `Q0` 13, capture `Q`
+LF are: `K` `|K| + 4`, `Y` `|y| + |K| + 3`, `Q[0]` 13, capture `Q`
 `|u| + |y| + 13`, Promise `Q` `|k| + |x| + 10`, `F`
 `|u| + 4 + Σ(|a| + 3)` over its targets `a`, `Z` `|k| + |K| + 9`, capture
 model `|c| + |k| + 6`, result `|k| + 10`, and root `4 + Σ(|e_q| + 1)`.
@@ -1101,7 +1101,7 @@ For example, `s = [d_1, d_2, p_1, p_2, d_3, t_1, t_2, t_3]` with
 `σ = (1, 1, 2)` gives `K = 1`, `y = (2, 5, 8)`, `c_1 = 3`, `k = (4, 7)`
 and `r = (6, 9)`. The root row is
 `0:["$3","$@4","$@4","$@7","$@7","$y2","$y5","$y8"]`. The first batch
-emits `Q0 Q6 F6 F0 Q9 F9` after the type and totals. `T_1` reaches
+emits `Q[0] Q[6] F6 F0 Q[9] F9` after the type and totals. `T_1` reaches
 unit 4 through the child edge of unit 3, and `T_2` reaches it through
 `F6`. Both are `w_1`, and `T_3` is `w_2`. With `w = (1, 1)` the whole
 response is 232 bytes.
@@ -1454,7 +1454,7 @@ coalesced input, EOF before demand, and right commit before left.
 The B9–B10 source derivations fix the producer, its two model writers
 and its one rowless capture unit. The model starts with one root
 reservation. The root batch adds the Promise reservation and produces
-`K Y Q0 Q4 F4 R0`. The retry adds `R1` and, in B10 only, `Q1 Z1`.
+`K Y Q[0] Q[4] F4 R0`. The retry adds `R1` and, in B10 only, `Q[1] Z1`.
 Only the two models pay drain debt. If the first flush sees both batches,
 all ledger rows precede both models. Otherwise the root word drains first
 and the optional write rows precede the retry result in the second flush.

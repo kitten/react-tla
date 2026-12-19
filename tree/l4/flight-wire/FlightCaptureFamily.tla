@@ -6,7 +6,7 @@ VARIABLE s
 \* Semantic row keys, distinct from wire IDs (several tags can share an ID).
 K == 1
 Y == {2, 3, 4}
-Q0 == 5
+QRoot == 5
 QC == 6
 QU == 7
 QV == 8
@@ -44,8 +44,8 @@ Created == {<<0,-1,0>>, <<C,0,Total[Fresh]>>, <<U,0,Total[Reuse]>>,
             <<V,0,Total[3]>>, <<Owner[1],C,0>>, <<Owner[2],0,0>>}
 
 RootLedger == IF Fresh = 1
-              THEN <<K, 2, 3, 4, Q0, QU, FU, F0, QV, FV>>
-              ELSE <<K, 3, 4, 2, Q0, QV, FV, QU, FU, F0>>
+              THEN <<K, 2, 3, 4, QRoot, QU, FU, F0, QV, FV>>
+              ELSE <<K, 3, 4, 2, QRoot, QV, FV, QU, FU, F0>>
 RetryLedger(j) == IF ~s.write[j] THEN <<>>
                   ELSE (IF j = 1 THEN <<QC>> ELSE <<>>) \o <<QP(j), ZP(j)>>
 Seen(row) == \E i \in 1..s.received: s.wire[i] = row
@@ -111,7 +111,7 @@ Dispatch(row) ==
   /\ s' = [s EXCEPT !.received = @ + 1,
       !.kind = @ \/ row = K,
       !.totals = IF row \in Y /\ s.kind THEN @ \cup {Total[row-1]} ELSE @,
-      !.units = CASE row = Q0 -> @ \cup {0}
+      !.units = CASE row = QRoot -> @ \cup {0}
                   [] row = QC -> Declare(C, 0, Total[Fresh])
                   [] row = QU -> Declare(U, 0, Total[Reuse])
                   [] row = QV -> Declare(V, 0, Total[3])
@@ -208,7 +208,7 @@ Graph ==
   /\ s.kind = Seen(K)
   /\ s.totals = {Total[i]: i \in {n \in 1..3: Seen(n+1)}}
   /\ s.units = {u \in {0,C,U,V,Owner[1],Owner[2]} :
-                   Seen(CASE u = 0 -> Q0 [] u = C -> QC [] u = U -> QU
+                   Seen(CASE u = 0 -> QRoot [] u = C -> QC [] u = U -> QU
                           [] u = V -> QV [] u = Owner[1] -> QP(1) [] OTHER -> QP(2))}
   /\ s.bits = {Owner[j]: j \in {p \in Ps: Seen(ZP(p))}}
   /\ \A i \in 1..3:

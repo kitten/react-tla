@@ -20,7 +20,7 @@ Vals == [Slots -> {Val("unset", 0), Val("null", 0), Val("Date", 1), Val("Date", 
 ItemRows == {ItemRow(m, p) : m \in Items, p \in Pays}
 RowSet == ItemRows \cup {CRow} \cup {DefRow(x, i) : x \in Sites, i \in Ids}
           \cup {BmRow(x, i) : x \in Sites, i \in Ids}
-Q1 == {<<>>} \cup {<<r>> : r \in RowSet}
+ShortQueues == {<<>>} \cup {<<r>> : r \in RowSet}
 Pinged1 == {<<>>} \cup {<<x>> : x \in Sites}
 CellStates == {"none", "sub", "recipe", "blocked", "done"}
 BlobStates == {"none", "read", "pinged", "retried"}
@@ -35,10 +35,10 @@ Dom(a, y) ==
             p \in Pays, n \in Ids, e \in Small}
     [] a = "emit" ->
          {<<K0, [S0 EXCEPT !.job = j, !.cur = c, !.ss = x, !.pay = p, !.q = qq, !.pend = e]>> :
-            j \in 1 .. N + 2, c \in 0 .. S + 1, x \in 0 .. 4, p \in Pays, qq \in Q1, e \in Small}
+            j \in 1 .. N + 2, c \in 0 .. S + 1, x \in 0 .. 4, p \in Pays, qq \in ShortQueues, e \in Small}
     [] a = "done" ->
          {<<K0, [S0 EXCEPT !.job = j, !.cur = c, !.q = qq]>> :
-            j \in 1 .. N + 2, c \in 0 .. S + 1, qq \in Q1}
+            j \in 1 .. N + 2, c \in 0 .. S + 1, qq \in ShortQueues}
     [] a \in {"read", "ping"} ->
          {<<K0, [S0 EXCEPT !.cur = c, !.bs = v, !.rd = r, !.pinged = g]>> :
             c \in 0 .. S + 1, v \in [Sites -> BlobStates], r \in [Sites -> 0 .. W],
@@ -46,10 +46,10 @@ Dom(a, y) ==
     [] a = "retry" ->
          {<<K0, [S0 EXCEPT !.cur = c, !.pinged = g, !.bid = i, !.nid = n, !.q = qq, !.pend = e]>> :
             c \in 0 .. S + 1, g \in Pinged1, i \in [Sites -> Ids], n \in Ids,
-            qq \in Q1, e \in Small}
+            qq \in ShortQueues, e \in Small}
     [] a = "flush" ->
          {<<K0, [S0 EXCEPT !.cur = c, !.q = qq, !.w = ww, !.pend = e]>> :
-            c \in 0 .. S + 1, qq \in Q1, ww \in Q1, e \in Small}
+            c \in 0 .. S + 1, qq \in ShortQueues, ww \in ShortQueues, e \in Small}
     [] a = "close" ->
          {<<K0, [S0 EXCEPT !.cur = c, !.closed = z, !.pend = e]>> :
             c \in 0 .. S + 1, z \in BOOLEAN, e \in Small}

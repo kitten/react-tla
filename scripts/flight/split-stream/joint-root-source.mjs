@@ -5,7 +5,7 @@ import { loadProductionFlight, replayStream, until } from '../shared/production-
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight joint-root-source --mode production -- <stamped-.react-dir>');
 const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight(artifacts);
-const name = 'q69.joint';
+const name = 'sym.joint';
 const symbol = Symbol.for(name);
 const iso = '2001-02-03T04:05:06.000Z';
 const row = (id, value) => id + ':' + JSON.stringify(value) + '\n';

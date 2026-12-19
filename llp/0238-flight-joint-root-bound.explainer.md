@@ -22,7 +22,7 @@ historical pin `f732f2ad70f3334c7631b4cf7da413b0471521ea` or the
 use of ledgers, cache or hints. Define distinct dense arrays X and Y, each
 `[7]`. Make a Set containing X then Y and a Map mapping Y to `'right'`
 and X to `'left'` in that order. Define the registry symbol
-`Symbol.for('q69.joint')` and two distinct valid Dates with ISO value
+`Symbol.for('sym.joint')` and two distinct valid Dates with ISO value
 `2001-02-03T04:05:06.000Z`.
 
 The root's ordered fields are `symbol, date, set, map, dag, p, again,

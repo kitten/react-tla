@@ -9,7 +9,7 @@ import { loadProductionFlight, replayStream, until } from '../shared/production-
 const [artifacts, modelWords] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight joint-production-source --mode production -- <stamped-.react-dir> [model-words.tla]');
 const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight(artifacts);
-const name = 'q69.joint.family';
+const name = 'sym.joint.family';
 const symbol = Symbol.for(name);
 const sharedBytes = [0, 10, 44, 58, 255];
 const sharedText = '梨'.repeat(1024);
@@ -169,8 +169,8 @@ async function produce(profile, batches, late) {
 
 function pressureKeys(role) {
   const long = Array.from({ length: role ? 6 : 5 },
-    (_, index) => 'q69.joint.long.' + index + '.' + 'L'.repeat(1500));
-  return [...long, 'q69.joint.short'];
+    (_, index) => 'sym.joint.long.' + index + '.' + 'L'.repeat(1500));
+  return [...long, 'sym.joint.short'];
 }
 
 function pressureCertificate(profile) {

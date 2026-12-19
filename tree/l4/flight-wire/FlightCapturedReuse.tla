@@ -6,7 +6,7 @@ VARIABLES writing, stage, piped, wire, firstFlush, pending, cursor, dispatched, 
 vars == <<writing, stage, piped, wire, firstFlush, pending, cursor, dispatched, graph,
           demanded, handles, observed, eof, reduced>>
 
-\* K2, Y3, Q0, Q4, F4, Q1, Z1, model 0, model 1.
+\* K2, Y3, Q[0], Q[4], F4, Q[1], Z1, model 0, model 1.
 RootLedger == <<1, 2, 3, 4, 5>>
 RetryLedger == IF writing THEN <<6, 7>> ELSE <<>>
 RootWord == Append(RootLedger, 8)

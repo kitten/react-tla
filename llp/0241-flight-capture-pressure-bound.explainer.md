@@ -58,7 +58,7 @@ and totals need EOF.
 
 LLP 0112 B12 gives the deterministic allocation and row dictionary.
 The large author gives the same discovery rules per group, with a
-single `K`, `Q0`, `F0` and root model. Its 2260-unit `F0` and
+single `K`, `Q[0]`, `F0` and root model. Its 2260-unit `F0` and
 17878-unit root take the direct path. Its short declarations and
 reuse rows cross multiple 4096-byte views even before results. The
 short results can run into the end of a view at the four-byte pear.
