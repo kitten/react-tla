@@ -1,3 +1,6 @@
+import { resolve } from 'node:path';
+import { auditPublicBoundary, contracts, environments } from '../../public/public-contracts.mjs';
+import { configuredSpecs, moduleIndex, moduleImports } from '../specs.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
@@ -72,6 +75,54 @@ export function gradedTable(summary, checks, destinations) {
   return lines.join('\n');
 }
 
+function callerIndex(text) {
+  const tree = fileURLToPath(new URL('tree', root));
+  const modules = moduleIndex(tree);
+  const surface = new Set([...Object.keys(contracts), ...Object.keys(environments)]);
+  const profiles = new Set(configuredSpecs(tree).filter(s => !s.trace && !s.alternate).map(s => s.tla));
+  const graph = new Map([...modules.keys()].map(n => [n, new Set()]));
+  let edges = 0, total = 0, conditional = 0;
+  const accepted = [];
+  for (const [name, dirs] of modules) {
+    const file = resolve(tree, dirs[0], name + '.tla');
+    const imports = new Set(moduleImports(readFileSync(file, 'utf8')));
+    for (const dep of imports) if (graph.has(dep)) {
+      edges++;
+      graph.get(name).add(dep);
+      graph.get(dep).add(name);
+    }
+    if (!profiles.has(file) || ![...imports].some(n => surface.has(n))) continue;
+    total++;
+    let audit;
+    try { audit = auditPublicBoundary([file]); } catch { continue; }
+    if (audit.notices.length || audit.requiredPremises.length) conditional++;
+    accepted.push('| ' + name + ' | ' + audit.notices.length + ' | ' + audit.requiredPremises.length + ' |');
+  }
+  const components = [];
+  const visited = new Set();
+  for (const name of graph.keys()) if (!visited.has(name)) {
+    const component = new Set([name]);
+    for (const m of component) {
+      visited.add(m);
+      for (const dep of graph.get(m)) component.add(dep);
+    }
+    components.push(component);
+  }
+  const joined = components.filter(c => [...c].some(n => surface.has(n)));
+  const count = Object.keys(contracts).length;
+  return text.replace(/The inventory over tree and public has [\s\S]*?The cache example/, [
+    'The inventory over tree and public has ' + graph.size + ' unique modules, ' + edges + ' directed',
+    'local import edges and ' + components.length + ' components ignoring direction, including ' +
+      components.filter(c => c.size === 1).length + ' singletons.',
+    'The ' + count + ' contracts and ' + Object.keys(environments).length + ' environments occupy ' + joined.length + ' static components.',
+    'The generated ordinary click caller (LLP 0458) connects DOM dispatch to',
+    'event priority and joins the public graph. The cache example',
+  ].join('\n')).replace(/Of \d+ primary non-trace direct importers,[\s\S]*?include the six group implementations\./,
+    'Of ' + total + ' primary non-trace direct importers, ' + accepted.length + ' pass individual boundary\n' +
+    'audit. Of these, ' + conditional + ' have notices or required premises. The other ' + (total-accepted.length) +
+    '\ninclude the six group implementations.').replace(/^\| \w+ \| \d+ \| \d+ \|\n(?:\| \w+ \| \d+ \| \d+ \|\n)*/m, accepted.sort().join('\n') + '\n');
+}
+
 async function derive(write) {
   const update = (path, result) => {
     if (read(path) === result) return;
@@ -87,6 +138,8 @@ async function derive(write) {
   assert.match(read(skill), table);
   update(skill, read(skill).replace(table, () => consumerTable()));
   const path = 'llp/0003-sources-and-rulings.explainer.md';
+  const links = 'llp/0481-model-links.guide.md';
+  update(links, callerIndex(read(links)));
   const records = listRulings();
   const destinations = new Map(records.map(entry => [entry.id, entry.evidence.slice(4)]));
   for (const key of Object.values(publicCitations)) {

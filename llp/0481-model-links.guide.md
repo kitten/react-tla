@@ -42,10 +42,11 @@ three reverse links. Follow the file to its substitutions and checked
 property. Only an explicit simulation or common invariant licenses
 transporting a result. The lines above are separate proof entry points.
 
-The inventory over tree and public has 654 unique modules, 685 directed
-local import edges and 209 components ignoring direction, including 176
-singletons. All 23 public contracts and 16 environments now share one
-276-module component. The cache example joins the memo contract only
+The inventory over tree and public has 665 unique modules, 693 directed
+local import edges and 212 components ignoring direction, including 179 singletons.
+The 29 contracts and 16 environments occupy 2 static components.
+The generated ordinary click caller (LLP 0458) connects DOM dispatch to
+event priority and joins the public graph. The cache example joins the memo contract only
 when comparison on the observed pair agrees with equality (LLP 0455).
 Disconnected wire and host examples remain local. Shared reachability
 in this graph proves neither trace inclusion nor fairness. For the 253
@@ -66,8 +67,8 @@ MODEL-CORRECTION in the consumer evidence index. A direct import was being
 presented as a reusable example even when the public audit rejected the
 file. FirstPublication calls `ErrorBoundariesContract!Init`, outside the
 admitted surface. It remains useful as a checked internal profile.
-Of 98 primary non-trace direct importers, 28 pass individual boundary
-audit. Fifteen of these have notices or required premises. The other 70
+Of 110 primary non-trace direct importers, 34 pass individual boundary
+audit. Of these, 21 have notices or required premises. The other 76
 include the six group implementations. Use their named joint profiles
 with exact group matching, with every premise and the selector adapter where required.
 
@@ -81,9 +82,15 @@ not proof of the obligations. Re-audit after changing any caller.
 | BoundaryActionRoute | 1 | 0 |
 | CacheObservations | 1 | 3 |
 | CacheRouter | 1 | 0 |
+| DOMDispatchLibrary | 0 | 1 |
+| DOMEventPriorityLibrary | 0 | 1 |
+| DOMHostLibrary | 0 | 1 |
 | EffectEvent | 0 | 0 |
 | ErrorBoundaries | 0 | 0 |
 | ErrorBoundariesReconcilerComposition | 1 | 0 |
+| FabricSurfaceLibrary | 0 | 1 |
+| FizzStreamLibrary | 0 | 1 |
+| FlightPanelCaller | 0 | 3 |
 | HiddenBatchComposition | 1 | 0 |
 | HookObservations | 0 | 0 |
 | InterruptSelection | 0 | 2 |

@@ -1,3 +1,4 @@
+import { compositionProfile } from '../../public/composition-profiles.mjs';
 import { execFile, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -959,6 +960,10 @@ test('the example register matches the standalone audit and public modules stay 
     }
     accepted.push(`| ${name} | ${audit.notices.length} | ${audit.requiredPremises.length} |`);
   }
+  // The registered click caller is generated in the installed package.
+  const click = [...moduleImports(compositionProfile(['click']).source)].filter(name => graph.has(name));
+  expect([...click].sort()).toEqual(['DOMDispatchContract', 'DOMEventPriorityContract']);
+  for (const a of click) for (const b of click) if (a !== b) graph.get(a).add(b);
   const component = new Set(['MemoContract']);
   for (const name of component) for (const adjacent of graph.get(name)) component.add(adjacent);
   expect([...surface].filter(n => !component.has(n))).toEqual([]);
