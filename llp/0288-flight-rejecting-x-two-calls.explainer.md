@@ -173,7 +173,7 @@ register in either order, so labeling does not impose service order.
 ## Rulings
 
 This is bounded abstract evidence for the separate two-call program on
-the accepting word. Post-rejection service includes every serviced call. the surplus-read and late-pipe failures retain
+the accepting word. Post-rejection service includes every serviced call. The surplus-read and late-pipe failures retain
 their full archived programs and outcomes, including the differences at
 Surplus-read failure A3 and late-pipe failure A2, and remain counted FAILs.
 

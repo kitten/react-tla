@@ -154,10 +154,9 @@ can occur in the interposed-result order.
 
 ## Rulings
 
-Eligible for finite verification bounded positive evidence only at Joint Root 9,
-with these three words, FIFO row-prefix schedules and three demand
-programs. No whole-row eligibility or cutoff follows. In
-particular, there is no coverage here for a symbol definition after
+Joint Root 9 is eligible for bounded positive credit only with these three
+words, FIFO row-prefix schedules and three demand programs. No whole-row
+eligibility or cutoff follows. In particular, there is no coverage here for a symbol definition after
 its reader, other DAGs or constructor outline orders, shared Date
 allocation across slots, nested Promise discovery, binary or long
 text, other iterator outcomes or programs, the zero-iterator or

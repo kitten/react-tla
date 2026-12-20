@@ -189,8 +189,8 @@ variants stamped at its React pin `f732f2ad70f3`.
 
 `Flight case: complete-endpoints-source`, `Flight case: split-joint-source`.
 
-The current abstract cases below use the current lockfile. The current
-source cases require Flight variants stamped at the current `react.sha`.
+The abstract cases below use the current lockfile. The source cases require
+Flight variants stamped at the current `react.sha`.
 The archived Node v24.22.3 run produced 230 and 241 main bytes respectively.
 Debug lengths and hashes incorporate diagnostic time and source
 locations. The script prints the endpoint cuts, hashes, build hashes and

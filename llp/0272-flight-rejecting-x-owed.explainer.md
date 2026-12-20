@@ -139,8 +139,8 @@ the empty control.
 
 ## Rulings
 
-the surplus-read and late-pipe failures retain their exact counted FAILs. This is bounded finite verification
-evidence for review, with no general cutoff or proposed waiver.
+The surplus-read and late-pipe failures retain their exact counted FAILs.
+The bounded evidence is for review, with no general cutoff or proposed waiver.
 
 ## Verification and completion
 

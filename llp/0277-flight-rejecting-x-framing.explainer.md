@@ -40,7 +40,7 @@ An offer appends the dispatch ordinals whose ends lie in `(r, s]`, in
 ascending order. After each offer the dispatch log must be the unique
 ordered prefix whose ends have been received. This includes offers that
 end exactly at an entry boundary, offers that stop inside an entry, and
-offers that complete several entries. In late late-pipe failure this places null
+offers that complete several entries. In the late schedule of the late-pipe failure this places null
 after E. Normal input end requires receipt and dispatch of the complete
 word.
 
@@ -59,22 +59,21 @@ end. This is a service premise on the finite framing projection.
 Prose-only. Repeat readers, call sites and delivered outcomes are
 retained by reference. LLP 0272 B1–B3 covers the late-pipe failure post-EOF program,
 including A2's null fulfillment in prompt pipe and rejection in late
-pipe. LLP 0130 B6–B8 covers the surplus-read failure surplus disagreement at A3 despite
-the shared word. Post-rejection service still requires every serviced call, including
+pipe. LLP 0130 B6–B8 covers the disagreement at surplus call A3 in the
+surplus-read failure despite the shared word. Post-rejection service still requires every serviced call, including
 surplus calls and late reads into retained slots.
 
 ## Sources
 
-- post-rejection service, the surplus-read and late-pipe failures retain the full observations
+- Under post-rejection service, the surplus-read and late-pipe failures retain the full observations
   and the two counted FAILs. The archived evidence is indexed in the
   [wire coverage matrix](0093-flight-wire.explainer.md#post-rejection-service-rejecting-repeatable-iterable).
 - LLP 0100 B1 gives the complete-row dispatch rule. LLP 0138 B1–B6
   gives the late-pipe failure word orders. LLP 0130 B6–B8 supplies the shared surplus-read failure
   word. LLP 0272 B3 explains why all rows of the late-pipe failure words dispatch
   and records the separate final-empty residual control. The offsets
-  describe the original source-derived evidence.
-  surplus-read failure evidence,
-  late-pipe failure evidence.
+  describe the original source-derived evidence for the surplus-read and
+  late-pipe failures.
 
 ## Invariants
 
@@ -109,7 +108,7 @@ a stalled execution that violates `CompleteWord`.
 
 ## Rulings
 
-the surplus-read and late-pipe failures remain counted FAILs. The framing result covers the three
+The surplus-read and late-pipe failures remain counted FAILs. The framing result covers the three
 complete words in B1. The abstract final-empty residual in LLP 0272 B3
 stays outside concrete credit. This check uses only the archived
 offsets. Stopped words and runtime observations are outside its domain.

@@ -127,7 +127,7 @@ Those configurations retain their authored families.
 
 ## Rulings
 
-Proposed finite finite verification credit for this nested record path and the tested
+Proposed finite verification credit for this nested record path and the tested
 successful Promise schedule. The row-wide residual still requires
 matching every enabled pre-install name or reservation to its writer
 and client owner. Other cross-recipe and nested carriers, constructor

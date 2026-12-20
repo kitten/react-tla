@@ -116,7 +116,7 @@ projection at observation and abstracts away the parser and callable. Each abstr
 ## Rulings
 
 The model covers the existing finite result-leg bound in R-107. A cutoff argument
-cutoff for additional records or schedules remains open.
+for additional records or schedules remains open.
 
 ## Verification and completion
 
@@ -138,7 +138,7 @@ observations violate the strict order required of a joint wait.
 actual traces only. Omitting an adjacent byte from a multibyte character
 can invalidate UTF-8. Shortening the record can remove an observed field
 or shift the byte cut. Keeping just the differing offset and its neighbours
-does not establish a cutoff argument reduction.
+leaves the cutoff reduction unproved.
 
 ### Historical profiles
 

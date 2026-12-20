@@ -108,9 +108,9 @@ to be reachable by the synchronous parts of Node and Flight.
 
 ## Rulings
 
-This is finite verification bounded eligibility for the named matrix row, at these exact
-authors on the pinned experimental production webpack Node path. It
-is not an all-size cutoff. The same text prefix is used in both
+The named matrix row is eligible for bounded credit only at these exact
+authors on the pinned experimental production webpack Node path.
+The ruling leaves the all-size cutoff open. The same text prefix is used in both
 placements, with a supplementary code point, composed accented
 letters, LF, a quote and a backslash. Appending one code unit places
 the second text on the definition path. The fixed ordered frame

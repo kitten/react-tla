@@ -6,11 +6,11 @@
 
 ## Intent and status
 
-This document reviews two ordinary task terminal rows and checks their
-abstract envelopes. The explicit rejection check retains fixed
-mode-specific reason fields and admits two subscriptions per task slot.
-The accepted-abort check retains the scalar and shared mode-specific
-abort outcome for one issued subscription per slot.
+The explicit rejection check retains fixed mode-specific reason fields
+and admits two subscriptions per task slot. The accepted-abort check
+retains the scalar and shared mode-specific abort outcome for one
+issued subscription per slot. Both ordinary task terminal checks cover
+their abstract envelopes.
 
 ## Behaviour
 
@@ -283,7 +283,7 @@ remain paired with LLPs 0091, 0092 and 0108.
 
 ## Rulings
 
-**Bounded finite verification closure for explicit per-slot rejection at B6–B8.**
+**Bounded closure for explicit per-slot rejection at B6–B8.**
 Accept per-registration agreement for the pinned webpack Node fixture
 with two independent native Promise tasks and the two fixed benign
 Error/digest pairs. The mode-specific projection and distinct owners
@@ -293,7 +293,7 @@ Source correspondence is limited to the observed author and its replay
 checkpoints. Stack, environment, cause, Error identity, arbitrary
 partition correspondence and a cutoff for larger families remain open.
 
-**Bounded finite verification closure for the accepted-abort producer row.** The
+**Bounded closure for the accepted-abort producer row.** The
 public bound is one attached three-sibling scalar request with the kept
 `child` already written and fulfilled as `42` before abort. The two
 outstanding siblings keep their slots and reject with a shared revived

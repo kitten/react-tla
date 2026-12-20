@@ -6,10 +6,10 @@
 
 ## Intent and status
 
-This is executable positive evidence for the complete main/debug producer row
-of the wire coverage matrix, restricted to LLP 0119's synchronous split greeting.
-It supplements the source correspondence and finite model with captured rows and
-public client observations, not a closure of the whole producer row.
+Captured rows and public client observations provide executable positive
+evidence for LLP 0119's synchronous split greeting in the complete main/debug
+producer row of the wire coverage matrix. They supplement the source
+correspondence and finite model. The wider producer row remains open.
 
 ## Behaviour
 

@@ -100,7 +100,7 @@ model state. The probe does not instrument response internals.
 ## Rulings
 
 The successful ordinary object ReadableStream producer row earns **partial
-Finite verification bounded credit** for the compatible positive authors below. The
+bounded credit** for the compatible positive authors below. The
 full row remains open and contributes no additional counted producer
 closure. The disposition combines separate finite checks on the same
 pinned webpack Node main endpoint, with normal producer and Blob

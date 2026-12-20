@@ -101,10 +101,9 @@ capability check and terminal result shape to the replay.
 
 ## Rulings
 
-Finite verification bounded success eligibility only, at the two exact pinned webpack
-Node production authors below, over healthy FIFO transport with
-owned buffers. There is no cutoff claim. Errors, cancellation, pending
-empty BYOB at close, larger minimums, other element types, broader
+Only the two exact pinned webpack Node production authors below qualify
+for bounded success credit over healthy FIFO transport with owned buffers.
+There is no cutoff claim. Errors, cancellation, pending empty BYOB at close, larger minimums, other element types, broader
 authored windows and placements, backpressure stops, development and
 other renderers remain outside this ruling.
 

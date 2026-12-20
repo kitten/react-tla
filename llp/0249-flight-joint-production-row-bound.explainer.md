@@ -6,8 +6,8 @@
 
 ## Intent and status
 
-Propose bounded finite verification eligibility for the successful joint main-only
-production row of the [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix).
+The proposed joint check tests bounded eligibility for the successful joint
+main-only production row of the [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix).
 The bound crosses registered homes, scalar placements and iterator
 roles in complete responses. It builds on
 [Joint Root 9](0238-flight-joint-root-bound.explainer.md) and tests the

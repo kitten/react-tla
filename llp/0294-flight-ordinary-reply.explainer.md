@@ -169,5 +169,5 @@ its enrolled findings unchanged.
 
 The 13 witnesses include one R-002 render-adjustment retention case per
 source, mode and host combination (eight total). Main production mutation
-also had one each for surplus-read failure surplus next, late-pipe failure late pipe, R-093 Map alias,
+also had one each for the surplus-read and late-pipe failures, R-093 Map alias,
 R-093 Set alias and R-096 Blob/FormData alias.

@@ -169,7 +169,7 @@ and remove fairness of continued sequence demand.
 
 ## Rulings
 
-**Proposed finite finite verification credit for the 13 joint positive authors in
+**Proposed finite verification credit for the 13 joint positive authors in
 B1–B5.** This adds the explicitly outlined successful async return to
 LLP 0242's positive root and direct strong-Promise placements.
 Row-wide reservation credit remains open. The remaining obligation is

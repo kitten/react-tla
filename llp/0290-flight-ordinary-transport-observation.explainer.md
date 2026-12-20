@@ -136,7 +136,7 @@ table and service property. Two root-only cuts have the same projected
 callbacks even when their unpaid authored outcomes differ. Agreement
 on those callbacks supplies no producer credit.
 
-checked-bound ruling: B4 covers the production direct callback
+The checked-bound ruling for B4 covers the production direct callback
 interpretation of the same four initial profiles as the earlier R-103
 ordinary projection, with one already supplied root, at most one
 complete child row, one child subscription and normal non-partial

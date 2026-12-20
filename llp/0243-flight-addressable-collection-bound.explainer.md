@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-At the checked bounds, bound the 312 phased producer schedules in the
+The checked bounds cover the 312 phased producer schedules in the
 [collection evidence](0243-flight-addressable-collection-bound.explainer.md#addressable-collection-measurements).
 They cover three registered-home shapes, independent Map and Set
 iteration reversals, both settlement orders, and thirteen binary kinds

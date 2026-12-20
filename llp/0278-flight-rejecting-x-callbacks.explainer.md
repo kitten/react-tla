@@ -135,7 +135,7 @@ the check within the designated milestones.
 ## Rulings
 
 Post-rejection service retains every outcome in B1, including both A3 outcomes and the
-late late-pipe failure A2 rejection. Surplus-read failure remains one exact counted FAIL at A3
+A2 rejection in the late schedule of the late-pipe failure. Surplus-read failure remains one exact counted FAIL at A3
 (rejection versus done/undefined). Late-pipe failure remains one exact counted FAIL
 at A2 (null versus rejection). A direct registration with both
 functions and a native registration each expose the corresponding

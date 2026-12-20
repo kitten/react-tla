@@ -75,6 +75,7 @@ In the pressure case it checks the positions of the two forward
 definitions, the first result's absence from `ready` at second-result
 receipt and the second result's direct initialization dependency.
 In the control it checks that all added definitions precede the root.
+
 The guard at second-result receipt is reachable with both subscriptions
 to the first result asked and the second result already granted.
 The first result can initialize and serve both sites once the short

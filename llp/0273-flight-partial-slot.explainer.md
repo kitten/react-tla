@@ -135,7 +135,7 @@ are outside this model.
 
 ## Rulings
 
-This is a finite verification finite receiver and observation candidate for review.
+The finite receiver and observation check is a candidate for review.
 An admitted Node producer bound still needs an exact author and normal
 end schedule with the configured client, and a correspondence from
 authored occurrences through task creation or reservation to the

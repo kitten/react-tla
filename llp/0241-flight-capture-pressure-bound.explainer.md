@@ -8,7 +8,7 @@
 
 Propose one checked bound for the producer and observed-role obligations of
 LLP 0112 B13. LLP 0192 checks the accepting capture roles, LLP 0193 checks
-one direct root stop, and The configured model checks the abstract transport. This bound
+one direct root stop. The configured model checks the abstract transport. This bound
 joins the capture roles to repeated stops in either lane, including
 native stops caused by staging, without treating a Node write as a row
 dispatch.

@@ -10,7 +10,7 @@ Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
 remain open beyond the checked profiles.
 
-Give finite verification model and pinned-source evidence for a finite slice of the
+Give model and pinned-source evidence for a finite slice of the
 multi-capture producer and observed-role row of LLP 0112 B12. This is
 separate from the exact one-capture B9 and B10 cases checked in B15 and from B13 pressure.
 
@@ -201,7 +201,7 @@ choices and the fair progress premise.
 
 ## Rulings
 
-Finite verification finite ruling for the B12 producer and observed roles at **these two
+Bounded ruling for the B12 producer and observed roles at **these two
 authors and four write vectors each**. In `00,01,10,11` order, A emits
 171, 194, 209, 232 bytes and B emits 187, 210, 225, 248 bytes.
 The root rows are 51 and 63 ASCII units including LF. The row-prefix graph checks the abstract settlement and service

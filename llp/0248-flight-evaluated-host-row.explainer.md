@@ -6,12 +6,12 @@
 
 ## Intent and status
 
-Proposed finite verification disposition for the evaluated server elements/lazy
-components, client host elements and fixed render inputs row in the
+The proposed finite public correspondence covers the successful suspended
+picture path. The evaluated server elements/lazy components, client host
+elements and fixed render inputs row remains open in the
 [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix).
-The row remains open. [LLP 0237](0237-flight-evaluated-host.explainer.md)
-checks a fixed synchronous tree. This candidate adds a finite public
-correspondence for the successful suspended picture path. B5–B8 extend
+[LLP 0237](0237-flight-evaluated-host.explainer.md) checks a fixed synchronous
+tree. B5–B8 extend
 the correspondence to a bounded evaluated-host envelope with both
 inline and outlined child owners and both implicit-slot values.
 B9 checks two outstanding targets, each suspended twice.
