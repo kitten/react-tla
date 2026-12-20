@@ -736,15 +736,19 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     expect(res.stderr).toBe('Run pnpm build react for the current pin\n');
   }
 
-  // Execute the SKILL.md library verification snippet from the installed tarball.
-  const skillText = read(join(repoRoot, 'skills/react-tla/SKILL.md'));
-  const snippet = /<<'JS'\n([\s\S]*?)\nJS/.exec(skillText)?.[1];
-  expect(snippet).toBeTruthy();
-  const skillRun = spawnSync(process.execPath, ['--input-type=module'], {
-    cwd: consumer, input: snippet, encoding: 'utf8', timeout: 30_000,
-  });
-  expect(skillRun.status, skillRun.stderr).toBe(0);
-  const claim = JSON.parse(skillRun.stdout);
+  // Exercise both copyable checker examples as an installed consumer.
+  const skillText = read(join(installedRoot, 'skills/react-tla/SKILL.md'));
+  const snippets = [...skillText.matchAll(/<<'JS'\n([\s\S]*?)\nJS\n/g)].map(match => match[1]);
+  function runSnippet(api) {
+    const input = snippets.find(source => source.includes(api));
+    expect(input, api).toBeTruthy();
+    const result = spawnSync(process.execPath, ['--input-type=module'], {
+      cwd: consumer, input, encoding: 'utf8', timeout: 30_000,
+    });
+    expect(result.status, result.stderr + result.stdout).toBe(0);
+    return JSON.parse(result.stdout);
+  }
+  const claim = runSnippet('consumerVerdict');
   expect(claim).toMatchObject({
     verdict: 'checked at bounds',
     assumptions: ['SuspenseContract'],
@@ -757,6 +761,9 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(claim.caveats).toEqual(expect.arrayContaining(['model only', 'single profile']));
   expect(claim.reactTlaRevision).toBe(head);
   expect(claim.caveats).not.toContain('react-tla revision unknown');
+  expect(runSnippet('checkIntegration')).toMatchObject({
+    pass: true, execution: expect.stringMatching(/^(seam|combined|direct)$/), deadlock: 'none', missing: [],
+  });
 
   // Verify every typed export compiles under strict NodeNext TypeScript without @types/node.
   const tscBin = join(consumer, 'node_modules/.bin/tsc');
