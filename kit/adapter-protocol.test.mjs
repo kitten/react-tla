@@ -276,9 +276,9 @@ describe('react-tla CLI binary', () => {
   test('explain gives installed users a follow-up lookup and identifies workspace replays', () => {
     const result = spawnSync(binPath, ['explain', 'G61'], { encoding: 'utf8' });
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain('Browse  pnpm exec react-tla explain coverage/devtools');
-    expect(result.stdout).toContain('Run replays in the react-tla workspace.');
-    expect(result.stdout).toContain('Replay  pnpm check devtools-socket');
+    expect(result.stdout).toContain('Browse  react-tla explain coverage/devtools');
+    expect(result.stdout).toContain('Replay  Source checkout only · pnpm check devtools-backend');
+    expect(result.stdout).toContain('Replay  Source checkout only · pnpm check devtools-socket');
   });
 
   test('supports --help, explain, check --list, and rejects unknown commands', () => {
@@ -467,7 +467,7 @@ test.each([
     expect(result.status, result.stderr).toBe(1);
     expect(JSON.parse(result.stdout)).toMatchObject({ checks, passed, failed, unexpectedFails: failed });
     const [report] = JSON.parse(readFileSync(join(dir, 'report.json'))).reports;
-    expect(result.stderr).toContain("FAIL  update-queue/discard-render-adjustment/release/production/mutation · LLP 0010 · pnpm exec react-tla explain '0010#b4'");
+    expect(result.stderr).toContain("FAIL  update-queue/discard-render-adjustment/release/production/mutation · LLP 0010 · react-tla explain '0010#b4'");
     expect(report.checks.find(c => c.id.startsWith('update-queue/discard-render-adjustment/')).proof)
       .toEqual({ llp: '0010', key: '0010#b4' });
     expect(report.checks.find(c => c.id.startsWith('update-queue/rebase/'))).toMatchObject({

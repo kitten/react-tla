@@ -22,7 +22,7 @@ function entries(lines, file, pattern, width) {
 }
 
 export function coverageIndex(lines, workspace, ruleCommands) {
-  const explain = workspace ? 'pnpm check explain' : 'pnpm exec react-tla explain';
+  const explain = workspace ? 'pnpm check explain' : 'react-tla explain';
   const gaps = entries(lines, inventory, /^\| G\d+ \| /, 8);
   const packages = entries(lines, packageMap, /^\| `/, 3);
   const index = new Map();
@@ -59,8 +59,6 @@ export function coverageIndex(lines, workspace, ruleCommands) {
     }
     if (group === 'identity') identity.push(id + '  ' + plain(gap) + ' · ' + plain(why));
     const checks = [...commands].map((command) => 'Replay  ' + command);
-    if (checks.length && !workspace)
-      checks.unshift('Run replays in the react-tla workspace.');
     const proofs = [...keys].map((key) => `Proof  ${explain} '${key}'`);
     index.set(id, [
       'Gap  ' + id + ' · ' + group + ' · ' + disposition,

@@ -12,11 +12,9 @@ test('each incident names its source and separates the recorded result from a pa
   const bugs = index.split('### REACT-BUG\n')[1].split('\n### ')[0];
   const ids = [...bugs.matchAll(/\[(R-\d+)\]/g)].map(match => match[1]);
   expect(rows.map(row => row.id).sort()).toEqual([...new Set([...ids, '0130#b8', '0138#b6'])].sort());
-  for (const { id, evidence, runner, capture, release, main } of rows) {
+  for (const { id, evidence, runner, capture } of rows) {
     expect(existsSync(join(root, evidence.split('#')[0])), id).toBe(true);
     expect(existsSync(join(root, runner)), id).toBe(true);
-    expect(main.command, id).toContain('pnpm');
-    if (release) expect(release.command, id).toContain('pnpm');
     expect(capture.observed).not.toEqual(capture.control);
     expect(gradeIncident(id, capture)).toMatchObject({ matched: true, origin: 'offline' });
     expect(gradeIncident(id, { ...capture, observed: capture.control }).matched).toBe(false);
@@ -33,8 +31,11 @@ test('installed incident commands use the public API and declare their inputs', 
         expect(route.command).toContain("from 'react-tla/models'");
         expect(route.command).toContain("reproduceIncident('" + entry.id + "'");
         expect(route.command).toContain("mode:'" + entry.mode + "'");
-        expect(route.command).not.toMatch(/vitest|pnpm flight/);
-      } else expect(route.availability).toBe('source checkout only');
+        expect(route.command).toMatch(/^node --input-type=module /);
+      } else {
+        expect(route.availability).toBe('source checkout only');
+        expect(route.command).toBe(route.checkoutCommand);
+      }
     }
   }
   const wire = cases.find(row => row.id === 'R-092');

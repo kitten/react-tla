@@ -47,7 +47,7 @@ export function routes(index, models, files) {
     }
   }
   for (const [id,{argv,expected,inputs}] of index.actions) {
-    if (argv[0]!=='pnpm' || argv[1]!=='exec' || !expected || !inputs?.length) errors.push('Invalid action '+id);
+    if (!['react-tla','node'].includes(argv[0]) || !expected || !inputs?.length) errors.push('Invalid action '+id);
     const selector = argv.indexOf('--only');
     if (selector>=0) {
       const addon = argv.indexOf('--addon');
@@ -276,8 +276,8 @@ export async function compare(before, after, probes) {
     for (const line of fresh) {
       if (visited.has(line)) continue;
       visited.add(line);
-      if (line.includes('pnpm exec react-tla explain ')) {
-        commandsChecked += [...line.matchAll(/pnpm exec react-tla explain /g)].length;
+      if (line.includes('react-tla explain ')) {
+        commandsChecked += [...line.matchAll(/react-tla explain /g)].length;
         for (const error of discoveryReferences(line,index,b,discover)) errors.push(error+' from '+key);
       }
     }

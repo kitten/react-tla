@@ -42,7 +42,7 @@ function empty(query,status,diagnostics=[]) {
 }
 const compare = (a,b) => a<b ? -1 : a>b ? 1 : 0;
 const words = text => text.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const next = (...args) => ['pnpm','exec','react-tla',...args];
+const next = (...args) => ['react-tla',...args];
 const explore = id => next('explain',id,'--walk');
 
 function rank(index,key,within) {
@@ -116,7 +116,7 @@ export function discover(index,{key='',area,walk=false,reverse=false}) {
   };
   for (const node of index.nodes.values()) for (const group of memberships(node)) counts.set(group,(counts.get(group) ?? 0)+1);
   if (area && !counts.has(area)) {
-    const miss = empty(query,'invalid',['Unknown area '+area+'. Browse areas with pnpm exec react-tla find.']);
+    const miss = empty(query,'invalid',['Unknown area '+area+'. Browse areas with react-tla find.']);
     miss.suggestions = [...counts.keys()].filter(name=>index.editDistance(area,name,2)<=2).sort().slice(0,5)
       .map(name=>({id:name,reason:'near area',argv:next('find','--area',name)}));
     return miss;
@@ -137,7 +137,7 @@ export function discover(index,{key='',area,walk=false,reverse=false}) {
   if (!hits.length) {
     result.status = 'no-match';
     result.diagnostics.push(area && !counts.get(area) ? 'Empty area.' : 'No match in the requested scope.');
-    result.diagnostics.push('Browse all areas with pnpm exec react-tla find.');
+    result.diagnostics.push('Browse all areas with react-tla find.');
     result.suggestions = alternatives.slice(0,5).map(({id,reason})=>({id,reason,argv:explore(id)}));
   } else if (walk) traverse(index,result,selected,reverse);
   else if (alternatives.length>hits.length) result.diagnostics.push('Showing the first 20 results. Narrow the query or select an area.');

@@ -17,7 +17,7 @@ pnpm add -D react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
 
 For webpack Node Flight replay or `compare-flight`, also run `pnpm add -D react-server-dom-webpack@19.3.1`.
 
-Run commands from the consumer project. If `react-tla` isn't on your `PATH`, use `./node_modules/.bin/react-tla`. In CLI output and linked guides, drop package manager prefixes before `react-tla` and `node`. Keep settings like `NODE_ENV=production`. Translate a workspace `check --only <selector>` to `react-tla check --only <selector>`.
+Run commands from the consumer project. If `react-tla` isn't on your `PATH`, use `./node_modules/.bin/react-tla`. Keep settings like `NODE_ENV=production`. For a workspace `check --only <selector>` in a cited guide, use `react-tla check --only <selector>`.
 
 ```sh
 react-tla --help

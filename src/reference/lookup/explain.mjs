@@ -1,7 +1,7 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { checkProofIndex, conformanceHints } from '../../../kit/reporting/proof.mjs';
+import { checkProofIndex, conformanceHints, proofRun } from '../../../kit/reporting/proof.mjs';
 import { flightCases, traceCommands } from '../../flight/command.mjs';
 import { contracts as publicContracts, environments, jointGroups, jointProfile, operatorPremises } from '../../contracts/public-contracts.mjs';
 import { shellCommand } from './discovery.mjs';
@@ -371,7 +371,7 @@ const primaryProfiles = new Map(Object.entries({
 
 const passiveReplay = [
   '  Passive order  0040#b4 · live-update and delete-subtree · R-073',
-  '  Release  pnpm exec react-tla conformance --source release --mode production --host mutation --leaf render-commit',
+  '  Release  react-tla conformance --source release --mode production --host mutation --leaf render-commit',
 ];
 
 function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapLinks) {
@@ -398,28 +398,28 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
     `  Public contract  ${contracts.map(entry => entry.module).join(', ') || none}`,
     `  Standard environment  ${modules.join(', ') || 'none'}`,
     `  Evidence  ${count(ruleKeys.length, 'rule')} · ${count(rulingIds.size, 'ruling')} · ${count(profiles.size, 'profile')} checked at bounds`,
-    `  Run  pnpm exec react-tla ${command}`,
+    `  Run  react-tla ${command}`,
     ...(['useLayoutEffect', 'flushSync'].includes(name) ? ['  Layout flushSync  0407#b2 · DOMEntry#FlushCallback'] : []),
     ...(name === 'useEffect' ? passiveReplay : []),
     ...(name === 'useSyncExternalStore' ? [
-      '  Model and release replay  pnpm exec node node_modules/react-tla/examples/check-store-consumer.mjs',
-      '  Verify projection, hook order and replay gap  pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release',
+      '  Model and release replay  node node_modules/react-tla/examples/check-store-consumer.mjs',
+      '  Verify projection, hook order and replay gap  node node_modules/react-tla/kit/capture-fixtures.mjs release',
     ] : []),
-    ...(name === 'Suspense' ? ['  Falsy payloads and handled rejection  pnpm exec react-tla check --only StoreBoundary'] : []),
+    ...(name === 'Suspense' ? ['  Falsy payloads and handled rejection  react-tla check --only StoreBoundary'] : []),
     ...(['Activity', 'Fragment', 'lazy', 'memo', 'createPortal'].includes(name)
-      ? ['  Identity  pnpm exec react-tla explain key'] : []),
-    ...(name === 'Suspense' ? ['  Replacement  pnpm exec react-tla check --only l2/reconciler/ChildLifetimeSuspense.cfg'] : []),
+      ? ['  Identity  react-tla explain key'] : []),
+    ...(name === 'Suspense' ? ['  Replacement  react-tla check --only l2/reconciler/ChildLifetimeSuspense.cfg'] : []),
     ...(name === 'useSyncExternalStore' ? [
-      '  Store attempts and listeners  pnpm exec react-tla check --only StoreAttempts',
-      '  0019#b6 · SSR and transfer  pnpm exec react-tla check --only ServerSnapshot --only HydrationOwnership',
-      '  0024#b6 · Strict Mode  pnpm exec react-tla check --only StrictModeResiduals',
+      '  Store attempts and listeners  react-tla check --only StoreAttempts',
+      '  0019#b6 · SSR and transfer  react-tla check --only ServerSnapshot --only HydrationOwnership',
+      '  0024#b6 · Strict Mode  react-tla check --only StrictModeResiduals',
     ] : []),
-    ...(name === 'StrictMode' ? ['  Complete mount word  CommitObservationEnvironment!StrictWord · pnpm exec react-tla check --only CommitTicket'] : []),
-    ...(name === 'useTransition' ? ['  Scope  TransitionsContract!Scope · pnpm exec react-tla check --only TransitionsContract',
-      '  Cohorts  ResourceAttemptEnvironment!Cohort · pnpm exec react-tla check --only ResourceAttempt'] : []),
+    ...(name === 'StrictMode' ? ['  Complete mount word  CommitObservationEnvironment!StrictWord · react-tla check --only CommitTicket'] : []),
+    ...(name === 'useTransition' ? ['  Scope  TransitionsContract!Scope · react-tla check --only TransitionsContract',
+      '  Cohorts  ResourceAttemptEnvironment!Cohort · react-tla check --only ResourceAttempt'] : []),
     ...(name === 'useActionState' ? ['  Serial cohort  ActionQueueEnvironment!ActionWord · TransitionsContract!ActionFailure · client actions only'] : []),
-    ...(name === 'Suspense' ? ['  Owned wake and serviced outcomes  pnpm exec react-tla check --only ResourceAttempt'] : []),
-    ...gapLinks.map(line => line.replaceAll('pnpm check explain', 'pnpm exec react-tla explain')),
+    ...(name === 'Suspense' ? ['  Owned wake and serviced outcomes  react-tla check --only ResourceAttempt'] : []),
+    ...gapLinks.map(line => line.replaceAll('pnpm check explain', 'react-tla explain')),
     '',
   ];
 }
@@ -876,7 +876,7 @@ function operatorIndex(docs, catalogue, cfgCache, rows, categories) {
       ];
       if (['Review', 'Optimistic', 'Continuity', 'Fault'].includes(op) &&
           rows.has(entry.path + '#Public' + op)) {
-        out.push('Checked property  pnpm exec react-tla explain ' + entry.module + '#Public' + op);
+        out.push('Checked property  react-tla explain ' + entry.module + '#Public' + op);
       }
       if (catalogue.publicAllowList) out.push(`Public allow-list  ${catalogue.publicAllowList}`);
       if (entry.packageExport) out.push(`Export  ${entry.packageExport}`);
@@ -894,8 +894,8 @@ function operatorIndex(docs, catalogue, cfgCache, rows, categories) {
   }
   result.set('SuspenseContract#Wait', [
     'Internal relation  SuspenseContract#Wait · use SuspenseEnvironment!Suspend for a stable boundary',
-    'Checked property  pnpm exec react-tla explain SuspenseContract#PublicWait',
-    'Run  pnpm exec react-tla check --only SuspenseContract',
+    'Checked property  react-tla explain SuspenseContract#PublicWait',
+    'Run  react-tla check --only SuspenseContract',
   ]);
   return result;
 }
@@ -923,7 +923,7 @@ function indexPublicModules(entries, specs, tlaCache, docs) {
       (environment ? 'Standard environment  ' : 'Public contract  ') + name,
       'Export  ' + file,
       'Admitted relations  ' + operators.join(', '),
-      'Lookup  pnpm exec react-tla explain ' + name + '#' + operators[0],
+      'Lookup  react-tla explain ' + name + '#' + operators[0],
       'Guide  llp/0331-contract-catalogue.guide.md',
       ...(name === 'SchedulerEnvironment' ? ['LLP 0456  Safety and conditional progress under weak fairness'] : []),
       ...(name === 'CacheObservationEnvironment' ? ['LLP 0455  Bounded observations only. React may evict caches outside the checked cases.'] : []),
@@ -933,7 +933,7 @@ function indexPublicModules(entries, specs, tlaCache, docs) {
         const label = Object.hasOwn(jointGroups, caller) ? 'Joint profile' :
           examples.has(caller) ? 'Example caller' : 'Internal profile';
         const note = examples.get(caller) ? '  (see LLP 0481 for notices or premises)' : '';
-        return label + '  pnpm exec react-tla check ' + profileSelector(cfg) + note;
+        return label + '  react-tla check ' + profileSelector(cfg) + note;
       }),
     ];
     entries.set(name, summary);
@@ -1157,7 +1157,7 @@ export async function proofLookup(options = {}) {
       }
       if (boundary) result.push('    Recipe  ' + local(rulings.get('R-093').file) + '#collection-row-boundary');
       if (!trace && !manual) {
-        const command = 'pnpm check ' + profileSelector(cfg);
+        const command = (options.workspace ? 'pnpm check ' : 'react-tla check ') + profileSelector(cfg);
         commands.push(command);
         result.push('    ' + command);
       }
@@ -1196,8 +1196,8 @@ export async function proofLookup(options = {}) {
       'Premises  ' + group.premises.join(', '),
       'Bounds  ' + profile.bound + ' or ' + jointProfile(name, true).bound,
       'Guide  llp/0458-joint-profiles.guide.md',
-      'Example caller  pnpm exec node node_modules/react-tla/examples/check-joint-consumer.mjs',
-      'Check  pnpm exec react-tla check --only ' + profile.path + '.cfg',
+      'Example caller  node node_modules/react-tla/examples/check-joint-consumer.mjs',
+      'Check  react-tla check --only ' + profile.path + '.cfg',
     ];
     operatorEntries.set('react-tla/' + path, details);
     operatorEntries.set(name, details);
@@ -1209,12 +1209,12 @@ export async function proofLookup(options = {}) {
     }
   }
   operatorEntries.set('operatorPremises', ['Consumer  operatorPremises',
-    'Use pnpm exec react-tla explain CacheObservationEnvironment or SchedulerEnvironment for the required premise IDs.']);
+    'Use react-tla explain CacheObservationEnvironment or SchedulerEnvironment for the required premise IDs.']);
   for (const name of ['jointProfile', 'jointGroups', 'auditPublicBoundary']) {
     operatorEntries.set(name, ['Consumer  ' + name,
       'Guide  llp/0458-joint-profiles.guide.md',
       'Profiles  ' + Object.keys(jointGroups).join(', '),
-      'Example  pnpm exec node node_modules/react-tla/examples/check-joint-consumer.mjs']);
+      'Example  node node_modules/react-tla/examples/check-joint-consumer.mjs']);
   }
   for (const name of ['traceValues', 'tagWord', 'traceCodecVersion', 'checkCaptureEvents']) {
     operatorEntries.set(name, ['Consumer  ' + name,
@@ -1242,7 +1242,7 @@ export async function proofLookup(options = {}) {
           'Flight  ' + key + '  ' + (options.workspace ? '' : 'Source checkout only · ') + entry.script,
           'pnpm flight --describe ' + key,
           'Checks  ' + Object.keys(entry.checks).join(', '),
-          ...(options.workspace ? [] : ['Explore  pnpm exec react-tla explain flight:' + key + ' --walk']),
+          ...(options.workspace ? [] : ['Explore  react-tla explain flight:' + key + ' --walk']),
         ];
     if (!citations.has(key)) {
       result.push(...flightContext(key, models.get(key), rules, rulings), 'Unbound: no direct LLP recipe');
@@ -1279,8 +1279,8 @@ export async function proofLookup(options = {}) {
   }
 
   const flightComparison = [
-    '  Model  pnpm exec react-tla check --only l4/flight-wire/FlightSurrogate.cfg',
-    '  Live  pnpm exec react-tla compare-flight <path-to-.react>',
+    '  Model  react-tla check --only l4/flight-wire/FlightSurrogate.cfg',
+    '  Live  react-tla compare-flight <path-to-.react>',
     '  Inputs  Stamped React and Flight builds plus local react, react-dom and react-server-dom-webpack at 19.3.1.',
   ];
   const pinComparison = [
@@ -1291,31 +1291,31 @@ export async function proofLookup(options = {}) {
       return [id + '  ' + scope + ' ' + disposition, '  ' + rulingEntries.get(id)[1]];
     }),
     ...flightComparison,
-    '  Flight case  pnpm exec react-tla explain flight/pin-refresh',
+    '  Flight case  react-tla explain flight/pin-refresh',
     '  Model history  conformance/pin-refresh-bound-evidence.ndjson',
   ];
   const identity = [
     'Child identity and reconciliation · LLP 0442 · checked at bounds',
-    '  Run  pnpm exec react-tla check --only l2/reconciler/ChildLifetime.cfg --only l2/reconciler/ChildLifetime.alt.cfg',
-    '  Suspense  pnpm exec react-tla check --only l2/reconciler/ChildLifetimeSuspense.cfg',
-    '  Tagged history  LifetimeEnvironment!History and !Boundary · pnpm exec react-tla check --only LifetimeHistory',
+    '  Run  react-tla check --only l2/reconciler/ChildLifetime.cfg --only l2/reconciler/ChildLifetime.alt.cfg',
+    '  Suspense  react-tla check --only l2/reconciler/ChildLifetimeSuspense.cfg',
+    '  Tagged history  LifetimeEnvironment!History and !Boundary · react-tla check --only LifetimeHistory',
     '  Limits  Named rewrites and short arrays. No arbitrary tree depth, server portal hydration,',
     '          nested Suspense shell selection or state guarantees for duplicate keys.',
     '  Related  0025#b2 keyed siblings · 0316#b1 normalization · 0410#b3 experimental optimisticKey',
     '           0023#b6 error boundaries · Key (capital K) Flow declaration only',
     ...identityCases,
-    '  Release  NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l2/reconciler/observe-lifetime.mjs release production',
-    '  Inspect  pnpm exec react-tla explain coverage/identity',
+    '  Release  NODE_ENV=production node node_modules/react-tla/tree/l2/reconciler/observe-lifetime.mjs release production',
+    '  Inspect  react-tla explain coverage/identity',
   ];
   const recording = [
     'Capture commits and test hook order · LLP 0443 · store publication and settled outcomes',
     '  Optional events  checkCaptureEvents · payloads  traceValues · llp/0457-trace-capture.guide.md',
     '  Capture  captureReleaseTrace, captureReleaseTraceAsync, checkHookOrder',
     '  Replay  replayStoreTrace, replaySuspenseOutcomes',
-    '  Run  pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release',
-    '  Hook schedules  pnpm exec node node_modules/react-tla/kit/hook-schedules.mjs release',
+    '  Run  node node_modules/react-tla/kit/capture-fixtures.mjs release',
+    '  Hook schedules  node node_modules/react-tla/kit/hook-schedules.mjs release',
     '  Evidence  claim.correspondence · llp/0450-evidence.guide.md',
-    '  Joint checks  pnpm exec react-tla check --only StorePublication --only StoreBoundary',
+    '  Joint checks  react-tla check --only StorePublication --only StoreBoundary',
     '  Guide  llp/0443-release-capture.guide.md',
   ];
   const guides = new Map([
@@ -1329,7 +1329,7 @@ export async function proofLookup(options = {}) {
   const commitSummary = [
     '  Commit errors  0477#b1–b4 · R-411, R-412 (UNDOCUMENTED), R-413',
     ...scope.trim().split('\n\n').map(paragraph => '  ' + paragraph.replaceAll('\n', ' ')),
-    '  Check  pnpm exec react-tla check --only CommitErrors --only CommitErrors.alt',
+    '  Check  react-tla check --only CommitErrors --only CommitErrors.alt',
     '  Guide  ' + local(commitErrors.file),
   ];
   for (const key of ['useEffect', 'useLayoutEffect', 'Component']) {
@@ -1341,12 +1341,12 @@ export async function proofLookup(options = {}) {
   for (const key of ['ErrorBoundary', 'ErrorBoundaries', 'componentDidCatch', 'getDerivedStateFromError',
     'componentDidUpdate', 'componentWillUnmount', 'CommitErrors', 'ErrorBoundariesReconcilerComposition']) {
     guides.set(key, ['Boundary recovery  ' + key, ...commitSummary,
-      '  Render errors  pnpm exec react-tla explain Component',
-      '  Commit capture  pnpm exec react-tla explain 0477#b1',
-      '  Partial lists  pnpm exec react-tla explain 0477#b2',
-      '  Commit service  pnpm exec react-tla explain 0477#b3',
-      '  Replacement  pnpm exec react-tla explain 0477#b4',
-      '  Render composition  pnpm exec react-tla explain 0023#b6']);
+      '  Render errors  react-tla explain Component',
+      '  Commit capture  react-tla explain 0477#b1',
+      '  Partial lists  react-tla explain 0477#b2',
+      '  Commit service  react-tla explain 0477#b3',
+      '  Replacement  react-tla explain 0477#b4',
+      '  Render composition  react-tla explain 0023#b6']);
   }
 
   const ledgerRows = [...categories.values()];
@@ -1375,7 +1375,7 @@ export async function proofLookup(options = {}) {
     if (check && rules.has(check.key)) {
       matches.push({
         kind: 'conformance',
-        lines: [`Conformance  ${check.area} · ${key}`, `Run  ${check.command}`, ...ruleResult(rules.get(check.key))],
+        lines: [`Conformance  ${check.area} · ${key}`, proofRun(check), ...ruleResult(rules.get(check.key))],
       });
     }
 
@@ -1418,7 +1418,7 @@ export async function proofLookup(options = {}) {
         const {kind,title,scope,path,disposition} = index.nodes.get(id);
         return [kind + '  ' + title, ...(scope ? ['Scope  ' + scope] : []),
           ...(path ? ['Source  ' + path] : []), ...(disposition ? ['Disposition  ' + disposition] : []),
-          'Explore  ' + shellCommand(['pnpm','exec','react-tla','explain',id,'--walk'])];
+          'Explore  ' + shellCommand(['react-tla','explain',id,'--walk'])];
       });
     }
     if (matches.length > 1) {
@@ -1440,7 +1440,7 @@ export async function proofLookup(options = {}) {
           !line.includes('pnpm exec vitest run ')) {
         return line.replace(/^(\s*)/, '$1Source checkout only · ');
       }
-      return line.replace(/\bpnpm (?:flight\b|exec vitest run\b)|\b(?:pnpm exec sh )?scripts\/model\/controls\/[\w-]+\.sh\b/g,
+      return line.replace(/\bpnpm (?:flight\b|check (?:libraries|devtools[\w-]*)\b|exec vitest run\b)|\b(?:pnpm exec sh )?scripts\/model\/controls\/[\w-]+\.sh\b/g,
         'Source checkout only · $&');
     });
   }

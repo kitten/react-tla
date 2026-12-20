@@ -163,7 +163,8 @@ test('scoped discovery includes removals, ambiguity, bounded spelling suggestion
   expect(discover(index, { key: 'xyz-not-real-xxxxx' }).status).toBe('no-match');
   expect(discover(index, { area: 'fliht' }).suggestions[0].id).toBe('flight');
   for (const { id, count, argv } of discover(index, {}).matches) {
-    assert.ok(count > 0 && argv.at(-1) === id && discover(index, { area: id }).matches.length);
+    assert.deepEqual(argv, ['react-tla', 'find', '--area', id]);
+    assert.ok(count > 0 && discover(index, { area: id }).matches.length);
   }
 });
 
@@ -259,22 +260,22 @@ test(
       const { argv, inputs, expected, selector } = action;
       assert.ok(inputs.length && expected);
       assert.equal(action.availability, 'installed');
-      assert.deepEqual(argv.slice(0, 2), ['pnpm', 'exec']);
+      assert.ok(['node', 'react-tla'].includes(argv[0]));
       const tokens = shellCommand(argv)
         .match(/(?:[^' ]+|'[^']*')+/g)
         .map(token => token.replace(/^'|'$/g, ''));
       assert.deepEqual(tokens, argv);
-      if (argv[2] === 'node') {
-        if (argv[3] === '--input-type=module') {
-          assert.ok(models.has(selector) && argv[5].includes(JSON.stringify(selector)), selector);
+      if (argv[0] === 'node') {
+        if (argv[1] === '--input-type=module') {
+          assert.ok(models.has(selector) && argv[3].includes(JSON.stringify(selector)), selector);
           assert.ok(expected.includes('matched=true'));
         } else
           assert.ok(
             existsSync(
-              new URL('../../' + argv[3].slice('node_modules/react-tla/'.length), import.meta.url),
+              new URL('../../' + argv[1].slice('node_modules/react-tla/'.length), import.meta.url),
             ),
           );
-      } else if (argv[3] === 'check') {
+      } else if (argv[1] === 'check') {
         const addon = argv.includes('--addon') ? argv[argv.indexOf('--addon') + 1] : '';
         if (!listed.has(addon)) {
           const list = cli('check', ...(addon ? ['--addon', addon] : []), '--list');
@@ -292,7 +293,7 @@ test(
         assert.ok(listed.get(addon).has(selector), selector);
         assert.equal(argv.at(-1), selector);
       } else {
-        assert.equal(argv[3], 'conformance');
+        assert.equal(argv[1], 'conformance');
         const leaf = argv[argv.indexOf('--leaf') + 1];
         assert.ok((argv.includes('--adapter') ? adapterAreas : allAreas).includes(leaf));
         assert.equal(argv[argv.indexOf('--source') + 1], 'release');

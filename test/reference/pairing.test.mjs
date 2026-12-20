@@ -296,15 +296,15 @@ test('proof lookup omits internal draft links even in a source checkout', () => 
 test('coverage offers only the checks linked from the gap and keeps the scope visible', async () => {
   const replays = key => lookup(key).filter(line => line.startsWith('Replay  '));
   expect(lookup('coverage/devtools')).toContain('G61  react-devtools-core  [ruled-out]');
-  expect(lookup('react-devtools-core')).toContain('Gap  pnpm exec react-tla explain G61');
+  expect(lookup('react-devtools-core')).toContain('Gap  react-tla explain G61');
   expect(replays('react-devtools-core')).toEqual(replays('G61'));
-  expect(replays('G61')).toEqual(['Replay  pnpm check devtools-backend', 'Replay  pnpm check devtools-socket']);
-  expect(lookup('G61')).toContain("Proof  pnpm exec react-tla explain '0328#b18'");
+  expect(replays('G61')).toEqual(['Replay  Source checkout only · pnpm check devtools-backend', 'Replay  Source checkout only · pnpm check devtools-socket']);
+  expect(lookup('G61')).toContain("Proof  react-tla explain '0328#b18'");
   expect(lookup('G160')).toContain('Scope  The general partition claim remains open.');
   expect(replays('G160')).toContain('Replay  Source checkout only · pnpm flight length-frame-source --mode production');
   expect(lookup('G168')).toContain('Gap  G168 · flight · closed');
   expect(replays('G168')).not.toContain('Replay  Source checkout only · pnpm flight date-keys --mode production');
-  expect(lookup('G203')).toContain("Proof  pnpm exec react-tla explain '0133#b9'");
+  expect(lookup('G203')).toContain("Proof  react-tla explain '0133#b9'");
   expect(replays('G203')).toEqual(['Replay  Source checkout only · pnpm flight date-keys --mode production']);
   for (const id of ['G164', 'G175']) {
     expect(replays(id)).toEqual([
@@ -314,8 +314,8 @@ test('coverage offers only the checks linked from the gap and keeps the scope vi
   }
   expect(lookup('0293#b4')).toContain('Launcher  Source checkout only · pnpm flight binary-current --mode production');
   expect(lookup('0293#b4')).toContain('Prose-only: no configured property');
-  expect(lookup('useDebugValue')).toContain('  Gap  pnpm exec react-tla explain G38');
-  expect(replays('G38')).toEqual(['Replay  pnpm check --only l0/hook-dispatch/DebugValue.cfg']);
+  expect(lookup('useDebugValue')).toContain('  Gap  react-tla explain G38');
+  expect(replays('G38')).toEqual(['Replay  react-tla check --only l0/hook-dispatch/DebugValue.cfg']);
   expect(replays('G5')).toEqual([]);
   expect(replays('G43')).toContain("Replay  Source checkout only · pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs -t 'compiler plugin'");
   expect(replays('G76')).toContain('Replay  Source checkout only · pnpm exec vitest run tree/l3/hydration-entry/entry.test.mjs');
@@ -401,16 +401,16 @@ test('explain joins exact keys without merging owners, profiles or evidence runs
   expect(lookup('DevToolsHookTrace#Replay').join('\n')).toContain('Trace template');
   const suites = key => lookup(key).filter(line => line.startsWith('Suite  '));
   expect(suites('0400#b1')).toEqual([]);
-  expect(suites('0400#b2')).toEqual(['Suite  pnpm check devtools']);
-  expect(suites('0328#b18')).toEqual(['Suite  pnpm check devtools-socket']);
-  expect(suites('TraceBackendSession#Inspections')).toEqual(['Suite  pnpm check devtools-backend']);
+  expect(suites('0400#b2')).toEqual(['Suite  Source checkout only · pnpm check devtools']);
+  expect(suites('0328#b18')).toEqual(['Suite  Source checkout only · pnpm check devtools-socket']);
+  expect(suites('TraceBackendSession#Inspections')).toEqual(['Suite  Source checkout only · pnpm check devtools-backend']);
   expect(lookup('TraceRenderService#StableReads')).toContain('    Launcher  Source checkout only · pnpm flight render-service --mode production');
   expect(lookup('0300#b6')).toContain('    Launcher  Source checkout only · pnpm flight action-result --mode development -- release .');
   const help = spawnSync(process.execPath, ['scripts/check/run.mjs', '--help'], { encoding: 'utf8' });
   expect(help.status).toBe(0);
   const registered = /^Suites: (.+)\.$/m.exec(help.stdout)[1].split(', ');
   const addonCommands = registered.filter(name => name.startsWith('devtools') && name !== 'devtools-all')
-    .map(name => 'Suite  pnpm check ' + name);
+    .map(name => 'Suite  Source checkout only · pnpm check ' + name);
   const discovered = new Set();
   for (const row of read('conformance/bound-table.tsv').split('\n')) {
     const [id, , configs] = row.split('\t');
@@ -518,28 +518,30 @@ test.each([
 
 test('full check IDs show the owning proof and bare fixture IDs still get hints', async () => {
   const run = key => spawnSync(process.execPath, ['scripts/check/run.mjs', 'explain', key], { encoding: 'utf8' });
-  const command = 'Run  pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue';
+  const command = 'react-tla conformance --source release --mode production --host mutation --leaf update-queue';
   for (const [token, rule, flags] of [
     ['eager-after-yield', '0010#b4', ''],
     ['generated', '0010#b5', ' --strict'],
     ['retain-render-adjustments', '0010#b2', ''],
   ]) {
     const check = `update-queue/${token}/release/production/mutation`;
+    const replay = 'Run  ' + (flags ? 'Source checkout only · ' : '') + command + flags;
+    expect(lookup(check)).toContain(replay);
     expect(run(check)).toMatchObject({
-      status: 0, stderr: '', stdout: [`Conformance  update-queue · ${check}`, command + flags, ...lookup(rule), ''].join('\n'),
+      status: 0, stderr: '', stdout: [`Conformance  update-queue · ${check}`, replay, ...workspaceLookup(rule), ''].join('\n'),
     });
   }
   expect(run('eager-after-yield')).toMatchObject({
     status: 1, stdout: '', stderr: [
       'Unknown proof: eager-after-yield',
-      "Conformance  update-queue · LLP 0010 · pnpm exec react-tla explain '0010#b4'",
-      command, keyKinds, '',
+      "Conformance  update-queue · LLP 0010 · react-tla explain '0010#b4'",
+      'Run  ' + command, keyKinds, '',
     ].join('\n'),
   });
   const flight = 'flight-wire/late-pipe-owed-item/main/production/mutation';
   expect(lookup(flight)).toEqual([
     `Conformance  flight-wire · ${flight}`,
-    'Run  pnpm exec react-tla conformance --source main --mode production --host mutation',
+    'Run  Source checkout only · react-tla conformance --source main --mode production --host mutation',
     ...lookup('0138#b6'),
   ]);
   for (const [fixture, rule] of [
@@ -552,7 +554,7 @@ test('full check IDs show the owning proof and bare fixture IDs still get hints'
     const id = `core-api/${fixture}/release/development/persistence`;
     expect(lookup(id)).toEqual([
       `Conformance  core-api · ${id}`,
-      'Run  pnpm exec react-tla conformance --source release --mode development --host persistence --leaf core-api',
+      'Run  react-tla conformance --source release --mode development --host persistence --leaf core-api',
       ...lookup(rule),
     ]);
   }
@@ -625,7 +627,7 @@ test('explain separates LLP evidence, archived names and direct Flight recipes',
   const historical = lookup('action-result').join('\n');
   expect(historical).toContain('Flight  action-result  Source checkout only · conformance/flight/cases/replies/action-result.mjs');
   expect(historical).toContain('Source checkout only · pnpm flight --describe action-result');
-  expect(historical).toContain('pnpm exec react-tla explain flight:action-result --walk');
+  expect(historical).toContain('react-tla explain flight:action-result --walk');
   expect(workspaceLookup('action-result')).toContain('pnpm flight --describe action-result');
   expect(historical).toMatch(/9f29778a at .*f732f2ad70f3[\s\S]*Historical name matches only/);
   expect(historical).toMatch(/Recipe  llp\/0300-[\s\S]*Separate model runs for LLP 0300[\s\S]*FlightActionResult.cfg[\s\S]*Historical name matches only/);
@@ -646,7 +648,7 @@ test('commit errors disclose the separate caller, semantics and limits', () => {
   for (const key of ['ErrorBoundariesContract', 'EffectsContract', 'EffectsRefsContract',
     'ReconcilerContract', 'RenderCommitContract', 'CommitPhaseContract']) {
     const rows = lookup(key).filter(line => line.endsWith('reconciler/CommitErrors.cfg'));
-    expect(rows, key).toEqual(['Internal profile  pnpm exec react-tla check --only l2/reconciler/CommitErrors.cfg']);
+    expect(rows, key).toEqual(['Internal profile  react-tla check --only l2/reconciler/CommitErrors.cfg']);
   }
   for (const key of ['Component', 'ErrorBoundary', 'ErrorBoundaries', 'ErrorBoundariesContract',
     'getDerivedStateFromError', 'componentDidCatch', 'componentDidUpdate', 'componentWillUnmount',
@@ -674,7 +676,7 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
     expect(useStateText).toContain(rule);
   }
   expect(useStateText).toContain('Model  tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference');
-  expect(run('useState')).toMatchObject({ status: 0, stdout: useStateText + '\n', stderr: '' });
+  expect(run('useState')).toMatchObject({ status: 0, stdout: workspaceLookup('useState').join('\n') + '\n', stderr: '' });
 
   // API appearing in multiple renderer tables (same kind) prints all rows without rejecting.
   const createRoot = lookup('createRoot').join('\n');
@@ -693,8 +695,8 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
     '  Public contract  UpdateQueueContract, UseReducerContract',
     '  Standard environment  UpdateQueueEnvironment, UpdateQueueClassSelection, HookObservationEnvironment',
     '  Evidence  14 rules · 10 rulings · 21 profiles checked at bounds',
-    '  Run  pnpm exec react-tla check --only l0/hook-dispatch/UseReducerBailout.cfg',
-    '  Gap  pnpm exec react-tla explain G1',
+    '  Run  react-tla check --only l0/hook-dispatch/UseReducerBailout.cfg',
+    '  Gap  react-tla explain G1',
     '',
   ]);
   const useReducer = reducerLines.slice(8).join('\n');
@@ -745,7 +747,9 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   expect(externalStore).toContain('LLP 0024#b5');
   expect(externalStore).toContain('Standard environment  ExternalStoreEnvironment');
   expect(externalStore).toContain('public/environments/StoreBoundaryEnvironment.tla');
-  expect(externalStore).toContain('Run  pnpm exec react-tla check --only l0/external-store/StorePublication.cfg');
+  expect(externalStore).toContain('Model and release replay  node node_modules/react-tla/examples/check-store-consumer.mjs');
+  expect(externalStore).not.toMatch(/pnpm exec (node|react-tla) /);
+  expect(externalStore).toContain('Run  react-tla check --only l0/external-store/StorePublication.cfg');
   expect(lookup('checkHookOrder').join('\n')).toContain('capture-fixtures.mjs release');
   expect(externalStore).toContain('Non-DOCUMENTED provenance');
   expect(externalStore).toContain('R-001 (UNDOCUMENTED)');
@@ -771,7 +775,7 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   expect(r001Text).toContain('Anchor  llp/0019-external-store.explainer.md#r-001');
   expect(r001Text).toContain('Category  UNDOCUMENTED  llp/0486-ruling-catalogue.explainer.md:');
   expect(r001Text).toContain('UNDOCUMENTED React behaviour.');
-  expect(run('R-001')).toMatchObject({ status: 0, stdout: r001Text + '\n', stderr: '' });
+  expect(run('R-001')).toMatchObject({ status: 0, stdout: workspaceLookup('R-001').join('\n') + '\n', stderr: '' });
 
   expect(lookup('R-158').join('\n')).toContain('Category  REACT-BUG');
   const reducer = lookup('R-166').join('\n');
@@ -815,7 +819,7 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   expect(publishText).toContain('Premises  llp/0010-update-queue.explainer.md#model');
   expect(publishText).toContain('Non-guarantees  Cannot detect a consumer model that silently omits Calculate or AcknowledgeNoops');
   expect(publishText).toContain('Owning LLP  0010  llp/0010-update-queue.explainer.md');
-  expect(run('UpdateQueueContract#Publish')).toMatchObject({ status: 0, stdout: publishText + '\n', stderr: '' });
+  expect(run('UpdateQueueContract#Publish')).toMatchObject({ status: 0, stdout: workspaceLookup('UpdateQueueContract#Publish').join('\n') + '\n', stderr: '' });
 
   // C-4: Operator signatures and non-guarantees for SuspenseTransitionsContract#Frame and StrictModeContract#Allows
   const frameText = lookup('SuspenseTransitionsContract#Frame').join('\n');
@@ -859,7 +863,7 @@ test('explain resolves every audited module and relation, including properties t
     expect(lookup(exportPath), exportPath).toEqual(summary);
     exports.add(exportPath);
     if (Object.hasOwn(environments, name)) {
-      expect(summary.join('\n'), name).toMatch(/(Example caller|Joint profile)  pnpm exec react-tla check --only /);
+      expect(summary.join('\n'), name).toMatch(/(Example caller|Joint profile)  react-tla check --only /);
     }
     for (const op of operators) {
       const key = name + '#' + op;
@@ -914,7 +918,7 @@ test('explain shows profile bounds, safety or progress, checked at bounds, sourc
   expect(b3).toContain('Bounds  MaxCalls = 5');
   expect(b3).toContain('Premises  llp/0010-update-queue.explainer.md#model');
   expect(b3).toContain('llp/0010-update-queue.explainer.md#r-008');
-  expect(run('0010#b3')).toMatchObject({ status: 0, stdout: b3 + '\n', stderr: '' });
+  expect(run('0010#b3')).toMatchObject({ status: 0, stdout: workspaceLookup('0010#b3').join('\n') + '\n', stderr: '' });
 
   // Property with no inline @source tag prints "untagged", plus profile constants and premises
   const untagged = lookup('0329#b1').join('\n');
@@ -1059,7 +1063,7 @@ test('the example register matches the standalone audit and public modules stay 
   const guide = read('llp/0481-model-links.guide.md');
   expect(guide.match(/^\| \w+ \| \d+ \| \d+ \|$/gm)).toEqual(accepted.sort());
   expect(lookup('ErrorBoundariesContract').join('\n')).toContain(
-    'Internal profile  pnpm exec react-tla check --only l2/projection-kernel/FirstPublication.cfg');
+    'Internal profile  react-tla check --only l2/projection-kernel/FirstPublication.cfg');
   const row = lookup('CacheObservations#DefaultMemoAgreement').find(line => line.startsWith('  Imports  '));
   expect(row).toContain('CacheObservationEnvironment.tla');
   expect(row).toContain('MemoContract.tla');

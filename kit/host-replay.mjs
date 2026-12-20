@@ -14,7 +14,7 @@ import { replayValues, storeText } from './trace-tags.mjs';
 import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
 
 const exec = promisify(execFile);
-const builtReactStampMessage = 'Run pnpm build react for the current pin';
+const builtReactStampMessage = 'Source checkout only · Run pnpm build react for the current pin';
 const activeScratches = new Set();
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const sha40 = /^[0-9a-f]{40}$/;

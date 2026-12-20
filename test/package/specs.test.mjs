@@ -509,8 +509,9 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     const { discover } = await import(join(installedRoot, 'src/reference/lookup/browse.mjs'));
     const found = execBin(['find', 'useState', '--json']);
     expect(found.status, found.stderr).toBe(0);
-    expect(JSON.parse(found.stdout).matches.some(row => row.id === 'api:react.useState')).toBe(true);
-    const walk = execBin(['explain', 'useState', '--walk', '--json']);
+    const { argv } = JSON.parse(found.stdout).matches.find(row => row.id === 'api:react.useState');
+    expect(argv).toEqual(['react-tla', 'explain', 'api:react.useState', '--walk']);
+    const walk = execBin([...argv.slice(1), '--json']);
     expect(walk.status, walk.stderr).toBe(0);
     expect(JSON.parse(walk.stdout).canonicalId).toBe('api:react.useState');
     const installedLookup = await proofLookup();
@@ -529,7 +530,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     expect(renderer.status).toBe(1);
     expect(renderer.stderr).toContain('react-test-renderer');
     expect(renderer.stderr).not.toContain('--adapter');
-    const suggestions = [...renderer.stderr.matchAll(/pnpm exec react-tla explain ([\w#-]+)/g)];
+    expect(renderer.stderr).not.toContain('pnpm');
+    const suggestions = [...renderer.stderr.matchAll(/react-tla explain ([\w#-]+)/g)];
     expect(suggestions.map(match => match[1])).toEqual(['react-test-renderer', '0072#b1']);
     for (const [, key] of suggestions) {
       const result = execBin(['explain', key]);
@@ -675,7 +677,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
 
   for (const [key, expected] of [
     ['useState', 'Summary  useState'],
-    ['coverage', 'Browse  pnpm exec react-tla explain coverage/packages'],
+    ['coverage', 'Browse  react-tla explain coverage/packages'],
     ['useReducer', 'export: react-tla/environments/update-queue.tla'],
     ['react-tla/contracts/context.tla', 'Public contract  ContextContract'],
     ['react-tla/environments/store-attempt.tla', 'Standard environment  StoreAttemptEnvironment'],
@@ -736,7 +738,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     const res = execBin(args, 15_000);
     expect(res.status).toBe(1);
     expect(res.stdout).toBe('');
-    expect(res.stderr).toBe('Run pnpm build react for the current pin\n');
+    expect(res.stderr).toBe('Source checkout only · Run pnpm build react for the current pin\n');
   }
 
   // Exercise both copyable checker examples as an installed consumer.

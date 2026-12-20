@@ -19,7 +19,7 @@ function resolveReleaseRequire() {
   }
 }
 
-export const builtReactStampMessage = 'Run pnpm build react for the current pin';
+export const builtReactStampMessage = 'Source checkout only · Run pnpm build react for the current pin';
 
 export function hasBuiltReactStamp(repoRoot = root) {
   const dir = typeof repoRoot === 'string' ? repoRoot : fileURLToPath(repoRoot);

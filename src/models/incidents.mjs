@@ -58,7 +58,7 @@ function route(id, source, mode) {
     "console.log(result); if (!result.matched) process.exitCode = 1";
   return {
     installed: available, availability: available ? 'installed' : 'source checkout only',
-    command: available ? 'pnpm exec node --input-type=module -e "' + run + '"' : checkoutCommand,
+    command: available ? 'node --input-type=module -e "' + run + '"' : checkoutCommand,
     checkoutCommand, requires, source, mode, dependencies: { ...dependencies },
   };
 }

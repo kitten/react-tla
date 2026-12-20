@@ -1,5 +1,5 @@
 import { basename } from 'node:path';
-import { allLeaves, commitFixtures, renderFixtures } from '../replay/leaves.mjs';
+import { allLeaves, checkoutInputs, commitFixtures, renderFixtures } from '../replay/leaves.mjs';
 import { fixtures as queue } from '../../tree/l0/update-queue/drive.mjs';
 import { fixtures as schedule, claimedOrdinaryFixtures } from '../../tree/l0/root-schedule/drive.mjs';
 import { fixtures as context } from '../../tree/l0/context/drive.mjs';
@@ -128,13 +128,18 @@ export function checkProofIndex(docs, { validateFixtures = false } = {}) {
     const leaf = area === 'dom-events' ? 'dom-host' : area;
     const select = leaf === 'flight-wire' ? '' : ' --leaf ' + leaf;
     const strict = area === 'update-queue' && fixture === 'generated' ? ' --strict' : '';
-    const command = `pnpm exec react-tla conformance --source ${source} --mode ${mode} --host ${host}${select}${strict}`;
-    return { area, llp: key.split('#')[0], key, command };
+    const checkoutOnly = source === 'main' || !select || !!strict || !!checkoutInputs[leaf];
+    const command = `react-tla conformance --source ${source} --mode ${mode} --host ${host}${select}${strict}`;
+    return { area, llp: key.split('#')[0], key, command, checkoutOnly };
   };
 }
 
+export function proofRun({ command, checkoutOnly }) {
+  return 'Run  ' + (checkoutOnly ? 'Source checkout only · ' : '') + command;
+}
+
 export function proofPointer({ llp, key }) {
-  return `LLP ${llp} · pnpm exec react-tla explain '${key}'`;
+  return `LLP ${llp} · react-tla explain '${key}'`;
 }
 
 export function conformanceHints(key, checkProof) {
@@ -145,6 +150,6 @@ export function conformanceHints(key, checkProof) {
   if (key === 'empty') proofs.unshift(checkProof('empty-root/release/production/mutation'));
   return proofs.flatMap(proof => [
     `Conformance  ${proof.area} · ${proofPointer(proof)}`,
-    `Run  ${proof.command}`,
+    proofRun(proof),
   ]);
 }

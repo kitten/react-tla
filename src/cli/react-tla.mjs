@@ -25,7 +25,6 @@ Examples that need no React source build
   react-tla conformance --source release --mode production --leaf strict-mode
 
 If react-tla isn't on your PATH, use ./node_modules/.bin/react-tla.
-In suggested commands, omit package manager prefixes before react-tla and node.
 
 Run react-tla <command> --help for options. Full conformance needs a source build.
 
@@ -120,7 +119,7 @@ export async function runCli(
   if (command === 'compare-flight') {
     const help =
       'Usage: react-tla compare-flight <path-to-.react>\n' +
-      'Requires pnpm build react and pnpm build flight in the source workspace.\n' +
+      'Requires pnpm build react and pnpm build flight in the source checkout.\n' +
       'With React and React DOM 19.3.1 installed, run pnpm add -D react-server-dom-webpack@19.3.1';
     if (rest.length === 1 && isHelpArg(rest[0])) {
       stdout(help);

@@ -1,5 +1,5 @@
 import { areaWireMap } from '../../../kit/adapter-protocol.mjs';
-import { adapterLeaves, allLeaves } from '../../../kit/replay/leaves.mjs';
+import { adapterLeaves, allLeaves, checkoutInputs } from '../../../kit/replay/leaves.mjs';
 
 export const areas = ['empty-root','update-queue',...allLeaves];
 const adapter = new Set(['empty-root','update-queue',...adapterLeaves]);
@@ -20,8 +20,7 @@ export const prefixMap = {...Object.fromEntries(areas.map(name=>[name,name])), '
 export function capability(selector) {
   const wire = areaWireMap[selector];
   if (!owners[selector] || adapter.has(selector) !== !!wire) throw Error('Unclassified selector ' + selector);
-  const prepared = {lanes:'stamped React build with lane instrumentation',noop:'stamped React build with the no-op host',
-    'test-renderer':'prepared checkout with react-test-renderer'}[selector];
+  const prepared = checkoutInputs[selector];
   return {
     selector,owner:owners[selector],prefixes:Object.keys(prefixMap).filter(id=>prefixMap[id]===selector),
     adapter:!!wire, wire:wire ?? null,
@@ -84,7 +83,7 @@ export const projections = {
 };
 
 export function argvAction(target,args,expected,inputs = [],details = {}) {
-  return {target,availability:'installed',cwd:'consumer project',argv:['pnpm','exec','react-tla',...args],
+  return {target,availability:'installed',cwd:'consumer project',argv:['react-tla',...args],
     inputs,expected,...details};
 }
 
@@ -112,7 +111,7 @@ export function modelAction(model,collection) {
   const args = JSON.stringify(path)+(collection ? ', '+JSON.stringify({collection}) : '');
   return {
     target:path+(collection ? '#'+collection : ''), selector:path, collection, availability:'installed', cwd:'consumer project',
-    argv:['pnpm','exec','node','--input-type=module','-e',
+    argv:['node','--input-type=module','-e',
       'import {runModel} from "react-tla/models"; console.log(await runModel('+args+'))'],
     inputs:['Node 22+', 'installed everystate', ...(fixture ? ['packaged '+fixture.kind+' fixture'] : [])],
     source:fixture?.source, mode:fixture?.mode, observation:fixture ? 'fixed fixture' : 'model',

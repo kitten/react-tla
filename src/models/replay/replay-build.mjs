@@ -14,6 +14,6 @@ export function requireReplayBuild(target, root = workspace) {
     if (error.code !== 'ENOENT') throw error;
   }
   if (stamp !== pin) {
-    throw new Error(`${file} is ${stamp === undefined ? 'missing' : 'stale'}. Run pnpm build ${target} for ${pin}.`);
+    throw new Error(`${file} is ${stamp === undefined ? 'missing' : 'stale'}. In the source checkout, run pnpm build ${target} for ${pin}.`);
   }
 }

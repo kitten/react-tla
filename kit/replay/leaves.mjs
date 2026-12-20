@@ -66,6 +66,11 @@ export const adapterLeaves = Object.freeze([
   'transitions', 'activity', 'child-reconcile', 'reconciler', 'strict-mode',
   'error-boundaries', 'external-store', 'external-stores',
 ]);
+export const checkoutInputs = Object.freeze({
+  lanes: 'stamped React build with lane instrumentation',
+  noop: 'stamped React build with the no-op host',
+  'test-renderer': 'prepared checkout with react-test-renderer',
+});
 export const allLeaves = Object.freeze([
   'lanes', 'scheduler', ...adapterLeaves,
   'noop', 'test-renderer', 'fizz-hydration', 'fizz', 'hydration',
