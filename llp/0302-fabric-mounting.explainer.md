@@ -100,9 +100,10 @@ source heads and its React Fabric build stamp. The historical React pin
 is `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The current launcher
 requires the current `react.sha` and a matching Fabric build.
 
-The source launcher `conformance/fabric/run-fabric-fantom.mjs` records
-a log for `conformance/fabric/replay-fabric-trace.mjs`. Replay requires
-all four JavaScript mode and policy combinations.
+The [Fabric replay](0302-fabric-mounting.explainer.md#fabric-replay)
+requires all four JavaScript mode and policy combinations. The source
+launcher `conformance/fabric/run-fabric-fantom.mjs` records a log for
+`conformance/fabric/replay-fabric-trace.mjs`.
 
 The runner validates the observed completed mounts for two children,
 their reversal and an empty root, in both JavaScript modes and event
