@@ -21,8 +21,6 @@ const sharedSuites = new Map([
   ['conformance', withOptions('report', 'kit/reporting/cli.mjs')],
   ['pairing', suite(['src/reference/verification/check-pairing.mjs'])],
   ['llp-refs', suite(['src/reference/verification/check-llp-refs.mjs'])],
-  ['leaf-mutants', suite(['kit/controls/leaf-self-test.mjs'])],
-  ['self-test', suite(['kit/controls/self-test.mjs'])],
   ['api-coverage', suite(['tree/l5/api-coverage/check.mjs'])],
   [
     'libraries',
@@ -92,6 +90,15 @@ export function runCheck(args, checkout) {
 
   const name = args[0];
   const named = name !== undefined && !name.startsWith('-');
+  if (
+    requiresBuiltReact.has(name) &&
+    (installed ||
+      !hasBuiltReactStamp() ||
+      !existsSync(new URL('../../mutants/react/make.mjs', import.meta.url)))
+  ) {
+    console.error(builtReactStampMessage);
+    return 1;
+  }
   const selected = named ? suites.get(name) : defaults;
   const options = named ? args.slice(1) : args;
   if (!selected || (options.length && !selected.options)) {
@@ -113,15 +120,6 @@ export function runCheck(args, checkout) {
     );
     return 1;
   }
-  if (
-    named &&
-    requiresBuiltReact.has(name) &&
-    (!hasBuiltReactStamp() || !existsSync(new URL('../../mutants/react/make.mjs', import.meta.url)))
-  ) {
-    console.error(builtReactStampMessage);
-    return 1;
-  }
-
   for (const step of selected.steps) {
     const { error, status } = runInherited({
       executable: process.execPath,

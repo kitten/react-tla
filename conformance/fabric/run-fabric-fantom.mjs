@@ -69,7 +69,7 @@ try {
       },`);
     replace(join(renderer, name), path => writeFileSync(path, instrumented));
   }
-  const fixture = fileURLToPath(new URL('../../harness/fabric/fabric-surface-itest.js', import.meta.url));
+  const fixture = fileURLToPath(new URL('./fabric-surface-itest.js', import.meta.url));
   const metroConfig = 'private/react-native-fantom/config/metro.config.js';
   const metroSource = readFileSync(join(source, metroConfig), 'utf8');
   replace(metroConfig, path => writeFileSync(path,

@@ -3,6 +3,8 @@ import { runCheck } from '../../src/cli/check.mjs';
 import { flightCases, traceCommands } from '../../src/flight/command.mjs';
 
 function checkout(suites, suite) {
+  suites.set('leaf-mutants', suite(['kit/controls/leaf-self-test.mjs']));
+  suites.set('self-test', suite(['kit/controls/self-test.mjs']));
   suites.set('flight-traces', suite(...[...flightCases.values()]
     .filter(entry => entry.traceTemplates || entry.replayRule)
     .flatMap(entry => traceCommands(entry).map(args => ['conformance/flight/run.mjs', ...args]))));

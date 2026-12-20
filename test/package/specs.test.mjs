@@ -431,6 +431,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const docs = tarEntries.filter(name => name.endsWith('.md')).map(name => name.slice('package/'.length));
   expect(checkLinks(staged, docs, contents)).toEqual([]);
   expect(tarEntries.filter(file => /^package\/(?:scripts|test|llp\/private|conformance\/(?:fabric|observations|flight\/(?:cases|shell)))\//.test(file)
+    || /^package\/(?:kit\/controls\/(?:leaf-)?self-test\.mjs|harness\/fabric\/fabric-surface-itest\.js)$/.test(file)
     || file === 'package/conformance/flight/run.mjs' || /\.(?:sh|test\.mjs)$/.test(file))).toEqual([]);
   expect(tarEntries.filter(file => file.startsWith('package/llp/') && /\/(?:decisions\.md|passages\.tsv)$/.test(file))).toEqual([]);
   expect(contents.has('package/conformance/allowed.json')).toBe(false);

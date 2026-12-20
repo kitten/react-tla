@@ -147,6 +147,8 @@
     "!kit/node_modules",
     "!kit/node_modules/**",
     "!kit/**/*.test.mjs",
+    "!kit/controls/self-test.mjs",
+    "!kit/controls/leaf-self-test.mjs",
     "conformance/runner-evaluation-everystate/*.tla",
     "conformance/runner-evaluation-everystate/*.cfg",
     "tree/",

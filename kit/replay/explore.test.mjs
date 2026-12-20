@@ -110,7 +110,7 @@ test('per-change selects a changed leaf and its parent', () => {
     expect(selectLeaves(['kit/replay/' + file])).toEqual(selectLeaves(['kit/host-replay.mjs']));
   }
   for (const file of ['adapter/load-react.mjs', 'trace/events.d.ts', 'probes/transform.mjs',
-    'fabric/fabric-surface-itest.js', 'flight/flight-server.mjs']) {
+    'flight/flight-server.mjs']) {
     expect(selectLeaves(['harness/' + file])).toEqual(selectLeaves(['harness/adapter.mjs']));
   }
   expect(selectLeaves(['kit/reporting/report.mjs'])).toEqual([]);
