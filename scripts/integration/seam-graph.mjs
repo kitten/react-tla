@@ -1,3 +1,4 @@
+import { check as typedCheck } from 'tla-ts';
 import { complete } from '../../public/integration-evidence.mjs';
 
 export class Unsupported extends Error {}
@@ -5,56 +6,33 @@ export function requireSeam(condition, reason) {
   if (!condition) throw new Unsupported(reason);
 }
 
-// The point is a record so Everystate keeps its fields together. Idle
-// supplies both polarities at every vertex, including terminal vertices.
 function probe(product, part) {
-  const { id, variables, tests, actions, initial } = part;
+  const { id, binding, tests, actions, initial } = part;
   const profile = product.profiles[id];
-  const { modules, root, config } = product;
-  const lines = modules[root].split('\n');
   const source = [
     '---- MODULE SeamGraph ----',
-    lines[1],
-    ...lines.filter(line =>
-      ['CONSTANTS ' + id + '_', 'VARIABLES ' + id + '_', id + ' == INSTANCE '].some(prefix =>
-        line.startsWith(prefix),
-      ),
-    ),
-    'VARIABLE SeamPoint',
-    'SeamRaw == <<' + variables.join(', ') + '>>',
-    'SeamBits == <<' + tests.map(t => '(' + t + ')').join(', ') + '>>',
-    'SeamInit == ' +
-      id +
-      '!' +
-      profile.init +
-      ' /\\ (' +
-      initial +
-      ') /\\ SeamPoint = [bits |-> SeamBits, flip |-> FALSE, raw |-> SeamRaw]',
-    "SeamIdle == UNCHANGED SeamRaw /\\ SeamPoint' = [bits |-> SeamBits, flip |-> ~SeamPoint.flip, raw |-> SeamRaw]",
+    ...binding.declarations,
+    'SeamRaw == <<' + binding.state.join(', ') + '>>',
+    'SeamInit == ' + id + '!' + profile.init + ' /\\ (' + initial + ')',
   ];
-  const next = ['SeamIdle'];
-  for (const [action, condition] of actions) {
-    next.push(action);
-    source.push(
-      action +
-        ' == ' +
-        id +
-        '!' +
-        profile.next +
-        ' /\\ (' +
-        condition +
-        ") /\\ SeamPoint' = [bits |-> SeamBits', flip |-> ~SeamPoint.flip, raw |-> SeamRaw']",
-    );
-  }
+  // A bare action alias can be expanded into an inner model action.
+  // Keep the conjunction even when there is no caller filter.
+  for (const [action, condition] of actions)
+    source.push(action + ' == ' + id + '!' + profile.next + ' /\\ (' + condition + ')');
+  const labels = [...actions.keys()];
+  if (labels.length > 1) source.push('SeamNext == ' + labels.join(' \\/ '));
+  const next = labels.length === 1 ? labels[0] : 'SeamNext';
   source.push(
-    'SeamNext == ' + next.join(' \\/ '),
-    'SeamSpec == SeamInit /\\ [][SeamNext]_<<SeamRaw,SeamPoint>>',
+    'SeamNone == FALSE /\\ UNCHANGED SeamRaw',
+    'SeamMoving == ' + next + " /\\ SeamRaw' # SeamRaw",
+    'SeamSpec == SeamInit /\\ [][' + next + ']_SeamRaw',
+    // ALIAS must be state-level, even when this participant has no observations.
+    'SeamObservation == [present |-> SeamRaw = SeamRaw' +
+      tests.map((t, i) => ', v' + i + ' |-> (' + t + ')').join('') +
+      ']',
   );
-  const cfg = [
-    'SPECIFICATION SeamSpec',
-    ...config.split('\n').filter(line => line.startsWith('CONSTANT ' + id + '_')),
-    'CHECK_DEADLOCK FALSE',
-  ];
+  const base = [...binding.bindings, 'CHECK_DEADLOCK FALSE'];
+  const cfg = ['SPECIFICATION SeamSpec', ...base];
   function verify(section, name, value) {
     source.push('SeamCheck_' + name + ' == ' + value);
     cfg.push(section + ' SeamCheck_' + name);
@@ -63,100 +41,134 @@ function probe(product, part) {
     verify(section, name, id + '!' + name);
   if (profile.specification)
     verify('PROPERTY', profile.specification, id + '!' + profile.specification);
-  if (profile.bounds.includes('CHECK_DEADLOCK TRUE'))
+  if (binding.checkDeadlock)
     verify('INVARIANT', 'LocalEnabled', 'ENABLED ' + id + '!' + profile.next);
-  const { [root]: unused, ...dependencies } = modules;
+  const { [product.root]: unused, ...dependencies } = product.modules;
   return {
     root: 'SeamGraph',
     modules: { ...dependencies, SeamGraph: [...source, '====', ''].join('\n') },
     config: cfg.join('\n') + '\n',
-    graph: 'SeamPoint',
+    initialOnly: ['INIT SeamInit', 'NEXT SeamNone', ...base].join('\n') + '\n',
+    moving: ['INIT SeamInit', 'NEXT SeamMoving', ...base].join('\n') + '\n',
   };
 }
 
-function scalar(s) {
-  if (/^\{\s*(?:[a-zA-Z]\w*(?:,\s*[a-zA-Z]\w*)*)?\s*\}$/.test(s))
-    return JSON.stringify((s.match(/\w+/g) ?? []).sort());
-  if (s === 'TRUE' || s === 'FALSE') return s === 'TRUE';
-  requireSeam(/^-?\d+$/.test(s) && Number.isSafeInteger(Number(s)), 'non-scalar observation');
-  return Number(s);
+// Canonicalize finite values by their contents. Ignore caches, hashes,
+// iteration order and the tuple/record presentation of functions.
+function encoding(value) {
+  if (typeof value === 'boolean' || typeof value === 'string' || Number.isSafeInteger(value))
+    return value;
+  switch (value?.kind) {
+    case 'ModelValue':
+      return ['model', value.name];
+    case 'Set':
+      return ['set', ordered(value.elements.map(encoding))];
+    case 'Function':
+      return [
+        'function',
+        ordered(value.domain.map((k, i) => [encoding(k), encoding(value.range[i])])),
+      ];
+    default:
+      throw new Unsupported('unsupported value ' + value?.kind);
+  }
+}
+function ordered(values) {
+  return values
+    .map(v => [JSON.stringify(v), v])
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, v]) => v);
 }
 
-function decode({ result, graph }, part) {
-  requireSeam(
-    result &&
-      complete(result) &&
-      !result.trace &&
-      graph?.variable === 'SeamPoint' &&
-      Array.isArray(graph.initial) &&
-      Array.isArray(graph.edges),
-    'participant ' + part.id + ' ' + (result?.name ?? result?.status),
-  );
-  const points = new Map(),
-    twins = new Map(),
-    nodes = [];
-  function intern(text) {
-    if (points.has(text)) return points.get(text);
-    const match = /^\[\s*bits \|->\s*<<([\w{},\s-]*)>>,\s*flip \|-> (TRUE|FALSE),\s*raw \|->/.exec(
-      text,
-    );
-    requireSeam(match, 'unreadable observation');
-    const [, bits, flip] = match;
-    const values = bits
-      ? bits
-          .trim()
-          .split(/,\s*(?![^{}]*\})/)
-          .map(scalar)
-      : [];
-    requireSeam(values.length === part.tests.length, 'observation arity');
-    const point = { flip, values, bits: JSON.stringify(values) };
-    points.set(text, point);
-    return point;
+function collect(part, limits) {
+  const nodes = [],
+    starts = [],
+    byFingerprint = new Map(),
+    byRecord = new Set();
+  let transitions = 0,
+    loops = 0;
+  // tla-ts may retry a failed successor. Never collect on a retry.
+  let stopped;
+  function guard(callback) {
+    return (...args) => {
+      if (stopped) throw stopped;
+      try {
+        callback(...args);
+      } catch (error) {
+        stopped = error;
+        throw error;
+      }
+    };
   }
-  // Pretty printing can wrap raw values differently for TRUE and FALSE.
-  // Use the reversible idle transition to identify both copies instead.
-  for (const text of graph.initial) intern(text);
-  for (const { from, to, actions } of graph.edges) {
-    const a = intern(from),
-      b = intern(to);
+  function intern(s) {
+    const f = s.fingerprint;
+    requireSeam(typeof f === 'bigint', 'missing fingerprint');
+    const known = byFingerprint.get(f);
+    requireSeam(known || nodes.length < limits.states, 'participant state limit');
+    const record = s.getRecord();
     requireSeam(
-      a.flip !== b.flip && Array.isArray(actions) && actions.length,
-      'incomplete transition',
+      Object.keys(record).length === part.binding.state.length,
+      'unexpected state variables',
     );
-    if (actions.includes('SeamIdle')) {
-      requireSeam(!twins.has(a) && a.bits === b.bits, 'invalid idle edge');
-      twins.set(a, b);
+    const signature = JSON.stringify(part.binding.state.map(v => encoding(record[v])));
+    const alias = s.getAlias();
+    requireSeam(alias?.present === true, 'missing observation');
+    const values = part.tests.map((_, i) => {
+      const value = alias['v' + i];
+      if (value?.kind === 'Set') return JSON.stringify(encoding(value));
+      requireSeam(
+        typeof value === 'boolean' || Number.isSafeInteger(value),
+        'unsupported observation',
+      );
+      return value;
+    });
+    const bits = JSON.stringify(values);
+    if (known) {
+      requireSeam(known.signature === signature && known.bits === bits, 'fingerprint collision');
+      return known;
     }
+    requireSeam(!byRecord.has(signature), 'inconsistent fingerprint');
+    const node = { id: nodes.length, signature, values, bits, edges: new Map() };
+    byFingerprint.set(f, node);
+    byRecord.add(signature);
+    nodes.push(node);
+    return node;
   }
-  requireSeam(
-    graph.initial.length && points.size === result.distinct && twins.size === points.size,
-    'lossy state projection',
-  );
-  for (const [a, b] of twins) {
-    requireSeam(twins.get(b) === a, 'idle edge is not reversible');
-    if (a.node) continue;
-    a.node = b.node = { id: nodes.length, bits: a.bits, values: a.values, edges: new Map() };
-    nodes.push(a.node);
-  }
-  const starts = graph.initial.map(text => points.get(text).node.id);
-  for (const { from, to, actions } of graph.edges) {
-    const a = points.get(from),
-      b = points.get(to);
-    for (const action of actions) {
-      if (action === 'SeamIdle') continue;
-      requireSeam(part.actions.has(action), 'unknown local action');
-      const target = b.node.id;
-      const key = action + ':' + target;
-      const edge = a.node.edges.get(key) ?? { action, target, moved: a.node !== b.node, mask: 0 };
-      edge.mask |= a.flip === 'TRUE' ? 1 : 2;
-      a.node.edges.set(key, edge);
-    }
-  }
-  for (const node of nodes)
-    for (const edge of node.edges.values()) requireSeam(edge.mask === 3, 'missing edge polarity');
-  return { nodes, starts };
+  return {
+    stateGraph: {
+      addInitialState: guard(s => {
+        requireSeam(starts.length < limits.states, 'participant state limit');
+        starts.push(intern(s).id);
+      }),
+      addStep: guard((s, t, label) => {
+        requireSeam(++transitions <= limits.transitions, 'participant transition limit');
+        const action = label?.name;
+        requireSeam(part.actions.has(action), 'unknown local action ' + action);
+        const from = intern(s),
+          to = intern(t);
+        if (from === to) loops++;
+        from.edges.set(action + ':' + to.id, { action, target: to.id, moved: from !== to });
+      }),
+    },
+    finish(result) {
+      if (stopped) throw stopped;
+      requireSeam(
+        result.status === 'success' &&
+          !result.failure &&
+          !result.violation &&
+          !result.additionalViolation &&
+          result.queuedStates === 0,
+        'participant ' + part.id + ' ' + result.status,
+      );
+      requireSeam(
+        starts.length &&
+          result.distinctStates === nodes.length &&
+          result.generatedStates === starts.length + transitions,
+        'incomplete participant graph',
+      );
+      return { nodes, starts, transitions, loops };
+    },
+  };
 }
-
 function classify(keys) {
   const ids = new Map();
   return keys.map(key => {
@@ -198,13 +210,51 @@ function minimize({ nodes, starts }) {
   };
 }
 
-export function extract(product, part, execute) {
-  const input = probe(product, part);
-  let checked;
+const defaults = { states: 5000, transitions: 50000 };
+export async function extract(
+  product,
+  part,
+  execute,
+  { limits = defaults, run = typedCheck } = {},
+) {
+  const { moving, initialOnly, ...input } = probe(product, part);
+  const graph = collect(part, limits);
   try {
-    checked = execute(input);
-  } catch {
-    throw new Unsupported('participant checker error');
+    const result = await run({
+      source: input.modules.SeamGraph,
+      config: input.config + 'ALIAS SeamObservation\n',
+      loadModule: name => input.modules[name],
+      stateGraph: graph.stateGraph,
+    });
+    const data = graph.finish(result);
+    // Removing only explicit self loops leaves reachability unchanged.
+    // Count generated outcomes before deduplication, including repeated edges.
+    for (const [config, distinct, steps] of [
+      [initialOnly, new Set(data.starts).size, 0],
+      [input.config, data.nodes.length, data.transitions],
+      [moving, data.nodes.length, data.transitions - data.loops],
+    ]) {
+      const { result: reference } = execute({ ...input, config });
+      requireSeam(
+        complete(reference) &&
+          !reference.trace &&
+          reference.distinct === distinct &&
+          reference.generated === data.starts.length + steps,
+        'participant ' + part.id + ' oracle mismatch',
+      );
+    }
+    const reduced = minimize(data);
+    return {
+      ...reduced,
+      counts: {
+        ...reduced.counts,
+        starts: data.starts.length,
+        transitions: data.transitions,
+        loops: data.loops,
+      },
+    };
+  } catch (error) {
+    if (error instanceof Unsupported) throw error;
+    throw new Unsupported('participant checker error ' + error.message);
   }
-  return minimize(decode(checked ?? {}, part));
 }

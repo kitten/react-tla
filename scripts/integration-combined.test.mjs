@@ -1,4 +1,4 @@
-import { compareSeam } from './integration/engines.mjs';
+import { queueSeam } from './integration/engines.mjs';
 import { createHash } from 'node:crypto';
 import { check } from 'everystate';
 import { expect, test } from 'vitest';
@@ -30,7 +30,7 @@ function delivery() {
 
 const hash = text => createHash('sha256').update(text).digest('hex');
 function measured(product, first = check) {
-  compareSeam(product);
+  queueSeam(product);
   const configs = [];
   const report = checkDefault(product, input => {
     configs.push(input.config);

@@ -1,5 +1,5 @@
 import { check } from 'everystate';
-import { adjacentBridges, machine, profile } from './integration-profiles.mjs';
+import { adjacentBridges, instanceBindings, machine, profile } from './integration-profiles.mjs';
 import { compositionRegister } from './composition-register.mjs';
 
 export { integrationProfiles } from './integration-profiles.mjs';
@@ -83,7 +83,8 @@ export function buildIntegration(request) {
   ]);
   const sources = new Map();
   const parsed = new Map();
-  const lines = ['---- MODULE Integration ----', 'EXTENDS Integers, Sequences, FiniteSets, TLC'];
+  const imports = 'EXTENDS Integers, Sequences, FiniteSets, TLC';
+  const lines = ['---- MODULE Integration ----', imports];
   const config = ['SPECIFICATION JointSpec'];
   const probes = {};
   const loaded = new Map();
@@ -107,19 +108,31 @@ export function buildIntegration(request) {
     }
     const { name, variables: local, constants, cfg, init, next } = endpoint;
     const prefix = x => id + '_' + x;
+    const names = new Map([...constants, ...local].map(x => [x, prefix(x)]));
     const state = local.map(prefix);
-    instances.set(id, { state, next, used: false });
     variables.push(...state);
-    if (constants.length) lines.push('CONSTANTS ' + constants.map(prefix).join(', '));
-    for (const value of cfg.rawConstants) config.push('CONSTANT ' + prefix(value));
-    lines.push(
+    const bindings = cfg.rawConstants.map(value => 'CONSTANT ' + prefix(value));
+    const declarations = [
+      ...(constants.length ? ['CONSTANTS ' + constants.map(prefix).join(', ')] : []),
       'VARIABLES ' + state.join(', '),
       id +
         ' == INSTANCE ' +
         name +
         ' WITH ' +
-        [...constants, ...local].map(x => x + ' <- ' + prefix(x)).join(', '),
-    );
+        [...names].map(([x, qualified]) => x + ' <- ' + qualified).join(', '),
+    ];
+    instances.set(id, {
+      state,
+      next,
+      used: false,
+      names,
+      operators: endpoint.operators,
+      declarations: [imports, ...declarations],
+      bindings,
+      checkDeadlock: cfg.checkDeadlock,
+    });
+    lines.push(...declarations);
+    config.push(...bindings);
     initial.push(id + '!' + init);
     for (const prop of cfg.invariants) checks.push(['INVARIANT', prefix(prop), id + '!' + prop]);
     for (const prop of cfg.properties) checks.push(['PROPERTY', prefix(prop), id + '!' + prop]);
@@ -217,7 +230,9 @@ export function buildIntegration(request) {
     runs,
     ...coupling(request, joint),
   };
-  return { ...input, evidence: evidence(input, request, probes, runs) };
+  const product = { ...input, evidence: evidence(input, request, probes, runs) };
+  instanceBindings.set(product, instances);
+  return product;
 }
 
 export function checkIntegration(request) {

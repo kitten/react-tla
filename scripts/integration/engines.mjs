@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { deepStrictEqual, ok } from 'node:assert/strict';
 import * as engine from 'everystate';
 import * as products from '../../public/integration-obligations.mjs';
@@ -24,17 +24,28 @@ let count = 0,
   accepted = 0,
   fallback = 0;
 
-export function compareSeam(
+export async function compareSeam(
   product,
   oracle = products.checkProduct(product, engine.check),
-  execute,
+  options,
+  execute = engine.check,
 ) {
-  const seam = seamProduct(product, execute);
+  const seam = await seamProduct(product, execute, options);
   deepStrictEqual(seam.decision, decision(oracle));
   if (seam.mode === 'seam') seams++;
   else oracleRuns++;
   return seam;
 }
+
+// The public checker is synchronous. Finish its comparisons sequentially
+// before the test ends, since tla-ts permits only one active check.
+const pending = [];
+export function queueSeam(product, oracle) {
+  pending.push([product, oracle]);
+}
+afterEach(async () => {
+  for (const [product, oracle] of pending.splice(0)) await compareSeam(product, oracle);
+}, 30000);
 
 beforeAll(() => {
   if (hasNative) {
@@ -85,7 +96,7 @@ beforeAll(() => {
       deepStrictEqual(actual, oracle);
     }
     defaults++;
-    compareSeam(product, oracle);
+    queueSeam(product, oracle);
     const other = reducedProduct(product);
     deepStrictEqual(other.decision, decision(oracle));
     if (other.mode === 'view') accepted++;

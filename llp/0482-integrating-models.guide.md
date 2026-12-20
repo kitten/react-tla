@@ -493,19 +493,23 @@ the choices it can make on each named step. For example, two selectors
 can both have pending work while only one can select the sync class.
 Merging on the pending bit alone can hide a blocked handoff.
 
-1. Ask Everystate to explore each configured participant with its own
-   initial and next predicates and the local part of each step. A local
-   initial restriction can also be applied here. Dropping the other
-   participants and the caller's guards admits extra paths. Check the
-   participant's original invariants, action and temporal properties,
-   specification and requested local enabledness on this larger graph.
-   An idle action covers steps taken by others. A private violation may
-   be impossible jointly, so only a complete success can be used.
-2. Export full local state and observed values in one record. Toggle a
-   bit on every transition to retain self edges in the projected graph.
-   Pair the two copies of each state by reversible idle edges. Check the
-   distinct count, the two copies' observations and both copies of every
-   labelled edge. The export must faithfully enumerate the checker graph.
+1. Keep the generator's exact bindings, declarations and operator arities
+   in a private map keyed by the built product. Parse caller expressions
+   with `tla-ts`. Resolve identifiers and qualified operator applications
+   against these bindings. The syntax tree distinguishes current and
+   primed variables from field names and string contents. Reuse the local
+   TLA+ expressions in a participant specification with the configured
+   initial and next predicates. A local initial restriction can also be
+   applied here. Dropping other participants and caller guards admits
+   extra paths. The specification allows stuttering by other participants.
+2. Run `tla-ts` with `stateGraph` callbacks. Read concrete state through
+   `getRecord()` and a separate observation record through `ALIAS` and
+   `getAlias()`. Compare each fingerprint with the normalized state in
+   both directions. Sets and functions compare by content. Require the
+   same observations on every visit. Keep explicit self-loops. Wrap each
+   local action in a conjunction even for a true filter, since a bare
+   alias can report the underlying action name. Reject unknown labels.
+   Check the counts and local obligations with Everystate before grouping.
 3. Group states by observed values. Split groups until every member has
    the same set of triples of step name, actual movement and destination
    group. A change to hidden state can count as movement even when the
@@ -519,6 +523,18 @@ Merging on the pending bit alone can hide a blocked handoff.
    Check bindings on every outcome. Credit steps and branches only for
    qualifying movement. Update history before deduplicating destinations.
    A terminal stutter preserves the recorder.
+
+Each participant has three Everystate checks. The initial-only search
+counts initial states. The full local search checks distinct states and
+generated transitions, including repeated outcomes. It retains configured
+invariants, action and temporal properties, the specification and any
+requested local enabledness. A third search drops only explicit self-loops.
+The reachable state count must stay fixed and the generated count must
+fall by the number of self-loops seen by the callbacks. A private failure
+may be impossible jointly, so it always requires the public checker.
+Agreement of counts alone cannot establish that two graphs have identical
+labelled edges. The independent direct product remains the reference for
+the full decision and all traces.
 
 Local expressions run in TLA+. The caller language covers Boolean and
 safe integer operations, membership in explicit sets or integer ranges,
@@ -538,10 +554,13 @@ More general progress arguments and joint temporal formulas go to
 Everystate.
 
 The comparison assumes trusted deterministic models and caller expressions.
-It relies on the generated module layout, lexical ownership of names,
-single-line expression ranges and the checker's printed observations.
-Unsupported inputs, incomplete exports, failed checks, missing occurrences
-and inconclusive progress all return to the public checker, including its
+It uses syntax tree source ranges for single-line caller expressions.
+Caller `LET` bindings, quantifiers, ambiguous or unresolved names, mixed
+current and successor observations, unsupported lazy values, inconsistent
+fingerprints and products copied without their private metadata all take
+the ordinary checker path. Local model definitions can still use their
+own binders. Unsupported inputs, incomplete graphs, failed checks,
+missing occurrences and inconclusive progress all return to the public checker, including its
 separate direct rerun for diagnostics. Only that rerun supplies traces.
 The comparison checks the full decision, including premises, ordered
 history labels, individual obligations and diagnostic traces, against a
@@ -550,7 +569,12 @@ configuration and declared observations as the original request.
 
 The larger example broadcasts to six `LaneSelection` instances with one
 sync class and two deferred classes each. All queues must be empty before
-a broadcast. They must agree on urgency, so there is one sync outcome
+a broadcast. Each receiver requires its old pending set to be a subset
+of its successor. In this model a request preserves or grows that set
+and a selection removes at least one class. This filter picks exactly
+the request transitions without a caller quantifier. A comparison checks
+this equivalence on all 448 configured selector transitions.
+Receivers must agree on urgency, so there is one sync outcome
 and up to 64 deferred combinations. Each receiver drains independently.
 The caller checks single-item queues, both branches, complete drainage
 and a deferred broadcast followed by receipt A and then a sync broadcast
@@ -562,11 +586,23 @@ on one history.
 | fanout | Same pair plus three selectors each 4 → 2 → 2 | 20,775 | 962 | 2,776 |
 | broadcast | Six selectors each 32 → 10 → 12 | 232,810 | 414 | 1,272 |
 
-Local counts exclude the duplicate bit. Joint locations exclude the
-local searches and the last occurrence labels. The benchmark times
-include graph extraction and refinement. Refinement scans all local
+| Participant | Initial states | Local transitions | Explicit self-loops |
+|---|---:|---:|---:|
+| Scheduler | 3 | 30 | 0 |
+| Fizz | 1 | 63 | 0 |
+| Each fanout selector | 1 | 6 | 2 |
+| Each broadcast selector | 1 | 116 | 48 |
+
+Joint locations exclude the local searches and the last occurrence
+labels. The benchmark times include typed graph extraction, the three
+local Everystate checks per participant and refinement. Refinement scans all local
 edges and sorts each state's distinct choices on every split pass.
 Indexed lookup avoids enumerating rejected pairs. Matching outcomes
 and reachable joint locations can still grow exponentially. The
-comparison returns to Everystate above 100,000 locations or 1,000,000
-joint transitions. These limits do not bound local graph extraction.
+collector stops before retaining more than 5,000 distinct states or
+50,000 generated transitions per participant. It also limits initial
+callbacks to 5,000. A callback error stops collection even if the checker
+retries the failing step. The joint search allows 100,000 locations and
+1,000,000 transitions. Exceeding any limit discards the attempted decision
+and runs the public checker. These count limits do not bound individual
+value size, checker evaluation time or the public search.

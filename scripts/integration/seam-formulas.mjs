@@ -1,3 +1,4 @@
+import { instanceBindings } from '../../public/integration-profiles.mjs';
 import { parseModule } from 'tla-ts';
 import { combinedInput } from '../../public/integration-obligations.mjs';
 import { requireSeam } from './seam-graph.mjs';
@@ -21,6 +22,22 @@ const ops = {
   '>': (a, b) => integer(a) > integer(b),
 };
 
+const builtins = new Set([
+  ...Object.keys(ops),
+  'Len',
+  'Cardinality',
+  'DOMAIN',
+  '\\in',
+  '\\notin',
+  '\\subseteq',
+  '\\cup',
+  '\\cap',
+  '..',
+  '<',
+  '>=',
+  '-',
+]);
+
 // Local expressions stay in TLA+. Only scalar observations and a small
 // language of caller connectives are interpreted outside the checker.
 export function compileSeam(product) {
@@ -34,55 +51,120 @@ export function compileSeam(product) {
     !JSON.stringify(q).includes('Seam') && !Object.hasOwn(product.modules, 'SeamGraph'),
     'reserved name',
   );
-  const root = parseModule(product.modules[product.root]);
-  const parts = Object.keys(q.models).map((id, index) => ({
+  const bindings = instanceBindings.get(product);
+  requireSeam(bindings, 'missing participant metadata');
+  const parts = Array.from(bindings, ([id, binding], index) => ({
     id,
     index,
-    variables: root.variables.map(v => v.name).filter(x => x.startsWith(id + '_')),
+    binding,
     tests: [],
     actions: new Map(),
     initial: 'TRUE',
   }));
   const locals = Object.keys(q.state ?? {});
-  function owners(text) {
-    const tokens = text.match(/[A-Za-z]\w*!?/g) ?? [];
-    const found = parts.filter(p => tokens.some(t => t === p.id + '!' || t.startsWith(p.id + '_')));
-    if (tokens.some(t => locals.includes(t))) found.push(null);
-    return found;
+  const names = new Map();
+  function register(name, symbol) {
+    names.set(name, names.has(name) ? null : symbol);
+  }
+  for (const part of parts) {
+    const { state, names: qualified, operators } = part.binding;
+    for (const name of qualified.values()) register(name, { part, variable: state.includes(name) });
+    for (const [name, arity] of operators) register(part.id + '!' + name, { part, arity });
+  }
+  for (const name of locals) register(name, { part: null, variable: true });
+
+  // Attribute reads to exact declarations. An operator may close over
+  // additional state of its own instance even if it has no arguments.
+  function reads(root) {
+    const owners = new Set(),
+      primes = [];
+    let before = false;
+    function reference(name, arity, primed = false) {
+      const symbol = names.get(name);
+      requireSeam(symbol && (symbol.arity ?? 0) === arity, 'unresolved reference ' + name);
+      owners.add(symbol.part);
+      if (primed) requireSeam(symbol.variable && symbol.part, 'unsupported prime');
+      else if (symbol.variable || symbol.arity !== undefined) before = true;
+    }
+    function visit(node) {
+      switch (node.kind) {
+        case 'Number':
+        case 'String':
+          return;
+        case 'Identifier':
+          if (node.name !== 'TRUE' && node.name !== 'FALSE') reference(node.name, 0);
+          return;
+        case 'Prime':
+          requireSeam(node.expression.kind === 'Identifier', 'compound prime');
+          reference(node.expression.name, 0, true);
+          primes.push(node);
+          return;
+        case 'Apply':
+          if (!builtins.has(node.operator) || names.has(node.operator))
+            reference(node.operator, node.args.length);
+          node.args.forEach(visit);
+          return;
+        case 'And':
+        case 'Or':
+          node.operands.forEach(visit);
+          return;
+        case 'FunctionApplication':
+          visit(node.function);
+          node.args.forEach(visit);
+          return;
+        case 'FieldAccess':
+          visit(node.record);
+          return;
+        case 'If':
+          visit(node.condition);
+          visit(node.consequent);
+          visit(node.alternative);
+          return;
+        case 'Tuple':
+        case 'SetEnumeration':
+          node.elements.forEach(visit);
+          return;
+        default:
+          requireSeam(false, 'unsupported scope or expression ' + node.kind);
+      }
+    }
+    visit(root);
+    return { ids: [...owners], primes, before };
   }
   function syntax(text) {
     requireSeam(!/[\r\n]|\\\*|\(\*/.test(text), 'multiline expression or comment');
     const line = 'Value == (' + text + ')';
     const unit = parseModule('---- MODULE SeamTerm ----\n' + line + '\n====');
-    const read = node => {
+    function span(node) {
       const r = node.location.range;
       requireSeam(r?.start.line === 2 && r.end.line === 2, 'expression range');
-      return line.slice(r.start.column - 1, r.end.column);
-    };
+      return [r.start.column - 1, r.end.column];
+    }
+    // Preserve the caller's TLA+ for local evaluation. Replace only AST
+    // Prime nodes with the corresponding variable in a target observation.
+    function read(node, primes = []) {
+      let [start, end] = span(node),
+        term = '';
+      for (const prime of primes) {
+        const [a, b] = span(prime);
+        requireSeam(a >= start && b <= end, 'overlapping expressions');
+        term += line.slice(start, a) + prime.expression.name;
+        start = b;
+      }
+      return term + line.slice(start, end);
+    }
     return { body: unit.definitions[0].body, read };
   }
+  const owners = text => reads(syntax(text).body).ids;
   function expression(text, action = false) {
     const { body, read } = syntax(text);
     function compile(node) {
-      const term = read(node);
-      const ids = owners(term);
+      const { ids, primes, before } = reads(node);
       if (ids.length === 1 && ids[0]) {
         const part = ids[0];
-        let probe = term;
-        const after = term.includes("'");
-        if (after) {
-          requireSeam(action && !/!|"|\bUNCHANGED\b/.test(term), 'mixed action expression');
-          const stripped = term.replace(/\b([A-Za-z]\w*)'/g, (_, v) => {
-            requireSeam(part.variables.includes(v), 'unsupported prime');
-            return '';
-          });
-          requireSeam(
-            !stripped.includes("'") &&
-              !part.variables.some(v => stripped.match(/\w+/g)?.includes(v)),
-            'mixed before and after',
-          );
-          probe = term.replaceAll("'", '');
-        }
+        const after = primes.length > 0;
+        requireSeam(!after || (action && !before), 'mixed before and after');
+        const probe = read(node, primes);
         if (!part.tests.includes(probe)) part.tests.push(probe);
         const slot = part.tests.indexOf(probe);
         const get = (s, t) => (after ? t : s).at[part.index].values[slot];
@@ -174,7 +256,12 @@ export function compileSeam(product) {
   }
   const state = Object.fromEntries(
     entries(q.state).map(([k, v]) => {
-      requireSeam(/^(?:TRUE|FALSE|\d+)$/.test(v), 'caller initialization');
+      const { body } = syntax(v);
+      requireSeam(
+        body.kind === 'Number' ||
+          (body.kind === 'Identifier' && ['TRUE', 'FALSE'].includes(body.name)),
+        'caller initialization',
+      );
       return [k, expression(v)()];
     }),
   );

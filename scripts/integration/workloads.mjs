@@ -46,7 +46,7 @@ export function broadcast(n = 5) {
   };
   for (const id of ids) {
     x.models[id] = 'LaneSelection';
-    x.steps.Broadcast.advance[id] = '\\E c \\in ' + id + '!Classes : ' + id + '!Request(c)';
+    x.steps.Broadcast.advance[id] = id + '_pending \\subseteq ' + id + "_pending'";
     x.steps['Take' + id] = {
       when: id + '_pending # {}',
       advance: { [id]: id + '!Select(' + id + '_pending, {})' },

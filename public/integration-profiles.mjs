@@ -3,6 +3,9 @@ import { parseConfig, parseModule } from 'tla-ts';
 import { model, modelCatalogue, root } from '../scripts/model/assets.mjs';
 import { read } from '../scripts/specs.mjs';
 
+// Retain bindings only for the lifetime of the exact built product.
+export const instanceBindings = new WeakMap();
+
 export function profile(key) {
   const asset = model(key);
   if (asset.path.endsWith('.cfg')) return asset;
@@ -97,6 +100,11 @@ export function machine(asset, sources, parsed) {
     name,
     variables,
     constants,
+    operators: units.flatMap(m =>
+      m.definitions
+        .filter(d => !d.isLocal && d.kind === 'Operator')
+        .map(d => [d.name, d.params.length]),
+    ),
     cfg,
     configuration,
     properties,

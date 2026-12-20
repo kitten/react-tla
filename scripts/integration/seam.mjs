@@ -152,12 +152,12 @@ function explore(c, required) {
   return { locations: seen.size, transitions, reached: required.filter(label => hit.has(label)) };
 }
 
-export function seamProduct(product, execute = check) {
+export async function seamProduct(product, execute = check, options) {
   const participants = {};
   try {
     const c = compileSeam(product);
     for (const part of c.parts) {
-      const extracted = extract(product, part, execute);
+      const extracted = await extract(product, part, execute, options);
       participants[part.id] = extracted.counts;
       Object.assign(part, extracted);
     }

@@ -1,4 +1,4 @@
-import { compareSeam } from './integration/engines.mjs';
+import { queueSeam } from './integration/engines.mjs';
 import { seamProduct } from './integration/seam.mjs';
 import { expect, test, vi } from 'vitest';
 import { check } from 'everystate';
@@ -10,7 +10,7 @@ import * as specs from './specs.mjs';
 function checkBoth(request) {
   const product = buildIntegration(request);
   const oracle = checkProduct(product, check);
-  compareSeam(product, oracle);
+  queueSeam(product, oracle);
   const reduced = reducedProduct(product);
   expect(reduced.decision).toEqual(decision(oracle));
   return reduced;

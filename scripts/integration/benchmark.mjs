@@ -8,10 +8,10 @@ import { decision, reducedProduct } from './reduction.mjs';
 import { broadcast, fanout } from './workloads.mjs';
 import { seamProduct } from './seam.mjs';
 
-function measure(product, run, engine) {
+async function measure(product, run, engine) {
   const searches = [];
   const start = performance.now();
-  const outcome = run(product, input => {
+  const outcome = await run(product, input => {
     const checked = engine(input);
     const { generated, distinct, depth, status } = checked.result;
     searches.push({ generated, distinct, depth, status });
@@ -59,7 +59,7 @@ for (const [name, request] of Object.entries({
       ...(name === 'broadcast' ? {} : { view: reducedProduct }),
       seam: seamProduct,
     })) {
-      const { outcome, searches, ms } = measure(product, run, engine);
+      const { outcome, searches, ms } = await measure(product, run, engine);
       const { mode, decision: verdict } = outcome;
       const fallback = path === 'seam' && ['gestureFlight', 'preemption'].includes(name);
       equal(mode, fallback ? 'oracle' : path, outcome.reason);
@@ -71,7 +71,7 @@ for (const [name, request] of Object.entries({
         path === 'direct'
           ? 1 + product.runs.length
           : mode === 'seam'
-            ? Object.keys(product.profiles).length
+            ? 3 * Object.keys(product.profiles).length
             : 1,
       );
       comparison[path] ??= searches;
