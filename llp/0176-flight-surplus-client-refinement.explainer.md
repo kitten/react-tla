@@ -446,10 +446,11 @@ also the framing predicates, the transport steps and the goal. A
 changed pin stops the run before any proof.
 
 The live module does not take these operators by `INSTANCE`, as
-`FlightRecordReturnDemand` does in B6. The distinction affects every model
-that extends `FlightIteratorHintsFlush`, including the models and mutants
-covered by seven shell check scripts. The everystate runner evaluation left some checks
-inconclusive at its limits of 5 to 10 minutes.
+`FlightRecordReturnDemand` does in B6. Switching to `INSTANCE` would
+affect every model that extends `FlightIteratorHintsFlush`, including
+the models and mutants covered by seven shell check scripts. The
+everystate runner evaluation left some checks inconclusive at its
+limits of 5 to 10 minutes.
 
 **The transport step premise.** `FlightEntryTransportLive` extends the
 live module. With `NSub`, the number of regular entries in

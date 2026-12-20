@@ -49,9 +49,8 @@ and reason. A skip cannot consume an allow-list entry. A full run reports malfor
 fixture exception IDs even if no check used them.
 
 A fixture exception ID names the leaf, fixture, build source, build mode,
-and host mode. A
-fixture allowance with a specific finding requires both that finding
-and its cited ruling on the failure row. A generated update-queue
+and host mode. A fixture allowance with a specific finding requires both
+that finding and its cited ruling on the failure row. A generated update-queue
 allowance instead names its ruling and lists the exact minimized words
 and counter positions for each build and host variant it covers.
 The surplus-read failure, late-pipe failure, R-093 and R-096 Flight failure rows each need to appear

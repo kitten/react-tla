@@ -15,9 +15,9 @@ for renderers that do not retain delivery history
 [LLP 0111](0111-flight-quiescent-render.explainer.md) gives the abstract
 rule (B1–B4), the R-088 primary tree (B5) and the two-position
 program used in B50 (B6).
-Item 5 in the
-[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
-calls for lifting each covered row to the final tree.
+Under these conditions, it remains open whether equal completed decoded
+observations imply equal final trees for every covered row of the
+[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix).
 
 This LLP describes the proposed lift using production source at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, the historical evidence

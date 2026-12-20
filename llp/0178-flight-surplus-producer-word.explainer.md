@@ -233,20 +233,24 @@ The B5 map does not need `PBefore`, `Units`, `ChunkCount`, `SumBytes`,
 `Word` or `ChunkBytes`. It needs only the layout facts of B5, and those
 need an induction over items.
 
-**Proposed decomposition.** This decomposition remains unproved.
+**Open proof obligations.** The proposed decomposition assumes a
+separate module containing the recursion-free part of `FlightYieldJobs`
+(`IsRec`, `P`, `Row` and the constant assumptions) with no `RECURSIVE`
+declaration. It also assumes that the producer of each composition
+stores the job ordinal and position inside the block as state, as the
+job steps `Yield` and `Return` of `FlightYieldCertificate` already do.
+The producer module in this decomposition has no `FiniteSets` and no
+`RECURSIVE` declaration.
 
-1. A separate module would contain the recursion-free part of `FlightYieldJobs`
-   (`IsRec`, `P`, `Row` and the constant assumptions), with no
-   `RECURSIVE` declaration.
-2. The producer of each composition would carry the job ordinal and the
-   position inside the block as state, as the job steps `Yield` and
-   `Return` of `FlightYieldCertificate` already do, in a module with
-   no `FiniteSets` and no `RECURSIVE` declaration. Then the layout
-   facts of B5 would become a step invariant, proved by PTL step induction
-   as in B2, with no induction over items.
-3. Each push of that module would need a proof that it is one step of B1. The
-   live `EStart` layout must equal the module’s layout, under a bounded
-   check or by induction. LLP 0179 B2 uses an induction rule of the port.
+The layout and refinement obligations remain open under these assumptions.
+
+- The layout facts of B5 must hold as a step invariant by PTL step
+  induction as in B2, without induction over items.
+- Each push of the producer module must be one step of B1.
+- The live `EStart` layout must equal the producer module’s layout.
+  A bounded check establishes equality only within its bound. The
+  alternative is a proof by induction. LLP 0179 B2 uses an induction
+  rule of the port.
 
 The read order of B5 remains a separate decomposition obligation.
 
