@@ -419,6 +419,9 @@ test('explain separates bare file and archive citations from commands', async ()
   }
   expect(cited('0102#b8', 'LLP file')).toContain('harness/flight/flight-stream-successor.mjs');
   expect(cited('0102#b8', 'LLP command')).toContain('pnpm exec sh scripts/model/controls/check-ordered-sequence.sh');
+  const commitErrors = cited('0477#b1', 'LLP command');
+  expect(commitErrors).toContain('react-tla check --only CommitErrors');
+  expect(commitErrors).toContain('pnpm exec vitest run tree/l2/reconciler/commit-errors.test.mjs');
   expect(cited('0149#b14', 'Historical script').match(/Flight case: /g)).toHaveLength(4);
   expect(cited('0149#b14', 'LLP command')).not.toMatch(/check-flight-|publication-block\.sh/);
 });

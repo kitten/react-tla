@@ -94,7 +94,7 @@ const evidencePaths = [
 
 function evidenceLocations(file, text, mentions) {
   const commands = [], files = [], historical = [], revisions = new Map(), links = new Set();
-  const command = /\b(?:pnpm|(?:node|sh|bash) [\w./$"-]+\.(?:mjs|sh|js)|git (?:archive|worktree|show|checkout)|REACT_TLA_ENGINE=|NODE_ENV=)\b/;
+  const command = /\b(?:pnpm|react-tla (?:check|compare-flight|conformance|explain|find)|(?:node|sh|bash) [\w./$"-]+\.(?:mjs|sh|js)|git (?:archive|worktree|show|checkout)|REACT_TLA_ENGINE=|NODE_ENV=)\b/;
   let start;
   for (const [i, line] of text.entries()) {
     if (/^\s*```sh\s*$/.test(line)) start = i + 1;
