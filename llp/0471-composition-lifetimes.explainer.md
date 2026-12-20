@@ -9,14 +9,13 @@
 Capture scripts and Vitest checks in this LLP run in the source checkout.
 The package contains the models and their configurations.
 
-Pair assessment asks for a shared-use
-claim for each measured pair in the [assessment](0459-composition-assessment.guide.md)
+Each shared-use claim applies to one measured pair in the [assessment](0459-composition-assessment.guide.md)
 and [inventory](composition/pairs.tsv). The claims here concern a single
 retained parent and completed operations, with explicit mutation and layout
 observations where specified. The joint checks use synthetic callers. The
 conditional arguments apply when the consumer can supply the indicated
 observations from one execution with a faithful adapter.
-[joint profiles and exact matching](0458-joint-profiles.guide.md) continue to govern public
+The rules for [joint profiles and exact matching](0458-joint-profiles.guide.md) continue to govern public
 admission and automatic discharge.
 
 ## Behaviour
@@ -372,7 +371,9 @@ For no-window and `missed` observations the dispatcher has no reservation
 to consume. The direct operators consume the actual logs and value
 tokens, whereas the strict explorer samples one or three entries per
 phase and one or two values. Keep the callback and follow-up order; a
-matching occurrence count alone transfers no bound. The next-offer
+matching occurrence count alone transfers no bound.
+
+The next-offer
 property is safety. An eventual seen update requires continued readiness
 and weak fairness of the owned, continuously enabled update service
 after replay, plus its commit-phase service.

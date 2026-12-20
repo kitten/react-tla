@@ -6,9 +6,10 @@
 
 ## Checker comparison
 
-Keep everystate 0.4.13 as the only checker. Use tla-ts 0.0.22 for generation.
-Remove the Java path. Keep React at bd1b10d8245dafb4aa78bd459ea546464fd0faa0
-and release 19.3.1. This comparison was made against fe71933c before migration.
+The workspace uses everystate 0.4.13 as its sole checker and tla-ts 0.0.22
+for generation. The policy excludes the Java checker path. The comparison
+against fe71933c predates the migration. The workspace retains React at
+bd1b10d8245dafb4aa78bd459ea546464fd0faa0 and release 19.3.1.
 
 | One worker, sums of elapsed seconds | Cases | everystate | tla-ts | Agreement |
 |---|---:|---:|---:|---|

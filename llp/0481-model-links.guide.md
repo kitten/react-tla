@@ -6,9 +6,9 @@
 
 ## Five ways to use the package
 
-This review translates LLP 0000, LLP 0002 and the consumer decisions in
-LLP 0003 into five practical tests. Start in an installed package. For
-source comparisons, use the prepared workspace described in LLP 0001.
+Start the five tests below in an installed package. They apply LLP 0000,
+LLP 0002 and the consumer decisions in LLP 0003. For source comparisons,
+use the prepared workspace described in LLP 0001.
 
 | Task | First step | Where the evidence stops |
 |---|---|---|
@@ -18,12 +18,11 @@ source comparisons, use the prepared workspace described in LLP 0001.
 | Compose a library | `pnpm exec react-tla explain SelectorStore#FreshSelection`, then [the two-reader example](0329-library-selector-store.explainer.md) | Audit the boundary and supply every premise. Captures test individual words. |
 | Evaluate a rewrite | `pnpm exec react-tla explain UpdateQueueRefinement#RefinesPublicContract` | Match initial states, step mapping, bounds and progress. A failing mutant tests sensitivity only. |
 
-The comparison point was graphql-tla at b74c41c1, especially its route
-from a fixture through an adapter to checks and reference evidence.
-Here a concrete word goes through a harness or adapter to a trace profile.
-A checked property leads back to its LLP, premises, negative controls and
-reproduction command. The missing link was a way to follow the adjacent
-models and distinguish an import from a usable caller.
+As in graphql-tla at b74c41c1, where fixtures pass through adapters to checks
+and reference evidence, a concrete word here passes through a harness or
+adapter to a trace profile. A checked property leads back to its LLP,
+premises, negative controls and reproduction command. Follow adjacent model
+links to distinguish immediate imports from callers you can use.
 
 ## Following a property
 

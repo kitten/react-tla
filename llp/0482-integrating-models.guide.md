@@ -570,8 +570,10 @@ fall by the number of self-loops seen by the callbacks. For each action
 except the last, repeat its disjunct in the local next relation. This
 keeps reachability fixed and increases the generated count by that
 action's transition count. The total determines the remaining count.
-Each must match the callbacks for that label. A private failure
-may be impossible jointly, so it always requires a full product check.
+Each must match the callbacks for that label.
+
+A private failure may be impossible jointly, so it always requires a full
+product check.
 Agreement of counts alone cannot establish that two graphs have identical
 labelled edges. The independent direct product remains the reference for
 the full decision and all traces.

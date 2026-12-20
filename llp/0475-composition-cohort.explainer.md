@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-This addresses PT, PV, QV and RT from [the pair assessment assessment](0459-composition-assessment.guide.md) in one finite caller. Scheduler guarantee/weak fairness, joint profiles and exact matching retain their existing scopes.
+This addresses PT, PV, QV and RT from [the pair assessment](0459-composition-assessment.guide.md) in one finite caller. Scheduler guarantee/weak fairness, joint profiles and exact matching retain their existing scopes.
 
 | Pair | Discharge | Evidence |
 | --- | --- | --- |
@@ -233,7 +233,7 @@ React traces inferred from the leaf explorers.
 
 ## Rulings
 
-This evidence addresses pair assessment for the exact finite caller. joint profiles and exact matching govern
+This evidence addresses pair assessment for the exact finite caller. Joint profiles and exact matching govern
 the promoted environments and the audit. Applying these pair checks to a
 React execution requires an independent correspondence for scope and
 class selection, issue and cut boundaries, ownership and completion,

@@ -6,8 +6,7 @@
 
 ## What a row establishes
 
-Pair assessment concerns the claims in the
-[assessment](0459-composition-assessment.guide.md). A pair ID selects **both**
+A pair ID in the [assessment](0459-composition-assessment.guide.md) selects **both**
 rows in its contract key, both residual input columns of the
 [matrix](composition/pairs.tsv), and the bridge in its disposition below
 or in the cited family. A row proves safety for that caller. It gives no

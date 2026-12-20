@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-Discharge these pair assessment pair
-obligations from the [assessment](0459-composition-assessment.guide.md) and its
+Discharge the pair obligations from the [assessment](0459-composition-assessment.guide.md) and its
 [pair inventory](composition/pairs.tsv) for the mappings below. The arguments
 are proofs about the stated action projections. The joint checks explore one
 abstract caller under two finite configurations. A consumer must establish
@@ -168,8 +167,7 @@ render set selected by the current allocation order through `Next`. `BailoutOffe
 can open a skipped sync parent visit, including with deferred hook work
 pending.
 
-The checked specification admits stuttering. For conditional progress
-under conditional progress and weak fairness, assume
+The checked specification admits stuttering. Progress is conditional on
 weak fairness of placement, reservation and resolution while enabled,
 immediate turns without a clock gate or suspension, finite input arrivals,
 delivery of any store change for which work is promised and eventual

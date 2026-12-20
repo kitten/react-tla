@@ -20,9 +20,7 @@ modules and declarations under `src/`. Both the command paths and the formatter
 allow-list limit writes. This preserves model syntax, generated output,
 quoted evidence, fixtures and prose. The installed CLI omits this suite.
 
-The first lint pass checked 978 files against 96 rules. Of 54 diagnostics,
-13 were redundant imports, bindings, escapes or copies. The remaining
-41 have file-specific exceptions in the checkout’s `.oxlintrc.json`.
+The checkout’s `.oxlintrc.json` records 41 file-specific exceptions.
 
 | Count | Reason for keeping the construct |
 | ---: | --- |
@@ -194,14 +192,16 @@ reproduce the [trace profiles](../0004-conformance-and-verification.explainer.md
 The gate checks API coverage and strict report drift. Run the focused
 suites separately to exercise the runtime fixtures and their controls.
 
+Build React first, then Flight and DevTools. Repeat both partial builds
+after rebuilding React.
+
 ```sh
 pnpm build devtools
 pnpm check devtools-all
 pnpm check flight-traces
 ```
 
-Build React first, then Flight and DevTools. Repeat both partial builds
-after rebuilding React. The DevTools build supplies the browser Flight
+The DevTools build supplies the browser Flight
 renderer used by backend attachment. The socket and launcher fixtures
 use local loopback ports. The add-on sweep includes `pnpm check devtools`
 for the hook and debug labels, plus the individual integration suites.

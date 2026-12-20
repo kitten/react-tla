@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-This is the second-wave attempt work for pair assessment
-and the seven measured pairs in the [assessment](0459-composition-assessment.guide.md)
+The seven measured pairs come from the [assessment](0459-composition-assessment.guide.md)
 and [pair inventory](composition/pairs.tsv). The two finite callers reuse the
 component contracts. Source reading at the [React pin](../react.sha) and
 selected mutation-host observations on that pin and React 19.3.1 justify the
@@ -343,13 +342,13 @@ with the credit limited to the configured callers as in
 source observations below show the named order and outcomes for the tested
 programs. They do not establish all permitted schedules or new trace-template
 coverage under [R-129](0004-conformance-and-verification.explainer.md#r-129).
-[joint profiles and exact matching](0458-joint-profiles.guide.md) remain in force.
+The rules for [joint profiles and exact matching](0458-joint-profiles.guide.md) remain in force.
 
 The broader assessment residuals are source correspondence for arbitrary
 bailout and resumed/suspended unit shapes, changing selected batches and
 their rebases, longer retirement histories, more ref/effect slots, multiple or
 reentrant writes and generalized scheduler/paint service. None is discharged
-by either finite caller. This wave has no unresolved row at the stated
+by either finite caller. All seven measured rows close at the stated
 profile bounds.
 
 ## Verification and completion

@@ -239,7 +239,9 @@ within the stated cutoff or checked bounds.
   since staging is optional. Thus weak fairness cannot mask a finite
   safety counterexample. Rename the retained indices. Pad to two
   with an idle bystander if necessary. Thus three ports suffice for
-  these local safety tests. This argument uses the explicit single-owner
+  these local safety tests.
+
+  This width argument uses the explicit single-owner
   or pointwise updates and absence of cardinality, ordering or majority
   tests in those updates. A new action using the fourth position or the
   total cohort size would require a new reduction. For B5 use the direct

@@ -6,9 +6,8 @@
 
 ## Intent and status
 
-This pair assessment lane closes fourteen
-[measured pair claims](0459-composition-assessment.guide.md#pair-key) for the
-conditional observations below. Each claim binds the two projections to one
+The fourteen [measured pair claims](0459-composition-assessment.guide.md#pair-key)
+close under the observation conditions below. Each claim binds the two projections to one
 execution. The arguments use ordinary host nodes in one client mutation root.
 The joint profiles check a bounded caller with one Suspense boundary position,
 one primary component and one fallback host at a time. The joint profiles have
@@ -159,7 +158,9 @@ layout lifecycle or resource status.
 **ES and EV.** Use one fixed layout slot on the primary, with ordinary
 dependency comparison and no StrictMode replay. Attach the slot's effect instance to the maximal *connected*
 interval of the primary. The primary lifetime is maintained independently
-by S/V. In a visible interval, ordinary mount starts the slot, update
+by S/V.
+
+In a visible interval, ordinary mount starts the slot, update
 with equal deps leaves it installed, and changed deps clean before setup.
 These are the installed bit and dependency comparisons consumed by
 `Effects.Mount` and `Effects.Update`. An effective Suspense hide
@@ -174,11 +175,13 @@ Never re-enter an Effects instance at its terminal stage. Failed
 attempts and marker-only previews with no primary effect work stutter on
 this projection. An ordinary primary effect update that does publish with
 content uses its own installed dependency comparison at that same cut.
+
 For a passive slot with stable deps, admit the direct Suspense Offscreen
 path on which the passive connection bit stays set during fallback. The
 passive disconnect traversal explicitly bypasses this parent tag at the
-cited React revision. Read that topology and bit independently. Project
-the passive slot to its own E instance, mounted once with the primary
+cited React revision. Read that topology and bit independently.
+
+Project the passive slot to its own E instance, mounted once with the primary
 and stuttering on hide/reveal with no dependency churn. On true deletion
 project its own unmount and service its cleanup once. Closing the empty
 passive phase of the layout-only instance privately does not discharge
@@ -408,7 +411,7 @@ mount policies below, with no overflow-pruning state constraint.
 
 ## Rulings
 
-Pair assessment evidence is scoped to these mapped callers. joint profiles and exact matching
+Pair assessment evidence is scoped to these mapped callers. Joint profiles and exact matching
 continue to govern public joint guarantees and exact-match audit
 discharge. These claims keep the audit notice. Unsupported React
 shapes require their own projection and evidence for any later

@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-These conditional closures cover ten pairs in the [pair assessment assessment](0459-composition-assessment.guide.md) and its [pair inventory](composition/pairs.tsv). A frame means one publication, even while a retained child is hidden. A drained callback log belongs to that same frame. Applying these abstract caller checks to a React trace requires the frame, identity, callback and input bindings below and the applicable leaf correspondence. joint profiles and exact matching retain their exact-group scope.
+These conditional closures cover ten pairs in the [pair assessment](0459-composition-assessment.guide.md) and its [pair inventory](composition/pairs.tsv). A frame means one publication, even while a retained child is hidden. A drained callback log belongs to that same frame. Applying these abstract caller checks to a React trace requires the frame, identity, callback and input bindings below and the applicable leaf correspondence. Joint profiles and exact matching retain their exact-group scope.
 
 | Pair | Closure | Evidence |
 |---|---|---|
@@ -67,7 +67,7 @@ TLA tree/l2/composition-edges/VisibilityCommit.tla#ReplaySeparated
 
 ### B6: Every outstanding visibility turn has a successor
 
-The enabledness invariant covers the workflow through paint, including rearming after passive cleanup when another ticket remains. Under conditional progress and weak fairness, weak fairness of nonstuttering `Next` suffices for this finite caller if completion is required. The rank first counts remaining Begin actions. At fixed commit count, mutation, layout, optional passive and replay, paint, optional rearm and place move forward in that order. The checked enabledness and decreasing rank give a terminal fair extension and rule out an endlessly stalled suffix under that premise. No fairness selects a future mode word or forces a reveal. For AE, AF, AI and AW, this services an admitted edge, attachment, phase and log respectively. For AK it services an admitted replay and carries no next-operation or external-store liveness claim.
+The enabledness invariant covers the workflow through paint, including rearming after passive cleanup when another ticket remains. Weak fairness of nonstuttering `Next` suffices for this finite caller if completion is required. The rank first counts remaining Begin actions. At fixed commit count, mutation, layout, optional passive and replay, paint, optional rearm and place move forward in that order. The checked enabledness and decreasing rank give a terminal fair extension and rule out an endlessly stalled suffix under that premise. No fairness selects a future mode word or forces a reveal. For AE, AF, AI and AW, this services an admitted edge, attachment, phase and log respectively. For AK it services an admitted replay and carries no next-operation or external-store liveness claim.
 
 TLA tree/l2/composition-edges/VisibilityCommit.tla#VisibilityTurnEnabled
 
