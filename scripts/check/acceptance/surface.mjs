@@ -47,6 +47,7 @@ function technical(file, line) {
 
 export function references(file, text) {
   const hits = [];
+  const lines = text.split('\n');
   const inspect = (line, number) => {
     for (const [kind, pattern] of [['decision', decision], ['planning', planning], ['retired instruction', retired]]) {
       for (const [token] of line.matchAll(pattern)) {
@@ -56,7 +57,11 @@ export function references(file, text) {
     }
   };
   inspect(file, 0);
-  for (const [i,line] of text.split('\n').entries()) inspect(technical(file,line), i+1);
+  for (const [i,line] of lines.entries()) {
+    // Give the round-trip exception its next word across a Markdown soft break.
+    const wrapped = /\bround\s*$/i.test(line) && /^\s*trips?\b/i.test(lines[i+1] ?? '');
+    inspect(technical(file,wrapped ? line.trimEnd() + ' trip' : line), i+1);
+  }
   return hits;
 }
 

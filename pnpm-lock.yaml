@@ -183,6 +183,8 @@ settings:
 
 packageExtensionsChecksum: sha256-VmxPKVQSSfdDtR48o1mPiGsVXiVmhYZdiF48XkSFwfc=
 
+pnpmfileChecksum: sha256-wqo+8wpFBhWRPwfQBtKGq3vZpdQeYekh7xZVfXGsnDM=
+
 importers:
 
   .:

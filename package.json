@@ -167,7 +167,7 @@
     "!tree/**/*.test.mjs"
   ],
   "scripts": {
-    "prepack": "node scripts/package/prepack.mjs",
+    "prepack": "exec node scripts/package/prepack.mjs",
     "build": "sh scripts/build/run.sh",
     "flight": "node conformance/flight/run.mjs",
     "check": "node scripts/check/run.mjs",

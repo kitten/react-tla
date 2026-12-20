@@ -4,10 +4,14 @@ import { join } from 'node:path';
 
 const sha40 = /^[0-9a-f]{40}$/;
 
+export function checkoutGit(repoRoot, ...args) {
+  // Inherited repository, index and object-store overrides can redirect even git -C.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  return execFileSync('git', args, { cwd: repoRoot, env, encoding: 'utf8' });
+}
+
 export function headRevision(repoRoot) {
-  const revision = execFileSync('git', ['rev-parse', '--verify', 'HEAD'], {
-    cwd: repoRoot, encoding: 'utf8',
-  }).trim();
+  const revision = checkoutGit(repoRoot, 'rev-parse', '--verify', 'HEAD').trim();
   if (!sha40.test(revision)) throw new Error('HEAD is not a 40-character revision');
   return revision;
 }

@@ -2,10 +2,11 @@ import { checkCoverage } from '../../scripts/check/acceptance/compatibility.mjs'
 import { packedSurface } from '../../scripts/check/acceptance/surface.mjs';
 import { checkLinks } from '../../src/reference/verification/links.mjs';
 import { verifyModelCensus } from '../../scripts/check/package/census.mjs';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative } from 'node:path';
+import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { checkerCommand, checkModule, checkModuleAsync } from '../../src/checker/checker.mjs';
 import { headRevision, writeRevisionStamp } from '../../scripts/package/pack-stamp.mjs';
@@ -383,10 +384,10 @@ test('a checker signal cannot turn a partial violation into a witness', async ()
   await expect(checkModuleAsync('M.tla', 'M.cfg', root)).rejects.toThrow(diagnostic);
 });
 
-test('direct and temporary packs identify the clean source commit without changing the checkout', () => {
+test('direct and temporary packs identify the clean source commit without changing the checkout', async () => {
   const checkout = join(root, 'checkout');
   mkdirSync(checkout);
-  for (const file of ['.gitignore', '.gitattributes', 'package.json', 'react-tla.sha', 'scripts/package']) {
+  for (const file of ['.gitignore', '.gitattributes', '.pnpmfile.cjs', 'package.json', 'react-tla.sha', 'scripts/package']) {
     cpSync(new URL('../../' + file, import.meta.url), join(checkout, file), { recursive: true });
   }
   const env = { ...process.env, TMPDIR: root };
@@ -397,7 +398,9 @@ test('direct and temporary packs identify the clean source commit without changi
   const manifest = JSON.parse(read(join(checkout, 'package.json')));
   const stamp = join(checkout, 'react-tla.sha');
   const original = read(stamp);
-  const pack = () => spawnSync('pnpm', ['pack', '--dry-run'], { cwd: checkout, encoding: 'utf8', env });
+  const pack = overrides => spawnSync('pnpm', ['pack', '--dry-run'], {
+    cwd: checkout, encoding: 'utf8', env: { ...env, ...overrides },
+  });
   const unstamped = pack();
   expect(unstamped.status).not.toBe(0);
   expect(unstamped.stdout + unstamped.stderr).toContain('40-character revision');
@@ -405,12 +408,35 @@ test('direct and temporary packs identify the clean source commit without changi
   git('init', '-q');
   git('add', '.');
   git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'fixture');
+  const other = join(root, 'other');
+  git('clone', '-q', checkout, other);
+  const overrides = {
+    GIT_DIR: join(other, '.git'), GIT_WORK_TREE: other,
+    GIT_INDEX_FILE: join(other, '.git/index'), GIT_COMMON_DIR: join(other, '.git'),
+  };
+  writeFileSync(join(checkout, 'README.md'), 'local revision');
+  git('add', 'README.md');
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'local');
   const head = headRevision(checkout);
-  run('pnpm', ['pack']);
+  execFileSync('pnpm', ['pack'], { cwd: checkout, env: { ...env, ...overrides } });
+  const stageManifest = join(checkout, manifest.publishConfig.directory, 'package.json');
+  expect(existsSync(stageManifest)).toBe(false);
+  const disabled = { PNPM_CONFIG_IGNORE_SCRIPTS: 'true' };
+  expect(pack(disabled).status).not.toBe(0);
+  // An old or interrupted pack might have left a valid manifest behind.
+  cpSync(join(checkout, 'package.json'), stageManifest);
+  const stale = pack(disabled);
+  expect(stale.status).not.toBe(0);
+  expect(stale.stdout + stale.stderr).toContain('fresh stage');
+  expect(pack().status).toBe(0);
+  expect(existsSync(stageManifest)).toBe(false);
   const direct = join(checkout, manifest.publishConfig.directory, manifest.name + '-' + manifest.version + '.tgz');
   const staged = run(process.execPath, ['scripts/package/staged-pack.mjs']);
-  for (const file of [direct, staged]) {
+  const concurrent = [join(root, 'one.tgz'), join(root, 'two.tgz')];
+  await Promise.all(concurrent.map(file => promisify(execFile)('pnpm', ['pack', '--out', file], { cwd: checkout, env })));
+  for (const file of [direct, staged, ...concurrent]) {
     expect(run('tar', ['-xOf', file, 'package/react-tla.sha'])).toBe(head);
+    expect(run('tar', ['-xOf', file, 'package/README.md'])).toBe('local revision');
     const pkg = JSON.parse(run('tar', ['-xOf', file, 'package/package.json']));
     for (const field of ['name', 'version', 'description', 'keywords', 'repository', 'license']) {
       expect(pkg).toHaveProperty(field, manifest[field]);
@@ -421,7 +447,7 @@ test('direct and temporary packs identify the clean source commit without changi
   expect(read(stamp)).toBe(original);
   expect(git('status', '--porcelain')).toBe('');
   writeFileSync(join(checkout, 'README.md'), 'uncommitted change');
-  const dirty = pack();
+  const dirty = pack(overrides);
   expect(dirty.status).not.toBe(0);
   expect(dirty.stdout + dirty.stderr).toContain('clean checkout');
   expect(read(stamp)).toBe(original);
@@ -433,7 +459,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const staged = join(root, 'staged');
   mkdirSync(staged);
   for (const entry of [
-    'package.json', 'LICENSE', 'README.md', 'AGENTS.md', 'react-tla.sha', 'react.sha', 'react-native.sha',
+    '.pnpmfile.cjs', 'package.json', 'LICENSE', 'README.md', 'AGENTS.md', 'react-tla.sha', 'react.sha', 'react-native.sha',
     'src', 'examples', 'skills', 'public', 'llp', 'conformance', 'harness', 'kit', 'scripts', 'test', 'tree',
   ]) {
     cpSync(join(repoRoot, entry), join(staged, entry), {

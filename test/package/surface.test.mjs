@@ -40,6 +40,16 @@ test('check names and all tracked contents including reports, tests and drafts',
   expect(procedures('llp/example.md','R-123, 0130#b8, $Q3 at ordinal 3.')).toEqual([]);
 });
 
+test('a wrapped round trip keeps neighbouring planning diagnostics on their own lines', () => {
+  for (const space of [' ', '\n', '  \r\n  ']) {
+    expect(procedures('README.md','server-action '+'round' + space + 'trips')).toEqual([]);
+  }
+  expect(procedures('README.md','server-action '+'round' + '\ntrip Q' + 99)).toEqual([
+    'README.md:2 remove decision reference Q' + 99,
+  ]);
+  expect(procedures('README.md','server-action '+'round' + '\nreview')).toHaveLength(1);
+});
+
 test('duplicate executables, dumps and allowance copies cannot shadow the primary inputs', () => {
   const files = { 'x.mjs':'one','y.mjs':'one','M.cfg':'SPECIFICATION X','N.cfg':'SPECIFICATION X',
     'x.log':'scratch', 'copy.json':'[{"id":"x","reason":"y","citation":"R-001"}]', empty:'' };

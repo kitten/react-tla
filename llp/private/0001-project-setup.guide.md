@@ -97,8 +97,11 @@ maintainer guides and tests.
 Run `pnpm pack` from a clean checkout. The prepack hook archives committed
 `HEAD` and stages its full revision and manifest version in `.react/pack/`.
 The tracked `react-tla.sha` stays unchanged. A source archive without Git
-metadata needs the full revision already expanded by Git. Keep lifecycle
-scripts enabled so pnpm refreshes the staging directory.
+metadata needs the full revision already expanded by Git. Use the pinned
+pnpm with lifecycle scripts and the workspace pnpmfile enabled. Each pack
+waits for the previous reader to exit. The packing hook checks that the
+stage belongs to this invocation and consumes its manifest even on dry
+runs, so a later command cannot reuse it with lifecycle scripts disabled.
 
 By default pnpm writes the tarball inside the staging directory. Use
 `--out` with an absolute path to choose a destination. The helper below
