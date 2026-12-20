@@ -14,13 +14,14 @@ minimize and triage discrepancies by hand rather than auto-filing upstream.
 
 ## Install as a package dependency
 
-Use Node 22+ and pnpm's isolated linker. In a project with a package
-manifest, install the supplied tarball and its required peers.
+Use Node 22+ in a project with a package manifest. Install the supplied
+tarball and its required peers. If `react-tla` isn't on your `PATH`, use
+`./node_modules/.bin/react-tla` for the commands below.
 
 ```sh
 pnpm add react-tla@file:/path/to/react-tla.tgz react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
-pnpm exec react-tla find
-pnpm exec react-tla explain useState --walk
+react-tla find
+react-tla explain useState --walk
 ```
 
 Use a separate project if your application needs different React versions.
@@ -43,8 +44,8 @@ Choose an [installed walkthrough](#installed-walkthroughs) or browse
 [renderer evidence](llp/0070-host-config-contracts.explainer.md#renderer-evidence),
 including [Fabric capabilities](llp/0424-fabric-compat.explainer.md#fabric-capabilities).
 
-After installing, try `pnpm exec react-tla explain useState` for an API or
-`pnpm exec react-tla explain SelectorStore#FreshSelection` for a library.
+After installing, try `react-tla explain useState` for an API or
+`react-tla explain SelectorStore#FreshSelection` for a library.
 [Follow the model links](llp/0481-model-links.guide.md) to reproduce an observation,
 check a fork or assess a rewrite. Property lookups show direct imports and
 callers. Internal profiles can be checked in place. Use the public catalogue
@@ -64,12 +65,13 @@ Use the conformance verdict to assess your own run.
 
 Record the full `react-tla` commit alongside the proof keys you rely on. The
 [React pin](react.sha) in that revision identifies the pinned React source;
-both revisions move independently. Use Node 22+ and the `pnpm` version in
-[package.json](package.json) with the default isolated linker.
+both revisions move independently. For source checkout work use the
+`pnpm` version in [package.json](package.json) with the default isolated linker.
 [Everystate 0.4.13](llp/0478-checker-choice.explainer.md) runs the checks.
-The CLI uses its native binary where supplied and the same engine through
-WebAssembly otherwise. Library trace replay uses WebAssembly. The repository's
-Vitest runner requires Node 22.12+, 24 or 26+ within its supported lines.
+Model checks through `checkModule`, including `replayStoreTrace`, use its
+native binary where supplied and WebAssembly otherwise. `replaySuspenseOutcomes`
+uses WebAssembly in a worker thread. The repository's Vitest runner
+requires Node 22.12+, 24 or 26+ within its supported lines.
 
 Trace replay reads the commit from a [package install](llp/0002-using-llp-in-react-tla.guide.md#install-the-checker)
 or from that staged stamp. Pass `reactTlaRevision` only when the install
@@ -313,7 +315,7 @@ progress or general joint guarantee.
 
 Use the [package manifest](package.json) for stable JavaScript entry points.
 The facades in `src/` expose the APIs. The `public/` directory holds TLA+
-contracts, environments and their catalogue. Parsing, composition and
+contracts, environments and the contract-only JSON catalogue. Parsing, composition and
 module helpers imported by an entry are implementation details. A path in
 `tree/` remains readable via the wildcard export. For runnable models and
 fixed inputs use `react-tla/models`. The [support file index](tree/support.tsv)
@@ -439,8 +441,11 @@ See [Follow an adapter session](llp/0002-using-llp-in-react-tla.guide.md#follow-
 [Test a patched npm react-reconciler](llp/0002-using-llp-in-react-tla.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter),
 and [Recheck library observations offline](llp/0002-using-llp-in-react-tla.guide.md#recheck-library-observations-offline).
 
-Pin builds, `--strict` without an adapter, `noop`, source-instrumented DOM/Fizz checks,
-`pnpm check libraries`, and `pnpm check gate` require a source checkout with
+On release, `--strict` needs built React when it generates `update-queue`
+checks without an adapter. The `strict-mode` leaf alone works with `--strict`
+without a build.
+`--source main`, `noop`, instrumented DOM/Fizz checks,
+`pnpm check libraries` and `pnpm check gate` require a source checkout with
 `pnpm build react` (Git, Corepack, and Java; see
 [Project setup](llp/0001-project-setup.guide.md#build-react)). A passing gate
 can include allowed `FAIL` rows. The stderr summary and JSON
