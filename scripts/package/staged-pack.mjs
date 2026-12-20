@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const output = mkdtempSync(join(tmpdir(), 'react-tla-pack-'));
-const tarball = join(output, 'react-tla.tgz');
+const tarball = join(output, '0no-co-react-tla.tgz');
 try {
   // Use the same prepack hook and manifest version as a direct pack.
   execFileSync('pnpm', ['pack', '--out', tarball], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });

@@ -9,7 +9,7 @@ test('the guide captures a passive increment, replays it and rejects a doubled f
   const guide = readFileSync(new URL('../llp/0484-adapters-and-replay.guide.md', import.meta.url), 'utf8');
   const input = guide.split('## Capture release commits\n')[1].split("<<'JS'\n")[1].split('\nJS\n')[0];
   const verifyOrigin = `
-    import { consumerVerdict } from 'react-tla'
+    import { consumerVerdict } from '@0no-co/react-tla'
     const { pristine, faults, accepted } = result.runs
     function grade(replay) {
       const verdict = consumerVerdict({

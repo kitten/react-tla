@@ -2,13 +2,13 @@ import {expect, test} from 'vitest';
 import {correspondence} from '../../src/checker/evidence.mjs';
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {auditPublicBoundary, checkModule, moduleIndex, moduleLibraries, stageProfile, tree, jointGroups, jointProfile, proofLookup, withScratch} from 'react-tla';
+import {auditPublicBoundary, checkModule, moduleIndex, moduleLibraries, stageProfile, tree, jointGroups, jointProfile, proofLookup, withScratch} from '@0no-co/react-tla';
 
 test('every public joint group and operator resolves with the same profile and premises', async () => {
   const lookup = await proofLookup();
   for (const name of Object.keys(jointGroups)) {
     const {path, operators, premises} = jointProfile(name);
-    expect(lookup(name)).toEqual(lookup('react-tla/tree/' + path + '.tla'));
+    expect(lookup(name)).toEqual(lookup('@0no-co/react-tla/tree/' + path + '.tla'));
     for (const op of operators) {
       const page = lookup(name + '#' + op);
       expect(page).toEqual(lookup('tree/' + path + '.tla#' + op));

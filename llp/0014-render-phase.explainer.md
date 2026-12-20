@@ -262,7 +262,7 @@ Run TLC on `RenderPhase.cfg`, `RenderPhaseContractChecked.cfg`,
 `RenderPhaseContractChecked.alt.cfg` as well. The alternate attempt-bound
 mutant hard-codes the primary cap, so it fails when the third attempt is
 incorrectly disabled.
-Run `node node_modules/react-tla/tree/l0/render-phase/checks.mjs`. Every checked property has a mutant in
+Run `node node_modules/@0no-co/react-tla/tree/l0/render-phase/checks.mjs`. Every checked property has a mutant in
 `renderPhase.mutants.mjs`. The host checker runs on the pinned build and on
 React 19.3.1, in development and production, with mutation and
 persistence hosts. Generated words use begin, complete, yield, unwind,

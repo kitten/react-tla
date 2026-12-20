@@ -2,7 +2,7 @@ import { queueSeam } from '../../scripts/integration/benchmarks/engines.mjs';
 import { createHash } from 'node:crypto';
 import { check } from 'everystate';
 import { expect, test } from 'vitest';
-import { buildIntegration, checkIntegration } from 'react-tla/integration';
+import { buildIntegration, checkIntegration } from '@0no-co/react-tla/integration';
 import { checkCombined, checkProduct } from '../../src/integration/integration-obligations.mjs';
 import { evidence } from '../../src/integration/integration-evidence.mjs';
 
@@ -212,7 +212,7 @@ test('concurrent public checks retain separate histories and validated graph ide
 });
 
 test('only the four integration functions are public', async () => {
-  expect(Object.keys(await import('react-tla/integration')).sort()).toEqual([
+  expect(Object.keys(await import('@0no-co/react-tla/integration')).sort()).toEqual([
     'buildIntegration',
     'checkIntegration',
     'integrationExamples',

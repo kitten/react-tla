@@ -10,7 +10,7 @@ test('matches tracked assets, aliases, dependencies and executable callers', () 
   const contents = new Set(modelCatalogue().map(row => 'package/' + row.path));
   contents.delete('package/conformance/runner-evaluation-everystate/InstanceInner.tla');
   expect(() => verifyModelCensus(root, contents)).toThrow();
-  expect(resolveModel('model:LaneObservation.tla')).toBe(resolveModel('react-tla/tree/l0/lanes/LaneObservation.tla'));
+  expect(resolveModel('model:LaneObservation.tla')).toBe(resolveModel('@0no-co/react-tla/tree/l0/lanes/LaneObservation.tla'));
   expect(resolveModel('tree/l4/flight-wire/FlightClientContract.tla')).toBe(resolveModel('FlightClientContract'));
   expect(findModels('FlightWireContract.tla')[0].admitted).toBe(false);
   expect(findModels('FlightWireContract.cfg')[0].properties).toContain('RoundTrip');

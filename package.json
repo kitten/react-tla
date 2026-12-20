@@ -1,5 +1,5 @@
 {
-  "name": "react-tla",
+  "name": "@0no-co/react-tla",
   "version": "0.0.0",
   "description": "Bounded TLA+ models, public contracts, and conformance checks for React behaviour.",
   "keywords": ["react", "tla+", "model-checking", "formal-verification", "conformance-testing"],
@@ -11,6 +11,7 @@
   "engines": { "node": ">=22" },
   "packageManager": "pnpm@12.30.1",
   "publishConfig": {
+    "access": "public",
     "directory": ".react/pack",
     "linkDirectory": false
   },

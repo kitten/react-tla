@@ -4,9 +4,9 @@ import {join} from 'node:path';
 import {
   auditPublicBoundary, captureReleaseTrace, checkModule, consumerVerdict,
   replayStoreTrace, stageProfile, withScratch,
-} from 'react-tla';
+} from '@0no-co/react-tla';
 
-const read = path => readFileSync(new URL(import.meta.resolve('react-tla/' + path)), 'utf8');
+const read = path => readFileSync(new URL(import.meta.resolve('@0no-co/react-tla/' + path)), 'utf8');
 const source = read('tree/l0/external-store/StorePublication.tla');
 const helpers = {
   'ExternalStoreContract.tla': read('contracts/external-store.tla'),

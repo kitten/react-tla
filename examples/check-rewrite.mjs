@@ -5,7 +5,7 @@ import {parseModule} from 'tla-ts';
 import {
   auditPublicBoundary, captureReleaseTrace, checkModule, modelVerdict, moduleIndex,
   moduleLibraries, mutantVerdict, stageProfile, stateCounts, tlaTraceValue, tree, withScratch,
-} from 'react-tla';
+} from '@0no-co/react-tla';
 
 // Each driver gets its own root. Keep the raw publications even for a drain-only comparison.
 function observe(coalesce) {

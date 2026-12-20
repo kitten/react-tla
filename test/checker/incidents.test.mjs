@@ -28,7 +28,7 @@ test('installed incident commands use the public API and declare their inputs', 
   for (const entry of cases) {
     for (const route of [entry.release, entry.main].filter(Boolean)) {
       if (route.installed) {
-        expect(route.command).toContain("from 'react-tla/models'");
+        expect(route.command).toContain("from '@0no-co/react-tla/models'");
         expect(route.command).toContain("reproduceIncident('" + entry.id + "'");
         expect(route.command).toContain("mode:'" + entry.mode + "'");
         expect(route.command).toMatch(/^node --input-type=module /);

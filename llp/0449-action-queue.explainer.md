@@ -19,7 +19,7 @@ for root selection, preemption and conditional progress.
 <a id="b1"></a>
 ### B1: Check the ordered calls and the complete Action cohort
 
-Import `react-tla/environments/action-queue.tla` with the two contracts
+Import `@0no-co/react-tla/environments/action-queue.tla` with the two contracts
 for [updates](0010-update-queue.explainer.md) and
 [transitions](0021-transitions.explainer.md). Bind `InitialValue` and
 a pure binary `Apply(previous, call)`. Use positive, increasing integer
@@ -195,7 +195,7 @@ witness matching all observations at the terminal state.
 Run `react-tla check --only ActionQueueCheck --only ActionQueueCheck.alt --only QueueSearch --only QueueSearch.alt`.
 In a source checkout run `pnpm exec vitest run tree/l0/transitions/queue-search.test.mjs`.
 An installed release consumer can run
-`NODE_ENV=production node node_modules/react-tla/tree/l0/transitions/observe-action-queue.mjs release production`.
+`NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l0/transitions/observe-action-queue.mjs release production`.
 Use `development` in both places for that build.
 
 ## R-377

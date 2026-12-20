@@ -314,5 +314,5 @@ count on reconnect, a copied store value, a lost render and a stale
 publication.
 
 From an installed package run
-`NODE_ENV=development node node_modules/react-tla/tree/l0/strict-mode/residuals.mjs release development`.
+`NODE_ENV=development node node_modules/@0no-co/react-tla/tree/l0/strict-mode/residuals.mjs release development`.
 Change both occurrences of `development` to `production` for the control.

@@ -88,7 +88,7 @@ TLA tree/l4/flight-wire/FlightTransportRefinement.tla#TransportRefinement
 #### Streamed panel
 
 Import [FlightTransportContract](../public/contracts/FlightTransportContract.tla)
-through `react-tla/contracts/flight-transport.tla`. The
+through `@0no-co/react-tla/contracts/flight-transport.tla`. The
 [caller](../tree/l4/flight-wire/FlightPanelCaller.tla) sets `Branches` to its
 own width. Run `react-tla check --only FlightPanelCaller` for the
 two-panel example or select `FlightPanelCaller.alt` for one branch.

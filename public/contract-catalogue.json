@@ -21,7 +21,7 @@
         "tree/l0/activity/ActivityContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/activity.tla",
+      "packageExport": "@0no-co/react-tla/contracts/activity.tla",
       "admittedRelations": [
         "Display",
         "Effects",
@@ -74,7 +74,7 @@
         "tree/l0/external-store/ExternalStoreContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/external-store.tla",
+      "packageExport": "@0no-co/react-tla/contracts/external-store.tla",
       "admittedRelations": [
         "Request",
         "Reads",
@@ -171,7 +171,7 @@
       "safetyOrProgress": "safety",
       "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/flight-transport.tla",
+      "packageExport": "@0no-co/react-tla/contracts/flight-transport.tla",
       "admittedRelations": [
         "Initial",
         "Reserve",
@@ -238,7 +238,7 @@
       "imports": [],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/memo.tla",
+      "packageExport": "@0no-co/react-tla/contracts/memo.tla",
       "admittedRelations": [
         "CanBailOut",
         "Props"
@@ -285,7 +285,7 @@
         "tree/l2/reconciler/ReconcilerContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/reconciler.tla",
+      "packageExport": "@0no-co/react-tla/contracts/reconciler.tla",
       "admittedRelations": [
         "Init",
         "Request",
@@ -343,7 +343,7 @@
       ],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/render-commit.tla",
+      "packageExport": "@0no-co/react-tla/contracts/render-commit.tla",
       "admittedRelations": [
         "Init",
         "Event",
@@ -409,7 +409,7 @@
         "tree/l0/strict-mode/StrictModeContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/strict-mode.tla",
+      "packageExport": "@0no-co/react-tla/contracts/strict-mode.tla",
       "admittedRelations": [
         "Event",
         "Allows",
@@ -482,7 +482,7 @@
         "tree/l0/suspense/SuspenseContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/suspense.tla",
+      "packageExport": "@0no-co/react-tla/contracts/suspense.tla",
       "admittedRelations": [
         "Content",
         "ShowContent",
@@ -541,7 +541,7 @@
       "imports": [],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/suspense-transitions.tla",
+      "packageExport": "@0no-co/react-tla/contracts/suspense-transitions.tla",
       "admittedRelations": [
         "Allows",
         "Frame",
@@ -597,7 +597,7 @@
         "tree/l0/transitions/TransitionsContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/transitions.tla",
+      "packageExport": "@0no-co/react-tla/contracts/transitions.tla",
       "admittedRelations": [
         "Pending",
         "Deferred",
@@ -657,7 +657,7 @@
       ],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/update-queue.tla",
+      "packageExport": "@0no-co/react-tla/contracts/update-queue.tla",
       "admittedRelations": [
         "Init",
         "Submit",
@@ -714,7 +714,7 @@
       ],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/use-reducer.tla",
+      "packageExport": "@0no-co/react-tla/contracts/use-reducer.tla",
       "admittedRelations": [
         "Mount",
         "Dispatch"
@@ -764,7 +764,7 @@
         "tree/l0/child-reconcile/ChildReconcileContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/child-reconcile.tla",
+      "packageExport": "@0no-co/react-tla/contracts/child-reconcile.tla",
       "admittedRelations": [
         "Event",
         "SiblingList",
@@ -819,7 +819,7 @@
       ],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/children.tla",
+      "packageExport": "@0no-co/react-tla/contracts/children.tla",
       "admittedRelations": [
         "Leaf",
         "Collection",
@@ -870,7 +870,7 @@
       ],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/commit-phase.tla",
+      "packageExport": "@0no-co/react-tla/contracts/commit-phase.tla",
       "admittedRelations": [
         "Init",
         "Begin",
@@ -926,7 +926,7 @@
         "tree/l0/context/ContextContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/context.tla",
+      "packageExport": "@0no-co/react-tla/contracts/context.tla",
       "admittedRelations": [
         "Init",
         "Place",
@@ -993,7 +993,7 @@
         "tree/l0/effects/EffectsContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/effects.tla",
+      "packageExport": "@0no-co/react-tla/contracts/effects.tla",
       "admittedRelations": [
         "Init",
         "Place",
@@ -1057,7 +1057,7 @@
         "tree/l0/error-boundaries/ErrorBoundariesContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/error-boundaries.tla",
+      "packageExport": "@0no-co/react-tla/contracts/error-boundaries.tla",
       "admittedRelations": [
         "Event",
         "Handler",
@@ -1115,7 +1115,7 @@
         "tree/l0/hydration/HydrationContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/hydration.tla",
+      "packageExport": "@0no-co/react-tla/contracts/hydration.tla",
       "admittedRelations": [
         "Initial",
         "Request",
@@ -1166,7 +1166,7 @@
         "tree/l0/refs/RefsContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/refs.tla",
+      "packageExport": "@0no-co/react-tla/contracts/refs.tla",
       "admittedRelations": [
         "Init",
         "Attach",
@@ -1225,7 +1225,7 @@
       ],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/render-phase.tla",
+      "packageExport": "@0no-co/react-tla/contracts/render-phase.tla",
       "admittedRelations": [
         "Init",
         "SetYield",
@@ -1392,7 +1392,7 @@
       ],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/context-propagation.tla",
+      "packageExport": "@0no-co/react-tla/contracts/context-propagation.tla",
       "admittedRelations": [
         "Init",
         "Consistent",
@@ -1433,7 +1433,7 @@
       "imports": [],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/effects-refs.tla",
+      "packageExport": "@0no-co/react-tla/contracts/effects-refs.tla",
       "admittedRelations": [
         "Init",
         "Publish",
@@ -1480,7 +1480,7 @@
       ],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/external-stores.tla",
+      "packageExport": "@0no-co/react-tla/contracts/external-stores.tla",
       "admittedRelations": [
         "Init",
         "Coherent",
@@ -1559,7 +1559,7 @@
         "tree/l3/dom/DOMHostContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/dom-host.tla",
+      "packageExport": "@0no-co/react-tla/contracts/dom-host.tla",
       "admittedRelations": [
         "Start",
         "Control",
@@ -1678,7 +1678,7 @@
       ],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/dom-dispatch.tla",
+      "packageExport": "@0no-co/react-tla/contracts/dom-dispatch.tla",
       "admittedRelations": [
         "Route",
         "Handlers",
@@ -1718,7 +1718,7 @@
       "imports": [],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/dom-event-priority.tla",
+      "packageExport": "@0no-co/react-tla/contracts/dom-event-priority.tla",
       "admittedRelations": [
         "Classify",
         "UpdateClass"
@@ -2011,7 +2011,7 @@
       ],
       "configs": [],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/fabric-surface.tla",
+      "packageExport": "@0no-co/react-tla/contracts/fabric-surface.tla",
       "admittedRelations": [
         "Snapshot",
         "Replace"
@@ -2092,7 +2092,7 @@
         "tree/l4/fizz/FizzStreamContract.cfg"
       ],
       "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/fizz-stream.tla",
+      "packageExport": "@0no-co/react-tla/contracts/fizz-stream.tla",
       "admittedRelations": [
         "Initial",
         "Event",

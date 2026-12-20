@@ -48,9 +48,9 @@ function stage(dir) {
   }
   // An installed gitHead takes precedence over the stamp.
   delete pkg.gitHead;
-  // Only the checkout has the build scripts and the staging directory.
+  // Keep public access on the staged package, without the checkout's scripts or directory settings.
   delete pkg.scripts;
-  delete pkg.publishConfig;
+  pkg.publishConfig = { access: pkg.publishConfig.access };
   writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
 }
 

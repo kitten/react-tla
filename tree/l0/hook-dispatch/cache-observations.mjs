@@ -175,7 +175,7 @@ for (const previous of props) for (const incoming of props) {
   faults.push({previous, incoming, observation});
 }
 
-const environment = readFileSync(new URL(import.meta.resolve('react-tla/environments/cache-observation.tla')), 'utf8');
+const environment = readFileSync(new URL(import.meta.resolve('@0no-co/react-tla/environments/cache-observation.tla')), 'utf8');
 async function replay(predicate, rows, valid) {
   const result = await check({
     source: String.raw`---- MODULE CacheReplay ----

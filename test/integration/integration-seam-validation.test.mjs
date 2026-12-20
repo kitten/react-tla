@@ -2,7 +2,7 @@ import { compareSeam, instrumentNext } from '../../scripts/integration/benchmark
 import { expect, test } from 'vitest';
 import { check } from 'everystate';
 import { check as typedCheck } from 'tla-ts';
-import { buildIntegration, checkIntegration, integrationExamples } from 'react-tla/integration';
+import { buildIntegration, checkIntegration, integrationExamples } from '@0no-co/react-tla/integration';
 import { checkProduct } from '../../src/integration/integration-obligations.mjs';
 import { hasNative, nativeCheck } from '../../scripts/integration/benchmarks/native.mjs';
 import { seamProduct } from '../../scripts/integration/benchmarks/seam.mjs';

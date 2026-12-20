@@ -105,7 +105,9 @@ waits for the previous reader to exit. The packing hook checks that the
 stage belongs to this invocation and consumes its manifest even on dry
 runs, so a later command cannot reuse it with lifecycle scripts disabled.
 
-By default pnpm writes the tarball inside the staging directory. Use
+The staged manifest keeps `publishConfig.access` set to `public` for
+`@0no-co/react-tla` and omits the checkout's directory settings and scripts.
+By default pnpm writes `0no-co-react-tla-<version>.tgz` inside the staging directory. Use
 `--out` with an absolute path to choose a destination. The helper below
 uses the same hook and prints the path to a temporary tarball.
 
@@ -118,9 +120,9 @@ uses the same hook and prints the path to a temporary tarball.
   printf 'Tarball %s\nConsumer %s\n' "$tarball" "$consumer"
   cd "$consumer"
   pnpm init
-  pnpm add -D react-tla@file:"$tarball" react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
+  pnpm add -D @0no-co/react-tla@file:"$tarball" react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
   ./node_modules/.bin/react-tla --help
-  cat node_modules/react-tla/react-tla.sha node_modules/react-tla/react.sha
+  cat node_modules/@0no-co/react-tla/react-tla.sha node_modules/@0no-co/react-tla/react.sha
 )
 ```
 

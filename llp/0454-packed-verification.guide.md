@@ -101,7 +101,7 @@ a map of justifications. The installed example uses this procedure.
 ## R-388
 
 MODEL-CORRECTION in two consumer entry points. The context module printed
-`react-tla/contracts/context.tla` as its export, but copying that value
+`@0no-co/react-tla/contracts/context.tla` as its export, but copying that value
 into `explain` returned an unknown proof. The lookup now indexes the same
 module summary under its exact package export. The sweep checks every
 listed contract and environment against the package manifest.

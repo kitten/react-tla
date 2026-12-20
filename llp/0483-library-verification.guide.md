@@ -6,17 +6,17 @@
 
 ## Install the checker
 
-[Install `react-tla` and its peers from npm](../README.md#install-as-a-package-dependency).
+[Install `@0no-co/react-tla` and its peers from npm](../README.md#install-as-a-package-dependency).
 The checker resolves everystate from its own dependencies. Keep the
 lockfile and record the installed revision.
 
-Save scripts that import `react-tla` inside the consumer project. Node
+Save scripts that import `@0no-co/react-tla` inside the consumer project. Node
 resolves the package from the script's directory, so a script stored
 elsewhere can fail with `ERR_MODULE_NOT_FOUND` even when launched from
 the project. You can also pass the script on standard input to
 `node --input-type=module` from the consumer directory as below.
 
-For trace replay, `reactTlaRevision()` from `react-tla/host-replay` reads
+For trace replay, `reactTlaRevision()` from `@0no-co/react-tla/host-replay` reads
 the clean checkout revision. In an installed package it checks `gitHead`
 before the [revision stamp](../react-tla.sha). If neither identifies the
 commit, [look up the matching release](../README.md#pin-the-proofs).
@@ -32,10 +32,10 @@ node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkModule } from 'react-tla/checker'
-import { moduleIndex, moduleLibraries } from 'react-tla/specs'
+import { checkModule } from '@0no-co/react-tla/checker'
+import { moduleIndex, moduleLibraries } from '@0no-co/react-tla/specs'
 
-const tree = fileURLToPath(new URL('tree/', import.meta.resolve('react-tla/package.json')))
+const tree = fileURLToPath(new URL('tree/', import.meta.resolve('@0no-co/react-tla/package.json')))
 const dir = join(tree, 'l5/library-contracts')
 const model = join(dir, 'SelectorStore.tla')
 const libraries = moduleLibraries(tree, moduleIndex(tree), model)
@@ -127,11 +127,11 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { constants, copyFileSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { basename, join, relative, sep } from 'node:path'
-import { withScratch } from 'react-tla/host-replay'
-import { checkModule } from 'react-tla/checker'
-import { moduleIndex, moduleLibraries } from 'react-tla/specs'
+import { withScratch } from '@0no-co/react-tla/host-replay'
+import { checkModule } from '@0no-co/react-tla/checker'
+import { moduleIndex, moduleLibraries } from '@0no-co/react-tla/specs'
 
-const tree = realpathSync(new URL('tree/', import.meta.resolve('react-tla/package.json')))
+const tree = realpathSync(new URL('tree/', import.meta.resolve('@0no-co/react-tla/package.json')))
 const model = join(tree, 'l5/library-contracts/SelectorStore.tla')
 const files = []
 const libraries = moduleLibraries(tree, moduleIndex(tree), model, files)
@@ -193,7 +193,7 @@ how a renderer responds.
 node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { fixtures, drive } from 'react-tla/tree/l0/root-schedule/drive.mjs'
+import { fixtures, drive } from '@0no-co/react-tla/tree/l0/root-schedule/drive.mjs'
 
 const matches = fixtures.filter(f => f.id === 'two-roots-one-microtask')
 assert.equal(matches.length, 1)
@@ -235,13 +235,13 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { withScratch } from 'react-tla/host-replay'
-import { checkModule } from 'react-tla/checker'
-import { stageProfile, mutantVerdict } from 'react-tla/mutants'
-import { readConfig } from 'react-tla/specs'
+import { withScratch } from '@0no-co/react-tla/host-replay'
+import { checkModule } from '@0no-co/react-tla/checker'
+import { stageProfile, mutantVerdict } from '@0no-co/react-tla/mutants'
+import { readConfig } from '@0no-co/react-tla/specs'
 
 const name = 'ExternalStoreContract.tla'
-const pinned = new URL('public/contracts/' + name, import.meta.resolve('react-tla/package.json'))
+const pinned = new URL('public/contracts/' + name, import.meta.resolve('@0no-co/react-tla/package.json'))
 const contract = readFileSync(pinned)
 assert.equal(createHash('sha256').update(contract).digest('hex'),
   '930141a5989e12c182a78b7ef91c92428ff27044dbb292c263656cecaf2048ad')
@@ -366,12 +366,12 @@ import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { withScratch } from 'react-tla/host-replay'
-import { checkModule } from 'react-tla/checker'
-import { modelVerdict, stateCounts } from 'react-tla/mutants'
+import { withScratch } from '@0no-co/react-tla/host-replay'
+import { checkModule } from '@0no-co/react-tla/checker'
+import { modelVerdict, stateCounts } from '@0no-co/react-tla/mutants'
 
 const name = 'ExternalStoreContract.tla'
-const pinned = new URL('public/contracts/' + name, import.meta.resolve('react-tla/package.json'))
+const pinned = new URL('public/contracts/' + name, import.meta.resolve('@0no-co/react-tla/package.json'))
 const contract = readFileSync(pinned)
 assert.equal(hash('sha256', contract),
   '930141a5989e12c182a78b7ef91c92428ff27044dbb292c263656cecaf2048ad')
@@ -500,8 +500,8 @@ remain open.
 
 1. **Grade through `checkModule` and `consumerVerdict`; never pipe a verdict through the shell.**
    Invoke the checker through `checkModule` in [src/checker/checker.mjs](../src/checker/checker.mjs)
-   (`react-tla/checker`) and grade the results with `consumerVerdict` in
-   [src/checker/check-report.mjs](../src/checker/check-report.mjs) (`react-tla/mutants`).
+   (`@0no-co/react-tla/checker`) and grade the results with `consumerVerdict` in
+   [src/checker/check-report.mjs](../src/checker/check-report.mjs) (`@0no-co/react-tla/mutants`).
    Do not read a verdict through a shell pipe (for example `everystate ... | grep ...`
    or `| tail ...`), which masks non-zero exit codes unless `pipefail` is set and
    can mistake error output for a pass. The scratch shell block in
@@ -700,13 +700,13 @@ node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { withScratch } from 'react-tla/host-replay'
-import { checkModule } from 'react-tla/checker'
-import { consumerVerdict, modelVerdict, stageProfile } from 'react-tla/mutants'
+import { withScratch } from '@0no-co/react-tla/host-replay'
+import { checkModule } from '@0no-co/react-tla/checker'
+import { consumerVerdict, modelVerdict, stageProfile } from '@0no-co/react-tla/mutants'
 
 const contractName = 'SuspenseContract.tla'
 const contract = readFileSync(
-  new URL('public/contracts/' + contractName, import.meta.resolve('react-tla/package.json')),
+  new URL('public/contracts/' + contractName, import.meta.resolve('@0no-co/react-tla/package.json')),
 )
 
 const goodWord = `<<
@@ -795,7 +795,7 @@ JS
 ```
 
 For repeated consumer replays, `replayWordTrace` in
-[kit/host-replay.mjs](../kit/host-replay.mjs) (`react-tla/host-replay`,
+[kit/host-replay.mjs](../kit/host-replay.mjs) (`@0no-co/react-tla/host-replay`,
 companion to `replayLibraryTrace`) packages those four runs — pristine,
 property faults, `NeverAccepted` acceptance witness, and tampered-word
 rejection — together with `loadedReactVersion` vs `expectedReactVersion`
@@ -811,8 +811,8 @@ This fragment reuses the model and configurations above. Supply your own
 `goodRows`, `tamperedRows` and `loadedReactVersion`.
 
 ```js
-import { checkModule } from 'react-tla/checker'
-import { replayWordTrace } from 'react-tla/host-replay'
+import { checkModule } from '@0no-co/react-tla/checker'
+import { replayWordTrace } from '@0no-co/react-tla/host-replay'
 
 const result = replayWordTrace({
   model: 'RevealTrace',
@@ -844,19 +844,19 @@ Recheck them on each upgrade, including the WebAssembly path when distributing a
 
 | Package entry | Use from the consumer |
 | --- | --- |
-| [react-tla/package.json](../package.json) | Resolve the root for model and config paths. Keep the full Git ID separately. |
-| [react-tla/checker](../src/checker/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` |
-| [react-tla/specs](../src/checker/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` |
-| [react-tla/mutants](../src/checker/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `consumerVerdict`, `stateCounts` |
-| [react-tla/host-replay](../kit/host-replay.mjs) | `completedModelCheck`, `tlaTraceValue`, `withScratch`, `reactTlaRevision`, `replayLibraryTrace`, `replayWordTrace`, `replayJsonSync` |
-| [react-tla/gate](../kit/reporting/allowed.mjs) | `evaluateAllowList`, `evaluateGate` |
-| [react-tla/run](../kit/replay/run.mjs) | `run`, `releaseAdapterLeaves` |
-| [react-tla/report](../kit/reporting/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` |
+| [@0no-co/react-tla/package.json](../package.json) | Resolve the root for model and config paths. Keep the full Git ID separately. |
+| [@0no-co/react-tla/checker](../src/checker/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` |
+| [@0no-co/react-tla/specs](../src/checker/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` |
+| [@0no-co/react-tla/mutants](../src/checker/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `consumerVerdict`, `stateCounts` |
+| [@0no-co/react-tla/host-replay](../kit/host-replay.mjs) | `completedModelCheck`, `tlaTraceValue`, `withScratch`, `reactTlaRevision`, `replayLibraryTrace`, `replayWordTrace`, `replayJsonSync` |
+| [@0no-co/react-tla/gate](../kit/reporting/allowed.mjs) | `evaluateAllowList`, `evaluateGate` |
+| [@0no-co/react-tla/run](../kit/replay/run.mjs) | `run`, `releaseAdapterLeaves` |
+| [@0no-co/react-tla/report](../kit/reporting/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` |
 
-The `react-tla/public-contracts` export supplies `library` and `tree` for locating installed models.
+The `@0no-co/react-tla/public-contracts` export supplies `library` and `tree` for locating installed models.
 The root exports `captureReleaseTrace`, `replay`, `positionsFor` and
 `sequentialQueueAdapterPath` under queue adapter.
-Read the full allowance data from `react-tla/allowed.json`.
+Read the full allowance data from `@0no-co/react-tla/allowed.json`.
 
 Use the [public exports](../README.md#package-exports) for imports. The
 [contract boundary](../src/contracts/public-contracts.mjs) limits which
@@ -865,7 +865,7 @@ TLA operators a library can assume.
 For an optional byte comparison, use a second clean registry installation
 of the same locked version. Run this from your original project and set
 `reference` to the absolute path of the other project's
-`node_modules/react-tla`. This checks reproducibility, not the origin
+`node_modules/@0no-co/react-tla`. This checks reproducibility, not the origin
 of the reference package.
 
 ```sh
@@ -876,8 +876,8 @@ import { dirname, isAbsolute, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const source = realpathSync(process.argv[2])
-const installed = dirname(fileURLToPath(import.meta.resolve('react-tla/package.json')))
-assert.equal(installed, realpathSync('node_modules/react-tla'))
+const installed = dirname(fileURLToPath(import.meta.resolve('@0no-co/react-tla/package.json')))
+assert.equal(installed, realpathSync('node_modules/@0no-co/react-tla'))
 assert.ok(installed.startsWith(realpathSync('node_modules') + sep), 'Expected a local installation')
 let files = 0, aliases = 0, omitted = 0
 function compare(dir) {

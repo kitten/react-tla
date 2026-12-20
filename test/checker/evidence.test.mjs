@@ -1,7 +1,7 @@
 import {expect, test} from 'vitest';
 import {join} from 'node:path';
 import {readFileSync} from 'node:fs';
-import {captureReleaseTrace, replayStoreTrace, consumerVerdict, withScratch, stageProfile, checkModule} from 'react-tla';
+import {captureReleaseTrace, replayStoreTrace, consumerVerdict, withScratch, stageProfile, checkModule} from '@0no-co/react-tla';
 import {correspondence, rememberReplay} from '../../src/checker/evidence.mjs';
 import {consumerTable} from '../../scripts/data/consumer-table.mjs';
 

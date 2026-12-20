@@ -30,7 +30,7 @@ with both subscriptions installed. It cannot justify that initialization.
 Run the [DOM fixture](../examples/store-registration.mjs) in an installation.
 
 ```sh
-NODE_ENV=production node node_modules/react-tla/examples/store-registration.mjs release
+NODE_ENV=production node node_modules/@0no-co/react-tla/examples/store-registration.mjs release
 ```
 
 It records both getters, listener ownership, writes, layout text and live
@@ -291,7 +291,7 @@ For B6, also run `react-tla check --only ServerSnapshot --only ServerSnapshot.al
 The server snapshot test checks 28 traces, each from initial state to removal.
 The controls drop the server commit or claim false host reuse.
 From an installed package run
-`NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/server-snapshot.mjs release production`.
+`NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l0/external-store/server-snapshot.mjs release production`.
 Use `development` in both places for development.
 
 The [model mutants](../tree/l0/external-store/external-store.mutants.mjs)

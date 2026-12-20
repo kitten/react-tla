@@ -212,7 +212,7 @@ B7 does not qualify INV-STARVE.
 ## Verification and completion
 
 Run TLC on `LaneSelection.cfg`, `LaneSelection.alt.cfg`, `Lanes.cfg` and
-`LanesRefinement.cfg`. Run `node node_modules/react-tla/tree/l0/lanes/checks.mjs` for the
+`LanesRefinement.cfg`. Run `node node_modules/@0no-co/react-tla/tree/l0/lanes/checks.mjs` for the
 committed traces. The host projections must also match the fixture
 traces. Each non-invariant
 property has a mutant in `lanes.mutants.mjs`.

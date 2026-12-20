@@ -215,7 +215,7 @@ In a source checkout with built React, run the mutation-host and DOM cases toget
 `pnpm exec vitest run tree/l2/reconciler/lifetime.test.mjs`
 
 From an installed package, run the release mutation-host cases with
-`NODE_ENV=production node node_modules/react-tla/tree/l2/reconciler/observe-lifetime.mjs release production`.
+`NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l2/reconciler/observe-lifetime.mjs release production`.
 Set both occurrences of `production` to `development` to check warnings.
 
 ## R-354

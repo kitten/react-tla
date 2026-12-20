@@ -8,7 +8,7 @@
 
 A caller can check the commit observations independently. The joint ticket below now supplies the bounded CommitTicket profile.
 The library remains responsible for how it obtains a ticket and schedules
-work. Import `react-tla/environments/commit-observation.tla` alongside
+work. Import `@0no-co/react-tla/environments/commit-observation.tla` alongside
 ReconcilerContract, StrictModeContract and ActivityContract.
 
 ## Behaviour
@@ -93,7 +93,7 @@ development calls and ref ordering.
 ## Verification and completion
 
 Run `react-tla check --only CommitTicket --only CommitTicket.alt`.
-Use `node_modules/react-tla/tree/l2/reconciler/observe-ticket.mjs` with
+Use `node_modules/@0no-co/react-tla/tree/l2/reconciler/observe-ticket.mjs` with
 arguments `release development` or `release production` for the observations.
 
 ## R-382
@@ -128,4 +128,4 @@ MODEL-CORRECTION in the first installed evidence driver. Comparing the
 invocation path directly with the module URL skipped output through
 pnpm's package link. Resolve that link before checking the entry point.
 The installation test now parses all six groups and both profiles per
-group from `node node_modules/react-tla/examples/group-evidence.mjs`.
+group from `node node_modules/@0no-co/react-tla/examples/group-evidence.mjs`.

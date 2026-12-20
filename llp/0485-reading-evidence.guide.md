@@ -21,7 +21,7 @@ Checkouts, source archives and installed packages use the same
 [allowances](../conformance/allowed.public.json). The only Flight failures
 identified by rule keys are the [serviced surplus read](0130-flight-repeatable-iterator.explainer.md#b8)
 and the [late pipe](0138-flight-late-pipe-owed-item.explainer.md#b6).
-Use `react-tla/allowed.json` to load the data. Each allowance requires
+Use `@0no-co/react-tla/allowed.json` to load the data. Each allowance requires
 its exact witness, build and configuration. Neither failure covers a
 different schedule. The committed snapshots use these same keys.
 

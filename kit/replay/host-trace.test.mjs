@@ -129,7 +129,7 @@ function offlineGrade(change, afterCapture = () => {}, installed = '1'.repeat(40
   const digest = hash('sha256', JSON.stringify([identity, runs]));
   return withScratch('react-tla-libraries-', dir => {
     // Consumer projects resolve the package but have no local react.sha.
-    const pkg = join(dir, 'node_modules/react-tla');
+    const pkg = join(dir, 'node_modules/@0no-co/react-tla');
     mkdirSync(pkg, { recursive: true });
     for (const path of ['kit', 'package.json', 'react.sha']) {
       cpSync(new URL('../../' + path, import.meta.url), join(pkg, path), {

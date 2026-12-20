@@ -1,4 +1,4 @@
-import { integrationExamples } from 'react-tla/integration';
+import { integrationExamples } from '@0no-co/react-tla/integration';
 
 // One publication is delivered to every subscriber. A second publication
 // has to wait for all three receipts, in any order, while host work continues.

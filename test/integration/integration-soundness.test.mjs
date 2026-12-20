@@ -1,7 +1,7 @@
 import '../../scripts/integration/benchmarks/engines.mjs';
 import { expect, test, vi } from 'vitest';
-import { buildIntegration, checkIntegration, integrationExamples } from 'react-tla/integration';
-import { modelCatalogue } from 'react-tla/models';
+import { buildIntegration, checkIntegration, integrationExamples } from '@0no-co/react-tla/integration';
+import { modelCatalogue } from '@0no-co/react-tla/models';
 import * as specs from '../../src/checker/specs.mjs';
 import { checkProduct } from '../../src/integration/integration-obligations.mjs';
 import { complete, violation } from '../../src/integration/integration-evidence.mjs';

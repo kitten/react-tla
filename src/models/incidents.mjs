@@ -53,7 +53,7 @@ function route(id, source, mode) {
     : source === 'main'
       ? 'Prepared React and Flight builds at react.sha in .react under the current directory'
       : Object.entries(dependencies).map(([name, version]) => name+'@'+version).join(' ');
-  const run = "import { reproduceIncident } from 'react-tla/models'; " +
+  const run = "import { reproduceIncident } from '@0no-co/react-tla/models'; " +
     "const result = await reproduceIncident('" + id + "', {source:'" + source + "',mode:'" + mode + "'}); " +
     "console.log(result); if (!result.matched) process.exitCode = 1";
   return {

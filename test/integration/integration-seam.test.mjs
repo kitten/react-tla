@@ -2,7 +2,7 @@ import { compareSeam } from '../../scripts/integration/benchmarks/engines.mjs';
 import { expect, test, vi } from 'vitest';
 import { check } from 'everystate';
 import { check as typedCheck } from 'tla-ts';
-import { buildIntegration, integrationExamples } from 'react-tla/integration';
+import { buildIntegration, integrationExamples } from '@0no-co/react-tla/integration';
 import { broadcast } from '../../scripts/integration/benchmarks/workloads.mjs';
 import * as specs from '../../src/checker/specs.mjs';
 

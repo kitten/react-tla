@@ -68,9 +68,10 @@ function dependencies(modules, entry) {
 }
 
 function build() {
-  const exported = new Map(Object.entries(JSON.parse(read(join(root, 'package.json'))).exports)
+  const pkg = JSON.parse(read(join(root, 'package.json')));
+  const exported = new Map(Object.entries(pkg.exports)
     .filter(([, target]) => typeof target === 'string' && target.endsWith('.tla'))
-    .map(([key, target]) => [target.slice(2), 'react-tla/' + key.slice(2)]));
+    .map(([key, target]) => [target.slice(2), pkg.name + key.slice(1)]));
   const contracts = new Map(JSON.parse(read(join(root, 'public/contract-catalogue.json'))).contracts
     .map(item => [item.path, item]));
   const rules = new Map();
@@ -132,7 +133,7 @@ function build() {
       : !direct.length ? 'helper' : fixture?.kind === 'joint' ? 'joint' : fixture?.kind === 'bounded' ? 'bounded'
       : fixture ? (m.profiles[0].endsWith('.trace.cfg') ? 'trace' : 'generated')
       : isManualConfig(direct[0]) ? 'manual' : path.startsWith('tree/addons/') ? 'addon' : 'ordinary';
-    const specifier = exported.get(path) ?? (path.startsWith('tree/') ? 'react-tla/' + path : undefined);
+    const specifier = exported.get(path) ?? (path.startsWith('tree/') ? pkg.name + '/' + path : undefined);
     const aliases = [path, basename(path), name, 'model:' + path];
     if (specifier) aliases.push(specifier);
     if (path.startsWith('tree/')) aliases.push(path.slice(5));
@@ -211,7 +212,7 @@ export function findModels(key) {
 export function model(key) {
   const matches = findModels(key);
   if (!matches.length) {
-    throw new Error('Unknown model ' + key + '. List names with react-tla models or inspect modelCatalogue() in react-tla/models.');
+    throw new Error('Unknown model ' + key + '. List names with react-tla models or inspect modelCatalogue() in @0no-co/react-tla/models.');
   }
   if (matches.length === 1) return matches[0];
   const module = matches.find(item => item.path.endsWith('.tla'));

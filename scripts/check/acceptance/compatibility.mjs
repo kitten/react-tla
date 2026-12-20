@@ -54,7 +54,7 @@ export function routes(index, models, files) {
       const file = 'tree/'+(addon>=0?'addons/'+argv[addon+1]+'/':'')+argv[selector+1];
       if (!files.has(file) || index.nodes.get(id.slice(7)).path!==file) errors.push('Invalid selector '+id+' '+file);
     }
-    for (const arg of argv) if (arg.startsWith('node_modules/react-tla/') && !files.has(arg.slice('node_modules/react-tla/'.length))) errors.push('Bad file '+arg);
+    for (const arg of argv) if (arg.startsWith('node_modules/@0no-co/react-tla/') && !files.has(arg.slice('node_modules/@0no-co/react-tla/'.length))) errors.push('Bad file '+arg);
   }
   return {errors,edges};
 }
@@ -62,7 +62,7 @@ export function routes(index, models, files) {
 // Only resolve references. Never run shell text embedded in a guide or diagnostic.
 export function discoveryReferences(text, index, lookup, discover) {
   const errors = [];
-  const target = /\breact-tla (find|explain)[ \t]+(?:"([^"\n]+)"|'([^'\n]+)'|([\w./#!:+-]+))(?=([^\x60\n]*))/g;
+  const target = /\breact-tla (find|explain)[ \t]+(?:"([^"\n]+)"|'([^'\n]+)'|([\w@./#!:+-]+))(?=([^\x60\n]*))/g;
   for (const [, command, quoted, single, plain, rest] of text.matchAll(target)) {
     const key = quoted ?? single ?? plain.replace(/\.$/, '');
     const flags = rest.split('react-tla ', 1)[0].trim().split(/\s+/);

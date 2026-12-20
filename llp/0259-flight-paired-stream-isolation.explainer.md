@@ -183,7 +183,7 @@ renderer. The offline grade checks the input, the failing cut and all three
 controls. It gives no credit for a fresh runtime observation.
 
 ```js
-import { gradeIncident, replayLadder, reproduceIncident } from 'react-tla/models'
+import { gradeIncident, replayLadder, reproduceIncident } from '@0no-co/react-tla/models'
 
 const row = replayLadder().find(item => item.id === 'R-100')
 console.log(row.capture, gradeIncident(row.id, row.capture))
@@ -194,7 +194,7 @@ For fresh release evidence, install matching React, React DOM and
 tested Node 24.22.3 host, run from that project's root.
 
 ```sh
-node --input-type=module -e "import { reproduceIncident } from 'react-tla/models'; console.log(await reproduceIncident('R-100'))"
+node --input-type=module -e "import { reproduceIncident } from '@0no-co/react-tla/models'; console.log(await reproduceIncident('R-100'))"
 ```
 
 The default is release production. Use `{mode: 'development'}` to include
@@ -207,7 +207,7 @@ sibling. The adjacent cuts 29 and 31 and the copied byte must preserve 65.
 The positive isolation check above has its own framing and allocation
 premises. None of these results grants arbitrary buffer reuse.
 
-Run `NODE_ENV=production node node_modules/react-tla/examples/flight/retained-view.mjs release`
+Run `NODE_ENV=production node node_modules/@0no-co/react-tla/examples/flight/retained-view.mjs release`
 and repeat with `NODE_ENV=development`. The `pin` target requires the built checkout. Each run tries every single
 cut including endpoints, preserving the development timing prefix. Only
 the cut after body byte 30 (plus that prefix) detaches the array. The

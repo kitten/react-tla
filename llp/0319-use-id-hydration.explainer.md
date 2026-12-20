@@ -133,7 +133,7 @@ From an install run the bounded profile and both real 19.3.1 modes.
 react-tla check --only l4/use-id/UseIdHydration.cfg
 for mode in development production; do
   NODE_ENV=$mode node -e "
-    import('react-tla/tree/l4/use-id/conformance.mjs')
+    import('@0no-co/react-tla/tree/l4/use-id/conformance.mjs')
       .then(m => m.observeUseId({source: 'release', mode: process.env.NODE_ENV}))
       .then(rows => console.log(JSON.stringify(rows)))
   "

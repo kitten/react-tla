@@ -1,17 +1,17 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {expect, test} from 'vitest';
-import {auditPublicBoundary, checkModule, stageProfile, withScratch} from 'react-tla';
+import {auditPublicBoundary, checkModule, stageProfile, withScratch} from '@0no-co/react-tla';
 
 const modules = {};
 for (const name of ['commit-phase', 'children', 'context-propagation', 'external-stores', 'effects-refs', 'activity', 'reconciler', 'context', 'refs', 'effects', 'child-reconcile', 'render-phase',
   'hydration', 'error-boundaries', 'external-store', 'strict-mode', 'suspense', 'transitions',
   'suspense-transitions']) {
-  const text = readFileSync(new URL(import.meta.resolve('react-tla/contracts/' + name + '.tla')), 'utf8');
+  const text = readFileSync(new URL(import.meta.resolve('@0no-co/react-tla/contracts/' + name + '.tla')), 'utf8');
   modules[text.match(/MODULE (\w+)/)[1] + '.tla'] = text;
 }
 for (const name of ['store-boundary', 'transition-schedule', 'commit-observation']) {
-  const text = readFileSync(new URL(import.meta.resolve('react-tla/environments/' + name + '.tla')), 'utf8');
+  const text = readFileSync(new URL(import.meta.resolve('@0no-co/react-tla/environments/' + name + '.tla')), 'utf8');
   modules[text.match(/MODULE (\w+)/)[1] + '.tla'] = text;
 }
 

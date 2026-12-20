@@ -151,7 +151,7 @@ function callerIndex(text) {
 function supportIndex(docs) {
   const recipes = new Map();
   for (const [number,doc] of docs) {
-    for (const [,file] of doc.text.matchAll(/\breact-tla\/(tree\/[\w./-]+\.mjs)\b/g)) {
+    for (const [,file] of doc.text.matchAll(/@0no-co\/react-tla\/(tree\/[\w./-]+\.mjs)\b/g)) {
       if (!existsSync(new URL(file, root))) throw Error('Missing installed recipe ' + file);
       recipes.set(file, number);
     }
@@ -227,7 +227,7 @@ async function derive(write) {
   update('tree/support.tsv',supportIndex(docs));
   update('README.md', indexLLPs(read('README.md'), docs));
   const skill = 'skills/react-tla/SKILL.md';
-  const table = /\| `react-tla\/contracts\/[\s\S]+?(?=\n\n)/;
+  const table = /\| `@0no-co\/react-tla\/contracts\/[\s\S]+?(?=\n\n)/;
   assert.match(read(skill), table);
   update(skill, read(skill).replace(table, () => consumerTable()));
   const path = 'llp/0486-ruling-catalogue.explainer.md';

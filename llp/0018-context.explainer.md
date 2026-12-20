@@ -229,7 +229,7 @@ No backwards failure is recorded for this leaf.
 Run
 `react-tla check --only Context --only ContextContract --only ContextContract.alt --only ContextRefinement`
 for the ordinary profiles and their mutants. Run
-`node node_modules/react-tla/tree/l0/context/checks.mjs` to stage fixture steps for
+`node node_modules/@0no-co/react-tla/tree/l0/context/checks.mjs` to stage fixture steps for
 `TraceContext.trace.cfg`. An accepted trace reaches the end, violating
 `NeverAccepted` with `WellTyped` intact.
 The rendered readings are host-visible. The fixtures run on the pinned

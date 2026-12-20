@@ -10,7 +10,7 @@ Safety and progress have different premises. B1 through B3 check safety
 of observed choices and transfers. B4 checks eventual service for a
 retained request. A passing finite word supplies no fairness evidence.
 
-Load `react-tla/environments/scheduler.tla` and use
+Load `@0no-co/react-tla/environments/scheduler.tla` and use
 `E == INSTANCE SchedulerEnvironment`. Declare each applicable premise ID
 in the public audit and justify it for the checked schedule. An audit
 declaration records a caller obligation. The checker still needs the
@@ -182,7 +182,7 @@ distinct states. Task 2 returns one continuation.
 Run `react-tla check --only SchedulerEnvironmentCheck --only SchedulerEnvironmentCheck.alt --only SchedulerProgress --only SchedulerProgress.alt`.
 In a source checkout run `pnpm exec vitest run tree/l0/scheduler/service.test.mjs`.
 An installed consumer can replay the release with
-`NODE_ENV=production node node_modules/react-tla/tree/l0/scheduler/observe-service.mjs release production`.
+`NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l0/scheduler/observe-service.mjs release production`.
 Use `development` in both places for that mode.
 
 ## R-391

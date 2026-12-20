@@ -289,7 +289,7 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
     edge('area:update-queue',id,'compare','Intentionally failing rewrite under the selected observation');
     action(id,{target:id,availability:'installed',cwd:'consumer project',source:'release',host:'mutation',mode:'development',
       inputs:capability('update-queue').inputs, expected:'Exit 1 with observed differences for the sequential queue.',
-      argv:['react-tla','conformance','--source','release','--adapter','node_modules/react-tla/kit/sequential-queue.mjs',
+      argv:['react-tla','conformance','--source','release','--adapter','node_modules/@0no-co/react-tla/kit/sequential-queue.mjs',
         '--adapter-version','sequential-1','--leaf','update-queue','--strict','--mode','development','--host','mutation',
         ...(projection==='drained' ? ['--projection','drained'] : [])]});
   }
@@ -328,7 +328,7 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
   }
   action('ruling:R-100',{
     target:'R-100',availability:'installed',cwd:'consumer project',source:'release',mode:'production',host:'Node',
-    argv:['node','node_modules/react-tla/examples/flight/retained-view.mjs','release'],
+    argv:['node','node_modules/@0no-co/react-tla/examples/flight/retained-view.mjs','release'],
     env:{NODE_ENV:'production'},inputs:['Node 22+', 'React, react-dom and react-server-dom-webpack 19.3.1'],
     expected:'Observe sibling detachment at byte 30 and preservation with an isolated copy.',
   });

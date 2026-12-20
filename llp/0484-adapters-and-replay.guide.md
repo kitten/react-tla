@@ -10,7 +10,7 @@ In a module in the consumer project, this exercises the
 release empty root without building React. Inspect both returned fields.
 
 ```js
-import { run } from 'react-tla/run'
+import { run } from '@0no-co/react-tla/run'
 const { version, trace } = await run({
   source: 'release', mode: 'production', hostMode: 'mutation',
 })
@@ -79,7 +79,7 @@ or incomplete batch cannot supply a successful run.
 
 Run only trusted adapters. They execute with your permissions.
 
-Pass a local file URL as the second argument to `run` from `react-tla/run`
+Pass a local file URL as the second argument to `run` from `@0no-co/react-tla/run`
 for a release empty root, queue fixture, generated queue batch (`cases`),
 release leaf fixture (`leaf`) or release leaf batch (`leafCases`). Pass
 `expectedVersion` in the first argument if the handshake advertises a custom
@@ -128,7 +128,7 @@ Neither needs a React build. The declared runtime version must match the
 handshake. Run each command even though each exits 1.
 
 ```sh
-adapter=$(node --input-type=module -e "import { sequentialQueueAdapterPath } from 'react-tla'; console.log(sequentialQueueAdapterPath)")
+adapter=$(node --input-type=module -e "import { sequentialQueueAdapterPath } from '@0no-co/react-tla'; console.log(sequentialQueueAdapterPath)")
 react-tla conformance --adapter "$adapter" --adapter-version sequential-1 --leaf update-queue --strict --mode production --host mutation --report every.json
 react-tla conformance --adapter "$adapter" --adapter-version sequential-1 --leaf update-queue --strict --mode production --host mutation --projection drained --report drained.json
 ```
@@ -166,19 +166,19 @@ the complete sequences and counter positions in all four scopes.
 
 ```sh
 node --input-type=module <<'JS'
-import allowed from 'react-tla/allowed.json' with { type: 'json' }
+import allowed from '@0no-co/react-tla/allowed.json' with { type: 'json' }
 console.log(JSON.stringify(allowed.find(row => row.id === 'R-158').scope, null, 2))
 JS
 ```
 
 Replay one production mutation case on release without a React build.
 Choose the complete word **and** its position. For new words,
-`positionsFor(sequence)` from `react-tla` enumerates positions.
+`positionsFor(sequence)` from `@0no-co/react-tla` enumerates positions.
 
 ```sh
 node --input-type=module <<'JS'
-import { replay } from 'react-tla'
-import allowed from 'react-tla/allowed.json' with { type: 'json' }
+import { replay } from '@0no-co/react-tla'
+import allowed from '@0no-co/react-tla/allowed.json' with { type: 'json' }
 
 const { scope } = allowed.find(row => row.id === 'R-158')
 const { witnesses, ...variant } = scope.find(s => s.mode === 'production' && s.hostMode === 'mutation')
@@ -203,7 +203,7 @@ stays restricted to `--source main` (a built React checkout). To inject a
 fault into the installed npm `react-reconciler` release bundle without building
 React from source or editing `node_modules`, write a patched copy and a thin
 `--adapter` wrapper in a temporary directory and run `react-tla conformance` from the consumer project.
-Import `loadReact` from `react-tla/loader` or the package root. Call
+Import `loadReact` from `@0no-co/react-tla/loader` or the package root. Call
 `loadReact('release', mode, (react, constants) => hostConfig)` in a fresh
 process with the matching `NODE_ENV`. The return value contains that React
 instance, reconciler constants, the mock scheduler and the reconciler.
@@ -229,7 +229,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const dir = process.argv[2]
-const base = import.meta.resolve('react-tla/package.json')
+const base = import.meta.resolve('@0no-co/react-tla/package.json')
 const target = createRequire(new URL('harness/package.json', base))
   .resolve('react-reconciler/cjs/react-reconciler.production.js')
 const original = readFileSync(target, 'utf8')
@@ -294,7 +294,7 @@ original model must reject a recording with that doubled value.
 ```sh
 node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
-import { captureReleaseTrace, checkModule, replayWordTrace } from 'react-tla'
+import { captureReleaseTrace, checkModule, replayWordTrace } from '@0no-co/react-tla'
 
 const capture = captureReleaseTrace({
   mode: 'production',
@@ -375,10 +375,10 @@ import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { completedModelCheck, reactTlaRevision, tlaTraceValue, withScratch } from 'react-tla/host-replay'
-import { checkModule } from 'react-tla/checker'
-import { moduleIndex, moduleLibraries } from 'react-tla/specs'
-import { library, tree } from 'react-tla/public-contracts'
+import { completedModelCheck, reactTlaRevision, tlaTraceValue, withScratch } from '@0no-co/react-tla/host-replay'
+import { checkModule } from '@0no-co/react-tla/checker'
+import { moduleIndex, moduleLibraries } from '@0no-co/react-tla/specs'
+import { library, tree } from '@0no-co/react-tla/public-contracts'
 
 const [revision, recording, receipt] = process.argv.slice(2)
 const [expected, digest] = JSON.parse(readFileSync(receipt))
@@ -392,7 +392,7 @@ assert.deepEqual(identity, expected, 'capture identity')
 assert.match(revision, /^[0-9a-f]{40}$/)
 assert.equal(identity[0], revision, 'proof revision')
 assert.equal(reactTlaRevision() ?? process.env.REACT_TLA_REVISION, revision, 'installed proof revision')
-const pin = new URL('react.sha', import.meta.resolve('react-tla/package.json'))
+const pin = new URL('react.sha', import.meta.resolve('@0no-co/react-tla/package.json'))
 assert.equal(identity[1], readFileSync(pin, 'utf8').trim(), 'React pin')
 assert.equal(identity[2].length, 7)
 for (const sha of identity[2]) assert.match(sha, /^[0-9a-f]{64}$/)
@@ -514,10 +514,10 @@ node --input-type=module - "$report" "$code" "${inventory:?set the trusted repor
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { evaluateGate } from 'react-tla/gate'
+import { evaluateGate } from '@0no-co/react-tla/gate'
 
 const [file, exit, inventory] = process.argv.slice(2)
-const pin = readFileSync(new URL('react.sha', import.meta.resolve('react-tla/package.json')), 'utf8').trim()
+const pin = readFileSync(new URL('react.sha', import.meta.resolve('@0no-co/react-tla/package.json')), 'utf8').trim()
 const expected = ['grey-box-' + pin.slice(0, 12), 'black-box-19.3.1'].flatMap(prefix =>
   ['development', 'production'].map(mode =>
     JSON.parse(readFileSync(join(inventory, prefix + '-' + mode + '.json')))))

@@ -5,8 +5,8 @@ import {
   checkIntegration,
   integrationExamples,
   integrationProfiles,
-} from 'react-tla/integration';
-import { modelCatalogue } from 'react-tla/models';
+} from '@0no-co/react-tla/integration';
+import { modelCatalogue } from '@0no-co/react-tla/models';
 import * as specs from '../../src/checker/specs.mjs';
 import { resolveModel } from '../../src/models/assets.mjs';
 
@@ -26,7 +26,7 @@ test('every catalogue configuration is accounted for, including unsupported ones
   expect(hits[0].touches).toHaveLength(3);
   expect(hits[0].module).toMatch(/RootScheduleWorkLoopComposition.tla$/);
   expect(hits.at(-1).touches).toHaveLength(1);
-  expect(() => integrationProfiles(['UseRef'])).toThrow(/Unknown model UseRef.*react-tla models.*modelCatalogue\(\).*react-tla\/models/);
+  expect(() => integrationProfiles(['UseRef'])).toThrow(/Unknown model UseRef.*react-tla models.*modelCatalogue\(\).*@0no-co\/react-tla\/models/);
 });
 
 test('ref cell samples and commit attachments have separate configured callers', () => {

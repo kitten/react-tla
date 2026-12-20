@@ -2,7 +2,7 @@ import { queueSeam } from '../../scripts/integration/benchmarks/engines.mjs';
 import { seamProduct } from '../../scripts/integration/benchmarks/seam.mjs';
 import { expect, test, vi } from 'vitest';
 import { check } from 'everystate';
-import { buildIntegration, integrationExamples } from 'react-tla/integration';
+import { buildIntegration, integrationExamples } from '@0no-co/react-tla/integration';
 import { checkProduct } from '../../src/integration/integration-obligations.mjs';
 import { decision, reducedProduct } from '../../scripts/integration/benchmarks/reduction.mjs';
 import * as specs from '../../src/checker/specs.mjs';

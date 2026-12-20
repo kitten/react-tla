@@ -40,7 +40,7 @@ composition notice in place.
 These are histories at named bounds. They give no deadline. Even with
 service, checks on the application's selector, edition or network policy
 are conditional on the supplied adapter. To replay the selector adapter,
-run `NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/attempts.mjs release production`.
+run `NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l0/external-store/attempts.mjs release production`.
 Use `development` in both positions for the development control.
 The [adapter](../tree/l5/library-contracts/selector-attempts.mjs) exposes
 `inputs`, `captureSelectorWord` and `validateSelectorWord`. Its independent
@@ -56,7 +56,7 @@ explicit subscription cleanup of the supplied adapter.
 
 ```js
 import { auditPublicBoundary, checkModule, jointProfile, moduleIndex,
-  moduleLibraries, stageProfile, tree, withScratch } from 'react-tla'
+  moduleLibraries, stageProfile, tree, withScratch } from '@0no-co/react-tla'
 
 const p = jointProfile('StoreAttempts')
 withScratch('reader-', home => {
@@ -111,9 +111,9 @@ two-reader publication. The negative observation must actually be reached.
 
 ```js
 import { auditPublicBoundary, checkModule, moduleIndex, moduleLibraries,
-  stageProfile, tree, withScratch } from 'react-tla'
+  stageProfile, tree, withScratch } from '@0no-co/react-tla'
 const { compositionProfile } = await import(new URL(
-  './src/composition/composition-profiles.mjs', import.meta.resolve('react-tla/package.json')))
+  './src/composition/composition-profiles.mjs', import.meta.resolve('@0no-co/react-tla/package.json')))
 for (const parts of [['visit', 'reveal'], ['readers']]) {
   const p = compositionProfile(parts)
   withScratch('observations-', home => {
@@ -208,7 +208,7 @@ for other histories.
 
 ## Verification
 
-Run `node node_modules/react-tla/examples/check-joint-consumer.mjs`
+Run `node node_modules/@0no-co/react-tla/examples/check-joint-consumer.mjs`
 from an installation. The driver checks both bounds of all six profiles
 and inverts one reachable observation on each. The version 2 evidence
 inventory in `examples/group-evidence.mjs` records the observer digest,

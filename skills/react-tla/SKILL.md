@@ -12,7 +12,7 @@ Describe a passing model check as **checked at bounds**. Name the property, conf
 Use Node 22+ in a project with a package manifest. Omit peers already installed at compatible versions. Use a separate project if your app needs different versions.
 
 ```sh
-pnpm add -D react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
+pnpm add -D @0no-co/react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
 ```
 
 Declare React directly if your code imports it. The recorder can resolve a peer that your project cannot. Model generation, including `check --only`, requires TypeScript.
@@ -23,14 +23,14 @@ Keep scripts in the consumer project and run commands there. If `react-tla` isn'
 
 ```sh
 react-tla --help
-node -p "require('react-tla/package.json').version"
-node --input-type=module -e "import { reactTlaRevision } from 'react-tla'; console.log(reactTlaRevision())"
-node -p "require('node:fs').readFileSync('node_modules/react-tla/react.sha', 'utf8').trim()"
+node -p "require('@0no-co/react-tla/package.json').version"
+node --input-type=module -e "import { reactTlaRevision } from '@0no-co/react-tla'; console.log(reactTlaRevision())"
+node -p "require('node:fs').readFileSync('node_modules/@0no-co/react-tla/react.sha', 'utf8').trim()"
 ```
 
 Record the package version, package commit and React source pin. If the commit is `null`, [find the matching release](../../README.md#pin-the-proofs) and pass its full commit as `reactTlaRevision` to replay. Set `REACT_TLA_REVISION` to that commit for the store example, capture fixtures and replay snippets. Keep the unknown revision and unmatched mapping warnings.
 
-Resolve shipped `llp/`, `tree/` and evidence paths under `node_modules/react-tla/`. The [LLP index](../../README.md#llp-index) links the specifications and guides. Follow checkout-only citations in the source at the cited revision.
+Resolve shipped `llp/`, `tree/` and evidence paths under `node_modules/@0no-co/react-tla/`. The [LLP index](../../README.md#llp-index) links the specifications and guides. Follow checkout-only citations in the source at the cited revision.
 
 - The installation supports lookup, selected model checks, release and adapter runs. [compare-flight](../../README.md#find-a-proof) also needs matching React and Flight builds in a stamped `.react` directory.
 - Building the pin, regenerating fixtures and running workspace suites require source. Use a source checkout with built React for `--source main`, `noop` and instrumented DOM/Fizz leaves.
@@ -61,7 +61,7 @@ Plain `explain` takes one exact, case-sensitive key. Check stderr for alternativ
 
 Read each ruling's `Category`, `Status`, `Scope` and `Disposition` together. Follow its evidence anchor. `UPSTREAM-BUG` means a fix is unverified, while `FIXED-ON-PIN` can still fail on release. This independent project assigns [source tags and categories](../../llp/0486-ruling-catalogue.explainer.md#b1-grade-by-source). Triage discrepancies on `COMMENTED`, `OBSERVED` and `DERIVED` rules before attributing a React bug.
 
-For scripts import `proofLookup` and `listRulings` from `react-tla/explain`. Call `const lookup = await proofLookup()` once, then `lookup('useId')`. Filter records with `listRulings({status: 'UPSTREAM-BUG'})`.
+For scripts import `proofLookup` and `listRulings` from `@0no-co/react-tla/explain`. Call `const lookup = await proofLookup()` once, then `lookup('useId')`. Filter records with `listRulings({status: 'UPSTREAM-BUG'})`.
 
 ## Explain an edge case
 
@@ -73,7 +73,7 @@ Follow the LLP's behaviour, source, model and verification sections. Match the h
 - For a [store handoff](../../llp/0019-external-store.explainer.md#subscription-handoff), compare first publication with later repair. Two readers can agree on a stale value.
 - For [Flight detachment](../../README.md#why-did-a-flight-sibling-lose-its-bytes), check the reader's retained view separately from the bytes offered to the decoder.
 
-Use selectors from `react-tla check --list` or the walk. For fixed inputs and other profiles use `findModels(key)`, `resolveModel(key)` and `await runModel(key, options)` from `react-tla/models`. Check `origin`, `expected` and `verdict` even when `matched` is true. A fixture can expect a violation.
+Use selectors from `react-tla check --list` or the walk. For fixed inputs and other profiles use `findModels(key)`, `resolveModel(key)` and `await runModel(key, options)` from `@0no-co/react-tla/models`. Check `origin`, `expected` and `verdict` even when `matched` is true. A fixture can expect a violation.
 
 ```sh
 react-tla check --list
@@ -88,21 +88,21 @@ Select `--source release` explicitly. Without an adapter the default includes th
 ```sh
 react-tla conformance --source release --mode production --host mutation --leaf strict-mode --strict
 react-tla conformance --source release --mode production --host mutation --leaf update-queue --report release.json
-react-tla conformance --adapter node_modules/react-tla/kit/sequential-queue.mjs --adapter-version sequential-1 --mode production --host mutation --leaf update-queue --strict --report adapter.json
+react-tla conformance --adapter node_modules/@0no-co/react-tla/kit/sequential-queue.mjs --adapter-version sequential-1 --mode production --host mutation --leaf update-queue --strict --report adapter.json
 ```
 
-Replace the [sequential queue](../../llp/0484-adapters-and-replay.guide.md#adapt-a-sequential-queue) path and handshake version with your adapter's. Follow the [Protocol 1 session](../../llp/0484-adapters-and-replay.guide.md#follow-an-adapter-session) or [patched reconciler recipe](../../llp/0484-adapters-and-replay.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter). For NDJSON use `events: "ndjson"` and `react-tla/adapter-protocol.schema.json`. Get supported areas from `adapterAreas` in `react-tla`. Private `lanes` is excluded.
+Replace the [sequential queue](../../llp/0484-adapters-and-replay.guide.md#adapt-a-sequential-queue) path and handshake version with your adapter's. Follow the [Protocol 1 session](../../llp/0484-adapters-and-replay.guide.md#follow-an-adapter-session) or [patched reconciler recipe](../../llp/0484-adapters-and-replay.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter). For NDJSON use `events: "ndjson"` and `@0no-co/react-tla/adapter-protocol.schema.json`. Get supported areas from `adapterAreas` in `@0no-co/react-tla`. Private `lanes` is excluded.
 
 The default compares every publication. For `--adapter` with `update-queue`, add `--projection drained` to compare the final value while still requiring model acceptance. Expect exit 1 for the sequential queue with 13 failures in 24 checks or one in 23 drained checks. A failed handshake gives no behavioural comparison.
 
 With `--report`, stdout is a summary. Read the saved JSON's `reports.flatMap(r => r.checks)` for row IDs, observations and findings. Pass an unexpected failure's `proof.key` to `explain`.
 
-A clean run can include allowed failures. Compare `summary.allowedFails` (rows) with `summary.allowedWitnesses` (occurrences) and inspect `summary.allowedFailureClasses`. [Replay a witness](../../llp/0484-adapters-and-replay.guide.md#replay-an-allowed-witness) with `replay`, the complete word and its position from `react-tla/allowed.json`.
+A clean run can include allowed failures. Compare `summary.allowedFails` (rows) with `summary.allowedWitnesses` (occurrences) and inspect `summary.allowedFailureClasses`. [Replay a witness](../../llp/0484-adapters-and-replay.guide.md#replay-an-allowed-witness) with `replay`, the complete word and its position from `@0no-co/react-tla/allowed.json`.
 
 ## Check a rewrite for equivalence
 
 ```sh
-node node_modules/react-tla/examples/check-rewrite.mjs
+node node_modules/@0no-co/react-tla/examples/check-rewrite.mjs
 ```
 
 Choose the observation before comparing. The [fixture](../../llp/0450-evidence.guide.md#compare-a-rewrite) checks separate roots with identical inputs. Coalescing two edits loses frame 1 from `0, 1, 2` but preserves drains `0, 2`. Keep the raw frames even for a drained claim. For async actions, [capture pending, rollback and completion frames](#check-a-binding-on-react).
@@ -114,10 +114,10 @@ Check the reference first. For [bounded equivalence](../../llp/0483-library-veri
 ```sh
 react-tla explain 'SelectorStore#FreshSelection'
 react-tla explain 'StoreAttemptEnvironment#Review'
-node node_modules/react-tla/examples/check-store-consumer.mjs
+node node_modules/@0no-co/react-tla/examples/check-store-consumer.mjs
 ```
 
-Use an example caller's substitutions and check its actual configuration. Your library must handle every behaviour the contract permits. A readable `react-tla/tree/*` model can be internal. Use named `INSTANCE` bindings and only the [admitted relations](#public-imports-and-relations).
+Use an example caller's substitutions and check its actual configuration. Your library must handle every behaviour the contract permits. A readable `@0no-co/react-tla/tree/*` model can be internal. Use named `INSTANCE` bindings and only the [admitted relations](#public-imports-and-relations).
 
 ### Bind observations
 
@@ -140,7 +140,7 @@ Transition == INSTANCE TransitionsContract WITH Values <- {}, Requests <- {}, Ma
 
 ### Compose public contracts
 
-Run `node node_modules/react-tla/examples/check-joint-consumer.mjs` for both bounds of the [joint profiles](../../llp/0458-joint-profiles.guide.md). Choose from `jointGroups` in `react-tla`. Stage the module and configuration returned by `jointProfile('StoreAttempts')` together. Justify its premises and check `audit.joint`.
+Run `node node_modules/@0no-co/react-tla/examples/check-joint-consumer.mjs` for both bounds of the [joint profiles](../../llp/0458-joint-profiles.guide.md). Choose from `jointGroups` in `@0no-co/react-tla`. Stage the module and configuration returned by `jointProfile('StoreAttempts')` together. Justify its premises and check `audit.joint`.
 
 For `multiContractComposition`, check independence or the shared interface for each [pair in the notice](../../llp/0459-composition-assessment.guide.md#pair-key). Record the coupling in `declaredPremises`, for example `{multiContractComposition: "Both readers sample one commit before either can write."}`. Keep the notice even when `declared: true` and justify each required premise separately.
 
@@ -162,7 +162,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import {
   auditPublicBoundary, checkModule, consumerVerdict, moduleIndex, moduleLibraries, stageProfile, tree, withScratch,
-} from 'react-tla';
+} from '@0no-co/react-tla';
 
 const index = moduleIndex(tree);
 const declaredPremises = {};
@@ -222,12 +222,12 @@ For `projection: 'every frame'`, preserve class distinctions and publication cho
 
 ## Check a binding on React
 
-Import the [capture helpers](../../kit/release-capture.d.ts) from `react-tla`. Use the React instance supplied to `component(R)` throughout the component and its imports. For a custom host use `loadReact` from `react-tla/loader` with matching `NODE_ENV` and the [returned scheduler](../../README.md#load-the-release-renderer).
+Import the [capture helpers](../../kit/release-capture.d.ts) from `@0no-co/react-tla`. Use the React instance supplied to `component(R)` throughout the component and its imports. For a custom host use `loadReact` from `@0no-co/react-tla/loader` with matching `NODE_ENV` and the [returned scheduler](../../README.md#load-the-release-renderer).
 
 ```sh
-node node_modules/react-tla/kit/hook-schedules.mjs release
-node node_modules/react-tla/kit/capture-fixtures.mjs release
-NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/server-snapshot.mjs release production
+node node_modules/@0no-co/react-tla/kit/hook-schedules.mjs release
+node node_modules/@0no-co/react-tla/kit/capture-fixtures.mjs release
+NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l0/external-store/server-snapshot.mjs release production
 ```
 
 - Use `captureReleaseTrace` for synchronous steps. For async actions, transitions and optimistic updates (`useActionState`, `useTransition`, `startTransition`, `useOptimistic`), use `await captureReleaseTraceAsync(options)`. Compare [optimistic frames](../../llp/0449-action-queue.explainer.md#b1) through rollback or completion.
@@ -246,7 +246,7 @@ Pass the original accepted result as `replay` with a per-property `replayMapping
 
 ```sh
 node --input-type=module <<'JS'
-import { checkIntegration, integrationExamples } from 'react-tla/integration'
+import { checkIntegration, integrationExamples } from '@0no-co/react-tla/integration'
 const request = integrationExamples().streamTasks
 const report = await checkIntegration(request)
 const { pass, deadlock, missing, evidence, obligations } = report
@@ -273,7 +273,7 @@ For [`useRef` retention or keyed remount](../../llp/0455-cache-observations.expl
 
 Adapt `streamTasks`, `preemption` or `gestureFlight` from `integrationExamples()`.
 
-1. Find callers with `integrationProfiles(['CacheObservationEnvironment'])` from `react-tla/integration`. Results match any key. Check `touches` and `unsupported`. Bind at least two instances in `models` by module (primary configuration) or exact `profile` path. Give a shared resource one instance. Inspect `buildIntegration(request)` for profiles, generated source, premises and required witnesses.
+1. Find callers with `integrationProfiles(['CacheObservationEnvironment'])` from `@0no-co/react-tla/integration`. Results match any key. Check `touches` and `unsupported`. Bind at least two instances in `models` by module (primary configuration) or exact `profile` path. Give a shared resource one instance. Inspect `buildIntegration(request)` for profiles, generated source, premises and required witnesses.
 2. Enumerate all allowed `steps`, including private interference. In `advance`, `true` admits any configured next step and an expression filters successors. Omitted participants stutter. Use `when` and `where` for premises, `bindings`, `invariants` and `properties` for claims. A filter can hide disagreement.
 3. Use `enabledWhen` for availability and `handoffs` for service and response. On deadlock, check for missing completion or cancellation steps. `terminal` permits stuttering at intended endpoints. A deadlock-free product can still leave a request pending. Separate `covers` may succeed on different paths. Use one conjunction for simultaneous facts or `sameHistory` for ordered events on one path.
 4. Require `pass`. Inspect `coverage.searchComplete`, `missing`, `deadlock` and each obligation's status. A nonempty [`claims[].assumedBy`](../../llp/0482-integrating-models.guide.md#what-is-assumed-and-what-is-checked) flags premises that overlap a claim and blocks a pass even if the checker succeeds.
@@ -284,50 +284,50 @@ For a negative control set `request.invariants.NeverServed = 'served = 0'` on `s
 
 | Import | Module | Admitted relations |
 | --- | --- | --- |
-| `react-tla/contracts/dom-host.tla` | `DOMHostContract` | `Start`, `Control`, `Edge`, `Create`, `Write`, `Surface`, `Allows`, `Offer` |
-| `react-tla/contracts/dom-dispatch.tla` | `DOMDispatchContract` | `Route`, `Handlers`, `AllowedAfterStop` |
-| `react-tla/contracts/dom-event-priority.tla` | `DOMEventPriorityContract` | `Classify`, `UpdateClass` |
-| `react-tla/contracts/fizz-stream.tla` | `FizzStreamContract` | `Initial`, `Event`, `Signal`, `Allows`, `Offer`, `Terminal`, `Successful` |
-| `react-tla/contracts/fabric-surface.tla` | `FabricSurfaceContract` | `Snapshot`, `Replace` |
-| `react-tla/contracts/flight-transport.tla` | `FlightTransportContract` | `Initial`, `Reserve`, `Publish`, `Feed`, `ReadRoot`, `Demand`, `Finish`, `Again`, `Alphabet`, `Offer`, `View`, `Complete`, `Tree`, `Ready` |
-| `react-tla/contracts/external-stores.tla` | `ExternalStoresContract` | `Init`, `Coherent`, `Publish`, `Behavior` |
-| `react-tla/contracts/effects-refs.tla` | `EffectsRefsContract` | `Init`, `Publish`, `Finish`, `Behavior` |
-| `react-tla/contracts/context-propagation.tla` | `ContextPropagationContract` | `Init`, `Consistent`, `Publish` |
-| `react-tla/contracts/commit-phase.tla` | `CommitPhaseContract` | `Init`, `Begin`, `Mutate`, `Layout`, `Flush`, `Behavior` |
-| `react-tla/contracts/children.tla` | `ChildrenContract` | `Leaf`, `Collection`, `Visit`, `ToArray`, `Only` |
-| `react-tla/contracts/activity.tla` | `ActivityContract` | `Display`, `Effects`, `Retain`, `Lifetime` |
-| `react-tla/contracts/memo.tla` | `MemoContract` | `CanBailOut`, `Props` |
-| `react-tla/contracts/use-reducer.tla` | `UseReducerContract` | `Mount`, `Dispatch` |
-| `react-tla/contracts/child-reconcile.tla` | `ChildReconcileContract` | `Event`, `SiblingList`, `Ordered`, `Continuity`, `Removal`, `Allows`, `Offer` |
-| `react-tla/contracts/context.tla` | `ContextContract` | `Init`, `Place`, `Publish`, `ReadsNearest`, `OneCommitOneValue`, `ContextsDoNotInterfere`, `ChangedValueReachesConsumers`, `UnchangedKeepsReading`, `OracleNearest`, `Expected` |
-| `react-tla/contracts/effects.tla` | `EffectsContract` | `Init`, `Place`, `Mount`, `Update`, `Passive`, `Unmount`, `MountRunsSetup`, `EqualDepsSkip`, `CleanupThenSetup` |
-| `react-tla/contracts/refs.tla` | `RefsContract` | `Init`, `Attach`, `Detach`, `Retarget`, `ReplaceHandle`, `CleanupBeforeAttach`, `HandleOnlyWhileAttached`, `DetachedNotCurrent` |
-| `react-tla/contracts/error-boundaries.tla` | `ErrorBoundariesContract` | `Event`, `Handler`, `Allows`, `Offer`, `Fault`, `Recovery`, `Reset` |
-| `react-tla/contracts/hydration.tla` | `HydrationContract` | `Initial`, `Request`, `Allows`, `Change`, `Offer` |
-| `react-tla/contracts/render-phase.tla` | `RenderPhaseContract` | `Init`, `SetYield`, `Start`, `Begin`, `Complete`, `Yield`, `Resume`, `Unwind`, `Restart`, `Behavior`, `WholeTreeOrNothing`, `RecordedWalkIsComplete`, `PausedWalkIsResumable`, `UnwoundRecordsNothing`, `SyncDoesNotYield` |
-| `react-tla/contracts/external-store.tla` | `ExternalStoreContract` | `Request`, `Reads`, `NoSubscription`, `Unreadable`, `Changed`, `Replace`, `Review`, `Reading`, `Listening`, `Checking`, `Reviewing`, `Idle`, `Allows`, `Init`, `Offer`, `Projected`, `Hydrated` |
-| `react-tla/contracts/suspense.tla` | `SuspenseContract` | `Content`, `ShowContent`, `Empty`, `Placeholder`, `Event`, `ShowFallback`, `Allows`, `Outcome` |
-| `react-tla/contracts/transitions.tla` | `TransitionsContract` | `Pending`, `Deferred`, `Optimistic`, `ActionStart`, `ActionView`, `ActionFailure`, `Scope` |
-| `react-tla/contracts/suspense-transitions.tla` | `SuspenseTransitionsContract` | `Allows`, `Frame`, `Empty`, `Init`, `Publish` |
-| `react-tla/contracts/update-queue.tla` | `UpdateQueueContract` | `Init`, `Submit`, `Publish`, `Calculate`, `AcknowledgeNoops`, `Behavior` |
-| `react-tla/contracts/strict-mode.tla` | `StrictModeContract` | `Event`, `Allows`, `Ordered`, `Offer`, `NoWindow`, `Window`, `Follows`, `LayoutWrite`, `Resubscribe`, `TwoReaders`, `RenderWrite` |
-| `react-tla/contracts/render-commit.tla` | `RenderCommitContract` | `Init`, `Event`, `Begin`, `Mutation`, `Layout`, `Passive`, `Paint`, `Behavior` |
-| `react-tla/contracts/reconciler.tla` | `ReconcilerContract` | `Init`, `Request`, `Publication`, `Layout`, `Passive`, `Paint`, `Behavior` |
-| `react-tla/environments/cache-observation.tla` | `CacheObservationEnvironment` | `Reuse`, `RefCell`, `Discard`, `Restore`, `Compare`, `ComparatorFault` |
-| `react-tla/environments/scheduler.tla` | `SchedulerEnvironment` | `RootChoice`, `Transfer`, `Preemption`, `RootTurn`, `TaskStart`, `Continuation`, `FairService`, `Progress` |
-| `react-tla/environments/resource-attempt.tla` | `ResourceAttemptEnvironment` | `Ticket`, `Replaces`, `Wake`, `Terminal`, `Cohort`, `Fallback` |
-| `react-tla/environments/hook-observation.tla` | `HookObservationEnvironment` | `Mount`, `Value`, `Published`, `Entered`, `StableDispatch` |
-| `react-tla/environments/lifetime.tla` | `LifetimeEnvironment` | `NoKey`, `Key`, `Hole`, `Child`, `Frame`, `Live`, `Retirement`, `Step`, `History`, `Boundary` |
-| `react-tla/environments/commit-observation.tla` | `CommitObservationEnvironment` | `StoreRefresh`, `Callbacks`, `CoordinatedReveal`, `StrictWord` |
-| `react-tla/environments/action-queue.tla` | `ActionQueueEnvironment` | `Request`, `Receipt`, `OptimisticView`, `Start`, `Resolve`, `Reject`, `View`, `ActionWord` |
-| `react-tla/environments/store-attempt.tla` | `StoreAttemptEnvironment` | `Sample`, `Review`, `Publication`, `Listeners`, `Drain` |
-| `react-tla/environments/update-queue.tla` | `UpdateQueueEnvironment` | `Sync`, `ValidClasses`, `Classes`, `Init`, `SubmitUrgent`, `SubmitDeferred`, `Calculate`, `Publish`, `PublishAny`, `AcknowledgeNoops`, `Drain`, `Quiescent`, `Behavior` |
-| `react-tla/environments/update-queue-class-selection.tla` | `UpdateQueueClassSelection` | `Sync`, `ValidClasses`, `Classes`, `OutstandingClasses`, `AdmissibleSelection`, `Init`, `SubmitUrgent`, `SubmitDeferred`, `Calculate`, `AcknowledgeNoops`, `Reserve`, `ReserveAny`, `Abort`, `Publish`, `Quiescent`, `Behavior` |
-| `react-tla/environments/suspense.tla` | `SuspenseEnvironment` | `ValidBounds`, `Empty`, `FallbackOf`, `Init`, `Suspend`, `Settle`, `Invalidate`, `ShowFallback`, `Reveal`, `Step`, `Settled` |
-| `react-tla/environments/suspense-transitions.tla` | `SuspenseTransitionsEnvironment` | `ValidBounds`, `Empty`, `Init`, `StartUrgent`, `StartTransition`, `Settle`, `PublishPreview`, `PublishFallback`, `PublishResult`, `Quiescent` |
-| `react-tla/environments/external-store.tla` | `ExternalStoreEnvironment` | `Init`, `Read`, `ReadSync`, `Listen`, `Notify`, `Refresh`, `Review`, `Publish`, `Detach`, `Quiescent` |
-| `react-tla/environments/store-boundary.tla` | `StoreBoundaryEnvironment` | `Settled`, `Publication`, `Replay` |
-| `react-tla/environments/transition-schedule.tla` | `TransitionSchedule` | `PendingFrame`, `FairDrain`, `Progress` |
-| `react-tla/environments/root.tla` | `RootEnvironment` | `ValidBounds`, `LastAppliedId`, `TokenFor`, `FrameFor`, `Init`, `Submit`, `Publish`, `RunLayout`, `RunPassive`, `RunPaint`, `Quiescent`, `Behavior` |
+| `@0no-co/react-tla/contracts/dom-host.tla` | `DOMHostContract` | `Start`, `Control`, `Edge`, `Create`, `Write`, `Surface`, `Allows`, `Offer` |
+| `@0no-co/react-tla/contracts/dom-dispatch.tla` | `DOMDispatchContract` | `Route`, `Handlers`, `AllowedAfterStop` |
+| `@0no-co/react-tla/contracts/dom-event-priority.tla` | `DOMEventPriorityContract` | `Classify`, `UpdateClass` |
+| `@0no-co/react-tla/contracts/fizz-stream.tla` | `FizzStreamContract` | `Initial`, `Event`, `Signal`, `Allows`, `Offer`, `Terminal`, `Successful` |
+| `@0no-co/react-tla/contracts/fabric-surface.tla` | `FabricSurfaceContract` | `Snapshot`, `Replace` |
+| `@0no-co/react-tla/contracts/flight-transport.tla` | `FlightTransportContract` | `Initial`, `Reserve`, `Publish`, `Feed`, `ReadRoot`, `Demand`, `Finish`, `Again`, `Alphabet`, `Offer`, `View`, `Complete`, `Tree`, `Ready` |
+| `@0no-co/react-tla/contracts/external-stores.tla` | `ExternalStoresContract` | `Init`, `Coherent`, `Publish`, `Behavior` |
+| `@0no-co/react-tla/contracts/effects-refs.tla` | `EffectsRefsContract` | `Init`, `Publish`, `Finish`, `Behavior` |
+| `@0no-co/react-tla/contracts/context-propagation.tla` | `ContextPropagationContract` | `Init`, `Consistent`, `Publish` |
+| `@0no-co/react-tla/contracts/commit-phase.tla` | `CommitPhaseContract` | `Init`, `Begin`, `Mutate`, `Layout`, `Flush`, `Behavior` |
+| `@0no-co/react-tla/contracts/children.tla` | `ChildrenContract` | `Leaf`, `Collection`, `Visit`, `ToArray`, `Only` |
+| `@0no-co/react-tla/contracts/activity.tla` | `ActivityContract` | `Display`, `Effects`, `Retain`, `Lifetime` |
+| `@0no-co/react-tla/contracts/memo.tla` | `MemoContract` | `CanBailOut`, `Props` |
+| `@0no-co/react-tla/contracts/use-reducer.tla` | `UseReducerContract` | `Mount`, `Dispatch` |
+| `@0no-co/react-tla/contracts/child-reconcile.tla` | `ChildReconcileContract` | `Event`, `SiblingList`, `Ordered`, `Continuity`, `Removal`, `Allows`, `Offer` |
+| `@0no-co/react-tla/contracts/context.tla` | `ContextContract` | `Init`, `Place`, `Publish`, `ReadsNearest`, `OneCommitOneValue`, `ContextsDoNotInterfere`, `ChangedValueReachesConsumers`, `UnchangedKeepsReading`, `OracleNearest`, `Expected` |
+| `@0no-co/react-tla/contracts/effects.tla` | `EffectsContract` | `Init`, `Place`, `Mount`, `Update`, `Passive`, `Unmount`, `MountRunsSetup`, `EqualDepsSkip`, `CleanupThenSetup` |
+| `@0no-co/react-tla/contracts/refs.tla` | `RefsContract` | `Init`, `Attach`, `Detach`, `Retarget`, `ReplaceHandle`, `CleanupBeforeAttach`, `HandleOnlyWhileAttached`, `DetachedNotCurrent` |
+| `@0no-co/react-tla/contracts/error-boundaries.tla` | `ErrorBoundariesContract` | `Event`, `Handler`, `Allows`, `Offer`, `Fault`, `Recovery`, `Reset` |
+| `@0no-co/react-tla/contracts/hydration.tla` | `HydrationContract` | `Initial`, `Request`, `Allows`, `Change`, `Offer` |
+| `@0no-co/react-tla/contracts/render-phase.tla` | `RenderPhaseContract` | `Init`, `SetYield`, `Start`, `Begin`, `Complete`, `Yield`, `Resume`, `Unwind`, `Restart`, `Behavior`, `WholeTreeOrNothing`, `RecordedWalkIsComplete`, `PausedWalkIsResumable`, `UnwoundRecordsNothing`, `SyncDoesNotYield` |
+| `@0no-co/react-tla/contracts/external-store.tla` | `ExternalStoreContract` | `Request`, `Reads`, `NoSubscription`, `Unreadable`, `Changed`, `Replace`, `Review`, `Reading`, `Listening`, `Checking`, `Reviewing`, `Idle`, `Allows`, `Init`, `Offer`, `Projected`, `Hydrated` |
+| `@0no-co/react-tla/contracts/suspense.tla` | `SuspenseContract` | `Content`, `ShowContent`, `Empty`, `Placeholder`, `Event`, `ShowFallback`, `Allows`, `Outcome` |
+| `@0no-co/react-tla/contracts/transitions.tla` | `TransitionsContract` | `Pending`, `Deferred`, `Optimistic`, `ActionStart`, `ActionView`, `ActionFailure`, `Scope` |
+| `@0no-co/react-tla/contracts/suspense-transitions.tla` | `SuspenseTransitionsContract` | `Allows`, `Frame`, `Empty`, `Init`, `Publish` |
+| `@0no-co/react-tla/contracts/update-queue.tla` | `UpdateQueueContract` | `Init`, `Submit`, `Publish`, `Calculate`, `AcknowledgeNoops`, `Behavior` |
+| `@0no-co/react-tla/contracts/strict-mode.tla` | `StrictModeContract` | `Event`, `Allows`, `Ordered`, `Offer`, `NoWindow`, `Window`, `Follows`, `LayoutWrite`, `Resubscribe`, `TwoReaders`, `RenderWrite` |
+| `@0no-co/react-tla/contracts/render-commit.tla` | `RenderCommitContract` | `Init`, `Event`, `Begin`, `Mutation`, `Layout`, `Passive`, `Paint`, `Behavior` |
+| `@0no-co/react-tla/contracts/reconciler.tla` | `ReconcilerContract` | `Init`, `Request`, `Publication`, `Layout`, `Passive`, `Paint`, `Behavior` |
+| `@0no-co/react-tla/environments/cache-observation.tla` | `CacheObservationEnvironment` | `Reuse`, `RefCell`, `Discard`, `Restore`, `Compare`, `ComparatorFault` |
+| `@0no-co/react-tla/environments/scheduler.tla` | `SchedulerEnvironment` | `RootChoice`, `Transfer`, `Preemption`, `RootTurn`, `TaskStart`, `Continuation`, `FairService`, `Progress` |
+| `@0no-co/react-tla/environments/resource-attempt.tla` | `ResourceAttemptEnvironment` | `Ticket`, `Replaces`, `Wake`, `Terminal`, `Cohort`, `Fallback` |
+| `@0no-co/react-tla/environments/hook-observation.tla` | `HookObservationEnvironment` | `Mount`, `Value`, `Published`, `Entered`, `StableDispatch` |
+| `@0no-co/react-tla/environments/lifetime.tla` | `LifetimeEnvironment` | `NoKey`, `Key`, `Hole`, `Child`, `Frame`, `Live`, `Retirement`, `Step`, `History`, `Boundary` |
+| `@0no-co/react-tla/environments/commit-observation.tla` | `CommitObservationEnvironment` | `StoreRefresh`, `Callbacks`, `CoordinatedReveal`, `StrictWord` |
+| `@0no-co/react-tla/environments/action-queue.tla` | `ActionQueueEnvironment` | `Request`, `Receipt`, `OptimisticView`, `Start`, `Resolve`, `Reject`, `View`, `ActionWord` |
+| `@0no-co/react-tla/environments/store-attempt.tla` | `StoreAttemptEnvironment` | `Sample`, `Review`, `Publication`, `Listeners`, `Drain` |
+| `@0no-co/react-tla/environments/update-queue.tla` | `UpdateQueueEnvironment` | `Sync`, `ValidClasses`, `Classes`, `Init`, `SubmitUrgent`, `SubmitDeferred`, `Calculate`, `Publish`, `PublishAny`, `AcknowledgeNoops`, `Drain`, `Quiescent`, `Behavior` |
+| `@0no-co/react-tla/environments/update-queue-class-selection.tla` | `UpdateQueueClassSelection` | `Sync`, `ValidClasses`, `Classes`, `OutstandingClasses`, `AdmissibleSelection`, `Init`, `SubmitUrgent`, `SubmitDeferred`, `Calculate`, `AcknowledgeNoops`, `Reserve`, `ReserveAny`, `Abort`, `Publish`, `Quiescent`, `Behavior` |
+| `@0no-co/react-tla/environments/suspense.tla` | `SuspenseEnvironment` | `ValidBounds`, `Empty`, `FallbackOf`, `Init`, `Suspend`, `Settle`, `Invalidate`, `ShowFallback`, `Reveal`, `Step`, `Settled` |
+| `@0no-co/react-tla/environments/suspense-transitions.tla` | `SuspenseTransitionsEnvironment` | `ValidBounds`, `Empty`, `Init`, `StartUrgent`, `StartTransition`, `Settle`, `PublishPreview`, `PublishFallback`, `PublishResult`, `Quiescent` |
+| `@0no-co/react-tla/environments/external-store.tla` | `ExternalStoreEnvironment` | `Init`, `Read`, `ReadSync`, `Listen`, `Notify`, `Refresh`, `Review`, `Publish`, `Detach`, `Quiescent` |
+| `@0no-co/react-tla/environments/store-boundary.tla` | `StoreBoundaryEnvironment` | `Settled`, `Publication`, `Replay` |
+| `@0no-co/react-tla/environments/transition-schedule.tla` | `TransitionSchedule` | `PendingFrame`, `FairDrain`, `Progress` |
+| `@0no-co/react-tla/environments/root.tla` | `RootEnvironment` | `ValidBounds`, `LastAppliedId`, `TokenFor`, `FrameFor`, `Init`, `Submit`, `Publish`, `RunLayout`, `RunPassive`, `RunPaint`, `Quiescent`, `Behavior` |
 
-For contract and environment signatures, pass `Module#Operator` to `react-tla explain`. See [LLP 0331](../../llp/0331-contract-catalogue.guide.md) for scope and exclusions. Import `contracts`, `environments` and `operatorPremises` from `react-tla` for admitted names and premise IDs. `react-tla/contract-catalogue.json` lists contracts only, including internal ones. Check `publicLibraryInterface` before use.
+For contract and environment signatures, pass `Module#Operator` to `react-tla explain`. See [LLP 0331](../../llp/0331-contract-catalogue.guide.md) for scope and exclusions. Import `contracts`, `environments` and `operatorPremises` from `@0no-co/react-tla` for admitted names and premise IDs. `@0no-co/react-tla/contract-catalogue.json` lists contracts only, including internal ones. Check `publicLibraryInterface` before use.

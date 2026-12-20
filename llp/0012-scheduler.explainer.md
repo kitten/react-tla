@@ -250,7 +250,7 @@ turn separately.
 Replay `fixtures.json` through `drive.mjs`. Check `Scheduler`,
 `SchedulerRefinement`, `TraceScheduler`, `SchedulerLibrary`, and
 `ScheduleBoundary` with TLC. The exhaustive package check is bounded to two
-tasks and clock 3 so it finishes in seconds. `node node_modules/react-tla/tree/l0/scheduler/checks.mjs`
+tasks and clock 3 so it finishes in seconds. `node node_modules/@0no-co/react-tla/tree/l0/scheduler/checks.mjs`
 runs the mock replay and those TLC configs. The leaf does not render
 through a host, so mutation and persistence record the same log.
 `checking`, `rememberedId`, and `rememberedExpiration` belong to the

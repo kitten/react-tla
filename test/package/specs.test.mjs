@@ -208,7 +208,7 @@ test('the installed interface includes the named APIs, model assets and evidence
 });
 
 test('loads the documented archive and semantic exports with the runtime dependencies', () => {
-  const pkg = join(root, 'node_modules/react-tla');
+  const pkg = join(root, 'node_modules/@0no-co/react-tla');
   const copy = path => cpSync(new URL('../../' + path, import.meta.url), join(pkg, path), {
     recursive: true,
     filter: src => !/(?:^|\/)(?:node_modules|generated)(?:\/|$)/.test(src),
@@ -216,7 +216,7 @@ test('loads the documented archive and semantic exports with the runtime depende
   copy('package.json');
   const manifest = JSON.parse(read(join(pkg, 'package.json')));
   expect(manifest).toMatchObject({
-    name: 'react-tla', version: expect.any(String), type: 'module', engines: { node: '>=22' }, packageManager: 'pnpm@12.30.1',
+    name: '@0no-co/react-tla', version: expect.any(String), type: 'module', engines: { node: '>=22' }, packageManager: 'pnpm@12.30.1',
   });
   expect(manifest).not.toHaveProperty('private');
   expect(Object.keys(manifest.dependencies).sort()).toEqual([
@@ -261,7 +261,7 @@ test('loads the documented archive and semantic exports with the runtime depende
   for (const dir of ['kit', 'harness']) {
     expect(JSON.parse(read(new URL('../../' + dir + '/package.json', import.meta.url))).private).toBe(true);
   }
-  // Keep runtime dependencies below react-tla, out of the caller's search path.
+  // Keep runtime dependencies below @0no-co/react-tla, out of the caller's search path.
   mkdirSync(join(pkg, 'node_modules'));
   for (const dep of ['2g', 'react', 'react-reconciler', 'scheduler', 'typescript']) {
     symlinkSync(realpathSync(new URL(`../../node_modules/${dep}`, import.meta.url)), join(pkg, `node_modules/${dep}`));
@@ -270,37 +270,37 @@ test('loads the documented archive and semantic exports with the runtime depende
   symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts'));
   for (const entry of ['src', 'examples', 'skills', 'public', 'react-tla.sha', 'react.sha', 'harness', 'kit', 'tree']) copy(entry);
   const imports = new Map();
-  for (const [, path, names] of install.matchAll(/^\| \[(react-tla\/[\w-]+)\]\(.+?\) \| (.+) \|$/gm)) {
+  for (const [, path, names] of install.matchAll(/^\| \[(@0no-co\/react-tla\/[\w-]+)\]\(.+?\) \| (.+) \|$/gm)) {
     imports.set(path, names.replaceAll('`', ''));
   }
   expect([...imports.keys()]).toEqual([
-    'react-tla/checker', 'react-tla/specs', 'react-tla/mutants', 'react-tla/host-replay',
-    'react-tla/gate', 'react-tla/run', 'react-tla/report',
+    '@0no-co/react-tla/checker', '@0no-co/react-tla/specs', '@0no-co/react-tla/mutants', '@0no-co/react-tla/host-replay',
+    '@0no-co/react-tla/gate', '@0no-co/react-tla/run', '@0no-co/react-tla/report',
   ]);
-  imports.set('react-tla/public-contracts', 'library, tree');
-  imports.set('react-tla/tree/l0/root-schedule/drive.mjs', 'fixtures, drive');
-  for (const [, names, path] of (guide + adapters).matchAll(/^import \{ (.+) \} from '(react-tla\/.+)'$/gm)) {
+  imports.set('@0no-co/react-tla/public-contracts', 'library, tree');
+  imports.set('@0no-co/react-tla/tree/l0/root-schedule/drive.mjs', 'fixtures, drive');
+  for (const [, names, path] of (guide + adapters).matchAll(/^import \{ (.+) \} from '(@0no-co\/react-tla\/.+)'$/gm)) {
     const documented = imports.get(path);
     for (const name of names.split(', ')) expect(documented?.split(', '), path).toContain(name);
   }
   const input = [
-    `import * as rootApi from 'react-tla'; for (const k of ['checkModule', 'consumerVerdict', 'checkPublicBoundary', 'auditPublicBoundary', 'proofLookup', 'replayWordTrace', 'captureReleaseTrace', 'sequentialQueueAdapterPath', 'positionsFor', 'replay', 'run', 'runReport']) if (!(k in rootApi)) throw new Error('react-tla:' + k);`,
+    `import * as rootApi from '@0no-co/react-tla'; for (const k of ['checkModule', 'consumerVerdict', 'checkPublicBoundary', 'auditPublicBoundary', 'proofLookup', 'replayWordTrace', 'captureReleaseTrace', 'sequentialQueueAdapterPath', 'positionsFor', 'replay', 'run', 'runReport']) if (!(k in rootApi)) throw new Error('@0no-co/react-tla:' + k);`,
     ...[...imports].map(([path, names], i) => `import * as p${i} from '${path}'; for (const k of ${JSON.stringify(names.split(', '))}) if (!(k in p${i})) throw new Error('${path}:' + k);`),
-    `import.meta.resolve('react-tla/adapter-protocol.schema.json');`,
-    `import.meta.resolve('react-tla/contract-catalogue.json');`,
-    `import.meta.resolve('react-tla/SKILL.md');`,
-    `import.meta.resolve('react-tla/contracts/external-store.tla');`,
-    `import.meta.resolve('react-tla/environments/update-queue.tla');`,
+    `import.meta.resolve('@0no-co/react-tla/adapter-protocol.schema.json');`,
+    `import.meta.resolve('@0no-co/react-tla/contract-catalogue.json');`,
+    `import.meta.resolve('@0no-co/react-tla/SKILL.md');`,
+    `import.meta.resolve('@0no-co/react-tla/contracts/external-store.tla');`,
+    `import.meta.resolve('@0no-co/react-tla/environments/update-queue.tla');`,
   ].join('\n');
   const result = spawnSync(process.execPath, ['--input-type=module'], { cwd: root, input, encoding: 'utf8' });
   expect(result.status, result.stderr).toBe(0);
 });
 
 test('the archive comparison distinguishes omitted aliases from changed links and missing inputs', () => {
-  const pkg = join(root, 'node_modules/react-tla');
+  const pkg = join(root, 'node_modules/@0no-co/react-tla');
   const source = join(root, 'source');
   mkdirSync(join(source, 'tree'), { recursive: true });
-  writeFileSync(join(source, 'package.json'), '{"name":"react-tla","private":true}');
+  writeFileSync(join(source, 'package.json'), '{"name":"@0no-co/react-tla","private":true}');
   writeFileSync(join(source, 'tree/M.tla'), 'original');
   cpSync(source, pkg, { recursive: true });
   symlinkSync('M.tla', join(source, 'tree/A.tla'));
@@ -430,7 +430,7 @@ test('direct and temporary packs identify the clean source commit without changi
   expect(stale.stdout + stale.stderr).toContain('fresh stage');
   expect(pack().status).toBe(0);
   expect(existsSync(stageManifest)).toBe(false);
-  const direct = join(checkout, manifest.publishConfig.directory, manifest.name + '-' + manifest.version + '.tgz');
+  const direct = join(checkout, manifest.publishConfig.directory, '0no-co-react-tla-' + manifest.version + '.tgz');
   const staged = run(process.execPath, ['scripts/package/staged-pack.mjs']);
   const concurrent = [join(root, 'one.tgz'), join(root, 'two.tgz')];
   await Promise.all(concurrent.map(file => promisify(execFile)('pnpm', ['pack', '--out', file], { cwd: checkout, env })));
@@ -441,7 +441,7 @@ test('direct and temporary packs identify the clean source commit without changi
     for (const field of ['name', 'version', 'description', 'keywords', 'repository', 'license']) {
       expect(pkg).toHaveProperty(field, manifest[field]);
     }
-    expect(pkg).not.toHaveProperty('publishConfig');
+    expect(pkg.publishConfig).toEqual({ access: 'public' });
     expect(pkg).not.toHaveProperty('scripts');
   }
   expect(read(stamp)).toBe(original);
@@ -452,7 +452,7 @@ test('direct and temporary packs identify the clean source commit without changi
   const temporary = JSON.stringify({ ...manifest, version }, null, 2) + '\n';
   writeFileSync(manifestPath, temporary);
   run('pnpm', ['pack']);
-  const canary = join(checkout, manifest.publishConfig.directory, manifest.name + '-' + version + '.tgz');
+  const canary = join(checkout, manifest.publishConfig.directory, '0no-co-react-tla-' + version + '.tgz');
   git('add', 'package.json');
   for (const file of [canary, run(process.execPath, ['scripts/package/staged-pack.mjs'])]) {
     expect(JSON.parse(run('tar', ['-xOf', file, 'package/package.json'])).version).toBe(version);
@@ -500,7 +500,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   writeRevisionStamp(staged, head);
   const stagedManifest = JSON.parse(read(join(staged, 'package.json')));
 
-  const tarball = join(root, 'react-tla.tgz');
+  const tarball = join(root, '0no-co-react-tla.tgz');
   const packed = spawnSync('pnpm', ['pack', '--out', tarball], {
     cwd: staged, encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -566,14 +566,14 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     name: 'pack-consumer',
     private: true,
     type: 'module',
-    dependencies: { 'react-tla': `file:${tarball}`, react: '19.3.1', 'react-dom': '19.3.1', typescript: typescript ?? undefined },
+    dependencies: { '@0no-co/react-tla': `file:${tarball}`, react: '19.3.1', 'react-dom': '19.3.1', typescript: typescript ?? undefined },
   }, null, 2) + '\n');
 
   const installed = spawnSync('pnpm', ['install', '--store-dir', join(repoRoot, '.react/pnpm-store')], {
     cwd: consumer, encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'],
   });
   expect(installed.status, installed.stderr).toBe(0);
-  expect(installed.stdout).toMatch(/react-tla[\s\S]*skills|Agent skills awaiting approval:.*react-tla/);
+  expect(installed.stdout).toMatch(/@0no-co\/react-tla[\s\S]*skills|Agent skills awaiting approval:.*react-tla/);
 
   const execBin = (args, timeout = 30_000) => spawnSync(join(consumer, 'node_modules/.bin/react-tla'), args, {
     cwd: consumer, encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'],
@@ -591,11 +591,12 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     }
     expect(result.stdout).not.toMatch(/\bpnpm (?!add )/);
   }
-  const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));
+  const installedRoot = realpathSync(join(consumer, 'node_modules/@0no-co/react-tla'));
   const installedManifest = JSON.parse(read(join(installedRoot, 'package.json')));
   expect(installedManifest.version).toBe(stagedManifest.version);
   expect(installedManifest).not.toHaveProperty('private');
-  expect(installedManifest.publishConfig?.directory).toBeUndefined();
+  expect(installedManifest.name).toBe('@0no-co/react-tla');
+  expect(installedManifest.publishConfig).toEqual({ access: 'public' });
   expect(installedManifest.scripts?.prepack).toBeUndefined();
   if (typescript === '6.0.3') {
     const { proofLookup } = await import(join(installedRoot, 'src/reference/lookup/explain.mjs'));
@@ -660,9 +661,9 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
         import assert from 'node:assert/strict';
         import { createRequire } from 'node:module';
         import { pathToFileURL } from 'node:url';
-        import { listRulings } from 'react-tla';
+        import { listRulings } from '@0no-co/react-tla';
         const consumer = createRequire(import.meta.url);
-        const installed = createRequire(consumer.resolve('react-tla/package.json'));
+        const installed = createRequire(consumer.resolve('@0no-co/react-tla/package.json'));
         for (const load of [consumer, installed]) {
           assert.throws(() => load.resolve('typescript'), {code: 'MODULE_NOT_FOUND'});
         }
@@ -682,10 +683,10 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       import assert from 'node:assert/strict';
       import { existsSync } from 'node:fs';
       import { createRequire } from 'node:module';
-      import { listRulings } from 'react-tla';
-      import { listRulings as focused } from 'react-tla/explain';
-      import { loadReact } from 'react-tla/loader';
-      import { loadReact as rootLoad } from 'react-tla';
+      import { listRulings } from '@0no-co/react-tla';
+      import { listRulings as focused } from '@0no-co/react-tla/explain';
+      import { loadReact } from '@0no-co/react-tla/loader';
+      import { loadReact as rootLoad } from '@0no-co/react-tla';
       import React from 'react';
       assert.equal(loadReact, rootLoad);
       const mode = process.env.NODE_ENV === 'production' ? 'production' : 'development';
@@ -704,10 +705,10 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       assert.deepEqual(focused({ category: 'CONTRACT-VIOLATION', status: 'UPSTREAM-BUG' }), []);
       assert.equal(focused({ category: 'REACT-BUG', status: 'UPSTREAM-BUG' }).length, 17);
       const consumer = createRequire(import.meta.url);
-      const installed = createRequire(consumer.resolve('react-tla/package.json'));
+      const installed = createRequire(consumer.resolve('@0no-co/react-tla/package.json'));
       const manifest = installed('./package.json');
-      const { evaluateGate } = await import('react-tla/gate');
-      assert.equal(existsSync('node_modules/react-tla/harness/node_modules'), false);
+      const { evaluateGate } = await import('@0no-co/react-tla/gate');
+      assert.equal(existsSync('node_modules/@0no-co/react-tla/harness/node_modules'), false);
       const skip = {
         id: 'root-schedule/gesture-schedules-task/release/production/mutation',
         status: 'SKIP', source: 'release', mode: 'production', hostMode: 'mutation',
@@ -746,7 +747,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
         assert.throws(() => consumer.resolve(name), { code: 'MODULE_NOT_FOUND' }, name);
       }
       for (const [key, target] of Object.entries(manifest.exports)) {
-        const specifier = key.replace(/^\\./, 'react-tla').replace('*', 'l5/library-contracts/SelectorStore.alt.cfg');
+        const specifier = key.replace(/^\\./, manifest.name).replace('*', 'l5/library-contracts/SelectorStore.alt.cfg');
         assert.ok(existsSync(consumer.resolve(specifier)), specifier);
         if (target.types) {
           assert.ok(existsSync(installed.resolve(target.types)), target.types);
@@ -791,9 +792,9 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     ['0102#b1', 'Run scripts/model/controls/check-ordered-sequence.sh with sh'],
     ['0105#b3', 'Run scripts/model/controls/check-schedule-reduction.sh with sh'],
     ['coverage', 'Browse  react-tla explain coverage/packages'],
-    ['useReducer', 'export: react-tla/environments/update-queue.tla'],
-    ['react-tla/contracts/context.tla', 'Public contract  ContextContract'],
-    ['react-tla/environments/store-attempt.tla', 'Standard environment  StoreAttemptEnvironment'],
+    ['useReducer', 'export: @0no-co/react-tla/environments/update-queue.tla'],
+    ['@0no-co/react-tla/contracts/context.tla', 'Public contract  ContextContract'],
+    ['@0no-co/react-tla/environments/store-attempt.tla', 'Standard environment  StoreAttemptEnvironment'],
     ['ExternalStoreContract#PublicRead', 'public/contracts/ExternalStoreContract.tla#PublicRead'],
     ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],
     ['FlightCollectionRowBoundary#Publication', 'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#Publication'],
@@ -832,7 +833,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(llpRefs.stdout).toMatch(/Checked \d+ LLP references/);
 
   if (typescript === '6.0.3') {
-    const replay = spawnSync(process.execPath, ['node_modules/react-tla/kit/replay/core-api.mjs',
+    const replay = spawnSync(process.execPath, ['node_modules/@0no-co/react-tla/kit/replay/core-api.mjs',
       'use-id', 'release', 'production', 'mutation'], {
       cwd: consumer, encoding: 'utf8', env: { ...process.env, NODE_ENV: 'production' },
     });
@@ -892,7 +893,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     .filter(([, target]) => typeof target === 'object' && target !== null && 'types' in target);
   expect(typedEntries).toHaveLength(14);
   const importsTs = typedEntries.map(([key], i) => {
-    const spec = key === '.' ? 'react-tla' : `react-tla/${key.slice(2)}`;
+    const spec = key === '.' ? '@0no-co/react-tla' : `@0no-co/react-tla/${key.slice(2)}`;
     return `import * as m${i} from ${JSON.stringify(spec)};`;
   });
   cpSync(join(repoRoot, 'test/integration/consumer.ts'), join(consumer, 'integration.ts'));
@@ -910,8 +911,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   }, null, 2));
   writeFileSync(join(consumer, 'types-check.ts'), [
     ...importsTs,
-    `import { listRulings, type Ruling } from 'react-tla';`,
-    `import { listRulings as focused, type RulingStatus } from 'react-tla/explain';`,
+    `import { listRulings, type Ruling } from '@0no-co/react-tla';`,
+    `import { listRulings as focused, type RulingStatus } from '@0no-co/react-tla/explain';`,
     `const recorded: Ruling[] = listRulings({category: 'MODEL-ERROR'});`,
     `const resolution: RulingStatus = focused({category: 'MODEL-CORRECTION'})[0].status;`,
     `const historical: RulingStatus = 'EVIDENCE-GAP';`,
@@ -919,14 +920,14 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     `// @ts-expect-error A run verdict is not a resolution.`,
     `listRulings({status: 'PASS'});`,
     `void [${typedEntries.map((_, i) => `m${i}`).join(', ')}];`,
-    `import { consumerVerdict, type CheckerRun, type ReplayWordTraceResult, type ReplayLibraryTraceResult } from 'react-tla';`,
-    `import { captureReleaseTrace, replay as replayQueue, positionsFor, sequentialQueueAdapterPath } from 'react-tla';`,
-    `import { loadReact, type ReleaseReact, type LoaderReact } from 'react-tla';`,
-    `import { modelCatalogue, findModels, runModel } from 'react-tla/models';`,
+    `import { consumerVerdict, type CheckerRun, type ReplayWordTraceResult, type ReplayLibraryTraceResult } from '@0no-co/react-tla';`,
+    `import { captureReleaseTrace, replay as replayQueue, positionsFor, sequentialQueueAdapterPath } from '@0no-co/react-tla';`,
+    `import { loadReact, type ReleaseReact, type LoaderReact } from '@0no-co/react-tla';`,
+    `import { modelCatalogue, findModels, runModel } from '@0no-co/react-tla/models';`,
     `const bound = loadReact('release','production', r => ({version:r.version}), {bind: (_, c) => c.version});`,
     `const loaded: string = bound.reconciler;`,
     `const useId: () => string = bound.react.useId;`,
-    `const usePanelId = (r: import('react-tla/loader').ReleaseReact): string => r.useId();`,
+    `const usePanelId = (r: import('@0no-co/react-tla/loader').ReleaseReact): string => r.useId();`,
     `void useId; void usePanelId;`,
     `declare const captured: ReleaseReact; const real: LoaderReact = captured;`,
     `// @ts-expect-error The loader returns React without the capture helper.`,
@@ -979,7 +980,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     ['examples/check-joint-consumer.mjs', []],
     ['kit/capture-fixtures.mjs', ['release']],
   ]) {
-    const fixture = spawnSync(process.execPath, [join(consumer, 'node_modules/react-tla', path), ...args], {
+    const fixture = spawnSync(process.execPath, [join(consumer, 'node_modules/@0no-co/react-tla', path), ...args], {
       cwd: consumer, env: {...process.env, NODE_ENV: 'production'}, encoding: 'utf8', timeout: 30_000,
     });
     expect(fixture.status, path + '\n' + fixture.stderr).toBe(0);
@@ -997,7 +998,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     // Keep changes to the metadata off the package manager's linked files.
     const copy = join(root, 'unstamped');
     cpSync(installedRoot, copy, { recursive: true, filter: path => !path.endsWith('/node_modules') });
-    symlinkSync(dirname(installedRoot), join(copy, 'node_modules'), 'dir');
+    // pnpm places the scoped package two levels below its dependencies' node_modules.
+    symlinkSync(dirname(dirname(installedRoot)), join(copy, 'node_modules'), 'dir');
     const manifest = JSON.parse(read(join(copy, 'package.json')));
     delete manifest.gitHead;
     writeFileSync(join(copy, 'package.json'), JSON.stringify(manifest));
@@ -1031,7 +1033,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const incident = spawnSync(process.execPath, ['--input-type=module'], {
     cwd: consumer, encoding: 'utf8', timeout: 30_000, input: `
       import assert from 'node:assert/strict';
-      import { reproduceIncident } from 'react-tla/models';
+      import { reproduceIncident } from '@0no-co/react-tla/models';
       assert.ok((await reproduceIncident('R-100')).matched);
     `,
   });

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {expect, test} from 'vitest';
 import {
   checkModule, contracts, jointGroups, moduleIndex, moduleLibraries, stageProfile, tree, withScratch,
-} from 'react-tla';
+} from '@0no-co/react-tla';
 import {configuredSpecs} from '../../src/checker/specs.mjs';
 import {compositionInputs} from '../../src/reference/composition.mjs';
 import delivery from '../../tree/l4/flight-wire/paired-delivery.mutants.mjs';

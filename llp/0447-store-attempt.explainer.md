@@ -18,7 +18,7 @@ and hydration schedules now have conditional joint profiles.
 ### B1: Check the registered sample of one identified attempt
 
 Use `StoreAttemptEnvironment` from
-`react-tla/environments/store-attempt.tla`. Supply a record with these
+`@0no-co/react-tla/environments/store-attempt.tla`. Supply a record with these
 fields, keeping each column a single comparable TLA+ kind.
 
 | Fields | Independent source |
@@ -140,8 +140,8 @@ From an installed project run both probes, substituting development
 in both positions for the development controls.
 
 ```sh
-NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/attempts.mjs release production
-NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/hydration-ownership.mjs release production
+NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l0/external-store/attempts.mjs release production
+NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l0/external-store/hydration-ownership.mjs release production
 ```
 
 ## R-373

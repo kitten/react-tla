@@ -113,7 +113,7 @@ export function modelAction(model,collection) {
   return {
     target:path+(collection ? '#'+collection : ''), selector:path, collection, availability:'installed', cwd:'consumer project',
     argv:['node','--input-type=module','-e',
-      'import {runModel} from "react-tla/models"; console.log(await runModel('+args+'))'],
+      'import {runModel} from "@0no-co/react-tla/models"; console.log(await runModel('+args+'))'],
     inputs:['Node 22+', 'installed everystate', ...(fixture ? ['packaged '+fixture.kind+' fixture'] : [])],
     source:fixture?.source, mode:fixture?.mode, observation:fixture ? 'fixed fixture' : 'model',
     outcome, expected:'Require matched=true and '+outcome+' ('+expected+'). Process exit alone gives no credit.',

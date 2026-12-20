@@ -347,7 +347,7 @@ describe('library replay helper', () => {
 
     // Dirty git checkout must return null and reject replay even with an explicit 40-hex SHA.
     const dirtyRepo = makeTempDir('rtla-dirty-git-');
-    const dirtyMod = await makeTempHostReplay(dirtyRepo, { name: 'react-tla', private: true });
+    const dirtyMod = await makeTempHostReplay(dirtyRepo, { name: '@0no-co/react-tla', private: true });
     const dirtyHead = initTempGitRepo(dirtyRepo);
     expect(dirtyMod.reactTlaRevision()).toBe(dirtyHead);
     writeFileSync(join(dirtyRepo, 'untracked.txt'), 'dirty\n');
@@ -365,8 +365,8 @@ describe('library replay helper', () => {
     // Unpacked archive nested inside an outer git repo with semver version: no outer climb, no semver stamp.
     const outer = makeTempDir('rtla-outer-git-');
     mkdirSync(join(outer, '.git'));
-    const semverArchive = join(outer, 'node_modules/react-tla');
-    const semverMod = await makeTempHostReplay(semverArchive, { name: 'react-tla', private: true, version: '1.2.3' });
+    const semverArchive = join(outer, 'node_modules/@0no-co/react-tla');
+    const semverMod = await makeTempHostReplay(semverArchive, { name: '@0no-co/react-tla', private: true, version: '1.2.3' });
     expect(semverMod.reactTlaRevision()).toBeNull();
     expect(replaySelector({ checkModule: () => { throw new Error('should not run'); } }, semverMod.replayLibraryTrace))
       .toMatchObject({ accepted: false, reactTlaRevision: null });
@@ -392,13 +392,13 @@ describe('library replay helper', () => {
 
     // Short gitHead in package.json is rejected.
     const shortHeadArchive = makeTempDir('rtla-short-githead-');
-    const shortMod = await makeTempHostReplay(shortHeadArchive, { name: 'react-tla', private: true, gitHead: 'deadbeef', version: '1.2.3' });
+    const shortMod = await makeTempHostReplay(shortHeadArchive, { name: '@0no-co/react-tla', private: true, gitHead: 'deadbeef', version: '1.2.3' });
     expect(shortMod.reactTlaRevision()).toBeNull();
 
     // Valid 40-hex gitHead in package.json is accepted and mismatching explicit SHA is rejected.
     const validHead = 'c'.repeat(40);
     const gitHeadArchive = makeTempDir('rtla-valid-githead-');
-    const gitHeadMod = await makeTempHostReplay(gitHeadArchive, { name: 'react-tla', private: true, gitHead: validHead });
+    const gitHeadMod = await makeTempHostReplay(gitHeadArchive, { name: '@0no-co/react-tla', private: true, gitHead: validHead });
     expect(gitHeadMod.reactTlaRevision()).toBe(validHead);
     expect(replaySelector({}, gitHeadMod.replayLibraryTrace)).toMatchObject({
       accepted: true,

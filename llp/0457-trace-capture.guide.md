@@ -21,7 +21,7 @@ Prose-only. Run this example from the consumer project.
 ```sh
 node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
-import { captureReleaseTraceAsync, checkCaptureEvents, replayStoreTrace, traceValues } from 'react-tla'
+import { captureReleaseTraceAsync, checkCaptureEvents, replayStoreTrace, traceValues } from '@0no-co/react-tla'
 const active = new Set()
 const subscribe = notify => {
   active.add(notify)

@@ -463,7 +463,7 @@ const admitted = name =>
 
 function dependencyHint(name) {
   return name === 'UseReducerBailout'
-    ? '. For audited reducer equivalence, use UseReducerContract!Mount and !Dispatch (react-tla/contracts/use-reducer.tla).'
+    ? '. For audited reducer equivalence, use UseReducerContract!Mount and !Dispatch (@0no-co/react-tla/contracts/use-reducer.tla).'
     : '';
 }
 

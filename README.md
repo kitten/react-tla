@@ -4,7 +4,7 @@
 React behaviour.**
 
 For a quickstart, let your agent read [skills/react-tla/SKILL.md](skills/react-tla/SKILL.md)
-or tell it to use `react-tla` from npm.
+or tell it to use `@0no-co/react-tla` from npm.
 
 For public contracts, environments and joint profiles, see the
 [contract catalogue](llp/0331-contract-catalogue.guide.md). For a worked library
@@ -12,12 +12,12 @@ example, follow [two subscribers to a settings store](llp/0329-library-selector-
 
 ## Install as a package dependency
 
-Install `react-tla` from npm. Omit any peers your project
+Install `@0no-co/react-tla` from npm. Omit any peers your project
 already supplies at compatible versions. Use a separate project if your
 application needs different versions.
 
 ```sh
-pnpm add -D react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
+pnpm add -D @0no-co/react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
 ```
 
 For webpack Node Flight replay or `compare-flight`, also run
@@ -50,7 +50,7 @@ After installing, try `react-tla explain useState` for an API or
 check a fork or assess a rewrite. Property lookups show direct imports and
 callers. Internal profiles can be checked in place. Use the public catalogue
 when writing a caller.
-For interactions across models, [check a shared execution](llp/0482-integrating-models.guide.md) with `react-tla/integration`.
+For interactions across models, [check a shared execution](llp/0482-integrating-models.guide.md) with `@0no-co/react-tla/integration`.
 
 The [rulings digest](llp/0486-ruling-catalogue.explainer.md#rulings-digest)
 links each finding to its evidence and lists the scope of the checked bounds.
@@ -84,7 +84,7 @@ adapter conformance for compatible leaves. List names for `integrationProfiles`
 with `react-tla models`. Filter by name with `react-tla models refs` or add
 `--json` for paths and aliases. For additional model inputs, use
 `modelCatalogue()`, `findModels(key)` and `resolveModel(key)` from
-`react-tla/models` before `runModel(key, options)`. Check each entry's
+`@0no-co/react-tla/models` before `runModel(key, options)`. Check each entry's
 requirements. A recorded fixture alone establishes no fresh runtime result.
 
 ## Find a proof
@@ -152,7 +152,7 @@ contract or environment operator (`Module#Operator`), LLP rule
 (`NNNN#bN`), model property (`Module#Property` or repo-relative path),
 ruling ID (`R-NNN`), Flight case ID or full conformance
 check ID. Pass any printed `Export` path directly to `explain`, for example
-`react-tla explain react-tla/contracts/context.tla`.
+`react-tla explain @0no-co/react-tla/contracts/context.tla`.
 Try `react-tla explain StoreAttemptEnvironment` and
 `react-tla explain StoreAttemptEnvironment#Review`. When one
 admitted relation is also a checked property, both views appear together.
@@ -178,10 +178,10 @@ Unexpected `FAIL` rows include the same LLP pointer. Pass the JSON row's
 `react-tla explain R-092` shows one finding with its supporting
 text. For JSON, use `react-tla explain rulings` or pass one
 category such as `REACT-BUG` instead of `rulings`.
-The same records are available from `react-tla` and `react-tla/explain`.
+The same records are available from `@0no-co/react-tla` and `@0no-co/react-tla/explain`.
 
 ```js
-import { listRulings } from 'react-tla';
+import { listRulings } from '@0no-co/react-tla';
 
 const findings = listRulings({
   category: 'REACT-BUG',
@@ -243,7 +243,7 @@ webpack Node client. To reproduce the separate [detachment](llp/0259-flight-pair
 with the optional Flight dependency installed, run the release probe.
 
 ```sh
-NODE_ENV=production node node_modules/react-tla/examples/flight/retained-view.mjs release
+NODE_ENV=production node node_modules/@0no-co/react-tla/examples/flight/retained-view.mjs release
 ```
 
 Expect the 34-byte body to detach the sibling at cut 30. Copying the
@@ -280,7 +280,7 @@ the prefix and path assumptions.
 ```sh
 react-tla explain update-queue/eager-after-yield/release/production/mutation --walk
 react-tla conformance --source release --mode production --host mutation --leaf update-queue
-node node_modules/react-tla/examples/check-rewrite.mjs
+node node_modules/@0no-co/react-tla/examples/check-rewrite.mjs
 react-tla explain '0010#b4' --walk --reverse
 ```
 
@@ -321,21 +321,21 @@ The facades in `src/` expose the APIs. The `public/` directory holds TLA+
 contracts, environments and the contract-only JSON catalogue. Parsing, composition and
 module helpers imported by an entry are implementation details. A path in
 `tree/` remains readable via the wildcard export. For runnable models and
-fixed inputs use `react-tla/models`. The [support file index](tree/support.tsv)
+fixed inputs use `@0no-co/react-tla/models`. The [support file index](tree/support.tsv)
 identifies data, controls, helpers and workspace drivers.
 
 
 All JavaScript exports ship TypeScript `.d.ts` declarations:
 
-- `react-tla` — unified consumer API (`loadReact`, `checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `operatorPremises`, `jointGroups`, `jointProfile`, `checkCaptureEvents`, `traceCodecVersion`, `tagWord`, `traceValues`, `proofLookup`, `listRulings`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
-- Focused subpaths: `react-tla/loader`, `react-tla/models`, `react-tla/checker`, `react-tla/integration`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
-- Data and skill assets: `react-tla/allowed.json`, `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
-- Public contract paths include `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration,children,commit-phase,context-propagation,effects-refs,external-stores,dom-host,dom-dispatch,dom-event-priority,fizz-stream,fabric-surface,flight-transport}.tla`.
-- Sixteen standard consumer environments include `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root,external-store,store-boundary,transition-schedule,store-attempt,resource-attempt,action-queue,commit-observation,lifetime,hook-observation,cache-observation,scheduler}.tla`.
+- `@0no-co/react-tla` — unified consumer API (`loadReact`, `checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `operatorPremises`, `jointGroups`, `jointProfile`, `checkCaptureEvents`, `traceCodecVersion`, `tagWord`, `traceValues`, `proofLookup`, `listRulings`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
+- Focused subpaths: `@0no-co/react-tla/loader`, `@0no-co/react-tla/models`, `@0no-co/react-tla/checker`, `@0no-co/react-tla/integration`, `@0no-co/react-tla/specs`, `@0no-co/react-tla/mutants`, `@0no-co/react-tla/public-contracts`, `@0no-co/react-tla/explain`, `@0no-co/react-tla/host-replay`, `@0no-co/react-tla/gate`, `@0no-co/react-tla/run`, `@0no-co/react-tla/report`, `@0no-co/react-tla/adapter-protocol`.
+- Data and skill assets: `@0no-co/react-tla/allowed.json`, `@0no-co/react-tla/adapter-protocol.schema.json`, `@0no-co/react-tla/contract-catalogue.json`, `@0no-co/react-tla/SKILL.md`, `@0no-co/react-tla/tree/*`.
+- Public contract paths include `@0no-co/react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration,children,commit-phase,context-propagation,effects-refs,external-stores,dom-host,dom-dispatch,dom-event-priority,fizz-stream,fabric-surface,flight-transport}.tla`.
+- Sixteen standard consumer environments include `@0no-co/react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root,external-store,store-boundary,transition-schedule,store-attempt,resource-attempt,action-queue,commit-observation,lifetime,hook-observation,cache-observation,scheduler}.tla`.
 
 ### Load the release renderer
 
-Import `{ loadReact }` from `react-tla/loader` or `react-tla`. Call
+Import `{ loadReact }` from `@0no-co/react-tla/loader` or `@0no-co/react-tla`. Call
 `loadReact('release', mode, makeHostConfig)` in a fresh Node process
 with `NODE_ENV` matching `development` or `production` (unset means
 development). The loader calls `makeHostConfig(react, constants)` with
@@ -396,15 +396,15 @@ the Strict Mode cleanup gap, hook schedules and promise outcomes.
 
 ```sh
 react-tla explain useSyncExternalStore
-node node_modules/react-tla/examples/check-store-consumer.mjs
-node node_modules/react-tla/kit/capture-fixtures.mjs release
-node node_modules/react-tla/kit/hook-schedules.mjs release
+node node_modules/@0no-co/react-tla/examples/check-store-consumer.mjs
+node node_modules/@0no-co/react-tla/kit/capture-fixtures.mjs release
+node node_modules/@0no-co/react-tla/kit/hook-schedules.mjs release
 react-tla check --only StorePublication --only StoreBoundary --only TransitionScheduleCheck --only InterruptSelection
 ```
 
 To plug in a component, follow the [capture guide](llp/0443-release-capture.guide.md).
 For async actions, transitions and optimistic updates, import
-[`captureReleaseTraceAsync`](skills/react-tla/SKILL.md#check-a-binding-on-react) from `react-tla`.
+[`captureReleaseTraceAsync`](skills/react-tla/SKILL.md#check-a-binding-on-react) from `@0no-co/react-tla`.
 The [store environment](llp/0444-external-store-environment.explainer.md)
 checks missed writes and concurrent review. The [joint boundary example](llp/0446-store-boundary.explainer.md)
 compares fulfillment or rejection with the observed screen and error report.
@@ -416,7 +416,7 @@ Use `react-tla explain` with the following names.
 - [CacheObservationEnvironment](llp/0455-cache-observations.explainer.md) covers dependency reuse, discard and restore, committed ref cells and custom comparators on the pin and release. React may evict caches elsewhere. Declare a pure, total comparator or check its explicit fault branch.
 - [SchedulerEnvironment](llp/0456-scheduler-environment.explainer.md) separates root choice, transfer, preemption and task order from progress under stated service and weak fairness premises.
 - [checkCaptureEvents and traceValues](llp/0457-trace-capture.guide.md) check optional recording requirements and codec v1 payloads. Specify the fields whose identities matter to the property when reading a legacy word. Supply `tamperedCodec` to `replayWordTrace` if JSON erases a negative control's changed value.
-- [jointProfile](llp/0458-joint-profiles.guide.md) provides StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts, LifetimeHistory and QueueSearch. Run `node node_modules/react-tla/examples/check-joint-consumer.mjs` to exercise both bounds. Supply the exact binding and premises. Outside those profiles, require verified independence or a checked interface for the actual interaction. Retain unresolved notices.
+- [jointProfile](llp/0458-joint-profiles.guide.md) provides StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts, LifetimeHistory and QueueSearch. Run `node node_modules/@0no-co/react-tla/examples/check-joint-consumer.mjs` to exercise both bounds. Supply the exact binding and premises. Outside those profiles, require verified independence or a checked interface for the actual interaction. Retain unresolved notices.
 
 An unrelated accepted replay can change the evidence label from
 `model only` to `model + real trace replay`. Read
@@ -426,7 +426,7 @@ are advisory and leave the label, caveats, profile count and verdict unchanged.
 ## Run conformance
 
 Without building React from source, run release adapter areas or your own
-Protocol 1 NDJSON adapter (`react-tla/adapter-protocol.schema.json`):
+Protocol 1 NDJSON adapter (`@0no-co/react-tla/adapter-protocol.schema.json`):
 
 ```sh
 react-tla conformance --source release --mode production --host mutation --leaf strict-mode
@@ -438,7 +438,7 @@ Pass `--projection drained` with `--adapter` to grade `update-queue` checks by
 final drained value (for alternate runtimes without React's intermediate
 concurrent frames). A different React version is never treated as a match
 unless explicitly declared with `--adapter-version`.
-Use `replay` with a word and position from `react-tla/allowed.json` to
+Use `replay` with a word and position from `@0no-co/react-tla/allowed.json` to
 [replay an allowed witness](llp/0484-adapters-and-replay.guide.md#replay-an-allowed-witness).
 See [Follow an adapter session](llp/0484-adapters-and-replay.guide.md#follow-an-adapter-session),
 [Adapt a sequential queue](llp/0484-adapters-and-replay.guide.md#adapt-a-sequential-queue),

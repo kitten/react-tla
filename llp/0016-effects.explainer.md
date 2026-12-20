@@ -189,7 +189,7 @@ Run
 `react-tla check --only Effects --only EffectsContract --only EffectsContract.alt --only EffectsRefinement`
 for the ordinary profiles and their mutants. Hardcoding the public dependency domain to the primary
 range permits a mount with dependency 2 in the alternate config, violating
-`DependenciesWithinBound`. Run `node node_modules/react-tla/tree/l0/effects/checks.mjs`
+`DependenciesWithinBound`. Run `node node_modules/@0no-co/react-tla/tree/l0/effects/checks.mjs`
 to stage the fixtures against `TraceEffects.trace.cfg`. A witness reaches
 the end of the supplied steps and violates `NeverAccepted` while preserving
 `WellTyped`. The effect call lists are host-visible on the

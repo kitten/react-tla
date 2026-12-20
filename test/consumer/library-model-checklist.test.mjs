@@ -94,8 +94,8 @@ describe('Check your own library model section in LLP 0483', () => {
 
     const consumer = mkdtempSync(join(tmpdir(), 'rtla-item13-consumer-'));
     try {
-      mkdirSync(join(consumer, 'node_modules'), { recursive: true });
-      symlinkSync(root, join(consumer, 'node_modules/react-tla'));
+      mkdirSync(join(consumer, 'node_modules/@0no-co'), { recursive: true });
+      symlinkSync(root, join(consumer, 'node_modules/@0no-co/react-tla'));
       writeFileSync(join(consumer, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }));
 
       const run = spawnSync(process.execPath, ['--input-type=module'], {

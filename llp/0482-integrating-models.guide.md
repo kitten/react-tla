@@ -4,14 +4,14 @@
 **Status:** Active
 **Systems:** Configured models, joint behavior and coverage
 
-Use `react-tla/integration` to test a hypothesis about **one shared execution**.
+Use `@0no-co/react-tla/integration` to test a hypothesis about **one shared execution**.
 For example, can the parent of a portal target issue a click update, share
 a root with a gesture, and read a Flight result at the sync checkpoint?
 Which cases allow a fallback? Which deliveries reach the error boundary?
 
 ```sh
 node --input-type=module <<'JS'
-import { integrationExamples, checkIntegration } from 'react-tla/integration'
+import { integrationExamples, checkIntegration } from '@0no-co/react-tla/integration'
 for (const [name, request] of Object.entries(integrationExamples())) {
   const run = await checkIntegration(request)
   console.log(name, run.pass, run.evidence.execution, run.result.distinct, run.missing)
@@ -63,7 +63,7 @@ of evidence to another profile, or claim about a runtime capture.
    scheduler, give it one instance and send both producers through it.
 
 ```js
-import { integrationProfiles } from 'react-tla/integration'
+import { integrationProfiles } from '@0no-co/react-tla/integration'
 const hits = integrationProfiles(['RootScheduleContract', 'LaneSelection', 'SchedulerContract'])
 console.log(hits.filter(x => x.touches.length === 3))
 ```
@@ -87,7 +87,7 @@ request while also receiving private deferred work.
 
 ```sh
 node --input-type=module <<'JS'
-import { checkIntegration } from 'react-tla/integration'
+import { checkIntegration } from '@0no-co/react-tla/integration'
 const result = await checkIntegration({
   models: { A: 'LaneSelection', B: 'LaneSelection.alt.cfg' },
   state: { phase: '0' },

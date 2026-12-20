@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {
   auditPublicBoundary, checkModule, jointGroups, jointProfile, moduleIndex,
   moduleLibraries, stageProfile, stateCounts, tree, withScratch,
-} from 'react-tla';
+} from '@0no-co/react-tla';
 
 // A reachable state of each public instance. Inverting its observation
 // supplies a negative control in addition to the underlying model's mutants.

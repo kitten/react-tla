@@ -127,9 +127,9 @@ export function packedSurface(root, contents) {
   for (const doc of ['README.md','skills/react-tla/SKILL.md']) {
     const text = read(doc);
     const peers = Object.entries(pkg.peerDependencies).map(([name,version]) => name+'@'+version);
-    const install = text.match(/^pnpm add (?:-D )?react-tla .*/m)?.[0].replaceAll('"','').split(/\s+/) ?? [];
+    const install = text.match(/^pnpm add (?:-D )?@0no-co\/react-tla .*/m)?.[0].replaceAll('"','').split(/\s+/) ?? [];
     for (const peer of peers) if (!install.includes(peer)) errors.push(doc+' missing registry peer '+peer);
-    for (const [,file] of text.matchAll(/\bnode_modules\/react-tla\/([\w./-]+\.(?:mjs|tla|cfg|json|md))\b/g)) {
+    for (const [,file] of text.matchAll(/\bnode_modules\/@0no-co\/react-tla\/([\w./-]+\.(?:mjs|tla|cfg|json|md))\b/g)) {
       requirePath(doc,file);
     }
   }

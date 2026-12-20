@@ -1,11 +1,11 @@
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
-import {auditPublicBoundary, checkModule, stageProfile, withScratch} from 'react-tla';
+import {auditPublicBoundary, checkModule, stageProfile, withScratch} from '@0no-co/react-tla';
 import {observeJson} from '../../../kit/host-replay.mjs';
 
 test('cache caller declares separate input, comparison and fault premises', () => withScratch('cache-', dir => {
-  const environment = new URL(import.meta.resolve('react-tla/environments/cache-observation.tla'));
+  const environment = new URL(import.meta.resolve('@0no-co/react-tla/environments/cache-observation.tla'));
   const caller = [stageProfile(dir, 'CacheCaller', String.raw`---- MODULE CacheCaller ----
 EXTENDS Naturals, Sequences
 C == INSTANCE CacheObservationEnvironment

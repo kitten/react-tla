@@ -271,11 +271,11 @@ node --input-type=module - "$work" <<'JS'
 import { copyFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkModule } from 'react-tla/checker'
+import { checkModule } from '@0no-co/react-tla/checker'
 
 const work = process.argv[2]
 for (const name of ['external-store', 'suspense', 'transitions', 'suspense-transitions']) {
-  const file = fileURLToPath(import.meta.resolve('react-tla/contracts/' + name + '.tla'))
+  const file = fileURLToPath(import.meta.resolve('@0no-co/react-tla/contracts/' + name + '.tla'))
   copyFileSync(file, join(work, basename(file)))
 }
 const { status, output } = checkModule('Replay.tla', 'Replay.cfg', work)

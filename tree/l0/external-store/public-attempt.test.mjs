@@ -1,12 +1,12 @@
 import {expect, test} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {auditPublicBoundary, checkModule, stageProfile, withScratch} from 'react-tla';
+import {auditPublicBoundary, checkModule, stageProfile, withScratch} from '@0no-co/react-tla';
 
 function exercise(body, env, contract) {
   const helpers = {};
   for (const path of ['environments/' + env, 'contracts/' + contract]) {
-    const source = readFileSync(new URL(import.meta.resolve('react-tla/' + path + '.tla')), 'utf8');
+    const source = readFileSync(new URL(import.meta.resolve('@0no-co/react-tla/' + path + '.tla')), 'utf8');
     helpers[source.match(/MODULE (\w+)/)[1] + '.tla'] = source;
   }
   return withScratch('observations-', home => {

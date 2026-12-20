@@ -28,7 +28,7 @@ afterEach(() => {
 
 describe('package exports, public allow-list, and contract catalogue', () => {
   test('package.json ./contracts/* exports match the public-contracts allow-list 1-to-1', () => {
-    expect(manifest).toMatchObject({ name: 'react-tla', version: expect.any(String) });
+    expect(manifest).toMatchObject({ name: '@0no-co/react-tla', version: expect.any(String) });
     expect(manifest).not.toHaveProperty('private');
     expect(manifest.files.some(entry => entry.startsWith('docs/'))).toBe(false);
     expect(manifest.files).toContain('llp/*.guide.md');
@@ -52,16 +52,16 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     expect([...exportedByPath.keys()].sort()).toEqual([...allowListPaths.keys()].sort());
 
     const consumer = makeTempDir('rtla-boundary-exports-');
-    const pkg = join(consumer, 'node_modules/react-tla');
+    const pkg = join(consumer, 'node_modules/@0no-co/react-tla');
     cpSync(join(repoRoot, 'package.json'), join(pkg, 'package.json'));
     cpSync(join(repoRoot, 'public'), join(pkg, 'public'), { recursive: true });
     cpSync(join(repoRoot, 'tree'), join(pkg, 'tree'), { recursive: true });
     const checks = [
       ...exportEntries.map(([subpath]) =>
-        `import.meta.resolve(${JSON.stringify('react-tla/' + subpath.slice('./'.length))});`),
+        `import.meta.resolve(${JSON.stringify('@0no-co/react-tla/' + subpath.slice('./'.length))});`),
       `import { readFileSync } from 'node:fs';`,
       `import { fileURLToPath } from 'node:url';`,
-      `const cat = JSON.parse(readFileSync(fileURLToPath(new URL('public/contract-catalogue.json', import.meta.resolve('react-tla/package.json'))), 'utf8'));`,
+      `const cat = JSON.parse(readFileSync(fileURLToPath(new URL('public/contract-catalogue.json', import.meta.resolve('@0no-co/react-tla/package.json'))), 'utf8'));`,
       `if (cat.contracts.filter(c => c.publicLibraryInterface).length !== ${Object.keys(contracts).length}) throw new Error('catalogue mismatch');`,
     ].join('\n');
     const resolved = spawnSync(process.execPath, ['--input-type=module'], {
@@ -171,7 +171,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     const exportByPath = new Map(
       Object.entries(manifest.exports)
         .filter(([key]) => key.startsWith('./contracts/'))
-        .map(([key, value]) => [value.slice('./'.length), `react-tla/${key.slice('./'.length)}`]),
+        .map(([key, value]) => [value.slice('./'.length), `@0no-co/react-tla/${key.slice('./'.length)}`]),
     );
 
     const publicModules = [];
@@ -371,7 +371,7 @@ describe('checkPublicBoundary on in-repo models and contracts', () => {
       ].join('\n'));
       expect(() => checkPublicBoundary(dir), nonPublic).toThrow(`Non-public dependency: ${nonPublic}`);
       if (nonPublic === 'UseReducerBailout') {
-        expect(() => checkPublicBoundary(dir)).toThrow('react-tla/contracts/use-reducer.tla');
+        expect(() => checkPublicBoundary(dir)).toThrow('@0no-co/react-tla/contracts/use-reducer.tla');
       }
     }
 

@@ -95,7 +95,7 @@ are checked with the same relation as controls.
 
 Run `react-tla check --only StoreBoundary`.
 In a source checkout run `pnpm exec vitest run tree/l0/suspense/outcome-replay.test.mjs test/consumer/consumer-extensions.test.mjs`.
-Run `node node_modules/react-tla/examples/check-store-consumer.mjs`
+Run `node node_modules/@0no-co/react-tla/examples/check-store-consumer.mjs`
 in an installed consumer for a separately audited projection model with
 a changed-version witness, stale-text counterexample and release replay.
 

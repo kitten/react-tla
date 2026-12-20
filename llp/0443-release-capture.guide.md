@@ -24,7 +24,7 @@ the meaning of each version independently of the observed text.
 ```sh
 node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
-import { captureReleaseTrace, replayStoreTrace } from 'react-tla'
+import { captureReleaseTrace, replayStoreTrace } from '@0no-co/react-tla'
 const labels = ['first', 'second']
 let version = 0
 const active = new Set()
@@ -108,8 +108,8 @@ capture. To replay the six [release outcomes](../kit/capture-outcomes.mjs),
 save this as `replay.mjs` in the consumer project and run `node replay.mjs`.
 
 ```js
-import { captureOutcomes } from './node_modules/react-tla/kit/capture-outcomes.mjs'
-import { replaySuspenseOutcomes } from 'react-tla'
+import { captureOutcomes } from './node_modules/@0no-co/react-tla/kit/capture-outcomes.mjs'
+import { replaySuspenseOutcomes } from '@0no-co/react-tla'
 const rows = await captureOutcomes('release', 'production')
 console.log(await replaySuspenseOutcomes(rows))
 ```
@@ -179,7 +179,7 @@ microtask checkpoint promises future quiescence. See
 
 ## Verification
 
-Run `node node_modules/react-tla/kit/capture-fixtures.mjs release`
+Run `node node_modules/@0no-co/react-tla/kit/capture-fixtures.mjs release`
 from the consumer project. From a checkout with the pin built, run
 `pnpm exec vitest run kit/release-capture.test.mjs`. The tests cover
 the pin and React 19.3.1. Only release traces can receive the verified

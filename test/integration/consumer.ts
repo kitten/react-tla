@@ -5,7 +5,7 @@ import {
   integrationProfiles,
   type Integration,
   type IntegrationReport,
-} from 'react-tla/integration';
+} from '@0no-co/react-tla/integration';
 
 const request = {
   models: { A: 'LaneSelection', B: 'LaneSelection.alt.cfg' },

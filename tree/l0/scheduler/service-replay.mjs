@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { modelTraceAccepted, tlaTraceValue as tla } from '../../../kit/host-replay.mjs';
 import { check } from '../../../src/models/engine/model-check.mjs';
 
-const environment = readFileSync(new URL(import.meta.resolve('react-tla/environments/scheduler.tla')), 'utf8');
+const environment = readFileSync(new URL(import.meta.resolve('@0no-co/react-tla/environments/scheduler.tla')), 'utf8');
 
 // @ref LLP 0456#b2
 export function serviceTrace(report) {

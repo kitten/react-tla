@@ -145,7 +145,7 @@ mutation host and a controlled promise.
 Run `react-tla check --only TransitionScheduleCheck --only InterruptSelection`.
 In a source checkout run `pnpm exec vitest run tree/l0/transitions/schedule.test.mjs test/contracts/update-queue-class-selection.test.mjs`.
 In an installed consumer the release probe runs as
-`NODE_ENV=production node node_modules/react-tla/tree/l0/transitions/observe-schedule.mjs release production`.
+`NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l0/transitions/observe-schedule.mjs release production`.
 Set both occurrences of `production` to `development` for that mode.
 
 ## R-368

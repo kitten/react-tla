@@ -707,9 +707,9 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
     expect(reducerLines).toContain(`  Profile  tree/l0/update-queue/${name}.alt.cfg`);
   }
   expect(useReducer).toMatch(/^API  useReducer \(Runtime exports\)/);
-  expect(useReducer).toContain('Public contract  UpdateQueueContract  public/contracts/UpdateQueueContract.tla  (export: react-tla/contracts/update-queue.tla)');
-  expect(useReducer).toContain('Standard environment  UpdateQueueEnvironment  public/environments/UpdateQueueEnvironment.tla  (export: react-tla/environments/update-queue.tla)');
-  expect(useReducer).toContain('Class-selection relation  UpdateQueueClassSelection  public/environments/UpdateQueueClassSelection.tla  (export: react-tla/environments/update-queue-class-selection.tla)');
+  expect(useReducer).toContain('Public contract  UpdateQueueContract  public/contracts/UpdateQueueContract.tla  (export: @0no-co/react-tla/contracts/update-queue.tla)');
+  expect(useReducer).toContain('Standard environment  UpdateQueueEnvironment  public/environments/UpdateQueueEnvironment.tla  (export: @0no-co/react-tla/environments/update-queue.tla)');
+  expect(useReducer).toContain('Class-selection relation  UpdateQueueClassSelection  public/environments/UpdateQueueClassSelection.tla  (export: @0no-co/react-tla/environments/update-queue-class-selection.tla)');
   expect(useReducer).toContain('Entries legend  tree/l5/api-coverage/react-api-coverage.md:10-19');
   expect(useReducer).toContain('Non-DOCUMENTED provenance');
   expect(useReducer).toContain('Ruling  R-177');
@@ -730,14 +730,14 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   const suspense = lookup('Suspense').join('\n');
   expect(suspense).toContain('0020#b6');
   expect(suspense).toContain('0044#b7');
-  expect(suspense).toContain('Standard environment  SuspenseEnvironment  public/environments/SuspenseEnvironment.tla  (export: react-tla/environments/suspense.tla)');
-  expect(suspense).toContain('Standard environment  SuspenseTransitionsEnvironment  public/environments/SuspenseTransitionsEnvironment.tla  (export: react-tla/environments/suspense-transitions.tla)');
+  expect(suspense).toContain('Standard environment  SuspenseEnvironment  public/environments/SuspenseEnvironment.tla  (export: @0no-co/react-tla/environments/suspense.tla)');
+  expect(suspense).toContain('Standard environment  SuspenseTransitionsEnvironment  public/environments/SuspenseTransitionsEnvironment.tla  (export: @0no-co/react-tla/environments/suspense-transitions.tla)');
 
   for (const api of ['startTransition', 'useTransition']) {
     const text = lookup(api).join('\n');
     expect(text, api).toContain('0044#b7');
     expect(text, api).toContain('Public contract  SuspenseTransitionsContract  public/contracts/SuspenseTransitionsContract.tla');
-    expect(text, api).toContain('Standard environment  SuspenseTransitionsEnvironment  public/environments/SuspenseTransitionsEnvironment.tla  (export: react-tla/environments/suspense-transitions.tla)');
+    expect(text, api).toContain('Standard environment  SuspenseTransitionsEnvironment  public/environments/SuspenseTransitionsEnvironment.tla  (export: @0no-co/react-tla/environments/suspense-transitions.tla)');
   }
 
   const strictMode = lookup('StrictMode').join('\n');
@@ -745,11 +745,11 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   expect(strictMode).toContain('LLP 0024#b4');
 
   const externalStore = lookup('useSyncExternalStore').join('\n');
-  expect(externalStore).toContain('Public contract  ExternalStoreContract  public/contracts/ExternalStoreContract.tla  (export: react-tla/contracts/external-store.tla)');
+  expect(externalStore).toContain('Public contract  ExternalStoreContract  public/contracts/ExternalStoreContract.tla  (export: @0no-co/react-tla/contracts/external-store.tla)');
   expect(externalStore).toContain('LLP 0024#b5');
   expect(externalStore).toContain('Standard environment  ExternalStoreEnvironment');
   expect(externalStore).toContain('public/environments/StoreBoundaryEnvironment.tla');
-  expect(externalStore).toContain('Model and release replay  node node_modules/react-tla/examples/check-store-consumer.mjs');
+  expect(externalStore).toContain('Model and release replay  node node_modules/@0no-co/react-tla/examples/check-store-consumer.mjs');
   expect(externalStore).not.toMatch(/pnpm exec (node|react-tla) /);
   expect(externalStore).toContain('Run  react-tla check --only l0/external-store/StorePublication.cfg');
   expect(lookup('checkHookOrder').join('\n')).toContain('capture-fixtures.mjs release');
@@ -801,7 +801,7 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   expect(publishText).toContain('Contract  public/contracts/UpdateQueueContract.tla  public/contract-catalogue.json');
   expect(publishText).toContain('Guide  llp/0331-contract-catalogue.guide.md:');
   expect(publishText).toContain('Public allow-list  src/contracts/public-contracts.mjs');
-  expect(publishText).toContain('Export  react-tla/contracts/update-queue.tla');
+  expect(publishText).toContain('Export  @0no-co/react-tla/contracts/update-queue.tla');
   expect(publishText).toContain('Kind  safety · checked at bounds');
   expect(publishText).toContain('Operator source tag  COMMENTED  public/contracts/UpdateQueueContract.tla:52');
   expect(publishText).toContain('Contract source tag  DOCUMENTED  public/contract-catalogue.json');
@@ -879,7 +879,7 @@ test('explain resolves every audited module and relation, including properties t
   const manifest = JSON.parse(read('package.json'));
   expect(exports).toEqual(new Set(Object.keys(manifest.exports)
     .filter(key => /^\.\/(contracts|environments)\//.test(key))
-    .map(key => 'react-tla' + key.slice(1))));
+    .map(key => '@0no-co/react-tla' + key.slice(1))));
   expect(lookup('ContextContract#ReadsNearest').join('\n')).toContain('ContextContract.cfg');
 });
 

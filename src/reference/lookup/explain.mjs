@@ -94,7 +94,7 @@ const evidencePaths = [
 
 function evidenceLocations(file, text, mentions) {
   const commands = [], files = [], historical = [], revisions = new Map(), links = new Set();
-  const command = /\b(?:pnpm|react-tla (?:check|compare-flight|conformance|explain|find)|(?:node|sh|bash) [\w./$"-]+\.(?:mjs|sh|js)|git (?:archive|worktree|show|checkout)|REACT_TLA_ENGINE=|NODE_ENV=)\b/;
+  const command = /\b(?:pnpm|react-tla (?:check|compare-flight|conformance|explain|find)|(?:node|sh|bash) [\w@./$"-]+\.(?:mjs|sh|js)|git (?:archive|worktree|show|checkout)|REACT_TLA_ENGINE=|NODE_ENV=)\b/;
   let start;
   for (const [i, line] of text.entries()) {
     if (/^\s*```sh\s*$/.test(line)) start = i + 1;
@@ -299,31 +299,31 @@ const apiMapLegends = {
 const storeBoundary = {
   label: 'Standard environment', module: 'StoreBoundaryEnvironment',
   path: 'public/environments/StoreBoundaryEnvironment.tla',
-  exportPath: 'react-tla/environments/store-boundary.tla',
+  exportPath: '@0no-co/react-tla/environments/store-boundary.tla',
 };
 const contractEnvironments = {
   ExternalStoreContract: [{
     label: 'Standard environment', module: 'ExternalStoreEnvironment',
     path: 'public/environments/ExternalStoreEnvironment.tla',
-    exportPath: 'react-tla/environments/external-store.tla',
+    exportPath: '@0no-co/react-tla/environments/external-store.tla',
   }, storeBoundary],
   TransitionsContract: [{
     label: 'Standard environment', module: 'TransitionSchedule',
     path: 'public/environments/TransitionSchedule.tla',
-    exportPath: 'react-tla/environments/transition-schedule.tla',
+    exportPath: '@0no-co/react-tla/environments/transition-schedule.tla',
   }],
   UpdateQueueContract: [
     {
       label: 'Standard environment',
       module: 'UpdateQueueEnvironment',
       path: 'public/environments/UpdateQueueEnvironment.tla',
-      exportPath: 'react-tla/environments/update-queue.tla',
+      exportPath: '@0no-co/react-tla/environments/update-queue.tla',
     },
     {
       label: 'Class-selection relation',
       module: 'UpdateQueueClassSelection',
       path: 'public/environments/UpdateQueueClassSelection.tla',
-      exportPath: 'react-tla/environments/update-queue-class-selection.tla',
+      exportPath: '@0no-co/react-tla/environments/update-queue-class-selection.tla',
     },
   ],
   SuspenseContract: [
@@ -331,7 +331,7 @@ const contractEnvironments = {
       label: 'Standard environment',
       module: 'SuspenseEnvironment',
       path: 'public/environments/SuspenseEnvironment.tla',
-      exportPath: 'react-tla/environments/suspense.tla',
+      exportPath: '@0no-co/react-tla/environments/suspense.tla',
     },
     storeBoundary,
   ],
@@ -340,7 +340,7 @@ const contractEnvironments = {
       label: 'Standard environment',
       module: 'SuspenseTransitionsEnvironment',
       path: 'public/environments/SuspenseTransitionsEnvironment.tla',
-      exportPath: 'react-tla/environments/suspense-transitions.tla',
+      exportPath: '@0no-co/react-tla/environments/suspense-transitions.tla',
     },
   ],
   ReconcilerContract: [
@@ -348,7 +348,7 @@ const contractEnvironments = {
       label: 'Standard environment',
       module: 'RootEnvironment',
       path: 'public/environments/RootEnvironment.tla',
-      exportPath: 'react-tla/environments/root.tla',
+      exportPath: '@0no-co/react-tla/environments/root.tla',
     },
   ],
 };
@@ -409,8 +409,8 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
     ...(['useLayoutEffect', 'flushSync'].includes(name) ? ['  Layout flushSync  0407#b2 · DOMEntry#FlushCallback'] : []),
     ...(name === 'useEffect' ? passiveReplay : []),
     ...(name === 'useSyncExternalStore' ? [
-      '  Model and release replay  node node_modules/react-tla/examples/check-store-consumer.mjs',
-      '  Verify projection, hook order and replay gap  node node_modules/react-tla/kit/capture-fixtures.mjs release',
+      '  Model and release replay  node node_modules/@0no-co/react-tla/examples/check-store-consumer.mjs',
+      '  Verify projection, hook order and replay gap  node node_modules/@0no-co/react-tla/kit/capture-fixtures.mjs release',
     ] : []),
     ...(name === 'Suspense' ? ['  Falsy payloads and handled rejection  react-tla check --only StoreBoundary'] : []),
     ...(['Activity', 'Fragment', 'lazy', 'memo', 'createPortal'].includes(name)
@@ -913,9 +913,10 @@ function indexPublicModules(entries, specs, tlaCache, docs) {
   // LLP 0481 is rechecked against auditPublicBoundary in the repository.
   const examples = new Map([...docs.get('0481').text.matchAll(/^\| (\w+) \| (\d+) \| (\d+) \|$/gm)]
     .map(([, name, notices, premises]) => [name, Number(notices) + Number(premises)]));
-  const paths = new Map(Object.entries(JSON.parse(read(join(root, 'package.json'))).exports)
+  const pkg = JSON.parse(read(join(root, 'package.json')));
+  const paths = new Map(Object.entries(pkg.exports)
     .filter(([key]) => /^\.\/(contracts|environments)\//.test(key))
-    .map(([key, file]) => [basename(file, '.tla'), 'react-tla' + key.slice(1)]));
+    .map(([key, file]) => [basename(file, '.tla'), pkg.name + key.slice(1)]));
   const callers = new Map();
   for (const { cfg, tla, alternate, trace } of specs) {
     if (alternate || trace) continue;
@@ -1200,16 +1201,16 @@ export async function proofLookup(options = {}) {
     const path = 'tree/' + profile.path + '.tla';
     const details = [
       'Joint profile  ' + name + '  ' + path,
-      'Export  react-tla/' + path,
+      'Export  @0no-co/react-tla/' + path,
       'Conditional operators  ' + profile.operators.join(', '),
       'Scope  Requires the exact binding, premises and bounds of this joint profile.',
       'Premises  ' + group.premises.join(', '),
       'Bounds  ' + profile.bound + ' or ' + jointProfile(name, true).bound,
       'Guide  llp/0458-joint-profiles.guide.md',
-      'Example caller  node node_modules/react-tla/examples/check-joint-consumer.mjs',
+      'Example caller  node node_modules/@0no-co/react-tla/examples/check-joint-consumer.mjs',
       'Check  react-tla check --only ' + profile.path + '.cfg',
     ];
-    operatorEntries.set('react-tla/' + path, details);
+    operatorEntries.set('@0no-co/react-tla/' + path, details);
     operatorEntries.set(name, details);
     for (const operator of profile.operators) {
       const source = lines(path);
@@ -1224,7 +1225,7 @@ export async function proofLookup(options = {}) {
     operatorEntries.set(name, ['Consumer  ' + name,
       'Guide  llp/0458-joint-profiles.guide.md',
       'Profiles  ' + Object.keys(jointGroups).join(', '),
-      'Example  node node_modules/react-tla/examples/check-joint-consumer.mjs']);
+      'Example  node node_modules/@0no-co/react-tla/examples/check-joint-consumer.mjs']);
   }
   for (const name of ['traceValues', 'tagWord', 'traceCodecVersion', 'checkCaptureEvents']) {
     operatorEntries.set(name, ['Consumer  ' + name,
@@ -1314,11 +1315,11 @@ export async function proofLookup(options = {}) {
     '  Related  0025#b2 keyed siblings · 0316#b1 normalization · 0410#b3 experimental optimisticKey',
     '           0023#b6 error boundaries · Key (capital K) Flow declaration only',
     ...identityCases,
-    '  Release  NODE_ENV=production node node_modules/react-tla/tree/l2/reconciler/observe-lifetime.mjs release production',
+    '  Release  NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l2/reconciler/observe-lifetime.mjs release production',
     '  Inspect  react-tla explain coverage/identity',
   ];
   const recording = [
-    'Capture commits and test hook order · LLP 0443 · import from react-tla',
+    'Capture commits and test hook order · LLP 0443 · import from @0no-co/react-tla',
     '  Capture  captureReleaseTrace for synchronous steps',
     '  Async actions, transitions, useOptimistic and Suspense  await captureReleaseTraceAsync(options)',
     '  In async steps(s)  await s.checkpoint(label, turns) to flush without requiring a drain',
@@ -1326,8 +1327,8 @@ export async function proofLookup(options = {}) {
     '  Hook order  checkHookOrder',
     '  Optional events  checkCaptureEvents · payloads  traceValues · llp/0457-trace-capture.guide.md',
     '  Replay  replayStoreTrace, replaySuspenseOutcomes',
-    '  Run  node node_modules/react-tla/kit/capture-fixtures.mjs release',
-    '  Hook schedules  node node_modules/react-tla/kit/hook-schedules.mjs release',
+    '  Run  node node_modules/@0no-co/react-tla/kit/capture-fixtures.mjs release',
+    '  Hook schedules  node node_modules/@0no-co/react-tla/kit/hook-schedules.mjs release',
     '  Evidence  claim.correspondence · llp/0450-evidence.guide.md',
     '  Joint checks  react-tla check --only StorePublication --only StoreBoundary',
     '  Guide  llp/0443-release-capture.guide.md',

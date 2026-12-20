@@ -6,7 +6,7 @@ import { expect, test } from 'vitest';
 import { adapterAreas, allAreas } from '../../kit/reporting/report.mjs';
 import { releaseWireLeaves } from '../../kit/adapter-protocol.mjs';
 import { contracts } from '../../src/contracts/public-contracts.mjs';
-import { modelCatalogue, resolveModel } from 'react-tla/models';
+import { modelCatalogue, resolveModel } from '@0no-co/react-tla/models';
 import { apiSurface } from '../../tree/l5/api-coverage/surface.mjs';
 import { proofLookup } from '../../src/reference/lookup/explain.mjs';
 import { navigationFor } from '../../src/reference/lookup/navigation.mjs';
@@ -75,7 +75,7 @@ test('action and transition lookups lead to the async capture entry point', () =
     }
   }
   const guide = lookup('captureReleaseTraceAsync').join('\n');
-  expect(guide).toContain('import from react-tla');
+  expect(guide).toContain('import from @0no-co/react-tla');
   expect(guide).toContain('await s.checkpoint');
 });
 
@@ -318,7 +318,7 @@ test(
         } else
           assert.ok(
             existsSync(
-              new URL('../../' + argv[1].slice('node_modules/react-tla/'.length), import.meta.url),
+              new URL('../../' + argv[1].slice('node_modules/@0no-co/react-tla/'.length), import.meta.url),
             ),
           );
       } else if (argv[1] === 'check') {

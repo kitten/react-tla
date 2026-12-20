@@ -110,6 +110,9 @@ test('installed documentation resolves complete pair keys, reverse paths and are
   expect(resolve('explain pair:S+FT --walk --reverse')).toEqual(['No reverse evidence for pair:S+FT']);
   expect(resolve('find --area nonexistent')).toEqual(['Unknown area nonexistent']);
   expect(resolve('explain "bad key"')).toEqual(['Unresolved explain key bad key']);
+  expect(resolve('explain @0no-co/react-tla/contracts/missing.tla')).toEqual([
+    'Unresolved explain key @0no-co/react-tla/contracts/missing.tla',
+  ]);
 });
 
 test('compatibility checks command handlers, suite registration and parser options independently of help', () => {
