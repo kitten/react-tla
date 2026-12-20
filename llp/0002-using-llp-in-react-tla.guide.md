@@ -166,9 +166,9 @@ the project. You can also pass the script on standard input to
 `node --input-type=module` from the consumer directory as below.
 
 For trace replay, `reactTlaRevision()` from `react-tla/host-replay` reads
-the clean checkout revision or the installed package's `gitHead` or
-[revision stamp](../react-tla.sha). Supply an explicit revision only
-when the install does not identify one ([rule 6](#check-your-own-library-model)).
+the clean checkout revision. In an installed package it checks `gitHead`
+before the [revision stamp](../react-tla.sha). If neither identifies the
+commit, [look up the matching release](../README.md#pin-the-proofs).
 
 Under package exports, the package exposes a
 root entry point (`react-tla`), focused subpath exports with TypeScript
@@ -1719,9 +1719,8 @@ checking (a different React version is never treated as a match, adapter protoco
 terminal `drained` row enforcement, `pristineConfig` verification, and
 `consumerVerdict` grading.
 
-Outside a checkout a valid `gitHead` takes precedence over `react-tla.sha`.
-Uncomment the option below only if `reactTlaRevision()` returns `null`.
-Use the [matching release's full commit](../README.md#pin-the-proofs) in lowercase hex.
+Uncomment the option below only if [`reactTlaRevision()`](#install-the-checker)
+returns `null`. Use the release's full 40-character commit in lowercase hex.
 Replay rejects dirty checkouts and mismatched revisions.
 
 This fragment reuses the model and configurations above. Supply your own
