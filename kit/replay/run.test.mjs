@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, test, vi } from 'vitest';
 import { captureEvents } from '2g/api';
@@ -629,6 +629,7 @@ test('D3: documented --adapter recipe catches drop-replay-copy on npm react-reco
     writeFileSync(join(dir, 'package.json'), '{"private":true}');
     const run = spawnSync('sh', ['-e'], {
       cwd: dir,
+      env: { ...process.env, PATH: join(dir, 'node_modules/.bin') + delimiter + process.env.PATH },
       input: script + '\n',
       encoding: 'utf8',
       timeout: 30000,

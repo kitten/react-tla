@@ -59,6 +59,8 @@ The functional result applies only to those shapes.
   that cancel before any schedule and requires that none completes.
   Flight checks nested strings ending in a lone surrogate at
   [1 and 1,025 UTF-16 code units](0327-flight-lone-surrogate.explainer.md#model).
+  [Pairing review F30](0002-using-llp-in-react-tla.guide.md#flight-wire-transport-producers-and-service)
+  limits that result to the tested strings and roles.
   See also [inline escaping](0099-flight-wire-value-eof.explainer.md#scalar-leaves), the [fixed token replays](0189-flight-inline-tokens.explainer.md#b1-preserve-the-inline-leaf-at-its-own-destination)
   and [symbol keys](0133-flight-date-symbol.explainer.md#shared-shell-measurements). The [adversarial case](0133-flight-date-symbol.explainer.md#date-and-symbol-traces)
   concerns delivery order.
