@@ -287,8 +287,8 @@ A bounded pass does not establish all arrival orders. The [failure summary](0003
 the counted failures. Explicit configuration bounds and profiles are in the configs. Primary checks
 one prefix milestone and a scalar result with replay enabled. Alternate
 uses two prefix milestones, an absent or empty result, and either replay
-setting. Its empty branch reaches a pending suffix. the zero profile has
-no forwarded sequence or prefix. The exclusion witness in the alternate
+setting. The alternate profile’s empty branch reaches a pending suffix. The
+zero profile has no forwarded sequence or prefix. The exclusion witness in the alternate
 profile reaches publication while the empty result still needs dispatch
 and the timer is unserviced.
 

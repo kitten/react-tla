@@ -236,8 +236,10 @@ one, and alt uses up to three sites and fan-in two. The standalone
 zero profile uses up to four sites with uncapped fan-in. The fixture executes
 each legal single commit, then a terminal, with symbolic key sets as
 values. The keys encode prerequisite identity for this fixture, not
-native allocations or ordered data. LocalDiamond asks about candidate
-pairs from the independent ideal rule, so a restrictive implementation
+native allocations or ordered data.
+
+LocalDiamond asks about candidate pairs from the independent ideal rule,
+so a restrictive implementation
 guard cannot make that test vacuous. In each profile a two-site graph
 with no edges supplies two eligible commits at the initial state.
 CertifiedCommits compares
@@ -245,8 +247,9 @@ to the rank recursion rather than a second copy of the same updates.
 The history control reads unrelated consumed keys and breaks a square.
 The gate control hides one branch despite its ideal eligibility. The
 shared-wrong control passes the local test but fails its certificate.
-The stalled terminal passes safety but fails FixtureDrains. In the
-positive fixture combined weak fairness suffices because Next remains
+The stalled terminal passes safety but fails FixtureDrains.
+
+In the positive fixture combined weak fairness suffices because Next remains
 enabled at every incomplete state and each Next decreases the number
 of unconsumed keys. This fixture does not check arbitrary joinability,
 a producer mapping, or concrete scheduler fairness.

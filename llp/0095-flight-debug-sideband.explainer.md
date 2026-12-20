@@ -6,11 +6,7 @@
 
 ## Intent and status
 
-Source correspondence explains the proposed behavior. Checked credit is
-limited to the cited model configurations and rulings. Broader claims
-remain open beyond the checked profiles.
-
-An independent supplement to [LLP 0093](0093-flight-wire.explainer.md) and
+This independent supplement on the debug sideband accompanies [LLP 0093](0093-flight-wire.explainer.md) and
 [LLP 0094](0094-flight-ordered-terminal.explainer.md) for the webpack Node transport at pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. It covers normal, complete endpoints, a fixed successful
 finite data dependency graph, and the eligible development debug references
@@ -18,6 +14,9 @@ described below. The observed value is the authored application projection,
 excluding debug fields and diagnostic effects. The release checks are public
 observations of React 19.3.1, not a claim that its internal feature set matches
 the pin.
+
+Source correspondence is proposed. Checked credit is limited to the cited
+model configurations and rulings. Broader claims remain open.
 
 ## Behaviour
 

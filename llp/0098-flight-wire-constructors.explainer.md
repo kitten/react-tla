@@ -6,16 +6,15 @@
 
 ## Intent and status
 
-Source correspondence explains the proposed behavior. Checked credit is
-limited to the cited model configurations and rulings. Broader claims
-remain open beyond the checked profiles.
-
-This supplements [LLP 0093](0093-flight-wire.explainer.md) and uses
+The Blob and FormData constructor evidence supplements [LLP 0093](0093-flight-wire.explainer.md) and uses
 [LLP 0097](0097-flight-wire-binary.explainer.md) for the Uint8Array
 parts. It checks finite constructor-content profiles at the Node webpack pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, not an unrestricted
 FormData round-trip. React 19.3.1 development and production are
 black-box observations.
+
+Source correspondence is proposed. Checked credit is limited to the cited
+model configurations and rulings. Broader claims remain open.
 
 ## Behaviour
 
@@ -556,12 +555,13 @@ successful model exercise owners, FIFO, grants and progress. They leave
 the concrete correspondence from accepting-writable Ordinary Rejecting X
 publication through E and the complete designated rejecting program
 open, including the final-empty owed row and its actual dispatch.
+
 The archived rejecting words and callback and owed-call checks in LLPs
 0277, 0278 and 0272 give partial correspondence for their exact
 programs. Full coverage requires a matched joint producer word and
 writer, retained cell and serviced-outcome correspondence for every
 designated call within the admitted frontier. Additional calls beyond
-the rejecting frontier require separate evidence. The exact surplus-read failure/late-pipe failure
+the rejecting frontier require separate evidence. The exact surplus-read and late-pipe
 failures retain their existing enrollments. Independently, the R-093
 witnesses refute treating a completed bare collection as a registered
 home. The combined offline model exhausted 721,345 states and caught all

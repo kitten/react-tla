@@ -242,13 +242,17 @@ Induct over the walk stack and the ordered slots of its top task.
 Ordinary root and outline roots start registered. Fulfillment changes
 the reserved Promise task's model, not the object's home. The ordinary
 root exception emits the home once and never reopens a previously
-defined object at a different task. Ordinary first visits extend inline
+defined object at a different task.
+
+Ordinary first visits extend inline
 addresses, including via synthetic pair indices, before dispatch.
+
 The collection branch retains its already assigned address while its
 fresh list task runs. It descends in authored height (the synthetic list
 and pair steps just expose the authored edges), so cannot revisit the
 same collection as an ancestor. Returning the marker does not relocate
 the collection or expose the synthetic arrays as authored identities.
+
 An alias stops the walk. Hence every collection consumes its own unused
 C token and every private list walks its eligible positions once.
 In a pair's key slot or a member slot the ordinary serializer reaches
@@ -263,6 +267,7 @@ exception cannot reopen a Promise because root and successful outcomes
 are not thenables. In particular neither repeated insertion roles nor
 settlement allocate a second result ID. The B and L charging proof
 likewise applies inside ordinary and private tasks.
+
 No other reservations or length header roles are reached in this profile.
 The candidate accounting compares each prefix's post-root
 reservations plus unused tokens with the input inventory. This argument counts even IDs not observed by callers.

@@ -324,16 +324,19 @@ A model can have many slots without reserving a fresh ID.
 **Proposed charging invariant.** Give each reachable container its DAG height
 (maximum edge count to a leaf, including outcome edges). When its
 first materialization descends to a child, height strictly decreases.
-At each walk boundary keep the unused tokens $P$, $B$ and $L$. At a
-first ordinary Promise visit, register its handle and consume that
+At each walk boundary keep the unused tokens $P$, $B$ and $L$.
+
+At a first ordinary Promise visit, register its handle and consume that
 identity's token for task creation. Settlement only enables the
 already reserved task, and repeated handles do not create another
-task. A successful task walks its result slot once. A registered
-container alias does not recurse. At the unique materialization the
+task. A successful task walks its result slot once.
+
+A registered container alias does not recurse. At the unique materialization the
 container walks each child slot once. Registration can be early only
 for the root or the Promise itself, and the ordinary root exception
-does not reopen a previously materialized container. Thus every text
-outline consumes its own still unused slot token. Every binary outline
+does not reopen a previously materialized container.
+
+Thus every text outline consumes its own still unused slot token. Every binary outline
 consumes its still unused identity token, whichever walk encounters
 that identity first. Each consuming transition advances the counter
 once. None of the nonconsuming transitions reserves an ID in this

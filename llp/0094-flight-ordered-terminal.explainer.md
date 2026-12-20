@@ -6,15 +6,16 @@
 
 ## Intent and status
 
-Source correspondence explains the proposed behavior. Checked credit is
-limited to the cited model configurations and rulings. Broader claims
-remain open beyond the checked profiles.
-
-An independent supplement to [LLP 0093 B11](0093-flight-wire.explainer.md#b11-committed-paths-and-object-stream-prefixes-refine-a-fixed-acyclic-graph).
-It separates wire receipt, value readiness, stream publication, and consumer
-observation. It explains the proposed decoder correspondence for successful item models with either successful producer completion or one ordinary application rejection of the producer. A rejected item *model* is a different
+This independent supplement to [LLP 0093 B11](0093-flight-wire.explainer.md#b11-committed-paths-and-object-stream-prefixes-refine-a-fixed-acyclic-graph)
+separates wire receipt, value readiness, stream publication and consumer
+observation. The proposed decoder correspondence covers successful item
+models with either successful producer completion or one ordinary
+application rejection of the producer. A rejected item *model* is a different
 case, not a producer terminal. The byte-stream argument is separate and
 does not depend on successful object model initialization.
+
+Checked credit is limited to the cited
+model configurations and rulings. Broader claims remain open.
 
 ## Behaviour
 

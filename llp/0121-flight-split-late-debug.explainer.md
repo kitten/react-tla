@@ -211,9 +211,9 @@ external bounds ([source checkout](0001-project-setup.guide.md#reading-source-ev
 ## Rulings
 
 A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
-the counted failures. This is neither protocol-wide convergence nor a cutoff. A
-next independent obligation is the split output and client handle lifecycle when
-the halt job wins, including how a halted handle relates to normal second EOF.
+the counted failures. This establishes neither protocol-wide convergence nor a cutoff. The
+split output and client handle lifecycle remain open when the halt job wins,
+including how a halted handle relates to normal second EOF.
 Sampled detachment remains a separate obligation.
 
 ## Verification and completion

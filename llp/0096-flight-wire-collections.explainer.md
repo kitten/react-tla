@@ -6,13 +6,12 @@
 
 ## Intent and status
 
-Source correspondence explains the proposed behavior. Checked credit is
-limited to the cited model configurations and rulings. Broader claims
-remain open beyond the checked profiles.
-
 This supplement to [LLP 0093](0093-flight-wire.explainer.md) explains the proposed native Map and Set constructor step for complete ordinary input lists, and the proposed producer and decoder correspondence for the addressable acyclic fragment below. The source argument applies to the Node webpack pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. React 19.3.1 is a separate
 black-box check, not a source equivalence claim.
+
+Checked credit is limited to the cited
+model configurations and rulings. Broader claims remain open.
 
 ## Behaviour
 
@@ -283,8 +282,8 @@ producer placement, or establish coverage of all collection graphs.
 
 ## Rulings
 
-No new ordinary-record projection identity exception or error and field projection content projection arises in this
-fragment. Earlier assumptions are unchanged. Decoded convergence governs the separate final-tree implication. B3 records a checked-bound ruling for the four exact words. The full INV-WIRE obligation is not closed.
+This fragment adds no identity exception under ordinary-record projection
+and no content exception under error and field projection. Earlier assumptions are unchanged. Decoded convergence governs the separate final-tree implication. B3 records a checked-bound ruling for the four exact words. The full INV-WIRE obligation is not closed.
 
 ## Verification and completion
 

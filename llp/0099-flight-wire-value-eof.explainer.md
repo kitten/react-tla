@@ -308,9 +308,9 @@ control unconditional in alt and violates `Framing`.
   `Source packages/react-client/src/ReactFlightClient.js:2399@f732f2ad70f3`
   `Source packages/react-client/src/ReactFlightClient.js:5200@f732f2ad70f3`
 
-A useful next unit is the first two groups together, with a shared
-ordinary-value readiness contract across direct and outlined emissions
-and mixed dependent consumers. INV-WIRE still needs a composition
+The first two groups remain separate. A shared ordinary-value readiness
+contract could cover direct and outlined emissions and mixed dependent
+consumers. INV-WIRE still needs a composition
 argument for general decoded-model convergence under legal delivery.
 Interrupted ordinary-binary delivery remains source-only. Final-tree
 correspondence is separate.

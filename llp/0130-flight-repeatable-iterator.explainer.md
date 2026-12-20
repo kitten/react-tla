@@ -353,7 +353,7 @@ can make that difference observable by future calls even when both
 compared readers have completed their designated prefixes. Excluding
 settlement time from the comparison does not exclude this distinction.
 
-Node webpack fixes the binding, not the observation membership. the identity and content projections and the
+Node webpack fixes the binding, not the observation membership. The identity and content projections and the
 round-trip rulings do not permit erasing a reject-versus-fulfill
 difference between schedules. Decoded convergence and R-088 address history retained by
 the renderer, not history made visible by the decoder's returned handle.

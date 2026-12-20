@@ -176,7 +176,7 @@ It does not map request abort or incomplete EOF to an iterator terminal.
 ### B7: Ordinary abort installs a rejection before EOF
 
 Prose-only. This discharges B5's cancellation recipe premise for the
-Node webpack webpack Node development and production builds used by the public
+Node webpack development and production builds used by the public
 fixture. The authored root is a plain record with a literal and one
 strong native Promise with no forwarded debug info. The root has
 already been observed, and the Promise remains unresolved through
@@ -308,7 +308,7 @@ ownership come from the pinned source accounting above. The React
 
 ### B9: Normal abort preserves the completed side of the scalar sibling partition
 
-Prose-only. At the Node webpack webpack Node pin, take a normal request whose
+Prose-only. At the Node webpack pin, take a normal request whose
 plain root model has completed preparation. It contains an ordinary
 literal and any finite number of distinct direct fields holding distinct
 strong native Promises. Each owns an independent task, with no other task
@@ -785,7 +785,7 @@ partition size.
 At bd1b10d8245d, `pnpm flight waiting-head` checks 48 interrupted deliveries and twelve complete controls. False done, lost rejection and a successful subsequent read after interruption violate `TransportDebt`. These are R-129 observations.
 
 Run `pnpm flight lifecycle -- "$report_dir"`.
-The explicit configuration configs use one task and one stream with one and two item
+The explicit configurations use one task and one stream with one and two item
 sites respectively. Both vary the certified outcomes and explore
 early and late demands. In either profile a task can demand its result
 before close, then delivery and a grant make the demand owed. With
@@ -840,7 +840,7 @@ loaded webpack Node bundle hashes. It observes values and errors
 only through public APIs. The pin uses the existing Flight build
 without enabling instrumentation. No TLA properties or bounds change.
 
-B7 is a source argument, with no new TLA model or explicit configuration configuration.
+B7 is a source argument, with no new TLA model or explicit configuration.
 Its static checks are `pnpm check llp-refs` and `pnpm check pairing`.
 It reuses the twelve ordinary public outcomes at
 `ccebfbf387bb00a5011283fdaf2939488705ed4c` (manifest SHA-256
@@ -904,5 +904,5 @@ observation word in memory and asserts that the checker reports
 | `TraceFlightClient` · `pnpm flight client` ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/sessions/client.mjs`) | [Client harness](../harness/flight/flight-client.mjs) fixture steps from release and pin in both modes. The script defines `Words` from projected public steps or pinned work steps with chunk stages, and sets `Grey` for work replay. | `reject-missing-end`, `reject-premature-result`, `reject-premature-stage`, `reject-row-labeled-read`, `reject-row-labeled-continuation` |
 | `TraceFlightWire` · `pnpm flight wire` ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/values/wire.mjs`) | [Wire harness](../harness/flight/flight-wire.mjs) authored tokens and observations from release and pin in both modes and both delivery orders. The script defines the token domain and replay words, adding hidden reservation and publication steps. | `reject-early-prefix-result`, `reject-missing-end` |
 
-The replay entries describe existing coverage. The verification run
-for this change was limited to the abstract lifecycle checks above.
+The verification run covers only the abstract lifecycle checks above.
+The table records separate replay coverage from the corresponding harnesses.

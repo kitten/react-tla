@@ -1275,8 +1275,7 @@ No producer proof here for sharing across items, late dependencies,
 nested handles, custom serializers, failure, cancellation, release
 parity, or broader renderer observations. Development output has only
 the conditional source arguments of B5–B8 and B9, and B11 for the Dates of B10.
-Schedules not covered by the slot storage premises remain open all-order coverage
-coverage. The premises are not contract changes or a cutoff,
+All-order coverage remains open for schedules outside the slot storage premises. The premises are not contract changes or a cutoff,
 and neither source explanation makes a claim about out-of-range execution.
 Resource bounds do not guarantee allocation success. The source explanation compares
 successful completing executions under its stated host, demand and
@@ -1314,8 +1313,7 @@ The native production traces for those bounds use archived React
 ## Finite verification finite ruling for iterator attachment and callback order
 
 Close **Attachments and callbacks** only for the following bounded
-programs on the pinned production webpack Node path. This is not a cutoff argument
-cutoff. The hint model starts at dispatched regular rows. The native
+programs on the pinned production webpack Node path. This is not a cutoff argument. The hint model starts at dispatched regular rows. The native
 correspondence is limited to the tested hint-first byte word.
 
 | Family | Author and host profile | Calls | Observed ordinal |
@@ -1506,7 +1504,6 @@ for safety and liveness for each row.
 | FIFO flush | 65 / 47, depth 20 | 772 / 421, depth 29 |
 
 Coverage below is action distinct/generated as printed, in both configs.
-Exploration and final liveness each took less than one reported second.
 
 | Action | zero | mixed |
 | --- | --- | --- |

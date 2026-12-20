@@ -604,8 +604,7 @@ Omit the argument to run only the model and controls. Existing deps
 were used with offline pnpm and dependency verification disabled.
 Both safety and unsymmetrized fair completion exhausted the same
 graph on everystate 0.4.7, with 91,944 generated and 30,666 distinct,
-depth 22 and an empty queue. Exploration and final liveness each took
-under a second on this machine. Safety used 28 automatic workers.
+depth 22 and an empty queue. Safety used 28 automatic workers.
 No symmetry reduces the two result roles or the long and short keys.
 The liveness config preserves all safety checks and uses weak fairness
 on progress. Nonstuttering actions consume finite obligations

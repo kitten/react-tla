@@ -201,8 +201,8 @@ uniform correspondences. No release parity follows.
 
 A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
 the counted failures. The environmental premise is a hypothesis for this source
-explanation, not a public exclusion, a new legal schedule condition, or a cutoff argument
-cutoff. The explicit configuration model bounds and profiles are in the configs only.
+explanation, not a public exclusion, a new legal schedule condition, or a cutoff argument.
+The explicit configuration model bounds and profiles are in the configs only.
 
 ## Verification and completion
 

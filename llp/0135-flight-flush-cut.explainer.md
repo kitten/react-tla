@@ -373,11 +373,14 @@ vacuous because there are no rows. The empty flush can still close.
 The debug profile has one hint and one ledger entry, one debug single
 and one debug pair,
 one regular single, one regular pair and one error entry, with free
-host results. Witnesses show that import, hint and debug rows can
+host results.
+
+Witnesses show that import, hint and debug rows can
 follow a later loop's row. The standalone witnesses raise the import
 or hint bound to two for the corresponding counterexample. One debug
 witness uses a main-derived profile with two debug singles and no
 ledger entries. The other uses the debug profile unchanged.
+
 Premise controls show that `ErrorAfterRegular` fails without an
 accepting writable, that a host that drops a `false` write breaks
 `CloseComplete`, that a drain inside the write breaks

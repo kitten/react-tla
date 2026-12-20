@@ -398,16 +398,17 @@ The zero profile has no item and a free host result, and checks both
 witness properties too. The main and alt profiles both reach the
 E latch and the zero-owed branch. In alt every latch has zero owed.
 The zero profile exercises rejection with no authored items, so its
-no-item-after-rejection check has no later item to test. Standalone
-witness runs on main violate both witness properties. Their
+no-item-after-rejection check has no later item to test.
+
+Standalone witness runs on main violate both witness properties. Their
 traces show an item owed at E. Each holds X, the root, the items and E
 in one flush and stops on X or on the root, so E comes before the root
 or before every item. LLP 0137 B4 excludes both stops. So these traces
 only show that the abstract rules admit an owed item. They are not
 concrete witnesses. The model lets the host stop on any regular entry
-and has no bytes, so it over-approximates LLP 0137. Each property has a
-fault control: a dropped
-residue, E before the regular prefix, a closed test on enqueue, a fast
+and has no bytes, so it over-approximates LLP 0137.
+
+Each property has a fault control: a dropped residue, E before the regular prefix, a closed test on enqueue, a fast
 path that moves the cursor and a stale write index at the latch.
 
 The model omits bytes, framing, row content, the reason and digest,

@@ -618,12 +618,16 @@ undeclared creator first, then the unit, then the `F` edge, and clears
 the dirty state. Task 1 completes in a later batch, because its native
 reaction cannot run inside the first pass. There, both the readiness
 call and the batch completion find no dirty unit. Unit 1 has no write
-and is never declared. Ledger rows are not reservations: neither ledger
+and is never declared.
+
+Ledger rows are not reservations: neither ledger
 ID allocation nor queuing changes `pendingChunks`. Every flush writes
 the whole ledger queue before the regular queue. If the ledger queue
 were stopped, the flush would return before model rows and before the
 close test. For this author the source excludes a stop; it does not
-rest on B7's acceptance. Each flush calls `beginWriting`, which makes a
+rest on B7's acceptance.
+
+Each flush calls `beginWriting`, which makes a
 fresh 4096-byte view and sets the capacity flag to true. Staging is
 decided per row. `writeStringChunk` encodes a row of at most 1365
 UTF-16 units, which is at most 4095 UTF-8 bytes, into the rest of the
@@ -643,7 +647,9 @@ that fills a view, or one row longer than 1365 UTF-16 units, calls the
 host `write` inside a loop. There a `false` stops the ledger queue
 before model rows or ends the regular queue early, and only a later
 `startFlowing` resumes it. B13 derives that pressure behaviour for the
-B12 family. Each ledger row of a batch is therefore ahead of that
+B12 family.
+
+Each ledger row of a batch is therefore ahead of that
 batch's model rows on the wire. The final close test runs after the last completion, so no
 ledger row follows close. The pending count goes from 2 to 0 when the
 root and result models are written. `nextChunkId` ends at 5. With an
@@ -873,7 +879,7 @@ dirty unit. `Q[3]` would not be sent and record 2 would have no capture
 unit. `T` would then fulfill with `false` after normal EOF. This
 variant is the fixed no-write control below.
 
-**finite verification finite ruling.** Close the exact writing author above for pinned
+**finite verification ruling.** Close the exact writing author above for pinned
 experimental webpack Node production and ordinary FIFO service, with the
 no-write fixed-string author as a false-total control. This is not the
 `[p,d,t]` case. Model one root task, one capture task and one child
@@ -1391,7 +1397,7 @@ both primary commits.
 TLA tree/l4/flight-wire/FlightR088.tla#Primary
 TLA tree/l4/flight-wire/FlightR088.tla#Service
 
-**finite verification finite ruling.** Close only this exact pinned experimental webpack
+**finite verification ruling.** Close only this exact pinned experimental webpack
 Node production author and its B7/B5 observation and service contract.
 The bound is three model IDs, 67 FIFO bytes, two authored, distinct native
 Promise handles, and two successful primary commits. The word bound
@@ -1417,7 +1423,7 @@ The recorded build uses `d5a96215^`. The input is the verified error and field p
 
 On everystate 0.4.7, safety and separate unsymmetrized liveness both
 exhausted 21,398 generated / 1,151 distinct states at depth 17 with no
-states queued, each finishing in under a second. Safety action coverage
+states queued. Safety action coverage
 (distinct:generated as reported by the checker) was:
 
 | Action | Coverage |
@@ -1494,7 +1500,7 @@ that demand.
 
 TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Service
 
-**finite verification finite ruling for B15.** Accept only the exact B9 and B10
+**finite verification ruling for B15.** Accept only the exact B9 and B10
 `[p, d, t]` authors on the pinned experimental webpack Node production
 path with ordinary successful Node and FIFO service. The bound is two
 model writers, five allocated IDs (including the type, total and rowless
@@ -1996,4 +2002,4 @@ covers the pin and React 19.3.1, development and production. INV-WIRE still
 requires completed decoded equality across all legal arrival orders. It
 requires equal final rendered trees with fixed render inputs only for
 renderers that do not retain delivery history. This is a decoded convergence ruling, not
-a error and field projection wire-loss waiver or a Flight protocol bug.
+an error and field projection wire-loss waiver or a Flight protocol bug.

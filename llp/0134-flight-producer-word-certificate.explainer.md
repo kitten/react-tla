@@ -16,7 +16,7 @@ already audited family contracts in one response. It names
 occurrence roles, logical owners, endpoint order, reservations and
 framing, retained grants, terminal and service owners, and all post-rejection service
 call observations. B7 then puts each fixed input in exactly one of
-three classes: the exact surplus-read failure failure, covered, or open.
+three classes: the exact surplus-read failure, covered, or open.
 
 The proposed result is a cross-family closure. The token cases explain
 a candidate reservation bound across interleaved family walks. The
@@ -156,7 +156,7 @@ three classes in this order. The first class that applies is the
 result, so the classes are disjoint, and the last class takes every
 remaining input, so they are exhaustive.
 
-1. **surplus-read failure failure.** The input is exactly the audited pair of
+1. **surplus-read failure.** The input is exactly the audited pair of
    [LLP 0130 B8](0130-flight-repeatable-iterator.explainer.md#b8-extra-call-service-is-schedule-sensitive-not-an-identity-loss)
    and the surplus-read failure draft: the
    root holds only the repeatable `X` field, the generator yields one
@@ -399,26 +399,30 @@ complete FIFO delivery, and service of demand, grants and calls.
 These premises restrict the source explanation, not
 All-order coverage's legal schedules.
 
-[LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B10 and
-B12, [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
-and [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) widen
-this domain under their added premises: several returning iterator
-fields, successful `X` fields with any finite number of readers, also
-one such `X` as the only root field (LLP 0157 B12), benign public Blob
-leaves in the outcomes of two or more iterator fields (LLP 0158), also
-in the outcomes of one single-shot or `X` field as the only root field
-(LLP 0158 B12) or beside an ordinary part (LLP 0158 B14), several of
-them in one return (LLP 0158 B13), fresh unshared Blobs at root fields,
-directly or as the whole result of an unshared native Promise
-([LLP 0159](0159-flight-blob-root-fields.explainer.md)), also at the
-end of fresh nested record and dense array paths (LLP 0159 B12), as
-Map values and Set members of fresh collections at root fields
-(LLP 0159 B13) and in such collections at the end of those paths,
-also in a Promise result (LLP 0159 B14) or as the whole result of a
-Promise (LLP 0159 B17), in fresh trees of records, arrays, Blobs,
-Maps, Sets and fulfilled native Promises at any depth (LLP 0159 B19),
-and the pinned build with the
-ledger flag on and no authored ledger use.
+The following extensions widen this domain under their added premises.
+
+- [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B10 and B12
+  and [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+  cover several returning iterator fields and successful `X` fields with any
+  finite number of readers, including one such `X` as the only root field
+  (LLP 0157 B12).
+- [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) covers benign
+  public Blob leaves in the outcomes of two or more iterator fields, in
+  the outcomes of one single-shot or `X` field as the only root field
+  (LLP 0158 B12) or beside an ordinary part (LLP 0158 B14), and several
+  such leaves in one return (LLP 0158 B13).
+- [LLP 0159](0159-flight-blob-root-fields.explainer.md) covers fresh unshared
+  Blobs at root fields, directly or as the whole result of an unshared
+  native Promise, and at the end of fresh nested record and dense array
+  paths (LLP 0159 B12). It also covers Map values and Set members of fresh
+  collections at root fields (LLP 0159 B13) and in such collections at the
+  end of those paths, including in a Promise result (LLP 0159 B14) or as
+  the whole result of a Promise (LLP 0159 B17). It covers fresh trees of
+  records, arrays, Blobs, Maps, Sets and fulfilled native Promises at any
+  depth (LLP 0159 B19).
+- The pinned build with the ledger flag on is covered with no authored
+  ledger use.
+
 Rejecting X stays as stated here.
 
 ### Open roles
@@ -446,7 +450,7 @@ Surplus-read failure and not covered is open, with or without a row here.
 
 ### Surplus-read failure failure
 
-Only the exact input of B7 class 1 is the surplus-read failure failure. Its pinned
+Only the exact input of B7 class 1 is the surplus-read failure. Its pinned
 frontier is `F = max(t, calls by each reader at the latch)`
 (LLP 0130 B7), and A's third call rejects or reads done, depending on
 the schedule (LLP 0130 B8). Its fidelity evidence is the

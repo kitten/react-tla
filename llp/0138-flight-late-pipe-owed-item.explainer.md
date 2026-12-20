@@ -17,19 +17,17 @@ for one author and a range of fixed high-water marks. The family is
 Ordinary Rejecting X with finite scalar yields over the healthy
 writable of LLPs 0136 and 0137.
 
-The source explanation describes the proposed correspondence. General coverage remains open. It uses the pinned React source, the sealed
+The proposed correspondence uses the pinned React source, the sealed
 Node v24.12.0 `writable.js` of the
 [Node notes](0137-flight-sampled-capacity.explainer.md#node-writable-sampling) and the host
-premises of LLP 0137 B5. No build, run, wire probe, reproducer,
-malformed input or workload is part of it. B8 adds checked abstract
-witnesses for the two runs. They are model runs, not runtime results.
+premises of LLP 0137 B5. General coverage remains open. No build, run, wire probe, reproducer,
+malformed input or workload is part of the source explanation. B8 checks
+abstract witnesses for the two runs in the model.
 
-It compares two runs. Both runs use the same authored input, the same
-producer outcomes, the same demand program and the same writable
-configuration. Only the pipe time is different. Existing decisions
-already admit pipe time as a schedule parameter (B1). The two runs
-give different serviced `next()` outcomes. This LLP records that
-pair. Late-pipe failure puts both pipe times in scope and
+The two runs use the same authored input, producer outcomes, demand
+program and writable configuration. Only the pipe time differs, and the
+serviced `next()` outcomes differ. Existing decisions admit pipe time as a schedule parameter (B1).
+Late-pipe failure puts both pipe times in scope and
 rules the pair a React bug at the pin. Late-pipe failure does not extend surplus-read failure and does
 not advance all-order coverage.
 
