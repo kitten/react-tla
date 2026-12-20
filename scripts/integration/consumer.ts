@@ -29,7 +29,11 @@ const request = {
 
 const built = buildIntegration(request);
 const report: IntegrationReport = checkIntegration(request);
+const execution: 'direct' | 'combined' = report.evidence.execution;
 const inputs: string[] = [
+  execution,
+  report.evidence.runs[report.obligations[0].name],
+  report.obligations[0].config,
   built.config,
   built.runs[0].formula,
   report.profiles.A.sections.SyncRendersBeforeDeferred,

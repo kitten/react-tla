@@ -72,6 +72,7 @@ interface Obligation {
   name: string;
   formula: string;
   section: 'INVARIANT' | 'PROPERTY';
+  /** The checked configuration, shared across obligations after a combined pass. */
   config: string;
 }
 
@@ -94,10 +95,13 @@ interface IntegrationScope {
     assumedBy: string[];
   }[];
   evidence: {
+    /** The configurations represented here. Builds describe the direct inputs. */
+    execution: 'direct' | 'combined';
     checker: { engine: 'everystate'; runtime: 'wasm'; version: string; sha256: string };
     inputs: InputIdentity;
     selected: Record<string, string>;
     probes: Record<string, InputIdentity[]>;
+    /** Configuration digest by obligation name. Combined checks share inputs.configHash. */
     runs: Record<string, string>;
     sha256: string;
     request: Integration;
@@ -125,10 +129,12 @@ export interface BuiltIntegration extends IntegrationScope {
   root: 'Integration';
   modules: Record<string, string>;
   config: string;
+  /** Separate configurations available for direct checking. */
   runs: Obligation[];
 }
 
 export interface IntegrationReport extends IntegrationScope {
+  /** Scoped to the selected bounds, supplied premises and requested witnesses. */
   pass: boolean;
   deadlock: 'none' | 'deadlock' | 'inconclusive';
   coverage: {
@@ -146,6 +152,7 @@ export interface IntegrationReport extends IntegrationScope {
       | 'non-completion'
       | 'budget-stop'
       | 'inconclusive';
+    /** The shared search result or the separate result with its own counterexample. */
     result: CheckResult;
     variables: string[];
   })[];
@@ -157,6 +164,11 @@ export interface IntegrationReport extends IntegrationScope {
 
 export function integrationProfiles(keys?: readonly string[]): IntegrationCandidate[];
 export function buildIntegration(request: Integration): BuiltIntegration;
+/**
+ * Checks compatible handoff and budget obligations together, without projection.
+ * Sensitive expressions, incompatible inputs, errors, missing witnesses and
+ * incomplete or failed searches use separate checks for exact diagnostics.
+ */
 export function checkIntegration(request: Integration): IntegrationReport;
 export function integrationExamples(): Record<
   'gestureFlight' | 'preemption' | 'streamTasks',

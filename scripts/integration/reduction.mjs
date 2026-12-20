@@ -1,31 +1,24 @@
 import { check, TlaError } from 'everystate';
 import { complete, identity } from '../../public/integration-evidence.mjs';
-import { checkProduct, witnesses } from '../../public/integration-obligations.mjs';
+import { checkProduct, combinedInput, witnesses } from '../../public/integration-obligations.mjs';
 
 // See LLP 0482. Only consume a fresh buildIntegration result. The assumption
 // probes, premise checks and original configuration all precede this step.
 function candidate(product, project) {
+  const combined = combinedInput(product);
+  if (!combined) return null;
   const {
     modules,
     root,
-    config,
-    runs,
     evidence: { request },
   } = product;
   const source = modules[root];
   if (
-    /Joint\w*|(?:Step|Moving)_|CompactProduct/.test(JSON.stringify(request)) ||
-    Object.values(modules).some(text =>
-      /\b(?:TLCGet|TLCSet|RandomElement|RandomSubset|CompactProduct)\b/.test(text),
-    )
+    /CompactProduct/.test(JSON.stringify(request)) ||
+    Object.values(modules).some(text => /\bCompactProduct\b/.test(text)) ||
+    !source.endsWith('====\n')
   )
     return null;
-  const base = config.split('CHECK_DEADLOCK TRUE\n');
-  if (base.length !== 2 || !source.endsWith('====\n')) return null;
-  const extra = runs.map(r => r.section + ' ' + r.name + '\n');
-  if (runs.some((run, i) => run.config !== base[0] + 'CHECK_DEADLOCK FALSE\n' + extra[i]))
-    return null;
-  const combined = { root, modules, config: config + extra.join(''), graph: 'JointMarks' };
   if (!project) return combined;
 
   // Tail includes covers, binding failures, named branches and history

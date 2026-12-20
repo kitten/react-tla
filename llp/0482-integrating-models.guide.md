@@ -257,13 +257,46 @@ const report = checkIntegration({
   predicate is reachable, even if another participant can move.
   Exhaustion identifies a limit of the chosen bounds.
 
-Each entry in `obligations` has its own formula, configuration, structured
-result and trace variable names. The checker reruns the same transition
-system separately for each obligation with global deadlock reporting off
-so a shorter failure cannot mask a different one. Inspect `blocked`,
-`non-completion`, `budget-stop`, `unwitnessed`, `inconclusive` and
-`satisfied` separately. A counterexample to eventual response can
-include a repeating suffix or a final stutter.
+### How the checker runs the obligations
+
+`checkIntegration` checks compatible handoff and budget obligations in
+the main search by default. The combined configuration includes the same
+specification, constants, model checks, caller assertions and global
+deadlock detection. It adds the individual invariants and temporal
+properties. All model, caller and recorder state stays visible. The
+public API has no search selector. With no extra obligations the main
+search already does all the work.
+
+A combined result is usable only after a nonempty exhaustive search with
+a drained queue, no violation and every witness present. The premise
+checks still apply. Combining checks changes the cost of establishing a
+result. Its scope remains bounded safety, global deadlock detection,
+existential witnesses and the explicitly selected temporal obligations.
+
+The checker uses the original separate checks automatically in these cases.
+
+* The generated configuration shapes, specification or constants differ.
+* A caller references generated recorder or step operators, or a module
+  uses stateful or random checker operations such as `TLCGet`, `TLCSet`,
+  `Print`, `RandomElement` or trace access. Conservative name checks may
+  also match text in comments or string literals.
+* The combined search encounters a failure, reports an incomplete result,
+  lacks a required witness, produces trace evidence or raises a checker
+  error. The checker discards that attempt and starts the direct searches
+  from the same built product. An error in a direct search remains visible.
+
+Direct checking runs the main configuration with global deadlock detection
+and each obligation separately with global deadlock reporting off. A
+shorter failure cannot mask another obligation. The retry costs extra on
+failing products. Invalid assumptions and unsupported profile inputs
+still stop the build before product exploration.
+
+Inspect `blocked`, `non-completion`, `budget-stop`, `unwitnessed`,
+`inconclusive` and `satisfied` separately. Every counterexample comes
+from the original direct configuration. A temporal counterexample can
+include a repeating suffix or a final stutter. The WASM result preserves
+the loop-closing action when available. The native JSON comparison checks
+the loop destination and trace steps because it omits the closing action.
 
 ### Identifying a run
 
@@ -274,8 +307,19 @@ input used to generate the check. `evidence` records the request including
 joint formulas, generated configuration, checker name, runtime, version
 and binary digest. SHA-256 values identify the selected configurations,
 module sources including the generated product, assumption probes and
-extra configurations. The combined digest covers those inputs and the
-request. Compare these identities before comparing runs with the same
+obligation configurations. The digest covers those inputs, the execution
+mode and the request.
+
+`buildIntegration` exposes the direct configurations for inspection.
+In the checked report, `evidence.execution` names the execution that
+produced the result. For `combined`, each obligation has its own formula
+and status and shares the main configuration, result and state counts.
+The hashes in `evidence.runs` all equal `evidence.inputs.configHash`.
+Count this search once. For `direct`, including after a retry, the main
+configuration and each obligation's own configuration, hash and result
+describe the separate checks. Discarded attempts supply no evidence.
+
+Compare these identities before comparing runs with the same
 property names. Read the exact diagnostic name, including any qualified
 action property such as `P!FlushBoundary`.
 
@@ -355,16 +399,16 @@ claim for behaviors the caller omitted.
 
 ## Comparing smaller searches in the checkout
 
-The public checker always runs the direct product. The internal comparison
-uses that same built product, including its configured assumption probes,
-caller premises and source identities. It tests two changes independently.
+The checkout compares the public default against a direct reference and
+two internal variants on the same built product. The internal variants
+isolate the cost of combining the checks and adding a view.
 
 1. Put handoff and budget checks into the main configuration. Their
    specification and constants must be identical. Global deadlock detection
    stays on. A clean exhaustive result establishes every listed property.
    An early failure cannot give a verdict for the other properties.
-2. Add a TLA+ `VIEW` to the combined check. Keep every model and caller
-   variable and all of `Tail(JointMarks)`. This retains covers, binding
+2. Internally, add a TLA+ `VIEW` to the combined check. Keep every model
+   and caller variable and all of `Tail(JointMarks)`. This retains covers, binding
    failures, branch observations and the exact progress of each ordered
    history. Only the first slot, which names the last moving step, can be
    forgotten. With fairness, keep each fair step's label and the empty
@@ -406,8 +450,9 @@ pnpm exec vitest run scripts/integration*.test.mjs --reporter verbose
 pnpm exec node scripts/integration/benchmark.mjs
 ```
 
-The extra workload uses the stream example with three independent
-`LaneSelection` consumers. Each output requests sync work at all three.
+The public default never uses the view. The extra workload uses the stream
+example with three independent `LaneSelection` consumers. Each output
+requests sync work at all three.
 Each consumer has a weakly fair receipt step. Further output waits for all
 three receipts. Scheduling and external input may interleave. The caller
 requires successful delivery with all queues drained, availability of
@@ -429,7 +474,7 @@ Distinct states are per search. Totals include repeated exploration.
 | streamTasks | 1 | 1,554 | 1,038 | 2,670 | 1,812 |
 | fanout | 7 | 20,775 | 18,201 | 371,469 | 46,146 |
 
-Combining the seven checks alone visits 20,775 distinct states and
+The default combines the seven checks. It visits 20,775 distinct states and
 generates 53,067. Most of the saving here comes from avoiding repeated
 searches. The view helps when multiple steps reach identical model and
 caller state. It cannot shrink the underlying product of independent

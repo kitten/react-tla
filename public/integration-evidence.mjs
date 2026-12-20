@@ -24,19 +24,25 @@ export function identity({ root, modules, config }) {
   };
 }
 
-export function evidence(input, request, probes, obligations) {
+export function evidence(input, request, probes, obligations, execution = 'direct') {
   const selected = Object.fromEntries(
     Object.values(input.profiles).map(p => [p.profile, sha256(p.configuration)]),
   );
-  const runs = Object.fromEntries(obligations.map(({ name, config }) => [name, sha256(config)]));
   const inputs = identity(input);
+  const runs = Object.fromEntries(
+    obligations.map(({ name, config }) => [
+      name,
+      config === input.config ? inputs.configHash : sha256(config),
+    ]),
+  );
   return {
+    execution,
     checker: { ...checker },
     inputs,
     selected,
     probes,
     runs,
-    sha256: sha256(JSON.stringify({ checker, inputs, selected, probes, runs, request })),
+    sha256: sha256(JSON.stringify({ execution, checker, inputs, selected, probes, runs, request })),
     request: structuredClone(request),
     config: input.config,
   };

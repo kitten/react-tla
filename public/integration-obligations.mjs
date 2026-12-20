@@ -1,5 +1,5 @@
 import { check } from 'everystate';
-import { complete, violation } from './integration-evidence.mjs';
+import { complete, evidence, violation } from './integration-evidence.mjs';
 
 export const tuple = names => '<<' + names.join(', ') + '>>';
 export const conjunction = terms => terms.join('\n  /\\ ');
@@ -144,11 +144,15 @@ export function witnesses(required, graph) {
 }
 
 export function checkProduct(input, execute = check) {
-  const { root, modules, config, profiles, bridges, pairs, required, premises, claims, evidence } =
-    input;
-  const { result, model, graph } = execute({ root, modules, config, graph: 'JointMarks' });
-  const { reached, missing } = witnesses(required, graph);
-  const runs = checkObligations(input, new Set(reached), execute);
+  const { root, modules, config } = input;
+  const main = execute({ root, modules, config, graph: 'JointMarks' });
+  const labels = witnesses(input.required, main.graph);
+  const runs = checkObligations(input, new Set(labels.reached), execute);
+  return report(input, main, labels, runs, input.evidence);
+}
+
+function report(input, { result, model }, { reached, missing }, runs, evidence) {
+  const { profiles, bridges, pairs, required, premises, claims } = input;
   const finished = complete(result);
   const coverage = { kind: 'existential', searchComplete: finished, required, reached, missing };
   const deadlock = result.status === 'deadlock' ? 'deadlock' : finished ? 'none' : 'inconclusive';
@@ -173,4 +177,82 @@ export function checkProduct(input, execute = check) {
     result,
     variables: model.vars.map(v => v.name),
   };
+}
+
+// LLP 0482. Only fold checks over the same specification and constants.
+// Keep the global deadlock check in the combined configuration.
+export function combinedInput({ root, modules, config, runs, evidence: { request } }) {
+  if (/Joint\w*|(?:Step|Moving|Cover|Binding|Enabled)_/.test(JSON.stringify(request))) return null;
+  const effects = /\b(?:TLCGet|TLCSet|Random\w*|PrintT?|JavaTime|Trace|TLCExt|IOUtils|GetEnv)\b/;
+  if (Object.values(modules).some(source => effects.test(source))) return null;
+
+  const [base, checks, ...rest] = config.split('CHECK_DEADLOCK TRUE\n');
+  if (
+    rest.length ||
+    checks === undefined ||
+    !/^SPECIFICATION JointSpec\n(?:CONSTANT \w+ = .+\n)*$/.test(base) ||
+    !/^(?:(?:INVARIANT|PROPERTY) \w+\n)*$/.test(checks)
+  )
+    return null;
+  const names = new Set();
+  let combined = config;
+  for (const { name, kind, section, config: single } of runs) {
+    const line = section + ' ' + name + '\n';
+    if (
+      !['Blocked', 'Response', 'Budget'].includes(kind) ||
+      section !== (kind === 'Response' ? 'PROPERTY' : 'INVARIANT') ||
+      !/^\w+$/.test(name) ||
+      names.has(name) ||
+      checks.includes(line) ||
+      single !== base + 'CHECK_DEADLOCK FALSE\n' + line
+    )
+      return null;
+    names.add(name);
+    combined += line;
+  }
+  return { root, modules, config: combined, graph: 'JointMarks' };
+}
+
+export function checkDefault(input, execute = check) {
+  const direct = () => checkProduct(input, execute);
+  if (!input.runs.length) return direct();
+  const combined = combinedInput(input);
+  if (!combined) return direct();
+
+  let main;
+  try {
+    main = execute(combined);
+  } catch {
+    // Never suppress an exception from the independent checks.
+    return direct();
+  }
+  if (
+    !main?.result ||
+    !complete(main.result) ||
+    main.result.trace ||
+    !Array.isArray(main.graph?.initial) ||
+    !Array.isArray(main.graph?.edges) ||
+    !Array.isArray(main.model?.vars)
+  )
+    return direct();
+  const labels = witnesses(input.required, main.graph);
+  if (labels.missing.length) return direct();
+
+  const variables = main.model.vars.map(v => v.name);
+  const runs = input.runs.map(run => ({
+    ...run,
+    config: combined.config,
+    status: 'satisfied',
+    result: main.result,
+    variables,
+  }));
+  const { request, probes } = input.evidence;
+  const actual = evidence(
+    { ...combined, profiles: input.profiles },
+    request,
+    probes,
+    runs,
+    'combined',
+  );
+  return report(input, main, labels, runs, actual);
 }

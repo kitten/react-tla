@@ -9,7 +9,7 @@ import { assumptionChecks } from './integration-assumptions.mjs';
 import { complete, evidence, identity } from './integration-evidence.mjs';
 import { coupling } from './integration-premises.mjs';
 import {
-  checkProduct,
+  checkDefault,
   conjunction,
   entries,
   expression,
@@ -221,5 +221,5 @@ export function buildIntegration(request) {
 }
 
 export function checkIntegration(request) {
-  return checkProduct(buildIntegration(request));
+  return checkDefault(buildIntegration(request));
 }
