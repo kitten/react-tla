@@ -196,12 +196,13 @@ test('the installed interface includes the named APIs, model assets and evidence
     'lifetime', 'resource-attempt', 'root', 'scheduler', 'store-attempt', 'store-boundary',
     'suspense-transitions', 'suspense', 'transition-schedule', 'update-queue-class-selection', 'update-queue',
   ];
-  expect(Object.keys(manifest.exports)).toEqual(expect.arrayContaining([
+  expect(Object.keys(manifest.exports).sort()).toEqual([
+    ...typed,
     ...contracts.map(name => `./contracts/${name}.tla`),
     ...environments.map(name => `./environments/${name}.tla`),
     './adapter-protocol.schema.json', './allowed.json', './contract-catalogue.json', './SKILL.md',
     './tree/*', './package.json',
-  ]));
+  ].sort());
 });
 
 test('loads the documented archive and semantic exports with the runtime dependencies', () => {
@@ -226,7 +227,8 @@ test('loads the documented archive and semantic exports with the runtime depende
   expect(manifest).not.toHaveProperty('main');
   expect(manifest.bin).toEqual({ 'react-tla': './src/cli/react-tla.mjs' });
   expect(Array.isArray(manifest.files) && manifest.files.length > 0).toBe(true);
-  expect(manifest.files).toContain('src/');
+  expect(manifest.files).toEqual(expect.arrayContaining(['src/', 'examples/', '!llp/private/**']));
+  expect(manifest.files.some(entry => /^!?scripts\//.test(entry))).toBe(false);
   expect(manifest.files).toContain('skills/');
   expect(manifest.files).toContain('react-tla.sha');
   expect(manifest.files).toContain('conformance/*-index.md');
@@ -386,7 +388,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   mkdirSync(staged);
   for (const entry of [
     'package.json', 'LICENSE', 'README.md', 'AGENTS.md', 'react-tla.sha', 'react.sha', 'react-native.sha',
-    'src', 'examples', 'skills', 'public', 'llp', 'conformance', 'harness', 'kit', 'scripts', 'tree',
+    'src', 'examples', 'skills', 'public', 'llp', 'conformance', 'harness', 'kit', 'scripts', 'test', 'tree',
   ]) {
     cpSync(join(repoRoot, entry), join(staged, entry), {
       recursive: true,
@@ -428,7 +430,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(packedSurface(staged, contents)).toEqual([]);
   const docs = tarEntries.filter(name => name.endsWith('.md')).map(name => name.slice('package/'.length));
   expect(checkLinks(staged, docs, contents)).toEqual([]);
-  expect(tarEntries.some(file => file.startsWith('package/llp/private/'))).toBe(false);
+  expect(tarEntries.filter(file => /^package\/(?:scripts|test|llp\/private|conformance\/(?:fabric|observations|flight\/(?:cases|shell)))\//.test(file)
+    || file === 'package/conformance/flight/run.mjs' || /\.(?:sh|test\.mjs)$/.test(file))).toEqual([]);
   expect(tarEntries.filter(file => file.startsWith('package/llp/') && /\/(?:decisions\.md|passages\.tsv)$/.test(file))).toEqual([]);
   expect(contents.has('package/conformance/allowed.json')).toBe(false);
   const sourceAllowList = read(join(repoRoot, 'conformance/allowed.json'));
@@ -437,7 +440,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   for (const directory of ['llp', 'tree', 'public', 'conformance']) {
     for (const path of filesUnder(join(repoRoot, directory))) {
       const file = relative(repoRoot, path).replaceAll('\\', '/');
-      if (file.startsWith('llp/private/')) continue;
+      if (file.startsWith('llp/private/') || file === 'llp/composition/tlc/run.sh') continue;
       if (directory === 'conformance' && !/^conformance\/([^/]+-bound-evidence\.ndjson|[^/]+-index\.md|allowed\.public\.json|bound-table\.tsv|queue-five\.tsv|flight\/flight-collection-row-boundary\/.*)$/.test(file)) continue;
       if (directory === 'llp' || /\.(tla|cfg|ts|mutants\.mjs|ndjson|tsv|md|json)$/.test(file)) {
         expect(contents.has('package/' + file), file).toBe(true);
@@ -500,6 +503,12 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     const { navigationFor } = await import(join(installedRoot, 'src/reference/lookup/navigation.mjs'));
     const { modelCatalogue } = await import(join(installedRoot, 'src/models/assets.mjs'));
     const { discover } = await import(join(installedRoot, 'src/reference/lookup/browse.mjs'));
+    const found = execBin(['find', 'useState', '--json']);
+    expect(found.status, found.stderr).toBe(0);
+    expect(JSON.parse(found.stdout).matches.some(row => row.id === 'api:react.useState')).toBe(true);
+    const walk = execBin(['explain', 'useState', '--walk', '--json']);
+    expect(walk.status, walk.stderr).toBe(0);
+    expect(JSON.parse(walk.stdout).canonicalId).toBe('api:react.useState');
     const installedLookup = await proofLookup();
     for (const {id, script} of JSON.parse(read(join(installedRoot, 'src/flight/cases.json'))).cases) {
       if (id === 'pin-refresh') continue;
@@ -744,11 +753,12 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const tscBin = join(consumer, 'node_modules/.bin/tsc');
   const typedEntries = Object.entries(stagedManifest.exports)
     .filter(([, target]) => typeof target === 'object' && target !== null && 'types' in target);
-  expect(typedEntries.length).toBeGreaterThan(0);
+  expect(typedEntries).toHaveLength(14);
   const importsTs = typedEntries.map(([key], i) => {
     const spec = key === '.' ? 'react-tla' : `react-tla/${key.slice(2)}`;
     return `import * as m${i} from ${JSON.stringify(spec)};`;
   });
+  cpSync(join(repoRoot, 'test/integration/consumer.ts'), join(consumer, 'integration.ts'));
   writeFileSync(join(consumer, 'tsconfig.json'), JSON.stringify({
     compilerOptions: {
       target: 'ES2022',
@@ -759,7 +769,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       skipLibCheck: false,
       types: [],
     },
-    files: ['types-check.ts'],
+    files: ['types-check.ts', 'integration.ts'],
   }, null, 2));
   writeFileSync(join(consumer, 'types-check.ts'), [
     ...importsTs,
@@ -856,6 +866,14 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     cwd: consumer, env: {...process.env, NODE_ENV: 'production'}, encoding: 'utf8', timeout: 30_000,
   });
   expect(retained.status, retained.stderr).toBe(0);
+  const incident = spawnSync(process.execPath, ['--input-type=module'], {
+    cwd: consumer, encoding: 'utf8', timeout: 30_000, input: `
+      import assert from 'node:assert/strict';
+      import { reproduceIncident } from 'react-tla/models';
+      assert.ok((await reproduceIncident('R-100')).matched);
+    `,
+  });
+  expect(incident.status, incident.stderr).toBe(0);
   const comparison = execBin(['compare-flight', join(repoRoot, '.react')]);
   expect(comparison.status, comparison.stderr).toBe(0);
   const { pin, reports } = JSON.parse(comparison.stdout);

@@ -150,7 +150,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
 
   test('machine-readable contract catalogue is separate from the allow-list and matches public/contracts/ and tree/', () => {
     expect(catalogue.publicAllowList).toBe('src/contracts/public-contracts.mjs');
-    expect(cataloguePath).not.toBe(join(publicRoot, 'public-contracts.mjs'));
+    expect(existsSync(join(repoRoot, catalogue.publicAllowList))).toBe(true);
 
     const actualFiles = [...filesUnder(join(publicRoot, 'contracts')), ...filesUnder(tree)]
       .filter(file => file.endsWith('Contract.tla'))

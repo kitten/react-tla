@@ -53,7 +53,7 @@ const sharedSuites = new Map([
     ),
   ],
 ]);
-// Run each fixture in its own process, just as the individual sharedSuites do.
+// Run each fixture in its own process, just as the individual suites do.
 sharedSuites.set(
   'devtools-all',
   suite(

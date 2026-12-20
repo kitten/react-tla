@@ -21,10 +21,8 @@ for (const { file, text } of docs.values()) {
   }
 }
 
-const roots = ['llp', 'public', 'tree', 'src', 'kit', 'harness'];
-for (const dir of ['scripts', 'examples', 'conformance']) {
-  if (existsSync(join(root, dir))) roots.push(dir);
-}
+const roots = ['llp', 'public', 'tree', 'src', 'examples', 'kit', 'harness', 'conformance'];
+if (existsSync(join(root, 'scripts'))) roots.push('scripts');
 const files = roots.flatMap(dir => filesUnder(join(root, dir)));
 let count = 0;
 for (const file of files.filter((name) => /\.(?:md|[cm]?[jt]s|tla|sh)$/.test(name) && !/\.test\.[cm]?[jt]s$/.test(name))) {
@@ -39,7 +37,6 @@ for (const file of files.filter((name) => /\.(?:md|[cm]?[jt]s|tla|sh)$/.test(nam
 errors.push(...checkLinks(root, [
   'README.md', 'skills/react-tla/SKILL.md',
   ...files.filter(name => name.endsWith('.md')).map(path => relative(root, path)),
-  ...indexPaths.map(name => 'conformance/' + name + '.md'),
 ]));
 if (errors.length) {
   console.error(errors.join('\n'));

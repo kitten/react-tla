@@ -179,6 +179,9 @@ const moved = new Map([
   ['tree/l4/flight-wire/FlightClientContract.tla', 'tree/l4/flight-client/FlightClientContract.tla'],
   ['tree/l4/flight-wire/FlightServerContract.tla', 'tree/l4/flight-server/FlightServerContract.tla'],
 ]);
+for (const name of ['LinkedRuntimeTrace.tla', 'QueueRuntimeTrace.tla', 'RootRuntimeTrace.tla']) {
+  moved.set('scripts/joint-runtime/' + name, 'src/models/replay/joint-runtime/' + name);
+}
 for (const name of ['FlightCollectionRowBoundary.tla', 'actual.cfg']) {
   for (const prefix of ['docs/support/', 'conformance/']) {
     moved.set(prefix + 'flight-collection-row-boundary/' + name,

@@ -22,6 +22,12 @@ test('matches tracked assets, aliases, dependencies and executable callers', () 
       expect(findModels(old)[0].aliases).not.toContain(old);
     }
   }
+  for (const name of ['LinkedRuntimeTrace', 'QueueRuntimeTrace', 'RootRuntimeTrace']) {
+    const legacy = 'scripts/joint-runtime/' + name + '.tla';
+    const current = 'src/models/replay/joint-runtime/' + name + '.tla';
+    expect(resolveModel('model:' + legacy)).toBe(resolveModel(current));
+    expect(findModels(legacy)[0].aliases).not.toContain(legacy);
+  }
   expect(findModels('FlightWireContract')).toHaveLength(2);
 }, 20000);
 

@@ -14,8 +14,9 @@ function installed(folder) {
   const load = file => import(pathToFileURL(join(root,file)));
   const files = new Set(readdirSync(root,{recursive:true,withFileTypes:true}).filter(d=>d.isFile())
     .map(d=>join(d.parentPath,d.name).slice(root.length+1)).filter(s=>!s.includes('node_modules/')));
+  const bin = json('package.json').bin['react-tla'];
   const cli = args => {
-    const {status,stdout,stderr} = spawnSync(process.execPath,[join(root,'src/cli/react-tla.mjs'),...args],
+    const {status,stdout,stderr} = spawnSync(process.execPath,[join(root,bin),...args],
       {cwd:root,encoding:'utf8'});
     return {status,stdout:stdout.replaceAll(root,'<install>'),stderr:stderr.replaceAll(root,'<install>')};
   };
@@ -108,9 +109,10 @@ export async function compare(before, after, probes) {
   const pkg = old.json('package.json'), current = next.json('package.json');
   for (const file of old.files) if (!next.files.has(file)) errors.push('Removed file '+file);
   for (const [key,target] of Object.entries({...pkg.exports,...pkg.bin})) {
-    if (!isDeepStrictEqual(target,current.exports[key] ?? current.bin[key])) errors.push('Changed binding '+key);
-    if (!target.default) continue;
-    const left = await old.load(target.default), right = await next.load(target.default);
+    const binding = current.exports[key] ?? current.bin[key];
+    if (!isDeepStrictEqual(target,binding)) errors.push('Changed binding '+key);
+    if (!target.default || !binding?.default) continue;
+    const left = await old.load(target.default), right = await next.load(binding.default);
     for (const name of Object.keys(left)) if (typeof right[name] !== typeof left[name]) errors.push('Missing export '+key+' '+name);
   }
   const commands = [[],['-h'],['explain','-h'],['check','-h'],['conformance','-h'],['compare-flight','-h'],
@@ -130,9 +132,11 @@ export async function compare(before, after, probes) {
     keys.add(id);
     for (const [,b] of old.read(file).matchAll(/^### (B\d+):/gm)) keys.add(id+'#'+b.toLowerCase());
   }
-  for (const {id} of old.json('src/flight/cases.json').cases) { keys.add(id); keys.add('flight/'+id); }
-  const previous = await old.load('src/reference/lookup/explain.mjs');
-  const candidate = await next.load('src/reference/lookup/explain.mjs');
+  // The baseline may predate the split between installed and checkout tools.
+  const legacy = !old.files.has('src/flight/cases.json');
+  for (const {id} of old.json(legacy ? 'scripts/flight/cases.json' : 'src/flight/cases.json').cases) { keys.add(id); keys.add('flight/'+id); }
+  const previous = await old.load(pkg.exports['./explain'].default);
+  const candidate = await next.load(current.exports['./explain'].default);
   const stripLine = rows => rows.map(({line,...record})=>record);
   if (!isDeepStrictEqual(stripLine(previous.listRulings()),stripLine(candidate.listRulings()))) errors.push('Changed ruling evidence');
   for (const {id,category} of previous.listRulings()) { keys.add(id); keys.add(category); }
@@ -143,9 +147,16 @@ export async function compare(before, after, probes) {
   const visited = new Set(), missingWalk=[], changed = new Map();
   const fields = lines => new Set(lines.map(l=>l.trim().split(/\s{2,}/,1)[0]).filter(label=>label.length < 45 && !label.includes('README.md:') && !/[`[({]/.test(label)));
   const flags = text => new Set(text.match(/--[a-z][-a-z0-9]+/g));
-  for (const path of ['src/cli/react-tla.mjs','src/cli/check.mjs','src/cli/model-check.mjs','kit/reporting/cli.mjs']) {
-    const current = flags(next.read(path)+(path==='src/cli/check.mjs' ? '\n'+JSON.stringify(next.json('package.json').scripts) : ''));
-    for (const flag of flags(old.read(path))) if (!current.has(flag)) errors.push('Removed option '+flag);
+  const commandsBefore = [
+    pkg.bin['react-tla'], legacy ? 'scripts/check-suite.mjs' : 'src/cli/check.mjs',
+    legacy ? 'scripts/check.mjs' : 'src/cli/model-check.mjs', 'kit/reporting/cli.mjs',
+  ];
+  const commandsAfter = [
+    current.bin['react-tla'], 'src/cli/check.mjs', 'src/cli/model-check.mjs', 'kit/reporting/cli.mjs',
+  ];
+  for (const [i, path] of commandsBefore.entries()) {
+    const available = flags(next.read(commandsAfter[i]) + (i === 1 ? '\n'+JSON.stringify(current.scripts) : ''));
+    for (const flag of flags(old.read(path))) if (!available.has(flag)) errors.push('Removed option '+flag);
   }
   for (const key of keys) {
     let lines;
@@ -171,7 +182,7 @@ export async function compare(before, after, probes) {
       }
     }
   }
-  const models=(await next.load('src/models/catalogue.mjs')).modelCatalogue();
+  const models=(await next.load(current.exports['./models'].default)).modelCatalogue();
   for (const [label,key] of changed) errors.push('Removed field '+label+' for '+key);
   const coverage = checkCoverage(index,b,models,next.files,next.read,discover);
   errors.push(...coverage.errors);

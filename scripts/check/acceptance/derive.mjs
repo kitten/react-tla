@@ -217,6 +217,11 @@ async function derive(write) {
   update('src/models/data/controls.json', JSON.stringify(controls, null, 2) + '\n');
   update('conformance/allowed.json', allowanceMirror(read('conformance/allowed.public.json')));
   const incidents = 'src/models/data/incidents.json';
+  for (const data of [incidents, 'src/models/data/fixtures.json']) {
+    for (const [id, { runner }] of Object.entries(json(data))) {
+      assert(existsSync(new URL(runner, root)), id + ' missing source runner ' + runner);
+    }
+  }
   update(incidents, incidentFingerprints(read(incidents), read));
   const docs = loadLLPs(fileURLToPath(root));
   update('tree/support.tsv',supportIndex(docs));

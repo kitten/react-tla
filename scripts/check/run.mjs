@@ -30,7 +30,6 @@ Suites: ${[...suites.keys()].join(', ')}.
 ${accepting('model')} takes model options. ${accepting('report')} take report options such as
 --source, --mode, --host and --per-change; conformance also accepts
 --leaf <name>, --adapter <path>, --adapter-version <ver>, --projection drained and --report <path>.`;
-
 }
 
 const args = process.argv.slice(2);

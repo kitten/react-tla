@@ -114,35 +114,6 @@
     "./environments/suspense-transitions.tla": "./public/environments/SuspenseTransitionsEnvironment.tla",
     "./environments/root.tla": "./public/environments/RootEnvironment.tla",
     "./tree/*": "./tree/*",
-    "./scripts/checker.mjs": {
-      "types": "./src/checker/checker.d.ts",
-      "default": "./src/checker/checker.mjs"
-    },
-    "./scripts/specs.mjs": {
-      "types": "./src/checker/specs.d.ts",
-      "default": "./src/checker/specs.mjs"
-    },
-    "./scripts/check-report.mjs": {
-      "types": "./src/checker/check-report.d.ts",
-      "default": "./src/checker/check-report.mjs"
-    },
-    "./kit/host-replay.mjs": {
-      "types": "./kit/host-replay.d.ts",
-      "default": "./kit/host-replay.mjs"
-    },
-    "./kit/reporting/allowed.mjs": {
-      "types": "./kit/reporting/allowed.d.ts",
-      "default": "./kit/reporting/allowed.mjs"
-    },
-    "./kit/replay/run.mjs": {
-      "types": "./kit/replay/run.d.ts",
-      "default": "./kit/replay/run.mjs"
-    },
-    "./kit/reporting/report.mjs": {
-      "types": "./kit/reporting/report.d.ts",
-      "default": "./kit/reporting/report.mjs"
-    },
-    "./kit/adapter-protocol.schema.json": "./kit/adapter-protocol.schema.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -153,6 +124,7 @@
     "public/",
     "llp/",
     "!llp/private/**",
+    "!llp/composition/tlc/run.sh",
     "react-tla.sha",
     "react.sha",
     "react-native.sha",
@@ -162,6 +134,7 @@
     "conformance/*-bound-evidence.ndjson",
     "conformance/*-index.md",
     "conformance/flight/flight-collection-row-boundary/",
+    "!conformance/flight/flight-collection-row-boundary/check.sh",
     "harness/",
     "!harness/node_modules",
     "!harness/node_modules/**",
@@ -174,28 +147,8 @@
     "!kit/node_modules",
     "!kit/node_modules/**",
     "!kit/**/*.test.mjs",
-    "scripts/*.mjs",
-    "scripts/*.d.ts",
-    "scripts/build.sh",
-    "scripts/flight/cases.json",
-    "scripts/flight/command.mjs",
-    "scripts/flight/compare.mjs",
-    "scripts/flight/pin-refresh.mjs",
-    "scripts/flight/shared/node-artifacts.mjs",
-    "scripts/flight/shared/production-replay.mjs",
-    "scripts/flight/**/*.sh",
-    "scripts/model/*.mjs",
-    "scripts/model/*.d.ts",
-    "scripts/model/*.json",
-    "scripts/model/fixtures/*.json",
-    "scripts/joint-runtime/*.tla",
-    "scripts/flight/object-streams/retained-view.mjs",
     "conformance/runner-evaluation-everystate/*.tla",
     "conformance/runner-evaluation-everystate/*.cfg",
-    "scripts/model/*.sh",
-    "scripts/reference/*.mjs",
-    "scripts/reference/*.d.ts",
-    "!scripts/**/*.test.mjs",
     "tree/",
     "!tree/**/*.test.mjs"
   ],
