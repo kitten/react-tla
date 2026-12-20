@@ -594,6 +594,13 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       const installed = createRequire(consumer.resolve('react-tla/package.json'));
       const manifest = installed('./package.json');
       const { evaluateGate } = await import('react-tla/gate');
+      assert.equal(existsSync('node_modules/react-tla/harness/node_modules'), false);
+      const skip = {
+        id: 'root-schedule/gesture-schedules-task/release/production/mutation',
+        status: 'SKIP', source: 'release', mode: 'production', hostMode: 'mutation',
+        capability: 'react.unstable_startGestureTransition', reason: 'Release 19.3.1 has no gesture entry',
+      };
+      assert.deepEqual(await evaluateGate([skip]), { unexpected: [], unused: [] });
       const { pinnedFlightFindings } = await import(installed.resolve('./kit/reporting/flight-wire-findings.mjs'));
       const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
       const build = { ...variant, observation: 'grey-box', sha: ${JSON.stringify(read(join(repoRoot, 'react.sha')).trim())} };
