@@ -352,3 +352,85 @@ does not guarantee that every nested operator or liveness check will
 execute in WebAssembly. A setup error can throw. The result carries no
 general cutoff, trace inclusion, runtime correspondence, or completeness
 claim for behaviors the caller omitted.
+
+## Comparing smaller searches in the checkout
+
+The public checker always runs the direct product. The internal comparison
+uses that same built product, including its configured assumption probes,
+caller premises and source identities. It tests two changes independently.
+
+1. Put handoff and budget checks into the main configuration. Their
+   specification and constants must be identical. Global deadlock detection
+   stays on. A clean exhaustive result establishes every listed property.
+   An early failure cannot give a verdict for the other properties.
+2. Add a TLA+ `VIEW` to the combined check. Keep every model and caller
+   variable and all of `Tail(JointMarks)`. This retains covers, binding
+   failures, branch observations and the exact progress of each ordered
+   history. Only the first slot, which names the last moving step, can be
+   forgotten. With fairness, keep each fair step's label and the empty
+   label distinct. The empty label includes steps where only some
+   participants moved.
+
+The reason for this narrow view is that two states it merges have the same
+enabled choices. Each choice writes a fresh first slot. The history update
+reads only the retained progress slots from the prior state. The terminal
+stutter preserves the whole recorder. A fair action writes either its own
+label or the empty label, so the view never replaces its target with a
+different label. The fair action's nonstuttering test uses `JointState`.
+All original model predicates still see their full state. No permutation
+of roots, slot identities, or other shared data is assumed.
+
+Everystate reports the representative it kept at a merged destination.
+This can lose an incoming step witness. Every retained label comes from
+a reachable state. A sequence is evidenced only by the corresponding
+history slot. Joining edges of the projected graph could invent a path.
+The comparison therefore checks the entire list of reached labels against
+the direct product. It reruns the direct configuration and all its separate
+checks on **any** missing witness, incomplete search, violation, deadlock
+or rejected checker input. Only the direct rerun can supply a trace.
+The comparison also checks the attempted failure's name, kind and exit
+against the direct results.
+
+The prototype skips the optimization if a caller refers to generated
+recorder or step operators, the source uses recognized stateful or random
+checker operators, the view name conflicts, or the generated configuration
+shape differs. The name checks are conservative and assume trusted,
+deterministic expressions. Build errors, including invalid assumptions,
+still stop before either search. A failing case may cost more than direct
+checking because it can run both ways.
+
+Run the focused comparison and benchmark from the checkout.
+
+```sh
+pnpm exec vitest run scripts/integration*.test.mjs --reporter verbose
+pnpm exec node scripts/integration/benchmark.mjs
+```
+
+The extra workload uses the stream example with three independent
+`LaneSelection` consumers. Each output requests sync work at all three.
+Each consumer has a weakly fair receipt step. Further output waits for all
+three receipts. Scheduling and external input may interleave. The caller
+requires successful delivery with all queues drained, availability of
+each receipt while pending and eventual clearance of each pending set.
+It uses two Fizz regions, three chunks, two external actions, three
+scheduler IDs, a clock bound of one, zero delay, and two deferred classes
+per selector.
+
+The benchmark prints input identities, bounds and wall times. It builds
+each product once before timing. Native runs include staging and starting
+the one-worker executable. WebAssembly runs use the in-process checker.
+Counts below use Everystate 0.4.13. Each engine gave the same counts.
+Distinct states are per search. Totals include repeated exploration.
+
+| Caller | Direct searches | Direct distinct per search | Combined with view | Generated across all direct searches | Generated with view |
+|---|---:|---:|---:|---:|---:|
+| gestureFlight | 1 | 480 | 480 | 700 | 700 |
+| preemption | 1 | 167 | 167 | 235 | 235 |
+| streamTasks | 1 | 1,554 | 1,038 | 2,670 | 1,812 |
+| fanout | 7 | 20,775 | 18,201 | 371,469 | 46,146 |
+
+Combining the seven checks alone visits 20,775 distinct states and
+generates 53,067. Most of the saving here comes from avoiding repeated
+searches. The view helps when multiple steps reach identical model and
+caller state. It cannot shrink the underlying product of independent
+model variables or eliminate required history distinctions.

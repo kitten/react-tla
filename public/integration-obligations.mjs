@@ -59,9 +59,9 @@ export function obligations(request, base, lines, covers) {
   return runs;
 }
 
-export function checkObligations({ root, modules, runs }, reached) {
+function checkObligations({ root, modules, runs }, reached, execute) {
   return runs.map(run => {
-    const { result, model } = check({ root, modules, config: run.config });
+    const { result, model } = execute({ root, modules, config: run.config });
     const status = violation(result, run.name, run.section)
       ? { Blocked: 'blocked', Response: 'non-completion', Budget: 'budget-stop' }[run.kind]
       : !complete(result)
@@ -134,4 +134,43 @@ export function recorder(request, steps, covers, lines, checks) {
     return 'JointRecord(' + prior + ', ' + values + ')';
   }
   return { marks, required: [...labels, ...histories.map(([name]) => 'history:' + name)] };
+}
+
+export function witnesses(required, graph) {
+  const observed = new Set([...(graph?.initial ?? []), ...(graph?.edges.map(e => e.to) ?? [])]);
+  const reached = required.filter(label => observed.has(JSON.stringify(label)));
+  const missing = required.filter(label => !observed.has(JSON.stringify(label)));
+  return { reached, missing };
+}
+
+export function checkProduct(input, execute = check) {
+  const { root, modules, config, profiles, bridges, pairs, required, premises, claims, evidence } =
+    input;
+  const { result, model, graph } = execute({ root, modules, config, graph: 'JointMarks' });
+  const { reached, missing } = witnesses(required, graph);
+  const runs = checkObligations(input, new Set(reached), execute);
+  const finished = complete(result);
+  const coverage = { kind: 'existential', searchComplete: finished, required, reached, missing };
+  const deadlock = result.status === 'deadlock' ? 'deadlock' : finished ? 'none' : 'inconclusive';
+  const pass =
+    finished &&
+    missing.length === 0 &&
+    runs.every(r => r.status === 'satisfied') &&
+    !claims.some(c => c.assumedBy.length);
+  return {
+    pass,
+    profiles,
+    bridges,
+    pairs,
+    premises,
+    claims,
+    evidence,
+    coverage,
+    deadlock,
+    obligations: runs,
+    required,
+    missing,
+    result,
+    variables: model.vars.map(v => v.name),
+  };
 }

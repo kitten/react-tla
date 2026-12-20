@@ -1,0 +1,80 @@
+import { deepStrictEqual, equal, ok } from 'node:assert/strict';
+import { performance } from 'node:perf_hooks';
+import { check } from 'everystate';
+import { buildIntegration, integrationExamples } from 'react-tla/integration';
+import { checkProduct } from '../../public/integration-obligations.mjs';
+import { nativeCheck } from './native.mjs';
+import { decision, reducedProduct } from './reduction.mjs';
+import { fanout } from './workloads.mjs';
+
+function measure(product, run, engine) {
+  const searches = [];
+  const start = performance.now();
+  const outcome = run(product, input => {
+    const checked = engine(input);
+    const { generated, distinct, depth, status } = checked.result;
+    searches.push({ generated, distinct, depth, status });
+    return checked;
+  });
+  const ms = performance.now() - start;
+  return { outcome, searches, ms };
+}
+const direct = (product, execute) => ({
+  mode: 'direct',
+  decision: decision(checkProduct(product, execute)),
+});
+const batch = (product, execute) => reducedProduct(product, execute, false);
+for (const [name, request] of Object.entries({ ...integrationExamples(), fanout: fanout() })) {
+  const product = buildIntegration(request);
+  console.log(
+    JSON.stringify({
+      name,
+      sha256: product.evidence.sha256,
+      bounds: Object.fromEntries(
+        Object.entries(product.profiles).map(([key, p]) => [key, p.bounds]),
+      ),
+    }),
+  );
+  let oracle;
+  const comparison = {};
+  for (const [runtime, engine] of [
+    ['native', nativeCheck],
+    ['wasm', check],
+  ]) {
+    for (const [path, run] of Object.entries({
+      direct,
+      ...(product.runs.length && { batch }),
+      view: reducedProduct,
+    })) {
+      const { outcome, searches, ms } = measure(product, run, engine);
+      const { mode, decision: verdict } = outcome;
+      equal(mode, path, outcome.reason);
+      equal(verdict.pass, true);
+      oracle ??= verdict;
+      deepStrictEqual(verdict, oracle);
+      equal(searches.length, path === 'direct' ? 1 + product.runs.length : 1);
+      comparison[path] ??= searches;
+      deepStrictEqual(searches, comparison[path]);
+      const sum = field => searches.reduce((n, s) => n + s[field], 0);
+      console.log(
+        JSON.stringify({
+          name,
+          runtime,
+          path,
+          ms: +ms.toFixed(2),
+          searches: searches.length,
+          distinct: searches[0].distinct,
+          totalDistinct: sum('distinct'),
+          generated: sum('generated'),
+          depth: searches[0].depth,
+        }),
+      );
+    }
+  }
+  ok(comparison.view[0].distinct <= comparison.direct[0].distinct);
+  if (name === 'fanout') {
+    equal(product.runs.length, 6);
+    deepStrictEqual(comparison.batch[0], comparison.direct[0]);
+    ok(comparison.view[0].distinct < comparison.direct[0].distinct);
+  }
+}

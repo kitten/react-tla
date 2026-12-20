@@ -9,7 +9,7 @@ import { assumptionChecks } from './integration-assumptions.mjs';
 import { complete, evidence, identity } from './integration-evidence.mjs';
 import { coupling } from './integration-premises.mjs';
 import {
-  checkObligations,
+  checkProduct,
   conjunction,
   entries,
   expression,
@@ -221,36 +221,5 @@ export function buildIntegration(request) {
 }
 
 export function checkIntegration(request) {
-  const input = buildIntegration(request);
-  const { root, modules, config, profiles, bridges, pairs, required, premises, claims, evidence } =
-    input;
-  const { result, model, graph } = check({ root, modules, config, graph: 'JointMarks' });
-  const observed = new Set([...(graph?.initial ?? []), ...(graph?.edges.map(e => e.to) ?? [])]);
-  const reached = required.filter(label => observed.has(JSON.stringify(label)));
-  const missing = required.filter(label => !observed.has(JSON.stringify(label)));
-  const runs = checkObligations(input, new Set(reached));
-  const finished = complete(result);
-  const coverage = { kind: 'existential', searchComplete: finished, required, reached, missing };
-  const deadlock = result.status === 'deadlock' ? 'deadlock' : finished ? 'none' : 'inconclusive';
-  const pass =
-    finished &&
-    missing.length === 0 &&
-    runs.every(r => r.status === 'satisfied') &&
-    !claims.some(c => c.assumedBy.length);
-  return {
-    pass,
-    profiles,
-    bridges,
-    pairs,
-    premises,
-    claims,
-    evidence,
-    coverage,
-    deadlock,
-    obligations: runs,
-    required,
-    missing,
-    result,
-    variables: model.vars.map(v => v.name),
-  };
+  return checkProduct(buildIntegration(request));
 }
