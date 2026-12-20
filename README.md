@@ -49,6 +49,7 @@ After installing, try `pnpm exec react-tla explain useState` for an API or
 check a fork or assess a rewrite. Property lookups show direct imports and
 callers. Internal profiles can be checked in place. Use the public catalogue
 when writing a caller.
+For interactions across models, [check a shared execution](llp/0482-integrating-models.guide.md) with `react-tla/integration`.
 
 The [rulings digest](llp/0003-sources-and-rulings.explainer.md#rulings-digest)
 links each finding to its evidence and lists the scope of the checked bounds.
@@ -864,6 +865,7 @@ for the caller assumptions and library examples.
 - [0479 · What the historical checks establish](llp/0479-historical-limits.explainer.md)
 - [0480 · Projecting a private step or one shared publication](llp/0480-composition-proofs.explainer.md)
 - [0481 · Following the links between React models](llp/0481-model-links.guide.md)
+- [0482 · Checking several models on one execution](llp/0482-integrating-models.guide.md)
 
 ## Proof evidence
 

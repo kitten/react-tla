@@ -1202,7 +1202,8 @@ export async function proofLookup(options = {}) {
     const details = [
       'Joint profile  ' + name + '  ' + path,
       'Export  react-tla/' + path,
-      'Admitted relations  ' + profile.operators.join(', '),
+      'Conditional operators  ' + profile.operators.join(', '),
+      'Scope  Requires the exact binding, premises and bounds of this joint profile.',
       'Premises  ' + group.premises.join(', '),
       'Bounds  ' + profile.bound + ' or ' + jointProfile(name, true).bound,
       'Guide  llp/0458-joint-profiles.guide.md',

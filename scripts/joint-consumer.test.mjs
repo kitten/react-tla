@@ -13,6 +13,8 @@ test('every public joint group and operator resolves with the same profile and p
       const page = lookup(name + '#' + op);
       expect(page).toEqual(lookup('tree/' + path + '.tla#' + op));
       expect(page[0]).toMatch(/:\d+$/);
+      expect(page).toContain('Conditional operators  ' + operators.join(', '));
+      expect(page).toContain('Scope  Requires the exact binding, premises and bounds of this joint profile.');
       expect(page).toContain('Premises  ' + premises.join(', '));
     }
   }

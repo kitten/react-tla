@@ -219,7 +219,7 @@ function isolatedVerdict(runs, property, section) {
   if (!clean(pristine)) return { pass: false, expected: 'pristine model to pass' };
 
   const errors = finished(target) ? target.output.match(/^[ \t]*Error:.*$/gm) ?? [] : [];
-  const violation = errors[0]?.match(/^Error: (Invariant|Action property|Temporal property) (\w+) (?:is|was) violated\.$/);
+  const violation = errors[0]?.match(/^Error: (Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated\.$/);
   const invariant = violation?.[1] === 'Invariant';
   const trace = violation?.[1] === 'Temporal property'
     ? 'Error: The following behavior constitutes a counter-example:'
@@ -259,11 +259,11 @@ function parseViolation(run) {
       completed.test(run.output)) return null;
   const errors = run.output.match(/^[ \t]*Error:.*$/gm) ?? [];
   if (errors.length === 1 && run.status === 12) {
-    const initial = errors[0].match(/^Error: Invariant (\w+) is violated by the initial state:$/);
+    const initial = errors[0].match(/^Error: Invariant (\w+(?:!\w+)*) is violated by the initial state:$/);
     if (initial) return { kind: 'Invariant', property: initial[1], section: 'INVARIANT', status: 12, states: 1 };
   }
   if (!(stateCounts(run.output).distinct > 0)) return null;
-  const match = errors[0]?.match(/^Error: (Invariant|Action property|Temporal property) (\w+) (?:is|was) violated\.$/);
+  const match = errors[0]?.match(/^Error: (Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated\.$/);
   if (!match) return null;
   const [, kind, property] = match;
   const invariant = kind === 'Invariant';
@@ -603,10 +603,11 @@ export function consumerVerdict(options = {}) {
 export function mutantVerdict(result, property, section) {
   if (Array.isArray(result)) return isolatedVerdict(result, property, section);
   const { status, output } = result;
-  const named = new RegExp(`Error: (?:Invariant|Action property|Temporal property) ${property}\\b[^\\n]*violated`);
+  const names = output.matchAll(/Error: (?:Invariant|Action property|Temporal property) (\w+(?:!\w+)*)[^\n]*violated/g);
+  const named = [...names].some(match => match[1] === property);
   const unnamed = section === 'PROPERTY' &&
     /Error: (?:Action property line [^\n]+ is violated|Temporal properties were violated)/.test(output);
-  if (status !== 0 && (named.test(output) || unnamed)) return { pass: true };
+  if (status !== 0 && (named || unnamed)) return { pass: true };
   return { pass: false, expected: `nonzero exit and a violation of ${property}` };
 }
 

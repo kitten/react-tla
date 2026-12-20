@@ -683,3 +683,18 @@ test('stageProfile reports the conflicting path before adding any missing files'
     }
   });
 });
+
+test('action diagnostics match the entire qualified name', () => {
+  const good = { status: 0, output: pass + '\nFinished in 00s' };
+  const target = { status: 13, output: [
+    'Error: Action property Panel!Events!RequestAdmission is violated.',
+    'Error: The behavior up to this point is:',
+    'State 1: <Initial predicate>', 'State 2: <Advance>',
+    '2 states generated, 2 distinct states found, 0 states left on queue.', 'Finished in 00s',
+  ].join('\n') };
+  for (const runs of [target, [good, target, { ...good }]]) {
+    expect(mutantVerdict(runs, 'Panel!Events!RequestAdmission', 'PROPERTY').pass).toBe(true);
+    for (const name of ['Panel', 'Panel!Events', 'Events!RequestAdmission', 'Other!Events!RequestAdmission', 'RequestAdmission'])
+      expect(mutantVerdict(runs, name, 'PROPERTY').pass).toBe(false);
+  }
+});

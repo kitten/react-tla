@@ -1,0 +1,354 @@
+# Checking several models on one execution
+
+**Type:** Guide
+**Status:** Active
+**Systems:** Configured models, joint behavior and coverage
+
+Use `react-tla/integration` to test a hypothesis about **one shared execution**.
+For example, can the parent of a portal target issue a click update, share
+a root with a gesture, and read a Flight result at the sync checkpoint?
+Which cases allow a fallback? Which deliveries reach the error boundary?
+
+```sh
+pnpm exec node --input-type=module <<'JS'
+import { integrationExamples, checkIntegration } from 'react-tla/integration'
+for (const [name, request] of Object.entries(integrationExamples())) {
+  const run = checkIntegration(request)
+  console.log(name, run.pass, run.result.distinct, run.missing)
+  if (!run.pass) {
+    console.log(run.result.name, run.result.message)
+    for (const step of run.result.trace ?? [])
+      console.log(Object.fromEntries(run.variables.map((v, i) => [v, step.state[i]])))
+    process.exitCode = 1
+  }
+}
+JS
+```
+
+These are finite hypotheses about model behavior. Each run checks **all**
+the properties of the selected configurations on the product and the
+caller's additional assertions. The caller supplies the environment,
+including which inputs and interleavings to allow. A pass applies only
+to those executions. Use [public audit](0458-joint-profiles.guide.md)
+for library admission and [model links](0481-model-links.guide.md) for
+source evidence. The product grants no new public operators, transfer
+of evidence to another profile, or claim about a runtime capture.
+
+## Selecting the scope
+
+1. List each producer, consumer and shared resource. Include callbacks,
+   cancellation, retries, possible host service, and any visible effects
+   of a stopped event or failed delivery. Use `find`, `explain` and
+   `integrationProfiles` to locate the configured callers.
+2. Give preference to a caller that already supplies the needed mapping.
+   For example, `FlightSuspenseBridge` binds a read to its delivered slot,
+   visible frame and error observation. Review its actual configuration,
+   allowed actions, missing behavior, and [premises](0459-composition-assessment.guide.md).
+3. Inspect `buildIntegration(request)` before paying for a large search.
+   It returns the generated `modules.Integration`, unchanged transitive
+   sources, `config`, selected `profiles`, and required witnesses. Review
+   `bridges` for other configurations whose overlap with the selected
+   sources spans multiple instances and fits inside no one instance.
+   Review `pairs` for every pair of public contracts in those sources,
+   including directional inputs, unresolved pairs and companion properties.
+   Both lists are leads. A shared import alone establishes no binding.
+4. For each applicable behavior, include the corresponding profile and
+   map its interactions, or check it under an explicitly separate scope.
+   Revisit the choice when adding a coupling. Two independent copies of
+   the same scheduler still have independent queues. To model one common
+   scheduler, give it one instance and send both producers through it.
+
+```js
+import { integrationProfiles } from 'react-tla/integration'
+const hits = integrationProfiles(['RootScheduleContract', 'LaneSelection', 'SchedulerContract'])
+console.log(hits.filter(x => x.touches.length === 3))
+```
+
+The keys identify modules in the model catalogue, including helpers.
+Results cover the union of callers and sort by the number of distinct
+requested modules in each closure. With no keys, the static scan at this
+revision finds 835 configuration files. It can extract named machines for
+621 profiles across 405 modules from L0 through L5 and addons. The other
+214 entries carry an `unsupported` reason. This counts parsed profiles,
+not successful runs. The scan does not execute the checker. It cannot
+infer semantic applicability from imports, discover a missing behavior
+from application code or decide which public assumptions actually hold.
+
+## Describing a new caller
+
+The [request type](../public/integration.d.ts) takes trusted TLA+
+expressions. The following caller tests whether two bounded lane selectors
+with different deferred domains can admit and schedule a shared sync
+request while also receiving private deferred work.
+
+```sh
+pnpm exec node --input-type=module <<'JS'
+import { checkIntegration } from 'react-tla/integration'
+const result = checkIntegration({
+  models: { A: 'LaneSelection', B: 'LaneSelection.alt.cfg' },
+  state: { phase: '0' },
+  steps: {
+    Private: { when: 'phase = 0', advance: { B: 'B!Next' },
+      where: String.raw`B_Sync \notin B_pending'` },
+    Admit: {
+      when: 'phase = 0', enabledWhen: 'phase = 0',
+      advance: { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' },
+      set: { phase: '1' }
+    },
+    Flush: {
+      when: 'phase = 1', enabledWhen: 'phase = 1',
+      advance: { A: 'A!Select({A_Sync}, {})', B: 'B!Select({B_Sync}, {})' },
+      set: { phase: '2' }
+    }
+  },
+  terminal: 'phase = 2',
+  invariants: {
+    Coupled: String.raw`(A_Sync \in A_pending) = (B_Sync \in B_pending)`
+  },
+  covers: { Residue: 'phase = 2 /\\ B_pending # {}' }
+})
+console.log(result.pass, result.result.distinct, result.missing)
+JS
+```
+
+* **State and bounds.** Use a module key for the primary profile or an
+  exact configuration key for another bound. Each named instance gets
+  fresh variables and constants, including inherited declarations.
+  `A_pending` names a variable, `A_Sync` a constant and `A!Request` an
+  operator. Equal model value tokens still denote equal values across
+  instances. Use letter-led alphanumeric names and reserve the prefix
+  `Joint` for the generator. Give extra caller variables initial values
+  in `state`. The optional `initial` predicate narrows the product of the
+  configured initial states.
+* **Steps.** The step list is exhaustive for this caller. Each enabled
+  branch can run next. In `advance`, `true` admits every configured next
+  step of that participant. A string adds a filter **after** generating
+  its successor. Later entries may refer to earlier primed variables.
+  Use `where` for a relation over all successors, `when` for a guard
+  and `set` to update caller state. Omitted participants and caller
+  fields stutter. A caller-only step must update caller state.
+  Include a private branch for every intended source of interference.
+  An action filter constrains a state pair. Two operators with the same
+  before and after values are indistinguishable without a recorder.
+* **Obligations.** Put facts that must hold in `invariants` or temporal
+  `properties`. A filter can silently remove a bad transition. Use
+  `enabledWhen` to check that **every** reachable state meeting the
+  predicate admits a joint successor changing all participants.
+  This is existential over successor choices. To require all distinct
+  inputs, separate the offers or enumerate a caller-owned input first.
+  Check the binding itself, such as common root identity, in an assertion.
+  Follow the [projection argument](0480-composition-proofs.explainer.md)
+  for obligations beyond the tested product.
+* **Service.** Deadlock checking is on. `terminal` permits a stutter there
+  and leaves all other branches intact. It does not guarantee termination.
+  Each selected `SPECIFICATION` is a property of the product, including
+  any fairness it demands. For `INIT` and `NEXT` profiles the generator
+  uses both predicates directly. An enabledness invariant preserves a
+  local deadlock check when configured. Supply `fair: 'WF'` or `'SF'` on
+  a product step only with the corresponding service premise. Fairness
+  uses model and caller state, excluding the coverage recorder.
+* **Witnesses.** Read `pass` alongside the engine status. In addition to a
+  completed nonempty exploration, every step must occur with all named
+  participants changing, and every `covers` predicate and `enabledWhen`
+  trigger must occur. The checker projects a tuple of witness labels
+  from the same search. Separate witnesses can occur on different paths.
+  Put a conjunction in one cover or record the history for a single-path
+  claim. On failure, `missing` may describe a partial search.
+
+## What the result establishes
+
+`pass` requires a completed, nonempty search with a drained queue, all
+configured and joint checks satisfied, no detected assumption of a claim,
+all requested witnesses and every extra obligation satisfied. A successful
+engine status alone is insufficient. By default the extra guarantees are
+bounded safety, global deadlock checking and existential reachability.
+Temporal properties in the profiles or request still apply. No extra
+progress condition is inferred from two steps sharing a value.
+
+### What is assumed and what is checked
+
+Treat `initial`, `when`, constraints in `advance`, caller assignments and
+`where` as premises. For instance, `where: "A_pending' = B_pending'"`
+selects equal outcomes. That may be the intended shared identity. It
+cannot establish that two independent requests always agree. To check
+that claim, remove the equality filter and put
+`bindings: { Same: "A_pending' = B_pending'" }` on the step. This checks
+every outcome, even stutters. A single disagreement fails
+`Binding_Offer_Same` for a step called `Offer`.
+
+The report lists coupling expressions under `premises`. Each entry in
+`claims` gives the name, section, formula, premise references and
+`assumedBy` locations. A detected overlap prevents a pass even when all
+witnesses exist. The check follows equality through nested record and
+tuple fields, caller assignments, literal projections and local `LET`
+aliases. Comparing two records that contain the pending sets still
+assumes that their corresponding fields agree.
+
+This is a conservative syntactic check. It can flag equalities in
+alternatives or at different times. It cannot decide arbitrary TLA+
+implication, expand opaque model operators or prove that the caller
+allowed all relevant inputs. Review the listed premises. To test
+sensitivity, start with a passing case, weaken just the suspected
+restriction or change just the input, then require the exact named
+failure with its trace. An empty search, an unreachable fault and a
+different earlier failure give no such evidence.
+
+### Branches and histories
+
+`coverage.kind` is `existential`. Inspect `searchComplete`, `required`,
+`reached` and `missing`. Even after a complete search this list accounts
+only for requested occurrences. A step witness can exercise just one
+disjunct. Give the step named `branches` with predicates on the before and
+after state to require particular alternatives. The predicates observe
+transitions without filtering them. As with step witnesses, every named
+participant must move. Use a caller variable to distinguish causes that
+give identical transitions.
+
+`sameHistory` requires an ordered sequence of observations on one path.
+Each label consumes a distinct position, beginning with the initial state
+or a generated successor. Repetitions are allowed. For simultaneous facts
+use one conjunction. Each named sequence earns its own witness, so two
+separate sequences can still occur on different executions.
+
+### Handoffs and bounds
+
+This example requests a sync admission, checks the shared result, and
+requires a path from waiting to a particular branch.
+
+```js
+const report = checkIntegration({
+  models: { A: 'LaneSelection', B: 'LaneSelection.alt.cfg' },
+  state: { done: 'FALSE' },
+  steps: {
+    Offer: {
+      when: '~done', fair: 'WF',
+      advance: { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' },
+      set: { done: 'TRUE' },
+      bindings: { Same: "A_pending' = B_pending'" },
+      branches: { Sync: "A_Sync \\in A_pending'" }
+    }
+  },
+  terminal: 'done',
+  covers: { Waiting: '~done' },
+  sameHistory: { Delivery: ['cover:Waiting', 'branch:Offer:Sync'] },
+  handoffs: { Save: { pending: '~done', response: 'done', service: ['Offer'] } }
+})
+```
+
+* The main `deadlock` field reports `none`, `deadlock` or `inconclusive`
+  for the whole product. Unrelated polling can prevent global deadlock
+  forever while a delivery remains impossible.
+* Each handoff needs a reachable state with `pending` true and neither
+  `response` nor its optional `terminal` true. This local terminal is an
+  alternative release such as cancellation. It adds no transition.
+  Encode the request identity in the predicates so an earlier reply
+  cannot discharge a fresh request.
+* Supplying `service` adds a `Blocked` invariant. In every such state at
+  least one listed step must be able to move all its participants. The
+  caller chooses which steps count as service. A caller-only step must
+  change caller state. Availability alone allows indefinite delay.
+* A `Response` temporal property requires eventual response or release
+  from **every** outstanding state under the declared fairness. Removing
+  a service premise can expose a fair suffix with no completion.
+  Set `progress: false` with a service list to check availability alone.
+* Use `budgetStops` for explicit exhaustion predicates, for example
+  `F_events = F_MaxEvents /\\ F_response.phase # "closed"` for an
+  unfinished Flight response. Each `Budget` invariant fails if its
+  predicate is reachable, even if another participant can move.
+  Exhaustion identifies a limit of the chosen bounds.
+
+Each entry in `obligations` has its own formula, configuration, structured
+result and trace variable names. The checker reruns the same transition
+system separately for each obligation with global deadlock reporting off
+so a shorter failure cannot mask a different one. Inspect `blocked`,
+`non-completion`, `budget-stop`, `unwitnessed`, `inconclusive` and
+`satisfied` separately. A counterexample to eventual response can
+include a repeating suffix or a final stutter.
+
+### Identifying a run
+
+The catalogue guides discovery. Each selected configuration is read
+once per build. Its text, normalized bounds, resolved initial and next
+operators, properties and sections in `profiles` come from the same
+input used to generate the check. `evidence` records the request including
+joint formulas, generated configuration, checker name, runtime, version
+and binary digest. SHA-256 values identify the selected configurations,
+module sources including the generated product, assumption probes and
+extra configurations. The combined digest covers those inputs and the
+request. Compare these identities before comparing runs with the same
+property names. Read the exact diagnostic name, including any qualified
+action property such as `P!FlushBoundary`.
+
+## Exercised interactions
+
+The [examples](../public/integration-examples.mjs) run with the pinned
+Everystate WebAssembly engine. Running the three generated modules and
+configurations through the native checker gave the same generated and
+distinct state counts. The configured column counts the original
+invariants and temporal properties. The total also includes projections,
+local deadlock obligations, availability and new joint assertions.
+
+| Caller | Configured | Total | Distinct states | Scope |
+|---|---:|---:|---:|---|
+| gestureFlight | 22 | 33 | 480 | Plain and portal paths, stops, parent bubble click, optional experimental gesture on the same root, one success or error row before or after demand |
+| preemption | 6 | 11 | 167 | One concurrent offer, a possible click between yield and restart, a sync receipt before resuming deferred work |
+| streamTasks | 15 | 20 | 1,554 | One normal scheduler task per Fizz stream output or end, external readiness and abort, two regions |
+
+The first caller requires both model and error arrivals. Its
+`history:Portal` witness links the click, gesture, checkpoint, visible
+fallback, model arrival and successful portal retry on one path.
+We posit a sync checkpoint that reads Flight and
+allow a gesture update after dispatch and before the checkpoint. These
+are host choices. The [root work-loop model](../tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla)
+appears in `bridges`. It explicitly excludes suspended gestures. We use
+its full scheduling and receipt mapping in the second caller, with no
+gesture, and the experimental root schedule in the first. Neither check
+covers a gesture interrupting that work-loop model. Flight here begins
+with a logical client row, with no server encoding or network claim.
+
+To inspect a witness, negate its predicate as a temporary invariant. The
+portal example gives one trace through parent invocation, gesture request,
+checkpoint, fallback, row arrival and reveal. The last state alone would
+lose the fallback, so the caller records it when the row arrives.
+
+```js
+const { gestureFlight } = integrationExamples()
+gestureFlight.invariants.NoPortalRetry = '~(' + gestureFlight.covers.PortalRetry + ')'
+const { result } = checkIntegration(gestureFlight)
+if (result.status !== 'invariant' || result.name !== 'NoPortalRetry')
+  throw Error('Expected the portal retry witness')
+console.log(result.trace.map(step => step.action?.name))
+```
+
+Run `pnpm exec vitest run scripts/integration*.test.mjs` in the checkout.
+Faults change the lane, read too early, target another gesture root,
+admit input during a running callback, count an external event as output
+or retain a completed task. Each produces its named violation. Removing
+error delivery loses both the error branch and its visible outcome. Increasing the Fizz region
+count to three while keeping two external actions admits a deadlock.
+Removing weak fairness from a separate synchronized hidden-batch example
+violates the original service property.
+
+## Limits
+
+The loader accepts ordinary and addon configurations with fixed value
+bindings and identifiable named initial and next predicates. It rejects
+constraints, operator substitutions, special runners and unsupported spec
+shapes. Symmetry reduction is omitted because a caller can distinguish
+otherwise interchangeable identities. Everystate 0.4.13 can skip an
+`ASSUME` inside a named `INSTANCE`. Before composition the builder checks
+each selected module and its inherited assumptions through a one-state
+wrapper with the configured constants. It follows every named instance
+path and its inherited modules, naming anonymous assumptions in a probe
+copy and checking qualified expressions through the actual substitutions.
+A false or unevaluable assumption stops the build. Unsupported scopes
+include inner modules, local instances inside expressions and assumptions
+behind unnamed, local or parameterized instance bindings. The probe
+does not validate the caller's premises.
+
+The product can grow rapidly. Bound caller state and use small profiles.
+The synchronous checker has no time or state cutoff. Parsing a profile
+does not guarantee that every nested operator or liveness check will
+execute in WebAssembly. A setup error can throw. The result carries no
+general cutoff, trace inclusion, runtime correspondence, or completeness
+claim for behaviors the caller omitted.

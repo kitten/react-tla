@@ -16,6 +16,10 @@ const controls = new Map(Object.entries({
   loose: 'Aligned', Spec: 'Drains', unready: 'Fits', Fits: 'Fits',
 }));
 
+export function acceptsObservations(fixture) {
+  return fixture?.kind === 'witness' || fixture?.kind === 'joint';
+}
+
 function owner(path) {
   const name = basename(path, '.cfg');
   if (path.startsWith('llp/composition/')) {
@@ -148,6 +152,7 @@ function build() {
       bounds: cfg ? config.rest : [],
       exclusions: role === 'proof' ? ['No verifier or unbounded result is supplied by a finite example.']
         : role === 'diagnostic' ? ['Engine behavior only.']
+        : acceptsObservations(fixture) ? ['Same-shape observations accepted. No fresh runtime capture or public assumption.']
         : fixture ? ['Fixed input only. No fresh runtime capture or public assumption.']
         : !cfg && contract?.publicLibraryInterface ? ['Only the listed relations under their declared premises.']
         : ['Inspection and model checking grant no library assumptions.'],

@@ -5,7 +5,7 @@ import { tlaTraceValue, withScratch } from '../../kit/host-replay.mjs';
 import { deriveTraceTypes } from '../../harness/trace/trace-types.mjs';
 import { checkModuleAsync } from '../checker.mjs';
 import { read, readConfig } from '../specs.mjs';
-import { model, root } from './assets.mjs';
+import { acceptsObservations, model, root } from './assets.mjs';
 import { traceVerifier } from './joint.mjs';
 
 export { modelCatalogue, findModels, resolveModel } from './assets.mjs';
@@ -49,7 +49,7 @@ export function modelFixture(key) {
 function validate(value, sample) {
   if (Array.isArray(sample)) {
     if (!Array.isArray(value) || value.length !== sample.length) throw new TypeError('Expected the recorded sequence shape');
-    value.forEach((item, i) => validate(item, sample[i]));
+    for (let i = 0; i < sample.length; i++) validate(value[i], sample[i]);
   } else if (typeof sample === 'object') {
     if (!value || Object.getPrototypeOf(value) !== Object.prototype ||
         Object.keys(value).length !== Object.keys(sample).length) throw new TypeError('Unexpected observation fields');
@@ -119,7 +119,7 @@ export function gradeModel(result, expected) {
   const { status, output } = result;
   const counts = [...output.matchAll(/([\d,]+) distinct states found, ([\d,]+) states left on queue/g)].at(-1);
   const states = counts ? Number(counts[1].replaceAll(',', '')) : undefined;
-  const violation = output.match(/^Error: (?:Invariant|Action property|Temporal property) (\w+) (?:is|was) violated\b/m)?.[1];
+  const violation = output.match(/^Error: (?:Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated\b/m)?.[1];
   const clean = status === 0 && states > 0 && counts[2] === '0' && output.includes('No error has been found');
   const evidence = states > 0 || /^State 1: /m.test(output) || /is violated by the initial state:\n\/\\ /m.test(output);
   const matched = expected === 'diagnostic' ? status === 75 && output.includes('identifier microtasks is either undefined or not an operator')
@@ -135,7 +135,7 @@ export async function runModel(key, options = {}) {
   const input = row.fixture && inputFor(row);
   const supplied = Object.hasOwn(options, 'observations');
   if (supplied) {
-    if (!['witness', 'joint'].includes(input?.kind)) throw new TypeError('This profile accepts fixed inputs only');
+    if (!acceptsObservations(input)) throw new TypeError('This profile accepts fixed inputs only');
     validate(options.observations, input.observations);
     input.observations = options.observations;
   }

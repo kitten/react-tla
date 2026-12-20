@@ -76,7 +76,27 @@ test('rejects empty, malformed and altered observations without changing the fix
   expect(modelFixture(key).observations[0].aliases[2]).toBe(true);
 });
 
+test('catalogue input policy matches observation replay', async () => {
+  for (const key of ['TraceAttachment', 'QueueRuntimeTrace']) {
+    const { observations } = modelFixture(key);
+    for (const row of findModels(key)) {
+      expect(row.exclusions.join(' ')).toContain('Same-shape observations accepted');
+      expect(row.exclusions.join(' ')).not.toContain('Fixed input only');
+    }
+    await expect(runModel(key, { observations })).resolves.toMatchObject({ origin: 'supplied', matched: true });
+    await expect(runModel(key, { observations: observations.slice(1) })).rejects.toThrow(/shape/);
+    const sparse = observations.slice();
+    delete sparse[0];
+    await expect(runModel(key, { observations: sparse })).rejects.toThrow(/shape/);
+  }
+  const fixed = 'TraceFlightWire';
+  expect(findModels(fixed)[0].exclusions.join(' ')).toContain('Fixed input only');
+  await expect(runModel(fixed, { observations: modelFixture(fixed).observations })).rejects.toThrow(/fixed/);
+});
+
 test('requires actual evidence and the specified failing property', () => {
+  const qualified = { status: 13, output: 'Error: Action property S!Inner!Drains is violated.\nState 1: <Init>' };
+  expect(gradeModel(qualified, 'Drains')).toMatchObject({ matched: false, violation: 'S!Inner!Drains' });
   const output = 'No error has been found.\n0 states generated, 0 distinct states found, 0 states left on queue.';
   expect(gradeModel({ status: 0, output }, 'pass').matched).toBe(false);
   expect(gradeModel({ status: 12, output: 'Error: Invariant Fits is violated.\nState 1: <Init>' }, 'Roles').matched).toBe(false);

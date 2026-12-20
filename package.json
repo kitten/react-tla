@@ -39,6 +39,10 @@
       "types": "./scripts/checker.d.ts",
       "default": "./scripts/checker.mjs"
     },
+    "./integration": {
+      "types": "./public/integration.d.ts",
+      "default": "./public/integration.mjs"
+    },
     "./models": {
       "types": "./scripts/model/catalogue.d.ts",
       "default": "./scripts/model/catalogue.mjs"
