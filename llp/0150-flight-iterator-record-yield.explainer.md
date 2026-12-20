@@ -414,7 +414,7 @@ order.
 Prose-only. The model of LLP 0146 omits row content, IDs and the
 client cells. A block of this family is a run of `p` pairs and then
 one single row, with later entries after it.
-`FlightPublicationBlock.alt.cfg`, which `pnpm check` runs, is this
+`FlightPublicationBlock.alt.cfg`, which the model suite runs, is this
 shape with `p = 2` after an empty text yield, with one later text pair
 and `s:C`. Its two mutants swap the second pair and the owner, and let
 a flush end after a `true` sample. The check script runs `p = 1` and
@@ -528,7 +528,7 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Re
 
    Run the current `publication-block` check in [LLP 0146](0146-flight-publication-block.explainer.md#verification-and-completion).
 
-   `pnpm check` runs the tree profile and the alternate profile with
+   The model checker runs the tree profile and the alternate profile with
    their mutants. Evidence revision `9637fccc`.
  The publication checks model the block shape.
    LLP 0151 B14 records the separate shared callback replay for the
@@ -568,10 +568,15 @@ run of every interleaving.
 ### Reproduce
 
 ```sh
+react-tla check --only FlightRecordYieldCallbacks \
+  --only FlightRecordYieldCallbacks.alt --only record-yield-callbacks-unserved-reaction
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --record-yields <new-model-report-dir>
 pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks-source --mode production -- --record-yields <pinned-.react-dir> <new-source-report-dir>
-pnpm --config.verify-deps-before-run=false --offline check --only FlightRecordYieldCallbacks \
-  --only FlightRecordYieldCallbacks.alt --only record-yield-callbacks-unserved-reaction
 ```
 
 Everystate 0.4.7 exhausted both safety and liveness on each profile

@@ -120,7 +120,7 @@ for additional records or schedules remains open.
 
 ## Verification and completion
 
-For the current pin and release, after building both bundles run
+Source checkout only. The current pin and release replay uses both bundles.
 
 ```sh
 for target in pin release; do
@@ -147,7 +147,7 @@ newer workspace pin.
 
 `Flight case: action-result`.
 
-Use `pnpm check --only FlightActionResult --workers 1` in the current
+Use `react-tla check --only FlightActionResult --workers 1` in the current
 workspace with lock-matched Everystate 0.4.7. The named controls change receipt order, batch the one-byte schedule,
 close before full receipt, allow observation before EOF, reorder the
 projected fields, change the total or omit the observation.

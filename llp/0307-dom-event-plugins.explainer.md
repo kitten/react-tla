@@ -64,7 +64,7 @@ represents direct target delivery, which the fixture sees at the native target.
 
 ## Verification and completion
 
-Run `pnpm check --only DOMPlugins --only DOMPlugins.alt`. The primary explores
+Run `react-tla check --only DOMPlugins --only DOMPlugins.alt`. The primary explores
 up to two deliveries over `click`, `focusin`, `scroll`, `input` and `unknown`.
 The alternate uses one delivery over `click` and `input`. Both independently
 choose capture or bubble, button 0 or 2, and the three Boolean inputs. Both
@@ -74,8 +74,8 @@ step. Changing that input to capture or clearing the tracked-change flag
 makes the change guard false. Only the primary exercises focus normalization,
 scroll and the unmapped kind. Stuttering is allowed without fairness.
 
-Run `pnpm exec node tree/l3/dom/events/plugin-conformance.mjs` after workspace
-install and the pinned React DOM build. The fixture observes seven wrapper
+The source replay `pnpm exec node tree/l3/dom/events/plugin-conformance.mjs`
+uses the pinned React DOM build. The fixture observes seven wrapper
 deliveries, compares ordered event types per delivery and rejects reversed
 input/change extraction. It uses the native value setter for a browser-like
 edit and repeats input without another edit. The synthetic change capture

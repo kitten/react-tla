@@ -293,7 +293,7 @@ a producer execution.
 **Configuration and host cut.** The error and field projection script selects pinned local
 webpack Node server/client CJS artifacts, verifies the built, DOM and
 Flight pin stamps and records the loaded hashes. At the archive commit,
-`pnpm build flight` uses experimental `NODE_PROD`. The pinned
+The Flight build uses experimental `NODE_PROD`. The pinned
 Rollup replacements give production, non-profiling and experimental,
 so `enableFlightLedgers = __EXPERIMENTAL__` is **on**. The local feature
 patch disables component performance tracks, not ledgers.
@@ -1511,14 +1511,18 @@ nested or before-discovery captures, async or cache writes, forwarded
 totals, stopped ledger lanes, abnormal close, development builds or
 renderer demand. B8 and B11–B14 are outside this ruling.
 
-**Reproduction.** With lock-matched workspace dependencies, check the
-model from the repository root:
+**Reproduction.** Check both model profiles.
+
+```sh
+react-tla check --only FlightCapturedReuse --only l4/flight-wire/FlightCapturedReuse.alt.cfg
+```
+
+Source checkout only.
 
 ```sh
 model=tree/l4/flight-wire/FlightCapturedReuse
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers auto -coverage 1 "$model.tla"
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -lncheck final -coverage 1 -config "$model.alt.cfg" "$model.tla"
-pnpm --config.verify-deps-before-run=false --offline check --only FlightCapturedReuse --only l4/flight-wire/FlightCapturedReuse.alt.cfg
 ```
 
 The recorded build uses `d5a96215^`.
@@ -1877,20 +1881,17 @@ decisions are tracked in the coverage ledger.
 
 At bd1b10d8245d, `pnpm flight ordinary-source` checks eight deliveries under R-129. The B16 controls split the shared record in every run, lose a drain, omit one child callback or record it early. Each violates `OrdinaryService`.
 
-For B8, use committed React blobs, the verified B7 seal, and
-LLP reference and pairing checks on the exact candidate tree. B8 adds
+For B8, use committed React blobs and the verified B7 seal. B8 adds
 no model or runtime replay.
 
-For B9 and B10, use committed React blobs, the verified B8 seal
+For B9 and B10, use committed React blobs and the verified B8 seal
 (SHA256SUMS digest
-`efb0885c5672114d58ce022691b7d5949b31fd1e111f3f6087f8dd5ac3169d50`),
-and LLP reference and pairing checks on the exact candidate tree. They
+`efb0885c5672114d58ce022691b7d5949b31fd1e111f3f6087f8dd5ac3169d50`). They
 add no model, runtime, wire or boundary probe, and no stopped-lane check.
 
-For B11 and the B9–B10 corrections, use committed React blobs, the
+For B11 and the B9–B10 corrections, use committed React blobs and the
 verified B9–B10 seal (SHA256SUMS digest
-`83f9b1c8c154f9ecbc4ea20989974a3ea6f4e20ad2b4585f3f7374a6d12440be`),
-and LLP reference and pairing checks on the exact candidate tree. They
+`83f9b1c8c154f9ecbc4ea20989974a3ea6f4e20ad2b4585f3f7374a6d12440be`). They
 add no model, runtime, wire or boundary probe. The corrections move the
 B10 notification citation from line 1807, the default thenable arm, to
 line 1849, which assigns the task model. They also replace B9's appeal
@@ -1928,24 +1929,21 @@ and dispatch before the root LF. These are concrete schedules, not
 exhaustive execution of React. No TLC or TLAPS run is part of the finite verification
 ruling.
 
-For B12, use committed React blobs, the verified B11 seal (SHA256SUMS
-digest `14dbcbeb21f534b726304490ee54280142fe65870622d130accd4bfbab605497`),
-and LLP reference and pairing checks on the exact candidate tree. B12
+For B12, use committed React blobs and the verified B11 seal (SHA256SUMS
+digest `14dbcbeb21f534b726304490ee54280142fe65870622d130accd4bfbab605497`). B12
 adds no model, runtime, wire, boundary or stopped-lane probe.
 
-For B13 and the B12 clarifications, use committed React blobs, the
+For B13 and the B12 clarifications, use committed React blobs and the
 verified B12 seal (SHA256SUMS digest
-`eece3d6cfc6680d133f2fd9cef63a36cf96aea2d340a70405a6b53efc6dcee41`),
-and LLP reference and pairing checks on the exact candidate tree. B13
+`eece3d6cfc6680d133f2fd9cef63a36cf96aea2d340a70405a6b53efc6dcee41`). B13
 adds no model, runtime, wire, boundary or stopped-lane probe. The
 clarifications cite the binary row-ID scanner at line 6215, not the
 string scanner at line 6388. They also state that staging is decided
 per row and that B12's 4096-byte bound is for all rows together.
 
 For the B13 model and the B12 and B13 corrections, use committed React
-blobs, the verified B13 seal (SHA256SUMS digest
-`453bcce77443dddba78150d998e84eca64bb95571314f0bc0e099a7523e807e1`),
-and LLP reference and pairing checks on the exact candidate tree. Run
+blobs and the verified B13 seal (SHA256SUMS digest
+`453bcce77443dddba78150d998e84eca64bb95571314f0bc0e099a7523e807e1`). Run
 the model driver with everystate 0.4.13 in a fresh report directory.
 
 ```sh
@@ -1961,7 +1959,7 @@ flush can stop again after a ledger prefix, that a split can write a
 partially filled view, the explicit input and allocation scope, and
 B12's byte delivery premise.
 
-`pnpm check` runs main and alt and the seven mutants in
+The model checker runs main and alt and the seven mutants in
 `tree/l4/flight-wire/capture-pressure.mutants.mjs`, one for each
 checked property. The mutants for `StopAfterFalse`,
 `NoDuplicateOrLoss` and `EventualClose` run in alt. The others run in
@@ -1974,8 +1972,7 @@ writes rows after close and violates `NoPostClose`. Use the verified
 model seal (SHA256SUMS digest
 `16a1dbd59292e7976e3a69f8166dba2a9da1cd3c72ec61c31022509d54499d9a`).
 
-For the preceding rules, use isolated files from the committed snapshot for LLP references,
-pairing, the ordinary and development resource checks, the sideband
+The preceding rules use the ordinary and development resource checks, the sideband
 and replay checks, and the opaque identity checks with alt, zero and
 the three controls. No runtime or wire probes are run. Prior combined
 development evidence manifest SHA-256
@@ -1984,7 +1981,7 @@ digest `47dad144e3ba60c9a21ab0723bce312482859c348ac4fe4e6094a483b53c23ba`.
 Prior renderer SHA256SUMS digest
 `bc43466c93ea9448a2f96e9a006e4c017c130ba53fe257cfecda052df066e137`.
 
-`pnpm check` runs main and alt and the mutant in
+The model checker runs main and alt and the mutant in
 `tree/l4/flight-wire/ordinary-identity.mutants.mjs`. It makes the split
 control unconditional in alt and violates `AliasPartition`.
 

@@ -134,7 +134,7 @@ DNS call and [R-203](#r-203) covers diagnostics.
 
 ## Verification and completion
 
-Run `pnpm check --only DOMHints` and
+Run `react-tla check --only DOMHints` and
 `pnpm exec vitest run tree/l3/dom-hints/conformance.test.mjs`.
 The public checks use jsdom and the unmodified exports in development
 and production at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and

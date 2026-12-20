@@ -253,9 +253,8 @@ failures.
 
 1. **Source correspondence.** B1–B4 with the cited React lines, and B5
    with the sealed Node lines in the Node notes. No model run checks
-   them. Run `pnpm check llp-refs` and `pnpm check pairing` in this checkout.
-   The source argument first appears at `fcc41e5b`, where those scripts
-   are `pnpm check llp-refs` and `pnpm check pairing`.
+   them.
+   The source argument first appears at `fcc41e5b`.
 2. **Gate grading.** Unchanged. The lemma adds no pass or fail.
 
 <!-- Ruling records -->

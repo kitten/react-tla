@@ -140,7 +140,7 @@ The recorded build uses `04437cff`. Run the model check on `HEAD` or from
 the evidence checkout:
 
 ```sh
-pnpm check \
+react-tla check \
   --only FlightDemandCallbacks --only FlightDemandCallbacks.alt --timings
 ```
 

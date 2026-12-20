@@ -79,7 +79,7 @@ adds overlap, rejection, diagnostics and suspended continuations.
 ## Verification and completion
 
 ```sh
-pnpm check --only ActQueue --only ActQueue.alt --only ActQueueCaller
+react-tla check --only ActQueue --only ActQueue.alt --only ActQueueCaller
 NODE_ENV=development node kit/replay/core-api.mjs act main development mutation
 ```
 

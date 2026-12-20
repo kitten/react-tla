@@ -174,9 +174,14 @@ Uint8Array extraction, row 52's overall status, or all-order coverage.
 ## Verification and completion
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check \
+react-tla check \
   --only l4/flight-wire/FlightBinaryDefinitionAlias.cfg \
   --only l4/flight-wire/FlightBinaryDefinitionAlias.alt.cfg
+```
+
+Source checkout only.
+
+```sh
 pnpm flight binary-definition-source --mode production -- <local-.react-dir> <everystate>
 ```
 

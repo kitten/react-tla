@@ -110,8 +110,8 @@ distinguish the two surprising outcomes at the pin.
 
 ## Verification and completion
 
-Run `pnpm build react`, `pnpm exec vitest run tree/l0/element-inputs/inputs.test.mjs` and
-`pnpm check --only ElementInputs --only PropDescriptor --only OptimisticSlots`.
+In the source checkout run `pnpm exec vitest run tree/l0/element-inputs/inputs.test.mjs` and
+`react-tla check --only ElementInputs --only PropDescriptor --only OptimisticSlots`.
 The driver checks resolved file conditions in development and production
 at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1.
 

@@ -275,7 +275,7 @@ delivering request 5's registered wake credits the new owner. Host service
 then publishes its matching content unless the parent reset supersedes it.
 
 Run both profiles with
-`pnpm check --only CompositionIdentity --only CompositionIdentity.alt --workers 1`.
+`react-tla check --only CompositionIdentity --only CompositionIdentity.alt --workers 1`.
 Add `--timings-json composition-identity-timings.json` to save the
 two successful model records and all the control outcomes. Run the focused
 checks with `pnpm exec vitest run test/contracts/composition-identity.test.mjs`.

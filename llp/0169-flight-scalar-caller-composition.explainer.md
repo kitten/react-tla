@@ -300,10 +300,10 @@ The existing rules for cutoff argument, all-order coverage and executable verifi
 Run:
 
 ```sh
-pnpm check --only FlightScalarCallerCompose
+react-tla check --only FlightScalarCallerCompose
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 The first command runs the module and its 12 mutants. B3 is checked
 in the configured local universe. B4 describes the open extension. B1 and C1–C6 are hand readings and

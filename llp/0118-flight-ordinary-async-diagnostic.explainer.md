@@ -299,7 +299,7 @@ At bd1b10d8245d, `pnpm flight development-source` checks lookup on and off. Drop
 From a current commit archive with its locked dependencies, run the
 abstract checks with Everystate 0.4.7.
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 ```sh
 pnpm flight async-diagnostic -- "$report_dir"
@@ -317,6 +317,6 @@ abstract checks, not React or transport runs. Prior strong-key evidence
 manifest SHA-256 is
 `3e7d6a0d489fc8c21904fbeb8c0697782544a1c30415a311b7de41147b824dd2`.
 
-`pnpm check` runs main and alt and the mutant in
+The model checker runs main and alt and the mutant in
 `tree/l4/flight-wire/async-diagnostic.mutants.mjs`. It makes the lost successor
 control unconditional in alt and violates `SameEndpointSuffix`.

@@ -84,7 +84,7 @@ stuttering and supplies no fairness for publication or mounting.
 
 ## Verification and completion
 
-Run `pnpm check --workers 1 --only FabricSurface --only FabricSurface.alt`.
+Run `react-tla check --workers 1 --only FabricSurface --only FabricSurface.alt`.
 The primary profile has tags `a` and `b` and three revisions. It can
 prepare and publish `<<a,b>>`, `<<b,a>>` and the empty set. The alternate
 has tag `x` and two revisions and can discard a prepared `<<x>>`, then

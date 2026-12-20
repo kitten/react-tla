@@ -183,13 +183,15 @@ The bounded credit changes neither a cutoff nor an all-order coverage outcome.
 ## Verification and completion
 
 The recorded development digests below use React `f732f2ad70f3`.
-Use the checkout's matching artifacts and lock-matched offline tools
-for the current commands:
+The current source replay requires matching artifacts.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --only FlightObjectStreamModels --only FlightObjectStreamDevelopment --jobs 4 --workers 1
-pnpm --config.verify-deps-before-run=false --offline run check pairing
-pnpm --config.verify-deps-before-run=false --offline run check llp-refs
+react-tla check --only FlightObjectStream --only FlightObjectStreamModels --only FlightObjectStreamDevelopment --jobs 4 --workers 1
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline flight object-stream-delivery --mode development -- <pinned-.react-directory> --development
 ```
 
@@ -226,11 +228,6 @@ against HEAD were clean before and after Rollup. Corepack 0.36.0 ran
 Yarn 1.22.22 inside the React checkout with the frozen lockfile and an
 isolated copy of the offline cache. Node 24.22.3 ran the build on Darwin
 arm64 with the workspace Java wrapper.
-
-```sh
-corepack yarn install --offline --production=false --frozen-lockfile --non-interactive --cache-folder "$yarn_cache"
-RELEASE_CHANNEL=experimental node scripts/rollup/build.js react/index,react-dom/index,react.react-server,react-dom.react-server,react-server-dom-webpack-server.node,react-server-dom-webpack-client.node --type=NODE_DEV
-```
 
 This uses the repository's experimental release channel and the pinned
 development flag policy in LLP 0163 B7 and LLP 0093. NODE_DEV sets

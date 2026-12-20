@@ -149,7 +149,7 @@ profile and 20 in the residual control. The targeted runner caught
 all five registered faults. The reference and pairing checks passed.
 The recorded build uses `b33873e4`.
 ```sh
-pnpm check --only FlightRejectingXOwed --only FlightRejectingXOwed.alt --workers 1
+react-tla check --only FlightRejectingXOwed --only FlightRejectingXOwed.alt --workers 1
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.

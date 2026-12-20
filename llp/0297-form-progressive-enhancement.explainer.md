@@ -108,7 +108,7 @@ is no cutoff argument for larger programs.
 
 ## Verification and completion
 
-Run `pnpm check --only FormProgressiveEnhancement --workers 1` with
+Run `react-tla check --only FormProgressiveEnhancement --workers 1` with
 workspace dependencies installed. The baseline passed with 3,600 distinct states in Everystate 0.4.7.
 All twelve named faults produced their expected property violations.
 They cover argument and payload loss, submission and render URLs,

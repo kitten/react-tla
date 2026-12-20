@@ -194,14 +194,13 @@ normal end. No gate allowance.
 
 ## Verification and completion
 
-Run `pnpm flight build` and `pnpm flight client` after the pinned React
-build. The replay template uses two slots, five events, four pieces and
+The pinned client case is `pnpm flight client` in a source checkout. The replay template uses two slots, five events, four pieces and
 the tokens `"ESCAPED"` (normalized from `"$🍐"`), `"child"` and
 `"fixture-error"`. It compares results in both builds and modes and
 private chunk stages on the pin. Negative controls exercise missing end,
 premature results and initialization, and mismatched event labels.
 Run the four model profiles above individually with
-`pnpm check --only <profile-name-without-.cfg>`.
+`react-tla check --only <profile-name-without-.cfg>`.
 See [conformance evidence](0092-flight-client.explainer.md#conformance) and
 [audit regression evidence](0092-flight-client.explainer.md#corrective-client-runs).
 
@@ -226,7 +225,7 @@ No gate allowance.
 ## Conformance
 
 The base is `8cd9c77ff807743952d07cfcb38dc8a090a337aa`.
-`pnpm flight build` built the webpack Node client and server in
+The Flight build (`react-tla explain build`) produced the webpack Node client and server in
 development and production from
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The two instrumented
 React sources were restored. The release runner verifies React,

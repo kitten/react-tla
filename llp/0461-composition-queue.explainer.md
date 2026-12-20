@@ -318,12 +318,15 @@ token, additional effect position and form variant remain caller fixtures.
 ## Verification and completion
 
 ```sh
-pnpm check llp-refs
-pnpm check pairing
-pnpm exec vitest run test/contracts/composition-queue.test.mjs
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-pnpm check --only QueueComposition --only QueueComposition.alt --workers 1 --timings --timings-json "$output/queue-composition-timings.json"
+react-tla check --only QueueComposition --only QueueComposition.alt --workers 1 --timings --timings-json "$output/queue-composition-timings.json"
+```
+
+Source checkout only.
+
+```sh
+pnpm exec vitest run test/contracts/composition-queue.test.mjs
 ```
 
 With native everystate 0.4.7, the two [primary](../tree/l2/composition-queue/QueueComposition.cfg)

@@ -118,8 +118,7 @@ R-308 and R-309 bound the checks. R-310 records channel availability.
 
 ## Verification and completion
 
-Run `pnpm check --only StoreAdapters --only SelectorMemo --only SharedHelpers` and, after
-`pnpm build react` and `pnpm build helpers`, choose the matching replay.
+Run `react-tla check --only StoreAdapters --only SelectorMemo --only SharedHelpers`. Choose the matching source checkout replay.
 
 - B1, B2, B3 — `pnpm exec vitest run tree/l0/package-helpers/helpers.test.mjs -t 'stores'`
 - B4, B5 — `pnpm exec vitest run tree/l0/package-helpers/helpers.test.mjs -t 'shared all'`

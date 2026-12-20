@@ -636,9 +636,8 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Re
 
    Run the current `publication-block` check in [LLP 0146](0146-flight-publication-block.explainer.md#verification-and-completion).
 
-   `pnpm check` runs the configured profiles with their mutants.
-   Use `pnpm check llp-refs` and `pnpm check pairing` in the current
-   tree. Evidence revision `9637fccc`.
+   The model checker runs the configured profiles with their mutants.
+   Evidence revision `9637fccc`.
    For the additional B13 model and pinned source runs see the callback
    evidence.
 3. **B14 composition.** Use the [model and pinned replay commands](0254-flight-demand-render.explainer.md#long-field-return-composition).
@@ -818,8 +817,6 @@ network or build is required for the model checks.
 
 ```sh
 pnpm --offline --config.verify-deps-before-run=false flight long-fields-return -- <new-report-dir> [native-everystate]
-pnpm --offline --config.verify-deps-before-run=false check llp-refs
-pnpm --offline --config.verify-deps-before-run=false check pairing
 ```
 
 The checker SHA-256 for the verified run was
@@ -849,7 +846,7 @@ check or reachability witness is part of this batch.
 
 ### Pinned source replay
 
-With an existing stamped pinned `pnpm flight build` artifact, run:
+For the pinned Flight artifact (`react-tla explain build`), the source replay is
 
 ```sh
 pnpm --offline --config.verify-deps-before-run=false flight long-fields-return-source --mode production -- <local-.react-dir> \

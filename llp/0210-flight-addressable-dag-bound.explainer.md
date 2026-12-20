@@ -151,11 +151,14 @@ does not observe internal task counters or model host microtasks.
 ## Verification and completion
 
 ```sh
+react-tla check --only FlightAddressableDAG
+```
+
+Source checkout only.
+
+```sh
 pnpm --offline --config.verify-deps-before-run=false flight addressable-dag -- <new-report-dir> <native-everystate>
 pnpm --offline --config.verify-deps-before-run=false flight addressable-dag-source --mode production -- <stamped-.react-dir>
-pnpm --offline --config.verify-deps-before-run=false check llp-refs
-pnpm --offline --config.verify-deps-before-run=false check pairing
-pnpm --offline --config.verify-deps-before-run=false check --only FlightAddressableDAG
 ```
 
 Everystate 0.4.7 exhausted 4,653 generated and 1,334 distinct states at

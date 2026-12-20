@@ -653,9 +653,8 @@ At bd1b10d8245d, `pnpm flight mixed-callbacks` checks six histories per build. I
    ```
 
    Use a new report directory. The script runs main, alt, zero and text,
-   the eight witnesses and the three controls. `pnpm check` runs main and
-   alt with the mutants. Run `pnpm check llp-refs` and `pnpm check pairing` on the
-   exact committed archive. No runtime, wire or boundary probe is part
+   the eight witnesses and the three controls. The model checker runs main and
+   alt with the mutants. No runtime, wire or boundary probe is part
    of this LLP.
 3. **Gate grading.** Unchanged.
 

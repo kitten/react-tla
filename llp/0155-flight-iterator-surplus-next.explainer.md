@@ -1537,7 +1537,7 @@ call is made, or that a `then` on a surplus site runs. This section
 does not show that each of the transport, call and attachment
 obligations is needed at every admitted profile.
 
-**Checks.** `pnpm check` runs, with three calls, so one surplus call:
+**Checks.** The model checker runs, with three calls, so one surplus call:
 
 | Model | Items | Writer | Properties | Distinct states |
 | --- | --- | --- | --- | --- |
@@ -1572,7 +1572,7 @@ Four calls reach a call inside a loop wake. The
 safety properties also passed once on the alternate text profile of
 B12, a record and then an empty text with four calls, on 119,438
 distinct states, the count of `FlightSurplusTextReturn.alt`.
-These runs are not part of `pnpm check`. They used a scratch copy of
+These runs are outside the model suite. They used a scratch copy of
 the modules. In that copy the definitions of the four properties were
 at the end of `FlightSurplusSplitProjection`, not in the two split
 modules. The text of each definition was the same, and each name in
@@ -1732,7 +1732,7 @@ premise on a call or `then` that is not owed. It does not need
 `NeedCalls ≥ NItems + 1`. With `NeedCalls ≥ NItems + 1` and
 `1 … NItems + 1 ⊆ NeedThens`, Transferring `SplitTerminates` under `OFairSpec` would require the K4 and K5 goals above and the image argument in B14 K6. That corollary is a prose argument and is not checked.
 
-**Checks.** `pnpm check` runs, with one record item, `RetP = 1`,
+**Checks.** The model checker runs, with one record item, `RetP = 1`,
 `Calls = 3`, `NeedCalls = 3` and `NeedThens = {1, 2, 3}`, so one owed
 surplus call with an owed `then`. So `NeedCalls = Calls = NItems + 2`,
 and a `then` is owed on every site. No checked profile has
@@ -1986,7 +1986,7 @@ the host and the program supply them is a premise.
 claim gives no callback call, count or order. Delivery and order are
 only those of B8.
 
-**Checks.** `pnpm check` runs, with one record item, the call bound 3,
+**Checks.** The model checker runs, with one record item, the call bound 3,
 `NeedCalls = 3` and `NeedThens = {1, 2, 3}`. So
 `NeedCalls = K = NItems + 2`, one owed surplus call, and a `then` owed
 on every site:
@@ -2202,7 +2202,7 @@ the certificate, and it uses none of them. A listener is a flag, as in
 LLP 0152 B11. The claim gives no callback call, count or order.
 Delivery and order are only those of B8 and of LLP 0160.
 
-**Checks.** `pnpm check` runs, with one record item and three calls,
+**Checks.** The model checker runs, with one record item and three calls,
 so one surplus call:
 
 | Model | Properties | Distinct states |
@@ -2234,10 +2234,9 @@ checked the safety properties and one checked
 runs read a scratch copy of the modules before the commit, with
 scratch configurations that set `Calls` to 4. Only their logs are
 kept. Neither the copy nor the configurations are sealed, so the runs
-are not evidence for the committed archive. They are not part of
-`pnpm check`.
+are not evidence for the committed archive. They are outside the model suite.
 
-**Limits of the checks.** As in B14: in `pnpm check`, one item and three
+**Limits of the checks.** As in B14, one item and three
 calls give at most one surplus call, at most one extra and at most one
 turn of the close loop, and no call inside a loop wake. All runs have
 one record item and no text item. The checks are regressions
@@ -2479,8 +2478,7 @@ At bd1b10d8245d, `pnpm flight surplus-source` compares 120 programs. Changing fi
    of B16, with Lemma W, B12, B13, K0–K2 of B14, LLP 0153 B14 C0–C6 and
    B15. The projection of B17, with B16, B13, K0, K1 and K3 of B14
    and LLP 0152 B12–B14.
-2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing`.
-   Use `pnpm check` with the selectors below. Check `FlightSurplusNext` with both
+2. **Checks.** Use `react-tla check` with the selectors below. Check `FlightSurplusNext` with both
    configurations and its mutants
    (`--only FlightSurplusNext --only FlightSurplusNext.alt`),
    the compositions of B11 and their mutants

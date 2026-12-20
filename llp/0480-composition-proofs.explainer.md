@@ -259,7 +259,7 @@ exceeds a checked envelope.
 
 ## Verification
 
-Run `pnpm check --only ProjectionKernel --only ProjectionKernel.alt --workers 1 --jobs 2`.
+Run `react-tla check --only ProjectionKernel --only ProjectionKernel.alt --workers 1 --jobs 2`.
 The primary visits 704 distinct states and the alternate 15,488.
 [Controls](../tree/l2/projection-kernel/projection-kernel.mutants.mjs)
 exercise extra private input consumption, writes after freeze, a changed

@@ -216,14 +216,14 @@ The existing rules for cutoff argument, all-order coverage and executable verifi
 Run:
 
 ```sh
-pnpm check --only FlightSymbolReserveRefine \
+react-tla check --only FlightSymbolReserveRefine \
   --only symbol-refine-preincrements-id --only symbol-refine-skips-written-set \
   --only symbol-refine-hit-reserves-again --only symbol-refine-skips-pending-count \
   --only symbol-refine-row-uses-next-id --only symbol-refine-hit-returns-next-id \
   --only symbol-refine-abstract-rereserves-written-key
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 B3 with B4 is checked for the projection. B1 and P1–P5 are hand
 readings and premises. B5 stays open. No coverage unit closes.

@@ -341,9 +341,8 @@ At bd1b10d8245d, `pnpm flight hint-owners` checks two concurrent requests per or
 
    Use the [iterator-hints recipe in LLP 0143](0143-flight-iterator-hints.explainer.md#verification-and-completion) for the current checkout or archive `9637fccc`.
    The script runs the gap
-   profile, two witnesses and the control `afteryield`. `pnpm check` runs the main and alt profiles of
-   LLP 0143, where `Gap` is 0. Run the LLP reference and pairing checks
-   listed in LLP 0142.
+   profile, two witnesses and the control `afteryield`. The model checker runs the main and alt profiles of
+   LLP 0143, where `Gap` is 0.
 3. **Gate grading.** Unchanged.
 
 <!-- Ruling records -->

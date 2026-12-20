@@ -85,7 +85,7 @@ remain open.
 ## Verification and completion
 
 Run the four core processes with `pnpm exec vitest run tree/l0/hook-dispatch/debug-value.test.mjs`
-and check the model with `pnpm check --only DebugValue`.
+and check the model with `react-tla check --only DebugValue`.
 Run `pnpm check devtools` for the add-on model, controls and both pinned
 inspection processes. Each inspects the function once and the mounted
 Fiber twice after mount and again after update, then unmounts.

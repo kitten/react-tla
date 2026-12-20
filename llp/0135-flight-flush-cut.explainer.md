@@ -427,10 +427,9 @@ write or change its result. Each violates its named invariant.
  Evidence revision `7af62e67` for `Flight case: flush-cut`.
 
    The script runs main, alt, zero and debug, four witnesses, four
-   premise controls and nine fault controls. `pnpm check` runs the repository
+   premise controls and nine fault controls. The model checker runs the repository
    mutants. A pass shows only that the finite profiles satisfy the
    rules.
 2. **Source correspondence.** B1–B6 with the cited lines. No model
-   run checks it. Run `pnpm check llp-refs` and `pnpm check pairing`
-   in this checkout.
+   run checks it.
 3. **Gate grading.** Unchanged. The lemma adds no pass or fail.

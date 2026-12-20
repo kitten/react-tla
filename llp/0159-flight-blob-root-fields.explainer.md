@@ -6882,20 +6882,22 @@ At bd1b10d8245d, `pnpm flight mixed-blobs` checks sixteen deliveries. Changed ro
 ### Current checkout
 
 From the root, use lock-matched dependencies and Everystate 0.4.7.
-Set `flight_artifacts` to the absolute path of `.react` from `pnpm build react`
-and `pnpm build flight`. Reused artifacts must match `react.sha` in
+`flight_artifacts` is the absolute path of the pinned `.react` directory. Reused artifacts must match `react.sha` in
 `built.sha`, `flight.sha` and source HEAD. The loader needs built React,
 React DOM and webpack Node Flight in `source/build/node_modules`. B39
 uses the project's Flight client row, stage and close probes.
 
 ```sh
-flight_reports=$(mktemp -d)
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
-pnpm --config.verify-deps-before-run=false --offline check \
+react-tla check \
   --only FlightRootBlobOwed --only FlightRootBlobOwed.alt \
   --only FlightRootBlobCallbacks --only FlightRootBlobCallbacks.alt \
   --only FlightRootBlobSlices --only FlightRootBlobSlices.alt --timings
+```
+
+Source checkout only.
+
+```sh
+flight_reports=$(mktemp -d)
 pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- \
   --root-blob "$flight_reports/callback-model"
 pnpm --config.verify-deps-before-run=false --offline flight root-blob-source \
@@ -7023,11 +7025,13 @@ the actual payload and done bit at each sampled ordinal.
 
 ### Reproduction
 
-Use the existing lock-matched dependencies and stamp-matched React
-artifacts. No install, rebuild, or fetch is needed.
+```sh
+react-tla check --only FlightRootBlobOwed --only FlightRootBlobOwed.alt --timings
+```
+
+Source checkout only.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightRootBlobOwed --only FlightRootBlobOwed.alt --timings
 pnpm --config.verify-deps-before-run=false --offline flight root-blob-source --mode production -- <local-.react>
 ```
 
@@ -7126,13 +7130,14 @@ gate ruling follows.
 
 ### Reproduction
 
-With the lock-matched dependencies and stamp-matched artifacts:
+```sh
+react-tla check --only FlightRootBlobSlices --only FlightRootBlobSlices.alt --timings
+```
+
+Source checkout only.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightRootBlobSlices --only FlightRootBlobSlices.alt --timings
 pnpm --config.verify-deps-before-run=false --offline flight root-blob-slices-source --mode production -- <local-.react>
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 ## Root Blob callback measurements
@@ -7148,11 +7153,13 @@ The callback program selects only ordinal two.
 
 ### Verification
 
-Use lock-matched offline dependencies and the existing stamp-matched
-React artifacts.
+```sh
+react-tla check --only FlightRootBlobCallbacks --only FlightRootBlobCallbacks.alt
+```
+
+Source checkout only.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightRootBlobCallbacks --only FlightRootBlobCallbacks.alt
 pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --root-blob <new-report-dir>
 pnpm --config.verify-deps-before-run=false --offline flight root-blob-callbacks-source --mode production -- <local-.react>
 ```

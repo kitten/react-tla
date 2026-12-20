@@ -2990,30 +2990,33 @@ and the historical versions below.
 
 ### Current checkout
 
-Use `pnpm install --frozen-lockfile`, lockfile Everystate 0.4.7 and fresh
-report paths. The focused selector runs both ordinary configs and ten
+With Everystate 0.4.7 the focused selector runs both ordinary configs and ten
 registered mutants. The shell case adds manual zero and three main witnesses. The
 joint case checks safety and weakly fair completion separately, with two
 alternate witnesses and the single-shot profiles and controls.
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
+
+```sh
+react-tla check --only FlightRepeatableReaders --only FlightRepeatableReaders.alt
+react-tla check --only FlightServicedAlternate --only FlightServicedAlternate.alt
+```
+
+Source checkout only.
 
 ```sh
 checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"
 reports=$(mktemp -d)
-pnpm check --only FlightRepeatableReaders --only FlightRepeatableReaders.alt
 pnpm flight repeatable-readers -- "$reports/readers"
 pnpm flight mixed-iterators -- "$reports/iterators" "$checker"
 pnpm flight mixed-owed -- "$reports/owed" "$checker"
 pnpm flight mixed-site-pairs
 pnpm flight mixed-site-pairs-tla -- "$checker"
-pnpm check --only FlightServicedAlternate --only FlightServicedAlternate.alt
 ```
 
 The source cases require production Flight artifacts stamped to this
 checkout's `react.sha`, including `built.sha` and `flight.sha`, and a
-matching React source HEAD. Build with `pnpm build react` followed by
-`pnpm build flight` if the artifacts are absent. The serviced replay
+matching React source HEAD. The serviced replay
 also requires `dom.sha`, the matching DOM bundle and the workspace
 harness dependencies. It takes the workspace root as its first
 argument. Runs on a refreshed pin compare behaviour on that pin.

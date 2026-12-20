@@ -80,7 +80,7 @@ R-132 records the finite comparison profiles.
 
 ## Verification and completion
 
-Run `pnpm check --only ClassShallow --only ClassShallow.alt --only ClassShallowCaller`.
+Run `react-tla check --only ClassShallow --only ClassShallow.alt --only ClassShallowCaller`.
 The main profile permits two comparisons over equal keys in a
 different order, NaN, signed zeros, shared reference, copied object,
 missing key, extra key and changed value. The alternate permits one
@@ -88,7 +88,7 @@ comparison over equal, signed zeros, copied object and extra key.
 The caller uses an empty profile set and calls `Compare` directly.
 These checks disable deadlock checking and have no fairness premise.
 
-After `pnpm build react`, run
+The pinned checkout replay is
 `NODE_ENV=development pnpm exec node tree/l2/class-reconciler/conformance.mjs pure-comparison main development mutation`.
 Select `release` for the installed release, `production` with matching
 `NODE_ENV`, and `persistence` for the other host. The runner checks

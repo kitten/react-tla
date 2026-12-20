@@ -173,7 +173,7 @@ empty identity and value alphabets. It uses a nonempty attribute and
 display at finish, then restores a nonempty display and managed text.
 The observed Activity trace also tests display projection on reveal.
 
-Run `pnpm check --only DOMHostContract --only DOMHostContract.alt --only DOMHostCaller`
+Run `react-tla check --only DOMHostContract --only DOMHostContract.alt --only DOMHostCaller`
 for those profiles and the named model mutants. Run
 `pnpm exec node tree/l3/dom/self-test.mjs` for malformed replay controls
 and the pinned React build mutant that leaves text empty on reveal.

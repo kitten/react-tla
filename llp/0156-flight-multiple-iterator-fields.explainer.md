@@ -6814,17 +6814,22 @@ repeatable profiles. `mixed-owed` runs separate safety and fair passes
 with the bound's reachability probes. These configurations disable
 deadlock checking. The temporal properties provide the stated progress checks.
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 ```sh
-checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"
-mkdir -p reports
-pnpm check --only FlightMultiHandle --only FlightMultiHandle.alt \
+react-tla check --only FlightMultiHandle --only FlightMultiHandle.alt \
   --only FlightMixedOwed --only FlightMixedOwed.alt \
   --only FlightMixedOwedMain --only FlightMixedOwedMain.alt \
   --only FlightMixedCallbacks --only FlightMixedCallbacks.alt \
   --only FlightMixedCallbackPair --only FlightMixedCallbackPair.alt \
   --only FlightMixedIteratorSlices
+```
+
+Source checkout only.
+
+```sh
+checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"
+mkdir -p reports
 pnpm flight multi-handle -- reports/multi-handle
 pnpm flight mixed-iterators -- reports/mixed-iterators "$checker"
 pnpm flight mixed-owed -- reports/mixed-owed "$checker"
@@ -6943,11 +6948,16 @@ The lock-matched everystate 0.4.7 binary had SHA-256
 `4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline flight mixed-owed -- <new-report-dir> <native-everystate>
-pnpm --config.verify-deps-before-run=false --offline flight mixed-owed-source --mode production -- <pinned-.react-dir>
-pnpm --config.verify-deps-before-run=false --offline check \
+react-tla check \
   --only FlightMixedOwed --only FlightMixedOwed.alt \
   --only FlightMixedOwedMain --only FlightMixedOwedMain.alt
+```
+
+Source checkout only.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline flight mixed-owed -- <new-report-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight mixed-owed-source --mode production -- <pinned-.react-dir>
 ```
 
 | Exact program | Generated / distinct in each standalone exhaustive pass |
@@ -7111,11 +7121,15 @@ is covered by this evidence.
 
 ### Reproduce
 
-Use the existing lockfile-matched everystate 0.4.7 and prebuilt pinned
-React production artifacts.
+The replay used everystate 0.4.7 and the pinned React production artifacts.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightMixedIteratorSlices
+react-tla check --only FlightMixedIteratorSlices
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline flight mixed-iterator-slices-source --mode production -- <pinned-.react-dir> \
   <new-report-dir> <native-everystate>
 ```
@@ -7156,14 +7170,14 @@ owes three registrations at the selected yield only.
 The counts in this section describe the original direct-only slice.
 The same commands now include the native extension below.
 
-Use lock-matched offline dependencies and stamp-matched existing
-artifacts.
+```sh
+react-tla check --only FlightMixedCallbacks --only FlightMixedCallbacks.alt
+```
+
+Source checkout only.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightMixedCallbacks --only FlightMixedCallbacks.alt
 pnpm --config.verify-deps-before-run=false --offline flight mixed-callbacks-source --mode production -- <pinned-.react> <new-report-dir>
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 Native everystate 0.4.7 exhausted the four-profile union at 9,894
@@ -7268,9 +7282,14 @@ sample, losing the second reaction is rejected. The 18 direct and 57
 single-adoption traces and their four negative controls still pass.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check \
+react-tla check \
   --only FlightMixedCallbackPair --only FlightMixedCallbackPair.alt \
   --only FlightMixedCallbacks --only FlightMixedCallbacks.alt
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline flight mixed-callbacks-source --mode production -- <pinned-.react> <new-report-dir> --pair
 ```
 

@@ -216,6 +216,48 @@ The compiler and companion builds include the platform build when
 its stamp is missing or stale. Their controls use the public Node
 server wrapper.
 
+## Reproduce the unpatched Flight development build
+
+For the [timing-on probe](../0263-flight-object-stream-development-bound.explainer.md#unpatched-timing-on-build-and-replay),
+use the recorded React commit without patches in isolation. In that source
+directory, with `yarn_cache` set to an isolated copy of the offline cache, run
+
+```sh
+corepack yarn install --offline --production=false --frozen-lockfile --non-interactive --cache-folder "$yarn_cache"
+RELEASE_CHANNEL=experimental node scripts/rollup/build.js react/index,react-dom/index,react.react-server,react-dom.react-server,react-server-dom-webpack-server.node,react-server-dom-webpack-client.node --type=NODE_DEV
+```
+
+## Replay Fabric with Fantom
+
+After `pnpm build react`, run `pnpm build fabric`. In a disposable React
+Native checkout under `TMPDIR` at `react-native.sha`, install the upstream
+dependencies. If the Hermes compiler version is a placeholder, the
+[recorded replay](../0302-fabric-mounting.explainer.md#fabric-replay) used
+`corepack yarn workspace react-native add hermes-compiler@260318099.0.9 --exact`.
+Use an available Android SDK CMake installation if the default is read-only.
+
+```sh
+corepack yarn --cwd packages/react-native-codegen build
+corepack yarn workspace @react-native/fantom build
+```
+
+Restore any tracked manifest or lockfile edits from installation in the
+disposable checkout. The launcher requires a clean tracked tree. From
+react-tla with `rn_source` set to that checkout, capture or recheck a log.
+
+```sh
+pnpm exec node conformance/fabric/run-fabric-fantom.mjs "$rn_source" .react/source > fabric.log
+pnpm exec node conformance/fabric/replay-fabric-trace.mjs fabric.log
+```
+
+## Check altered renderer builds
+
+For [hydration](../0076-hydration.explainer.md), run
+`pnpm build dom reject-matching-hydration-text <absolute-output-directory>`
+then `pnpm exec node tree/l3/dom/hydration-self-test.mjs <output-directory>`.
+For Fizz, pass the same existing output directory to `pnpm build fizz`
+and `pnpm exec node tree/l4/fizz/self-test.mjs`.
+
 ## Build compiler fixtures
 
 With Rust and Cargo on PATH run `pnpm build compiler` after

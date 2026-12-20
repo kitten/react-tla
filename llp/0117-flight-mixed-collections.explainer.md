@@ -416,18 +416,15 @@ records the counted failures.
 
 At bd1b10d8245d, `pnpm flight outline-orders` checks six nested deliveries under R-129. Splitting the nested Set, merging the arrays or swapping the reversed members violates `NestedIdentity`.
 
-Run LLP references, pairing and the abstract mixed model controls on the
+Run the abstract mixed model controls on the
 exact committed snapshot.
 
 ```sh
-pnpm check llp-refs
-pnpm check pairing
 pnpm flight mixed-collections -- "$report_dir"
 ```
 
 For B1–B3 there were no mixed runtime or wire probes. B4 adds the
-separate fixed-word check and public replay. From the repository root
-check the fixed model with `pnpm check --only FlightClosedOutline`.
+separate fixed-word check and public replay. Check the fixed model with `react-tla check --only FlightClosedOutline`.
 The public replay uses the instrumented production build at `d5a96215^`.
 
 `Flight case: closed-outline-source`.
@@ -460,7 +457,7 @@ fresh trees of records, arrays, Blobs, Maps with scalar keys, Sets
 and fulfilled native Promises at any depth. A missing certificate is not evidence of a failed
 round trip or completed-pair difference.
 
-`pnpm check` runs main and alt and the mutant in
+The model checker runs main and alt and the mutant in
 `tree/l4/flight-wire/mixed-collections.mutants.mjs`. It makes the early
 control unconditional in alt and violates `WriterReady`.
 
@@ -514,12 +511,8 @@ scope-wide all-order coverage pass or change to the existing counted failures.
 
 ### Reproduction
 
-Use lock-matched dependencies and stamp-matched offline artifacts.
-
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightClosedOutline --timings
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
+react-tla check --only FlightClosedOutline --timings
 ```
 
 The recorded build uses `d5a96215^`, `9637fccc`. Set

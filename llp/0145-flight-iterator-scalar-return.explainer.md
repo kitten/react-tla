@@ -528,8 +528,7 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Re
    submission and decoded after its writer. The writer-cut witness
    submits the writer with the done row still queued. The split-job
    control submits the writer before the done push.
-   `pnpm check` runs the tree profile with its two mutants. Run the LLP
-   reference and pairing checks listed in LLP 0142. B9 adds the separate bounded production wire and
+   The model checker runs the tree profile with its two mutants. B9 adds the separate bounded production wire and
    controller replay.
 3. **Pinned return evidence for LLPs 0145, 0147 and 0148.** In the
    `9637fccc` archive, with lock-matched dependencies and the instrumented
@@ -701,11 +700,15 @@ malformed input, other authors, renderers or Node pressure schedules.
 
 ### Reproduce
 
-Use lock-matched dependencies, the pinned instrumented production build
-and native everystate 0.4.7.
+The replay used the pinned instrumented production build and native everystate 0.4.7.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightTextYieldSlices
+react-tla check --only FlightTextYieldSlices
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline flight owed-returns -- --text-yield-word <new-report-dir> <native-everystate>
 pnpm --config.verify-deps-before-run=false --offline flight record-yield-slices-source --mode production -- <pinned-.react-dir> <native-everystate> --text-yields
 ```

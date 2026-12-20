@@ -404,14 +404,14 @@ counted failures.
 ## Verification and completion
 
 1. **Finite abstract checks.** Run the configured profiles and the local step universe of B3 with
-   `pnpm check --only FlightInlineDateCompose --only
+   `react-tla check --only FlightInlineDateCompose --only
    FlightInlineDateCompose.alt --only FlightInlineDateStep`, and its
    mutants.
 2. **Regressions.** B4 at the two sizes of the Compose configs.
 3. **Abstract completed cell agreement.** B7, by
-   `pnpm check --only FlightInlineDateObserve` and its three mutants.
+   `react-tla check --only FlightInlineDateObserve` and its three mutants.
 4. **Source correspondence.** B1 uses the audited LLP 0158 B15.
-5. **Bounded delivery.** Run `pnpm check --only FlightInlineDateDelivery
+5. **Bounded delivery.** Run `react-tla check --only FlightInlineDateDelivery
    --only FlightInlineDateDelivery.alt` for B8's abstract checks.
 6. **Gate grading.** Unchanged. No gate row and no pass.
 
@@ -440,11 +440,11 @@ separate. Neither follow-up supplies an arbitrary-size reduction.
   cited lines were read with `git show` at the pin. No build ran.
 - the surplus-read and late-pipe failures are unchanged. No all-order coverage pass is claimed.
 
-| Current equivalent command | Recorded result |
+| Check | Recorded result |
 |---|---|
-| `pnpm check --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --timings` | Exit 0. 3 models and 17 mutants PASS. Partial check by design, not a `pnpm check` pass |
-| `pnpm check llp-refs` | `Checked 919 LLP references across 115 LLPs` |
-| `pnpm check pairing` | `Checked pairing for 761 properties across 115 LLPs` |
+| `react-tla check --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --timings` | Exit 0. 3 models and 17 mutants PASS. Partial check by design |
+| LLP references | `Checked 919 LLP references across 115 LLPs` |
+| Property pairing | `Checked pairing for 761 properties across 115 LLPs` |
 
 State counts, from `pnpm exec tla-ts` on the same modules:
 
@@ -477,7 +477,7 @@ runtime, failure, security or malformed-input case.
 |---|---|
 | `node src/cli/model-check.mjs --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --only FlightInlineDateObserve --timings` | Four models and 20 mutants in this partial check. B7 has 5,250 distinct and 13,489 generated states, and its three controls violate CellObservation |
 | `pnpm flight inline-date-source -- <local-react-checkout>` | 384 local cases at the pin. Six source controls caught: Date takes an ID, scratch leaks, Blob uses the wrong ID, Date does a lookup, Date allocates twice, and Blob wake clobbers an adjacent Date |
-| `node src/reference/verification/check-llp-refs.mjs` and `node src/reference/verification/check-pairing.mjs` | 1,013 references and 828 properties across 129 LLPs |
+| LLP references and property pairing | 1,013 references and 828 properties across 129 LLPs |
 
 | Config | Generated / distinct | Depth | Verdict |
 |---|---:|---:|---|

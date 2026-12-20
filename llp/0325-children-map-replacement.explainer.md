@@ -67,7 +67,7 @@ and state continuity of rewritten trees open.
 
 ## Verification and completion
 
-Run `pnpm check --only ChildrenMapping --only ChildrenMapping.alt --only ChildrenMappingCaller`.
+Run `react-tla check --only ChildrenMapping --only ChildrenMapping.alt --only ChildrenMappingCaller`.
 The primary allows two probes over `same`, `changed`, `group` and
 `omitted`. The alternate allows one probe over `group` and `omitted`.
 

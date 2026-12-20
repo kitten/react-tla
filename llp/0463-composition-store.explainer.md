@@ -268,7 +268,7 @@ On each width-four runtime trace, the checker rejects altered copies
 with an extra row, missing row, repeated read identity, wrong coherent
 values, or reused stale mount rows. These controls alter the proposed
 correspondence and fall under R-405. No React implementation
-divergence was observed. Regenerate the raw traces with the following command.
+divergence was observed. The source checkout records the raw traces with this case.
 
 ```sh
 output=$(mktemp -d)
@@ -444,15 +444,17 @@ two mutants when selecting its profiles.
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-pnpm exec vitest run test/contracts/composition-store.test.mjs
-pnpm check --only StoreCut --only StoreCut.alt --only StoreReplay --only StoreReplay.alt \
+react-tla check --only StoreCut --only StoreCut.alt --only StoreReplay --only StoreReplay.alt \
   --only HydrationOwnership --only HydrationOwnership.alt --workers 1 --timings \
   --timings-json "$output/composition-store-runs.json"
 ```
 
-For the bound ledger, take the four new model rows from the timings
-report. Prefix their config keys with `tree/`, use `verdict: "pass"`
-for status zero, and preserve the actual generated and distinct
-counts. The two existing HydrationOwnership rows are reusable. The
-negative controls are recorded by the model runner as mutations of
-those specific profiles.
+Source checkout only.
+
+```sh
+pnpm exec vitest run test/contracts/composition-store.test.mjs
+```
+
+The timing report distinguishes four store profiles and two reused
+HydrationOwnership profiles. Each negative control names the profile
+it mutates.

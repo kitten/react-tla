@@ -62,9 +62,8 @@ R-274 bounds this extension of the common server profile.
 
 ## Verification and completion
 
-Run `pnpm check --only LegacyHTML`. After
-`pnpm build react`, `pnpm build flight`, `pnpm build fizz` and
-`pnpm build fizz-platforms`, run `pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs -t 'platform (node|browser|edge|bun)'`.
+Run `react-tla check --only LegacyHTML`. In the source checkout run
+`pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs -t 'platform (node|browser|edge|bun)'`.
 The suite requires the current pin builds and Bun on PATH.
 
 <!-- Ruling records -->

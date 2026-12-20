@@ -136,8 +136,7 @@ abort. No allow-list entry.
 
 ## Verification and completion
 
-Run `pnpm flight build` after the pinned React build, then
-`pnpm flight server`. The checker starts a process for each target/mode and
+The pinned server case is `pnpm flight server` in a source checkout. See also `react-tla explain build`. The checker starts a process for each target/mode and
 runs the server and sink together. Writable backpressure and 3-byte feed
 fragments are controlled separately from deferred promise settlement. The
 fixtures exercise delayed attachment, two suspensions in one task,
@@ -149,7 +148,7 @@ before end and replace the prepared and emitted value with the empty
 string. The event alphabet admits that string, but the grey replay
 rejects the preparation step because the public `Offer` guard requires
 the prepared value to be a member of `Values`. Run the four model profiles above individually with
-`pnpm check --only <profile-name-without-.cfg>`.
+`react-tla check --only <profile-name-without-.cfg>`.
 See [conformance evidence](0091-flight-server.explainer.md#server-replay-evidence).
 
 <!-- Ruling records -->

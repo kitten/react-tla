@@ -142,8 +142,8 @@ None added.
 
 ## Verification and completion
 
-From the workspace root, run
-`pnpm check --only EffectsRefs --only EffectsRefs.alt`
+Run
+`react-tla check --only EffectsRefs --only EffectsRefs.alt`
 for both profiles and their mutants. Strict conformance stages
 `TraceEffectsRefs.trace.cfg` with the projected observations. Its
 `NeverAccepted` counterexample witnesses consumption of every step.

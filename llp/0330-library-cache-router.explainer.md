@@ -158,7 +158,7 @@ the caller admit stuttering and impose no fairness. The caller checks
 availability and the replay checks observed drains, so neither supplies
 a progress guarantee.
 
-Run `pnpm check --only CacheRouter.alt` and
+Run `react-tla check --only CacheRouter.alt` and
 `pnpm exec vitest run tree/l5/library-contracts/router.test.mjs` for
 the two-route bound. Both hosts in development and production on
 `bd1b10d8245d` and React 19.3.1 start on route 1. Settle route 2
@@ -174,8 +174,8 @@ route 1 remains visible, clearing pending early, replacing the retained
 page with fallback or completing on the obsolete route. All four
 invariants have faults checked at this bound.
 
-Follow the [build provenance](0485-reading-evidence.guide.md#build-provenance) for the pinned React
-build, then run `pnpm check libraries` for the profiles, public import check,
+The source suite `pnpm check libraries` uses the [pinned React build](0485-reading-evidence.guide.md#build-provenance)
+for the profiles, public import check,
 mutants and trace matching. To see one raw router word, run the following
 from the repository root.
 

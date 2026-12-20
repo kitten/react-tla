@@ -102,7 +102,7 @@ R-178 isolates the folded-state comparison from prop updates.
 
 ## Verification and completion
 
-Run `pnpm check --only OptimisticPassthrough --only OptimisticPassthrough.alt`.
+Run `react-tla check --only OptimisticPassthrough --only OptimisticPassthrough.alt`.
 
 `OptimisticPassthrough.cfg`: 33 generated, 33 distinct states.
 `OptimisticPassthrough.alt.cfg`: 10 generated, 10 distinct states.

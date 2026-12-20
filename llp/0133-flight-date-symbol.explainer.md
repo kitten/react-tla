@@ -477,10 +477,9 @@ these profiles, other modes, or other observation contracts.
 
 ## Verification and completion
 
-Run `pnpm exec vitest run conformance/flight/cases/residuals/check.test.mjs -t 'flight residual date'` after
-`pnpm build react` and `pnpm build flight`.
+Run `pnpm exec vitest run conformance/flight/cases/residuals/check.test.mjs -t 'flight residual date'` in a checkout with pinned Flight artifacts.
 
-Run `pnpm check --only FlightNonfiniteDate --only FlightNonfiniteDate.alt`
+Run `react-tla check --only FlightNonfiniteDate --only FlightNonfiniteDate.alt`
 and the [Flight residual tests](0262-flight-transport-envelope.explainer.md#verification-and-completion)
 for B8. Each of the twelve observations per build and mode must conform
 to the TLA+ placement model. Replacing a nested null with a Date is
@@ -492,7 +491,7 @@ At bd1b10d8245d, `pnpm flight date-keys` checks eight deliveries under R-129. Me
 Run the bounded model profiles together:
 
 ```sh
-pnpm check --only l4/flight-wire/FlightOrdinaryDateSymbol.cfg \
+react-tla check --only l4/flight-wire/FlightOrdinaryDateSymbol.cfg \
   --only l4/flight-wire/FlightOrdinaryDateSymbol.alt.cfg \
   --only l4/flight-wire/FlightOrdinaryProfiles.cfg \
   --only l4/flight-wire/FlightDateSymbolRow.cfg
@@ -502,9 +501,7 @@ The B5–B7 evidence reports give the witness and replay commands. The
 B6 and B7 public runners require the historical
 artifact manifest ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`)
 for React `f732f2ad70f3`. Evidence revision `d5a96215^`. The runners stop before capture if the repository pin and
-manifest disagree. Audit the cited React blobs and run static LLP
-reference and pairing checks on the scoped repository archive. The
-[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
+manifest disagree. The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 records the remaining producer, decoder, round-trip and renderer work.
 
 <!-- Ruling records -->

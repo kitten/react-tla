@@ -377,7 +377,7 @@ first target publication. A separate assertion verifies the build
 stamp against the selected pin.
 
 
-Run `pnpm check --only CompositionResource --only CompositionResource.alt --workers 1 --timings`
+Run `react-tla check --only CompositionResource --only CompositionResource.alt --workers 1 --timings`
 and `pnpm exec vitest run test/contracts/composition-resource.test.mjs`.
 Use `--timings-json` with a temporary output path to capture the solver
 counts. Everystate 0.4.7 completed both profiles with an empty state queue.
@@ -387,7 +387,7 @@ counts. Everystate 0.4.7 completed both profiles with an empty state queue.
 | [CompositionResource.cfg](../tree/l2/composition-resource/CompositionResource.cfg) | 43,147 | 15,133 | 15 |
 | [CompositionResource.alt.cfg](../tree/l2/composition-resource/CompositionResource.alt.cfg) | 10,245 | 4,801 | 15 |
 
-Record both passing config rows under R-398 for the nine paired properties
+R-398 covers both passing configurations for the nine paired properties
 B1 to B9. The same fifteen source mutations fail in each profile, including
 a stale wake that removes a current blocker, an invented handler, a fault
 write into the primary frame, a dropped store interruption, retention of a

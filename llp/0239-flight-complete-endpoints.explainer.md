@@ -130,8 +130,6 @@ per endpoint. Capture digests include diagnostic source locations and time and
 are not golden values.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline run check llp-refs
-pnpm --config.verify-deps-before-run=false --offline run check pairing
 pnpm --config.verify-deps-before-run=false --offline flight split-greeting -- "$report_dir"
 pnpm --config.verify-deps-before-run=false --offline flight complete-endpoints-source --mode development -- "$artifact_dir"
 ```

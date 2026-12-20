@@ -236,8 +236,8 @@ the notice in the audit regressions.
 
 MODEL-CORRECTION in the lookup test budget. The full index sweep hit Vitest's
 five-second limit under parallel suite load at 5,018 ms. The isolated
-sweep passed in 711 ms with the same inputs. Give this sweep the
-20-second budget used for the pairing index test. All operator, premise
+sweep passed in 711 ms with the same inputs. The sweep now has the
+same 20-second budget as the pairing index test. All operator, premise
 and alias assertions still run.
 
 MODEL-CORRECTION in counting compositions by distinct transitive contracts

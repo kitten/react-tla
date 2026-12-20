@@ -96,7 +96,7 @@ production spread failure in [R-236](0410-element-inputs.explainer.md#r-236).
 
 ## Verification and completion
 
-Run `pnpm check --only ElementRecord --only ElementRecord.alt --only ElementRecordCaller`.
+Run `react-tla check --only ElementRecord --only ElementRecord.alt --only ElementRecordCaller`.
 The primary permits two probes over the seven shapes. The alternate
 allows one probe over `jsxKey`, `cloneNullRef` and `ordinary`.
 
@@ -121,8 +121,6 @@ disables the replay transition.
 
 R-147's historical main run uses the evidence revision in
 [LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion).
-
-The current `pnpm build react` already includes these entries.
 
 <!-- Ruling records -->
 

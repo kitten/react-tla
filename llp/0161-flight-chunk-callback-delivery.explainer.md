@@ -2377,6 +2377,5 @@ requirement is not met. No cutoff and no proof reuse.
 At bd1b10d8245d, `pnpm flight mixed-callbacks` checks both builds. Early root, early child and lost registration violate `HolderWake`. These are R-129 observations.
 
 1. **Source explanation.** B2–B11 and B13–B29 with the cited lines and LLPs.
-2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing` on
-   the exact committed archive. The mixed replay above covers B30 only.
+2. **Checks.** The mixed replay above covers B30 only.
 3. **Gate grading.** Unchanged.

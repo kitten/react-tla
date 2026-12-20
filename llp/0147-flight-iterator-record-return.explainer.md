@@ -349,8 +349,7 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Lo
 
 1. **Source explanation.** B2–B7 with the cited lines and LLPs 0107, 0126, 0141,
    0143, 0145 and 0146.
-2. **Regressions.** The LLP 0146 check script and the LLP reference and
-   pairing checks listed in LLP 0142. B9 adds the bounded production
+2. **Regressions.** The LLP 0146 check script. B9 adds the bounded production
    wire and controller replay.
 3. **Gate grading.** Unchanged.
 

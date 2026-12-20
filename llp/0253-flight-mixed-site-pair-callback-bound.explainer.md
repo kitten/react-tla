@@ -110,7 +110,7 @@ pinned replay. At evidence commit `4990f804`, use the direct launchers:
 `Flight case: mixed-site-pairs-tla`, `Flight case: mixed-site-pairs`, `Flight case: mixed-site-pairs-source`.
 
 Use Everystate 0.4.7 and a `.react` directory stamped
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Run LLP reference and pairing checks with the model.
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
 ### Replay at `9637fccc`
 

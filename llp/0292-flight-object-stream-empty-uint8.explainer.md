@@ -122,10 +122,8 @@ end, offset 4367 in production and 4387 in development. The later Blob
 outline wakes the live head read. The live head is unsettled at both
 the comma and C checkpoints. These are archived observations.
 
-Run `pnpm check --only FlightObjectStreamEmptyUint8 --workers 1`
+Run `react-tla check --only FlightObjectStreamEmptyUint8 --workers 1`
 with lock-matched Everystate 0.4.7. The model explored 221 reachable
 states. The named controls detected comma dispatch, trigger consumption,
 duplicate registration, head overtaking, done before drain and removal of
-fair progress. Four exclusion controls witnessed completed runs. Run
-`pnpm check llp-refs` and `pnpm check pairing`
-for the references.
+fair progress. Four exclusion controls witnessed completed runs.

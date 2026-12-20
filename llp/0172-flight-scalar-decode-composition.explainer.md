@@ -329,10 +329,10 @@ The existing rules for cutoff argument and all-order coverage apply. This LLP ad
 Run:
 
 ```sh
-pnpm check --only FlightScalarDecodeCompose
+react-tla check --only FlightScalarDecodeCompose
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 The first command runs the B3 step check in its configured local
 universe and the 14 mutants. B4 explains the open wider projection. B1, D1, W0, O1, P7, P8 and the producer-step

@@ -61,9 +61,9 @@ Evidence review.
 
 ## Verification and completion
 
-Run `pnpm build compiler` after building React to enable the workspace replays.
+The checkout replays require the pinned compiler build.
 
-Run `pnpm check --only CompilerLint` and
+Run `react-tla check --only CompilerLint` and
 `pnpm exec vitest run tree/l3/compiler-lint/compiler-lint.test.mjs`.
 Mutants downgrade the compiler diagnostic and omit the dependency warning.
 Each violates its named property. Each source and mode accepts two traces

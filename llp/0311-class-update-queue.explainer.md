@@ -149,7 +149,7 @@ The finite profiles and limitations are recorded in R-130.
 
 ## Verification and completion
 
-Run `pnpm check --only ClassQueue --only ClassQueue.alt --only ClassQueueCaller`.
+Run `react-tla check --only ClassQueue --only ClassQueue.alt --only ClassQueueCaller`.
 
 - `ClassQueue.cfg` admits three requests with merge, append and force,
   argument `1` and props step `2`. `ClassQueue.alt.cfg` admits two requests
@@ -170,7 +170,7 @@ Run `pnpm check --only ClassQueue --only ClassQueue.alt --only ClassQueueCaller`
   exploration through `Next`. Explicit submits use caller arguments.
   All three configs disable deadlock checking and add no fairness.
 
-After `pnpm build react`, run
+The pinned checkout replay is
 `NODE_ENV=development pnpm exec node tree/l2/class-reconciler/conformance.mjs queue-and-composition main development mutation`.
 The runner also accepts `release`, `production` (matching `NODE_ENV`)
 and `persistence`. The six shared words check rebase, interruption,

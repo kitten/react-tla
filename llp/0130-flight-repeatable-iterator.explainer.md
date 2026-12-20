@@ -1444,7 +1444,5 @@ includes the zero-item baseline and the three targeted reachability
 controls. The wire and application observations in B6–B8 refer to
 the archived production pin `f732f2ad70f3`.
 
-B12–B17 are a source explanation only. Run the LLP reference and
-pairing checks on the exact committed archive, and seal that archive,
-the scoped pinned React source and the check logs. No runtime, wire,
+B12–B17 are a source explanation only. No runtime, wire,
 boundary or model probe, build or gate is part of them.

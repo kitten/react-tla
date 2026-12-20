@@ -1786,6 +1786,5 @@ Keep three results apart.
 
 1. **Checked abstract rules.** B14 checks the four fixed layouts only.
 2. **Source correspondence.** B2–B8 and B10–B13 with the cited source lines and
-   family LLPs. Run `pnpm check llp-refs` and `pnpm check pairing` on
-   the exact committed archive. B14 adds a current replay for the named layouts.
+   family LLPs. B14 adds a current replay for the named layouts.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

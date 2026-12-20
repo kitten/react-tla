@@ -88,9 +88,9 @@ the export difference.
 
 The workspace replay is `pnpm exec vitest run tree/l3/browser-host/browser.test.mjs -t animations`.
 
-Run `pnpm check --only AnimatedHost --only AnimatedHost.alt` and
+Run `react-tla check --only AnimatedHost --only AnimatedHost.alt` and
 `pnpm exec node tree/l3/animated-host/animations.mjs` with the
-[browser setup](0416-fragment-browser.explainer.md#verification-and-completion).
+[browser replay](0416-fragment-browser.explainer.md#verification-and-completion).
 The four public runs use development and production at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1.
 

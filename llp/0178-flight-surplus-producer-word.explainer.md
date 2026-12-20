@@ -323,11 +323,6 @@ All-order coverage qualified pass.
 
 At bd1b10d8245d, `pnpm flight surplus-source` checks 120 paired replays. An oversized first submission, missed drain and reversed dispatch violate `SentPrefix`. These are R-129 observations.
 
-```sh
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
-```
-
 1. **Proof.** The archived tla-ts 0.0.20 run discharged all 259 obligations of `FlightSurplusWordProof`, with no missing or omitted
    proof (2026-12-10). tla-ts 0.0.10, the former pin, gave the same
    result.

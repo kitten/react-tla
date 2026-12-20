@@ -82,7 +82,7 @@ bound. DevTools is optional within the optional DevTools scope.
 ## Verification and completion
 
 ```sh
-pnpm check --only ProfilerCommit --only ProfilerCommit.alt --only ProfilerCommitCaller
+react-tla check --only ProfilerCommit --only ProfilerCommit.alt --only ProfilerCommitCaller
 NODE_ENV=development node kit/replay/core-api.mjs profiler main development mutation
 ```
 

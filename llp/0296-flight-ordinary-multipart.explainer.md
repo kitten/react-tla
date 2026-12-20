@@ -80,8 +80,13 @@ and loaded production bundles, including the React and React DOM server
 peers, against the release artifact record ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/release.json`).
 
 ```sh
+react-tla check --only FlightOrdinaryMultipart --workers 1
+```
+
+Source checkout only.
+
+```sh
 pnpm flight ordinary-multipart --mode production -- "$artifacts"
-pnpm check --only FlightOrdinaryMultipart --workers 1
 ```
 
 Node 24.22.3 on Darwin arm64 completed the round trip. Everystate 0.4.7

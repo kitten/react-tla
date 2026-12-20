@@ -271,14 +271,14 @@ The existing rules for cutoff argument and all-order coverage apply. This LLP ad
 Run:
 
 ```sh
-pnpm check --only FlightRefRelease \
+react-tla check --only FlightRefRelease \
   --only ref-release-reverse-wake --only ref-release-bulk-decrement \
   --only ref-release-at-one --only ref-release-skips-last-slot \
   --only ref-release-empty-key-ignores-null-test \
   --only ref-release-no-empty-key-update
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 B3 is checked for the configured projection. B1 and P1–P5 supply
 source explanations and premises. B4 remains a proposed reduction. B5 stays open. No coverage unit closes.

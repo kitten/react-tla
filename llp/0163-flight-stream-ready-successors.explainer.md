@@ -618,13 +618,16 @@ a final tree under decoded convergence.
 
 At bd1b10d8245d, `pnpm flight waiting-head` checks 60 schedules. An early grant, wrong successor at either size and missing terminal violate `WaitOrder`. These are R-129 observations.
 
-Run `pnpm check llp-refs` and `pnpm check pairing` on the exact
-snapshot. B8 is registered in the shared model and mutant discovery
-through its config and mutant list. With the lock-matched local tools
-and matching artifacts for the checkout's React revision, run:
+B8 is registered in the shared model and mutant discovery
+through its config and mutant list.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --jobs 4 --workers 1
+react-tla check --only FlightObjectStream --jobs 4 --workers 1
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 tree/l4/flight-wire/FlightObjectStream.tla
 pnpm flight object-stream-witnesses -- <new-report-directory>
 pnpm flight object-stream-delivery --mode production -- <pinned-.react-directory>

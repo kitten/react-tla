@@ -400,7 +400,7 @@ after the empty rows.
 [LLP 0149](0149-flight-iterator-record-long-fields.explainer.md) B9 and
 [LLP 0150](0150-flight-iterator-record-yield.explainer.md) B9 list the
 profiles, witnesses and controls that the script adds for their
-blocks, and the alternate cfg that `pnpm check` runs. [LLP 0151](0151-flight-iterator-record-yields.explainer.md) B9
+blocks, and the alternate cfg that the model suite runs. [LLP 0151](0151-flight-iterator-record-yields.explainer.md) B9
 lists `FlightPublicationBlocks`, which checks several blocks in one
 word, and its own script. Its blocks are derived from an authored item
 sequence, and its B11 checks a refinement to its certificate model.
@@ -432,6 +432,6 @@ iterator return and yield LLPs.
    ```
 
  Evidence revision `9637fccc` for `Flight case: publication-block`.
-   `pnpm check` runs the main and alternate profiles with six mutants.
-   Run the LLP reference and pairing checks listed in LLP 0142.
+   The model checker runs the main and alternate profiles with six mutants.
+
 3. **Gate grading.** Unchanged.

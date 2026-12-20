@@ -159,8 +159,6 @@ hidden steps.
 pnpm --offline --config.verify-deps-before-run=false flight dense-promise -- <new-model-report-dir> <native-everystate>
 pnpm --offline --config.verify-deps-before-run=false flight dense-promise-source --mode production -- <stamped-.react-dir> \
   <new-source-report-dir> <native-everystate>
-pnpm --offline --config.verify-deps-before-run=false check llp-refs
-pnpm --offline --config.verify-deps-before-run=false check pairing
 ```
 
 Both safety and liveness exhausted 3,772 generated and 414 distinct

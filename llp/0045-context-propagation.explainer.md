@@ -154,8 +154,8 @@ None.
 
 ## Verification and completion
 
-From the workspace root, run
-`pnpm check --only ContextPropagation --only ContextPropagation.alt`
+Run
+`react-tla check --only ContextPropagation --only ContextPropagation.alt`
 for both profiles and their mutants. Strict conformance stages
 `TraceContextPropagation.trace.cfg` with projected host steps and checks
 that a `NeverAccepted` counterexample consumes the full sequence.

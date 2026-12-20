@@ -99,7 +99,7 @@ defaults and the values of other keys are outside this projection.
 
 ## Verification and completion
 
-Run `pnpm check --workers 1 --only FabricProp --only FabricProp.alt --only FabricPropCaller`.
+Run `react-tla check --workers 1 --only FabricProp --only FabricProp.alt --only FabricPropCaller`.
 The primary starts at `red` with values `red`, `blue` and reset and
 four budget units. Write blue, prepare and discard reset, then prepare
 an omission and publish to exercise the changed holder. To distinguish

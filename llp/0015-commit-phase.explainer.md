@@ -214,11 +214,10 @@ This leaf may observe the gap between mutation and layout before the commit fini
 
 Replay `fixtures.json` through `drive.mjs`. Check `CommitPhase`,
 `CommitPhaseContractChecked`, `CommitPhaseRefinement`, and `TraceCommitPhase`
-with TLC. `pnpm exec node tree/l0/commit-phase/checks.mjs` runs the fixture replay,
+with TLC. `node node_modules/react-tla/tree/l0/commit-phase/checks.mjs` runs the fixture replay,
 both contract bounds, and negative host traces. It checks that replacing
 the wrapper guard with `commits < 2` passes the primary config but violates
-`CommitBoundRespected` in the alternate config. Also run
-`pnpm check pairing` and `pnpm check llp-refs`.
+`CommitBoundRespected` in the alternate config.
 
 The host trace is
 checked by `HostCommit`:

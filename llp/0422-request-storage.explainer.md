@@ -81,9 +81,7 @@ R-276 bounds the cases. R-277 records the private surface and R-278 the retry co
 
 ## Verification and completion
 
-Run `pnpm check --only RequestStorage --only PrivateFizz`. After
-`pnpm build react`, `pnpm build flight`, `pnpm build fizz` and
-`pnpm build fizz-platforms`, choose the matching replay.
+Run `react-tla check --only RequestStorage --only PrivateFizz`. Choose the matching source checkout replay.
 
 - B1 — `pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs -t 'platform'`
 - B2, B3 — `pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs -t 'private fb'`

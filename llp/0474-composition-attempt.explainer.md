@@ -358,9 +358,14 @@ Run both profiles of each module and keep the timing and state records.
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-pnpm check --only CompositionAttempt --only CompositionAttempt.alt \
+react-tla check --only CompositionAttempt --only CompositionAttempt.alt \
   --only CompositionReplay --only CompositionReplay.alt \
   --timings-json "$output/composition-replay.json"
+```
+
+Source checkout only.
+
+```sh
 pnpm test test/contracts/composition-attempt.test.mjs
 ```
 

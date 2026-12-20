@@ -129,8 +129,8 @@ on everystate 0.4.7. Deadlock checking is disabled. The specs admit
 stuttering and impose no fairness, so availability in B3 does not require
 a drain ever to occur. The exploration counts supply no cutoff.
 
-Follow the [build provenance](0485-reading-evidence.guide.md#build-provenance) for the pinned React
-build, then run `pnpm check libraries` for the profiles, public import check,
+The source suite `pnpm check libraries` uses the [pinned React build](0485-reading-evidence.guide.md#build-provenance)
+for the profiles, public import check,
 mutants and trace matching. To see the raw selector word for one mode and
 host, run the following from the repository root.
 

@@ -352,13 +352,11 @@ remain separate obligations.
 
 ## Verification and completion
 
-Verify references, pairing and the existing abstract resource checks
-on an isolated committed snapshot. These checks do not execute React,
+The abstract resource checks do not execute React,
 infer Node hook behavior from traces or establish general runtime
 correspondence. The prior LLP 0113 evidence manifest SHA-256 is
 `c164940003e99928fa94de818743954d702d72f1e52afe845f6a11bcdb21390e`.
-For B5, run the reference and pairing checks on the exact committed
-archive and seal it with the check logs. The preceding LLP 0126
+For B5, the preceding LLP 0126
 evidence manifest is verified separately and not bundled. Its
 SHA256SUMS digest is
 `77fc310f127677152a47fd7eef06665763f615a3568d17e668409d0c635c58a2`.

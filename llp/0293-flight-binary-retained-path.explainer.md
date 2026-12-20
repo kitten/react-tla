@@ -146,8 +146,7 @@ requires React `f732f2ad70f3`. Evidence revision `d5a96215^`.
 `Flight case: binary-retained-path`.
 
 The current `binary-retained-path` launcher stops before capture when
-the repository pin and manifest disagree. Run the static checks from
-the current checkout with `pnpm check llp-refs` and `pnpm check pairing`.
+the repository pin and manifest disagree.
 
 Node v24.22.3 on Darwin arm64 matched the 93-byte word and completed
 285 stock replays and three instrumented replays.

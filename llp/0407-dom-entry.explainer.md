@@ -126,7 +126,7 @@ build and fork differences.
 
 ## Verification and completion
 
-Run `pnpm check --only DOMEntry` and
+Run `react-tla check --only DOMEntry` and
 `pnpm exec vitest run tree/l3/dom-entry/conformance.test.mjs -t 'DOM entry'`.
 The pin is `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. Both development
 and production run on the pin and the published React 19.3.1 client.

@@ -316,14 +316,12 @@ terminal publication. It preserves the safety checks but fails the sole
 temporal property, `FixtureDrains`. The adapter's copied-alias control
 fails the grant check even though the payload is unchanged.
 
-`pnpm check` runs main and alt for both ordered sequence modules and
+The model checker runs main and alt for both ordered sequence modules and
 the controls in `tree/l4/ordered-sequence/ordered-sequence.mutants.mjs`.
 They make each
 failing focused fault unconditional. The passing agreement control runs
 only in the focused checker. An added adapter control withholds the
-terminal and fails `AdapterDrains`. Run
-`pnpm check llp-refs`, `pnpm check pairing` and
-`pnpm exec vitest run test/reference/pairing.test.mjs` on the exact snapshot.
+terminal and fails `AdapterDrains`.
 
 Replay B8's model with a fresh report directory. The standalone driver
 runs main, alt and zero and checks four safety counterexamples. The

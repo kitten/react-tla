@@ -389,12 +389,11 @@ Keep three results apart.
 
    The script runs the three profiles, the step check of B6, the
    witnesses, the fault controls, the reduction controls and the benign
-   action mutant with its control. `pnpm check` runs the main and alt
+   action mutant with its control. The model checker runs the main and alt
    profiles, the step check and the repository mutants. B3 and B4 are checked at the configured profiles, including the finite local step universe in B6.
 2. **Finite regression.** B5 at the three profiles. It has no
    cutoff argument.
 3. **Source transfer.** Open. B1 and B2 with the cited LLPs and
-   indexed lines are prose premises, and no run checks them. Run
-   `pnpm check llp-refs` and `pnpm check pairing`. No refinement
+   indexed lines are prose premises, and no run checks them. No refinement
    relates the pinned source to the model. Each family still needs its
    own shape and order argument. All-order coverage stays unmet.

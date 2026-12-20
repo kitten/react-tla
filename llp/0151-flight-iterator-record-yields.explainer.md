@@ -452,7 +452,7 @@ evidence covers only the recorded profiles. A broader checked claim
 needs a cutoff, and finite acceptance without one needs an explicit
 checked-bound ruling for that bound.
 
-**Finite regressions.** `pnpm check` runs the tree cfgs of three models:
+**Finite regressions.** The model checker runs the tree cfgs of three models:
 
 - `FlightPublicationBlocks` extends the loop model of LLP 0143 B8 with
   several blocks. A cfg authors only the item sequence, as `NItems` and
@@ -515,7 +515,7 @@ invariants of B11. The tree, the adjacent and the three profiles check
 `YieldFair` and `YDrained` of B11, with two controls that must fail
 each. The five certificate profiles of the script with fairness
 (`cert-main` to `cert-wide`) also check `Drained` and `Reservation`. The
-certificate tree cfg in `pnpm check` checks `Completes` and not
+certificate tree cfg in the model suite checks `Completes` and not
 `Drained`. The script also runs the profiles, witnesses, controls and
 mutants of B12 and B13.
 
@@ -1258,7 +1258,7 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Bo
    pnpm flight yield-induction -- <new report dir>
    ```
 
-   `pnpm check` runs the three induction tree cfgs with their
+   The model checker runs the three induction tree cfgs with their
    thirty-four mutants. Evidence revision `9637fccc` for `Flight case: yield-induction`, `Flight case: record-yield-bound`. `Flight case: iterator-callbacks`, `Flight case: iterator-callbacks-source`. The source launcher needs `NODE_ENV=production` and
    the matching React artifacts described in the callback evidence.
    The induction and finite verification transport verdicts are model checks. The

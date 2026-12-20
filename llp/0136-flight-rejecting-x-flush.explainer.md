@@ -437,14 +437,13 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks ten production schedules. C
  Evidence revision `7af62e67` for `Flight case: rejecting-x-flush`.
 
    The script runs main, alt and zero, two witnesses and five fault
-   controls. `pnpm check` runs the repository mutants. A pass shows only
+   controls. The model checker runs the repository mutants. A pass shows only
    that the finite profiles satisfy the rules.
    [LLP 0139](0139-flight-rejecting-x-induction.explainer.md) describes
    `OwedMatchesClient`, `Storage` and `ObservationLaw` as proposed
    extensions to larger finite sizes. [LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) describes
    complete receipt under fairness premises.
 2. **Source correspondence.** B2–B6 with the cited lines and LLP 0137.
-   No model run checks it. Run `pnpm check llp-refs` and `pnpm check pairing` in
-   this checkout.
+   No model run checks it.
 3. **Gate grading.** Unchanged. The classification adds no pass or
    fail.

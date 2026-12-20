@@ -221,14 +221,14 @@ A bounded pass does not establish all arrival orders. The
 
 At bd1b10d8245d, `pnpm flight development-source` checks both switches. Missing and duplicated calls violate `ReplayCalls`. These are R-129 observations.
 
-Check references, pairing, ordinary abstract resource accounting,
+Check ordinary abstract resource accounting,
 the development resource and sideband models, and the replay controls on an isolated
 committed archive. No React or transport harness is run. Prior LLP
 0114 evidence manifest SHA-256 is
 `7b6a52cea8ad866653ccea0a806d032cb197d45789d6cac5f504671ffccdb504`.
 
 To check the ordinary profiles and registered controls in the current
-tree, run `pnpm check --only FlightWarningReplay --only FlightWarningReplay.alt`.
+tree, run `react-tla check --only FlightWarningReplay --only FlightWarningReplay.alt`.
 Run the zero profile explicitly with Everystate 0.4.7:
 
 ```sh

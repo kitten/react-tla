@@ -175,7 +175,7 @@ and the root schedule fixtures in @ref LLP 0013#b6.
 Run the four configured boundary searches and their named mutants with:
 
 ```sh
-pnpm check --only QueueClassRefinement --only LaneSelection --only LaneSelection.alt --only ScheduleBoundary
+react-tla check --only QueueClassRefinement --only LaneSelection --only LaneSelection.alt --only ScheduleBoundary
 ```
 
 - `QueueClassRefinement.cfg` sets `MaxCalls = 5` and `MaxId = 3`, so at most

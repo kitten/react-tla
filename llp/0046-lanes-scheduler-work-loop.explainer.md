@@ -176,7 +176,7 @@ remains suspended. The ruling adds no gate allowance.
 1. Verify the lane, Scheduler, concurrent-updates and render/commit child refinements.
 2. Check journal/capture agreement, deadline/yield behavior and child transitions.
 3. Check projection to the public offer/receipt contract.
-4. Run `pnpm check --only LanesSchedulerWorkLoop --only LanesSchedulerWorkLoop.alt`
+4. Run `react-tla check --only LanesSchedulerWorkLoop --only LanesSchedulerWorkLoop.alt`
    with Java TLC 2.19 for INV-ATOMIC, INV-STARVE and the conditional idle guarantee.
 5. Import only the four child contracts, not their full models.
 

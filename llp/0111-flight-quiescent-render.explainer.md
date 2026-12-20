@@ -346,7 +346,7 @@ SHA256 is `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`.
 The prior iterator evidence manifest SHA256 is
 `4d7a9b31a6688471087ab7920e3cb9a13e0bec98494b843fd5a86b336f77c566`.
 
-Run the LLP reference and pairing checks, and the standalone abstract
+Run the standalone abstract
 check with a fresh report directory. That abstract check runs without
 the B6 runtime replay.
 
@@ -356,7 +356,7 @@ pnpm flight quiescent-render -- "$report_dir"
 
 `Flight case: quiescent-render`. The counterexample names `OwedRender`. Both singular and plural temporal diagnostics describe that failure. Evidence revision `3667f2af`.
 
-`pnpm check` runs main and alt and the mutants in
+The model checker runs main and alt and the mutants in
 `tree/l4/flight-wire/quiescent-render.mutants.mjs`. The unfair control
 violates `OwedRender` in alt. The projection control substitutes a
 run-local allocation token for the label and violates `Observations`

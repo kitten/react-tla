@@ -249,7 +249,7 @@ NODE_ENV=development pnpm exec node harness/flight/flight-ordered-completion.mjs
 NODE_ENV=production pnpm exec node harness/flight/flight-ordered-completion.mjs release
 ```
 
-`pnpm check` runs main and alt and the mutant in
+The model checker runs main and alt and the mutant in
 `tree/l4/flight-wire/ordered-completion.mutants.mjs`. It drops weak
 fairness in alt and violates `Drains`. The standalone checker has no
 fairness control.

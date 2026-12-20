@@ -162,7 +162,7 @@ No cutoff or decoded convergence lift is asserted.
 
 ## Verification and completion
 
-Run `pnpm check --only FlightPartialSlot --workers 1`.
+Run `react-tla check --only FlightPartialSlot --workers 1`.
 Everystate 0.4.7 checked 32 initial and 240 reachable states at depth
 7. The targeted model has three safety checks and a temporal service
 check. The named faults replace the early handle at EOF, recreate the

@@ -395,7 +395,7 @@ configured profiles remains open.
 
 The bounded profiles below are `.cfg` files in
 [`tree/l4/flight-wire`](../tree/l4/flight-wire). Use
-`pnpm check --only <profile-name-without-.cfg>` to select one profile.
+`react-tla check --only <profile-name-without-.cfg>` to select one profile.
 
 | Profile | Exact inputs and bounds | Reachable case exercising the rule |
 |---|---|---|
@@ -1614,8 +1614,7 @@ rulings are unchanged.
 
 ## Verification and completion
 
-Run `pnpm flight wire` after `pnpm build react` and
-`pnpm flight build`. The two-branch trace uses zero explorer budget
+The source checkout uses `pnpm flight wire` with the pinned Flight artifacts (see `react-tla explain build`). The two-branch trace uses zero explorer budget
 and the authored label and branch tokens from the fixture. It rejects a
 premature prefix result and a word truncated before end. The wire command
 also runs the concrete constructor, stream, placement and cycle controls.
@@ -2158,7 +2157,7 @@ profile use fresh clients and compare own fields, Map contents, and
 closing identity against the authored graph. Prefix checks use a
 native Promise continuation, not an instrumented chunk callback.
 
-The model and its abstract negative controls run under `pnpm check`.
+The model and its abstract negative controls run in the model suite.
 Neither the bounded checks nor the source argument changes the decoded convergence
 render domain or the existing authored-value projections.
 EOF does not finish outstanding cyclic work.

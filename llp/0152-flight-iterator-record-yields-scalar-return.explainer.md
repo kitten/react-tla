@@ -366,7 +366,7 @@ evidence covers only the recorded profiles. A broader checked claim
 needs a cutoff, and finite acceptance without one needs an explicit
 checked-bound ruling for that bound.
 
-**Finite regressions.** `pnpm check` runs the tree cfgs of two models:
+**Finite regressions.** The model checker runs the tree cfgs of two models:
 
 - `FlightReturnCertificate`: an empty text, a record with two fields,
   an empty text and a record with one field, so `U = 5`. It checks
@@ -553,7 +553,7 @@ outstanding. `STerminates` is
 transport alone. B14 gives a prose argument for both properties and their concrete
 counterparts across the admitted profiles.
 
-**Checks.** `pnpm check` runs `FlightReturnSplitCertificate.cfg` on the
+**Checks.** The model checker runs `FlightReturnSplitCertificate.cfg` on the
 tree profile of B9 (`U = 5`) with the five invariants, `SListenerLaw`
 and `STerminates` under the three obligations: 14,933 distinct states.
 It runs `FlightReturnSplitDemand.cfg` on the tree profile of the
@@ -693,15 +693,15 @@ a pending record cell or a pending terminal cell, at the row of the
 cell, and each initializes it exactly when it has the flag.
 
 **Auxiliary invariants are needed.** The five split invariants alone
-are not inductive. `pnpm check` drops each of A2, A3, A4 and the bound
+are not inductive. The model checker drops each of A2, A3, A4 and the bound
 of A6 in turn from the step check, and `SInd` then fails after one
 step. A5 is used in `SAttach`. The script drops A5 on two records of one
 field each (`NItems = 2`, `Recs = {101, 201}`). From 1,010,960 initial
 states the step check finds a resolved record cell with the wrong refs
 that a `then` initializes with `bad` set, so `SDefsReady` fails. This
-control is not in `pnpm check`.
+control is outside the model suite.
 
-**Checks.** `pnpm check` runs `FlightReturnSplitInduction.cfg`: three
+**Checks.** The model checker runs `FlightReturnSplitInduction.cfg`: three
 items, a record with one field, a text and a record with two fields. It
 checks `SInd` and `SIndListenerLaw` on one step from 25,908 initial
 states. Two faults fail `SIndListenerLaw` on the step: a close that
@@ -810,7 +810,7 @@ resolved terminal cell both run `Settle` and change no object and no
 certificate action on the image before the step. The converse does not
 hold, so B13 gives no fairness of the image.
 
-**Checks.** `pnpm check` runs `FlightReturnSplitRelation.cfg`: `SRel`
+**Checks.** The model checker runs `FlightReturnSplitRelation.cfg`: `SRel`
 on the 13,748 reachable states of the tree profile, with one fault, an
 entry loop that moves one chunk of a pair (`SRel`). The script runs
 `SRel` on six profiles. No one-step check from arbitrary `SRel` states
@@ -1016,12 +1016,10 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Dr
    pnpm flight return-split -- <new report dir>
    ```
 
-   `pnpm check` runs the two tree cfgs with their thirteen mutants, the
+   The model checker runs the two tree cfgs with their thirteen mutants, the
    two split cfgs of B11 with their eighteen faults, the induction cfg
    of B12 with its four controls and two listener faults, and the
-   relation cfg of B13 with its one fault. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. The pinned production replay of LLP 0155 B18
+   relation cfg of B13 with its one fault. The pinned production replay of LLP 0155 B18
    uses archive `b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4`,
    whose runbook records the commands for React `f732f2ad70f3`.
 3. **Gate grading.** Unchanged.
@@ -1172,12 +1170,16 @@ host pressure schedule, or other author or renderer is certified.
 
 ### Reproduce
 
-Use prebuilt pinned React artifacts and everystate 0.4.7. Run the
-normal-suite slice check and its registered controls, the normalized
-word check, and the pinned source replay.
+The slice check and its controls used everystate 0.4.7. The normalized
+word check and source replay used the pinned React artifacts.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightRecordYieldSlices
+react-tla check --only FlightRecordYieldSlices
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline flight owed-returns -- --record-yield-word <new-report-dir> <native-everystate>
 pnpm --config.verify-deps-before-run=false --offline flight record-yield-slices-source --mode production -- <pinned-.react-dir> <native-everystate>
 ```

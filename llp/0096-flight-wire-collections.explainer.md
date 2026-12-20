@@ -320,7 +320,7 @@ list induction or from the bounded tests.
 
 The `wire-collections` launcher runs main, alt and the manual
 zero-count profile, plus the four fault controls above.
-`pnpm check` runs main and alt and the registered mutant in
+The model checker runs main and alt and the registered mutant in
 `tree/l4/flight-wire/wire-collections.mutants.mjs`. It makes the reverse
 control unconditional in alt and violates `CollectionRoundTrip`.
 

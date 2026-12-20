@@ -341,12 +341,10 @@ made. The surplus-read and late-pipe failures stay the two counted failures.
 ## Verification and completion
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only l4/flight-wire/FlightDefinitionPublication.cfg
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
+react-tla check --only l4/flight-wire/FlightDefinitionPublication.cfg
 ```
 
 The first command runs the model and the five mutants. It is a partial
-check, not a `pnpm check` pass. Completion of the matrix premise needs
+check, limited to the selected profiles. Completion of the matrix premise needs
 the other configurations and roles of B6 and a checked link from the
 JavaScript to the operators.

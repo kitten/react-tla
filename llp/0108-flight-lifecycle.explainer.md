@@ -800,7 +800,7 @@ out-of-order delivery, premature close, draining discarded data,
 removing Serve fairness, EOF applying local effects and a producer
 error returning done. The controls mutate the abstract relation only.
 
-`pnpm check` runs main and alt and the seven mutants in the
+The model checker runs main and alt and the seven mutants in the
 [lifecycle registry](../tree/l4/flight-lifecycle/flight-lifecycle.mutants.mjs).
 The registry enables foreign ownership, LIFO delivery and error-as-done
 unconditionally to check `Owned`, `Delivered` and `Observed`.
@@ -841,7 +841,6 @@ only through public APIs. The pin uses the existing Flight build
 without enabling instrumentation. No TLA properties or bounds change.
 
 B7 is a source argument, with no new TLA model or explicit configuration.
-Its static checks are `pnpm check llp-refs` and `pnpm check pairing`.
 It reuses the twelve ordinary public outcomes at
 `ccebfbf387bb00a5011283fdaf2939488705ed4c` (manifest SHA-256
 `32a01396b3ded37805f3132bf5e1a3466c36c443e63276736117511754531e07`).
@@ -863,8 +862,7 @@ Those eight public cases cover late-open and late-closed demand at the
 mixed pre-pipe cut in the four builds. They do not measure task state
 or independently verify the attached or settled-before-retry cuts.
 
-B10 is a pinned-source explanation. Its static checks are LLP references and
-pairing on the exact committed archive. No explicit configuration model, profile or control
+B10 is a pinned-source explanation. No explicit configuration model, profile or control
 changes and no new runtime, wire or boundary observations. All-order coverage still has
 no qualified pass.
 

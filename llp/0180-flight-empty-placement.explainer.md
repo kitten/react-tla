@@ -588,13 +588,11 @@ the successor each fail PassAgreement. Swapping either owner fails
 OwnerAgreement. This trace check is separate from the archived runs below.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only l4/flight-wire/FlightEmptyPlacement.cfg
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
+react-tla check --only l4/flight-wire/FlightEmptyPlacement.cfg
 ```
 
 The first command runs the model and the nine mutants.
-It is a partial check, not a `pnpm check` pass. Completion of the
+It is a partial check, limited to the selected profiles. Completion of the
 matrix premise needs a checked link from the JavaScript to the
 operators, the other configurations of B6, and the success and
 transport premises.
@@ -609,14 +607,18 @@ The same ranges select different statements at the newer pin.
 The separate proof run remains historical beyond the checked profiles.
 
 
-For B8, use the local pinned React build (with matching `built.sha`)
-and everystate 0.4.7:
+B8 used everystate 0.4.7 and the pinned React build with matching `built.sha`.
+
+```sh
+react-tla check \
+  --only l4/flight-wire/FlightEmptyItemDemand.cfg \
+  --only l4/flight-wire/FlightEmptyItemDemand.alt.cfg
+```
+
+Source checkout only.
 
 ```sh
 pnpm flight empty-demand
-pnpm --config.verify-deps-before-run=false --offline check \
-  --only l4/flight-wire/FlightEmptyItemDemand.cfg \
-  --only l4/flight-wire/FlightEmptyItemDemand.alt.cfg
 pnpm flight empty-demand-source --mode production -- <local-.react-dir> <everystate>
 ```
 

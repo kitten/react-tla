@@ -468,7 +468,7 @@ evidence covers only the recorded profiles. A broader checked claim
 needs a cutoff, and finite acceptance without one needs an explicit
 checked-bound ruling for that bound.
 
-**Finite regressions.** `pnpm check` runs the tree cfgs of two models:
+**Finite regressions.** The model checker runs the tree cfgs of two models:
 
 - `FlightRecordReturnCertificate`: an empty text, a record with two
   fields, an empty text and a record with one field, and a return with
@@ -671,7 +671,7 @@ and `QSMTransport` state that the concrete obligations map to those of
 the certificate. The models do not deliver callbacks. They state which
 cells are initialized, not when a callback runs.
 
-**Checks.** `pnpm check` runs the split certificate on the tree profile
+**Checks.** The model checker runs the split certificate on the tree profile
 of B9 with the five invariants, `SListenerLaw` and `STerminates` under
 all three obligations, and the concrete split model on the tree profile
 with `QSRefines` and the five `QSM` invariants. Both are run again on
@@ -863,7 +863,7 @@ requires.
 
 **Auxiliary invariants are needed.** The five split invariants alone
 are not inductive. Each of A2, A3, A4 and the bound of A6 is used in
-the steps above. `pnpm check` drops each of them in turn from the step
+the steps above. The model checker drops each of them in turn from the step
 check, and `SInd` then fails after one step. In scratch runs at three
 items with one record of two fields, the first conjunct to fail was
 `SDefsReady` for A2, A3 and A4, and `SCellIdentity` for the bound of
@@ -875,9 +875,9 @@ of one field each and a return of scalar fields only (`NItems = 2`,
 cell with the wrong refs that a `then` initializes with `bad` set,
 after 1,841,268 distinct states. The `record` section of the script
 runs it as
-`split-ind-no-cell-frame`. It is not in `pnpm check`.
+`split-ind-no-cell-frame`. It is outside the model suite.
 
-**Checks.** `pnpm check` runs `FlightRecordReturnSplitInduction.cfg`:
+**Checks.** The model checker runs `FlightRecordReturnSplitInduction.cfg`:
 three items, a record with one field, a text and a record with two
 fields, with one long return field. It checks `SInd` and
 `SIndListenerLaw`, the step rule of `SListenerLaw`, on one step from
@@ -1077,7 +1077,7 @@ during a partial job, `QFlush` with no destination or inside a job,
 
 **Kinds of evidence.** As in B12. B4 and B11 give source
 correspondence. B13 outlines the proposed induction. The
-every-size claim remains open. The bounded checks are separate: `pnpm check` runs
+every-size claim remains open. The bounded checks are separate: the model checker runs
 `FlightRecordReturnSplitRelation.cfg` (`SRel` on the 18,180 reachable
 states of the tree profile of B11) with one fault, an entry loop that
 moves one chunk of a pair (`SRel`). The `record` section of
@@ -1477,13 +1477,11 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Ad
    pnpm flight record-return -- <new report dir> record
    ```
 
-   `pnpm check` runs the two tree cfgs with their eighteen faults, the
+   The model checker runs the two tree cfgs with their eighteen faults, the
    two split cfgs of B11 with their eighteen faults, the induction
    cfg of B12 with its four controls and two listener faults, and the
    relation cfg of B13 with its one fault. The `record` section adds the
-   three cases of B14. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. The pinned production replay of LLP 0155 B18
+   three cases of B14. The pinned production replay of LLP 0155 B18
    uses archive `b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4`,
    whose runbook records the commands for React `f732f2ad70f3`.
 3. **Gate grading.** Unchanged.

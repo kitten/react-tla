@@ -353,7 +353,7 @@ byte-stream runtime result. Final-tree correspondence remains separate.
 
 The `wire-constructors` launcher runs main, alt and the manual
 zero-byte profile, plus the four fault controls above.
-`pnpm check` runs main and alt and the registered mutant in
+The model checker runs main and alt and the registered mutant in
 `tree/l4/flight-wire/wire-constructors.mutants.mjs`. It makes the byte
 control unconditional in alt and violates `BytePrefix`.
 

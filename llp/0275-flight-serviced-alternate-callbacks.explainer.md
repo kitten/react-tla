@@ -113,7 +113,7 @@ The recorded build uses `cd92d356`. Run the model check on `HEAD` or from
 the evidence checkout:
 
 ```sh
-pnpm check \
+react-tla check \
   --only FlightServicedAlternate --only FlightServicedAlternate.alt
 ```
 

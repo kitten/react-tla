@@ -259,7 +259,7 @@ in triangles. R (ReconcilerContract) has a single neighbour, H, so its
 completion turns are exercised by the primary profile alone. No bound
 on other inputs or longer histories follows.
 Omitting Begin or replacing reuse with an early settle blocks completion.
-Check both profiles with `pnpm check --only FirstPublication --only FirstPublication.alt --workers 1`.
+Check both profiles with `react-tla check --only FirstPublication --only FirstPublication.alt --workers 1`.
 
 ## R-418
 
@@ -457,5 +457,4 @@ step then consumes a phase or starts one of finitely many commits, with
 at most one flush per commit. No competing action can cycle forever in
 this fixture. This is no general scheduler or React progress result.
 
-Run `pnpm exec sh llp/composition/tlc/run.sh` from the checkout to replay
-all twelve cases in a temporary directory.
+The [archived results](composition/tlc/summary.txt) cover twelve cases.

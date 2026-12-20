@@ -146,7 +146,7 @@ assumed isolation. It contributes no extra coverage or cutoff.
 
 ## Verification and completion
 
-Run `pnpm check --only FlightPairedDelivery --only FlightPairedStream --workers 1 --jobs 4 --timings`.
+Run `react-tla check --only FlightPairedDelivery --only FlightPairedStream --workers 1 --jobs 4 --timings`.
 Everystate 0.4.13 exhausted 1,562 delivery states and 5,998 paired
 states. All 20 controls reached their specified violations (13 faults
 and seven reachability witnesses). In particular removing both frame
@@ -207,8 +207,8 @@ sibling. The adjacent cuts 29 and 31 and the copied byte must preserve 65.
 The positive isolation check above has its own framing and allocation
 premises. None of these results grants arbitrary buffer reuse.
 
-Run `NODE_ENV=production pnpm exec node examples/flight/retained-view.mjs pin`
-and repeat for development and for `release`. Each run tries every single
+Run `NODE_ENV=production node node_modules/react-tla/examples/flight/retained-view.mjs release`
+and repeat with `NODE_ENV=development`. The `pin` target requires the built checkout. Each run tries every single
 cut including endpoints, preserving the development timing prefix. Only
 the cut after body byte 30 (plus that prefix) detaches the array. The
 reader still returns 66 then done. At the completed root and drain

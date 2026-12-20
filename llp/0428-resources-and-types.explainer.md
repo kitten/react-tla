@@ -94,8 +94,7 @@ R-301 and R-303 bound the checks. R-302 records package compatibility.
 
 ## Verification and completion
 
-Run `pnpm check --only ResourceLRU --only TypePredicates` and, after
-`pnpm build react` and `pnpm build helpers`, choose the matching replay.
+Run `react-tla check --only ResourceLRU --only TypePredicates`. Choose the matching source checkout replay.
 
 - B1, B2 — `pnpm exec vitest run tree/l0/package-helpers/helpers.test.mjs -t 'resource'`
 - B3, B4 — `pnpm exec vitest run tree/l0/package-helpers/helpers.test.mjs -t 'types all'`

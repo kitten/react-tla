@@ -344,7 +344,7 @@ multi-shot correspondence follows.
 
 At bd1b10d8245d, `pnpm flight joint-drains` checks 160 default and BYOB schedules. Early service, wrong ordinal and missing surplus result violate `CellService`. These are R-129 observations.
 
-Run `pnpm check llp-refs`, `pnpm check pairing`, and the standalone model
+Run the standalone model
 check with a new report directory.
 
 ```sh

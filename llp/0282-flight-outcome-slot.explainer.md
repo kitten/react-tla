@@ -146,7 +146,7 @@ authors. Error and interrupted delivery projections here are abstract.
 
 ## Verification and completion
 
-Run `pnpm check --only FlightOutcomeSlot --workers 1`.
+Run `react-tla check --only FlightOutcomeSlot --workers 1`.
 Everystate 0.4.7 checked 56 initial states and 3,330 distinct states at
 depth 9 with the adjacent config. The checker isolates the designated
 property for each substitution in `outcome-slot.mutants.mjs`. Expected

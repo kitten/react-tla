@@ -121,9 +121,9 @@ across the three profiles. All six registered faults failed at their named prope
 The LLP reference and property pairing checks passed.
 
 ```sh
-pnpm check --only FlightRejectingXFraming --workers 1
+react-tla check --only FlightRejectingXFraming --workers 1
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 The recorded build uses `754fd9f0`.

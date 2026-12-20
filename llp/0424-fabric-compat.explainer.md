@@ -95,7 +95,7 @@ The driver records R-287 and R-288.
 
 ## Verification and completion
 
-Run `pnpm check --only FabricCompat` and
+Run `react-tla check --only FabricCompat` and
 `pnpm exec vitest run tree/l4/fabric-compat/compat.test.mjs`.
 Three mutants replace a ref, redirect focus and reuse tags. Each fails
 its named property. Each process accepts one trace and rejects three changes.

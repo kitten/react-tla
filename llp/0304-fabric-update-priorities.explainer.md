@@ -88,7 +88,7 @@ specification requires eventual service.
 
 ## Verification and completion
 
-Run `pnpm check --workers 1 --only FabricEvents --only FabricEvents.alt --only FabricEventLaneCaller`.
+Run `react-tla check --workers 1 --only FabricEvents --only FabricEvents.alt --only FabricEventLaneCaller`.
 Both ordinary profiles accept at most two events. Each input varies
 among missing, canceled and value payloads, target present or absent,
 and no override or idle override. The fixed profile has all six

@@ -89,7 +89,7 @@ encoding and fixture.
 
 ## Verification and completion
 
-Run `pnpm check --only FragmentNormalization --only FragmentNormalization.alt --only FragmentNormalizationCaller`.
+Run `react-tla check --only FragmentNormalization --only FragmentNormalization.alt --only FragmentNormalizationCaller`.
 The primary allows two probes over the five pairs described above.
 The alternate allows one probe over `nested`, `keyed` and `refed`.
 

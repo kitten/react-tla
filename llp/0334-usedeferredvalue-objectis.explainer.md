@@ -77,7 +77,7 @@ cell in development and production.
 
 ## Verification and completion
 
-Run `pnpm check --only DeferredObjectIs --only DeferredObjectIs.alt`.
+Run `react-tla check --only DeferredObjectIs --only DeferredObjectIs.alt`.
 
 `DeferredObjectIs.cfg`: 17 generated, 17 distinct states.
 `DeferredObjectIs.alt.cfg`: 5 generated, 5 distinct states.

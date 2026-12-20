@@ -599,7 +599,7 @@ Run the models and their declared controls together:
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-pnpm check --only CompositionChildPaths --only CompositionChildPaths.alt \
+react-tla check --only CompositionChildPaths --only CompositionChildPaths.alt \
   --only CompositionRefLifetimes --only CompositionRefLifetimes.alt \
   --timings-json "$output/composition-lifetimes.json"
 ```

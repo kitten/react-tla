@@ -95,8 +95,7 @@ React's dispatcher. The actual guard failure is asserted first.
 
 ## Verification and completion
 
-After `pnpm build react` and `pnpm build compiler`, run
-`pnpm check --only CompilerHelpers` and
+Run `react-tla check --only CompilerHelpers` and
 `pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs -t 'compiler helpers'`.
 
 ## R-350

@@ -266,7 +266,7 @@ ordered bytes before and after EOF, against a separately instantiated
 authored value. Late controls first demand after EOF. The scalar oracle
 uses SameValue, index presence and epoch-millisecond Date checks.
 
-`pnpm check` runs main and alt and the mutant in
+The model checker runs main and alt and the mutant in
 `tree/l4/flight-wire/wire-value-eof.mutants.mjs`. It makes the forget
 control unconditional in alt and violates `Framing`.
 

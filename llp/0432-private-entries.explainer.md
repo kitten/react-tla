@@ -105,7 +105,7 @@ the builds. [R-389](#r-389) isolates the first traced commit.
 
 ## Verification and completion
 
-Run `pnpm check --only PrivateEntries --only PrivateEntries.alt` and
+Run `react-tla check --only PrivateEntries --only PrivateEntries.alt` and
 `pnpm exec vitest run tree/l3/private-entries/conformance.test.mjs`.
 The runs use development and production at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1.

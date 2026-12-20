@@ -115,10 +115,10 @@ need those premises and an observation relation beyond these pairs.
 
 ## Verification and completion
 
-B4 uses `pnpm check --only MemoRows` and
+B4 uses `react-tla check --only MemoRows` and
 `pnpm exec vitest run tree/l0/memoization/inline-rows.test.mjs`.
 
-Run `pnpm check --only Memoization --only Memoization.alt --only MemoizationCaller`.
+Run `react-tla check --only Memoization --only Memoization.alt --only MemoizationCaller`.
 The primary allows two probes over `same`, `empty`, `missing`,
 `changed`, `ref`, `custom` and `customDifferent`. The alternate
 allows one probe over `missing`, `changed`, `ref` and `custom`.

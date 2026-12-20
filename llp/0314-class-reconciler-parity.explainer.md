@@ -121,7 +121,7 @@ R-133 records the finite composition profiles.
 
 ## Verification and completion
 
-Run `pnpm check --only ClassReconciler --only ClassReconciler.alt --only ClassReconcilerCaller`.
+Run `react-tla check --only ClassReconciler --only ClassReconciler.alt --only ClassReconcilerCaller`.
 
 - The primary admits two requests with merge, append and force,
   argument `1` and props step `2`. The alternate admits one

@@ -95,9 +95,8 @@ concerns a separate serial reader program with an ordinary producer error.
 
 ## Verification and completion
 
-Run `pnpm check --only FlightObjectCancel --workers 1` with the lock-matched
+Run `react-tla check --only FlightObjectCancel --workers 1` with the lock-matched
 Everystate 0.4.7. The check explored all 16 reachable states. The named
 faults retain the unread item, erase the first result, allow early EOF,
 allow cancel before EOF, or return the wrong done value. The two reachability controls each assert exclusion of one
-completed cut and must fail at that cut. Run `pnpm check llp-refs` and
-`pnpm check pairing` for the property references.
+completed cut and must fail at that cut.

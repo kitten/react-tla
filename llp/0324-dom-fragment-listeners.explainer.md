@@ -95,7 +95,7 @@ their existing word. R-256 checks full unmount with live registrations.
 
 ## Verification and completion
 
-Run `pnpm check --only FragmentListeners --only FragmentListeners.alt --only FragmentListenersCaller`.
+Run `react-tla check --only FragmentListeners --only FragmentListeners.alt --only FragmentListenersCaller`.
 The primary admits six operations over a and b, with either normal
 or once registration. The alternate admits four operations over
 other with once registration. The caller selects all thirteen actions

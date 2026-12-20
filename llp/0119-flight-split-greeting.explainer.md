@@ -302,7 +302,7 @@ At bd1b10d8245d, `pnpm flight split-source` checks 120 reader histories. Reverse
 From a current commit archive with its locked dependencies, run the
 abstract checks with Everystate 0.4.7.
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 ```sh
 pnpm flight split-greeting -- "$report_dir"
@@ -317,6 +317,6 @@ Prior LLP 0118 and LLP 0095 SHA256SUMS digests, respectively:
 - `71d893271f9e79942612eb8283fd6b47c4ac7a08b64a03065a16e006b79714e3`
 - `8e087bc13fdd91750edcc6727eaa2aeee6c166e0b9e61e5f7f736ede2f55f75d`
 
-`pnpm check` runs main and alt and the mutant in
+The model checker runs main and alt and the mutant in
 `tree/l4/flight-wire/split-greeting.mutants.mjs`. It makes the early close
 control unconditional in alt and violates `CloseCut`.

@@ -161,7 +161,7 @@ in each mode.
 
 ## Verification and completion
 
-Run `pnpm check --only TestSelectors` and
+Run `react-tla check --only TestSelectors` and
 `pnpm exec vitest run tree/l3/test-selectors/selectors.test.mjs`.
 The model catches twelve mutants across the ten properties. Each
 source and mode accepts two query traces, six geometry traces and

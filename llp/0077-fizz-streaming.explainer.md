@@ -209,9 +209,7 @@ Six real stream fixtures run in each build and mode. The grey-box
 observations compare the three boundary writers with the actual bytes.
 The release observations use the public Node APIs only. The grade does
 not depend on the unused client host mode. Reproduce replay controls with
-`pnpm exec node tree/l4/fizz/self-test.mjs`. To include the planted build,
-pass an existing output directory to `pnpm build fizz`, then pass that
-same directory to the self-test.
+`pnpm exec node tree/l4/fizz/self-test.mjs`.
 
 LLP 0080 composes this relation with ordered receipt and client hydration.
 For a server rewrite, project the initial stream state and each logical

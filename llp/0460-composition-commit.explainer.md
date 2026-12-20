@@ -288,7 +288,12 @@ consumer use of the existing public groups.
 Run the two default-discovery profiles and their registered mutants.
 
 ```sh
-pnpm check --only CompositionCommit --only CompositionCommit.alt --jobs 1 --workers 1
+react-tla check --only CompositionCommit --only CompositionCommit.alt --jobs 1 --workers 1
+```
+
+Source checkout only.
+
+```sh
 pnpm test test/contracts/composition-commit.test.mjs
 ```
 
@@ -298,9 +303,8 @@ pnpm test test/contracts/composition-commit.test.mjs
 | `CompositionCommit.alt.cfg` | 5 | a, b, c | 0 | 14,174 / 11,258 |
 
 Both pass with an empty queue on native everystate 0.4.7 with one
-worker. Use the complete configuration paths as evidence keys under
-the [bound audit](0487-conformance-results.explainer.md#bound-audit).
-Record the two tuples independently.
+worker. The [bound audit](0487-conformance-results.explainer.md#bound-audit)
+distinguishes the two profiles by their complete configuration paths.
 
 The focused tests invert explicit observations on the pristine model
 to reach retained refs with equal and changed dependencies, a sealed

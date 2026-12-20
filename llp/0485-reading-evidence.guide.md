@@ -9,7 +9,8 @@
 A link labelled **source checkout** identifies a file relative to the
 [installed revision](../README.md#pin-the-proofs). A citation to an earlier
 revision belongs to that revision. Source tests, instrumented builds and
-raw reports require that checkout. For installed results, start with the
+raw reports require that checkout. Workspace launchers and Vitest commands
+identify the source cases. For installed results, start with the
 [verification summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin)
 and use `react-tla explain` with the rule or property key. The
 reported bounds and premises limit what each result establishes.

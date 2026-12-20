@@ -344,14 +344,17 @@ complete output. The comparison fixes authored values, preparation and
 the outcome within each mode. Development diagnostics can vary across
 requests, so the comparison uses the per-site public outcomes.
 
-Check the model and registered mutants from the repository root:
+Check the model and registered mutants.
+
+```sh
+react-tla check --only FlightAcceptedAbort --workers 1
+```
+
+Source checkout only.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 \
   -config tree/l4/flight-wire/FlightAcceptedAbort.cfg tree/l4/flight-wire/FlightAcceptedAbort.tla
-pnpm --config.verify-deps-before-run=false --offline check --only FlightAcceptedAbort --workers 1
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 The recorded build uses `d5a96215^`, `f732f2ad70f3`. From that root run:

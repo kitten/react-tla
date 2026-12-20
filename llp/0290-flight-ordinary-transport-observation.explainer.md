@@ -162,7 +162,7 @@ Run the adjacent config with one worker using the native Everystate
 The earlier R-103 projection checked 26 distinct states. The refined
 model generates 44 states and exhausts 36 distinct states from the same
 four initial profiles. Run the refined model and isolated controls with
-`pnpm --config.verify-deps-before-run=false --offline check --only FlightOrdinaryTransport --workers 1 --timings`.
+`react-tla check --only FlightOrdinaryTransport --workers 1 --timings`.
 
 The checker still catches the original five faults: overwriting E at
 EOF, inventing an authored result for an absent row, erasing the root

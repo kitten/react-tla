@@ -102,8 +102,8 @@ Replay the relevant Chromium profile.
 - B1 — `pnpm exec vitest run tree/l3/browser-host/browser.test.mjs -t 'Chromium plugins'`
 - B2 — `pnpm exec vitest run tree/l3/browser-host/browser.test.mjs -t 'Chromium replay'`
 
-Run `pnpm check --only BrowserPlugins --only ReplaySchedule --only ReplaySchedule.alt --only DOMReplayBridge --only DOMReplayBridge.alt`.
-With the [browser setup](0416-fragment-browser.explainer.md#verification-and-completion)
+Run `react-tla check --only BrowserPlugins --only ReplaySchedule --only ReplaySchedule.alt --only DOMReplayBridge --only DOMReplayBridge.alt`.
+With the [browser replay](0416-fragment-browser.explainer.md#verification-and-completion)
 run `pnpm exec node tree/l3/browser-host/plugins.mjs` and
 `pnpm exec node tree/l3/browser-host/replay.mjs`. Use development and
 production at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React

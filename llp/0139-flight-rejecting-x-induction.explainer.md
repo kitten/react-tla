@@ -412,7 +412,6 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks 30 schedules against the st
 
  Evidence revision `7af62e67` for `Flight case: rejecting-x-induction`.
 
-   The script runs both profiles. `pnpm check` runs them with the
-   mutants. Run `pnpm check llp-refs` and `pnpm check pairing` in
-   this checkout.
+   The script runs both profiles. The model checker runs them with the
+   mutants.
 3. **Gate grading.** Unchanged.

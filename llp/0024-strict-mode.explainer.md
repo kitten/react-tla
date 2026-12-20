@@ -272,10 +272,10 @@ cleanup from the validation cycle.
 
 In a source checkout with built React run `pnpm exec react-tla conformance --source both --mode both --host both --leaf strict-mode`
 for `window-effect` and `window-store` with their production controls.
-Run `pnpm check --only StrictModeContract.alt` to check B5. `PublicWindow`
+Run `react-tla check --only StrictModeContract.alt` to check B5. `PublicWindow`
 rejects a missed store snapshot, a production window and an update
 window. `PublicFollow` rejects an update that ignores the seen value.
-Run `pnpm check --only StrictModeResiduals --only StrictModeResiduals.alt`
+Run `react-tla check --only StrictModeResiduals --only StrictModeResiduals.alt`
 for B6.
 
 Run `pnpm exec vitest run tree/l0/strict-mode/residuals.test.mjs` to check

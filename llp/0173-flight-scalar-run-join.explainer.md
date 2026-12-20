@@ -767,11 +767,11 @@ the F/G and both H configurations.
 Run:
 
 ```sh
-pnpm check --only FlightScalarRunJoin
-pnpm check --only FlightScalarRunWake --only FlightScalarRunWake.alt
+react-tla check --only FlightScalarRunJoin
+react-tla check --only FlightScalarRunWake --only FlightScalarRunWake.alt
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 The first command runs the F and G module and its 17 mutants. The
 second runs the H module at `NF = 2` and `NF = 4` and its 18 mutants.

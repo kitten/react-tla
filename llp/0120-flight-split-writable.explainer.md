@@ -226,7 +226,7 @@ In the current tree, with its locked dependencies:
 pnpm flight split-writable
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 The recorded build uses `2d5290c5`, `f732f2ad70f3`.
 

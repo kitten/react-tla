@@ -403,7 +403,7 @@ evidence covers only the recorded profiles. A broader checked claim
 needs a cutoff, and finite acceptance without one needs an explicit
 checked-bound ruling for that bound.
 
-**Finite regressions.** `pnpm check` runs the two alternate cfgs:
+**Finite regressions.** The model checker runs the two alternate cfgs:
 
 - `FlightRecordReturnCertificate.alt.cfg`: an empty text, a record with
   two fields, an empty text and a record with one field, then the text
@@ -526,7 +526,7 @@ same transport and fairness cases, with `Want = NItems + 1` for
 `QSMTerminates` and `QSMFair`. Those cases do not require an object
 from `Settle`. The concrete completion properties remain open. The callbacks are not delivered in the models.
 
-`pnpm check` runs `FlightRecordReturnSplitCertificate.alt.cfg`,
+The model checker runs `FlightRecordReturnSplitCertificate.alt.cfg`,
 `FlightRecordReturnSplitDemand.alt.cfg` and
 `FlightRecordReturnSplitInduction.alt.cfg`. Faults: a `then` on the
 resolved terminal cell that does not read chunk `U` (`SWriterReady`); a
@@ -635,11 +635,9 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B12 cases. Su
    pnpm flight record-return -- <new report dir> text
    ```
 
-   `pnpm check` runs the five alternate cfgs with nine faults: five
+   The model checker runs the five alternate cfgs with nine faults: five
    in B9 and four in B11. The `text-split-relation` case uses the
-   alternate demand parameters in the standalone runner. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. The pinned production replay of LLP 0155 B18
+   alternate demand parameters in the standalone runner. The pinned production replay of LLP 0155 B18
    uses archive `b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4`,
    whose runbook records the commands for React `f732f2ad70f3`.
 3. **Gate grading.** Unchanged.

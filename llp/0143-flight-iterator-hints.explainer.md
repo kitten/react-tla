@@ -716,10 +716,10 @@ component and generator hint cases.
 
    For this LLP the iterator-hints script runs main, alt, zero and free, nine
    witnesses and three controls, then the three re-split profiles, a
-   witness and a control. `pnpm check` runs main and alt with the
+   witness and a control. The model checker runs main and alt with the
    eleven mutants, and the re-split tree profile with its four
    mutants.
-   Run the LLP reference and pairing checks listed in LLP 0142.
+
    The separate native evidence linked in B11 uses the tested hint-first word.
 3. **Gate grading.** Unchanged.
 

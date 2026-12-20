@@ -142,7 +142,7 @@ its declared fault and are counted separately.
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-pnpm check --only VisibilityCommit --only VisibilityCommit.alt \
+react-tla check --only VisibilityCommit --only VisibilityCommit.alt \
   --only HookFollowupCommit --only HookFollowupCommit.alt --jobs 2 --workers 1 \
   --timings-json "$output/composition-edges.json"
 ```

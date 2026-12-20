@@ -334,10 +334,10 @@ The existing rules for cutoff argument, all-order coverage and executable verifi
 Run:
 
 ```sh
-pnpm check --only FlightScalarSchedule --only FlightScalarSchedule.alt
+react-tla check --only FlightScalarSchedule --only FlightScalarSchedule.alt
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 B2–B8 and B10 are checked at the configured sizes. B9 is an open
 size reduction. B1 and B11 are hand readings. No coverage unit closes.

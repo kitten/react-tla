@@ -252,7 +252,7 @@ continue to govern joint disclosure and audit notices.
 
 ## Verification and completion
 
-Run `pnpm check --only RootComposition --only RootComposition.alt` for
+Run `react-tla check --only RootComposition --only RootComposition.alt` for
 both configurations and their declared controls. Run
 `pnpm exec vitest run test/contracts/composition-root.test.mjs` to check exact
 exhaustion counts and the witnesses and controls. Both run without a React
@@ -290,8 +290,7 @@ ledger.
 
 ## Runtime correspondence
 
-Run `pnpm exec vitest run conformance/observations/joint-runtime` after installing the locked
-dependencies and preparing the pinned React build. The captures isolate the
+The source replay is `pnpm exec vitest run conformance/observations/joint-runtime`. The captures isolate the
 headless mutation renderer and Scheduler mock in development mode. The pin
 is `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. The loader checks the local
 React source HEAD and build stamp, and the test checks the pinned React

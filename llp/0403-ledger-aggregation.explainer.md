@@ -133,8 +133,8 @@ R-209 limits the aggregation evidence and R-210 records availability.
 
 ## Verification and completion
 
-Run `pnpm check --only LedgerAggregation --only LedgerAggregation.alt`.
-After `pnpm build react` and `pnpm build flight`, run
+Run `react-tla check --only LedgerAggregation --only LedgerAggregation.alt`.
+In the source checkout run
 `pnpm exec vitest run tree/l0/ledger-aggregation/ledger-aggregation.test.mjs`. The pin tests require
 the current Flight build stamp.
 

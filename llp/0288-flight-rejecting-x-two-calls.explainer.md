@@ -179,22 +179,20 @@ Surplus-read failure A3 and late-pipe failure A2, and remain counted FAILs.
 
 ## Verification and completion
 
-Use the checkout's lockfile to install Everystate 0.4.7 and run
+The recorded check used Everystate 0.4.7.
 
 ```sh
-pnpm check --only FlightRejectingXTwoCalls --only FlightRejectingXFraming \
+react-tla check --only FlightRejectingXTwoCalls --only FlightRejectingXFraming \
   --only FlightRejectingXCallbacks --workers 1 --timings
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 The atomic-offer baseline is archived at `51249dcd`.
 
 ```sh
 pnpm exec node src/cli/model-check.mjs --only FlightRejectingXTwoCalls \
   --only FlightRejectingXFraming --only FlightRejectingXCallbacks --workers 1
-pnpm exec node src/reference/verification/check-llp-refs.mjs
-pnpm exec node src/reference/verification/check-pairing.mjs
 ```
 
 The archived run generated 231,605 states and exhausted 63,330 distinct
@@ -208,7 +206,7 @@ their named faults detected. The LLP reference and pairing checks passed.
 
 The follow-up FIFO check and probes ran at archive commit `5b1b7761`
 with lock-matched dependencies using
-`pnpm --config.verify-deps-before-run=false --offline check --only FlightRejectingXTwoCalls --jobs 4 --workers 1 --timings`.
+`react-tla check --only FlightRejectingXTwoCalls --jobs 4 --workers 1 --timings`.
 Everystate generated 233,114 states, exhausting 64,140 distinct
 states. All ten existing faults were detected. The LIFO checkpoint
 mutant keeps the checkpoint guard and changes which queued job is

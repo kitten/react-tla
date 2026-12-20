@@ -60,9 +60,8 @@ R-279 bounds the fixture. R-280 records release availability.
 
 ## Verification and completion
 
-Run `pnpm check --only Markup`. After
-`pnpm build react`, `pnpm build flight`, `pnpm build fizz` and
-`pnpm build fizz-platforms`, run `pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs -t 'markup'`.
+Run `react-tla check --only Markup`. In the source checkout run
+`pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs -t 'markup'`.
 Both markup profiles use Node and the current platform build.
 
 <!-- Ruling records -->

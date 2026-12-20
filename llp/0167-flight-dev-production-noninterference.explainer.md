@@ -207,10 +207,10 @@ FAIL. The model bounds and profiles are in the configs only (explicit configurat
 
 ## Verification and completion
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 ```sh
-pnpm check --only FlightDevProdNoninterference --only FlightDevProdNoninterference.alt --only FlightDevProdNoninterferenceInduction
+react-tla check --only FlightDevProdNoninterference --only FlightDevProdNoninterference.alt --only FlightDevProdNoninterferenceInduction
 ```
 
 The main config checks matched mode at N = 3, K = 2, D = 2. The alternate

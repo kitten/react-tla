@@ -419,9 +419,7 @@ surface or waives a consumer's composition notice.
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-pnpm check llp-refs
-pnpm check pairing
-pnpm check --only CompositionWork --only CompositionWork.alt --timings-json "$output/composition-work.json"
+react-tla check --only CompositionWork --only CompositionWork.alt --timings-json "$output/composition-work.json"
 ```
 
 The [declared controls](../tree/l2/composition-work/composition-work.mutants.mjs)

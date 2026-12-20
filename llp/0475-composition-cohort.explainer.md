@@ -246,15 +246,12 @@ remain outside their evidence.
 
 ## Verification and completion
 
-Run these commands from the workspace root with the default native
-everystate 0.4.7.
+The recorded profiles used native everystate 0.4.7.
 
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-pnpm check llp-refs
-pnpm check pairing
-pnpm check --only CompositionCohort --only CompositionCohort.alt --timings --timings-json "$output/composition-cohort-followup-timings.json"
+react-tla check --only CompositionCohort --only CompositionCohort.alt --timings --timings-json "$output/composition-cohort-followup-timings.json"
 ```
 
 Both profiles check four state invariants, two action safety properties

@@ -83,7 +83,7 @@ are outside their guarantees.
 ## Verification and completion
 
 Run the two `FabricSurface` profiles in LLP 0301 and
-`pnpm check --workers 1 --only FabricSurfaceCaller`.
+`react-tla check --workers 1 --only FabricSurfaceCaller`.
 In either ordinary profile, publish twice and offer revision 2 before 1.
 Offering 1 before the pull leaves 2 pending, and offering 1 after
 pulling 2 leaves the base at 2. Offering and pulling each revision in
@@ -94,36 +94,15 @@ reject controls that accept a stale offer, apply the newest transaction
 first or retain stale host output. The caller controls impose the zero
 explorer budget on preparation or retain the old host.
 
-For the historical Fantom observation, use an isolated checkout of
+The historical Fantom observation used
 `6cf20f7a6fe35b0196c2732baf9827aca3a1f4f7`. Its launcher validates both
 source heads and its React Fabric build stamp. The historical React pin
 is `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The current launcher
 requires the current `react.sha` and a matching Fabric build.
 
- In the current checkout the Fabric
-target is `pnpm build fabric`. In a disposable React Native checkout under
-`TMPDIR` at `react-native.sha`, prepare the native Fantom tester and
-JavaScript dependencies following the [Fantom build notes](0302-fabric-mounting.explainer.md#fabric-replay).
-If the Hermes compiler placeholder needs resolution, install the
-historical version with
-`corepack yarn workspace react-native add hermes-compiler@260318099.0.9 --exact`.
-The replay executes JavaScript directly on the native tester. Build
-the JavaScript codegen with `corepack yarn --cwd packages/react-native-codegen build`
-and the tester with `corepack yarn workspace @react-native/fantom build`.
-If dependency installation edits tracked manifests or the lockfile,
-restore those files in the disposable checkout after installing and
-building. The launcher requires a clean tracked React Native tree.
-
-From the selected react-tla checkout, with `rn_source` set to that
-disposable React Native checkout, capture the launcher output:
-
-```sh
-pnpm exec node conformance/fabric/run-fabric-fantom.mjs "$rn_source" .react/source > fabric.log
-```
-
-To recheck a saved log from either launcher with the current model,
-run `pnpm exec node conformance/fabric/replay-fabric-trace.mjs fabric.log`.
-This requires all four JavaScript mode and policy combinations.
+The source launcher `conformance/fabric/run-fabric-fantom.mjs` records
+a log for `conformance/fabric/replay-fabric-trace.mjs`. Replay requires
+all four JavaScript mode and policy combinations.
 
 The runner validates the observed completed mounts for two children,
 their reversal and an empty root, in both JavaScript modes and event
@@ -170,19 +149,10 @@ may patch retained holder keys even when it never commits. Check
 holder, candidate and published observations separately. Run both event
 priority policies, allowing the native target or payload to disappear.
 
-Build React at `react.sha` using the existing React build setup and run
-`pnpm build fabric`. In a disposable React Native checkout
-under the temporary directory, use the pin in `react-native.sha`, install
-the upstream source dependencies, and build Fantom's OSS tester with
-`corepack yarn workspace @react-native/fantom build`. Use an available
-Android SDK CMake version if the default SDK installation is read-only.
-The local run used CMake 3.22.1 and the Hermes runtime built from the
-sources selected by the native pin. Bootstrapping the upstream checkout
-required resolving its placeholder Hermes compiler version to
-`260318099.0.9`. The replay uses a JavaScript bundle and does not run the
-Hermes bytecode compiler.
+The recorded Fantom run used CMake 3.22.1 and the Hermes runtime from
+the native pin. Its compiler dependency resolved to `260318099.0.9`.
+The tester executes JavaScript directly without the bytecode compiler.
 
-Run `pnpm exec node conformance/fabric/run-fabric-fantom.mjs <rn-source> .react/source`.
 The runner selects React from its pin for the temporary bundle, probes
 the Fabric publication and ordinary update request seams, and uses
 Metro's direct build so the disposable checkout needs no live watcher

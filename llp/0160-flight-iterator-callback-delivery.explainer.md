@@ -611,6 +611,5 @@ and no proof reuse.
 At bd1b10d8245d, `pnpm flight mixed-callbacks` checks six sequences per build. Dropped, duplicate and retargeted callbacks violate `CellWake`. These are R-129 observations.
 
 1. **Source explanation.** B2–B9 and B11 with the cited lines and LLPs.
-2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing` on
-   the exact committed archive. The mixed replay above covers B12 only.
+2. **Checks.** The mixed replay above covers B12 only.
 3. **Gate grading.** Unchanged.

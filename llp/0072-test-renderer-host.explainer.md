@@ -139,7 +139,7 @@ labels and count all calls, including prepare and reset.
 operations, text visibility and caller independence. The Activity fixture
 also exercises element visibility.
 
-Run `pnpm check --only TestHostContract --only TestHostContract.alt --only TestHostCaller`
+Run `react-tla check --only TestHostContract --only TestHostContract.alt --only TestHostCaller`
 for those profiles and the named model mutants. Run
 `pnpm exec node tree/l3/test/self-test.mjs` for malformed replay controls,
 and the pinned build mutant that

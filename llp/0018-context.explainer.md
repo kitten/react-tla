@@ -226,13 +226,12 @@ No backwards failure is recorded for this leaf.
 
 ## Verification and completion
 
-From the workspace root, run
-`pnpm check --only Context --only ContextContract --only ContextContract.alt --only ContextRefinement`
+Run
+`react-tla check --only Context --only ContextContract --only ContextContract.alt --only ContextRefinement`
 for the ordinary profiles and their mutants. Run
-`pnpm exec node tree/l0/context/checks.mjs` to stage fixture steps for
+`node node_modules/react-tla/tree/l0/context/checks.mjs` to stage fixture steps for
 `TraceContext.trace.cfg`. An accepted trace reaches the end, violating
-`NeverAccepted` with `WellTyped` intact. Run `pnpm check pairing` and
-`pnpm check llp-refs`.
+`NeverAccepted` with `WellTyped` intact.
 The rendered readings are host-visible. The fixtures run on the pinned
 build and on React 19.3.1, in development and production, on both hosts.
 The strict gate checks each fixture against the model before that replay.

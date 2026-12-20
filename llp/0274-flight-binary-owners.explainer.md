@@ -197,16 +197,19 @@ premise. There is no cutoff argument reduction.
 
 ## Verification and completion
 
-Use lock-matched stamped React artifacts and native everystate 0.4.7.
+The replay used the pinned React build and native everystate 0.4.7.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check \
+react-tla check \
   --only FlightBinaryOwners --only l4/flight-wire/FlightBinaryOwners.alt.cfg \
   --timings --workers 1
+```
+
+Source checkout only.
+
+```sh
 pnpm flight binary-owners --mode production -- \
   <stamped-.react-dir> <native-everystate>
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 Both focused configurations exhausted 10,519 distinct states from

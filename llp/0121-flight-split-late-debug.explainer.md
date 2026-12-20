@@ -230,7 +230,7 @@ pnpm flight split-late-debug
 ```
 
 Then run the current [`split-writable`](0120-flight-split-writable.explainer.md#verification-and-completion) checks.
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 The recorded build uses `a24e07d7`, `f732f2ad70f3`.
 

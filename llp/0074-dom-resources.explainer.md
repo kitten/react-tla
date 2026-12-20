@@ -180,9 +180,8 @@ Both use metadata values `"old"` and `"new"`. Every explorer step
 spends one call, including commit and readiness controls. The zero-budget
 caller drives its own 24-call word and checks that each next call is
 enabled. `dom-resources.mutants.mjs` maps each model property to
-a named perturbation. Run `pnpm exec node tree/l3/dom/resources-self-test.mjs`
-to check malformed replay controls and rebuild pin bundles with
-`drop-resource-acquire-count`.
+a named perturbation. The checkout control `tree/l3/dom/resources-self-test.mjs`
+checks malformed replays and the `drop-resource-acquire-count` build.
 This changes host ownership without changing the public head markup, so the
 pinned replay must reject in development and production.
 

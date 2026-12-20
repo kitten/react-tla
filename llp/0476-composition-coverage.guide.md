@@ -70,7 +70,6 @@ means reaching the expected violation. Two passing profiles establish no
 cutoff. Evidence of an abstract caller conditional on authentic input
 does not establish that React supplied it on other traces.
 
-Run `pnpm check gate --mode both --host both` in the built workspace.
 The strict gate reconstructs the unordered pairs from the contract key
 and public exports. It checks the assignment, local property references,
 primary and alternate profiles and recorded state counts. It executes
@@ -79,8 +78,7 @@ row must match its own property set in the register. The [control inventory](com
 binds each of the 274 required mutations to its identity, configuration
 and violated property, including seven for the reused caller and thirteen for the projection and publication checks. The runner
 checks the violation before reporting the control as passed. The full
-suite additionally exercises the witness tests. Use
-`pnpm check pairing` to verify reciprocal property links.
+suite additionally exercises the witness tests.
 
 An allowance is a register entry with one exact pair and a citation
 to a recorded ruling. The owning row must say remaining and cite the

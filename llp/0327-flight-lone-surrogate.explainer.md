@@ -61,7 +61,7 @@ Run the main, alternate and caller profiles and their three fault
 controls:
 
 ```sh
-pnpm check --only FlightSurrogate --only l4/flight-wire/FlightSurrogate.alt.cfg --only FlightSurrogateCaller
+react-tla check --only FlightSurrogate --only l4/flight-wire/FlightSurrogate.alt.cfg --only FlightSurrogateCaller
 ```
 
 The profiles exhaust 9, 3 and 2 distinct states, respectively. The

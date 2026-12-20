@@ -278,11 +278,14 @@ additional ruling for the stated scope.
 
 ## Verification and completion
 
-Run the focused tests and ordinary checker selectors from the workspace root.
+```sh
+react-tla check --only CompositionContext --only CompositionContext.alt --jobs 1 --workers 1 --timings
+```
+
+Source checkout only.
 
 ```sh
 pnpm exec vitest run test/contracts/composition-context.test.mjs
-pnpm check --only CompositionContext --only CompositionContext.alt --jobs 1 --workers 1 --timings
 ```
 
 The primary exhausts 897 generated and 585 distinct states. The

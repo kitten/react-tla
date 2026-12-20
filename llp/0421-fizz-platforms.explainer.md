@@ -87,9 +87,7 @@ R-275 bounds the transport and options projection.
 
 ## Verification and completion
 
-Run `pnpm check --only FizzPlatforms`. After
-`pnpm build react`, `pnpm build flight`, `pnpm build fizz` and
-`pnpm build fizz-platforms`, choose the matching replay.
+Run `react-tla check --only FizzPlatforms`. Choose the matching source checkout replay.
 
 - B1, B4 — `pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs -t 'platform (node|bun)'`
 - B2, B3 — `pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs -t 'platform (node|browser|edge|bun)'`

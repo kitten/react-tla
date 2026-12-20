@@ -22,7 +22,7 @@ correspondence remain open.
 ### B1: One layout core for the live producers
 
 Prose-only. No checker configuration names this rule.
-`pnpm check` checks the live producers that use it.
+The model suite checks the live producers that use it.
 
 `FlightItemLayout` has two constants: the item count `N` and the
 operator `Width(_)`. It has no assumption.
@@ -245,10 +245,8 @@ qualified pass.
 At bd1b10d8245d, `pnpm flight surplus-source` compares 24 producer schedules. A displaced start or borrowed field ID violates `LayoutMatch`. These are R-129 observations.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightPublicationBlocks --only FlightSurplusYield \
+react-tla check --only FlightPublicationBlocks --only FlightSurplusYield \
   --only FlightSurplusReturn --only FlightSurplusRecordReturn --only FlightSurplusTextReturn
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 1. **Historical layout run.** The archived tla-ts 0.0.20 run discharged all 155

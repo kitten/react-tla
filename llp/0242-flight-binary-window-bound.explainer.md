@@ -221,15 +221,18 @@ checked bound with no cutoff argument reduction.
 
 At bd1b10d8245d, `pnpm flight binary-mixed` checks 26 captures and 78 deliveries under R-129. Four controls remove a reservation, create a pending lookup, lose the installed controller or change the allocation counter.
 
-Use native everystate 0.4.7 and the lock-matched, stamped React build.
+The replay used the pinned React build and native everystate 0.4.7.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check \
+react-tla check \
   --only FlightBinaryWindowBound --only l4/flight-wire/FlightBinaryWindowBound.alt.cfg \
   --timings --workers 1
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline flight binary-window-bound --mode production -- <stamped-.react-dir> <native-everystate>
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 The focused shared check passed both configurations, each with 373,359

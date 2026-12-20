@@ -123,9 +123,8 @@ R-244 fixes the bridge's scope beyond the checked profiles.
 
 ## Verification and completion
 
-Run `pnpm check --only NativeSequence --only NativeTransfer` and
-`pnpm exec vitest run tree/l4/native-sequence/native-sequence.test.mjs` after `pnpm build react`
-and `pnpm build flight`. Pin tests require the current Flight build stamp.
+Run `react-tla check --only NativeSequence --only NativeTransfer` and
+`pnpm exec vitest run tree/l4/native-sequence/native-sequence.test.mjs` in the source checkout. Pin tests require the current Flight build stamp.
 
 <!-- Ruling records -->
 

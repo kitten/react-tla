@@ -147,7 +147,7 @@ use before insertion, repeated removal and use after retirement. The
 persistence caller republishes the original after hiding, then unmounts
 while hidden and rejects reuse of the source and both hidden copies.
 
-Run `pnpm check --only NoopContract --only NoopContract.alt --only NoopCaller`
+Run `react-tla check --only NoopContract --only NoopContract.alt --only NoopCaller`
 for the explorers, direct caller and the named model mutants in
 `noop.mutants.mjs`. Run `pnpm exec node tree/l3/noop/self-test.mjs`
 for the replay and planted-build checks.

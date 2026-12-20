@@ -69,7 +69,7 @@ The driver records [R-289](#r-289).
 
 ## Verification and completion
 
-Run `pnpm check --only ARTSurface` and
+Run `react-tla check --only ARTSurface` and
 `pnpm exec vitest run tree/l3/art/art.test.mjs`.
 Three mutants leave the shape first, retain the gradient and retain the
 listener. Each violates its named property. One trace passes and three

@@ -85,7 +85,7 @@ targets.
 
 ## Verification and completion
 
-Run `pnpm check --only DOMListeners --only DOMListeners.alt --only DOMListenersCaller`.
+Run `react-tla check --only DOMListeners --only DOMListeners.alt --only DOMListenersCaller`.
 The primary has three containers over two documents, one direct target,
 `click` and `mousemove` delegated, `scroll` and `load` direct, and a budget
 of five operations. The alternate has two containers sharing one document,
@@ -98,8 +98,8 @@ terminal check is reachable even with budget zero. The specifications allow
 stuttering and impose no fairness. Enabledness asserts availability of a
 step when the caller chooses it.
 
-Run `pnpm exec node tree/l3/dom/events/listener-conformance.mjs` after workspace
-install and the pinned React DOM build. The fixture intercepts `addEventListener`
+The source replay `pnpm exec node tree/l3/dom/events/listener-conformance.mjs`
+uses the pinned React DOM build. The fixture intercepts `addEventListener`
 and projects the calls to `(target, kind, phase)` on the five configured kinds
 and the modeled nodes. A fixed four-step model word matches the final set
 and the number of calls, so a second call for the same document is rejected

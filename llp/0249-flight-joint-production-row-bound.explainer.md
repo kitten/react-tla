@@ -289,19 +289,23 @@ renderer or all-order coverage grade.
 
 ## Verification and completion
 
-Use lock-matched dependencies, the installed checker and
-stamp-matched artifacts for [react.sha](../react.sha).
-Set `flight_artifacts` to the absolute path to those artifacts.
+The source replay takes `flight_artifacts`, the absolute path to the
+artifacts stamped for [react.sha](../react.sha).
+
+```sh
+react-tla check --only FlightJointProduction --timings
+```
+
+Source checkout only.
 
 ```sh
 capture_dir=$(mktemp -d)
 pnpm flight joint-production-source --mode production -- \
   "$flight_artifacts" "$capture_dir/JointProductionWords.tla"
 cmp "$capture_dir/JointProductionWords.tla" tree/l4/flight-wire/JointProductionWords.tla
-pnpm check --only FlightJointProduction --timings
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 The archived `f732f2ad70f3` capture used different symbol spellings.
 Equal UTF-8 lengths preserve the row offsets and dependencies, but the

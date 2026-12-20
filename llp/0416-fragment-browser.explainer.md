@@ -75,11 +75,9 @@ hydration checks are separate from this direct native listener.
 
 The workspace replay is `pnpm exec vitest run tree/l3/browser-host/browser.test.mjs -t fragment`.
 
-Run `pnpm check --only FragmentBrowser` and
-`pnpm exec node tree/l3/browser-host/fragment.mjs` after building React.
-The browser scripts use esbuild and Playwright from the React checkout.
-Set `REACT_TLA_CHROMIUM` to a local headless Chromium executable or
-provide Playwright's default Chromium. They bundle each target from its
+Run `react-tla check --only FragmentBrowser`. The checkout replay
+`pnpm exec node tree/l3/browser-host/fragment.mjs` uses esbuild and
+Playwright from the React checkout. The scripts bundle each target from its
 resolved files and check the selected development or production inputs.
 
 ## R-256

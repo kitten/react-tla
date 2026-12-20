@@ -261,7 +261,7 @@ runs reach both publication orders before either end with the other graph
 still unready, and reach paired-muted completion without a diagnostic.
 The checker runs from exact copies of the positive configs and saves the
 generated configs and logs next to them.
-`pnpm check` runs main and alt and the mutant in
+The model checker runs main and alt and the mutant in
 `tree/l4/flight-wire/debug-sideband.mutants.mjs`. It makes the value
 coupling control unconditional in alt and violates `Independent`.
 
@@ -275,7 +275,6 @@ greeting without replay. Inline output and disabled replay are independent
 controls. Production has neither debug bytes nor a debug data listener
 and delivers the greeting on main data. Each report includes SHA-256s
 of the resolved, loaded React and Flight JavaScript modules in the capture
-and replay processes. Seal the reports, exit statuses, copied configs and
-models, model checker digest and logs in a single SHA-256 manifest. These are
+and replay processes. These are
 public observations of the resolved pin build and React 19.3.1 release,
 not implementation parity or a public observation of the close transition.

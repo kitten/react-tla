@@ -119,8 +119,7 @@ other bindings and overlapping submissions remain outside the check.
 
 ## Verification and completion
 
-Run `pnpm build react`, `pnpm build flight` and
-`pnpm check --only DOMForms --only NodePostback`. Choose the matching replay.
+Run `react-tla check --only DOMForms --only NodePostback`. Choose the matching replay.
 
 - B1, B2, B3 — `pnpm exec vitest run tree/l3/dom-entry/conformance.test.mjs -t 'DOM forms'`
 - B4 — `pnpm exec vitest run tree/l3/dom-entry/conformance.test.mjs -t 'DOM postback'`

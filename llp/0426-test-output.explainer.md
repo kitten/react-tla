@@ -75,7 +75,7 @@ Evidence review.
 
 ## Verification and completion
 
-Run `pnpm check --only TestOutput` and
+Run `react-tla check --only TestOutput` and
 `pnpm exec vitest run tree/l3/test-output/test-output.test.mjs`.
 Mutants reuse a persistent host, serialize the old name and accept a
 wrong text child. Each violates its named property. Four traces pass

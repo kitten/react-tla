@@ -144,13 +144,13 @@ schedules and passive two-registration programs described here.
 
 ## Verification and completion
 
-Use the checkout's lockfile to install Everystate 0.4.7 and run
+The recorded check used Everystate 0.4.7.
 
 ```sh
-pnpm check --only FlightRejectingXCallbacks --workers 1 --timings
+react-tla check --only FlightRejectingXCallbacks --workers 1 --timings
 ```
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 At archive commits `fb2cd191` (original check) and `04437cff`
 (wake order and reachability follow-up), the model command is the same.

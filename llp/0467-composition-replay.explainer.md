@@ -300,19 +300,20 @@ interrupted renders.
 
 ## Verification and completion
 
-Run this focused check from the repository root.
-
 ```sh
-pnpm exec vitest run test/contracts/composition-replay.test.mjs
-pnpm check --only ReplayBatchComposition --only ReplayBatchComposition.alt \
+react-tla check --only ReplayBatchComposition --only ReplayBatchComposition.alt \
   --only HiddenBatchComposition --only HiddenBatchComposition.alt --timings
 ```
 
-For the bound ledger, add `--timings-json` with a scratch output path and
-record the four model rows by repository-relative configuration path
-under `tree/l2/composition-replay/`. Record generated/distinct counts as
-shown below. The mutation rows are counterexamples and do not credit
-exhaustion.
+Source checkout only.
+
+```sh
+pnpm exec vitest run test/contracts/composition-replay.test.mjs
+```
+
+Use `--timings-json` with a scratch output path to compare counts for the
+four profiles under `tree/l2/composition-replay/`. Mutation rows are
+counterexamples and do not credit exhaustion.
 
 | Configuration | Generated | Distinct |
 | --- | ---: | ---: |

@@ -138,7 +138,7 @@ rows past the stop, a foreign bit in a total, and missing drain.
 Run the safety and alternate configs explicitly.
 
 ```sh
-pnpm check --only FlightCaptureRootPressure --only FlightCaptureRootPressure.alt
+react-tla check --only FlightCaptureRootPressure --only FlightCaptureRootPressure.alt
 ```
 The pressure checker ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/capture/capture-pressure.sh`)
 keeps all The configured model checks and reaches two exact-model witnesses.

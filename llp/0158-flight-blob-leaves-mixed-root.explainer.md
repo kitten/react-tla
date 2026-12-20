@@ -10128,13 +10128,18 @@ from the project build for the callback and slicing replays. Set
 `flight_artifacts` to the absolute path to that stamped `.react` directory.
 Use a fresh report directory for each batch.
 
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
+
+```sh
+react-tla check --only FlightOutcomeBlobOwed --only FlightOutcomeBlobOwed.alt \
+  --only FlightBlobOutcomeCallbacks --only FlightBlobOutcomeCallbacks.alt \
+  --only FlightOutcomeBlobSlices --timings
+```
+
+Source checkout only.
 
 ```sh
 flight_reports=$(mktemp -d)
-pnpm check --only FlightOutcomeBlobOwed --only FlightOutcomeBlobOwed.alt \
-  --only FlightBlobOutcomeCallbacks --only FlightBlobOutcomeCallbacks.alt \
-  --only FlightOutcomeBlobSlices --timings
 pnpm flight iterator-callbacks -- --blob-outcomes "$flight_reports/callback-model"
 pnpm flight outcome-blob-source --mode production -- "$flight_artifacts"
 pnpm flight iterator-callbacks-source --mode production -- \
@@ -10219,11 +10224,13 @@ Dates or other leaves, abnormal paths or other read cardinalities.
 
 ### Evidence
 
-Run with lock-matched dependencies and locally stamped artifacts, without
-installing or rebuilding.
+```sh
+react-tla check --only FlightOutcomeBlobOwed --only FlightOutcomeBlobOwed.alt --timings
+```
+
+Source checkout only.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightOutcomeBlobOwed --only FlightOutcomeBlobOwed.alt --timings
 pnpm --config.verify-deps-before-run=false --offline flight outcome-blob-source --mode production -- <local-.react>
 ```
 
@@ -10344,7 +10351,12 @@ replay or a scope transfer to arbitrary bytes, read profiles, callback
 schedules, pressure, composition or renderer environments.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightOutcomeBlobSlices --timings
+react-tla check --only FlightOutcomeBlobSlices --timings
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline flight outcome-blob-slices-source --mode production -- <stamped-.react-dir>
 ```
 
@@ -10363,10 +10375,15 @@ cell (ordinal 1 or 2) receives the callback program of B36.
 ### Reproduce
 
 ```sh
+react-tla check --only FlightBlobOutcomeCallbacks \
+  --only FlightBlobOutcomeCallbacks.alt --only blob-outcome-callbacks-unserved-reaction
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --blob-outcomes <new-model-report-dir>
 pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks-source --mode production -- --blob-outcomes <pinned-.react-dir> <new-source-report-dir>
-pnpm --config.verify-deps-before-run=false --offline check --only FlightBlobOutcomeCallbacks \
-  --only FlightBlobOutcomeCallbacks.alt --only blob-outcome-callbacks-unserved-reaction
 ```
 
 The native everystate 0.4.7 batch exhausts safety and weakly fair

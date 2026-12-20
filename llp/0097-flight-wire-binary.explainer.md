@@ -230,6 +230,6 @@ full-grammar and final-tree composition outside the proved scope.
 
 The `wire-binary` launcher runs main, alt and the manual zero-byte
 profile, plus the five fault controls above.
-`pnpm check` runs main and alt and the registered mutant in
+The model checker runs main and alt and the registered mutant in
 `tree/l4/flight-wire/wire-binary.mutants.mjs`. It makes the drop
 control unconditional in alt and violates `PayloadPrefix`.

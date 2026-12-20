@@ -107,7 +107,7 @@ with listener priority require additional contracts.
 
 ## Verification and completion
 
-Run `pnpm check --workers 1 --only FabricEvents --only FabricEvents.alt --only FabricEventQueue --only FabricEventQueue.alt --only FabricEventQueueCaller`.
+Run `react-tla check --workers 1 --only FabricEvents --only FabricEvents.alt --only FabricEventQueue --only FabricEventQueue.alt --only FabricEventQueueCaller`.
 The ordinary FIFO bounds are listed in LLP 0304. Enqueue two distinct
 events before service to exercise order, or service a canceled
 targeted event to exercise the callback gate. The LIFO, cancellation

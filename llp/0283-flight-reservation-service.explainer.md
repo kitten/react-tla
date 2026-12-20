@@ -100,7 +100,7 @@ certificate and the service assumptions in B4.
 
 ## Verification and completion
 
-Run `pnpm check --only FlightReservationService --workers 1`.
+Run `react-tla check --only FlightReservationService --workers 1`.
 Everystate 0.4.7 with one worker checked two initial states and 3,962
 distinct states at depth 20. The adjacent
 `reservation-service.mutants.mjs` specifies individual named substitutions.

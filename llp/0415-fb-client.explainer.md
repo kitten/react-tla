@@ -112,7 +112,7 @@ The driver records R-251 and R-252.
 
 ## Verification and completion
 
-Run `pnpm check --only FBClient --only RootFlush` and
+Run `react-tla check --only FBClient --only RootFlush` and
 `pnpm exec vitest run tree/l3/fb-client/client.test.mjs`.
 Three mutants repeat a warning, retain a disposed listener and leak the
 inner priority. Each fails its named property. In each mode the pin

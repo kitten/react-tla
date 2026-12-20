@@ -95,8 +95,7 @@ end-to-end result on React 18.
 
 ## Verification and completion
 
-After `pnpm build react` and `pnpm build compiler`, run
-`pnpm check --only PluginEntry --only RuntimeEntry`. Choose the matching replay.
+Run `react-tla check --only PluginEntry --only RuntimeEntry`. Choose the matching replay.
 
 - B1, B2 — `pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs -t 'compiler plugin'`
 - B3 — `pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs -t 'compiler (entry|plugin)'`

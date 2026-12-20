@@ -73,7 +73,7 @@ cell in development and production.
 
 ## Verification and completion
 
-Run `pnpm check --only ContextObjectIs --only ContextObjectIs.alt`.
+Run `react-tla check --only ContextObjectIs --only ContextObjectIs.alt`.
 
 `ContextObjectIs.cfg`: 9 generated, 9 distinct states.
 `ContextObjectIs.alt.cfg`: 5 generated, 5 distinct states.

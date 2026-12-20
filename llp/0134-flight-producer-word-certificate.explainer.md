@@ -596,7 +596,7 @@ Keep three results apart.
    The script runs the main, alt, zero and single-shot profiles, the
    three witnesses, the two premise controls and one fault control per
    property, with a second `InstallBeforeRead` control for a start row
-   after the root. `pnpm check` runs the repository mutants. A pass
+   after the root. The model checker runs the repository mutants. A pass
    covers the four finite abstract profiles. `CompletedAgrees` is
    guarded by full owner observation and service of every configured
    call. `EventuallyCompletes` reaches that guard under the model's
@@ -605,9 +605,7 @@ Keep three results apart.
    abstract ID and length limits. Byte framing and the source claim
    for each endpoint require the separate argument below.
 2. **Source correspondence.** B8 and B9 with the cited source lines
-   and family LLPs. No model run checks this correspondence. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive.
+   and family LLPs. No model run checks this correspondence.
 3. **Gate grading.** Unchanged. The surplus-read failure input stays the one counted
    FAIL under its existing allowance, with the
    `FlightRejectingX` evidence of LLP 0130 B10

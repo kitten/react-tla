@@ -69,7 +69,7 @@ Evidence review.
 
 ## Verification and completion
 
-Run `pnpm check --only TestUtils` and
+Run `react-tla check --only TestUtils` and
 `pnpm exec vitest run tree/l3/test-utils/test-utils.test.mjs`.
 Mutants omit pointer release, reverse task order and allocate again
 on retry. Each violates its named property. Five traces pass and five

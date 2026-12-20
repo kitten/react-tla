@@ -113,13 +113,15 @@ authored suffixes above.
 ## Verification and completion
 
 The recorded captures use React `f732f2ad70f3`. Evidence revision `5595bb02` for `Flight case: object-stream-empty-text`. The timing-on capture uses the LLP 0263 artifact for
-that revision. For the current commands, use artifacts matching the
-checkout's React revision and the lock-matched checker:
+that revision. The current source replay requires artifacts matching the checkout's React revision.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --only FlightObjectStreamModels --only FlightObjectStreamDevelopment --only FlightObjectStreamEmptyText --jobs 4 --workers 1
-pnpm --config.verify-deps-before-run=false --offline run check pairing
-pnpm --config.verify-deps-before-run=false --offline run check llp-refs
+react-tla check --only FlightObjectStream --only FlightObjectStreamModels --only FlightObjectStreamDevelopment --only FlightObjectStreamEmptyText --jobs 4 --workers 1
+```
+
+Source checkout only.
+
+```sh
 pnpm flight object-stream-empty-text --mode production -- "$artifacts" "$everystate"
 pnpm flight object-stream-empty-text --mode development -- "$artifacts" "$everystate"
 pnpm flight object-stream-empty-text --mode development -- "$timing_artifacts" "$everystate" --timing

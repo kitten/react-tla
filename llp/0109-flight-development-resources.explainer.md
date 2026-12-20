@@ -239,6 +239,6 @@ The recorded build uses `54fff673`. The profile and control counts apply to that
 Prior production-resource snapshot SHA256SUMS digest
 `47dad144e3ba60c9a21ab0723bce312482859c348ac4fe4e6094a483b53c23ba`.
 
-`pnpm check` runs main and alt and the mutant in
+The model checker runs main and alt and the mutant in
 `tree/l4/flight-wire/development-resources.mutants.mjs`. It makes the pooled length
 control unconditional in alt and violates `LengthAccounting`.

@@ -102,7 +102,7 @@ replay these historical artifacts.
 `Flight case: ordinary-reply`.
 
 With workspace dependencies installed, run the current model and controls
-with `pnpm check --only FlightOrdinaryReply --workers 1`.
+with `react-tla check --only FlightOrdinaryReply --workers 1`.
 
 Node v24.22.3 on Darwin arm64 matched four body fingerprints and
 eight completed projections. Everystate 0.4.7 exhausted 20 distinct

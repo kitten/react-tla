@@ -158,7 +158,7 @@ value does not.
 
 ## Verification and completion
 
-Run `pnpm check --only UseStateBailout --only UseStateBailout.alt`.
+Run `react-tla check --only UseStateBailout --only UseStateBailout.alt`.
 The primary allows one probe over the full alphabet.
 The alternate allows one probe over the eight edge cells.
 

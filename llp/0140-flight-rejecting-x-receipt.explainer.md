@@ -322,6 +322,6 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks 30 delivery histories. Inse
  Evidence revision `7af62e67` for `Flight case: rejecting-x-receipt`.
 
    The script runs main, alt and zero, three exception runs and the
-   no-service control. `pnpm check` runs main and alt with the mutants.
-   Run `pnpm check llp-refs` and `pnpm check pairing` in this checkout.
+   no-service control. The model checker runs main and alt with the mutants.
+
 3. **Gate grading.** Unchanged.

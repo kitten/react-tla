@@ -135,7 +135,7 @@ uses reconciler 0.34.0. Both run in development and production.
 
 ## Verification and completion
 
-Run `pnpm check --only HydrationEntry --only ReflectionEntry` and
+Run `react-tla check --only HydrationEntry --only ReflectionEntry` and
 `pnpm exec vitest run tree/l3/hydration-entry/entry.test.mjs`.
 Each source and mode accepts 28 hydration traces and one reflection
 trace and rejects seven alterations. Seven mutants violate their named

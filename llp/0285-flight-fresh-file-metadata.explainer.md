@@ -102,7 +102,7 @@ The ordinary constructor row remains open.
 ## Verification and completion
 
 ```sh
-pnpm check --only l4/flight-wire/FlightFreshFileMetadata.cfg
+react-tla check --only l4/flight-wire/FlightFreshFileMetadata.cfg
 ```
 
 Everystate 0.4.7 and TLC each exhausted four distinct completed states

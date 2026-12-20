@@ -66,9 +66,9 @@ Evidence review.
 
 ## Verification and completion
 
-Run `pnpm build compiler` after building React to enable the workspace replays.
+The checkout replays require the pinned compiler build.
 
-Run `pnpm check --only CompilerTools` and
+Run `react-tla check --only CompilerTools` and
 `pnpm exec vitest run tree/l3/compiler-tools/compiler-tools.test.mjs`.
 Mutants retain a stale lens and lose the compiler bailout.
 Each violates its named property. Each source and mode accepts three traces

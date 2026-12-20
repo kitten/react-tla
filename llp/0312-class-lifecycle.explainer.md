@@ -161,7 +161,7 @@ R-131 records the checked profiles and boundaries.
 
 ## Verification and completion
 
-Run `pnpm check --only ClassLifecycle --only ClassLifecycle.alt --only ClassLifecycleCaller`.
+Run `react-tla check --only ClassLifecycle --only ClassLifecycle.alt --only ClassLifecycleCaller`.
 The main profile permits three offers and the alternate two, counting
 discarded attempts. Both can mount a derived class, then separately
 reach the props append, deny, force, callback origin, pre-mutation
@@ -179,7 +179,7 @@ budget and an empty exploration alphabet. Deadlock checking is off
 and all three specifications permit stuttering without a fairness
 premise.
 
-After `pnpm build react`, run
+The pinned checkout replay is
 `NODE_ENV=development pnpm exec node tree/l2/class-reconciler/conformance.mjs lifecycle main development mutation`.
 Repeat with the desired source (`main` or `release`), matching
 `NODE_ENV` and mode, and mutation or persistence host. The six words

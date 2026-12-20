@@ -422,7 +422,12 @@ extension.
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-pnpm check --only HiddenView --only HiddenView.alt --timings-json "$output/composition-hidden-timings.json"
+react-tla check --only HiddenView --only HiddenView.alt --timings-json "$output/composition-hidden-timings.json"
+```
+
+Source checkout only.
+
+```sh
 pnpm test test/contracts/composition-hidden.test.mjs
 ```
 

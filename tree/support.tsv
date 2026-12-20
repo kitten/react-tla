@@ -34,7 +34,7 @@ tree/l0/class-queue/classQueue.mutants.mjs	negative controls	react-tla check --o
 tree/l0/class-queue/conformance.mjs	implementation	use the owning model or conformance command
 tree/l0/client-wrappers/observe.mjs	implementation	use the owning model or conformance command
 tree/l0/client-wrappers/wrappers.mutants.mjs	negative controls	react-tla check --only with the owning profile
-tree/l0/commit-phase/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/commit-phase/checks.mjs	installed example	LLP 0015 only, with its inputs
 tree/l0/commit-phase/commitPhase.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l0/commit-phase/commitPhase.ts	typed input	model generation or declaration, no standalone entry
 tree/l0/commit-phase/drive.mjs	implementation	use the owning model or conformance command
@@ -49,7 +49,7 @@ tree/l0/compiler-tools/entry.mjs	source driver or dependency	use the owning sour
 tree/l0/compiler-tools/helpers.mjs	implementation	use the owning model or conformance command
 tree/l0/compiler-tools/plugin.mjs	implementation	use the owning model or conformance command
 tree/l0/compiler-tools/runtime.mjs	source driver or dependency	use the owning source suite or the installed model fixture
-tree/l0/context/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/context/checks.mjs	installed example	LLP 0018 only, with its inputs
 tree/l0/context/conformance.mjs	implementation	use the owning model or conformance command
 tree/l0/context/context.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l0/context/context.ts	typed input	model generation or declaration, no standalone entry
@@ -58,7 +58,7 @@ tree/l0/context/contextObjectIs.mutants.mjs	negative controls	react-tla check --
 tree/l0/context/contextRefinement.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l0/context/drive.mjs	implementation	use the owning model or conformance command
 tree/l0/context/fixtures.json	fixture or index	read data, preserve schema and provenance
-tree/l0/effects/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/effects/checks.mjs	installed example	LLP 0016 only, with its inputs
 tree/l0/effects/drive.mjs	implementation	use the owning model or conformance command
 tree/l0/effects/effects.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l0/effects/effects.ts	typed input	model generation or declaration, no standalone entry
@@ -100,7 +100,7 @@ tree/l0/hook-dispatch/optimisticPassthrough.mutants.mjs	negative controls	react-
 tree/l0/hook-dispatch/useReducerBailout.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l0/hook-dispatch/useStateBailout.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l0/hydration/hydration.mutants.mjs	negative controls	react-tla check --only with the owning profile
-tree/l0/lanes/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/lanes/checks.mjs	installed example	LLP 0011 only, with its inputs
 tree/l0/lanes/drive.mjs	implementation	use the owning model or conformance command
 tree/l0/lanes/fixtures.json	fixture or index	read data, preserve schema and provenance
 tree/l0/lanes/laneSelection.mutants.mjs	negative controls	react-tla check --only with the owning profile
@@ -120,7 +120,7 @@ tree/l0/package-helpers/scheduler.mjs	implementation	use the owning model or con
 tree/l0/package-helpers/shared.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/l0/package-helpers/stores.mjs	implementation	use the owning model or conformance command
 tree/l0/package-helpers/types.mjs	implementation	use the owning model or conformance command
-tree/l0/refs/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/refs/checks.mjs	installed example	LLP 0017 only, with its inputs
 tree/l0/refs/drive.mjs	implementation	use the owning model or conformance command
 tree/l0/refs/fixtures.json	fixture or index	read data, preserve schema and provenance
 tree/l0/refs/generated.mjs	implementation	use the owning model or conformance command
@@ -128,7 +128,7 @@ tree/l0/refs/refs.mutants.mjs	negative controls	react-tla check --only with the 
 tree/l0/refs/refs.ts	typed input	model generation or declaration, no standalone entry
 tree/l0/refs/refsContract.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l0/refs/refsRefinement.mutants.mjs	negative controls	react-tla check --only with the owning profile
-tree/l0/render-phase/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/render-phase/checks.mjs	installed example	LLP 0014 only, with its inputs
 tree/l0/render-phase/drive.mjs	implementation	use the owning model or conformance command
 tree/l0/render-phase/fixtures.json	fixture or index	read data, preserve schema and provenance
 tree/l0/render-phase/host-trace.mjs	implementation	use the owning model or conformance command
@@ -157,7 +157,7 @@ tree/l0/root-schedule/rr11-neighbourhood.mjs	implementation	use the owning model
 tree/l0/root-schedule/rr12-neighbourhood.mjs	implementation	use the owning model or conformance command
 tree/l0/root-schedule/rr8-neighbourhood.mjs	implementation	use the owning model or conformance command
 tree/l0/root-schedule/rr9-neighbourhood.mjs	implementation	use the owning model or conformance command
-tree/l0/scheduler/checks.mjs	implementation	use the owning model or conformance command
+tree/l0/scheduler/checks.mjs	installed example	LLP 0012 only, with its inputs
 tree/l0/scheduler/drive.mjs	implementation	use the owning model or conformance command
 tree/l0/scheduler/fixtures.json	fixture or index	read data, preserve schema and provenance
 tree/l0/scheduler/generated.mjs	implementation	use the owning model or conformance command

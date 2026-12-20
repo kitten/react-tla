@@ -257,4 +257,3 @@ pnpm flight capture-family-source --mode production -- \
 
 See [capture evidence](0188-flight-dense-promise-alias.explainer.md#historical-source-replay) for the earlier pin.
 `Flight case: capture-family-source`.
-Check LLP refs and pairing using the project scripts.

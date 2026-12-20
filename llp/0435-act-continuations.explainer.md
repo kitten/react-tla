@@ -93,7 +93,7 @@ and [R-327](#r-327) qualifies error recovery.
 
 ## Verification and completion
 
-Run `pnpm check --only ActContinuations --only ActContinuations.alt`
+Run `react-tla check --only ActContinuations --only ActContinuations.alt`
 and `pnpm exec vitest run tree/l3/act-continuations/conformance.test.mjs`.
 The runs use development and production at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1.

@@ -394,10 +394,8 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks the second position at thre
 
 1. **Source correspondence.** B1–B7 with the cited React lines, LLPs
    0130, 0135, 0136 and 0137, and the sealed Node lines in the Node
-   notes. No model run checks them. Run `pnpm check llp-refs` and
-   `pnpm check pairing` in this checkout.
-   The original source argument is archived at `07fdc1b8`, where the
-   checker scripts are `pnpm check:llp-refs` and `pnpm check:pairing`.
+   notes. No model run checks them.
+   The original source argument is archived at `07fdc1b8`.
 2. **Checked abstract witnesses.**
 
    ```sh
@@ -408,7 +406,7 @@ At bd1b10d8245d, `pnpm flight rejection-cuts` checks the second position at thre
 
    The script runs the standard LLP 0136 profiles, witnesses and
    controls unchanged, then the B8 main profile, the `Agree` witness and
-   four controls. `pnpm check` runs the repository mutants. A pass shows
+   four controls. The model checker runs the repository mutants. A pass shows
    only that the scripted abstract runs satisfy the rules.
 3. **Runtime corroboration and gate grading.** Later public Node
    Flight replays reproduce the two A2 outcomes on refreshed main and

@@ -104,7 +104,7 @@ invalid inputs and [R-323](#r-323) the mode differences.
 
 ## Verification and completion
 
-Run `pnpm check --only MemoAttempts --only MemoAttempts.alt` and
+Run `react-tla check --only MemoAttempts --only MemoAttempts.alt` and
 `pnpm exec vitest run tree/l3/memo-attempts/conformance.test.mjs`.
 The runs use development and production at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1.

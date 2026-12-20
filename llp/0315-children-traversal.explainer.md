@@ -92,7 +92,7 @@ rewrites open.
 
 ## Verification and completion
 
-Run `pnpm check --only ChildrenTraversal --only ChildrenTraversal.alt --only ChildrenTraversalCaller`.
+Run `react-tla check --only ChildrenTraversal --only ChildrenTraversal.alt --only ChildrenTraversalCaller`.
 The primary allows two probes over `nested`, `single`, `empty` and
 `wrapped`. The alternate allows one probe over `nested` and `empty`.
 The `empty` case supplies a top-level `null`.

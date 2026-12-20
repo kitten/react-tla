@@ -53,9 +53,9 @@ Evidence review.
 
 ## Verification and completion
 
-Run `pnpm build compiler` after building React to enable the workspace replays.
+The checkout replays require the pinned compiler build.
 
-Run `pnpm check --only CompilerHealth` and
+Run `react-tla check --only CompilerHealth` and
 `pnpm exec vitest run tree/l3/compiler-health/compiler-health.test.mjs`.
 The mutant counts the duplicate under tests.
 Each violates its named property. Each source and mode accepts three traces

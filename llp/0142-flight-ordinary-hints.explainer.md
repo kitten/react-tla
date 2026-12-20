@@ -723,9 +723,8 @@ At bd1b10d8245d, `pnpm flight hint-owners` checks sixteen ordinary deliveries. A
    For each model the script runs main, alt, zero and free, then its
    witnesses and controls: six and four for `FlightOrdinaryHints`, five
    and five for `FlightOrdinaryHintsFlush`.
-   `pnpm check` runs main and alt of both models with the eighteen
-   mutants. Run
-   `pnpm check llp-refs` and `pnpm check pairing` in the current tree.
+   The model checker runs main and alt of both models with the eighteen
+   mutants.
  No runtime, wire or boundary probe is part of
    this LLP.
 3. **Gate grading.** Unchanged.

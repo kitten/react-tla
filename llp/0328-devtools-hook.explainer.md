@@ -158,7 +158,7 @@ each response. Timings and UI presentation remain open.
 TLA tree/addons/devtools/TraceInline.tla#InlineMount
 TLA tree/addons/devtools/TraceInline.tla#InlineDisposal
 
-Build the pinned inline frontend and backend together in development.
+The pinned inline frontend and backend share a development build.
 Use the built React DOM client for the panel, a mutation renderer for
 the inspected component and fresh in-memory walls per mount. Read
 the component ID from the frontend store. Inspect through its bridge
@@ -529,9 +529,8 @@ post-commit callback (`ReactFiberWorkLoop.js:4874`). The attached root
 
 ## Verification and completion
 
-After the [pinned React build](0485-reading-evidence.guide.md#build-provenance),
-run `pnpm check devtools`, `pnpm check pairing` and `pnpm check llp-refs`.
-For this hook the suite runs three model profiles and four model controls
+With the [pinned React build](0485-reading-evidence.guide.md#build-provenance),
+the source suite `pnpm check devtools` runs three model profiles and four model controls
 before replay. The [DevTools evidence archive](../conformance/devtools-bound-evidence.ndjson)
 records the three model passes with Everystate 0.4.7.
 
@@ -573,9 +572,8 @@ skip a post-commit, change the renderer or add a stale root. The first
 five fail CommitMetadata. The last two fail Replay. R-129 covers these
 eight concrete words only.
 
-For B7 run `pnpm build devtools` after `pnpm build react`, then
-`pnpm check devtools-backend`. The first command builds the browser
-Flight entry separately from the Node transport. The [fixture](../tree/addons/devtools/backend-fixture.mjs)
+The B7 checkout suite `pnpm check devtools-backend` uses a browser
+Flight entry built separately from the Node transport. The [fixture](../tree/addons/devtools/backend-fixture.mjs)
 uses the pinned core OSS webpack configuration in memory with CommonJS
 output and no source maps. It resolves React from the local build and
 the inspector and react-is from pinned Flow sources. Legacy uses the
@@ -594,39 +592,39 @@ retain the first root in the second recording or lose the final
 status. Each fails its named invariant. WebSocket transport, other
 renderer combinations, UI commands and general histories remain open.
 
-After `pnpm build react`, run `pnpm check devtools-inline`.
+The checkout suite is `pnpm check devtools-inline`.
 The B11 trace checks two mounted sessions under R-129. Six controls
 lose the first preference reply, reuse the first owner or label,
 retain either wall listener after its shutdown or deliver a late
 event. Each fails its named invariant.
 
-Run `pnpm check devtools-discovery` after the React build.
+The checkout suite is `pnpm check devtools-discovery`.
 B12 and B13 check one local session under R-129. Nine controls drop
 a forwarded argument, drop a profiled component, reuse stale props,
 miss a mounted root, retain an unmounted root, duplicate a reply,
 reply after unregister,
 omit a tool or change the error.
 
-Run `pnpm check devtools-extension` after the React build.
+The checkout suite is `pnpm check devtools-extension`.
 B14 checks seven deliveries under R-129. Five controls retarget a
 command, route to the retired panel, drop a live operation, reverse
 delivery or send to a closed panel.
 
-Run `pnpm check devtools-fusebox` after building React.
+The checkout suite is `pnpm check devtools-fusebox`.
 Three B15 observations under R-129 reject five controls changing
 the selected tab, renderer, label, shutdown count or late delivery.
 
-Run `pnpm check devtools-shell` after building React.
+The checkout suite is `pnpm check devtools-shell`.
 The two B16 selections under R-129 reject reversed setup, stale
 selection, retained elements, duplicate shutdown and a leaked
 frontend listener.
 
-Run `pnpm check devtools-launcher` after building React.
+The checkout suite is `pnpm check devtools-launcher`.
 The B17 profile under R-129 rejects loss of the nonzero exit code,
 missing quit, ignoring the selected port, counting one scheduled
 retry, clearing both handles or omitting the observed restart.
 
-Run `pnpm check devtools-socket` after the React and DevTools builds.
+The checkout suite is `pnpm check devtools-socket`.
 B18 checks two sessions under R-129. Seven controls lose or replay
 an initial batch, double a retry, keep the agent, reuse a stale
 label, deliver to a retired wall or lose the final operation.

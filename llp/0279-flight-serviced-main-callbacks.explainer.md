@@ -137,7 +137,7 @@ The recorded build uses `12758ec6`. Run the model check on `HEAD` or from
 the evidence checkout:
 
 ```sh
-pnpm check \
+react-tla check \
   --only FlightServicedMain --only FlightServicedMain.alt
 ```
 

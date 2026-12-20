@@ -61,9 +61,9 @@ Evidence review.
 
 ## Verification and completion
 
-Run `pnpm build compiler` after building React to enable the workspace replays.
+The checkout replays require the pinned compiler build.
 
-Run `pnpm check --only CompilerSnap` and
+Run `react-tla check --only CompilerSnap` and
 `pnpm exec vitest run tree/l3/compiler-snap/compiler-snap.test.mjs`.
 Mutants accept an edited snapshot and an unexpectedly successful fixture.
 Each violates its named property. Each source and mode accepts two traces

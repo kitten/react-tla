@@ -231,10 +231,14 @@ pnpm flight capture-pressure-source --mode production -- \
 The adapter records the Node version, source pin, bundle hashes,
 per-session writes and complete words. See [capture evidence](0188-flight-dense-promise-alias.explainer.md#historical-source-replay) for the earlier pin.
 
-`Flight case: capture-pressure-source`. From the lock-matched
-workspace run the local role profiles and the separate explicit configuration checker.
+`Flight case: capture-pressure-source`. The role profiles and explicit configuration checker run separately.
 
 ```sh
-pnpm check --only FlightCapturePressureRoles --only FlightCapturePressureRoles.alt
+react-tla check --only FlightCapturePressureRoles --only FlightCapturePressureRoles.alt
+```
+
+Source checkout only.
+
+```sh
 pnpm flight capture-pressure -- <new-transport-report-dir>
 ```

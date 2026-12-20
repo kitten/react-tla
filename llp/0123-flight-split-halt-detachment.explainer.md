@@ -275,7 +275,7 @@ pnpm flight split-halt-detachment
 ```
 
 Then run the current [`split-debug-halt`](0122-flight-split-debug-halt.explainer.md#verification-and-completion), [`split-late-debug`](0121-flight-split-late-debug.explainer.md#verification-and-completion), [`split-writable`](0120-flight-split-writable.explainer.md#verification-and-completion) checks.
-Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
+The [property pairing](0485-reading-evidence.guide.md#pairing) applies at the cited revision.
 
 The recorded build uses `2b953bfb`, `f732f2ad70f3`.
 

@@ -81,7 +81,7 @@ round-trip, which `r` does not need (B7).
 
 Prose-only. LLPs 0142–0147 describe their profile as production with
 "Flight ledgers off". That is not the pinned build.
-`pnpm build flight` ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `scripts/build/run.sh`) builds with
+The Flight build ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `scripts/build/run.sh`) builds with
 `RELEASE_CHANNEL=experimental`, and `enableFlightLedgers` is
 `__EXPERIMENTAL__`. So the flag is **on**, as
 [LLP 0112](0112-flight-ordinary-end-to-end.explainer.md) B7 records.
@@ -668,7 +668,7 @@ At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B14 cases. In
    Run the current `publication-block` check in [LLP 0146](0146-flight-publication-block.explainer.md#verification-and-completion).
 
    LLP 0146 gives the archive invocation and the model and mutant
-   scope. Run the LLP reference and pairing checks listed in LLP 0142.
+   scope.
    B12 adds the bounded production wire and controller replay.
 3. **Gate grading.** Unchanged.
 

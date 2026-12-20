@@ -113,11 +113,15 @@ the separate B7 development evidence and the remaining cases.
 ## Verification and completion
 
 The recorded replay used React `f732f2ad70f3`. Evidence revision `5fddc001` for `Flight case: object-stream-delivery`.
-For the current entry points, use artifacts matching the checkout's
-React revision and lock-matched offline tools:
+The current source replay requires artifacts matching the checkout's React revision.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStreamModels --jobs 4 --workers 1
+react-tla check --only FlightObjectStreamModels --jobs 4 --workers 1
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline flight object-stream-witnesses -- <new-report-directory> --ready-models
 pnpm --config.verify-deps-before-run=false --offline flight object-stream-delivery --mode production -- <pinned-.react-directory> --ready-models
 ```

@@ -98,7 +98,7 @@ compatibility package and its fallback.
 ## Verification and completion
 
 ```sh
-pnpm check --only CompilerCache --only CompilerCache.alt --only CompilerCacheCaller
+react-tla check --only CompilerCache --only CompilerCache.alt --only CompilerCacheCaller
 NODE_ENV=development node kit/replay/core-api.mjs compiler-cache main development mutation
 ```
 

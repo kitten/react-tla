@@ -148,11 +148,15 @@ a fabricated recovery. Replay rejects a replaced node and a mismatch
 whose observed hooks are overwritten with server attributes. Each
 process also checks the original matching siblings.
 
-From a prepared checkout, the matching-input profiles and pin replay are
-available separately.
+The matching-input profiles run independently of the pinned replay.
 
 ```sh
-pnpm check --only UseId --only UseId.alt --only UseIdCaller
+react-tla check --only UseId --only UseId.alt --only UseIdCaller
+```
+
+Source checkout only.
+
+```sh
 NODE_ENV=development pnpm exec node kit/replay/core-api.mjs use-id main development mutation
 NODE_ENV=production pnpm exec node kit/replay/core-api.mjs use-id main production mutation
 ```

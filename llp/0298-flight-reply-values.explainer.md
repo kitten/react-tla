@@ -103,7 +103,7 @@ The recorded build uses `9f29778a`. The current `pin` target follows the workspa
 `Flight case: reply-values`.
 
 Run the current model and controls with workspace dependencies
-installed using `pnpm check --only FlightReplyValues --workers 1`.
+installed using `react-tla check --only FlightReplyValues --workers 1`.
 
 All 20 independent runs completed on Node v24.22.3, Darwin arm64.
 The development and production runs each covered all five profiles

@@ -179,7 +179,7 @@ and React 19.3.1 with reconciler 0.34.0 agree in each mode.
 
 ## Verification and completion
 
-Run `pnpm check --only ReconcilerEntry` and
+Run `react-tla check --only ReconcilerEntry` and
 `pnpm exec vitest run tree/l3/reconciler-entry/entry.test.mjs`.
 Twelve mutants fail their named properties. Each source and mode
 accepts fifteen traces and rejects twelve alterations, including

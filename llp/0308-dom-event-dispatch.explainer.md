@@ -108,7 +108,7 @@ reentrant dispatch also remain outside this profile.
 
 ## Verification and completion
 
-Run `pnpm check --only DOMDispatch --only DOMDispatch.alt --only DOMDispatchCaller`.
+Run `react-tla check --only DOMDispatch --only DOMDispatch.alt --only DOMDispatchCaller`.
 The primary varies `plain`, `portal`, `nested`, `sibling` and `scroll`.
 The alternate keeps plain and portal. Both select no stop, native stop or
 synthetic stop, with at most four wrappers and two handlers per wrapper.
@@ -121,8 +121,8 @@ The caller sets the portal topology and no stop directly with `Cases = {}`. Its 
 including the empty ancestor deliveries. There is no fairness, so a checked
 prefix or an enabled next action does not imply eventual completion.
 
-Run `pnpm exec node tree/l3/dom/events/dispatch-conformance.mjs` after
-workspace install and the pinned React DOM build. The fifteen fixture
+The source replay `pnpm exec node tree/l3/dom/events/dispatch-conformance.mjs`
+uses the pinned React DOM build. The fifteen fixture
 traces compare a completed model run against observed native delivery's
 logical handler phases, `currentTarget` IDs and synthetic object identities.
 The fixture checks each retained object's target by DOM identity and

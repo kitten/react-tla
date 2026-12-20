@@ -144,12 +144,12 @@ The [audit](0458-joint-profiles.guide.md) requires an actual group, private prod
 
 ## Verification and completion
 
-Run both profiles of each model and their declared mutants from the repository root.
+Run both profiles of each model and their declared mutants.
 
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-pnpm check --only BoundaryEpochReducer --only BoundaryEpochReducer.alt \
+react-tla check --only BoundaryEpochReducer --only BoundaryEpochReducer.alt \
   --only BoundaryActionRoute --only BoundaryActionRoute.alt \
   --only ErrorBoundariesReconcilerComposition --only ErrorBoundariesReconcilerComposition.alt \
   --timings-json "$output/composition-boundary-publication-follow-up.json"

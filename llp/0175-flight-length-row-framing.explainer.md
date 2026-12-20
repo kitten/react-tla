@@ -348,13 +348,11 @@ the successor each fail PassAgreement. Swapping either owner fails
 OwnerAgreement. This trace check is separate from the archived runs below.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only l4/flight-wire/FlightLengthFrame.cfg --only l4/flight-wire/FlightLengthFrameStep.cfg
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
+react-tla check --only l4/flight-wire/FlightLengthFrame.cfg --only l4/flight-wire/FlightLengthFrameStep.cfg
 ```
 
 The first command runs both models and the 13 mutants. It is a partial
-check, not a `pnpm check` pass. Completion of the framing part of the
+check, limited to the selected profiles. Completion of the framing part of the
 rows needs a checked link from the JavaScript to `Iter`. Completion of
 the rows also needs definition-before-use, transport and revival
 evidence.

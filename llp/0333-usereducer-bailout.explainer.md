@@ -154,7 +154,7 @@ second argument in each mode.
 
 ## Verification and completion
 
-Run `pnpm check --only UseReducerBailout --only UseReducerBailout.alt`.
+Run `react-tla check --only UseReducerBailout --only UseReducerBailout.alt`.
 The primary allows one probe over the full alphabet.
 The alternate allows one probe over the eight edge cells.
 

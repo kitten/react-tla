@@ -96,7 +96,7 @@ encounter a second blocker are outside the profile.
 
 ## Verification and completion
 
-Run `pnpm check --only DOMHydrationEvents --only DOMHydrationEvents.alt --only DOMHydrationEventsCaller`.
+Run `react-tla check --only DOMHydrationEvents --only DOMHydrationEvents.alt --only DOMHydrationEventsCaller`.
 The primary allows three inputs over `click`, `mouseover`, `mouseout` and
 `mousemove`. The alternate allows two inputs and omits `mousemove`. Both
 can reach each blocked click result by choosing the corresponding synchronous
@@ -108,8 +108,8 @@ its fixed `Receive`, `Hydrate`, `Notify`, `Replay` word. All profiles permit
 stuttering without fairness. Eventual notification and scheduler service
 remain external obligations.
 
-Run `pnpm exec node tree/l3/dom/events/hydration-events-conformance.mjs` after
-workspace install and the pinned React DOM build. The fixture compares
+The source replay `pnpm exec node tree/l3/dom/events/hydration-events-conformance.mjs`
+uses the pinned React DOM build. The fixture compares
 the managed handler log with a fixed input and host-action word for four
 retained Suspense runs. The synchronous case has renderable content and
 dispatches before shell or boundary layout. It checks that the original

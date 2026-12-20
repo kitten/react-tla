@@ -98,7 +98,7 @@ outside this abstraction.
 
 ## Verification and completion
 
-Run `pnpm check --only DOMEventPriority --only DOMEventPriority.alt --only DOMEventPriorityCaller`.
+Run `react-tla check --only DOMEventPriority --only DOMEventPriority.alt --only DOMEventPriorityCaller`.
 The primary has a budget of three admissions and kinds `click`, `mousemove`
 and `load`. The alternate has two admissions and kinds `input`, `scroll` and
 `load`. Both use ambient `none`, `sync` and `continuous`, with deferred
@@ -111,8 +111,8 @@ flush steps when the first two positions use `Admit` directly. Stuttering
 is allowed without fairness. The checks establish safety and explicit-step
 availability, with eventual service left to a scheduler premise.
 
-Run `pnpm exec node tree/l3/dom/events/priority-conformance.mjs` after
-workspace install and the pinned React DOM build. The fixture isolates click,
+The source replay `pnpm exec node tree/l3/dom/events/priority-conformance.mjs`
+uses the pinned React DOM build. The fixture isolates click,
 mousemove, image load and changed controlled input, and compares each request's
 first visible commit boundary with a two-step model run. An in-memory lane
 probe provides a class observation in the pinned bundles. Release replay

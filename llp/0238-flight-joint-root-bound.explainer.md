@@ -167,14 +167,16 @@ decisions or counted failures follows.
 
 ## Verification and completion
 
-Use lock-matched offline dependencies and stamp-matched production
-artifacts.
+The model runs independently of the pinned production replay.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check --only FlightJointRoot --timings
+react-tla check --only FlightJointRoot --timings
+```
+
+Source checkout only.
+
+```sh
 pnpm --config.verify-deps-before-run=false --offline flight joint-root-source --mode production -- <stamped-.react-dir>
-pnpm --config.verify-deps-before-run=false --offline check llp-refs
-pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 Native everystate 0.4.7 exhausted 60,767 generated and 12,192

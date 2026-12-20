@@ -75,7 +75,7 @@ cross-request uniqueness is assumed.
 
 ## Verification and completion
 
-Run `pnpm check --only IdDispatch` and, after `pnpm build flight`,
+Run `react-tla check --only IdDispatch`. In the source checkout run
 `pnpm exec vitest run tree/l3/id-dispatch/conformance.test.mjs`.
 The renderer and Flight runs use development and production at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1.

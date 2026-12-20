@@ -225,7 +225,7 @@ N=4 is a cost choice. In the original ten-symbol sweep the distinct
 projections per length were 1, 8, 64, 534, and 4,543. The N=5 main
 production sweep of that alphabet checked 111,111 words
 with zero mismatches. The committed reports cover the four-operation per-change gate.
-`pnpm check gate --scheduled` selects five operations and uses the same
+The scheduled gate selects five operations and uses the same
 publication comparator. That exploratory run can fail on differences
 outside the four-operation allow-list. The broad five-operation search
 was retired before exhaustion. R-407 and R-423 describe separate samples.
@@ -607,7 +607,7 @@ in the strict gate.
 
 ## Verification and completion
 
-Run `pnpm check --only UpdateQueueThreeClass` and
+Run `react-tla check --only UpdateQueueThreeClass` and
 `pnpm exec vitest run tree/l0/update-queue/three-class.test.mjs`
 for the three-call bound. Two transitions append 1 and 2 in separate
 groups. A synchronous update appends 3. Yield after the first request,

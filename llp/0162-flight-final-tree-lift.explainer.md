@@ -14134,8 +14134,7 @@ At bd1b10d8245d, `pnpm flight render-service` checks sixteen paired renderer pro
    the cited lines, the ECMAScript specification and LLPs 0133, 0156
    and 0159–0161. B49 with B1–B8, B30, B32, B35 and B47 and LLPs
    0133, 0156 and 0159–0161.
-2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing` on
-   the exact committed tree. This LLP has no dedicated executable
+2. **Checks.** This LLP has no dedicated executable
    check. For the shared model checks use
    [LLP 0111](0111-flight-quiescent-render.explainer.md#verification-and-completion)
    and the bounded profiles in Model above. For the runtime
