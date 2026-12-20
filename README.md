@@ -25,7 +25,7 @@ pnpm add -D react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
 For webpack Node Flight replay or `compare-flight`, also run
 `pnpm add -D react-server-dom-webpack@19.3.1`. A live pin comparison needs
 [matching build artifacts](#find-a-proof). Model generation, including
-`check --only`, requires the [TypeScript peer](llp/0001-project-setup.guide.md#installed-dependencies).
+`check --only`, requires the [TypeScript peer](llp/0483-library-verification.guide.md#installed-dependencies).
 
 If `react-tla` isn't on your `PATH`, use `./node_modules/.bin/react-tla`.
 
@@ -67,7 +67,7 @@ Use the conformance verdict to assess your own run.
 
 Record the installed version and full `react-tla` commit alongside your proof
 keys. The [React pin](react.sha) identifies a separate React source commit.
-If [`reactTlaRevision()`](llp/0002-using-llp-in-react-tla.guide.md#install-the-checker)
+If [`reactTlaRevision()`](llp/0483-library-verification.guide.md#install-the-checker)
 returns `null`, find the installed version on [GitHub Releases](https://github.com/kitten/react-tla/releases)
 and pass its 40-character commit as `reactTlaRevision` to replay.
 
@@ -138,7 +138,7 @@ react-tla compare-flight /absolute/path/to/.react
 
 For passive cleanup order, start with `react-tla explain '0040#b4'`.
 The release control runs eight fixtures, including live updates and deletion.
-Use the [patched bundle recipe](llp/0002-using-llp-in-react-tla.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter)
+Use the [patched bundle recipe](llp/0484-adapters-and-replay.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter)
 for a modified runtime.
 
 ```sh
@@ -292,7 +292,7 @@ preserves both drains. Only an actual property violation demonstrates a
 difference. Syntax, semantic, input and resource failures are inconclusive.
 Removing cursor fairness tests progress separately.
 
-Use [the sequential adapter](llp/0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue)
+Use [the sequential adapter](llp/0484-adapters-and-replay.guide.md#adapt-a-sequential-queue)
 to compare a different implementation. Both commands there should exit 1.
 Check the reports for 13 failures in 24 every-frame checks and one in
 23 drained checks. Follow the failing publication or retention back to
@@ -346,8 +346,8 @@ The result contains `react`, `constants`, the mock `scheduler` and
 `reconciler`. The optional fourth argument `{ bind(factory, config) {
 return factory(config) } }` shows the default binding. The caller drives
 the mock scheduler. Wrong mode, incompatible package versions and invalid
-bindings prevent a usable run. Pinned instrumentation requires the
-[prepared source checkout](llp/0001-project-setup.guide.md#build-react).
+bindings prevent a usable run. Pinned instrumentation requires a
+[React build in a source checkout](#run-conformance).
 
 ### Run the selector check without building React
 
@@ -367,7 +367,7 @@ PASS selector read may return a cached unequal value caught by FreshSelection (S
 ```
 
 Before verifying your own library, read the
-[eleven consumer verification rules](llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
+[eleven consumer verification rules](llp/0483-library-verification.guide.md#check-your-own-library-model).
 Grade `checkModule` runs with `consumerVerdict`, a planted fault per property
 and a multi-state witness. Supply `modelFiles` so `auditPublicBoundary` checks
 for omitted queue transitions, caller-chosen schedules and drain-only publication.
@@ -377,15 +377,15 @@ Use `PublishAny` in `UpdateQueueEnvironment` or `ReserveAny` in
 `UpdateQueueClassSelection` to cover the available choices. Justify any
 `declaredPremises` and state the `projection`. Keep the claim's caveats,
 cross-contract notices and non-guarantees with a `checked at bounds` verdict.
-Use `captureReleaseTrace` to [record release commits and replay them](llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits)
+Use `captureReleaseTrace` to [record release commits and replay them](llp/0484-adapters-and-replay.guide.md#capture-release-commits)
 with `replayWordTrace`. Pass the frozen rows and the replay result directly.
 Copies get the `trace origin not verified` caveat. For queue traces use `UpdateQueueClassSelection`
 and follow the [interrupt guard](llp/0445-transition-schedule.explainer.md#b2).
 See also
 [selector store boundary contract](llp/0329-library-selector-store.explainer.md#boundary-contract),
 [cache router](llp/0330-library-cache-router.explainer.md),
-[caller mutant isolation](llp/0002-using-llp-in-react-tla.guide.md#isolate-a-callers-mutant),
-and [bounded rewrite checking](llp/0002-using-llp-in-react-tla.guide.md#check-a-bounded-rewrite).
+[caller mutant isolation](llp/0483-library-verification.guide.md#isolate-a-callers-mutant),
+and [bounded rewrite checking](llp/0483-library-verification.guide.md#check-a-bounded-rewrite).
 
 ### Check a store binding
 
@@ -436,20 +436,19 @@ final drained value (for alternate runtimes without React's intermediate
 concurrent frames). A different React version is never treated as a match
 unless explicitly declared with `--adapter-version`.
 Use `replay` with a word and position from `react-tla/allowed.json` to
-[replay an allowed witness](llp/0002-using-llp-in-react-tla.guide.md#replay-an-allowed-witness).
-See [Follow an adapter session](llp/0002-using-llp-in-react-tla.guide.md#follow-an-adapter-session),
-[Adapt a sequential queue](llp/0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue),
-[Try a local adapter](llp/0002-using-llp-in-react-tla.guide.md#try-a-local-adapter),
-[Test a patched npm react-reconciler](llp/0002-using-llp-in-react-tla.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter),
-and [Recheck library observations offline](llp/0002-using-llp-in-react-tla.guide.md#recheck-library-observations-offline).
+[replay an allowed witness](llp/0484-adapters-and-replay.guide.md#replay-an-allowed-witness).
+See [Follow an adapter session](llp/0484-adapters-and-replay.guide.md#follow-an-adapter-session),
+[Adapt a sequential queue](llp/0484-adapters-and-replay.guide.md#adapt-a-sequential-queue),
+[Try a local adapter](llp/0484-adapters-and-replay.guide.md#try-a-local-adapter),
+[Test a patched npm react-reconciler](llp/0484-adapters-and-replay.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter),
+and [Recheck library observations offline](llp/0484-adapters-and-replay.guide.md#recheck-library-observations-offline).
 
 On release, `--strict` needs built React when it generates `update-queue`
 checks without an adapter. The `strict-mode` leaf alone works with `--strict`
 without a build.
 `--source main`, `noop`, instrumented DOM/Fizz checks,
 `pnpm check libraries` and `pnpm check gate` require a source checkout with
-`pnpm build react` (Git, Corepack, and Java; see
-[Project setup](llp/0001-project-setup.guide.md#build-react)). A passing gate
+`pnpm build react` (Git, Corepack and Java). A passing gate
 can include allowed `FAIL` rows. The stderr summary and JSON
 `summary.allowedFailureClasses` show the ruling or LLP rule and witness
 counts by configuration for each class. See `summary.allowedWitnesses` for
@@ -458,29 +457,7 @@ the total and `checks` for the evidence
 
 ## Contribute locally
 
-Start with [Check a local change](llp/0001-project-setup.guide.md#check-a-local-change).
-[Project setup](llp/0001-project-setup.guide.md) also covers
-[serial verification](llp/0001-project-setup.guide.md#serial-verification),
-[disagreement records](llp/0001-project-setup.guide.md#follow-a-disagreement),
-and [provenance](llp/0001-project-setup.guide.md#trace-the-material).
-
-### Extract a clean source workspace
-
-From a local clone, extract any verified commit without switching branches:
-
-```sh
-revision=$(git rev-parse --verify HEAD)
-proofs=$(mktemp -d)
-git archive --format=tar --prefix=react-tla/ --output="$proofs/source.tar" "$revision"
-tar -xf "$proofs/source.tar" -C "$proofs"
-cd "$proofs/react-tla"
-pnpm install --frozen-lockfile
-pnpm check --help
-pnpm flight --list
-```
-
-With packages already cached for the workspace, add `--offline` to
-`pnpm install --frozen-lockfile`.
+In a source checkout, follow `AGENTS.md` for workspace setup, builds and evidence checks.
 
 ## LLP index
 
@@ -502,8 +479,8 @@ Find an LLP by topic below or [trace its evidence](#proof-evidence).
 ### Setup and verification
 
 - [0000 · react-tla boundaries](llp/0000-boundaries.explainer.md)
-- [0001 · Project setup](llp/0001-project-setup.guide.md)
-- [0002 · Using LLP in react-tla](llp/0002-using-llp-in-react-tla.guide.md)
+- [0001 · Source evidence and build provenance](llp/0001-project-setup.guide.md)
+- [0002 · Property pairing and ruling evidence](llp/0002-using-llp-in-react-tla.guide.md)
 - [0003 · Sources and rulings](llp/0003-sources-and-rulings.explainer.md)
 - [0004 · Conformance and verification](llp/0004-conformance-and-verification.explainer.md)
 - [0005 · Composition contracts](llp/0005-composition-contracts.explainer.md)
@@ -846,6 +823,8 @@ for the caller assumptions and library examples.
 - [0480 · Projecting a private step or one shared publication](llp/0480-composition-proofs.explainer.md)
 - [0481 · Following the links between React models](llp/0481-model-links.guide.md)
 - [0482 · Checking several models on one execution](llp/0482-integrating-models.guide.md)
+- [0483 · Checking library models and rewrites](llp/0483-library-verification.guide.md)
+- [0484 · Testing adapters and replaying observations](llp/0484-adapters-and-replay.guide.md)
 
 ## Proof evidence
 
@@ -856,8 +835,8 @@ gaps. Go straight to `react-tla explain react-devtools-core` or
 replay commands. Follow a proof key for the underlying rule.
 The [coverage gap inventory](tree/l5/api-coverage/coverage-gap-inventory.md)
 and [package map](tree/l5/api-coverage/react-package-coverage.md) supply these entries.
-See the [focused replay guide](llp/0001-project-setup.guide.md#replay-devtools-and-flight-traces)
-for build prerequisites and both replay suites.
+See the [trace profiles](llp/0004-conformance-and-verification.explainer.md#trace-profiles)
+for DevTools and Flight replays.
 
 [Look up a proof](#find-a-proof) or find its `NNNN#bN` in the
 [bound table](conformance/bound-table.tsv). Search for each full
@@ -875,7 +854,7 @@ configured profile in the run records for
 For the three UpdateQueue profiles, the pin refresh counts supersede the baseline counts under [R-158](llp/0010-update-queue.explainer.md#r-158).
 
 For a replay, use the arguments, checkout and pin in the owning LLP’s
-verification section. For a gate result, find the report ([source checkout](llp/0001-project-setup.guide.md#reading-source-evidence) `conformance/reports`)
+verification section. For a gate result, find the report (`conformance/reports` in the source checkout)
 for that React revision or release and build mode. See [LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report).
 Follow each R-number to the [rulings](llp/0003-sources-and-rulings.explainer.md#category-counts).
 
@@ -895,7 +874,7 @@ both revisions before carrying the result forward.
   [LLP 0005 B2](llp/0005-composition-contracts.explainer.md#b2-discharge-assumptions-before-checking-a-composition)
   covers the obligations for composition and rewrite equivalence.
 - **Identify the run.** Match the full configuration path to the run
-  record above. For a replay, check the [build prerequisites](llp/0001-project-setup.guide.md#build-react)
+  record above. For a replay, check the [build prerequisites](#run-conformance)
   and the LLP’s verification section. An archived launcher may exist
   only at the cited commit.
 - **Investigate a disagreement.** Use [LLP 0003](llp/0003-sources-and-rulings.explainer.md#behaviour)

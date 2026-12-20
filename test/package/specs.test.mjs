@@ -134,7 +134,8 @@ test('removed checker overrides fail before checking', () => {
   expect(result.stderr).toContain('Unsupported REACT_TLA_ENGINE=legacy');
 });
 
-const guide = read(new URL('../../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url));
+const guide = read(new URL('../../llp/0483-library-verification.guide.md', import.meta.url));
+const adapters = read(new URL('../../llp/0484-adapters-and-replay.guide.md', import.meta.url));
 const install = guide.split('## Verify the installed package\n')[1];
 
 test('the direct dependency inventory follows the installed and workspace manifests', () => {
@@ -276,7 +277,7 @@ test('loads the documented archive and semantic exports with the runtime depende
   ]);
   imports.set('react-tla/public-contracts', 'library, tree');
   imports.set('react-tla/tree/l0/root-schedule/drive.mjs', 'fixtures, drive');
-  for (const [, names, path] of guide.matchAll(/^import \{ (.+) \} from '(react-tla\/.+)'$/gm)) {
+  for (const [, names, path] of (guide + adapters).matchAll(/^import \{ (.+) \} from '(react-tla\/.+)'$/gm)) {
     const documented = imports.get(path);
     for (const name of names.split(', ')) expect(documented?.split(', '), path).toContain(name);
   }
@@ -430,6 +431,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(packedSurface(staged, contents)).toEqual([]);
   const docs = tarEntries.filter(name => name.endsWith('.md')).map(name => name.slice('package/'.length));
   expect(checkLinks(staged, docs, contents)).toEqual([]);
+  expect(docs.filter(file => read(join(staged, file)).includes('llp/private/'))).toEqual([]);
   expect(tarEntries.filter(file => /^package\/(?:scripts|test|llp\/private|conformance\/(?:fabric|observations|flight\/(?:cases|shell)))\//.test(file)
     || /^package\/(?:kit\/controls\/(?:leaf-)?self-test\.mjs|harness\/fabric\/fabric-surface-itest\.js)$/.test(file)
     || file === 'package/conformance/flight/run.mjs' || /\.(?:sh|test\.mjs)$/.test(file))).toEqual([]);

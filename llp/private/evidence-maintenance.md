@@ -5,7 +5,17 @@ the proof revision and the inputs with each set of results.
 
 ## Grade saved conformance reports
 
-Use the [grading example](../0002-using-llp-in-react-tla.guide.md#grade-saved-conformance-reports)
+From a prepared checkout, capture the exit status with the report.
+Keep the path and status together when moving the result to another
+project. A signal or missing status cannot pass.
+
+```sh
+report=$(mktemp)
+code=0
+pnpm check conformance --strict --mode both --host both > "$report" || code=$?
+```
+
+Use the [grading example](../0484-adapters-and-replay.guide.md#grade-saved-conformance-reports)
 to check a saved report against an independent inventory.
 
 Report regeneration stages all four files before replacing any. A
@@ -13,6 +23,61 @@ replacement error rolls back files already installed. Each rename is
 atomic. Readers should wait for successful completion before reading
 the set. After a hard stop, inspect the staging directory and backups
 before retrying. Run the gate again without writes to check drift.
+
+## Capture library observations
+
+Start in a clean checkout of your chosen [proof revision](../../README.md#pin-the-proofs)
+with [React built](workspace.md#build-react). This example
+records the selector batches and both router settlement orders. Keep the
+receipt in trusted storage separate from the recording. The receipt binds
+your proof revision, React pin and build bytes to the exact ordered file.
+It assumes a trusted capture process and an unchanged build during capture.
+An untrusted party supplying both files could replace them together.
+
+```sh
+revision=$(git rev-parse HEAD)
+recording=$(mktemp)
+receipt=$(mktemp)
+pnpm exec node --input-type=module - "$revision" "$recording" "$receipt" <<'JS'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { hash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { replayJsonSync } from 'react-tla/host-replay'
+
+const [revision, recording, receipt] = process.argv.slice(2)
+const mode = 'production', host = 'mutation'
+const pin = readFileSync('react.sha', 'utf8')
+assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), revision)
+assert.equal(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }), '')
+assert.ok(!process.env.RTLA_MUTATED_BUNDLE, 'unexpected reconciler override')
+function build() {
+  assert.equal(readFileSync('.react/built.sha', 'utf8'), pin, 'stale stamp')
+  assert.equal(execFileSync('git', ['-C', '.react/source', 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin.trim())
+  const files = ['react/index', 'scheduler/unstable_mock', 'react-reconciler/constants',
+    'react/cjs/react.' + mode, 'scheduler/cjs/scheduler-unstable_mock.' + mode,
+    'react-reconciler/cjs/react-reconciler-constants.' + mode,
+    'react-reconciler/cjs/react-reconciler.' + mode]
+  return files.map(file => hash('sha256', readFileSync('.react/source/build/node_modules/' + file + '.js')))
+}
+
+const identity = [revision, pin.trim(), build()]
+const runs = []
+for (const [pattern, order] of [
+  ['selectors', 'batched'], ['router', 'obsolete-first'], ['router', 'latest-first']
+]) {
+  const args = [mode, host, pattern, order]
+  const rows = replayJsonSync('tree/l5/library-contracts/replay.mjs', args)
+  runs.push([args, rows.map((row, i) => [i, row])])
+}
+assert.deepEqual(build(), identity[2], 'build changed during capture')
+const bytes = JSON.stringify([identity, runs])
+writeFileSync(recording, bytes)
+writeFileSync(receipt, JSON.stringify([identity, hash('sha256', bytes)]))
+JS
+```
+
+Pass both paths to the [offline grader](../0484-adapters-and-replay.guide.md#recheck-library-observations-offline).
 
 ## Replace the strict reports
 

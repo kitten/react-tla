@@ -111,7 +111,7 @@ tokens for the request predicate. The profile explores 12 distinct
 states with 12 planted faults. The 24 runtime outcomes cover both modes
 of both builds. Each rejects an altered view, report and payload.
 
-All three archived examples in [LLP 0002](0002-using-llp-in-react-tla.guide.md)
+All three archived examples in LLP 0002 (now in the [library guide](0483-library-verification.guide.md))
 check the store module with the added projection and hydration predicates,
 which change its digest from `7a419fc245eb` to `930141a5989e`. The link
 check showed that the input survey in [LLP 0000 B4](0000-boundaries.explainer.md#b4)

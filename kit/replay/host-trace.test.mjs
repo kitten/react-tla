@@ -113,8 +113,8 @@ test('one-shot hosts preserve exit and diagnostic policies and clean up on failu
 });
 
 function offlineGrade(change, afterCapture = () => {}, installed = '1'.repeat(40)) {
-  const guide = readFileSync(new URL('../../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
-  const block = guide.split('## Recheck library observations offline\n')[1].split('```sh\n')[2];
+  const guide = readFileSync(new URL('../../llp/0484-adapters-and-replay.guide.md', import.meta.url), 'utf8');
+  const block = guide.split('## Recheck library observations offline\n')[1].split('```sh\n')[1];
   const input = block.split("<<'JS'\n")[1].split('\nJS\n')[0];
   const revision = '1'.repeat(40);
   const identity = [revision, readFileSync('react.sha', 'utf8').trim(), Array(7).fill('2'.repeat(64))];

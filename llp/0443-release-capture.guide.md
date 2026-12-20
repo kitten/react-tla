@@ -9,7 +9,7 @@
 A model of a later read cannot discover a skipped hook or a promise gate
 that never resumes. Exercise the binding itself on the React instance
 supplied by the recorder. Use the resulting trace alongside a checked
-consumer model. [LLP 0002](0002-using-llp-in-react-tla.guide.md#capture-release-commits)
+consumer model. [Release capture](0484-adapters-and-replay.guide.md#capture-release-commits)
 covers the general word replay and the difference between evidence from
 a recording and evidence from a model.
 

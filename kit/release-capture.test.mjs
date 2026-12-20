@@ -6,8 +6,8 @@ import { captureReleaseTrace } from '../src/api.mjs';
 import { release } from '../harness/adapter/load-react.mjs';
 
 test('the guide captures a passive increment, replays it and rejects a doubled frame', () => {
-  const guide = readFileSync(new URL('../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
-  const input = guide.split('### Capture release commits\n')[1].split("<<'JS'\n")[1].split('\nJS\n')[0];
+  const guide = readFileSync(new URL('../llp/0484-adapters-and-replay.guide.md', import.meta.url), 'utf8');
+  const input = guide.split('## Capture release commits\n')[1].split("<<'JS'\n")[1].split('\nJS\n')[0];
   const verifyOrigin = `
     import { consumerVerdict } from 'react-tla'
     const { pristine, faults, accepted } = result.runs

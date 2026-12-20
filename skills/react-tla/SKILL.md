@@ -31,7 +31,7 @@ Record the package version, package commit and React source pin. If the commit i
 Resolve shipped `llp/`, `tree/` and evidence paths under `node_modules/react-tla/`. The [LLP index](../../README.md#llp-index) links the specifications and guides. Follow checkout-only citations in the source at the cited revision.
 
 - The installation supports lookup, selected model checks, release and adapter runs. [compare-flight](../../README.md#find-a-proof) also needs matching React and Flight builds in a stamped `.react` directory.
-- Building the pin, regenerating fixtures and running workspace suites require source. Use a [checkout with built React](../../llp/0001-project-setup.guide.md#build-react) for `--source main`, `noop` and instrumented DOM/Fizz leaves.
+- Building the pin, regenerating fixtures and running workspace suites require source. Use a source checkout with built React for `--source main`, `noop` and instrumented DOM/Fizz leaves.
 
 ## Find a proof or ruling by API name
 
@@ -89,13 +89,13 @@ react-tla conformance --source release --mode production --host mutation --leaf 
 react-tla conformance --adapter node_modules/react-tla/kit/sequential-queue.mjs --adapter-version sequential-1 --mode production --host mutation --leaf update-queue --strict --report adapter.json
 ```
 
-Replace the [sequential queue](../../llp/0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue) path and handshake version with your adapter's. Follow the [Protocol 1 session](../../llp/0002-using-llp-in-react-tla.guide.md#follow-an-adapter-session) or [patched reconciler recipe](../../llp/0002-using-llp-in-react-tla.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter). For NDJSON use `events: "ndjson"` and `react-tla/adapter-protocol.schema.json`. Get supported areas from `adapterAreas` in `react-tla`. Private `lanes` is excluded.
+Replace the [sequential queue](../../llp/0484-adapters-and-replay.guide.md#adapt-a-sequential-queue) path and handshake version with your adapter's. Follow the [Protocol 1 session](../../llp/0484-adapters-and-replay.guide.md#follow-an-adapter-session) or [patched reconciler recipe](../../llp/0484-adapters-and-replay.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter). For NDJSON use `events: "ndjson"` and `react-tla/adapter-protocol.schema.json`. Get supported areas from `adapterAreas` in `react-tla`. Private `lanes` is excluded.
 
 The default compares every publication. For `--adapter` with `update-queue`, add `--projection drained` to compare the final value while still requiring model acceptance. Expect exit 1 for the sequential queue with 13 failures in 24 checks or one in 23 drained checks. A failed handshake gives no behavioural comparison.
 
 With `--report`, stdout is a summary. Read the saved JSON's `reports.flatMap(r => r.checks)` for row IDs, observations and findings. Pass an unexpected failure's `proof.key` to `explain`.
 
-A clean run can include allowed failures. Compare `summary.allowedFails` (rows) with `summary.allowedWitnesses` (occurrences) and inspect `summary.allowedFailureClasses`. [Replay a witness](../../llp/0002-using-llp-in-react-tla.guide.md#replay-an-allowed-witness) with `replay`, the complete word and its position from `react-tla/allowed.json`.
+A clean run can include allowed failures. Compare `summary.allowedFails` (rows) with `summary.allowedWitnesses` (occurrences) and inspect `summary.allowedFailureClasses`. [Replay a witness](../../llp/0484-adapters-and-replay.guide.md#replay-an-allowed-witness) with `replay`, the complete word and its position from `react-tla/allowed.json`.
 
 ## Check a rewrite for equivalence
 
@@ -105,7 +105,7 @@ node node_modules/react-tla/examples/check-rewrite.mjs
 
 Choose the observation before comparing. The [fixture](../../llp/0450-evidence.guide.md#compare-a-rewrite) checks separate roots with identical inputs. Coalescing two edits loses frame 1 from `0, 1, 2` but preserves drains `0, 2`. Keep the raw frames even for a drained claim.
 
-Check the reference first. For [bounded equivalence](../../llp/0002-using-llp-in-react-tla.guide.md#check-a-bounded-rewrite), relate initial states and match ordered inputs and observations in both directions, including extra or missing steps. Check completion separately under stated fairness. Require the named counterexample for a difference. Parse, import, input and resource failures are inconclusive.
+Check the reference first. For [bounded equivalence](../../llp/0483-library-verification.guide.md#check-a-bounded-rewrite), relate initial states and match ordered inputs and observations in both directions, including extra or missing steps. Check completion separately under stated fairness. Require the named counterexample for a difference. Parse, import, input and resource failures are inconclusive.
 
 ## Verify a library against a public contract
 
@@ -207,11 +207,11 @@ JS
 
 ### Grade the claim
 
-Follow the [consumer rules](../../llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model) when adapting the gate.
+Follow the [consumer rules](../../llp/0483-library-verification.guide.md#check-your-own-library-model) when adapting the gate.
 
 1. Use separate directories for each bound, fault and witness. `stageProfile` creates directories recursively, reuses identical files and rejects conflicts with `EEXIST`. Save evidence before `withScratch` cleans up. Resolve imports through `moduleLibraries` using the exported `tree`.
 2. Audit the pristine caller and its local helpers as `modelFiles`, excluding package copies. Justify every `requiredPremises` ID in `declaredPremises`, for example `{isolatedDOMRequest: 'One ordinary click with no ambient priority.'}`. Omitting files requires `skipBoundaryAudit: true` and the `boundary not audited` caveat. Review `claim.notices` and `claim.nonGuarantees`.
-3. Pass the original checker results and `pristineConfig` to `consumerVerdict`. Require a clean run and one [isolated fault](../../llp/0002-using-llp-in-react-tla.guide.md#isolate-a-callers-mutant) per property, violating that property alone with a trace (exit 12 for an invariant, 13 for an action or temporal property). Separately negate a reachable observation and require an invariant counterexample with at least two states.
+3. Pass the original checker results and `pristineConfig` to `consumerVerdict`. Require a clean run and one [isolated fault](../../llp/0483-library-verification.guide.md#isolate-a-callers-mutant) per property, violating that property alone with a trace (exit 12 for an invariant, 13 for an action or temporal property). Separately negate a reachable observation and require an invariant counterexample with at least two states.
 4. Keep the gate's `model only` and `single profile` caveats unless you supply further evidence. Use `alternates` for clean runs at other bounds. Count distinct bounds separately from profiles.
 
 For `projection: 'every frame'`, preserve class distinctions and publication choices. Offer `PublishAny` in `UpdateQueueEnvironment` or `ReserveAny` in `UpdateQueueClassSelection`. Justify restrictions with `callerChosenClassSets` or `callerChosenReservation`. Using only `Drain` for publication requires `drainedProjectionOnly` and `projection: 'drained'`. Include `Calculate` and `AcknowledgeNoops` or justify `noRenderAdjustments` and `noFinishedIdentityNoops` respectively. The audit checks names. Verify the choices are reachable.

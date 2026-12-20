@@ -1,7 +1,7 @@
 # Workspace checks and builds
 
-Run these commands from the checkout root. For the installed dependencies
-and the scope of each check, see [Project setup](../0001-project-setup.guide.md).
+Run these commands from the checkout root. See [installed dependencies](../0483-library-verification.guide.md#installed-dependencies)
+and [build provenance](../0001-project-setup.guide.md).
 
 ## Workspace
 
@@ -10,6 +10,34 @@ with the default isolated linker. Each package declares its imports.
 Run tools via pnpm scripts, `pnpm exec` or `pnpm dlx`. The pnpm store and
 cache live under the ignored `.react/` directory. Use Vitest for tests
 and `pnpm check style` for lint and formatting.
+
+### Extract a clean source workspace
+
+From a local clone, extract any verified commit without switching branches:
+
+```sh
+revision=$(git rev-parse --verify HEAD)
+proofs=$(mktemp -d)
+git archive --format=tar --prefix=react-tla/ --output="$proofs/source.tar" "$revision"
+tar -xf "$proofs/source.tar" -C "$proofs"
+cd "$proofs/react-tla"
+pnpm install --frozen-lockfile
+pnpm check --help
+pnpm flight --list
+```
+
+With packages already cached for the workspace, add `--offline` to
+`pnpm install --frozen-lockfile`.
+
+## Audit dependency changes
+
+Check root, harness and kit declarations against [the inventory](../dependency-audit.tsv).
+Traverse regular and optional snapshot edges including platform binaries.
+Compare integrity against version metadata from `pnpm view`. To re-resolve
+all ranges use `pnpm update -r --include-workspace-root --depth Infinity`.
+Keep the release-age exceptions scoped to the measured checker and
+generator versions. See [the audit](../0478-checker-choice.explainer.md#dependency-audit-and-generation)
+for compatibility limits.
 
 ## Workspace style checks
 
@@ -120,7 +148,7 @@ evidence for or against the property being tested.
 Use the owning LLP for model selectors and commands specific to an archive.
 
 Run `pnpm test` in a clean Git checkout or a
-[source archive](../../README.md#extract-a-clean-source-workspace) of a
+[source archive](#extract-a-clean-source-workspace) of a
 commit so replay can verify the proof revision. The full suite exercises
 the pinned and release controls. A missing or stale build stamp fails
 the affected replay. Run the builds below in order after changing the pin

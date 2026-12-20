@@ -222,36 +222,29 @@ bindings and tinypool) with a dash in the historical registry column. The three 
 columns list declaration sections in each manifest, separated by commas.
 A section uses the resolved version unless followed by `@range`. A dash there
 means no direct declaration, including when a transitive edge remains.
-See [installed dependencies](0001-project-setup.guide.md#installed-dependencies). For platform packages
-use the version required by pnpm even when the tag points to 0.0.0.
+See [installed dependencies](0483-library-verification.guide.md#installed-dependencies)
+for the runtime requirements.
 
-* Enumerate packageManager, root, harness and kit declarations, traverse
-  regular and optional snapshot edges including platform binaries and
-  compare integrity against version metadata from `pnpm view`. All 174
-  original and 145 resulting rows were reachable with matching integrity.
-  Re-resolve with `pnpm update -r --include-workspace-root --depth Infinity`.
-  Of the new rows, 44 differ from the latest tag due to parent constraints,
-  and two direct dependencies are held. Keep the two exact release-age
-  exceptions for the measured checker and generation packages. No package
-  requires the former esbuild build approval.
-* Use pnpm 12.30.1 and Vitest 5.1.2 for development. Keep jsdom 26.1.0
-  in both manifests. Latest 31.3.0 excludes early Node 22. Both 27.0.0
-  and 27.0.1 fail to load their CSS dependency with
-  `node --no-experimental-require-module`, the CommonJS behaviour on early
-  Node 22. Version 26.1.0 constructs a document in that check. The inherited
-  whatwg-encoding deprecation remains until this constraint changes.
-* TypeScript 7.1.2 lacks the classic createProgram API used here. Keep
-  TypeScript 6.0.3 for workspace checks and trace types. Installed
-  generators use the [required peer](0001-project-setup.guide.md#installed-dependencies)
-  `typescript@^6.0.3` under TypeScript peer. The two
-  optional peer extensions and the deliberate react-cache peer exception
-  in [setup](0001-project-setup.guide.md) still apply.
-* React 19.3.1, react-reconciler 0.34.0 and the companion packages keep
-  their pins. React and DOM 15.6.2 and ws 7.5.13 are DevTools fixture
-  inputs. Hermes, Yarn 1.22.22, Playwright 1.65.1 and esbuild 0.25.1
-  describe React checkout tools or archived evidence. Updating them
-  independently would change the comparison input. The macOS Java
-  wrapper used by React's build remains unrelated to model checking.
+* All 174 original and 145 resulting rows were reachable with matching
+  integrity. Of the new rows, 44 differed from the latest tag due to
+  parent constraints and two direct dependencies were held. The audit
+  used the platform versions required by the lockfile even where the
+  tag pointed to 0.0.0.
+* The development check used pnpm 12.30.1 and Vitest 5.1.2. jsdom 31.3.0
+  excludes early Node 22. Both 27.0.0 and 27.0.1 fail to load their CSS
+  dependency with `node --no-experimental-require-module`, the CommonJS
+  behaviour on early Node 22. Version 26.1.0 constructs a document in that
+  check. The inherited whatwg-encoding deprecation remains.
+* TypeScript 7.1.2 lacks the classic createProgram API used here.
+  Workspace checks and trace types use TypeScript 6.0.3.
+* React 19.3.1, react-reconciler 0.34.0 and companion packages are pinned.
+  The workspace treats webpack and Jest as optional peers for the Flight
+  and jest-react fixtures. The react-cache alpha requests React 16 but
+  its compatibility check deliberately runs against React 19.3.1.
+  React and DOM 15.6.2 and ws 7.5.13 are DevTools fixture inputs. Hermes,
+  Yarn 1.22.22, Playwright 1.65.1 and esbuild 0.25.1 describe React checkout
+  tools or archived evidence. Updating them independently would change
+  the comparison input.
 * The generic compiler in tla-ts 0.0.22 emits Program and ESRuntime for
   six sources and rejects actionConstraint or noDeadlock in three.
   The refinements need the named state operators. The [finite

@@ -285,7 +285,7 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
   edge('relation:SuspenseContract#ShowContent','guide:caller','see-also','Guard the reveal and exercise both branches');
   for (const projection of ['every-frame','drained']) {
     const id = put('adapter:'+projection,'example',projection,'update-queue',{
-      path:'llp/0002-using-llp-in-react-tla.guide.md',scope:'Deliberately incorrect sequential-1 adapter. A parser failure gives no credit.'});
+      path:'llp/0484-adapters-and-replay.guide.md',scope:'Deliberately incorrect sequential-1 adapter. A parser failure gives no credit.'});
     edge('area:update-queue',id,'compare','Intentionally failing rewrite under the selected observation');
     action(id,{target:id,availability:'installed',cwd:'consumer project',source:'release',host:'mutation',mode:'development',
       inputs:capability('update-queue').inputs, expected:'Exit 1 with observed differences for the sequential queue.',

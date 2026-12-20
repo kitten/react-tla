@@ -121,7 +121,7 @@ the ordinary mount. The observation comparison belongs to the caller.
 
 A passing drained comparison permits no claim about intermediate visibility.
 For an independent adapter with a failed drain as well, use
-[the sequential queue](0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue).
+[the sequential queue](0484-adapters-and-replay.guide.md#adapt-a-sequential-queue).
 
 ## Observation limits
 

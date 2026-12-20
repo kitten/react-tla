@@ -116,7 +116,7 @@ test('a dispatch worker keeps its first outcome and labels an exit without a res
   await expect(dispatch('process.exit(7)')).rejects.toThrow('Pair worker exited with status 7');
 });
 
-const guide = readFileSync(new URL('../../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
+const guide = readFileSync(new URL('../../llp/private/adapter-checks.md', import.meta.url), 'utf8');
 const example = guide.split('## Try a local adapter\n')[1].split('```sh\n')[1].split('\n```')[0];
 const empty = 'empty-root/release/production/mutation';
 const rebase = 'update-queue/rebase/release/production/mutation';
@@ -615,7 +615,8 @@ for await (const line of createInterface({ input: process.stdin })) {
 }, 45000);
 
 test('D3: documented --adapter recipe catches drop-replay-copy on npm react-reconciler with exit 1', () => {
-  const section = guide.split('### Test a patched npm `react-reconciler` bundle via `--adapter`\n')[1];
+  const adapters = readFileSync(new URL('../../llp/0484-adapters-and-replay.guide.md', import.meta.url), 'utf8');
+  const section = adapters.split('## Test a patched npm `react-reconciler` bundle via `--adapter`\n')[1];
   expect(section).toBeTruthy();
   const recipe = section.split('```sh\n')[1].split('\n```')[0];
   const dir = mkdtempSync(join(tmpdir(), 'rtla-d3-recipe-'));

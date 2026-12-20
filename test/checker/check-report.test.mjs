@@ -83,7 +83,7 @@ describe('caller-owned mutants', () => {
   });
 
   test('the guide isolates the notification fault and rejects a broken read on the same caller', () => {
-    const guide = read(here, 'llp/0002-using-llp-in-react-tla.guide.md');
+    const guide = read(here, 'llp/0483-library-verification.guide.md');
     const script = guide.split("## Isolate a caller's mutant")[1].split("<<'JS'\n")[1].split('\nJS\n')[0];
     const run = input => spawnSync(process.execPath, ['--input-type=module'], {
       cwd: here, input, encoding: 'utf8', env: { ...process.env, TLA_CHECKER: '' },
@@ -100,7 +100,7 @@ describe('caller-owned mutants', () => {
 });
 
 function rewriteTrial(change = script => script) {
-  const guide = read(here, 'llp/0002-using-llp-in-react-tla.guide.md');
+  const guide = read(here, 'llp/0483-library-verification.guide.md');
   const script = guide.split('## Check a bounded rewrite\n')[1].split("<<'JS'\n")[1].split('\nJS\n')[0];
   return spawnSync(process.execPath, ['--input-type=module'], {
     cwd: here, input: change(script), encoding: 'utf8',

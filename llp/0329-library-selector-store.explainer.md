@@ -152,7 +152,7 @@ of drain checkpoints come from the fixture.
 
 You can check your own observations against four contracts from the
 [public allow-list](../src/contracts/public-contracts.mjs).
-Run this block from the [installed consumer directory](0002-using-llp-in-react-tla.guide.md#install-the-checker)
+Run this block from the [installed consumer directory](0483-library-verification.guide.md#install-the-checker)
 or the root of a react-tla checkout. Leave `TLA_CHECKER` and
 `REACT_TLA_ENGINE` unset for the default checker. The block writes a
 caller and its configuration in a fresh directory and copies the four

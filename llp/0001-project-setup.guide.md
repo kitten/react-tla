@@ -1,14 +1,13 @@
-# Project setup
+# Source evidence and build provenance
 
 **Type:** Guide
 **Status:** Active
-**Systems:** react-tla workspace
-
-## Intent and status
-
-Set up the checker, React builds and adapter entry points.
+**Systems:** Proof revisions, React builds and reported observations
 
 ## Reading source evidence
+
+For workspace setup and build commands, follow `AGENTS.md` in the source
+checkout at the cited revision.
 
 A link labelled **source checkout** identifies a file relative to the
 [installed revision](../README.md#pin-the-proofs). A citation to an earlier
@@ -17,17 +16,6 @@ raw reports require that checkout. For installed results, start with the
 [verification summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
 and use `react-tla explain` with the rule or property key. The
 reported bounds and premises limit what each result establishes.
-
-## Workspace
-
-Consumers need Node 22 or newer. In the source checkout use pnpm and the
-default isolated linker. Build and verification instructions live in
-`llp/private/workspace.md` there.
-
-## Workspace style checks
-
-The style suite checks lint, formatting, generated tables, receipts and
-installation examples in a checkout. The installed CLI omits this suite.
 
 ## Report citations
 
@@ -41,45 +29,7 @@ different schedule. The committed snapshots use these same keys.
 
 ## Installed dependencies
 
-The root [manifest](../package.json) declares the package dependencies. The nested
-[harness](../harness/package.json) and [kit](../kit/package.json) manifests
-also serve as metadata. pnpm installs their separate dependency sets when
-developing in the workspace. The [inventory](dependency-audit.tsv) gives
-the section for each direct pin.
-
-| Installed operation | Direct dependencies and reason |
-| --- | --- |
-| Check models and replay traces | `everystate` supplies native and WebAssembly execution. Both paths must be available on a clean install. |
-| Verify generated inputs and compile changed TypeScript controls | `typescript` supplies the compiler API. `tla-ts` parses the generated module and configuration. Even a selected check verifies generated sources. The specs API also exports the generator directory. |
-| Capture and replay events | The harness imports `2g` and the kit imports `2g/api`. Both resolve through the installed package root. |
-| Capture the reference release | `react`, `react-reconciler` and `scheduler` supply a version-checked renderer with a mock scheduler. `react-dom` supplies DOM and server entry points. `jsdom` supplies the document. |
-
-React and React DOM are required peers at exactly 19.3.1. This lets the
-application and the reference renderer share a single React instance
-while preserving the version checked by the conformance traces. Both
-workspace manifests also pin those development dependencies. For another
-application version, install the checker in a separate project.
-
-TypeScript is a required peer at `^6.0.3`.
-The floor is the compiler tested in this workspace, pinned at 6.0.3 for
-development. The range allows compatible 6.x releases with the classic
-compiler API. Model generation loads the peer on demand, including for
-`check --only`. Proof lookup, `listRulings()` and trace replay work without it.
-
-`tla-ts@0.0.22` depends on `@typescript/typescript6@6.0.2`. That shim
-re-exports `@typescript/old`, an alias for `typescript@^6`. The two ranges
-overlap throughout the peer range. With a fresh pnpm lock the shim,
-generator and application share a compiler object. An existing lockfile
-can retain a separate compatible version.
-
-`compare-flight` resolves the specified release triplet from the caller's
-project. Making it a peer would affect unrelated installs and would not
-ensure resolution from the caller.
-
-The bin dispatches proof lookup, model checking, conformance and Flight
-comparison. The package includes the typed API, TLA+ and data exports,
-skill, tree wildcard, manifest, revision stamps, numbered LLPs and
-conformance evidence.
+See [runtime and peer requirements](0483-library-verification.guide.md#installed-dependencies).
 
 ## Build React
 
@@ -114,22 +64,9 @@ The [strict gate](0004-conformance-and-verification.explainer.md#b3-the-gate-enf
 checks API coverage, conformance and report drift. Inspect the underlying
 checks and allowed failures even when the gate passes.
 
-## Build compiler fixtures
-
-Compiler observations require the JavaScript and Rust plugins, companion
-tools and a working native binding built against the same pin.
-
-## Build companion packages
-
-The checkout builds companions at the React pin. The harness resolves
-the published companions separately. The last published react-cache alpha
-requests React 16 as a peer. Its compatibility check deliberately loads it
-against React 19.3.1.
-
-## Build additional server platforms
-
-The legacy, streaming and markup fixtures need a separate platform build
-alongside the instrumented Node renderer.
+The [selection rule](0329-library-selector-store.explainer.md#b1-each-published-selection-comes-from-the-store-read)
+illustrates [pairing](0002-using-llp-in-react-tla.guide.md#pairing) between a
+behaviour and its checked property.
 
 ## Replay DevTools and Flight traces
 
@@ -139,22 +76,6 @@ covers the hook, debug labels and integrations. The Flight sweep checks
 the listed trace cases in their declared modes, including pin and release
 action results, plus `binary-current`. Historical archives and other
 Flight cases have their own recipes.
-
-## Check a local change
-
-Identify the caller, observation, assumptions and bound. Check that an
-input reaches the changed branch and a fault violates the named property.
-Use the [evidence index](../README.md#proof-evidence) to compare runs at
-the same proof revision and with the same inputs.
-The [selection rule](0329-library-selector-store.explainer.md#b1-each-published-selection-comes-from-the-store-read)
-illustrates [pairing](0002-using-llp-in-react-tla.guide.md#pairing) between a
-behaviour and its checked property.
-
-## Serial verification
-
-A mutant build can temporarily replace a bundle. Serial verification
-isolates that build and gives the gate exclusive use of a prepared checkout
-so its reports can be compared with the committed results.
 
 ## Follow a disagreement
 

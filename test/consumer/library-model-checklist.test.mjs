@@ -8,7 +8,7 @@ import { loadLLPs } from '../../src/reference/verification/llps.mjs';
 import { checkPublicBoundary } from '../../src/contracts/public-contracts.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const guidePath = join(root, 'llp/0002-using-llp-in-react-tla.guide.md');
+const guidePath = join(root, 'llp/0483-library-verification.guide.md');
 
 function slug(heading) {
   return heading.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
@@ -32,7 +32,7 @@ function extractSection(text) {
   return nextHeading === -1 ? rest : rest.slice(0, nextHeading);
 }
 
-describe('Check your own library model section in LLP 0002', () => {
+describe('Check your own library model section in LLP 0483', () => {
   test('contains all 11 rules, claim template, and valid LLP/file links with no docs/ links', () => {
     const llps = loadLLPs(root);
     const byName = new Map([...llps.values()].map((doc) => [basename(doc.file), doc]));
@@ -72,7 +72,7 @@ describe('Check your own library model section in LLP 0002', () => {
         expect(existsSync(resolved), `missing file for link ${target}`).toBe(true);
       }
       if (fragment) {
-        const targetDoc = filePart ? byName.get(basename(filePart)) : llps.get('0002');
+        const targetDoc = filePart ? byName.get(basename(filePart)) : llps.get('0483');
         expect(targetDoc, `missing LLP doc for ${target}`).toBeDefined();
         expect(targetDoc.anchors.has(fragment), `missing llps anchor for ${target}`).toBe(true);
         expect(markdownAnchors(targetDoc.text).has(fragment), `missing markdown anchor for ${target}`).toBe(true);

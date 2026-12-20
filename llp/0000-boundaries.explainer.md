@@ -78,7 +78,7 @@ The functional result applies only to those shapes.
     and [late pipes](0138-flight-late-pipe-owed-item.explainer.md#intent-and-status). The [host premises](0112-flight-ordinary-end-to-end.explainer.md#b7-adapt-the-pinned-r-088-production-fragment-with-ledgers-enabled)
     also exclude adversarial work.
 - **Conformance checks.** Malformed exchanges, IDs, frames, scripts and
-  keys concern the [adapter](0002-using-llp-in-react-tla.guide.md#follow-an-adapter-session), [gate](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report),
+  keys concern the [adapter](0484-adapters-and-replay.guide.md#follow-an-adapter-session), [gate](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report),
   [test renderer](0072-test-renderer-host.explainer.md#verification-and-completion), [DOM mutations](0073-dom-mutation-host.explainer.md#verification-and-completion),
   [resources](0074-dom-resources.explainer.md#verification-and-completion), [singletons](0075-dom-singletons.explainer.md#verification-and-completion),
   [Fizz fixture decoder](0077-fizz-streaming.explainer.md#b7-conformance-requires-a-whole-stream-word) and [mapped-key decoder](0325-children-map-replacement.explainer.md#verification-and-completion).
