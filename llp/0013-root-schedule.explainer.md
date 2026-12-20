@@ -642,8 +642,7 @@ sync-only rule and R-033 superseded the explanation based on a pure sync
 update on the other root. R-034 records the experimental cutoff correction
 for claimed ordinary work. R-035 records B2's combined sync selection.
 R-036 records same-root ordinary work blocking gesture selection in B7.
-R-043 records the errors that the ninth review found in the window
-model and the host queue.
+R-043 records errors in the window model and the host queue.
 R-037 records the suspended gesture commit suppressing the task for
 co-pending lanes. R-038 records the same-root update that restarts the
 suspended gesture render. R-039 records the escaped callback that
@@ -651,8 +650,8 @@ can render a transition despite a null root task, and the tracked task
 that a sync pass in another callback leaves to restart the gesture. R-040 records the
 former model's omission of the scheduler-flush paths. B7 states
 the forward gesture rules.
-@ref LLP 0003#rulings is the process. Gesture observation is closed by the first gesture
-observation.
+Gesture observation is closed by the first gesture observation.
+The ruling process is in @ref LLP 0003#rulings.
 
 ## Verification and completion
 
@@ -769,13 +768,16 @@ flush on a root with a tracked transition task, a gesture walk on a
 root that already has a task, an update after a render that yielded
 before its first unit of work, and a commit after an update that
 React dropped. The model at 9152db3 rejected 541 of them.
+
 `rr9-neighbourhood.mjs` commits 574 fixtures: 60 named
 witnesses, 493 more family words that the model at 9152db3 rejected,
 and 21 minimal forms of rejected random words.
 The 411 fixtures with no gesture update also run on React 19.3.1
 under `ExperimentalCutoff = FALSE`. `rr9-n2-cutoff-paint` and
 `rr9-n2-cutoff-flush` separate the two values: each build's trace
-fails under the other value. The named witnesses have forged negatives
+fails under the other value.
+
+The named witnesses have forged negatives
 that pass projection: a resumed commit that also takes the later
 transition, a render in progress that survives the update on the
 suspended gesture root, r1 scheduled before r2, a task that keeps its
@@ -786,7 +788,9 @@ claimed walk that re-queues a sync lane, and a re-queued lane on the
 wrong side of a gesture. `replay-mutants.mjs` lists 67 single changes to
 the window rules of the contract and to the queue and hook-queue value
 rules of `HostSchedule`. Each one rejects the replay of a named
-fixture. Three React plants are replayed against RR9 witnesses: an
+fixture.
+
+Three React plants are replayed against RR9 witnesses: an
 update that ignores a suspended commit, default work that interrupts
 a render in progress, and a root list that grows at its head.
 HostSchedule rejects each planted trace in development and production.

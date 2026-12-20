@@ -124,8 +124,8 @@ TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceCompleted
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3849@f732f2ad70f3`
   can hand those passes to a view transition as separate callbacks, and
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3866@f732f2ad70f3`
-  otherwise runs them in one call. Decided commit observation: this leaf may observe
-  that gap, and the animation stays out.
+  otherwise runs them in one call. This leaf may observe the gap between
+  mutation and layout. View-transition animation stays outside its scope.
   `Source packages/shared/ReactFeatureFlags.js:103@f732f2ad70f3`
   leaves view transitions enabled.
 - B2, COMMENTED. `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3721@f732f2ad70f3`
@@ -195,8 +195,8 @@ commit. `flush` clears the owed flush only from that idle state. `pause`
 is the stutter at `MaxCommits` finished commits.
 
 A commit may be observed after mutation and before layout. That state is
-not finished, and the next commit does not start. Decided commit observation: a
-view-transition animation stays out of this leaf. An open passive flush
+not finished, and the next commit does not start. View-transition animation
+stays outside this leaf’s scope. An open passive flush
 is this leaf's scheduling hand-off from passive-list closure: the effects list closes
 before the next update, and this machine is where that flush is owed.
 
@@ -208,7 +208,7 @@ number of steps.
 ## Rulings
 
 R-051 records the prefix-acceptance model error.
-Commit observation is decided: this leaf may observe the gap between mutation and layout.
+This leaf may observe the gap between mutation and layout before the commit finishes.
 
 ## Verification and completion
 
@@ -218,7 +218,9 @@ with TLC. `pnpm exec node tree/l0/commit-phase/checks.mjs` runs the fixture repl
 both contract bounds, and negative host traces. It checks that replacing
 the wrapper guard with `commits < 2` passes the primary config but violates
 `CommitBoundRespected` in the alternate config. Also run
-`pnpm check pairing` and `pnpm check llp-refs`. The host trace is
+`pnpm check pairing` and `pnpm check llp-refs`.
+
+The host trace is
 checked by `HostCommit`:
 `prepareForCommit`, `getSnapshotBeforeUpdate`, the host mutation,
 `resetAfterCommit`, the layout effect, then the passive effect. The
@@ -226,17 +228,23 @@ model rejects a second prepare while the passive flush is still owed
 (B4, passive-list closure). `pause` leaves that passive task queued
 (`unstable_hasPendingWork` is still true, and the phase list has stopped
 at layout). The next discrete update flushes the owed passive before
-the next prepare. The raw checker rejects the empty trace and defaults
+the next prepare.
+
+The raw checker rejects the empty trace and defaults
 to a complete commit through passive. A script can explicitly request
 an earlier observation, including the mutation-to-layout gap (commit observation).
 The fixture checker matches phases at each script step, so a well-ordered
 prefix, even one containing a whole commit, cannot stand in for the
 remaining observations. The planted-build check rejects passive without
-layout. A sync commit runs layout and then passive before the microtask
+layout.
+
+A sync commit runs layout and then passive before the microtask
 returns. A transition's
 microtask runs neither; the scheduler flush then runs layout, then
 passive. That holds on the pinned build and on React 19.3.1, in both
-modes and on both hosts. Generated words use begin, layout, flush, and
+modes and on both hosts.
+
+Generated words use begin, layout, flush, and
 the next commit, through length 4. After a concurrent begin, `layout`
 starts a fresh scheduler yield window and stops after the layout effect.
 `flush` then observes the owed passive effect. The word `begin, layout`

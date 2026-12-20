@@ -215,10 +215,14 @@ Run TLC on `LaneSelection.cfg`, `LaneSelection.alt.cfg`, `Lanes.cfg` and
 `LanesRefinement.cfg`. Run `pnpm exec node tree/l0/lanes/checks.mjs` for the
 committed traces. The host projections must also match the fixture
 traces. Run `pnpm check pairing` and `pnpm check llp-refs`. Each non-invariant
-property has a mutant in `lanes.mutants.mjs`. Host conformance reads
+property has a mutant in `lanes.mutants.mjs`.
+
+Host conformance reads
 lane masks on the fiber root. That is grey-box only, on the pinned
 build, in development and production, on both hosts. A lane mask is not
-a public API, so React 19.3.1 is not checked. Generated words use the
+a public API, so React 19.3.1 is not checked.
+
+Generated words use the
 alphabet mark, ping, suspend, expire, and select, through length 4.
 A driver failure fails the gate and is not counted as an invalid word.
 The generator has no excluded inputs. Every in-bound word is checked by
@@ -232,7 +236,9 @@ accepts, not a dropped trace. The pinned generator reports 121 stutters
 and 114 words outside the two-class bound on each host and build.
 A later claim clears suspension on the
 host, and that eligibility is a ping. The generator seeks the transition
-counter to `(index * 3) % 10` before the word. The stalled-counter plant
+counter to `(index * 3) % 10` before the word.
+
+The stalled-counter plant
 is checked separately with `independent-deferred-stays-pending`. Both
 replays complete. The pin claims two different lanes; the plant's
 second request produces no new pending bit and the model rejects that

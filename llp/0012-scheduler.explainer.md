@@ -256,11 +256,15 @@ runs the mock replay and those TLC configs. The leaf does not render
 through a host, so mutation and persistence record the same log.
 `checking`, `rememberedId`, and `rememberedExpiration` belong to the
 trace checker.
+
 Grey-box replays the pinned scheduler mock in development and production.
 Black-box replays scheduler 0.28.0, the production file when the React
-mode is production. The mock does not end a turn when a task continues.
+mode is production.
+
+The mock does not end a turn when a task continues.
 The pinned package does at `Scheduler.js:220`. This leaf checks conformance
 against the mock.
+
 Generated words grade each mock directly against `SchedulerGenerated.tla`,
 which drives `SchedulerContract`'s queue actions. Neither mock supplies the
 expected result. `SchedulerGeneratedCases` fixes one tie and one expiry

@@ -46,8 +46,10 @@ declared prerequisite is missing on that build. The gate permits this
 for the release root-schedule gesture fixtures and checks the missing
 gesture entry in the selected mode. The skip row includes the capability
 and reason. A skip cannot consume an allow-list entry. A full run reports malformed
-fixture exception IDs even if no check used them. A fixture exception ID
-names the leaf, fixture, build source, build mode, and host mode. A
+fixture exception IDs even if no check used them.
+
+A fixture exception ID names the leaf, fixture, build source, build mode,
+and host mode. A
 fixture allowance with a specific finding requires both that finding
 and its cited ruling on the failure row. A generated update-queue
 allowance instead names its ruling and lists the exact minimized words
@@ -297,8 +299,7 @@ row nor an allowed FAIL supplies passing positive evidence.
 
 ## Checker comparison
 
-The upstream publishing run concerned the checkers. At `8a1611d` the
-same-profile comparison measured the following exits, counts and
+At `8a1611d` the same-profile comparison measured the following exits, counts and
 capped runs. Times are observations. An unfinished run supplies no pass.
 
 | Case | Engine | Exit | Verdict | Generated / distinct | Depth | Wall |
@@ -389,10 +390,8 @@ At `978d4bc` the JavaScript lane compared 1,244 checks.
 The adapter lane compared 1,209 checks for seven leaves, 24,157
 update-queue exploration checks and 311 leaf-mutant checks. It reports
 matching verdicts, violated invariants, and generated and distinct
-counts. The scheduler counterexample map also matched. Shared-host
-times on everystate vs legacy were 37 s vs 108 s for update-queue
-exploration, 13 s vs 33 s for self-test, and 35 s vs 39 s for leaf
-mutants. The focused Vitest run passed 77 tests across nine files.
+counts. The scheduler counterexample map also matched. The focused Vitest
+run passed 77 tests across nine files.
 
 The [INSTANCE control](../conformance/runner-evaluation-everystate/InstancePrime.tla)
 uses its sibling config and InstanceInner. Compare the qualified variable
@@ -443,13 +442,11 @@ exit 0.
 | `demand-four-fair` | `DFairSpec`, `fourl` (four items, no hints, accepting), `Want = 5` | `DCompletes DDemandFair DDrained DProducerFair DTerminates DDoneFair` | pass, 26,258 / 10,319 | 33 s |
 | `split-refines-two` | `CacheSpec`, split `two` | `CacheRefines` and the five `Cache*` invariants | pass, 660,324 / 170,040 | 53.5 s |
 
-The unchanged yield-induction script schedules 115 cases including
+The yield-induction script schedules 115 cases including
 34 mutants. It expects 35 passes, 56 invariant violations, 7 action
-property violations and 17 temporal property violations. The
-implementation reported a 463.8 s suite run, but no retained log was
-available to the audit, which did not rerun that suite. Whole-script
-throughput remains a separate measurement from the ten-case
-reconciliation.
+property violations and 17 temporal property violations. No
+retained suite log was available to the audit, which did not rerun the suite.
+The ten-case reconciliation establishes results only for those cases.
 
 The original benchmark and intermediate optimization runs are preserved
 at `60478f12:docs/support/runner-evaluation-everystate.md` (method 44–62,

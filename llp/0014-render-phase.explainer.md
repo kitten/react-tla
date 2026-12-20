@@ -217,6 +217,7 @@ of this leaf.
 Direct calls to `Start` and `Restart` must supply a class in `Classes` and a
 size in `Sizes`. The public enumeration supplies those arguments itself.
 Supply a Boolean to `SetYield`. The flag cannot change while paused.
+
 `RenderPhaseContractChecked` alone
 takes `MaxAttempts`. The primary cfg checks length up to four, up to
 two attempts, and two deferred model values. The alternate cfg checks

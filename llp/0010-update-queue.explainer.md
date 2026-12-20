@@ -223,7 +223,7 @@ to stdout and raw generated traces stay temporary.
 
 N=4 is a cost choice. In the original ten-symbol sweep the distinct
 projections per length were 1, 8, 64, 534, and 4,543. The N=5 main
-production sweep of that alphabet checked 111,111 words in 461 seconds
+production sweep of that alphabet checked 111,111 words
 with zero mismatches. The committed reports cover the four-operation per-change gate.
 `pnpm check gate --scheduled` selects five operations and uses the same
 publication comparator. That exploratory run can fail on differences
@@ -561,7 +561,7 @@ class labels as fine as React's classes (R-008) and record relevant
 calculations at the point they occur. The contract checks the completeness
 of `prepared` against that record at submission.
 
-Class selection leaves numeric lanes, expiration and the scheduler to leaf models. The included-class parameter refines the lane inclusion rule in @ref LLP 0005#b3. render and commit
+Class selection leaves numeric lanes, expiration and the scheduler to leaf models. The included-class parameter refines the lane inclusion rule in @ref LLP 0005#b3. Render and commit
 composes the queue with lanes and the render phase, including the policy
 for selecting classes. The refinement maps the hook's request history,
 shown IDs, screen and calculation inventory to the public variables.
@@ -570,7 +570,7 @@ projected step must be a public submission, calculation, publication,
 no-op acknowledgement or stutter. This checks the hook-to-contract
 direction for the bounded exploration. The transition counter can cause
 a later transition to render before an earlier one. That selection belongs
-to the leaf models lanes leaf. render and commit must qualify INV-ATOMIC's discard clause
+to the lanes leaf. Render and commit must qualify INV-ATOMIC's discard clause
 for R-003, where a later setter carries a discarded attempt's adjustment
 into a host publication.
 

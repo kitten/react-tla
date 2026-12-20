@@ -136,8 +136,8 @@ The project-wide process is in @ref LLP 0003#rulings.
 
 ## Verification and completion
 
-The first implementation milestone is @ref LLP 0001#verify. Later slices
-pair each behaviour rule with checked properties under @ref LLP 0002#pairing.
+Follow the verification rules under @ref LLP 0001#verify. Pair each behaviour
+rule with its checked properties under @ref LLP 0002#pairing.
 
 <!-- Ruling records -->
 
@@ -213,8 +213,8 @@ and native event policies outside those profiles receive no additional credit. T
 
 ## R-148
 
-correspondence. Uncovered static-tool and compatibility surfaces
-under coverage audit. The compiler workspace package manifests separate the plugin,
+The audit found gaps in correspondence and coverage for static-tool and compatibility
+surfaces. The compiler workspace package manifests separate the plugin,
 diagnostics adapter, runtime compatibility package, healthcheck CLI,
 editor integration, tool server, and fixture and development utilities.
 The React hook lint package has a separate Rollup entry. The compiler
@@ -232,7 +232,7 @@ The additional bounds are [lint](0436-compiler-lint.explainer.md#b1),
 
 ## R-149
 
-correspondence. Uncovered test and inspection helpers under coverage audit.
+The audit found gaps in correspondence and coverage for test and inspection helpers.
 The pinned `JestReact.js` checks pending scheduler yields before matching
 the renderer's visible result. `ReactSuspenseTestUtils.js` swaps a dispatcher
 and retries on a thenable. The noop and test renderer implementation files
@@ -246,8 +246,8 @@ input, task and suspension helpers.
 
 ## R-150
 
-correspondence. Uncovered alternate hosts and platform adapters
-under coverage audit. The pinned ART host config issues vector drawing operations
+The audit found gaps in correspondence and coverage for alternate hosts and platform
+adapters. The pinned ART host config issues vector drawing operations
 covered by its own tests. The markup server links Flight decode to Fizz
 and has explicit HTML-only rejection paths. The Facebook DOM server
 provides its own stream pull and finish interface. The native and
@@ -259,8 +259,8 @@ within the Fabric scope and bundler resolution remains excluded with Node webpac
 
 ## R-151
 
-correspondence. Uncovered element inspection, refresh and resource
-cache behavior under coverage audit. At the pin, `ReactIs.js` branches separately
+The audit found gaps in correspondence and coverage for element inspection, refresh and
+resource cache behavior. At the pin, `ReactIs.js` branches separately
 on an outer element or portal brand, a reserved symbol type, and wrapper
 type markers. The package tests cover these branches. LLP 0326 checks the
 public React brand projection over its fixture records. `ReactFreshRuntime.js`
