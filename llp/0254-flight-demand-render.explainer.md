@@ -176,7 +176,7 @@ profiles, or renderer observations require separate evidence.
 
 ## Verification and completion
 
-demand-render implementation ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/demand-render.sh`)
+demand-render implementation ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/demand-render.sh`)
 takes a lock-matched offline worktree with everystate 0.4.7 and a new
 report directory. `pnpm flight demand-render` generates the `zero`,
 `mixed` and `hint` profiles from the primary config, which itself runs
@@ -203,8 +203,8 @@ delivery and job boundaries beyond those sampled renderer paths.
 
 ## Renderer measurements
 
-The renderer replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-demand-render/replay.mjs`)
-and serviced-list replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-demand-render/serviced-list.mjs`)
+The renderer replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-demand-render/replay.mjs`)
+and serviced-list replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-demand-render/serviced-list.mjs`)
 retain distinct workloads. Commands here use current paths and require
 matching stamps. Recorded observations below refer to the original pin.
 

@@ -4,7 +4,7 @@ import { adapterLeaves, allLeaves } from '../../../kit/replay/leaves.mjs';
 export const areas = ['empty-root','update-queue',...allLeaves];
 const adapter = new Set(['empty-root','update-queue',...adapterLeaves]);
 const owners = {
-  'empty-root':'0004', 'update-queue':'0010', lanes:'0011', scheduler:'0012', 'root-schedule':'0013',
+  'empty-root':'0487', 'update-queue':'0010', lanes:'0011', scheduler:'0012', 'root-schedule':'0013',
   'render-phase':'0014','commit-phase':'0015',effects:'0016',refs:'0017',context:'0018','external-store':'0019',
   suspense:'0020',transitions:'0021',activity:'0022','error-boundaries':'0023','strict-mode':'0024','child-reconcile':'0025',
   'render-commit':'0040','concurrent-updates':'0041','effects-refs':'0042','external-stores':'0043',

@@ -123,7 +123,7 @@ TLA tree/l0/effects/TraceEffects.tla#NeverAccepted
   Insertion is
   `Source packages/react-reconciler/src/ReactHookEffectTags.js:18@f732f2ad70f3`
   and is closed by effect kinds: this leaf does not model insertion.
-- B3, DERIVED. @ref LLP 0003#invariant-catalogue. One component's lists
+- B3, DERIVED. @ref LLP 0486#invariant-catalogue. One component's lists
   run cleanup before setup.
   `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:118@f732f2ad70f3`
   states that destroys run before creates, and

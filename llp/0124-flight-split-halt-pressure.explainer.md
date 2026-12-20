@@ -216,7 +216,7 @@ schedules.
 
 ## Rulings
 
-A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+A bounded pass does not establish all arrival orders. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records
 the counted failures. These fixed successful authored words do not prove general
 decoded convergence for independent producer publication orders.
 

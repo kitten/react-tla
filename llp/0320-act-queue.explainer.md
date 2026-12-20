@@ -84,7 +84,7 @@ NODE_ENV=development node kit/replay/core-api.mjs act main development mutation
 ```
 
 The selectors include five model mutants. With the
-[project setup](0001-project-setup.guide.md), repeat for `main` and
+[pinned build](0485-reading-evidence.guide.md#build-provenance), repeat for `main` and
 `release` and `mutation` and `persistence`. In development the fixture
 runs an awaited asynchronous outer scope with a synchronous nested
 scope, using three client roots. It expects empty effect logs after the

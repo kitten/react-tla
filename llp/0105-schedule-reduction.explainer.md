@@ -278,7 +278,7 @@ concrete transfers remain open beyond the recorded finite checks.
 ## Rulings
 
 A bounded pass does not establish all arrival orders. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures. No
+[failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the counted failures. No
 protocol-wide cutoff or expansion of an equivalence is established.
 
 ## Verification and completion

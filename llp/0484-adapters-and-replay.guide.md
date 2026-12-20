@@ -17,7 +17,7 @@ const { version, trace } = await run({
 console.log(version, trace)
 ```
 
-[LLP 0004 B1–B2](0004-conformance-and-verification.explainer.md#b1-the-kit-controls-adapter-steps)
+[LLP 0487 B1–B2](0487-conformance-results.explainer.md#b1-the-kit-controls-adapter-steps)
 defines the two channels. By default the [kit](../kit/replay/run.mjs) starts the
 [adapter](../harness/adapter.mjs) with source (`main` or `release`), mode
 (`development` or `production`) and host mode (`mutation` or `persistence`),
@@ -485,7 +485,7 @@ peek, settlement and drain in order.
 Only a successful exit grades all three runs. A legal prefix, an end
 marker supplied by the producer or a digest computed from the received
 file alone cannot establish completion. Credit covers these observations
-and choices only, with the [trace limit](0004-conformance-and-verification.explainer.md#r-129).
+and choices only, with the [trace limit](0487-conformance-results.explainer.md#r-129).
 
 ## Grade saved conformance reports
 
@@ -536,7 +536,7 @@ assert.equal(exit, '0')
 JS
 ```
 
-The [allowances and skip prerequisites](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+The [allowances and skip prerequisites](0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report)
 still apply. Inspect the retained `FAIL` rows alongside
 `summary.allowedFailureClasses` and `summary.allowedWitnesses`. This checks reported
 verdicts and coverage. It does not rerun the observations, check API

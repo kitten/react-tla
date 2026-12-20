@@ -172,8 +172,8 @@ stutter in the library projection.
 
 The archived conformance reports name React main
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The
-development ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/grey-box-bd1b10d8245d-development.json`)
-and production ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/grey-box-bd1b10d8245d-production.json`)
+development ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/reports/grey-box-bd1b10d8245d-development.json`)
+and production ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/reports/grey-box-bd1b10d8245d-production.json`)
 reports at `bd1b10d8245d` also record these fixtures. Both main revisions
 and React 19.3.1 with react-reconciler 0.34.0 and scheduler 0.28.0 have
 rows in both build modes on mutation and persistence hosts. The fixtures distinguish

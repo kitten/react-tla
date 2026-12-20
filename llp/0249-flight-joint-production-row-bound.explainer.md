@@ -301,7 +301,7 @@ cmp "$capture_dir/JointProductionWords.tla" tree/l4/flight-wire/JointProductionW
 pnpm check --only FlightJointProduction --timings
 ```
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 The archived `f732f2ad70f3` capture used different symbol spellings.
 Equal UTF-8 lengths preserve the row offsets and dependencies, but the

@@ -104,7 +104,7 @@ NODE_ENV=development node kit/replay/core-api.mjs compiler-cache main developmen
 
 The selectors include seven model mutants for wrong row, policy,
 pair and caller behavior. With the
-[project setup](0001-project-setup.guide.md), repeat for `main` and
+[pinned build](0485-reading-evidence.guide.md#build-provenance), repeat for `main` and
 `release`, `development` and `production` (matching `NODE_ENV`),
 and `mutation` and `persistence`. The fixture drives the real
 `react/compiler-runtime` dispatcher, samples two rows on the mount,

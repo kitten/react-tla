@@ -106,7 +106,7 @@ placement, demonstrates the identity counterexample, then checks
 identity with registration enabled.
 
 The public runner requires the
-historical artifact manifest ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`)
+historical artifact manifest ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`)
 for React `f732f2ad70f3`. Reproduce the recorded replay from the
 repository archive before the pin refresh (`d5a96215^`) with a
 manifest-matching build. The focused model check runs from the current
@@ -116,9 +116,9 @@ checkout independently of that build.
 
 ## Mixed collection measurements
 
-The graph generator ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-mixed-collection-row/graphs.mjs`),
-model checks ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-mixed-collection-row/check.mjs`) and
-replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-mixed-collection-row/replay.mjs`) share
+The graph generator ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-mixed-collection-row/graphs.mjs`),
+model checks ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-mixed-collection-row/check.mjs`) and
+replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-mixed-collection-row/replay.mjs`) share
 [the historical pin requirement](0133-flight-date-symbol.explainer.md#sealed-replays).
 
 Eight member-first products cross three independent choices.
@@ -148,7 +148,7 @@ own batch. The two physical append orders are:
 | Map first | Root, text, Set input, binary, Map input, A, B, Alias, H, I | Map input pair 0 value (member-first) or pair 2 value (key-first) |
 | Set first | Root, text, Set input, B, binary, Map input, A, Alias, H, I | B field `set` |
 
-The positive-only runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-mixed-collection-row/replay.mjs`)
+The positive-only runner ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-mixed-collection-row/replay.mjs`)
 uses the pinned production public server and client APIs. It checks
 the producer batches byte for byte and replays the captured bytes
 in three ways. Bytewise FIFO subscribes early and checks each row's

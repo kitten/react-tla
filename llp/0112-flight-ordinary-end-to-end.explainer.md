@@ -1869,7 +1869,7 @@ written again without bound. The ledger bypass also violates
 
 ## Rulings
 
-Surplus-read failure remains a counted FAIL with its exact allowance. Coverage of all arrival orders still lacks a cutoff. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
+Surplus-read failure remains a counted FAIL with its exact allowance. Coverage of all arrival orders still lacks a cutoff. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin)
 records the counted failures. Proof priorities and possible observation
 decisions are tracked in the coverage ledger.
 

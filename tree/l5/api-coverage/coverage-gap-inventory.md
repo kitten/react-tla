@@ -12,7 +12,7 @@ The [disposition summary](#ids-by-disposition) lists the checked
 profiles. Use `pnpm check explain G87`, for example, to find the
 specific LLP and configured checks for the React package. Each closed
 row lists both model commands and the React observation suite. Prepare
-the builds in [Verify](../../../llp/0001-project-setup.guide.md#verify)
+the builds in [Verify](../../../llp/0485-reading-evidence.guide.md#verify)
 before running the suites in the workspace.
 
 ## Cross-reference

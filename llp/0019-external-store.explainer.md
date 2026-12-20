@@ -111,7 +111,7 @@ TLA public/contracts/ExternalStoreContract.tla#PublicReview
 
 #### Store registration during a client render
 
-The registration fixture ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/store-registration/capture.mjs`)
+The registration fixture ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/observations/store-registration/capture.mjs`)
 uses two mounting readers, one concurrent mutation root, stable getter
 and subscribe identities per slot, and at most one silent write from
 `v0` to `v1`. It runs in development and production on React pin
@@ -130,7 +130,7 @@ host. The scheduler mock yields after the left reader.
 | Transition with a pending resource | Both speculative readers capture `v0`, with zero subscriptions while waiting. The previous view stays visible. A write while waiting precedes fulfillment and new captures of `v1`. | previous, `[v1,v1]` |
 | Transition with an already-ready resource | A write between the two reads makes a mixed candidate. Review rejects it before the resource result and reader pair publish. | previous, `[v1,v1]` |
 
-The trace test ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/store-registration/registration.test.mjs`)
+The trace test ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/observations/store-registration/registration.test.mjs`)
 replays the first two schedules through `StoreCut`'s Read, Review,
 Seal and Publish actions. Each slot has a registered sample and the
 publication carries the observed host pair. `StoreCut` combines the
@@ -314,9 +314,9 @@ planted pin variant.
 
 UNDOCUMENTED React behaviour. A silent
 mid-render external store write caused a torn commit on the published spike
-build. The silent replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/external-store-r001/trace-uses-silent.ndjson`) and
-notifying replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/external-store-r001/trace-uses.ndjson`) show the difference.
-[LLP 0003](0003-sources-and-rulings.explainer.md#rulings) records
+build. The silent replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/external-store-r001/trace-uses-silent.ndjson`) and
+notifying replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/external-store-r001/trace-uses.ndjson`) show the difference.
+[LLP 0486](0486-ruling-catalogue.explainer.md#rulings) records
 the qualification to INV-TEAR. [LLP 0019](0019-external-store.explainer.md#rulings)
 records the pinned and release silent-store replay; this does not change
 the ruling.

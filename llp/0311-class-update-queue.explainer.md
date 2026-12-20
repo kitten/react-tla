@@ -180,10 +180,10 @@ callback sequences, and rejects a duplicated callback history.
 It accepts a word when the deliberately false end condition is
 reached. Its steps call imported actions directly with zero explorer
 budget and fixture arguments, including arguments outside the configs.
-The checked-in current-pin reports ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/grey-box-bd1b10d8245d-development.json`)
-and release reports ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/black-box-19.3.1-development.json`)
+The checked-in current-pin reports ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/reports/grey-box-bd1b10d8245d-development.json`)
+and release reports ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/reports/black-box-19.3.1-development.json`)
 have passing rows for both modes and hosts. The source citation revision
-also has separate archived reports ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports/grey-box-f732f2ad70f3-development.json`).
+also has separate archived reports ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/reports/grey-box-f732f2ad70f3-development.json`).
 
 This supports queue safety for visible fixed-props instances in the
 checked words and profiles. Hidden callbacks, changing props across

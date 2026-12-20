@@ -87,7 +87,7 @@ to a recorded ruling. The owning row must say remaining and cite the
 same ruling. The ruling section itself must explicitly authorize that exact pair using the marker
 `<!-- composition-exception XY -->` with its two-letter ID in place of XY. Missing, stale, duplicate and
 unruled exceptions fail. The conformance report retains its own separate
-per-failure adjudications. The [gate summary](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+per-failure adjudications. The [gate summary](0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report)
 lists those allowed failure classes and witness counts separately from
 the composition register's remaining pairs.
 

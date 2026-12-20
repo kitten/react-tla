@@ -56,9 +56,9 @@ The observation ends with decoded arguments.
 
 ## Sources
 
-- The reply runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/replies/ordinary-reply.mjs`) calls
+- The reply runner ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/replies/ordinary-reply.mjs`) calls
   both public entry points and records body lengths and fingerprints.
-- The artifact manifest ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`)
+- The artifact manifest ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`)
   identifies the matching Node wrappers and loaded production bundles.
 - Node webpack and finite verification supply the binding and checked-bound
   decisions.
@@ -132,7 +132,7 @@ retained failures, and named obstructions are in the
 
 ### Data-only result delivery
 
-The action-result replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/replies/action-result.mjs`)
+The action-result replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/replies/action-result.mjs`)
 calls a local, already selected handler for each of two inputs. It sends
 each returned record through `renderToPipeableStream` and
 `createFromNodeStream` with empty manifests. Each replay verifies the

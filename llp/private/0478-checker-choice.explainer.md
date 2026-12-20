@@ -213,7 +213,7 @@ followed by the explicit default. A dash records an unfinished search.
 
 ## Dependency audit and generation
 
-The [lock inventory](dependency-audit.tsv) joins the two lockfile documents
+The [lock inventory](../dependency-audit.tsv) joins the two lockfile documents
 before and after migration by package name. A dash indicates absence. Read
 each held transitive version with its incoming range in pnpm-lock.yaml.
 The `latest-tag` column is the latest tag at the audit. The `audited` column
@@ -222,7 +222,7 @@ bindings and tinypool) with a dash in the historical registry column. The three 
 columns list declaration sections in each manifest, separated by commas.
 A section uses the resolved version unless followed by `@range`. A dash there
 means no direct declaration, including when a transitive edge remains.
-See [installed dependencies](0483-library-verification.guide.md#installed-dependencies)
+See [installed dependencies](../0483-library-verification.guide.md#installed-dependencies)
 for the runtime requirements.
 
 * All 174 original and 145 resulting rows were reachable with matching
@@ -248,7 +248,7 @@ for the runtime requirements.
 * The generic compiler in tla-ts 0.0.22 emits Program and ESRuntime for
   six sources and rejects actionConstraint or noDeadlock in three.
   The refinements need the named state operators. The [finite
-  frontend](../src/models/run/generate.mjs) compiles the supported
+  frontend](../../src/models/run/generate.mjs) compiles the supported
   TypeScript subset, checks its emitted signature against the new
   tla-ts module AST and generates a config from those parsed definitions.
   Reparse the config to verify the exact property categories and flags.
@@ -264,61 +264,7 @@ for the runtime requirements.
   checker that produced them. The twelve archived composition probes now
   run on everystate, including all four expected negative controls.
 
-## R-421
-
-MODEL-CORRECTION in the three constant observation tests for resource preview,
-transition patches and lifetime history. On the same one-state cursor
-model, everystate 0.4.7 returns an initial violation for a constant false
-invariant. Version 0.4.13 rejects it at configuration. Counting a checker
-error as acceptance would let a bad observation through. Use
-`NeverAccepted == ~(Init /\ observed)` instead. The initial set must be
-nonempty. The changed tests inspect facts fixed by the input word, so
-evaluating them only at initialization gives the same existential answer.
-The stronger preview check still ranges over reachable active tickets.
-Only the weaker input-only fallback control uses the initial state. History and schedule controls still reject altered
-observations. A configuration error remains fatal.
-
-Reproduce with `Init == cursor = 0`, `Next == FALSE /\ UNCHANGED cursor`
-and deadlock checking off. For true and false input respectively, the
-guarded form gives an initial violation and a pass, each with one generated
-and distinct state on both releases. The unguarded false input passes on
-both. No change to the public relations, fixture inputs or gate allowances.
-
-The native checker also stopped before initialization with exit 151 on
-ten mutations of five fixed examples. They are the two ClassQueue
-payload changes, four ActionQueueCheck receipt and rebase changes,
-TransitionScheduleCheck patch order, two CommitTicket refresh and
-strict word changes, and LifetimeHistory key tagging. None reads
-changing state. Their quantifiers, literal records and substituted
-operators use only fixed inputs. Every behaviour starts in Init, so
-requiring a constant example there is equivalent on every such behaviour
-to requiring it in all states. This argument does not apply to the
-dynamic invariants beside them. A profile with no initial state would
-give no evidence.
-
-With the original controls 0.4.7 reports ten named initial violations
-(exit 12). With the initial guard 0.4.13 reports those same ten and no
-configuration failures. Neither native run printed counts for these
-initial violations. The nine positive profiles retain every generated
-and distinct count in the ledger. All 47 associated controls are caught.
-No change to checker verdict parsing is needed.
-
-## Package execution on other architectures
-
-The consumer command prefers a native executable. The packaged binaries
-cover Linux and macOS x64 and arm64 and Windows x64. Without a matching
-file the same everystate build runs via WebAssembly in a single worker.
-Only a missing binary selects this path. A native failure cannot trigger
-a second checker. The bridge reports the actual exit, property, trace
-and search counts. Check errors remain errors. Local shell recipes
-requiring native output are outside this package path.
-
-Forced WebAssembly checks of both SelectorStore and ProjectionKernel
-profiles matched the native pass counts (110, 24, 704 and 15,488
-distinct states) and detected all twelve controls, including starvation.
-The simulated unbundled-host test also checks a library import and
-configuration rejection. This is execution-path evidence on macOS arm64.
-The other operating systems were not tested here.
+The [constant observation ruling](../0487-conformance-results.explainer.md#r-421) records the guard required for fixed inputs.
 
 ## Technical summary
 
@@ -328,3 +274,159 @@ to switch. Everystate runs checks natively or through WebAssembly. The
 package retains tla-ts for generation and uses the host TypeScript peer
 so callers can share the compiler. The exact React pin and 19.3.1 release
 keep source instrumentation and black-box evidence reproducible.
+
+## Earlier checker comparison
+
+At `8a1611d` the same-profile comparison measured the following exits, counts and
+capped runs. Times are observations. An unfinished run supplies no pass.
+
+| Case | Engine | Exit | Verdict | Generated / distinct | Depth | Wall |
+| --- | --- | --- | --- | --- | --- | --- |
+| split-terminal-first (safety control) | tla-ts 0.0.10 | 12 | TerminalLast violated | 56,458 / 16,426 | 38 | 0.7 s |
+| | tla-ts 0.0.20 | 12 | TerminalLast violated | 56,458 / 16,426 | 38 | 0.7 s |
+| | everystate | 12 | TerminalLast violated | 56,458 / 16,426 | 38 | 0.1 s |
+| split-fair-low (liveness control) | tla-ts 0.0.10 | 13 | QSMFair violated | 9,059 / 3,504 | 44 | 114 s |
+| | tla-ts 0.0.20 | 13 | QSMFair violated | 9,059 / 3,504 | 44 | 123 s |
+| | everystate | 13 | QSMFair violated | 9,059 / 3,504 | 44 (Progress line only) | 41 s |
+| split-service | tla-ts 0.0.10 | 0 | pass | 62,059 / 18,180 | 48 | 544 s |
+| | tla-ts 0.0.20 | killed | — | 4,435 distinct at 180 s | — | >180 s |
+| | everystate | 0 | pass | 62,059 / 18,180 | 48 | 217 s |
+| split-fair | tla-ts 0.0.10 | killed | — | 6,092 distinct at 180 s | — | >180 s (sealed 733 s) |
+| | tla-ts 0.0.20 | killed | — | 3,332 distinct at 180 s | — | >180 s |
+| | everystate | 0 | pass | 62,059 / 18,180 | 48 | 384 s |
+| two-records | tla-ts 0.0.10 | killed | — | 10,468 distinct at 180 s | — | >180 s (sealed 621 s) |
+| | tla-ts 0.0.20 | killed | — | 8,393 distinct at 180 s | — | >180 s |
+| | everystate | killed | — | 8,213 distinct at 180 s | — | >180 s |
+| demand-fair | tla-ts 0.0.10 | killed | — | 2,289 distinct at 180 s | — | >180 s |
+| | tla-ts 0.0.20 | killed | — | 684 distinct at 180 s | — | >180 s |
+| | everystate | killed | — | 4,136 distinct at 180 s | — | >180 s |
+
+### Shell parity reconciliation
+
+Use the recount for the historical suite. At an early violation,
+compare the named failure separately from the queue and the exhausted
+graph without properties. The initially unfinished cases are separate
+from the subsequent focused reruns.
+
+| Shell suite or case | Legacy | Everystate |
+| --- | ---: | ---: |
+| resplit | 302 s | 74 s |
+| flush-cut | 136 s | 14 s |
+| return-split | 335 s | 453 s |
+| yield-return | 223 s | 254 s |
+| fair-adjacent | 33 s | 327 s |
+| demand-four | 110 s | 316 s |
+| demand-four-done | 139 s | 393 s |
+| split-fair | 198 s | 423 s |
+
+| Group | Suites | Lane breakdown | Recount | Exact | Count only | Unfinished |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Java-family | 22 | 205 | 210 | 210 | 0 | 0 |
+| Small tla-ts, return-split, yield-return | 16 | 287 | 328 | 325 | 3 | 0 |
+| yield-induction | 1 | 114 | 114 | 101 | 4 | 9 |
+| record-return (both sections, deep cases) | 1 | 164 | 164 | 160 | 3 | 1 |
+| Total | 40 | 770 | 816 | 796 | 10 | 10 |
+
+| Case | Property | Legacy at violation (queue) | everystate at violation (queue) | Graph without properties |
+| --- | --- | --- | --- | --- |
+| flush-cut `premise-syncdrain` | EventuallyClosed | 188,936 / 110,747 (17,263) | 134,140 / 79,897 (14,361) | 1,154,442 / 689,683 |
+| yield-return `fair-no-demand` | RTerminates | 9,548 / 3,713 (188) | 10,824 / 4,241 (0) | 10,824 / 4,241 |
+| yield-return `fair-no-service` | RTerminates | 10,150 / 3,947 (132) | 10,824 / 4,241 (0) | 10,824 / 4,241 |
+| yield-induction `fair-unfair` | YieldFair | 1,110 / 672 (140) | 9,446 / 4,248 (0) | 9,446 / 4,248 |
+| yield-induction `drained-unfair` | YDrained | 4,618 / 2,320 (297) | 9,446 / 4,248 (0) | 9,446 / 4,248 |
+| yield-induction `demand-no-service` | DCompletes | 5,392 / 2,284 (512) | 51,078 / 18,376 (0) | 51,078 / 18,376 |
+| yield-induction `demand-no-service-done` | DTerminates | 5,421 / 2,297 (515) | 51,078 / 18,376 (0) | 51,078 / 18,376 |
+| record-return `fair-no-service` | QMTerminates | 8,811 / 3,448 (334) | 14,896 / 5,744 (0) | 14,896 / 5,744 |
+| record-return `split-ctl-SHandlerSpec` | QSMTerminates | 51,393 / 15,016 (883) | 62,059 / 18,180 (0) | 62,059 / 18,180 |
+| record-return `text-fair-no-service` | QMTerminates | 8,931 / 3,488 (332) | 14,896 / 5,744 (0) | 14,896 / 5,744 |
+
+| Case | Legacy | everystate | Graph without properties | Ruling |
+| --- | --- | --- | --- | --- |
+| yield-induction `fair-main` | pass, 9,446 / 4,248, 63 s | no verdict at 170 s and 400 s; search done at 9,446 / 4,248 | — | everystate verdict missing |
+| yield-induction `fair-three` | pass, 13,476 / 5,980, 140 s | no verdict at 170 s and 400 s; search done at 13,476 / 5,980 | — | everystate verdict missing |
+| yield-induction `unread-done` | YieldFair, exit 13, 9,426 / 4,235, 73 s | no verdict at 170 s and 400 s; in the temporal check at 4,235 distinct | — | everystate verdict missing |
+| yield-induction `demand-fair-short` | pass, 26,456 / 9,860, 137 s | no verdict at 170 s and 400 s; search done at 26,456 / 9,860 | — | everystate verdict missing |
+| yield-induction `demand-short-fair` | DDemandFair, exit 13, 26,456 / 9,860, 161 s | no verdict at 170 s and 400 s; in the temporal check at 9,860 distinct | — | everystate verdict missing |
+| yield-induction `demand-fair` | no verdict at 170 s; 4,762 distinct, 799 queued | no verdict at 170 s; 7,583 distinct, 928 queued | 51,078 / 18,376 both | no verdict on either engine |
+| yield-induction `demand-fair-items` | no verdict at 170 s; 5,954 distinct, 763 queued | no verdict at 170 s; search done at 38,583 / 14,042 | 38,583 / 14,042 both | no verdict on either engine |
+| yield-induction `demand-items-donefair` | no verdict at 170 s; 9,670 distinct, 752 queued | no verdict at 170 s; in the temporal check at 14,042 distinct | 38,583 / 14,042 both | no verdict on either engine |
+| yield-induction `demand-four-fair` | no verdict at 170 s; 2,371 distinct, 364 queued | no verdict at 170 s; 5,411 distinct, 554 queued | 26,258 / 10,319 both | no verdict on either engine |
+| record-return `split-refines-two` | no verdict in two capped runs; at the solo 590 s cap 123,365 distinct, 7,442 queued | no verdict in two capped runs; at the solo 590 s cap 59,812 distinct, 7,340 queued | 660,324 / 170,040 both, invariants kept (legacy 99 s, everystate 2 s) | no verdict on either engine |
+
+### Engine controls
+
+At `978d4bc` the JavaScript lane compared 1,244 checks.
+
+| Result | Models | Mutants |
+| --- | ---: | ---: |
+| Exact verdict, exit status, error line and counts | 269 | 858 |
+| Matching result, missing depth line on liveness failure | 0 | 39 |
+| Matching verdict, different counts at early violation | 0 | 14 |
+| Everystate parse failure | 5 | 57 |
+| Neither engine finished under the probe caps | 0 | 2 |
+
+The adapter lane compared 1,209 checks for seven leaves, 24,157
+update-queue exploration checks and 311 leaf-mutant checks. It reports
+matching verdicts, violated invariants, and generated and distinct
+counts. The scheduler counterexample map also matched. The focused Vitest
+run passed 77 tests across nine files.
+
+The [INSTANCE control](../../conformance/runner-evaluation-everystate/InstancePrime.tla)
+uses its sibling config and InstanceInner. Compare the qualified variable
+tuple with the unchanged frame defined inside the instance.
+
+| Engine | `UNCHANGED <<C!vars, Window>>` | `C!Stay /\ UNCHANGED Window` |
+| --- | --- | --- |
+| everystate 0.4.7 | exit 75, `microtasks` undefined | 3 / 3 states, pass |
+| Java TLC 2026.11.28 (rev 40a7882) | exit 75, same message | 3 / 3 states, pass |
+| tla-ts 0.0.10 | 3 / 3 states, pass | 3 / 3 states, pass |
+| tla-ts 0.0.20 | 3 / 3 states, pass | 3 / 3 states, pass |
+
+The audited workaround moves the unchanged frame into the
+instanced contract as `Stay`. HostSchedule uses `C!Stay`
+with its own unchanged variables, preserving both tuples and
+the terminal stutter. The full root-schedule runs passed all
+47 tests on both engines, and 1,631 replay calls matched on
+verdict, invariant, counts, queue size and depth. The audit
+independently matched the rewritten live stutter actions and
+the minimal reproduction across everystate, both tla-ts
+versions and Java TLC. The old failing forms remain historical
+evidence. The targeted HostSchedule legacy exception is removed.
+Checker comparison retired the legacy comparison flag.
+
+### Focused parity at 86eaf0c
+
+The early caps above are historical. The live model and script files
+for these comparisons are unchanged from `fc2edea`. The table uses the
+exact profiles from yield-induction ([source checkout](../0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/yield-induction.sh`)
+and record-return ([source checkout](../0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/record-return.sh`), with
+unlisted constants and deadlock settings inherited from their base
+configs. Three current everystate profiles were rerun and agree in
+verdict and generated/distinct counts with older legacy results, not
+a same-revision legacy rerun. The other seven carry forward prior
+focused parity evidence. A named violation has exit 13, and a pass has
+exit 0.
+
+| Case | Live spec and profile | Live checks | Matched outcome and counts | Everystate wall |
+| --- | --- | --- | --- | ---: |
+| `fair-main` | `BlocksFairSpec`, tree | `YieldFair YDrained` | pass, 9,446 / 4,248 | 5.9 s |
+| `fair-three` | `BlocksFairSpec`, `three` | `YieldFair YDrained` | pass, 13,476 / 5,980 | 10.6 s |
+| `unread-done` | `BlocksFairSpec`, tree with done-row read blocked | `YieldRefines YieldFair` | YieldFair, 9,426 / 4,235 | 11.4 s |
+| `demand-fair-short` | `DFairSpec`, demand with `Want = 2` | `DDrained DProducerFair` | pass, 26,456 / 9,860 | 9.2 s |
+| `demand-short-fair` | same short profile | `DDemandFair` | DDemandFair, 26,456 / 9,860 | 8.9 s |
+| `demand-fair` | `DFairSpec`, demand with `Want = 4` | `DCompletes DDrained DTerminates DDoneFair` | pass, 51,078 / 18,376 | 17.1 s |
+| `demand-fair-items` | `DFairSpec`, demand with `Want = 3` | `DCompletes DDemandFair DDrained DProducerFair` | pass, 38,583 / 14,042 | 26.0 s |
+| `demand-items-donefair` | same item profile | `DDoneFair` | DDoneFair, 38,583 / 14,042 | 12.8 s |
+| `demand-four-fair` | `DFairSpec`, `fourl` (four items, no hints, accepting), `Want = 5` | `DCompletes DDemandFair DDrained DProducerFair DTerminates DDoneFair` | pass, 26,258 / 10,319 | 33 s |
+| `split-refines-two` | `CacheSpec`, split `two` | `CacheRefines` and the five `Cache*` invariants | pass, 660,324 / 170,040 | 53.5 s |
+
+The yield-induction script schedules 115 cases including
+34 mutants. It expects 35 passes, 56 invariant violations, 7 action
+property violations and 17 temporal property violations. No
+retained suite log was available to the audit, which did not rerun the suite.
+The ten-case reconciliation establishes results only for those cases.
+
+The original benchmark and intermediate optimization runs are preserved
+at `60478f12:docs/support/runner-evaluation-everystate.md` (method 44–62,
+individual caps and corrections 223–313, runner results 350–517,
+quiescence and cache comparisons 532–600).

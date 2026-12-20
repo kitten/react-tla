@@ -390,7 +390,7 @@ at once (`RDoneCell`), and a client that never reads the writer row
 (`RWriterReady`), a reserved terminal cell left resolved at `C`
 (`RDoneCell`), and a writer row that the client ignores (`RetRefines`).
 
-[source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/yield-return.sh`
+[source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/yield-return.sh`
 runs:
 
 - the certificate on six item sequences (the tree, three adjacent
@@ -581,7 +581,7 @@ chunk `U` (`RSMWriterReady`); a client that drops a definition
 (`RSMDefsReady`); and a `then` that reuses the last object
 (`RSMCellIdentity`).
 
-[source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/return-split.sh`
+[source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/return-split.sh`
 runs the certificate on four item sequences (the tree, three adjacent
 records, one record after a text, and records of three and two fields)
 with every split invariant, `SListenerLaw` and `STerminates`, and
@@ -999,7 +999,7 @@ wire slicing or composition coverage.
 
 The surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage requirement is
 still unmet, with no qualified pass. No cutoff and no proof reuse claim. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the applicable decisions.
+[failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the applicable decisions.
 
 ## Verification and completion
 

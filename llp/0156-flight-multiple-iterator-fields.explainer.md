@@ -6791,14 +6791,14 @@ words (B43).
 
 The successful mixed-sequence bounds in [R-105](0090-flight.explainer.md#r-105) apply at the profiles recorded there. The general mixed-field composition remains open.
 
-[R-128](0004-conformance-and-verification.explainer.md#r-128) gives the exact configured
-property scopes. [R-129](0004-conformance-and-verification.explainer.md#r-129) gives the
+[R-128](0487-conformance-results.explainer.md#r-128) gives the exact configured
+property scopes. [R-129](0487-conformance-results.explainer.md#r-129) gives the
 trace rule at the words and projected steps supplied by the individual
 replay runners.
 
 The pin, earlier assumptions, R-087 and R-088 are unchanged. The surplus-read and late-pipe failures keep their counted FAILs
 and allowances. All-order coverage remains unmet, with no qualified pass. No cutoff and no proof reuse. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
+[failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the
 counted failures.
 
 ## Verification and completion
@@ -6814,7 +6814,7 @@ repeatable profiles. `mixed-owed` runs separate safety and fair passes
 with the bound's reachability probes. These configurations disable
 deadlock checking. The temporal properties provide the stated progress checks.
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 ```sh
 checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"

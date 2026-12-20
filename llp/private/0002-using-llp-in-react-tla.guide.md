@@ -1,9 +1,16 @@
 # Authoring LLPs
 
+**Type:** Guide
+**Status:** Active
+**Systems:** Specification and property maintenance
+
 Use these conventions in the checkout to keep [numbered LLPs](../../README.md#llp-index)
 and their checked properties in sync. Run commands at the checkout root.
 
 ## Layout
+
+Keep checkout procedures in `llp/private/`. The installed index and proof
+lookup read only public LLPs. Link public claims to shipped evidence.
 
 Use numbered files under `llp/` with a `.explainer.md` or `.guide.md`
 suffix and a metadata block. Use Active for a current contract, Draft for

@@ -174,7 +174,7 @@ route 1 remains visible, clearing pending early, replacing the retained
 page with fallback or completing on the obsolete route. All four
 invariants have faults checked at this bound.
 
-Follow the [setup guide](0001-project-setup.guide.md) for the pinned React
+Follow the [build provenance](0485-reading-evidence.guide.md#build-provenance) for the pinned React
 build, then run `pnpm check libraries` for the profiles, public import check,
 mutants and trace matching. To see one raw router word, run the following
 from the repository root.

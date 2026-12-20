@@ -207,7 +207,7 @@ installation and service.
 ## Rulings
 
 A bounded pass does not establish all arrival orders. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures.
+[failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the counted failures.
 
 ## Verification and completion
 

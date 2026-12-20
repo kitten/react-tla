@@ -529,7 +529,7 @@ post-commit callback (`ReactFiberWorkLoop.js:4874`). The attached root
 
 ## Verification and completion
 
-After the [workspace setup and pinned React build](0001-project-setup.guide.md),
+After the [pinned React build](0485-reading-evidence.guide.md#build-provenance),
 run `pnpm check devtools`, `pnpm check pairing` and `pnpm check llp-refs`.
 For this hook the suite runs three model profiles and four model controls
 before replay. The [DevTools evidence archive](../conformance/devtools-bound-evidence.ndjson)

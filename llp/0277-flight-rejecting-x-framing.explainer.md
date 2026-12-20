@@ -124,6 +124,6 @@ The LLP reference and property pairing checks passed.
 pnpm check --only FlightRejectingXFraming --workers 1
 ```
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 The recorded build uses `754fd9f0`.

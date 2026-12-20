@@ -341,7 +341,7 @@ with the credit limited to the configured callers as in
 [R-398](0476-composition-coverage.guide.md#r-398). The focused
 source observations below show the named order and outcomes for the tested
 programs. They do not establish all permitted schedules or new trace-template
-coverage under [R-129](0004-conformance-and-verification.explainer.md#r-129).
+coverage under [R-129](0487-conformance-results.explainer.md#r-129).
 The rules for [joint profiles and exact matching](0458-joint-profiles.guide.md) remain in force.
 
 The broader assessment residuals are source correspondence for arbitrary
@@ -408,7 +408,7 @@ Everystate 0.4.7 rejected all twenty-three controls through the named checks.
   seen reader. The last fault reaches fair terminal stutter with an
   unsatisfied seen obligation.
 
-The source probes ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/contracts/composition-attempt.test.mjs`) check four runs
+The source probes ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/composition-attempt.test.mjs`) check four runs
 across the pin and release. They observe memo skip, ordinary equal-event
 entry with no host change and an ordinary hook rerender. A yielded
 StrictMode transition publishes on continuation without more target calls.

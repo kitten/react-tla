@@ -15,9 +15,9 @@ const local = file => relative(root, file);
 const lines = file => read(join(root, file)).trimEnd().split('\n');
 const table = 'conformance/bound-table.tsv';
 const index = 'README.md';
-const ledger = 'llp/0002-using-llp-in-react-tla.guide.md';
-const decisions = 'llp/0003-sources-and-rulings.explainer.md';
-const provenanceNote = 'This project assigns source tags and ruling categories independently of the React team (LLP 0003 B1, 0003#b1).';
+const ledger = 'llp/0479-historical-limits.explainer.md';
+const decisions = 'llp/0486-ruling-catalogue.explainer.md';
+const provenanceNote = 'This project assigns source tags and ruling categories independently of the React team (LLP 0486 B1, 0486#b1).';
 const catalogueFile = 'public/contract-catalogue.json';
 const apiMaps = [
   'tree/l5/api-coverage/react-api-coverage.md',
@@ -141,7 +141,7 @@ function evidenceLocations(file, text, mentions) {
 function documentIndex(rulings) {
   const reviews = reviewMentions();
   const docs = loadLLPs(root, rulings);
-  const addonSuites = new Map([...docs.get('0004').text.matchAll(
+  const addonSuites = new Map([...docs.get('0487').text.matchAll(
     /^\| (\w+) \| `(pnpm check devtools[\w-]*)`/gm,
   )].map(([, name, command]) => [name, command]));
   const entries = lines(index);
@@ -188,6 +188,9 @@ function documentIndex(rulings) {
       for (const [, id] of line.matchAll(/\bflight\s+(?:--describe\s+)?([a-z][\w-]*)\b/g)) {
         if (line.includes('pnpm')) cite(id, 'recipes', location);
       }
+      for (const [, id] of line.matchAll(/`react-tla explain ([\w-]+)`/g)) {
+        if (flightCases.has(id) && id !== 'pin-refresh') cite(id, 'recipes', location);
+      }
       for (const [, id] of line.matchAll(/Flight case: ([\w-]+)/g)) cite(id, 'historical', location);
       for (const [, id] of line.matchAll(/\bcheck-flight-([\w-]+)\.(?:sh|mjs)/g)) {
         cite(id, 'historical', location);
@@ -206,7 +209,7 @@ const categoryAliases = new Map([
 ]);
 
 function retiredRulings(docs) {
-  const ids = docs.get('0003').text.matchAll(/^Retired ruling ID (R-\d+)\./gm);
+  const ids = docs.get('0486').text.matchAll(/^Retired ruling ID (R-\d+)\./gm);
   return new Set(Array.from(ids, match => match[1]));
 }
 
@@ -215,7 +218,7 @@ function rulingCategories(docs, rulings) {
     if (rulings.has(id)) throw new Error('Cannot reuse retired ruling ID ' + id);
   }
   const categories = new Map();
-  const all = docs.get('0003').text.split('\n');
+  const all = docs.get('0486').text.split('\n');
   const start = all.indexOf('### Category counts');
   const glossary = all.slice(all.indexOf('### Resolution status'), start).join('\n');
   const statuses = new Set([...glossary.matchAll(/^\| ([A-Z-]+) \| \d+ \| /gm)].map(match => match[1]));
@@ -1247,7 +1250,7 @@ export async function proofLookup(options = {}) {
     for (const [number, group] of citations.get(key) ?? []) {
       result.push(`LLP context  ${number}  ${group.guide}`, ...group.context);
       for (const loc of group.recipes) {
-        const label = key === 'late-pipe-witness' ? (number === '0001' ? 'Usage example' : 'Direct model recipe') : 'Recipe';
+        const label = key === 'late-pipe-witness' ? (number === '0485' ? 'Usage example' : 'Direct model recipe') : 'Recipe';
         result.push(`  ${label}  ${loc}`);
       }
       if (group.recipes.length && related.has(number)) {

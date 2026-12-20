@@ -2,8 +2,9 @@
 
 Consumer usage for installed packages lives in [skills/react-tla/SKILL.md](skills/react-tla/SKILL.md).
 Find specifications and ruling evidence in the [LLP index](README.md#llp-index).
-For checkout procedures, see [workspace checks and builds](llp/private/workspace.md),
-[authoring LLPs](llp/private/authoring.md), [adapter controls](llp/private/adapter-checks.md) and [maintaining evidence](llp/private/evidence-maintenance.md).
+For checkout procedures, see [workspace checks and builds](llp/private/0001-project-setup.guide.md),
+[authoring LLPs](llp/private/0002-using-llp-in-react-tla.guide.md), [adapter controls](llp/private/adapter-checks.md), [reviewing failures](llp/private/0003-sources-and-rulings.explainer.md),
+[checker comparisons](llp/private/0478-checker-choice.explainer.md) and [maintaining evidence](llp/private/0004-conformance-and-verification.explainer.md).
 
 - Use Node 22+ and `pnpm` (`pnpm exec`, `pnpm dlx`) with the default isolated linker; Yarn 1 runs via Corepack only inside `.react/source`.
 - Look up proofs with `pnpm check explain <key>` or `pnpm exec react-tla explain <key>` using one exact, case-sensitive key. Discover keys with `pnpm exec react-tla find [query] [--area <id>] [--json]` and trace evidence with `pnpm exec react-tla explain <key> --walk [--reverse] [--json]` ([README.md#find-a-proof](README.md#find-a-proof)).

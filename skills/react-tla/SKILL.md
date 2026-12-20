@@ -57,7 +57,7 @@ Plain `explain` takes one exact, case-sensitive key. Check stderr for alternativ
 | `pin-refresh`, `flight/pin-refresh` | Recorded pin and release differences |
 | `R-092`, `rulings` | One ruling as text or all records as JSON |
 
-Read each ruling's `Category`, `Status`, `Scope` and `Disposition` together. Follow its evidence anchor. `UPSTREAM-BUG` means a fix is unverified, while `FIXED-ON-PIN` can still fail on release. This independent project assigns [source tags and categories](../../llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source). Triage discrepancies on `COMMENTED`, `OBSERVED` and `DERIVED` rules before attributing a React bug.
+Read each ruling's `Category`, `Status`, `Scope` and `Disposition` together. Follow its evidence anchor. `UPSTREAM-BUG` means a fix is unverified, while `FIXED-ON-PIN` can still fail on release. This independent project assigns [source tags and categories](../../llp/0486-ruling-catalogue.explainer.md#b1-grade-by-source). Triage discrepancies on `COMMENTED`, `OBSERVED` and `DERIVED` rules before attributing a React bug.
 
 For scripts import `proofLookup` and `listRulings` from `react-tla/explain`. Call `const lookup = await proofLookup()` once, then `lookup('useId')`. Filter records with `listRulings({status: 'UPSTREAM-BUG'})`.
 
@@ -146,7 +146,7 @@ Map each source branch to inputs, model steps and an [independent observable pos
 
 Use `EXTENDS Naturals, Sequences` for arithmetic and sequences. Initialize inherited variables too. Assign or preserve every variable on every step. Guard indexes with `IF Len(rows) > 0 THEN rows[1].value ELSE 0`. Keep comparable values the same type. For store snapshots use string tokens like `"version:0"`, reserving `"throws"` for a failed getter and `"none"` for an absent subscription.
 
-Leave `TLA_CHECKER` unset. `checkModule`, including calls from `replayStoreTrace`, runs [everystate 0.4.13](../../llp/0478-checker-choice.explainer.md) natively where available, otherwise via WebAssembly. `replaySuspenseOutcomes` uses WebAssembly in a worker thread. The package uses `tla-ts` for generation, parsing and graph extraction. If you copy the rewrite example's `parseModule` import, declare `tla-ts@0.0.22` as a direct development dependency.
+Leave `TLA_CHECKER` unset. `checkModule`, including calls from `replayStoreTrace`, runs [everystate 0.4.13](../../llp/0487-conformance-results.explainer.md#checker-execution) natively where available, otherwise via WebAssembly. `replaySuspenseOutcomes` uses WebAssembly in a worker thread. The package uses `tla-ts` for generation, parsing and graph extraction. If you copy the rewrite example's `parseModule` import, declare `tla-ts@0.0.22` as a direct development dependency.
 
 ### Check a readiness gate
 

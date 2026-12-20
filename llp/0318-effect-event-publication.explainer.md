@@ -100,7 +100,7 @@ NODE_ENV=development node kit/replay/core-api.mjs effect-event main development 
 
 The selectors include six model mutants for early or stale installation,
 render invocation, wrapper reuse and caller faults. With the
-[project setup](0001-project-setup.guide.md), repeat the replay for
+[pinned build](0485-reading-evidence.guide.md#build-provenance), repeat the replay for
 `main` and `release`, `development` and `production` (setting
 `NODE_ENV` to match), and `mutation` and `persistence`. The controlled
 promise holds the update so the fixture sees 1 before commit and 2

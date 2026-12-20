@@ -29,7 +29,7 @@ hydration, render phase and child reconciliation contracts in place. It also adm
 - **Shape** distinguishes `stateless relation`, `observation predicate`,
   `observation offer`, `frame predicate`, and `stateful transition` modules.
 - **Direction of use** records whether a contract serves as the
-  `environment of library model` (@ref LLP 0002#check-your-own-library-model),
+  `environment of library model` (@ref LLP 0483#check-your-own-library-model),
   for `internal model refinement and composition`, for
   `renderer, host, or transport refinement`, or for `internal proof reduction`.
 - **Premises** lists the LLP anchors that govern the contract's profile, rules,
@@ -39,7 +39,7 @@ hydration, render phase and child reconciliation contracts in place. It also adm
   (`Reconciler.tla` checks `Starvation` separately from `ReconcilerContract`).
   Only `StarvationContract` and `ScheduleReductionContract` define progress
   obligations directly (`safety + progress`).
-- **Source tag** uses the provenance vocabulary of @ref LLP 0003#b1
+- **Source tag** uses the provenance vocabulary of @ref LLP 0486#b1
   (`DOCUMENTED`, `TESTED`, `COMMENTED`, `OBSERVED`, `DERIVED`) grounded in the
   owning LLP's Sources section.
 - **Owning LLP** links to the LLP(s) specifying the contract.
@@ -134,7 +134,7 @@ Without accepted replay evidence, `claim.traceOrigin` is `none`.
 The claim lists declared premise IDs and notices separately. A notice alone does
 not fail the verdict. An undeclared required premise does. The audit checks for
 omitted `Calculate` and `AcknowledgeNoops` references and for caller
-choices under [LLP 0002 Rules 3 and 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
+choices under [LLP 0483 Rules 3 and 5](0483-library-verification.guide.md#check-your-own-library-model).
 It scans from the module header to `====` in the declaring module and its
 direct and indirect local importers, ignoring comments and strings and
 allowing whitespace around `!`. For each instance alias, the audit counts
@@ -230,8 +230,8 @@ For an interruptible reservation use class selection.
 
 ## Verification
 
-Automated checks in contract-catalogue.test.mjs ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/contracts/contract-catalogue.test.mjs`)
-and public-contracts.test.mjs ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/contracts/public-contracts.test.mjs`) verify that:
+Automated checks in contract-catalogue.test.mjs ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/contract-catalogue.test.mjs`)
+and public-contracts.test.mjs ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/public-contracts.test.mjs`) verify that:
 
 - Every real `*Contract.tla` file under `public/contracts/` and `tree/` has an entry in both
   [contract-catalogue.json](../public/contract-catalogue.json)

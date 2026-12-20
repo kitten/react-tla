@@ -162,7 +162,7 @@ Run `pnpm exec vitest run conformance/flight/cases/residuals/check.test.mjs -t '
 
 For B3 run `pnpm check --only FlightFileMetadata --only FlightFileMetadata.alt`
 and the [Flight residual tests](0262-flight-transport-envelope.explainer.md#verification-and-completion).
-The pin production observations ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/residuals-pin-production.ndjson`)
+The pin production observations ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/residuals-pin-production.ndjson`)
 retain the full results. Run
 `NODE_ENV=production node --conditions=react-server conformance/flight/cases/residuals/check.mjs file main`
 to obtain a new sample with its own clock readings.

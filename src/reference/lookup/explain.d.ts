@@ -29,7 +29,7 @@ export interface Ruling {
   disposition: string;
   /** Package-relative LLP path and heading anchor. */
   evidence: string;
-  /** One-based ledger line in LLP 0003. */
+  /** One-based ledger line in LLP 0486. */
   line: number;
 }
 

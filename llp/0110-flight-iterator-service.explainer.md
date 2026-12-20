@@ -333,7 +333,7 @@ or the conditional implementation hypotheses.
 
 ## Rulings
 
-A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+A bounded pass does not establish all arrival orders. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records
 the counted failures. This is neither a new legal schedule condition nor a size
 cutoff. Still missing are producer/decoder correspondence beyond the cited
 families, dynamic graphs or unsupported alias paths, broader error/abort and

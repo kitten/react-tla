@@ -133,9 +133,9 @@ function checkPackageTable(llps, rulings) {
     const name = /^`([^`]+)`$/.exec(label)?.[1];
     assert.ok(pending.delete(name), `Unknown or duplicate package: ${label}`);
     assert.ok(source && disposition && !extra.length, `Malformed package row: ${name}`);
-    const refs = [...disposition.matchAll(/\b(R-\d{3}|LLP 0003)\b/g)].map(match => match[1]);
+    const refs = [...disposition.matchAll(/\b(R-\d{3}|LLP 0486)\b/g)].map(match => match[1]);
     for (const ref of refs) {
-      assert.ok(rulings.has(ref) || ref === 'LLP 0003',
+      assert.ok(rulings.has(ref) || ref === 'LLP 0486',
         `Unknown package disposition: ${name} ${ref}`);
     }
     for (const [, rule] of disposition.matchAll(/\b(0\d{3})\b/g)) {

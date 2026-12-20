@@ -10112,7 +10112,7 @@ B22 applies and the Date observation of LLP 0133 B1 for a bare result,
 as they stand, and makes no ruling. B32 applies the observations that
 B22 applies and the symbol observation of LLP 0133 B4 for a bare
 result, as they stand, and makes no ruling. B33 and B34 make no
-ruling. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
+ruling. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the
 counted failures.
 
 ## Verification and completion
@@ -10128,7 +10128,7 @@ from the project build for the callback and slicing replays. Set
 `flight_artifacts` to the absolute path to that stamped `.react` directory.
 Use a fresh report directory for each batch.
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 ```sh
 flight_reports=$(mktemp -d)
@@ -10145,7 +10145,7 @@ pnpm flight outcome-blob-slices-source --mode production -- "$flight_artifacts"
 The model selectors include registered mutants for their configurations.
 All five configurations disable checker deadlock reporting. B35 and
 temporal B36 check progress by their explicit fairness and completion
-predicates. [R-128](0004-conformance-and-verification.explainer.md#r-128) credits each
+predicates. [R-128](0487-conformance-results.explainer.md#r-128) credits each
 configured operator at its passing profiles in the property table.
 
 B35–B37 give the witness constructions. An expected exclusion failure

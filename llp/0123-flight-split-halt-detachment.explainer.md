@@ -149,8 +149,8 @@ selected demand service without service of P's settlement.
 
 ### B5: Check the finite composition
 
-Prose-only. The checker ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/split-halt-detachment.mjs`)
-uses external explicit configuration profiles ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/bounds/split-halt-detachment.bounds.json`).
+Prose-only. The checker ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/split-halt-detachment.mjs`)
+uses external explicit configuration profiles ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/bounds/split-halt-detachment.bounds.json`).
 Track FIFO prefixes by submission and dispatch indices into fixed
 words, not as byte arrays. The first-pass boundary folds initial render
 and prefix submission (including early N); the initial reservation field
@@ -258,7 +258,7 @@ B5 describes the abstract model. B6 checks observed event order with
 
 ## Rulings
 
-A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+A bounded pass does not establish all arrival orders. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records
 the counted failures. This source explanation is not a cutoff or protocol-wide
 convergence claim. The B6 witness uses padding to reach sampled pressure.
 The small greeting in B1–B5 still needs its own byte-level witness
@@ -275,7 +275,7 @@ pnpm flight split-halt-detachment
 ```
 
 Then run the current [`split-debug-halt`](0122-flight-split-debug-halt.explainer.md#verification-and-completion), [`split-late-debug`](0121-flight-split-late-debug.explainer.md#verification-and-completion), [`split-writable`](0120-flight-split-writable.explainer.md#verification-and-completion) checks.
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 The recorded build uses `2b953bfb`, `f732f2ad70f3`.
 

@@ -325,7 +325,7 @@ transition is paused or from the first `prepareForCommit` callback.
 | While paused | 256, 2, 256 | `[2]`, then `[1,2]` | At the sync layout, base state `[]` retains update 1 at lane 256 and a replay copy of update 2 at lane 0. The root still owes lane 256. |
 | During commit preparation | 256, 256, 2 | `[1]`, then `[1,2]` | At the first layout, base state `[1]` has an empty base queue and the root owes lane 2. The resumed draft belongs to the first attempt. |
 
-The capture ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/joint-runtime/queue-capture.mjs`) uses React's
+The capture ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/observations/joint-runtime/queue-capture.mjs`) uses React's
 scheduling profiler to record dispatch, render and commit masks. It samples
 the yielded and claimed work-in-progress hook, separately samples the
 committed hook at layout, and reads the root's pending mask after each dispatch,
@@ -383,7 +383,7 @@ relates two exact schedules and carries no liveness claim.
 ## R-404
 
 MODEL-CORRECTION for the two altered histories in the
-linked interruption check ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/joint-runtime/counter.test.mjs`).
+linked interruption check ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/observations/joint-runtime/counter.test.mjs`).
 The [monitor](../src/models/replay/joint-runtime/LinkedRuntimeTrace.tla) uses the
 existing linked QueueComposition caller. It matches the complete
 ordered scheduler word and both mutation receipts at settlement. It
@@ -416,7 +416,7 @@ INTENDED. The [root probe](../src/models/replay/joint-runtime/RootRuntimeTrace.t
 checks the replacement word with two attempts, two publications, one real
 context read per render, one retained layout/passive owner and a keyed host
 child. It submits two serial deferred root updates. At claim the
-capture ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/joint-runtime/root-capture.mjs`) records the proposed
+capture ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/observations/joint-runtime/root-capture.mjs`) records the proposed
 context/key and the currently published host row and held refs. At reset
 it records the new row and both object refs. At layout it records the row
 and checks that the attached object is the actual host child. At the pin,

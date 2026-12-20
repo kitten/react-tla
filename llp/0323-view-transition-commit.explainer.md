@@ -116,7 +116,7 @@ NODE_ENV=development node kit/replay/core-api.mjs view-transition main developme
 
 The selectors include six model mutants for duplicate types, sync
 capture, callback direction, missing support and caller faults. With
-the [project setup](0001-project-setup.guide.md), replay `main` and
+the [pinned build](0485-reading-evidence.guide.md#build-provenance), replay `main` and
 `release`, `development` and `production` (matching `NODE_ENV`),
 using the DOM `mutation` host. The replay drives two sync commits
 (mount and clear), then enter and exit transitions. It drives the

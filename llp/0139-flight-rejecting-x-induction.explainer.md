@@ -395,7 +395,7 @@ closed test on enqueue and a rejection that overwrites an item.
 The every-size extension remains open.
 
 The surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
-qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
+qualified pass. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the
 applicable decisions.
 
 ## Verification and completion

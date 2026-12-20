@@ -186,7 +186,7 @@ pnpm check --only FlightRejectingXTwoCalls --only FlightRejectingXFraming \
   --only FlightRejectingXCallbacks --workers 1 --timings
 ```
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 The atomic-offer baseline is archived at `51249dcd`.
 

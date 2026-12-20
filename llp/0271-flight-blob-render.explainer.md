@@ -172,7 +172,7 @@ The ordinary configs select outcome with one window and root with two
 items and one window. The standalone launcher uses all four profiles
 above. All queues exhaust. Two reachability controls exhibit a mixed surplus
 commit, and four fault controls violate their named properties. The
-positive replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-blob-render/replay.mjs`) checks
+positive replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-blob-render/replay.mjs`) checks
 54 production runs across the existing source fixture words. The
 policies cover early demand with host submission, mixed demand with
 submission after C or EOF, all-fast demand after C or EOF, and C before

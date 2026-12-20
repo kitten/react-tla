@@ -1,48 +1,36 @@
-# react-tla boundaries
+# React model boundaries
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** react-tla
+**Systems:** Public contracts, observation scope and input limits
 **Role:** Root
-
-## Intent and status
-
-Find React bugs through counterexamples that replay on real builds. Make
-React's public contracts independently importable as assumptions in models
-of libraries built on React.
 
 ## Behaviour
 
 ### B1: build coverage from the leaves
 
-Prose-only. Check isolated state machines at L0, subsystem compositions at L1,
-the reconciler at L2, and renderer host contracts at L3. At L4 cover Fizz with
-hydration, then Flight/RSC over one binding, then React Native Fabric with
-imperative paths and native event priorities. At L5 map every public export
-to the nodes that define it. Class components follow the completed L2
-reconciler as a parity branch.
+Prose-only. Coverage ranges from individual state machines at L0 through
+subsystems, reconciler, renderer hosts and transports to public exports
+at L5. The [coverage inventory](../tree/l5/api-coverage/coverage-gap-inventory.md)
+distinguishes checked behaviour from unmodelled surfaces.
 
 ### B2: adopt behaviour and then check invariants
 
-Prose-only. Start with React's docs, tests, source comments, and observed
-behaviour. Check real build traces for conformance, then check the model
-against implementation-independent invariants. Apply the ruling process in
-@ref LLP 0003#rulings to backwards failures.
+Prose-only. A build trace checks correspondence with an observation.
+An independent invariant can still fail on that behaviour. Use the
+[ruling catalogue](0486-ruling-catalogue.explainer.md#rulings) for the outcome.
 
 ### B3: keep public contracts independent
 
-Prose-only. Write public contract modules in observable API vocabulary.
-Keep them importable without the harness, renderer builds, or concrete
-algorithm models. A library composes its state machine with these
-contracts and checks its own properties, such as which state can become
-visible after a restart. State the library's input and scheduling premises
-so the result can be reused by callers within the same scope.
+Prose-only. A [public contract](0331-contract-catalogue.guide.md) states
+observable relations a caller can import without a renderer or harness.
+Its guarantees depend on the caller's input and scheduling premises.
 
 <a id="b4"></a>
 ### B4: read input claims at the checked bounds
 
 Prose-only. Each model describes React behaviour for the inputs its LLP
-lists, at the bounds checked under @ref LLP 0003#cutoff.
+lists, at the bounds checked under @ref LLP 0486#cutoff.
 The models make no security claim. [LLP 0295](0295-flight-server-actions.explainer.md#rulings)
 uses the `AuthorizedEffect` invariant to check the consistency of its
 abstract state machine. The issuance guard already requires the handler
@@ -59,7 +47,7 @@ The functional result applies only to those shapes.
   that cancel before any schedule and requires that none completes.
   Flight checks nested strings ending in a lone surrogate at
   [1 and 1,025 UTF-16 code units](0327-flight-lone-surrogate.explainer.md#model).
-  [Pairing review F30](0002-using-llp-in-react-tla.guide.md#flight-wire-transport-producers-and-service)
+  [Pairing review F30](0479-historical-limits.explainer.md#flight-wire-transport-producers-and-service)
   limits that result to the tested strings and roles.
   See also [inline escaping](0099-flight-wire-value-eof.explainer.md#scalar-leaves), the [fixed token replays](0189-flight-inline-tokens.explainer.md#b1-preserve-the-inline-leaf-at-its-own-destination)
   and [symbol keys](0133-flight-date-symbol.explainer.md#shared-shell-measurements). The [adversarial case](0133-flight-date-symbol.explainer.md#date-and-symbol-traces)
@@ -80,7 +68,7 @@ The functional result applies only to those shapes.
     and [late pipes](0138-flight-late-pipe-owed-item.explainer.md#intent-and-status). The [host premises](0112-flight-ordinary-end-to-end.explainer.md#b7-adapt-the-pinned-r-088-production-fragment-with-ledgers-enabled)
     also exclude adversarial work.
 - **Conformance checks.** Malformed exchanges, IDs, frames, scripts and
-  keys concern the [adapter](0484-adapters-and-replay.guide.md#follow-an-adapter-session), [gate](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report),
+  keys concern the [adapter](0484-adapters-and-replay.guide.md#follow-an-adapter-session), [gate](0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report),
   [test renderer](0072-test-renderer-host.explainer.md#verification-and-completion), [DOM mutations](0073-dom-mutation-host.explainer.md#verification-and-completion),
   [resources](0074-dom-resources.explainer.md#verification-and-completion), [singletons](0075-dom-singletons.explainer.md#verification-and-completion),
   [Fizz fixture decoder](0077-fizz-streaming.explainer.md#b7-conformance-requires-a-whole-stream-word) and [mapped-key decoder](0325-children-map-replacement.explainer.md#verification-and-completion).
@@ -94,7 +82,7 @@ The functional result applies only to those shapes.
 - **Other limits.** The [inline Date controls](0166-flight-inline-date-composition.explainer.md#inline-date-controls)
   exclude malformed input and security cases. See also the limits on
   [diagnostic mutations](0167-flight-dev-production-noninterference.explainer.md#model), [ordinary iterable examples](0240-flight-sync-iterable-row-bound.explainer.md#rulings)
-  and the [cutoff conditions](0003-sources-and-rulings.explainer.md#cutoff).
+  and the [cutoff conditions](0486-ruling-catalogue.explainer.md#cutoff).
 
 Three REACT-BUG rulings concern valid webpack Node producer bytes for
 the specified authored values. OBSERVED at the pins recorded in each
@@ -121,11 +109,11 @@ starts with a captured result after handler selection.
 
 ## Sources
 
-See [the renderer boundaries and cutoff criteria](0003-sources-and-rulings.explainer.md#decisions).
+See [the renderer boundaries and cutoff criteria](0486-ruling-catalogue.explainer.md#decisions).
 
 ## Invariants
 
-The catalogue in @ref LLP 0003#invariant-catalogue applies at the
+The catalogue in @ref LLP 0486#invariant-catalogue applies at the
 applicable tree levels.
 
 ## Model
@@ -134,12 +122,8 @@ See @ref LLP 0005#model for the module boundary.
 
 ## Rulings
 
-The project-wide process is in @ref LLP 0003#rulings.
-
-## Verification and completion
-
-Follow the verification rules under @ref LLP 0001#verify. Pair each behaviour
-rule with its checked properties under @ref LLP 0002#pairing.
+See @ref LLP 0486#rulings for dispositions and @ref LLP 0485#pairing
+for the link between a behaviour and its checked properties.
 
 <!-- Ruling records -->
 

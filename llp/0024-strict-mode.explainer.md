@@ -232,7 +232,7 @@ Use `SM!Window("store", "seen", w)` as the eighth argument for a changed
 snapshot `w` during replay. `SM!Allows(e)` checks the individual event.
 `SM!Offer(e)` also checks `SM!Follows(observation, e)` against the previous
 event. A consumer using ordinary Strict Mode events without `SM!Window` must declare and justify
-the premise `noReplayWindowWrites` under [Rule 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
+the premise `noReplayWindowWrites` under [Rule 5](0483-library-verification.guide.md#check-your-own-library-model).
 
 The B6 projections alone do not assume that the B5 gap is empty.
 

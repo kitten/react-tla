@@ -596,7 +596,7 @@ return `r` is not an array, read with these changes:
    (`Source packages/shared/ReactFeatureFlags.js:99@f732f2ad70f3`),
    which is true with no release-channel selection (LLP 0114,
    Boundary contract). The
-   repository patch ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `patches/0001-enable-scheduling-profiler.patch`)
+   repository patch ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `patches/0001-enable-scheduling-profiler.patch`)
    turns the track off. A build with that patch is not this profile.
 2. **Options.** The options of B5 item 1 stay, apart from profiling
    and ledgers: main only with no debug channel, replay off, no tee,
@@ -1283,7 +1283,7 @@ service premises. It does not prove arbitrary schedules complete.
 
 ## Rulings
 
-A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+A bounded pass does not establish all arrival orders. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records
 the counted failures.
 
 ## Verification and completion

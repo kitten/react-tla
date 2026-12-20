@@ -138,7 +138,7 @@ TLA tree/l0/context/ContextContract.tla#ConfiguredProvidersCanPublish
   ignores a provider whose value is unchanged.
 - B3, COMMENTED. `Source packages/react-reconciler/src/ReactFiberNewContext.js:242@f732f2ad70f3`
   matches a dependency to one context.
-- B4, DERIVED. @ref LLP 0003#invariant-catalogue. The single installed value
+- B4, DERIVED. @ref LLP 0486#invariant-catalogue. The single installed value
   is `Source packages/react-reconciler/src/ReactFiberNewContext.js:91@f732f2ad70f3`.
 - B5, DERIVED. React's own tests state the same reads. Their titles are
   not in the test index, so they are not cited here: "simple mount and

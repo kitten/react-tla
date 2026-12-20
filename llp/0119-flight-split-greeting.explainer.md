@@ -289,7 +289,7 @@ the four reachable cuts in B5.
 
 ## Rulings
 
-A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+A bounded pass does not establish all arrival orders. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records
 the counted failures. Explicit configuration profiles are in the configs. Primary is profiled with
 the empty argument, alt varies both independently, and zero retains only the
 mandatory owner/host/log transport skeleton, without timing, optional argument
@@ -302,7 +302,7 @@ At bd1b10d8245d, `pnpm flight split-source` checks 120 reader histories. Reverse
 From a current commit archive with its locked dependencies, run the
 abstract checks with Everystate 0.4.7.
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 ```sh
 pnpm flight split-greeting -- "$report_dir"

@@ -1,13 +1,12 @@
-# Conformance and verification
+# Reading conformance and model results
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Kit, harness and model checker
+**Systems:** Adapter observations, allowances, bounds and checker outcomes
 
-## Intent and status
-
-Check real traces against the set of allowed model behaviours. The setup kit
-checks the handshake, empty root and observation paths.
+A trace check asks whether the model admits the recorded observations.
+Read the [adapter protocol](0484-adapters-and-replay.guide.md#follow-an-adapter-session)
+alongside the build, mode, host and projection in the report.
 
 ## Behaviour
 
@@ -17,24 +16,18 @@ Prose-only. The protocol uses one JSON object per line. The kit sends
 `hello` with protocol 1 and receives `ready` with build identity and
 host mode. It sends `mount` for the `empty` fixture and receives
 `mounted`, then sends `flush` to drain host microtasks and the mock
-scheduler and receives `idle`. The event stream travels separately via 2g
-and every trace event has a monotonically increasing sequence number from
-zero. The kit owns nondeterministic inputs as the protocol expands.
+scheduler and receives `idle`. By default the event stream travels separately via 2g.
+An adapter declaring `events: "ndjson"` sends events on stdout. Both
+encodings number events consecutively from zero. The kit chooses inputs.
 Generated words include the transition-counter position when they can
 allocate a deferred class. See @ref LLP 0010#b5.
 
 ### B2: observe each build at its chosen boundary
 
-Prose-only. Check the pinned main development and production builds
-grey-box, using scheduling-profiler markers where compiled in, probes by
-function name for gaps and production, and the DevTools hook for root fields
-at commit. Probe transforms fail on required functions missing, ambiguous
-function names or missing required parameters. Main build patches beyond
-the flag patch are a last resort. Check exact published release bundles
-black-box using only host-visible observations. Development is the default
-and StrictMode checks apply to development builds only. Derive instrumented
-bundles, raw traces and per-case modules per run. Generate trace record
-definitions from the 2g event schema.
+Prose-only. Pinned builds expose scheduling markers, probes and DevTools
+root fields. Release checks observe host-visible behaviour. A missing
+probe or incompatible build cannot supply a matching observation.
+Development StrictMode replay does not establish production behaviour.
 
 ### B3: the gate enforces the strict report
 
@@ -83,7 +76,7 @@ model check rejects it. Adapter and checker errors are not mutant kills.
 
 ## Sources
 
-[Decisions](0003-sources-and-rulings.explainer.md#decisions) describe the build modes, observation boundaries and conditions on finite checks.
+[Decisions](0486-ruling-catalogue.explainer.md#decisions) describe the build modes, observation boundaries and conditions on finite checks.
 `Source scripts/jest/setupHostConfigs.js:250@f732f2ad70f3` substitutes the
 mock scheduler. `Source packages/shared/ReactFeatureFlags.js:251@f732f2ad70f3`
 defines the profiler build condition.
@@ -95,65 +88,20 @@ reports committed roots.
 The empty-root smoke check ensures one empty host commit and verifies the
 build-specific observation stream. Check model invariants on the corresponding model states.
 
-## Model
-
-Keep generated modules and configs beside their TypeScript source.
-Run `pnpm check` on configured modules with [everystate 0.4.13](0478-checker-choice.explainer.md).
-The finite TypeScript frontend and tla-ts 0.0.22 generate the model and config.
-For a module imported from another tree directory, the check passes that
-directory of the checked copy as a TLC library. It fails when an import
-is unresolved or names distinct files.
-Each model property stated from an LLP rule needs a plausible named mutant
-that the property catches on its own. The backwards invariant catalogue
-is exempt. Mutate checked model copies in a temporary directory. Generate
-mutated React builds from the pin on demand for the kit's self-test.
-
-## Rulings
-
-@ref LLP 0003#rulings defines the process.
-
 ## Verification and completion
 
-@ref LLP 0001#verify exercises the kit against both build sources and both
-host modes. Each graded build has a reproducible report.
-The default strict gate runs every build and host mode, rejects unused
-exceptions and checks the live result against the committed reports.
-The four mode and host pairs run at the same time, each in its own
-worker with its own trace checker. Inside one configuration the
-batches are split across four more workers, on the same batch
-boundaries: each batch is still a fresh adapter, and a case seeks to
-its own counter position, so the split does not change a publication. The generator's words and
-positions are unchanged. A release configuration is compared with the
-pinned main run of the same mode and host.
-
-The `--per-change` option uses [the changed-path selectors](../kit/reporting/changed.mjs)
-to choose changed leaves and their affected neighbours. It compares only
-the checks it regenerates. A clean checkout gives an empty selection.
-Only the full strict gate checks the complete inventory. Any optimization
-must preserve its results.
-Do not lower a bound, an alphabet, or the transition positions, and do
-not drop a configuration. Equivalent replays may be deduplicated only
-when that is shown to be sound.
-
-`pnpm check` runs the model checker with four workers inside each module
-and four modules at once. Explicit configuration is decided: each public contract takes its bounds
-as configuration values. Exploration caps must live in the checking
-wrapper when they are not part of the imported promise. An explicit configuration alternate
-profile pairs the alternate bound with a mutant that hard-codes the
-primary bound. A state count records the explored search.
-
-Report writing requires a full strict replay without unexpected failures
-or unused exceptions. Only a separate run without writes can measure
-drift against the recorded results. The gate reports unexpected, unused,
-and drift separately, and prints queue totals per configuration.
-`--per-change` never writes reports.
+A full strict report covers both build sources, modes and host modes.
+A partial report covers only the selected inventory. Check the
+[source grades](0486-ruling-catalogue.explainer.md#b1-grade-by-source)
+and [grade saved reports](0484-adapters-and-replay.guide.md#grade-saved-conformance-reports)
+against independent inputs. Each model result applies to its configured bounds.
 
 <!-- Ruling records -->
 
 ## R-127
 
 coverage, finite verification. RECONCILER, RENDERER AND FIZZ CONFIGURED PROFILES.
-The [bound audit](0004-conformance-and-verification.explainer.md#bound-audit) and
+The [bound audit](0487-conformance-results.explainer.md#bound-audit) and
 [property table](../conformance/bound-table.tsv) give the exact configurations
 and [Everystate 0.4.7 search counts](../conformance/baseline-bound-evidence.ndjson).
 Credit each listed operator for the positive profiles in its row, under
@@ -173,14 +121,14 @@ producer-to-client correspondence, or all-order coverage pass. The coverage
 [ruling review](0090-flight.explainer.md#coverage-review-of-earlier-rulings) distinguishes Row 70's unintegrated archive from
 checks in the landed tree. [R-153](0090-flight.explainer.md#r-153) records the final finite verification disposition
 of R-103–R-107. R-108–R-110 retain their specific profiles.
-The [bound audit](0004-conformance-and-verification.explainer.md#bound-audit) gives the separate cutoff argument
+The [bound audit](0487-conformance-results.explainer.md#bound-audit) gives the separate cutoff argument
 for the injective-renaming predicate alone.
 
 ## R-129
 
 coverage, finite verification. CONCRETE TRACE PROFILES. Credit the trace-template
 operators in the [property table](../conformance/bound-table.tsv) for the finite
-words supplied by their [replay runners](0004-conformance-and-verification.explainer.md#trace-profiles).
+words supplied by their [replay runners](0487-conformance-results.explainer.md#trace-profiles).
 The template configuration fixes the model settings, and each runner
 supplies the observed words or steps. Acceptance checks that those
 observations admit a model path. A deliberately false end condition
@@ -229,9 +177,8 @@ and the React correspondence have their own finite dispositions.
 
 ### Trace profiles
 
-Use the [focused replay suites](0001-project-setup.guide.md#replay-devtools-and-flight-traces)
-for the DevTools and Flight trace launchers below. Each launcher
-loads its own fixtures. A trace template alone supplies no observations.
+The commands in the table identify source-checkout runners. Each loads
+its own fixtures. A trace template alone supplies no observations.
 
 The 25 baseline trace templates and later trace entries use these runner and fixture sources. The
 bound is the exact finite words the named runner builds from the
@@ -288,7 +235,7 @@ limit the fixture space remain visible in the property table.
 | TraceLengthFrame | `pnpm flight length-frame-source` checks [five partitioned decoder words](0175-flight-length-row-framing.explainer.md#b6) and [two producer captures](0180-flight-empty-placement.explainer.md#b9) against the parser and owner properties. |
 | SelectorStore and CacheRouter (compiler) | `pnpm check libraries` uses `tree/l5/library-contracts/check.mjs` and `replay.mjs` to generate four 17-event selector words and eight 18-event router words at the pin. R-163 records the concrete replay evidence and controls. |
 
-See the strict reports ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/reports`) for the concrete
+See the strict reports ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/reports`) for the concrete
 case IDs, status, grade and variant. Template `NeverAccepted`
 operators encode reachability of the requested observation, so the
 positive check expects that operator to be violated. The two Flight
@@ -296,161 +243,66 @@ server/client `Replay` template operators and Flight wire template
 use the verdict specified in their focused runner. Neither an INFO
 row nor an allowed FAIL supplies passing positive evidence.
 
-## Checker comparison
+## Checker execution
 
-At `8a1611d` the same-profile comparison measured the following exits, counts and
-capped runs. Times are observations. An unfinished run supplies no pass.
+The installed checker uses everystate 0.4.13. The finite TypeScript
+frontend and tla-ts 0.0.22 generate the model and configuration.
+Missing or ambiguous imports stop the check. See the [installed
+requirements](0483-library-verification.guide.md#installed-dependencies).
 
-| Case | Engine | Exit | Verdict | Generated / distinct | Depth | Wall |
-| --- | --- | --- | --- | --- | --- | --- |
-| split-terminal-first (safety control) | tla-ts 0.0.10 | 12 | TerminalLast violated | 56,458 / 16,426 | 38 | 0.7 s |
-| | tla-ts 0.0.20 | 12 | TerminalLast violated | 56,458 / 16,426 | 38 | 0.7 s |
-| | everystate | 12 | TerminalLast violated | 56,458 / 16,426 | 38 | 0.1 s |
-| split-fair-low (liveness control) | tla-ts 0.0.10 | 13 | QSMFair violated | 9,059 / 3,504 | 44 | 114 s |
-| | tla-ts 0.0.20 | 13 | QSMFair violated | 9,059 / 3,504 | 44 | 123 s |
-| | everystate | 13 | QSMFair violated | 9,059 / 3,504 | 44 (Progress line only) | 41 s |
-| split-service | tla-ts 0.0.10 | 0 | pass | 62,059 / 18,180 | 48 | 544 s |
-| | tla-ts 0.0.20 | killed | — | 4,435 distinct at 180 s | — | >180 s |
-| | everystate | 0 | pass | 62,059 / 18,180 | 48 | 217 s |
-| split-fair | tla-ts 0.0.10 | killed | — | 6,092 distinct at 180 s | — | >180 s (sealed 733 s) |
-| | tla-ts 0.0.20 | killed | — | 3,332 distinct at 180 s | — | >180 s |
-| | everystate | 0 | pass | 62,059 / 18,180 | 48 | 384 s |
-| two-records | tla-ts 0.0.10 | killed | — | 10,468 distinct at 180 s | — | >180 s (sealed 621 s) |
-| | tla-ts 0.0.20 | killed | — | 8,393 distinct at 180 s | — | >180 s |
-| | everystate | killed | — | 8,213 distinct at 180 s | — | >180 s |
-| demand-fair | tla-ts 0.0.10 | killed | — | 2,289 distinct at 180 s | — | >180 s |
-| | tla-ts 0.0.20 | killed | — | 684 distinct at 180 s | — | >180 s |
-| | everystate | killed | — | 4,136 distinct at 180 s | — | >180 s |
+The consumer command prefers a native executable. The packaged binaries
+cover Linux and macOS x64 and arm64 and Windows x64. Without a matching
+file the same everystate build runs via WebAssembly in a single worker.
+Only a missing binary selects this path. A native failure cannot trigger
+a second checker. The bridge reports the actual exit, property, trace
+and search counts. Check errors remain errors. Local shell recipes
+requiring native output are outside this package path.
 
-### Shell parity reconciliation
+Forced WebAssembly checks of both SelectorStore and ProjectionKernel
+profiles matched the native pass counts (110, 24, 704 and 15,488
+distinct states) and detected all twelve controls, including starvation.
+The simulated unbundled-host test also checks a library import and
+configuration rejection. This is execution-path evidence on macOS arm64.
+The other operating systems were not tested here.
 
-Use the recount for the historical suite. At an early violation,
-compare the named failure separately from the queue and the exhausted
-graph without properties. The initially unfinished cases are separate
-from the subsequent focused reruns.
+## R-421
 
-| Shell suite or case | Legacy | Everystate |
-| --- | ---: | ---: |
-| resplit | 302 s | 74 s |
-| flush-cut | 136 s | 14 s |
-| return-split | 335 s | 453 s |
-| yield-return | 223 s | 254 s |
-| fair-adjacent | 33 s | 327 s |
-| demand-four | 110 s | 316 s |
-| demand-four-done | 139 s | 393 s |
-| split-fair | 198 s | 423 s |
+MODEL-CORRECTION in the three constant observation tests for resource preview,
+transition patches and lifetime history. On the same one-state cursor
+model, everystate 0.4.7 returns an initial violation for a constant false
+invariant. Version 0.4.13 rejects it at configuration. Counting a checker
+error as acceptance would let a bad observation through. Use
+`NeverAccepted == ~(Init /\ observed)` instead. The initial set must be
+nonempty. The changed tests inspect facts fixed by the input word, so
+evaluating them only at initialization gives the same existential answer.
+The stronger preview check still ranges over reachable active tickets.
+Only the weaker input-only fallback control uses the initial state. History and schedule controls still reject altered
+observations. A configuration error remains fatal.
 
-| Group | Suites | Lane breakdown | Recount | Exact | Count only | Unfinished |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Java-family | 22 | 205 | 210 | 210 | 0 | 0 |
-| Small tla-ts, return-split, yield-return | 16 | 287 | 328 | 325 | 3 | 0 |
-| yield-induction | 1 | 114 | 114 | 101 | 4 | 9 |
-| record-return (both sections, deep cases) | 1 | 164 | 164 | 160 | 3 | 1 |
-| Total | 40 | 770 | 816 | 796 | 10 | 10 |
+Reproduce with `Init == cursor = 0`, `Next == FALSE /\ UNCHANGED cursor`
+and deadlock checking off. For true and false input respectively, the
+guarded form gives an initial violation and a pass, each with one generated
+and distinct state on both releases. The unguarded false input passes on
+both. No change to the public relations, fixture inputs or gate allowances.
 
-| Case | Property | Legacy at violation (queue) | everystate at violation (queue) | Graph without properties |
-| --- | --- | --- | --- | --- |
-| flush-cut `premise-syncdrain` | EventuallyClosed | 188,936 / 110,747 (17,263) | 134,140 / 79,897 (14,361) | 1,154,442 / 689,683 |
-| yield-return `fair-no-demand` | RTerminates | 9,548 / 3,713 (188) | 10,824 / 4,241 (0) | 10,824 / 4,241 |
-| yield-return `fair-no-service` | RTerminates | 10,150 / 3,947 (132) | 10,824 / 4,241 (0) | 10,824 / 4,241 |
-| yield-induction `fair-unfair` | YieldFair | 1,110 / 672 (140) | 9,446 / 4,248 (0) | 9,446 / 4,248 |
-| yield-induction `drained-unfair` | YDrained | 4,618 / 2,320 (297) | 9,446 / 4,248 (0) | 9,446 / 4,248 |
-| yield-induction `demand-no-service` | DCompletes | 5,392 / 2,284 (512) | 51,078 / 18,376 (0) | 51,078 / 18,376 |
-| yield-induction `demand-no-service-done` | DTerminates | 5,421 / 2,297 (515) | 51,078 / 18,376 (0) | 51,078 / 18,376 |
-| record-return `fair-no-service` | QMTerminates | 8,811 / 3,448 (334) | 14,896 / 5,744 (0) | 14,896 / 5,744 |
-| record-return `split-ctl-SHandlerSpec` | QSMTerminates | 51,393 / 15,016 (883) | 62,059 / 18,180 (0) | 62,059 / 18,180 |
-| record-return `text-fair-no-service` | QMTerminates | 8,931 / 3,488 (332) | 14,896 / 5,744 (0) | 14,896 / 5,744 |
+The native checker also stopped before initialization with exit 151 on
+ten mutations of five fixed examples. They are the two ClassQueue
+payload changes, four ActionQueueCheck receipt and rebase changes,
+TransitionScheduleCheck patch order, two CommitTicket refresh and
+strict word changes, and LifetimeHistory key tagging. None reads
+changing state. Their quantifiers, literal records and substituted
+operators use only fixed inputs. Every behaviour starts in Init, so
+requiring a constant example there is equivalent on every such behaviour
+to requiring it in all states. This argument does not apply to the
+dynamic invariants beside them. A profile with no initial state would
+give no evidence.
 
-| Case | Legacy | everystate | Graph without properties | Ruling |
-| --- | --- | --- | --- | --- |
-| yield-induction `fair-main` | pass, 9,446 / 4,248, 63 s | no verdict at 170 s and 400 s; search done at 9,446 / 4,248 | — | everystate verdict missing |
-| yield-induction `fair-three` | pass, 13,476 / 5,980, 140 s | no verdict at 170 s and 400 s; search done at 13,476 / 5,980 | — | everystate verdict missing |
-| yield-induction `unread-done` | YieldFair, exit 13, 9,426 / 4,235, 73 s | no verdict at 170 s and 400 s; in the temporal check at 4,235 distinct | — | everystate verdict missing |
-| yield-induction `demand-fair-short` | pass, 26,456 / 9,860, 137 s | no verdict at 170 s and 400 s; search done at 26,456 / 9,860 | — | everystate verdict missing |
-| yield-induction `demand-short-fair` | DDemandFair, exit 13, 26,456 / 9,860, 161 s | no verdict at 170 s and 400 s; in the temporal check at 9,860 distinct | — | everystate verdict missing |
-| yield-induction `demand-fair` | no verdict at 170 s; 4,762 distinct, 799 queued | no verdict at 170 s; 7,583 distinct, 928 queued | 51,078 / 18,376 both | no verdict on either engine |
-| yield-induction `demand-fair-items` | no verdict at 170 s; 5,954 distinct, 763 queued | no verdict at 170 s; search done at 38,583 / 14,042 | 38,583 / 14,042 both | no verdict on either engine |
-| yield-induction `demand-items-donefair` | no verdict at 170 s; 9,670 distinct, 752 queued | no verdict at 170 s; in the temporal check at 14,042 distinct | 38,583 / 14,042 both | no verdict on either engine |
-| yield-induction `demand-four-fair` | no verdict at 170 s; 2,371 distinct, 364 queued | no verdict at 170 s; 5,411 distinct, 554 queued | 26,258 / 10,319 both | no verdict on either engine |
-| record-return `split-refines-two` | no verdict in two capped runs; at the solo 590 s cap 123,365 distinct, 7,442 queued | no verdict in two capped runs; at the solo 590 s cap 59,812 distinct, 7,340 queued | 660,324 / 170,040 both, invariants kept (legacy 99 s, everystate 2 s) | no verdict on either engine |
-
-### Engine controls
-
-At `978d4bc` the JavaScript lane compared 1,244 checks.
-
-| Result | Models | Mutants |
-| --- | ---: | ---: |
-| Exact verdict, exit status, error line and counts | 269 | 858 |
-| Matching result, missing depth line on liveness failure | 0 | 39 |
-| Matching verdict, different counts at early violation | 0 | 14 |
-| Everystate parse failure | 5 | 57 |
-| Neither engine finished under the probe caps | 0 | 2 |
-
-The adapter lane compared 1,209 checks for seven leaves, 24,157
-update-queue exploration checks and 311 leaf-mutant checks. It reports
-matching verdicts, violated invariants, and generated and distinct
-counts. The scheduler counterexample map also matched. The focused Vitest
-run passed 77 tests across nine files.
-
-The [INSTANCE control](../conformance/runner-evaluation-everystate/InstancePrime.tla)
-uses its sibling config and InstanceInner. Compare the qualified variable
-tuple with the unchanged frame defined inside the instance.
-
-| Engine | `UNCHANGED <<C!vars, Window>>` | `C!Stay /\ UNCHANGED Window` |
-| --- | --- | --- |
-| everystate 0.4.7 | exit 75, `microtasks` undefined | 3 / 3 states, pass |
-| Java TLC 2026.11.28 (rev 40a7882) | exit 75, same message | 3 / 3 states, pass |
-| tla-ts 0.0.10 | 3 / 3 states, pass | 3 / 3 states, pass |
-| tla-ts 0.0.20 | 3 / 3 states, pass | 3 / 3 states, pass |
-
-The audited workaround moves the unchanged frame into the
-instanced contract as `Stay`. HostSchedule uses `C!Stay`
-with its own unchanged variables, preserving both tuples and
-the terminal stutter. The full root-schedule runs passed all
-47 tests on both engines, and 1,631 replay calls matched on
-verdict, invariant, counts, queue size and depth. The audit
-independently matched the rewritten live stutter actions and
-the minimal reproduction across everystate, both tla-ts
-versions and Java TLC. The old failing forms remain historical
-evidence. The targeted HostSchedule legacy exception is removed.
-Checker comparison retired the legacy comparison flag.
-
-### Focused parity at 86eaf0c
-
-The early caps above are historical. The live model and script files
-for these comparisons are unchanged from `fc2edea`. The table uses the
-exact profiles from yield-induction ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/yield-induction.sh`)
-and record-return ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/record-return.sh`), with
-unlisted constants and deadlock settings inherited from their base
-configs. Three current everystate profiles were rerun and agree in
-verdict and generated/distinct counts with older legacy results, not
-a same-revision legacy rerun. The other seven carry forward prior
-focused parity evidence. A named violation has exit 13, and a pass has
-exit 0.
-
-| Case | Live spec and profile | Live checks | Matched outcome and counts | Everystate wall |
-| --- | --- | --- | --- | ---: |
-| `fair-main` | `BlocksFairSpec`, tree | `YieldFair YDrained` | pass, 9,446 / 4,248 | 5.9 s |
-| `fair-three` | `BlocksFairSpec`, `three` | `YieldFair YDrained` | pass, 13,476 / 5,980 | 10.6 s |
-| `unread-done` | `BlocksFairSpec`, tree with done-row read blocked | `YieldRefines YieldFair` | YieldFair, 9,426 / 4,235 | 11.4 s |
-| `demand-fair-short` | `DFairSpec`, demand with `Want = 2` | `DDrained DProducerFair` | pass, 26,456 / 9,860 | 9.2 s |
-| `demand-short-fair` | same short profile | `DDemandFair` | DDemandFair, 26,456 / 9,860 | 8.9 s |
-| `demand-fair` | `DFairSpec`, demand with `Want = 4` | `DCompletes DDrained DTerminates DDoneFair` | pass, 51,078 / 18,376 | 17.1 s |
-| `demand-fair-items` | `DFairSpec`, demand with `Want = 3` | `DCompletes DDemandFair DDrained DProducerFair` | pass, 38,583 / 14,042 | 26.0 s |
-| `demand-items-donefair` | same item profile | `DDoneFair` | DDoneFair, 38,583 / 14,042 | 12.8 s |
-| `demand-four-fair` | `DFairSpec`, `fourl` (four items, no hints, accepting), `Want = 5` | `DCompletes DDemandFair DDrained DProducerFair DTerminates DDoneFair` | pass, 26,258 / 10,319 | 33 s |
-| `split-refines-two` | `CacheSpec`, split `two` | `CacheRefines` and the five `Cache*` invariants | pass, 660,324 / 170,040 | 53.5 s |
-
-The yield-induction script schedules 115 cases including
-34 mutants. It expects 35 passes, 56 invariant violations, 7 action
-property violations and 17 temporal property violations. No
-retained suite log was available to the audit, which did not rerun the suite.
-The ten-case reconciliation establishes results only for those cases.
-
-The original benchmark and intermediate optimization runs are preserved
-at `60478f12:docs/support/runner-evaluation-everystate.md` (method 44–62,
-individual caps and corrections 223–313, runner results 350–517,
-quiescence and cache comparisons 532–600).
+With the original controls 0.4.7 reports ten named initial violations
+(exit 12). With the initial guard 0.4.13 reports those same ten and no
+configuration failures. Neither native run printed counts for these
+initial violations. The nine positive profiles retain their generated
+and distinct counts. All 47 associated controls are caught.
+No change to checker verdict parsing is needed.
 
 ## R-362
 
@@ -465,10 +317,7 @@ differences separately from the Flight replay. A selected pass credits
 only the selected checks, with suite-wide mutant coverage assessed by
 declaration.
 
-A pack run in the checkout changed two tracked files before restoration.
-Archive staging applies to the staged manifest alone. The archive helper supplies
-the working directory for each write and rejects checkout stamps. The
-installed adapter recipe resolves the package manifest once, and its
+The installed adapter recipe resolves the package manifest once, and its
 report rows are under `reports[].checks[]`. The audit continues to reject
 private tree operators. Contract catalogue supplies the missing consumer premises.
 Unassigned variables, missing standard modules, mismatched TLA value

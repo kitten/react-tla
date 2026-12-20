@@ -1,13 +1,12 @@
-# Sources and rulings
+# Interpreting source grades and rulings
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Model properties and conformance
+**Systems:** React evidence, model invariants and ruling status
 
-## Intent and status
-
-Record the source of every property and check so the grade follows the
-strength of its evidence.
+Use `react-tla explain rulings` for the full index or `react-tla explain R-158`
+for a single ruling. The source grade identifies the evidence for a
+claim. The category and status describe the finding.
 
 ## Behaviour
 
@@ -24,24 +23,18 @@ Prose-only.
 | DERIVED | Independent model invariant | Failure blocks until ruled |
 
 The initial gate reports all findings. Its transition to strict grading is
-defined in @ref LLP 0004#behaviour.
+defined in @ref LLP 0487#behaviour.
 
-`react-tla` is an independent third-party model, not an official React
-specification. Under [B1](#b1-grade-by-source), `COMMENTED`, `OBSERVED`, and
-`DERIVED` mismatches are not automatically React bugs: they record
-discrepancies against source comments, pinned-build observations, or
-independent model invariants that may reflect a model error, intended
-behaviour, or undocumented details. Every discrepancy must be minimized and
-triaged by hand under [B2](#b2-rule-on-backwards-failures)
-rather than auto-filed upstream.
+The project assigns these grades independently of the React team.
+A mismatch can reflect a model error, an undocumented detail or intended
+behaviour. The ruling records which interpretation the evidence supports.
 
 ### B2: rule on backwards failures
 
-Prose-only. Minimise the counterexample and replay it on the pinned
-development and production builds. Record the triggering inputs, mode,
-and observation boundary with each outcome. If a replay cannot exercise
-the modeled steps, record the obstruction with the disposition under
-[Rulings](#rulings).
+Prose-only. A backwards failure tests a model against an independent
+invariant. Check the counterexample, pinned build replay, mode and
+observation boundary before applying the [ruling](#rulings). An obstruction
+to replay limits the result.
 
 ## Sources
 
@@ -68,31 +61,20 @@ checking its own instances of these invariants.
 
 ## Invariants
 
-The catalogue above is prose-only at setup. Each behaviour slice links the
-invariants it checks.
-
-## Model
-
-The checks of these invariants belong with each applicable model in the tree.
+Each model names the catalogue invariants it checks and the corresponding
+properties.
 
 ## Rulings
 
-Classify each backwards failure by its cause. The categories include MODEL-CORRECTION, CALLER-CONTRACT-BREACH,
-REACT-BUG, INTENDED, or UNDOCUMENTED. Record the counterexample, replay,
-sources, verdict, and affected LLP rules and TLA properties
-in the owning LLP or TLA annotation. See the [rulings](0003-sources-and-rulings.explainer.md#category-counts).
+Each [ruling](#category-counts) links to its evidence, scope and disposition.
 
 R-001 is UNDOCUMENTED. Qualify the no-tearing invariant to stores that
 notify subscribers and record the overstatement in
-[docs gaps](0003-sources-and-rulings.explainer.md#documentation-gaps).
+[docs gaps](0486-ruling-catalogue.explainer.md#documentation-gaps).
 
 R-002 and R-003 are UNDOCUMENTED. A render adjustment can disappear after
 publication when an earlier request was deferred, and a later request can
 carry an adjustment from a value that never published. See @ref LLP 0010#b2.
-
-## Verification and completion
-
-Every backwards failure has a trace, evidence and one recorded verdict.
 
 ## Decisions
 
@@ -117,7 +99,7 @@ and [late pipe](0138-flight-late-pipe-owed-item.explainer.md#b6). Their witnesse
 are distinct from the numbered ruling inventory. Both failures are React
 bugs on the audited pins. Allow each failure only for its exact main production
 mutation witness. All other failures remain unexpected unless independently
-ruled. Keep upstream drafts local and unfiled unless the owner approves filing.
+ruled.
 
 ### Queue observations
 
@@ -167,7 +149,7 @@ traces, supplied premises and checked guarantees.
 The ledger covers React, its tools, the models and their verification.
 Consumer implementations require their own runtime evidence.
 
-Retired ruling ID R-371. Never reuse this ID.
+Retired ruling ID R-371.
 
 ## Classification evidence
 
@@ -178,7 +160,7 @@ assumes exclusive ownership of the JavaScript data, which limits the
 [correspondence evidence](#end-review-evidence).
 
 The [category tables](#category-counts) link each numbered ruling to its
-owning LLP. See [LLP 0002](0002-using-llp-in-react-tla.guide.md#pairing-review-rulings)
+owning LLP. See [LLP 0479](0479-historical-limits.explainer.md#pairing-review-rulings)
 for the separate pairing dispositions.
 
 [R-092 in LLP 0093](0093-flight-wire.explainer.md#r-092) is the Map bug.
@@ -190,7 +172,7 @@ qualifies only the authored Date round trip.
 The [category ledger](#category-counts) indexes each of 314 ruling headings
 once. The six primary categories account for 282 entries. The other 32
 record qualifications, observation boundaries, correspondence gaps,
-coverage and refresh evidence. The [checker comparison](0478-checker-choice.explainer.md)
+coverage and refresh evidence. The [checker evidence](0487-conformance-results.explainer.md#checker-execution)
 keeps React at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and the black-box
 release at 19.3.1. The R-157 and R-158 release witnesses are already
 corrected on the pin. R-407 records the original intermediate differences. R-423 records
@@ -263,12 +245,9 @@ coverage is claimed.
 | R-100 | A one-byte view and a one-byte stream share a decoder allocation. Cutting after the payload detaches the sibling view on both builds in both modes. | Native enqueue transfers the allocation offered by the client. Copying the offered byte preserves both values. |
 | Flight schedules in R-156 | The React 19.3.1 production replay reproduces the A3 terminal outcome split and A2 item versus rejection split under their respective audited schedules. The refreshed-pin production results are archived in correspondence. | These affect serviced outcomes, so the post-rejection service comparison keeps each difference. The exact observations and allowances stand. |
 
-Production replays on both builds reproduced surplus-read failure, late-pipe failure and
-R-096. The text control for R-157 also ran in development. Use
-`pnpm flight pin-refresh --mode production -- main .react` and
-`pnpm flight pin-refresh --mode production -- release .react`.
-The command name refers to the [original refresh](0090-flight.explainer.md#pin-refresh-evidence).
-It reads the prepared bundles without advancing the pin.
+Production replays on both builds reproduced surplus-read failure, late-pipe
+failure and R-096. The text control for R-157 also ran in development.
+See the [original refresh](0090-flight.explainer.md#pin-refresh-evidence).
 
 ### Documentation gaps
 
@@ -278,13 +257,13 @@ It reads the prepared bundles without advancing the pin.
 
 ### Verification on the pin
 
-The single `pnpm test` run passed 1,194 of 1,207 cases. The four affected
+The recorded checkout test run passed 1,194 of 1,207 cases. The four affected
 files passed 44/44 after fixing the initial invariant checks and loader
 identity. The full model run and focused replacements cover 702 core
 profiles and 2,823 controls, plus four DevTools profiles and eight controls.
 All 706 profile verdicts and available state counts match the baseline.
 
-The single `pnpm check gate --mode both --host both` run exited with one
+The recorded strict gate run across modes and hosts exited with one
 report difference. Under R-422 the stylesheet observer now waits for host
 completion. All 28 DOM resource checks passed on replay. Replacing those
 rows by ID changed only `stylesheet-cancel/main/development/mutation`.
@@ -495,9 +474,9 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | [R-117](0308-dom-event-dispatch.explainer.md#r-117) | DOM wrapper dispatch across the fixture routes and wrapper counts. | Primary, alternate and fixed caller only. | BOUNDED |
 | [R-118](0309-dom-event-priority.explainer.md#r-118) | DOM event admission and flushing through finite requests and deliveries. | Primary, alternate and fixed caller only. | BOUNDED |
 | [R-119](0310-dom-event-hydration.explainer.md#r-119) | DOM hydration event handoff over the configured mouse and click histories. | Primary, alternate and fixed caller only. | BOUNDED |
-| [R-127](0004-conformance-and-verification.explainer.md#r-127) | Reconciler, renderers and Fizz receive exact configured checks. | Bound inventory records later additions and refreshed queue counts. | BOUNDED |
-| [R-128](0004-conformance-and-verification.explainer.md#r-128) | Flight receives exact passing configurations, with named excluded profiles. | Bound inventory controls the credit. | BOUNDED |
-| [R-129](0004-conformance-and-verification.explainer.md#r-129) | Trace templates receive credit for concrete checked words. | Use the trace runner inventory and listed evidence. | BOUNDED |
+| [R-127](0487-conformance-results.explainer.md#r-127) | Reconciler, renderers and Fizz receive exact configured checks. | Bound inventory records later additions and refreshed queue counts. | BOUNDED |
+| [R-128](0487-conformance-results.explainer.md#r-128) | Flight receives exact passing configurations, with named excluded profiles. | Bound inventory controls the credit. | BOUNDED |
+| [R-129](0487-conformance-results.explainer.md#r-129) | Trace templates receive credit for concrete checked words. | Use the trace runner inventory and listed evidence. | BOUNDED |
 | [R-130](0311-class-update-queue.explainer.md#r-130) | Class queue and updater cover primary and alternate command alphabets. | Finite configurations only. | BOUNDED |
 | [R-131](0312-class-lifecycle.explainer.md#r-131) | Class lifecycle preparation, commit and follow-up cover one bounded lifetime. | Exact configurations only. | BOUNDED |
 | [R-132](0313-pure-component.explainer.md#r-132) | Pure class comparison covers the specified enumerable-property pairs. | Exact comparison profiles only. | BOUNDED |
@@ -625,7 +604,7 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | [R-176](0336-context-objectis.explainer.md#r-176) | Parent and child renders masked the context comparison. | Update the provider around a stable child and check the committed reading under context read. | CORRECTED |
 | [R-177](0333-usereducer-bailout.explainer.md#r-177) | Boolean observations admitted a skipped restart or extra frame. Callback calls and warnings were unobserved. | Count body entries, frames, calls and warnings by mode. | CORRECTED |
 | [R-178](0335-useoptimistic-passthrough.explainer.md#r-178) | Prop updates masked a faulty optimistic fold comparison. | Hold props fixed and check the action and completion frames independently. | CORRECTED |
-| [R-362](0004-conformance-and-verification.explainer.md#r-362) | Installed proof selection and packaging instructions. | Route identity, API and pin questions to scoped checks. Isolate the transient manifest and show the selected verdict. | CORRECTED |
+| [R-362](0487-conformance-results.explainer.md#r-362) | Installed proof selection and packaging instructions. | Route identity, API and pin questions to scoped checks. Isolate the transient manifest and show the selected verdict. | CORRECTED |
 | [R-363](0443-release-capture.guide.md#r-363) | Incomplete recorder projection. | Record returned snapshots separately from committed text. | CORRECTED |
 | [R-369](0445-transition-schedule.explainer.md#r-369) | Permissive interrupt replay. | Require sync preemption and reject the permissive replay environment. | CORRECTED |
 | [R-379](0450-evidence.guide.md#r-379) | Unrelated replay and duplicate bounds. | Report advisory correspondence separately from the verdict. | CORRECTED |
@@ -646,7 +625,7 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | [R-419](0471-composition-lifetimes.explainer.md#r-419) | Counting Activity hide as one host publication. | Retain the child element for the one-step witness. Check the extra hidden commit separately. | CORRECTED |
 | [R-406](0010-update-queue.explainer.md#r-406) | Render adjustments consumed setter IDs past the fixed trace limit. | Bound both submission paths by the observed calls. | CORRECTED |
 | [R-420](0481-model-links.guide.md#r-420) | Misleading public caller labels | Audit each example and identify internal and joint profiles separately. | CORRECTED |
-| [R-421](0478-checker-choice.explainer.md#r-421) | Constant observation used as an invariant. | Evaluate input-only observations at initial states. Keep configuration errors fatal. | CORRECTED |
+| [R-421](0487-conformance-results.explainer.md#r-421) | Constant observation used as an invariant. | Evaluate input-only observations at initial states. Keep configuration errors fatal. | CORRECTED |
 | [R-422](0074-dom-resources.explainer.md#r-422) | Stylesheet cancellation sampled before a pending host turn. | Observe completion of the residual suspension check after replacement. | CORRECTED |
 
 <a id="contract-violation"></a>

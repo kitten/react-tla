@@ -759,7 +759,7 @@ export function auditPublicBoundary(target = library, options = {}) {
       operator: 'Window',
       modules: [...missingWindowModules].sort(),
       contracts: ['StrictModeContract'],
-      rule: 'LLP 0002 Rule 5',
+      rule: 'LLP 0483 Rule 5',
       ref: '0024#b5',
       reason:
         'Model store writes during Strict Mode mount replay with Window or declare noReplayWindowWrites.',
@@ -771,7 +771,7 @@ export function auditPublicBoundary(target = library, options = {}) {
       operator: 'Calculate',
       modules: [...missingCalculateModules].sort(),
       contracts: [...missingCalculateTargets].sort(),
-      rule: 'LLP 0002 Rule 5',
+      rule: 'LLP 0483 Rule 5',
       ref: '0010#b6',
       reason:
         'Consumer instantiates UpdateQueueContract or an UpdateQueue environment without calling Calculate; model Calculate or declare noRenderAdjustments.',
@@ -783,7 +783,7 @@ export function auditPublicBoundary(target = library, options = {}) {
       operator: 'AcknowledgeNoops',
       modules: [...missingAcknowledgeModules].sort(),
       contracts: [...missingAcknowledgeTargets].sort(),
-      rule: 'LLP 0002 Rule 5',
+      rule: 'LLP 0483 Rule 5',
       ref: '0010#b2',
       reason:
         'Consumer instantiates UpdateQueueContract or an UpdateQueue environment without calling AcknowledgeNoops; model AcknowledgeNoops or declare noFinishedIdentityNoops.',
@@ -796,7 +796,7 @@ export function auditPublicBoundary(target = library, options = {}) {
       operator: 'Publish',
       modules: [...drainOnlyModules].sort(),
       contracts: ['UpdateQueueEnvironment'],
-      rule: 'LLP 0002 Rule 3',
+      rule: 'LLP 0483 Rule 3',
       ref: '0005#b6',
       reason:
         'Consumer references UpdateQueueEnvironment!Drain without Publish or PublishAny. Model publication choices or declare drainedProjectionOnly and use the drained projection.',
@@ -808,7 +808,7 @@ export function auditPublicBoundary(target = library, options = {}) {
       operator: 'PublishAny',
       modules: [...callerChosenClassSets].sort(),
       contracts: ['UpdateQueueEnvironment'],
-      rule: 'LLP 0002 Rule 3',
+      rule: 'LLP 0483 Rule 3',
       ref: '0010#b7',
       reason:
         'Consumer references UpdateQueueEnvironment!Publish without PublishAny. Use PublishAny or declare callerChosenClassSets to limit the claim to the chosen publication class sets.',
@@ -820,7 +820,7 @@ export function auditPublicBoundary(target = library, options = {}) {
       operator: 'ReserveAny',
       modules: [...callerChosenReservation].sort(),
       contracts: ['UpdateQueueClassSelection'],
-      rule: 'LLP 0002 Rule 3',
+      rule: 'LLP 0483 Rule 3',
       ref: '0010#b9',
       reason:
         'Consumer references UpdateQueueClassSelection!Reserve without ReserveAny. Use ReserveAny or declare callerChosenReservation to limit the claim to the chosen reservations.',

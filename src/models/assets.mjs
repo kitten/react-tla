@@ -50,7 +50,7 @@ const sources = {
   HostCommit: '0015', HostRender: '0014', HostSchedule: '0013',
   GeneratedScheduleInput: '0013', GeneratedRefsInput: '0017',
   FlightSurplusScalarRecordReturn: '0155', FlightCollectionRowBoundary: '0096',
-  InstancePrime: '0004', InstanceInner: '0004', QueueRuntimeTrace: '0461',
+  InstancePrime: '0487', InstanceInner: '0487', QueueRuntimeTrace: '0461',
   LinkedRuntimeTrace: '0461', RootRuntimeTrace: '0462',
 };
 
@@ -179,6 +179,10 @@ const moved = new Map([
   ['tree/l4/flight-wire/FlightClientContract.tla', 'tree/l4/flight-client/FlightClientContract.tla'],
   ['tree/l4/flight-wire/FlightServerContract.tla', 'tree/l4/flight-server/FlightServerContract.tla'],
 ]);
+// Resolve historical evidence keys in both direct lookups and navigation walks.
+for (const [from, to] of [['0001', '0485'], ['0002', '0479'], ['0003', '0486'], ['0004', '0487'], ['0478', '0487']]) {
+  for (const prefix of ['', 'llp:', 'rule:']) moved.set(prefix + from, prefix + to);
+}
 for (const name of ['LinkedRuntimeTrace.tla', 'QueueRuntimeTrace.tla', 'RootRuntimeTrace.tla']) {
   moved.set('scripts/joint-runtime/' + name, 'src/models/replay/joint-runtime/' + name);
 }

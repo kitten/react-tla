@@ -113,7 +113,7 @@ nor EOF supplies the text.
 
 ## Rulings
 
-A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+A bounded pass does not establish all arrival orders. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records
 the counted failures. The prior local-reduction SHA256SUMS digest is
 `e032415457d5e3b686ed8755612abc192729dbc98c2a9750eeb5f3af9489cb4a`. This unit
 adds neither a direct ordinary result instance nor a completion counterexample.

@@ -223,7 +223,7 @@ pnpm check --only FlightSymbolReserveRefine \
   --only symbol-refine-abstract-rereserves-written-key
 ```
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 B3 with B4 is checked for the projection. B1 and P1–P5 are hand
 readings and premises. B5 stays open. No coverage unit closes.

@@ -271,7 +271,7 @@ other client observations remain open. Proof reuse and R-099 are unchanged.
   `createLazyChunkWrapper` supplies the initializer that reads the
   target chunk. `ReactChildFiber.js` resolves a lazy child during
   reconciliation.
-- Public production replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/host/evaluated-host-boundary.mjs`)
+- Public production replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/host/evaluated-host-boundary.mjs`)
   checks the stamped server, client and DOM path with ordinary FIFO
   delivery of the producer's words and normal end.
 
@@ -287,7 +287,7 @@ other client observations remain open. Proof reuse and R-099 are unchanged.
   and `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`.
   In the same pin, `ReactChildFiber.js` opens the lazy child and
   `ReactFiberCommitWork.js` attaches Suspense retry listeners.
-- Bridge probes ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/object-streams/fixtures/evaluated-host-probes.mjs`) insert
+- Bridge probes ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/object-streams/fixtures/evaluated-host-probes.mjs`) insert
   observation callbacks in in-memory copies of the stamped Flight
   production bundles. The public matched runs use the original bundles,
   and the DOM renderer is the original in both runs.

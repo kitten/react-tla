@@ -155,7 +155,7 @@ queue driver can perform the extra yield.
 
 This is a caller-owned partial run. It gives no credit for an unclaimed
 check and cannot supply a `SKIP` or an allowance to the repository gate.
-The [release gesture prerequisite](../0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+The [release gesture prerequisite](../0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report)
 and full strict coverage still apply there.
 
 ## Compare two queue adapters

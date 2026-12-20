@@ -152,4 +152,4 @@ The recorded build uses `b33873e4`.
 pnpm check --only FlightRejectingXOwed --only FlightRejectingXOwed.alt --workers 1
 ```
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.

@@ -290,7 +290,7 @@ for the bounded adapter, without treating real service as automatic.
 
 ## Rulings
 
-All legal arrival orders must agree. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
+All legal arrival orders must agree. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin)
 records the counted failures. The prior exact-commit decoded convergence evidence is separate
 (SHA256SUMS digest
 `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`). This unit

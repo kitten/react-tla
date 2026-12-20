@@ -118,7 +118,7 @@ update alongside `startTransition` in the same event, or with
 while `input` changed from 1 to 2. With `useTransition` alone the second
 start published no frame. In either settlement order React showed only
 the last result, with no fallback or frame for the superseded target.
-The replay tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `kit/observed-frames.test.mjs`) also cover replacing
+The replay tests ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `kit/observed-frames.test.mjs`) also cover replacing
 a ready but unpublished target and returning to the visible value.
 
 A fallback changes only the view, preserving the committed primary
@@ -138,7 +138,7 @@ frame on a fallback. Checked profiles:
   `Values = {1, 2, 3}`, `MaxPublishes = 2`): 4,036 generated states, 769
   distinct states.
 
-At the primary bounds the `NoReplacementResult` witness ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/contracts/standard-environments.test.mjs`)
+At the primary bounds the `NoReplacementResult` witness ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/standard-environments.test.mjs`)
 reveals 1, previews 2, starts a transition back to 1 while 2 is pending,
 then settles and publishes 1.
 
@@ -218,7 +218,7 @@ Replay uses empty value and identity alphabets and a zero commit budget.
 The runner supplies explicit actions and accepts when the full projected
 word reaches the deliberately false `NeverAccepted` condition. That
 witness concerns the selected host frames and quiet checkpoints in B6.
-[R-129](0004-conformance-and-verification.explainer.md#r-129)
+[R-129](0487-conformance-results.explainer.md#r-129)
 
 ## Rulings
 
@@ -235,7 +235,7 @@ shows can repeat the identical frame.
 
 From value 0, preview a suspended transition to 1, then request 3
 urgently while it too is blocked. The hidden primary keeps value 0,
-`pending = TRUE` and `input = 1`. In the mutation host tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `kit/observed-frames.test.mjs`),
+`pending = TRUE` and `input = 1`. In the mutation host tests ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `kit/observed-frames.test.mjs`),
 replacing 1 with a suspended transition to 2 before the urgent request
 gives the same fallback with `input = 2`.
 

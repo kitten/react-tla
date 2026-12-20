@@ -176,7 +176,7 @@ checked cuts.
 
 ## Verification and completion
 
-demand-render implementation ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/demand-render.sh`)
+demand-render implementation ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/demand-render.sh`)
 runs the finite checks with everystate 0.4.7. The alternate config
 selects only `scalar`. Use `pnpm flight demand-render` with the
 lock-matched worktree, a new report directory and
@@ -186,7 +186,7 @@ post-EOF submission witness. The reordered-submission fault runs
 on the last profile of each mode (`text` and `b18-text`) and violates
 `SubmissionOrder`. Evidence revision `9637fccc` for `Flight case: demand-render`.
 
-The pinned renderer replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-demand-render/replay.mjs`)
+The pinned renderer replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-demand-render/replay.mjs`)
 passed 108 direct-text and 72 record-yield cases. The nine policies
 cover full and prefix root capture, intermediate demand, pending
 terminal after the writer, all-fast demand at C and after EOF,

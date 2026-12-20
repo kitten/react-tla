@@ -409,7 +409,7 @@ partition stay in force for this case.
 
 All-order coverage still has no qualified pass. The source explanation describes all completing
 schedules for the named family and neither changes what is legal under all-order coverage nor
-supplies a cutoff or qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
+supplies a cutoff or qualified pass. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin)
 records the counted failures.
 
 ## Verification and completion

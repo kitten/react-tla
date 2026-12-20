@@ -203,7 +203,7 @@ or a partly consumed cursor with a newly published one.
 ### B6: Exhaust the finite synchronous iterator pair
 
 Check six exact webpack Node production authors in the
-profile fixtures ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/fixtures/sync-iterable-profiles.mjs`), three
+profile fixtures ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/fixtures/sync-iterable-profiles.mjs`), three
 for each branch. Both have a later direct alias of `sequence`, discard
 a nonempty synchronous return, and cover the empty list, the list
 `[undefined, -0, "$é"]`, and the list `[a, b, a]` with distinct
@@ -360,7 +360,7 @@ Finite verification records the six exact [B6 profiles](0131-flight-sync-self-it
 only. Both broader producer rows stay open.
 
 Surplus-read failure remains a counted FAIL with its exact allowance. All-order coverage still has no qualified
-pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures.
+pass. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the counted failures.
 
 ## Verification and completion
 

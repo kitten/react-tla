@@ -1405,7 +1405,7 @@ analysis. This does not establish general INV-WIRE.
 Post-rejection service retains the serviced surplus outcome in completed decoded equality.
 Surplus-read failure classifies the audited pair as a pinned React bug
 and allow-lists only its gate failure. See [the paired observations](#b8). B12–B17 make no ruling and leave
-Earlier assumptions, R-087 and R-088 unchanged. A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures.
+Earlier assumptions, R-087 and R-088 unchanged. A bounded pass does not establish all arrival orders. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the counted failures.
 
 ## Verification and completion
 

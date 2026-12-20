@@ -198,8 +198,8 @@ readiness. The finite checker is not a new TLA contract.
 
 ## Model
 
-See the checker ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/split-writable.mjs`) and
-external bounds ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/bounds/split-writable.bounds.json`).
+See the checker ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/split-writable.mjs`) and
+external bounds ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/bounds/split-writable.bounds.json`).
 Zero removes timing, the optional argument, replay and sampled pressure,
 while retaining the mandatory endpoint and demand skeleton. Alternate
 varies all four dimensions.
@@ -226,7 +226,7 @@ In the current tree, with its locked dependencies:
 pnpm flight split-writable
 ```
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 The recorded build uses `2d5290c5`, `f732f2ad70f3`.
 

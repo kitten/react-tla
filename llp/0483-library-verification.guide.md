@@ -48,7 +48,7 @@ console.log(output)
 JS
 ```
 
-Use [everystate 0.4.13](0478-checker-choice.explainer.md). For package checks
+Use [everystate 0.4.13](0487-conformance-results.explainer.md#checker-execution). For package checks
 the native executable is preferred on macOS and Linux x64 and arm64, and
 Windows x64. With no packaged binary the CLI invokes the same checker
 through WebAssembly in one worker. Repository shell experiments use
@@ -659,8 +659,8 @@ Verdict: checked at bounds
    and [Capture release commits](0484-adapters-and-replay.guide.md#capture-release-commits) for a runnable replay.
 9. **State reliance on `OBSERVED`, `UNDOCUMENTED`, or `REACT-BUG` classifications.**
    This project, not the React team, assigns source tags and ruling verdicts
-   ([LLP 0003 B1](0003-sources-and-rulings.explainer.md#b1-grade-by-source),
-   [LLP 0003 Rulings](0003-sources-and-rulings.explainer.md#rulings)). If your
+   ([LLP 0486 B1](0486-ruling-catalogue.explainer.md#b1-grade-by-source),
+   [LLP 0486 Rulings](0486-ruling-catalogue.explainer.md#rulings)). If your
    library depends on behaviour tagged `OBSERVED`, ruled `UNDOCUMENTED`, or
    covered by a `REACT-BUG` ruling, say so explicitly in your claim.
 10. **Run the trace replay again on your own React version.**

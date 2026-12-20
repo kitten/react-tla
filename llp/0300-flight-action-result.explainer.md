@@ -84,7 +84,7 @@ remain outside the result leg.
 
 ## Sources
 
-- The runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/replies/action-result.mjs`) and
+- The runner ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/replies/action-result.mjs`) and
   [Action evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) establish
   the concrete source, receiver and completed observations.
 - [R-107](0090-flight.explainer.md#r-107) records the credited bound
@@ -134,7 +134,7 @@ Across the four processes the runner checks 12 captures and 60 replays.
 Each process rejects a skipped offset, an observation at the EOF event,
 an observation at the root event and reversed fields. The two early
 observations violate the strict order required of a joint wait.
-[R-129](0004-conformance-and-verification.explainer.md#r-129) covers the
+[R-129](0487-conformance-results.explainer.md#r-129) covers the
 actual traces only. Omitting an adjacent byte from a multibyte character
 can invalidate UTF-8. Shortening the record can remove an observed field
 or shift the byte cut. Keeping just the differing offset and its neighbours

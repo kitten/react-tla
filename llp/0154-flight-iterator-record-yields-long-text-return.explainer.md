@@ -621,7 +621,7 @@ wire slicing or composition coverage.
 
 The surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage requirement is
 still unmet, with no qualified pass. No cutoff and no proof reuse claim. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the applicable decisions.
+[failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the applicable decisions.
 
 ## Verification and completion
 

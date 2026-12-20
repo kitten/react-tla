@@ -776,7 +776,7 @@ chosen terminal.
 ## Rulings
 
 All-order coverage's protocol-wide quantifier is unrelaxed and there is no qualified pass. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures. This is
+[failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the counted failures. This is
 neither a new scope restriction nor a cutoff based on graph, item, word or
 partition size.
 
@@ -884,7 +884,7 @@ no qualified pass.
 | `OwedService` | `flight-lifecycle-serve-after-close` | Main |
 | `PostCloseService` | `flight-lifecycle-unserved` | Alt |
 
-The standalone lifecycle check ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/termination/lifecycle.sh`)
+The standalone lifecycle check ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/termination/lifecycle.sh`)
 also passed both baselines and all seven fault controls, including its
 additional premature-close check for `Delivered`.
 
@@ -900,9 +900,9 @@ observation word in memory and asserts that the checker reports
 
 | Module and replay script | Generated inputs | Existing negative replay variants |
 | --- | --- | --- |
-| `TraceFlightServer` · `pnpm flight server` ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/sessions/server.mjs`) | [Server harness](../harness/flight/flight-server.mjs) public words from release and pin in development and production, plus pinned work words. The script defines `Observations` and `Internal`, which the config binds to `Words` and `Grey`. | `reject-truncated`, `reject-unregistered-work-value` |
-| `TraceFlightClient` · `pnpm flight client` ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/sessions/client.mjs`) | [Client harness](../harness/flight/flight-client.mjs) fixture steps from release and pin in both modes. The script defines `Words` from projected public steps or pinned work steps with chunk stages, and sets `Grey` for work replay. | `reject-missing-end`, `reject-premature-result`, `reject-premature-stage`, `reject-row-labeled-read`, `reject-row-labeled-continuation` |
-| `TraceFlightWire` · `pnpm flight wire` ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/values/wire.mjs`) | [Wire harness](../harness/flight/flight-wire.mjs) authored tokens and observations from release and pin in both modes and both delivery orders. The script defines the token domain and replay words, adding hidden reservation and publication steps. | `reject-early-prefix-result`, `reject-missing-end` |
+| `TraceFlightServer` · `pnpm flight server` ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/sessions/server.mjs`) | [Server harness](../harness/flight/flight-server.mjs) public words from release and pin in development and production, plus pinned work words. The script defines `Observations` and `Internal`, which the config binds to `Words` and `Grey`. | `reject-truncated`, `reject-unregistered-work-value` |
+| `TraceFlightClient` · `pnpm flight client` ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/sessions/client.mjs`) | [Client harness](../harness/flight/flight-client.mjs) fixture steps from release and pin in both modes. The script defines `Words` from projected public steps or pinned work steps with chunk stages, and sets `Grey` for work replay. | `reject-missing-end`, `reject-premature-result`, `reject-premature-stage`, `reject-row-labeled-read`, `reject-row-labeled-continuation` |
+| `TraceFlightWire` · `pnpm flight wire` ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/values/wire.mjs`) | [Wire harness](../harness/flight/flight-wire.mjs) authored tokens and observations from release and pin in both modes and both delivery orders. The script defines the token domain and replay words, adding hidden reservation and publication steps. | `reject-early-prefix-result`, `reject-missing-end` |
 
 The verification run covers only the abstract lifecycle checks above.
 The table records separate replay coverage from the corresponding harnesses.

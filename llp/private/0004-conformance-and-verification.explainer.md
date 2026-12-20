@@ -1,7 +1,60 @@
-# Maintaining evidence
+# Conformance and evidence maintenance
 
-Run commands from a [prepared checkout](workspace.md#verify). Keep
+**Type:** Explainer
+**Status:** Active
+**Systems:** Workspace checks, grading and evidence regeneration
+
+Run commands from a [prepared checkout](0001-project-setup.guide.md#verify). Keep
 the proof revision and the inputs with each set of results.
+
+## Model checks
+
+Keep generated modules and configs beside their TypeScript source.
+Run `pnpm check` on configured modules with [everystate 0.4.13](../0487-conformance-results.explainer.md#checker-execution).
+The finite TypeScript frontend and tla-ts 0.0.22 generate the model and config.
+For a module imported from another tree directory, the check passes that
+directory of the checked copy as a TLC library. It fails when an import
+is unresolved or names distinct files.
+Each model property stated from an LLP rule needs a plausible named mutant
+that the property catches on its own. The backwards invariant catalogue
+is exempt. Mutate checked model copies in a temporary directory. Generate
+mutated React builds from the pin on demand for the kit's self-test.
+
+## Verification and completion
+
+[Workspace verification](0001-project-setup.guide.md#verify) exercises the kit against both build sources and both
+host modes. Each graded build has a reproducible report.
+The default strict gate runs every build and host mode, rejects unused
+exceptions and checks the live result against the committed reports.
+The four mode and host pairs run at the same time, each in its own
+worker with its own trace checker. Inside one configuration the
+batches are split across four more workers, on the same batch
+boundaries: each batch is still a fresh adapter, and a case seeks to
+its own counter position, so the split does not change a publication. The generator's words and
+positions are unchanged. A release configuration is compared with the
+pinned main run of the same mode and host.
+
+The `--per-change` option uses [the changed-path selectors](../../kit/reporting/changed.mjs)
+to choose changed leaves and their affected neighbours. It compares only
+the checks it regenerates. A clean checkout gives an empty selection.
+Only the full strict gate checks the complete inventory. Any optimization
+must preserve its results.
+Do not lower a bound, an alphabet, or the transition positions, and do
+not drop a configuration. Equivalent replays may be deduplicated only
+when that is shown to be sound.
+
+`pnpm check` runs the model checker with four workers inside each module
+and four modules at once. Explicit configuration is decided: each public contract takes its bounds
+as configuration values. Exploration caps must live in the checking
+wrapper when they are not part of the imported promise. An explicit configuration alternate
+profile pairs the alternate bound with a mutant that hard-codes the
+primary bound. A state count records the explored search.
+
+Report writing requires a full strict replay without unexpected failures
+or unused exceptions. Only a separate run without writes can measure
+drift against the recorded results. The gate reports unexpected, unused,
+and drift separately, and prints queue totals per configuration.
+`--per-change` never writes reports.
 
 ## Grade saved conformance reports
 
@@ -27,7 +80,7 @@ before retrying. Run the gate again without writes to check drift.
 ## Capture library observations
 
 Start in a clean checkout of your chosen [proof revision](../../README.md#pin-the-proofs)
-with [React built](workspace.md#build-react). This example
+with [React built](0001-project-setup.guide.md#build-react). This example
 records the selector batches and both router settlement orders. Keep the
 receipt in trusted storage separate from the recording. The receipt binds
 your proof revision, React pin and build bytes to the exact ordered file.
@@ -81,7 +134,7 @@ Pass both paths to the [offline grader](../0484-adapters-and-replay.guide.md#rec
 
 ## Replace the strict reports
 
-Follow the [gating rule](../0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+Follow the [gating rule](../0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report)
 for allowed failures and skips.
 
 `pnpm check gate --write-reports` runs the full strict replay and writes
@@ -98,7 +151,7 @@ generator reads the existing table to preserve the order of cited lines.
 Write its output to a separate file, review the changes, then replace
 the table. Match the full configuration keys against the
 [evidence ledgers](../../README.md#proof-evidence), including both histories
-where R-158 replaces counts. See the [bound audit](../0004-conformance-and-verification.explainer.md#bound-audit)
+where R-158 replaces counts. See the [bound audit](../0487-conformance-results.explainer.md#bound-audit)
 for the distinction between controls and passing evidence.
 
 ## Update queue

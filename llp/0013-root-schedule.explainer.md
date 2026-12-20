@@ -651,7 +651,7 @@ that a sync pass in another callback leaves to restart the gesture. R-040 record
 former model's omission of the scheduler-flush paths. B7 states
 the forward gesture rules.
 Gesture observation is closed by the first gesture observation.
-The ruling process is in @ref LLP 0003#rulings.
+The ruling process is in @ref LLP 0486#rulings.
 
 ## Verification and completion
 

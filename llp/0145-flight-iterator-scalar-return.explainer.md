@@ -508,7 +508,7 @@ client cells and the dispatcher. B2–B7 explain the source behavior. Checked cr
 
 The surplus-read and late-pipe failures each remain one exact
 counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
-and no proof reuse claim. See the [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin).
+and no proof reuse claim. See the [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin).
 
 
 ## Verification and completion

@@ -253,7 +253,7 @@ bailout eligibility or completion from a retained identity.
 
 ### Reachable examples for the arguments
 
-The eight release tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/contracts/composition-hidden.test.mjs`) use the
+The eight release tests ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/composition-hidden.test.mjs`) use the
 installed React and React DOM 19.3.1 development builds with jsdom. Every
 row observes both sides in one root. The last column identifies a wrong
 coupling that the measured example distinguishes. These are selected

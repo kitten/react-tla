@@ -332,7 +332,7 @@ Run:
 pnpm check --only FlightScalarDecodeCompose
 ```
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 The first command runs the B3 step check in its configured local
 universe and the 14 mutants. B4 explains the open wider projection. B1, D1, W0, O1, P7, P8 and the producer-step

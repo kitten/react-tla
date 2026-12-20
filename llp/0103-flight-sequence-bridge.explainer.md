@@ -156,7 +156,7 @@ with the joint native observations under the premises in LLP 0412.
 
 ## Rulings
 
-All legal arrival orders must agree. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
+All legal arrival orders must agree. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin)
 records the counted failures. No new equivalence waiver or downstream rendering
 implication follows. In particular, the bridge does not establish decoded convergence's separate
 renderer correspondence and delivery-history premises.

@@ -8,7 +8,7 @@ import { root } from '../../src/models/assets.mjs';
 
 test('each incident names its source and separates the recorded result from a paired control', () => {
   const rows = replayLadder();
-  const index = readFileSync(join(root, 'llp/0003-sources-and-rulings.explainer.md'), 'utf8');
+  const index = readFileSync(join(root, 'llp/0486-ruling-catalogue.explainer.md'), 'utf8');
   const bugs = index.split('### REACT-BUG\n')[1].split('\n### ')[0];
   const ids = [...bugs.matchAll(/\[(R-\d+)\]/g)].map(match => match[1]);
   expect(rows.map(row => row.id).sort()).toEqual([...new Set([...ids, '0130#b8', '0138#b6'])].sort());

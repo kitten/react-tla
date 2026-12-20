@@ -1,7 +1,11 @@
 # Workspace checks and builds
 
+**Type:** Guide
+**Status:** Active
+**Systems:** Checkout, tooling and pinned builds
+
 Run these commands from the checkout root. See [installed dependencies](../0483-library-verification.guide.md#installed-dependencies)
-and [build provenance](../0001-project-setup.guide.md).
+and [build provenance](../0485-reading-evidence.guide.md).
 
 ## Workspace
 
@@ -36,7 +40,7 @@ Traverse regular and optional snapshot edges including platform binaries.
 Compare integrity against version metadata from `pnpm view`. To re-resolve
 all ranges use `pnpm update -r --include-workspace-root --depth Infinity`.
 Keep the release-age exceptions scoped to the measured checker and
-generator versions. See [the audit](../0478-checker-choice.explainer.md#dependency-audit-and-generation)
+generator versions. See [the audit](0478-checker-choice.explainer.md#dependency-audit-and-generation)
 for compatibility limits.
 
 ## Workspace style checks
@@ -113,7 +117,7 @@ the checkout directly fails because its manifest omits `version`.
 
 Run `pnpm build react` with Corepack and Java available. The script fetches
 the commit in [react.sha](../../react.sha) under `.react/source`, applies the
-profiling flag patch ([source checkout](../0001-project-setup.guide.md#reading-source-evidence) `patches/0001-enable-scheduling-profiler.patch`),
+profiling flag patch ([source checkout](../0485-reading-evidence.guide.md#reading-source-evidence) `patches/0001-enable-scheduling-profiler.patch`),
 and builds the targeted Node bundles for React, client and server JSX,
 the reconciler and its constants, and the scheduler and its mock.
 It also builds the pinned test renderer, DOM client and Fizz with probes. A full React build clears
@@ -135,6 +139,8 @@ launcher and preserves Java's exit code and other stderr.
 `pnpm flight --list` lists stable case IDs. Use
 `pnpm flight --describe <case>` to see the launcher, build, modes, inputs,
 and expected checks. Pass case arguments in order after `--`.
+Inspect the inputs with `pnpm flight --describe late-pipe-witness` or
+`pnpm flight --describe render-service`.
 For example, `pnpm flight late-pipe-witness -- <new-report-dir>`.
 Use `--mode` before the separator for cases that take a Node build mode
 from the caller.
@@ -197,13 +203,13 @@ Run `pnpm check --help` to list suites and model options. The unqualified
 The gate checks API coverage, strict conformance, and report drift.
 Inspect `summary.allowedFailureClasses` and the underlying `checks` even
 when the gate exits successfully. The `unexpected`, `unused` and `drift` fields explain
-gate failures. [LLP 0004 B3](../0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+gate failures. [LLP 0487 B3](../0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report)
 defines the report policy.
 Use `pnpm check conformance` to run the replay with raw reports and its
 own source, mode, and host selection. Unexpected failures, including
 failed required handshakes, mounts, and observations, return a nonzero
 exit status. Report regeneration also checks for unused allowances
-across the complete report set. See [Maintaining evidence](evidence-maintenance.md)
+across the complete report set. See [Maintaining evidence](0004-conformance-and-verification.explainer.md)
 for report replacement and bound updates.
 
 The compiler and companion builds include the platform build when
@@ -237,7 +243,7 @@ build invalidates the separate platform stamp.
 ## Replay DevTools and Flight traces
 
 After the [workspace checks](#verify), use these focused suites to
-reproduce the [trace profiles](../0004-conformance-and-verification.explainer.md#trace-profiles).
+reproduce the [trace profiles](../0487-conformance-results.explainer.md#trace-profiles).
 The gate checks API coverage and strict report drift. Run the focused
 suites separately to exercise the runtime fixtures and their controls.
 
@@ -274,7 +280,7 @@ unequal value. Keep the partial-coverage line with the result.
 
 For your change, identify the caller, observation, assumptions and bound.
 Show an input that reaches the relevant branch and a fault that the named
-property catches. Follow [the pairing instructions](authoring.md#pairing)
+property catches. Follow [the pairing instructions](0002-using-llp-in-react-tla.guide.md#pairing)
 when editing the rule and property. Run `pnpm check llp-refs` and
 `pnpm check pairing` before the more expensive checks.
 
@@ -306,20 +312,11 @@ matching record. A newer run can have the same configuration name.
    For changes to the DevTools or Flight traces, run the corresponding
    [focused replay suites](#replay-devtools-and-flight-traces) separately.
 4. Keep stdout, stderr and exit status separately in local scratch space.
-   Check the [gate rows](../0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+   Check the [gate rows](../0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report)
    and compare ordered identities and outcomes with the same workload.
    Exclude elapsed time only. Investigate drift before any report update.
    Keep skips, allowed failures, deep omissions and partial results visible.
    The JSON summary and stderr show the witness count per configuration.
-
-## Follow a disagreement
-
-Save the smallest replay, the expected reading and its source, and the
-observed difference. Separate a checker or adapter error from a model
-counterexample. Look for an existing decision or ruling before proposing
-a new finding. Follow [LLP 0003](../0003-sources-and-rulings.explainer.md#rulings)
-and [manual triage](../0003-sources-and-rulings.explainer.md#b2-rule-on-backwards-failures).
-Keep the verdict and its basis in the owning LLP or TLA annotation.
 
 ## Trace the material
 
@@ -329,5 +326,5 @@ the authors of its inputs, the person recording a run and the decision
 maker. Keep existing notices and record the source, version, modifications
 and any outstanding attribution questions with the relevant evidence.
 
-Use the [source map](../0001-project-setup.guide.md#trace-the-material)
+Use the [source map](../0485-reading-evidence.guide.md#trace-the-material)
 to trace each kind of evidence.

@@ -700,7 +700,7 @@ describe('checkPublicBoundary on in-repo models and contracts', () => {
     expect(check(`${direct}\nAll == ${any}`)).toEqual([]);
     for (const decoy of [`"${any}"`, `(* ${any} *) TRUE`, `${any}'`, `Other!${operator}Any`]) {
       expect(check(`${direct}\nOtherStep == ${decoy}`)).toEqual([expect.objectContaining({
-        id, operator: operator + 'Any', modules: ['Base'], contracts: [target], rule: 'LLP 0002 Rule 3', ref,
+        id, operator: operator + 'Any', modules: ['Base'], contracts: [target], rule: 'LLP 0483 Rule 3', ref,
       })]);
     }
   });

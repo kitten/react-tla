@@ -2977,7 +2977,7 @@ The surplus-read and late-pipe failures keep their counted FAILs
 and allowances. All-order coverage remains open with no qualified pass. No proof reuse: B5
 applies the existing statement of LLP 0126 B1 on wrappers and states
 the exact dependency. B13–B22 make no ruling. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
+[failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the
 counted failures.
 
 ## Verification and completion
@@ -2996,7 +2996,7 @@ registered mutants. The shell case adds manual zero and three main witnesses. Th
 joint case checks safety and weakly fair completion separately, with two
 alternate witnesses and the single-shot profiles and controls.
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 ```sh
 checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"

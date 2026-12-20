@@ -226,7 +226,7 @@ record loss remains R-087. Earlier assumptions are unchanged. Decoded convergenc
 Run `pnpm flight value-arrival` at `bd1b10d8245d`. Each of 82 combinations
 of word, stopping point and demand time runs on the stock and instrumented
 clients. Both must agree on root status, demand count and outcome.
-The runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/values/value-arrival.mjs`) checks 431 samples
+The runner ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/values/value-arrival.mjs`) checks 431 samples
 and compares 89 distinct loop passes to [Iter](0175-flight-length-row-framing.explainer.md#b6).
 Early publication, duplicate notification, dispatch at the empty comma
 and early fulfillment of the blocked read violate RowDependency. Mistaking

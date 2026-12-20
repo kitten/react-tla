@@ -299,7 +299,7 @@ pnpm test test/contracts/composition-commit.test.mjs
 
 Both pass with an empty queue on native everystate 0.4.7 with one
 worker. Use the complete configuration paths as evidence keys under
-the [bound audit](0004-conformance-and-verification.explainer.md#bound-audit).
+the [bound audit](0487-conformance-results.explainer.md#bound-audit).
 Record the two tuples independently.
 
 The focused tests invert explicit observations on the pristine model

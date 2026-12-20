@@ -56,7 +56,7 @@ for (const area of ['update-queue', 'root-schedule', 'render-phase', 'commit-pha
 // Most areas share an LLP filename stem. Resolve grouped leaves and exceptions here.
 function stem(area, fixture) {
   switch (area) {
-    case 'empty-root': return 'conformance-and-verification';
+    case 'empty-root': return 'conformance-results';
     case 'noop': return 'noop-host';
     case 'test-renderer': return 'test-renderer-host';
     case 'render-commit': return 'render-commit-cycle';

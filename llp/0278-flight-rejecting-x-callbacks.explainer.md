@@ -150,7 +150,7 @@ Use the checkout's lockfile to install Everystate 0.4.7 and run
 pnpm check --only FlightRejectingXCallbacks --workers 1 --timings
 ```
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 At archive commits `fb2cd191` (original check) and `04437cff`
 (wake order and reachability follow-up), the model command is the same.

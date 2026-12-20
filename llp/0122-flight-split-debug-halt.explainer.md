@@ -210,12 +210,12 @@ readiness is independent of diagnostic demand. The B6 trace checks only its name
 
 ## Model
 
-See the checker ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/split-debug-halt.mjs`) and
-external bounds ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/bounds/split-debug-halt.bounds.json`).
+See the checker ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/split-debug-halt.mjs`) and
+external bounds ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/bounds/split-debug-halt.bounds.json`).
 
 ## Rulings
 
-A bounded pass does not establish all arrival orders. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records
+A bounded pass does not establish all arrival orders. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records
 the counted failures. This is neither protocol-wide convergence nor a cutoff.
 Sampled main detachment with outstanding debug producer debt remains an
 independent obligation.
@@ -236,7 +236,7 @@ pnpm flight split-debug-halt
 ```
 
 Then run the current [`split-late-debug`](0121-flight-split-late-debug.explainer.md#verification-and-completion), [`split-writable`](0120-flight-split-writable.explainer.md#verification-and-completion) checks.
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 The recorded build uses `a81c36da`, `f732f2ad70f3`.
 

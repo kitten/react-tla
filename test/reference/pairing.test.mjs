@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { auditPublicBoundary, checkPublicBoundary, contracts, environments } from '../../src/contracts/public-contracts.mjs';
 import { listRulings, proofLookup } from '../../src/reference/lookup/explain.mjs';
+import { navigationFor } from '../../src/reference/lookup/navigation.mjs';
 import { checkPairing } from '../../src/reference/verification/pairing.mjs';
 import { ledgers, loadLLPs } from '../../src/reference/verification/llps.mjs';
 import * as specs from '../../src/checker/specs.mjs';
@@ -18,7 +19,7 @@ const workspaceLookup = await proofLookup({ workspace: true });
 const runCli = promisify(execFile);
 
 test('explain keeps the review source lines for topic-labelled evidence', () => {
-  const rows = read('llp/0002-using-llp-in-react-tla.guide.md').split('\n');
+  const rows = read('llp/0479-historical-limits.explainer.md').split('\n');
   for (const [key, label] of [['0005#b6', 'Core 04'], ['0319#b5', 'Hooks-']]) {
     const line = lookup(key).find(value => value.startsWith('Pairing review mentions  '));
     const numbers = line.split(':').at(-1).split(', ').map(Number);
@@ -107,9 +108,29 @@ test('the proof index names every LLP once, including guides and prose-only docu
     .toEqual([...loadLLPs('.')].map(([id, doc]) => [id, doc.file]).sort());
 });
 
-test('LLP 0003 counts each ruling in the category reported by explain', async () => {
+test('earlier source and grading keys resolve to the public evidence', () => {
+  const index = navigationFor(lookup);
+  for (const [from, to, count] of [['0003', '0486', 2], ['0004', '0487', 3]]) {
+    for (let n = 1; n <= count; n++) {
+      const key = to + '#b' + n;
+      expect(lookup(key).join('\n')).toContain('LLP ' + key);
+      expect(lookup(from + '#b' + n)).toEqual(lookup(key));
+      expect(index.exact(from + '#b' + n)).toEqual(['rule:' + key]);
+    }
+  }
+});
+
+test('installed Flight examples keep the public source evidence', () => {
+  for (const name of ['late-pipe-witness', 'render-service']) {
+    const result = lookup(name).join('\n');
+    expect(result).toContain('llp/0485-reading-evidence.guide.md:');
+    expect(result).toContain('Cited  llp/0486-ruling-catalogue.explainer.md#verification-on-the-pin');
+  }
+});
+
+test('LLP 0486 counts each ruling in the category reported by explain', async () => {
   const rulings = new Map();
-  const ledger = loadLLPs('.', rulings).get('0003').text;
+  const ledger = loadLLPs('.', rulings).get('0486').text;
   const summary = ledger.split('### Category counts\n')[1].split('\n### ')[0];
   const counts = new Map();
   for (const id of rulings.keys()) {
@@ -129,7 +150,7 @@ test('LLP 0003 counts each ruling in the category reported by explain', async ()
 
 test('every ruling has one resolution and one matching evidence anchor in text and JSON', () => {
   const owners = new Map();
-  const ledger = loadLLPs('.', owners).get('0003').text;
+  const ledger = loadLLPs('.', owners).get('0486').text;
   const records = listRulings();
   const ledgerLines = ledger.split('\n');
   expect(JSON.parse(lookup('rulings')[0])).toEqual(records);
@@ -540,7 +561,7 @@ test('full check IDs show the owning proof and bare fixture IDs still get hints'
   expect(lookup('context/generated/release/production/mutation')).toBeUndefined();
   expect(lookup('effects/eager-after-yield/release/production/mutation')).toBeUndefined();
   expect(lookup('empty-root/empty/release/production/mutation')).toBeUndefined();
-  expect(lookup.unknownProof('empty')).toContain('Conformance  empty-root · LLP 0004');
+  expect(lookup.unknownProof('empty')).toContain('Conformance  empty-root · LLP 0487');
   expect(lookup('retain-render-adjustments')).toBeUndefined();
   expect(lookup.unknownProof('retain-render-adjustments')).toContain("explain '0010#b2'");
   expect(lookup.unknownProof('happy-path')).toContain('Conformance  effects · LLP 0016');
@@ -747,7 +768,7 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   const r001Text = r001.join('\n');
   expect(r001Text).toContain('Ruling  R-001  llp/0019-external-store.explainer.md:');
   expect(r001Text).toContain('Anchor  llp/0019-external-store.explainer.md#r-001');
-  expect(r001Text).toContain('Category  UNDOCUMENTED  llp/0003-sources-and-rulings.explainer.md:');
+  expect(r001Text).toContain('Category  UNDOCUMENTED  llp/0486-ruling-catalogue.explainer.md:');
   expect(r001Text).toContain('UNDOCUMENTED React behaviour.');
   expect(run('R-001')).toMatchObject({ status: 0, stdout: r001Text + '\n', stderr: '' });
 
@@ -788,7 +809,7 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   expect(acknowledge).toContain('Ruling  R-003 (UNDOCUMENTED)');
   for (const result of [publish, useState, r001, lookup('0010#b3'), lookup('UpdateQueue#screenMatchesReference')]) {
     expect(result.filter(line => line.includes('This project assigns source tags and ruling categories')))
-      .toEqual([expect.stringContaining('independently of the React team (LLP 0003 B1, 0003#b1)')]);
+      .toEqual([expect.stringContaining('independently of the React team (LLP 0486 B1, 0486#b1)')]);
   }
   expect(publishText).toContain('Premises  llp/0010-update-queue.explainer.md#model');
   expect(publishText).toContain('Non-guarantees  Cannot detect a consumer model that silently omits Calculate or AcknowledgeNoops');
@@ -960,7 +981,7 @@ test('explain shows profile bounds, safety or progress, checked at bounds, sourc
 
 test('API and package summaries keep the boundaries of the checked profiles', async () => {
   const summary = key => lookup(key).join('\n');
-  expect(summary('react-native-renderer')).toMatch(/Paper.*LLP 0003/);
+  expect(summary('react-native-renderer')).toMatch(/Paper.*LLP 0486/);
   expect(summary('react')).toMatch(/core API map.*R-154.*R-346/);
   expect(summary('useId')).toContain('0433#b2, 0433#b3');
   expect(summary('useId')).toContain('pinned debug dispatcher');

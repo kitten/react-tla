@@ -603,7 +603,7 @@ The stand-alone zero-field record profile in
 `DispatchReady`, `MappedLaws`, `ScalarTerminal` and `SurplusRefines`
 with one record item and a bound of four calls. In this profile the
 terminal reads only the writer, and its returned record identity is
-distinct from the writer identity. [R-128](0004-conformance-and-verification.explainer.md#r-128)
+distinct from the writer identity. [R-128](0487-conformance-results.explainer.md#r-128)
 records the exact passing profile.
 
 **Boundary.** The reusable boundary is the sequence of **dispatched
@@ -2464,7 +2464,7 @@ separately ruled profiles.
 The surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage requirement is
 still unmet, with no qualified pass. No cutoff and no proof reuse claim. The wrapper
 shape uses LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the applicable decisions.
+[failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the applicable decisions.
 
 ## Verification and completion
 

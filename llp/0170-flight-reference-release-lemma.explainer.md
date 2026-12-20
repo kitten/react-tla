@@ -278,7 +278,7 @@ pnpm check --only FlightRefRelease \
   --only ref-release-no-empty-key-update
 ```
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 B3 is checked for the configured projection. B1 and P1–P5 supply
 source explanations and premises. B4 remains a proposed reduction. B5 stays open. No coverage unit closes.

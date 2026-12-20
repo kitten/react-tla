@@ -230,7 +230,7 @@ async function derive(write) {
   const table = /\| `react-tla\/contracts\/[\s\S]+?(?=\n\n)/;
   assert.match(read(skill), table);
   update(skill, read(skill).replace(table, () => consumerTable()));
-  const path = 'llp/0003-sources-and-rulings.explainer.md';
+  const path = 'llp/0486-ruling-catalogue.explainer.md';
   const links = 'llp/0481-model-links.guide.md';
   update(links, callerIndex(read(links)));
   const records = listRulings();

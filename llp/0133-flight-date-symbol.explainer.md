@@ -457,7 +457,7 @@ shared-shell family and supplies no general cutoff.
 
 R-092 applies standing ordinary-record projection to the scoped authored Date round trip. Surplus-read failure remains a
 counted FAIL with its exact allowance. All-order coverage is open without a qualified pass. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted failures.
+[failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the counted failures.
 
 The existing B5 ruling accepts the checked seam at the six exact B5
 profiles without closing the row by itself.
@@ -484,7 +484,7 @@ Run `pnpm check --only FlightNonfiniteDate --only FlightNonfiniteDate.alt`
 and the [Flight residual tests](0262-flight-transport-envelope.explainer.md#verification-and-completion)
 for B8. Each of the twelve observations per build and mode must conform
 to the TLA+ placement model. Replacing a nested null with a Date is
-rejected. The pin production observations ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/residuals-pin-production.ndjson`)
+rejected. The pin production observations ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/residuals-pin-production.ndjson`)
 include the marker, kind and time class.
 
 At bd1b10d8245d, `pnpm flight date-keys` checks eight deliveries under R-129. Merging two Dates, replacing the future timestamp, moving import 4 after its first use, changing a key or dropping an import fails the corresponding property.
@@ -500,7 +500,7 @@ pnpm check --only l4/flight-wire/FlightOrdinaryDateSymbol.cfg \
 
 The B5–B7 evidence reports give the witness and replay commands. The
 B6 and B7 public runners require the historical
-artifact manifest ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`)
+artifact manifest ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`)
 for React `f732f2ad70f3`. Evidence revision `d5a96215^`. The runners stop before capture if the repository pin and
 manifest disagree. Audit the cited React blobs and run static LLP
 reference and pairing checks on the scoped repository archive. The
@@ -536,7 +536,7 @@ or other transport is added.
 
 ### Evidence
 
-The replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/replay.mjs`) uses only
+The replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/replay.mjs`) uses only
 `renderToPipeableStream` and `createFromNodeStream` from the public
 webpack Node entry points. It holds authored epochs and fulfillments
 fixed, waits for successful producer completion, and gives the
@@ -545,8 +545,8 @@ default Node readable. It awaits delivery, the decoded root and all
 four designated Promise results. There is no alternate delivery or
 settlement schedule in this check.
 
-The pin ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`) and
-React 19.3.1 ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/release.json`) agree in production.
+The pin ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`) and
+React 19.3.1 ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/release.json`) agree in production.
 The results enumerate the authored and revived equality partitions
 independently of the epochs. Reusing one Date in two fields, two
 indices and two bare Promise results does not preserve its alias
@@ -576,7 +576,7 @@ SHA-256 `7ce2e6f6986c783ff469feb5aa827950ef88a1f0ad10aa8eed85a6b45bf427a6`.
 
 ## Sealed replays
 
-The manifest ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`) fixes React
+The manifest ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`) fixes React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, Node, platform and bundle
 hashes. The Date/symbol row, ordinary profiles and addressable and mixed
 collection readers compare it with the **proof checkout's** react.sha.
@@ -666,8 +666,8 @@ nor the model covers the full ordinary DAG row.
 
 ## Five ordinary profiles
 
-See the model ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-ordinary-profiles/check.mjs`)
-and sealed replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-ordinary-profiles/replay.mjs`).
+See the model ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-ordinary-profiles/check.mjs`)
+and sealed replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-ordinary-profiles/replay.mjs`).
 
 Let `d` be a valid unmodified native Date at epoch 253402300800000 (extended ISO year +010000), `e` a distinct Date at the same epoch, and `d1` a Date one millisecond later. Let `s = Symbol.for('sym-ordinary-λ')`, `t = Symbol.for('$Sline\n\ud800')` and `u = Symbol.for('react.transitional.element')`. All object own fields and array indices are in the displayed order.
 
@@ -687,14 +687,14 @@ The two ordinary sentinel placements were sent as authored values through `rende
 
 Everystate 0.4.7 exhausts 16,166 generated and 4,147 distinct states, depth 24, empty queue, and checks fair completion over the full graph without symmetry. Each nonstuttering action permanently consumes a finite obligation, so weak fairness on their disjunction suffices here. Deliberately false assertions reach the P-first split flush, the reverse H home, EOF before any demand, and a bare symbol result grant before EOF. Dropping the symbol charge, using epoch as Date allocation identity, swapping the registry key, dropping the sentinel, and removing progress fairness are all caught by their configured properties.
 
-The pinned public production replay checks exact bytes and all resolved artifact hashes against the matching manifest ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-ordinary-profiles/artifacts.json` for the current pin or `conformance/flight/flight-date-roundtrip/pin.json` for the archived build). On Node v24.22.3 it runs twelve writer schedules producing eleven distinct words. It samples each schedule with eager root/result subscriptions and one-byte chunks, and again with late subscriptions after one whole-word write and clean EOF. Eager reads assert grants at every complete row boundary, and both modes assert the concrete alias partition, epochs and kinds, ordered own keys and dense indices, registry values, and fulfillment through all designated positions. Native replay checks actual publication milestones and concrete identities, not model-internal steps. Byte partitioning is sampled here, not exhaustively integrated into this model.
+The pinned public production replay checks exact bytes and all resolved artifact hashes against the matching manifest ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-ordinary-profiles/artifacts.json` for the current pin or `conformance/flight/flight-date-roundtrip/pin.json` for the archived build). On Node v24.22.3 it runs twelve writer schedules producing eleven distinct words. It samples each schedule with eager root/result subscriptions and one-byte chunks, and again with late subscriptions after one whole-word write and clean EOF. Eager reads assert grants at every complete row boundary, and both modes assert the concrete alias partition, epochs and kinds, ordered own keys and dense indices, registry values, and fulfillment through all designated positions. Native replay checks actual publication milestones and concrete identities, not model-internal steps. Byte partitioning is sampled here, not exhaustively integrated into this model.
 
 Only the seven exact profiles are candidates for bounded producer evidence. This is neither a cutoff nor closure of the full matrix row. In particular, the batch excludes invalid Dates (B1's location-dependent conversion is not checked), other sentinel placements, nonregistry or local symbols, other layouts and larger DAGs, cross-feature composition, non-accepting writables outside the independent B5 evidence, abnormal termination and renderer observations. R-092's authored alias loss is unchanged.
 
 ## Shared shell measurements
 
-See the model ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-symbol-row/check.mjs`)
-and sealed replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-symbol-row/replay.mjs`).
+See the model ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-symbol-row/check.mjs`)
+and sealed replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-symbol-row/replay.mjs`).
 
 P and Q are distinct native Promises. The root starts with
 `[P, Q, P, Q]`. The two results have ordered sites `[s, H, H, d, t]`
@@ -740,7 +740,7 @@ and at row boundaries the eager route checks exactly which callbacks
 have run. All reads check native kind, epochs, the entire Date
 partition, registry values, own keys and repeated reference identity.
 Build stamps and all six resolved artifact hashes matched the
-R-092 manifest ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`).
+R-092 manifest ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`).
 
 B5 reran at 91,944 generated and 30,666 distinct states, with all
 24 native traces conforming. B6 reran at 16,166 generated and 4,147

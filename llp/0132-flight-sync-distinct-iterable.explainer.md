@@ -298,7 +298,7 @@ Finite verification records the six exact [B6 profiles](0131-flight-sync-self-it
 only. Both broader producer rows stay open.
 
 Surplus-read failure remains a counted FAIL with its exact allowance. All-order coverage is open without a
-qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the counted
+qualified pass. The [failure summary](0486-ruling-catalogue.explainer.md#verification-on-the-pin) records the counted
 failures.
 
 ## Verification and completion

@@ -159,7 +159,7 @@ NODE_ENV=production pnpm exec node kit/replay/core-api.mjs use-id main productio
 
 The selectors include six model mutants for family, prefix and occurrence
 changes, update instability and caller faults. With the
-[project setup](0001-project-setup.guide.md), replay Fizz Node into DOM
+[pinned build](0485-reading-evidence.guide.md#build-provenance), replay Fizz Node into DOM
 in `main` and `release`, `development` and `production` (matching
 `NODE_ENV`), using `mutation`. The two cases cover local occurrences and
 siblings, each followed by an ordinary update and a separate client mount

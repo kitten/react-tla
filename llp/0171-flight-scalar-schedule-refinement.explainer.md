@@ -337,7 +337,7 @@ Run:
 pnpm check --only FlightScalarSchedule --only FlightScalarSchedule.alt
 ```
 
-Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+Check the [property pairing](0485-reading-evidence.guide.md#pairing) at the cited revision.
 
 B2–B8 and B10 are checked at the configured sizes. B9 is an open
 size reduction. B1 and B11 are hand readings. No coverage unit closes.

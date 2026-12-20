@@ -553,11 +553,11 @@ Do not collapse extra commits to fit the word.
 ## Runtime observations
 
 Run `pnpm exec vitest run conformance/observations/lifetime-observations`. The
-capture ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/lifetime-observations/capture.mjs`) uses the mutation
+capture ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/observations/lifetime-observations/capture.mjs`) uses the mutation
 host, one retained root, and synchronous inputs followed by a drain.
 It loads the uninstrumented reconciler at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` or release 19.3.1 in each
-of development and production. The replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/lifetime-observations/observations.test.mjs`)
+of development and production. The replay ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/observations/lifetime-observations/observations.test.mjs`)
 requires a completed everystate trace for each recorded word. Each
 corruption must accept the same prefix and block the changed final step.
 

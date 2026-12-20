@@ -613,7 +613,7 @@ NeverDrained == value # <<1, 2>>
       ]);
       expect(requiredPremises[2]).toMatchObject({
         operator: 'Publish', modules: ['AppendQueue'], contracts: ['UpdateQueueEnvironment'],
-        rule: 'LLP 0002 Rule 3', ref: '0005#b6',
+        rule: 'LLP 0483 Rule 3', ref: '0005#b6',
       });
       const missing = consumerVerdict(options);
       expect(missing.verdict).toBe('failed');

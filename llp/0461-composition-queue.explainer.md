@@ -374,7 +374,7 @@ and the pending-commit restriction on prewarming. The synthetic pending
 commit and source suspension cases are selector controls. Sealed offer
 retention remains the model's host premise. The pinned development
 bundle supplies executable selector and entanglement results. See
-the probe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/joint-lanes/joint-lanes.test.mjs`).
+the probe ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/observations/joint-lanes/joint-lanes.test.mjs`).
 
 TLA tree/l1/concurrent-updates/QueueSearch.tla#PinnedLaneTurns
 TLA tree/l2/composition-queue/QueueComposition.tla#JointPinnedLaneTurns

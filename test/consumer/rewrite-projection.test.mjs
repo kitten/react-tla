@@ -49,8 +49,8 @@ describe('rewrite claim observation projection (LLP 0005 B6)', () => {
     const b6Links = [...b6.prose.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)].map(match => match[1]);
     expect(b6Links).toEqual([
       '0010-update-queue.explainer.md#b5-exhaustively-replay-bounded-sequences',
-      '0002-using-llp-in-react-tla.guide.md#compare-two-queue-adapters',
-      '0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue',
+      '0484-adapters-and-replay.guide.md#compare-two-queue-adapters',
+      '0484-adapters-and-replay.guide.md#adapt-a-sequential-queue',
     ]);
 
     for (const target of [...b2Links, ...b6Links]) {
@@ -72,8 +72,8 @@ describe('rewrite claim observation projection (LLP 0005 B6)', () => {
     expect(result.stdout).toContain('LLP 0005#b6');
     expect(result.stdout).toContain('llp/0005-composition-contracts.explainer.md');
     expect(result.stdout).toContain('llp/0010-update-queue.explainer.md#b5-exhaustively-replay-bounded-sequences');
-    expect(result.stdout).toContain('llp/0002-using-llp-in-react-tla.guide.md#compare-two-queue-adapters');
-    expect(result.stdout).toContain('llp/0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue');
+    expect(result.stdout).toContain('llp/0484-adapters-and-replay.guide.md#compare-two-queue-adapters');
+    expect(result.stdout).toContain('llp/0484-adapters-and-replay.guide.md#adapt-a-sequential-queue');
     expect(result.stdout).toContain('Prose-only: no configured property');
   });
 });

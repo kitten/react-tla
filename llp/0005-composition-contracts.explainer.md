@@ -94,14 +94,14 @@ and any fairness premise:
   sequence of published frames produced by a word, including every
   intermediate publication between inputs and before drain (as in
   [LLP 0010 B5](0010-update-queue.explainer.md#b5-exhaustively-replay-bounded-sequences)
-  and [LLP 0002](0002-using-llp-in-react-tla.guide.md#compare-two-queue-adapters)).
+  and [LLP 0484](0484-adapters-and-replay.guide.md#compare-two-queue-adapters)).
 - **Drained-value projection:** compares only the settled value published
   after queued work has drained, erasing intermediate frames that differ in
   batching, yielding, or preemption order.
 
 Agreement at the drained value does not imply frame-by-frame equivalence or
 refinement across intermediate observations. The bounded sequential-queue
-comparison in [LLP 0002](0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue)
+comparison in [LLP 0484](0484-adapters-and-replay.guide.md#adapt-a-sequential-queue)
 records a concrete projection dependence: 11 PASS and 13 FAIL across 24
 every-frame checks, but 22 PASS and 1 FAIL across 23 drained checks. An
 unqualified claim that a rewrite matches React is incomplete unless it
@@ -205,6 +205,6 @@ pnpm check --only QueueClassRefinement --only LaneSelection --only LaneSelection
   expiration retention. Equal-expiration tie order, delayed
   admission and the root-side flush window need separate evidence.
 
-[R-127](0004-conformance-and-verification.explainer.md#r-127) credits the exact passing profiles.
+[R-127](0487-conformance-results.explainer.md#r-127) credits the exact passing profiles.
 When importing a contract at new bounds, check the composed model at those
 bounds and record the caller premises used by the safety properties.

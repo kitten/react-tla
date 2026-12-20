@@ -88,7 +88,7 @@ NODE_ENV=development node kit/replay/core-api.mjs profiler main development muta
 
 The selectors include five model mutants for callback order, phase,
 timing and caller failures. With the
-[project setup](0001-project-setup.guide.md), replay `main` and `release`,
+[pinned build](0485-reading-evidence.guide.md#build-provenance), replay `main` and `release`,
 `development` and `production` (matching `NODE_ENV`), and
 `mutation` and `persistence`. The mock clock advances by one during
 render. The development fixture checks the published host value at

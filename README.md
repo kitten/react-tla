@@ -8,7 +8,7 @@ For public contracts, environments and joint profiles, see the
 example, follow [two subscribers to a settings store](llp/0329-library-selector-store.explainer.md).
 
 `react-tla` is an independent third-party model of React behaviour. Under
-[LLP 0003 B1](llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source),
+[LLP 0486 B1](llp/0486-ruling-catalogue.explainer.md#b1-grade-by-source),
 `COMMENTED`, `OBSERVED`, and `DERIVED` mismatches are not automatically React bugs;
 minimize and triage discrepancies by hand rather than auto-filing upstream.
 
@@ -54,13 +54,13 @@ callers. Internal profiles can be checked in place. Use the public catalogue
 when writing a caller.
 For interactions across models, [check a shared execution](llp/0482-integrating-models.guide.md) with `react-tla/integration`.
 
-The [rulings digest](llp/0003-sources-and-rulings.explainer.md#rulings-digest)
+The [rulings digest](llp/0486-ruling-catalogue.explainer.md#rulings-digest)
 links each finding to its evidence and lists the scope of the checked bounds.
 
 Read `Category` for the kind of finding, `Status` for its resolution and
 `Disposition` for the evidence and limits. A corrected model and an
 external finding can require different action from the reader.
-See the [status definitions](llp/0003-sources-and-rulings.explainer.md#resolution-status).
+See the [status definitions](llp/0486-ruling-catalogue.explainer.md#resolution-status).
 Use the conformance verdict to assess your own run.
 
 ## Pin the proofs
@@ -78,7 +78,7 @@ mapping as unmatched.
 
 For source checkout work use the
 `pnpm` version in [package.json](package.json) with the default isolated linker.
-[Everystate 0.4.13](llp/0478-checker-choice.explainer.md) runs the checks.
+[Everystate 0.4.13](llp/0487-conformance-results.explainer.md#checker-execution) runs the checks.
 Model checks through `checkModule`, including `replayStoreTrace`, use its
 native binary where supplied and WebAssembly otherwise. `replaySuspenseOutcomes`
 uses WebAssembly in a worker thread. The repository's Vitest runner
@@ -168,7 +168,7 @@ run. Details include exports and mapped rules. Contract operator results disting
 the operator's own source tag from the contract catalogue tag and include
 the signature, linked rulings and non-guarantees. This project assigns
 source tags and ruling categories independently of the React team
-([LLP 0003 B1](llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)).
+([LLP 0486 B1](llp/0486-ruling-catalogue.explainer.md#b1-grade-by-source)).
 
 A full conformance check ID shows the area, ID and run command followed by
 the owning rule's proof. Unknown keys exit 1 with suggestions on stderr.
@@ -458,7 +458,7 @@ can include allowed `FAIL` rows. The stderr summary and JSON
 `summary.allowedFailureClasses` show the ruling or LLP rule and witness
 counts by configuration for each class. See `summary.allowedWitnesses` for
 the total and `checks` for the evidence
-([LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)).
+([LLP 0487 B3](llp/0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report)).
 
 ## Contribute locally
 
@@ -468,7 +468,7 @@ In a source checkout, follow `AGENTS.md` for workspace setup, builds and evidenc
 
 Find an LLP by topic below or [trace its evidence](#proof-evidence).
 
-- [Setup and verification](#setup-and-verification)
+- [Model scope and evidence](#model-scope-and-evidence)
 - [Core reconciler](#core-reconciler)
 - [Renderer hosts, hydration and Fizz](#renderer-hosts-hydration-and-fizz)
 - [Flight foundations and wire](#flight-foundations-and-wire)
@@ -481,14 +481,13 @@ Find an LLP by topic below or [trace its evidence](#proof-evidence).
 - [Flight lone-surrogate behaviour](#flight-lone-surrogate-behaviour)
 - [DevTools and library contracts](#devtools-and-library-contracts)
 
-### Setup and verification
+### Model scope and evidence
 
-- [0000 · react-tla boundaries](llp/0000-boundaries.explainer.md)
-- [0001 · Source evidence and build provenance](llp/0001-project-setup.guide.md)
-- [0002 · Property pairing and ruling evidence](llp/0002-using-llp-in-react-tla.guide.md)
-- [0003 · Sources and rulings](llp/0003-sources-and-rulings.explainer.md)
-- [0004 · Conformance and verification](llp/0004-conformance-and-verification.explainer.md)
+- [0000 · React model boundaries](llp/0000-boundaries.explainer.md)
 - [0005 · Composition contracts](llp/0005-composition-contracts.explainer.md)
+- [0485 · Reading proof evidence](llp/0485-reading-evidence.guide.md)
+- [0486 · Interpreting source grades and rulings](llp/0486-ruling-catalogue.explainer.md)
+- [0487 · Reading conformance and model results](llp/0487-conformance-results.explainer.md)
 
 ### Core reconciler
 
@@ -823,7 +822,6 @@ for the caller assumptions and library examples.
 - [0475 · Work class, receipts and transition cohorts](llp/0475-composition-cohort.explainer.md)
 - [0476 · Composition coverage and strict checks](llp/0476-composition-coverage.guide.md)
 - [0477 · Commit errors and boundary recovery](llp/0477-commit-errors.explainer.md)
-- [0478 · Choosing a checker for the React corpus](llp/0478-checker-choice.explainer.md)
 - [0479 · What the historical checks establish](llp/0479-historical-limits.explainer.md)
 - [0480 · Projecting a private step or one shared publication](llp/0480-composition-proofs.explainer.md)
 - [0481 · Following the links between React models](llp/0481-model-links.guide.md)
@@ -840,7 +838,7 @@ gaps. Go straight to `react-tla explain react-devtools-core` or
 replay commands. Follow a proof key for the underlying rule.
 The [coverage gap inventory](tree/l5/api-coverage/coverage-gap-inventory.md)
 and [package map](tree/l5/api-coverage/react-package-coverage.md) supply these entries.
-See the [trace profiles](llp/0004-conformance-and-verification.explainer.md#trace-profiles)
+See the [trace profiles](llp/0487-conformance-results.explainer.md#trace-profiles)
 for DevTools and Flight replays.
 
 [Look up a proof](#find-a-proof) or find its `NNNN#bN` in the
@@ -860,8 +858,8 @@ For the three UpdateQueue profiles, the pin refresh counts supersede the baselin
 
 For a replay, use the arguments, checkout and pin in the owning LLP’s
 verification section. For a gate result, find the report (`conformance/reports` in the source checkout)
-for that React revision or release and build mode. See [LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report).
-Follow each R-number to the [rulings](llp/0003-sources-and-rulings.explainer.md#category-counts).
+for that React revision or release and build mode. See [LLP 0487 B3](llp/0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report).
+Follow each R-number to the [rulings](llp/0486-ruling-catalogue.explainer.md#category-counts).
 
 For renderer entry points, see the [renderer API map](tree/l5/api-coverage/renderer-api-coverage.md).
 
@@ -882,12 +880,12 @@ both revisions before carrying the result forward.
   record above. For a replay, check the [build prerequisites](#run-conformance)
   and the LLP’s verification section. An archived launcher may exist
   only at the cited commit.
-- **Investigate a disagreement.** Use [LLP 0003](llp/0003-sources-and-rulings.explainer.md#behaviour)
+- **Investigate a disagreement.** Use [LLP 0486](llp/0486-ruling-catalogue.explainer.md#behaviour)
   to interpret the source tag and trace the counterexample. In the
   [allow-list](conformance/allowed.public.json), look up a fixture by its
   full check ID. For a generated update-queue failure, look up each
   counterexample’s `ruling` and find its build and host in `scope`.
-  Follow the citation to the [ruling](llp/0003-sources-and-rulings.explainer.md#category-counts) or
+  Follow the citation to the [ruling](llp/0486-ruling-catalogue.explainer.md#category-counts) or
   exact rule, such as [0130#b8](llp/0130-flight-repeatable-iterator.explainer.md#b8).
-  [LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+  [LLP 0487 B3](llp/0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report)
   explains why the failure remains visible in a successful gate.
