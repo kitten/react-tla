@@ -233,23 +233,22 @@ The B5 map does not need `PBefore`, `Units`, `ChunkCount`, `SumBytes`,
 `Word` or `ChunkBytes`. It needs only the layout facts of B5, and those
 need an induction over items.
 
-**Proposed checked decomposition.** This LLP does not make it.
+**Proposed decomposition.** This decomposition remains unproved.
 
-1. Move the recursion-free part of `FlightYieldJobs` (`IsRec`, `P`,
-   `Row` and the constant assumptions) into its own module with no
+1. A separate module would contain the recursion-free part of `FlightYieldJobs`
+   (`IsRec`, `P`, `Row` and the constant assumptions), with no
    `RECURSIVE` declaration.
-2. Give the producer of each composition the job ordinal and the
+2. The producer of each composition would carry the job ordinal and the
    position inside the block as state, as the job steps `Yield` and
    `Return` of `FlightYieldCertificate` already do, in a module with
    no `FiniteSets` and no `RECURSIVE` declaration. Then the layout
-   facts of B5 become a step invariant, proved by PTL step induction
+   facts of B5 would become a step invariant, proved by PTL step induction
    as in B2, with no induction over items.
-3. Prove that each push of that module is one step of B1, and keep the
-   live `EStart` layout equal to it by a bounded check, or prove the
-   equality by induction. LLP 0179 B2 uses an induction rule of the port.
+3. Each push of that module would need a proof that it is one step of B1. The
+   live `EStart` layout must equal the module’s layout, under a bounded
+   check or by induction. LLP 0179 B2 uses an induction rule of the port.
 
-The read order of B5 needs its own decomposition. It is not addressed
-here.
+The read order of B5 remains a separate decomposition obligation.
 
 ### B7: What the proof carries and its limits
 
@@ -268,7 +267,7 @@ Finite verification credit follows for the general producer or that instantiatio
 - No source transfer for the producer or the client.
 - No liveness, completion, delivery, EOF, error case or other
   configuration.
-- No cutoff and no a pass for all arrival orders.
+- No cutoff and no pass for all arrival orders.
 
 <a id="b8"></a>
 ### B8: Link a captured queue to FIFO replay

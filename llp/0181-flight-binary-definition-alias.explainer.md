@@ -180,9 +180,9 @@ pnpm --config.verify-deps-before-run=false --offline check \
 pnpm flight binary-definition-source --mode production -- <local-.react-dir> <everystate>
 ```
 
-On native everystate 0.4.7 both exhaustive searches finished in under a
-second with 40,928 generated and 1,360 distinct states, depth 9 and an
-empty queue. Final liveness completed within that time. All seventeen
+On native everystate 0.4.7 both exhaustive searches finished with
+40,928 generated and 1,360 distinct states, depth 9 and an
+empty queue. Final liveness completed. All seventeen
 mutants failed at their expected property. Coverage (distinct : generated)
 was Init 4 : 4, Emit 16 : 716, Receive 632 : 39,492,
 DemandRoot 652 : 656, DemandAlias 44 : 48, Close 12 : 12.

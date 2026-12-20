@@ -33,7 +33,7 @@ Keep three results apart:
   and other kinds are not related to the source by this LLP.
 
 This LLP does not close a producer row or an iterator cell. It does not
-give all-order coverage coverage or a whole-source refinement. Status is Draft.
+give all-order coverage or a whole-source refinement. Status is Draft.
 
 ## Behaviour
 
@@ -293,7 +293,7 @@ Mutants, each caught by `CallerRefines`:
 
 ## Rulings
 
-None. This LLP uses cutoff argument, all-order coverage and executable verification as ruled.
+The existing rules for cutoff argument, all-order coverage and executable verification apply. This LLP adds no ruling.
 
 ## Verification and completion
 

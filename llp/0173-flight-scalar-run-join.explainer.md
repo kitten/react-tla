@@ -627,7 +627,7 @@ under B2, B3 and B10 to the LLP 0165 response. B6 checks
 results, `WaitCovered` and `WakeExact` for the runs of H, with the Node
 latch. B11 checks `WaitCovered`, `WakeExact`, `ReleaseExact` and
 `RunAgrees` in the configured four-field profile.
-This is not a transfer of all-order coverage coverage. It does not hold for any input
+This is not a transfer of all-order coverage. It does not hold for any input
 outside the checked profiles.
 
 ## Sources
@@ -722,8 +722,8 @@ properties. Its alternate configuration is the B11 check: `NF = 4`,
 `Pool = {c1, c2, c3}`, the safety properties `WaitCovered`,
 `WakeExact`, `ReleaseExact`, `RunAgrees`, `NodeCapacity`, `WireAgrees`
 and `StepPremises`, with no fairness. It reports 871,620 distinct
-states at depth 135, in about 90 s with four workers. The two shared
-edits keep the earlier checks:
+states at depth 135 with four workers.
+
 `FlightScalarCallerCompose` takes `NF` and `NP` as constants, set to 1
 in its configuration and in `FlightScalarRunJoin`, and
 `FlightScalarSchedule` admits `NP = 0`.
@@ -753,7 +753,7 @@ Mutants of `FlightScalarRunWake`, each caught by the property named:
 
 ## Rulings
 
-None. This LLP uses cutoff argument, all-order coverage and executable verification as ruled.
+The existing rules for cutoff argument, all-order coverage and executable verification apply. This LLP adds no ruling.
 
 ## Verification and completion
 

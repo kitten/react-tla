@@ -147,8 +147,8 @@ A failed proof shows only that the proof uses the edited text.
 
 Prose-only.
 
-**Cutoff status.** B2 records historical TLAPS evidence. A cutoff argument
-cutoff for model checking the live layout at every size remains open.
+**Cutoff status.** B2 records historical TLAPS evidence. A cutoff
+argument for model checking the live layout at every size remains open.
 
 **What an item-removing projection cannot keep.** A finite check of the
 live layout would need a projection that removes items. Such a projection
@@ -190,7 +190,7 @@ R-109 covers the configured profiles. The general instance remains open.
   link to the abstract producer of LLP 0178.
 - No read order of the transport and decoder, and no source closure.
 - No proof of the local `ELast` and `ItemOf` of `FlightPublicationBlocks`.
-- No cutoff and no a pass for all arrival orders.
+- No cutoff and no pass for all arrival orders.
 
 <a id="b7"></a>
 ### B7: Compare submitted entries with the live layout operators

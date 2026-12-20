@@ -202,7 +202,7 @@ only the named data:
 ## Rulings
 
 All-order coverage has no qualified pass, and this LLP
-gives no cutoff for it. the surplus-read and late-pipe failures each remain one exact counted
+gives no cutoff for it. The surplus-read and late-pipe failures each remain one exact counted
 FAIL. The model bounds and profiles are in the configs only (explicit configuration).
 
 ## Verification and completion

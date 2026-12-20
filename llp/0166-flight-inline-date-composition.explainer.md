@@ -16,7 +16,7 @@ with a finite step check and a proposed extension in B3.
 
 The source correspondence is the audited LLP 0158 B15 at `c63ffa9`, at
 React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. B33 at `84657b6` is
-not used as evidence. This LLP gives no all-order coverage coverage, no qualified pass,
+not used as evidence. This LLP gives no all-order coverage, no qualified pass,
 no claim for all arrival orders and no gate result. It does not claim
 that counters or queues are disjoint across owners. It does not claim
 that steps of different owners commute.
@@ -398,7 +398,7 @@ for one class, and B4 is a regression.
 ## Rulings
 
 B8 records the local Checked bounds for delivery and drain.
-Decoded convergence-late-pipe failure and R-088 are unchanged. the surplus-read and late-pipe failures remain the two exact
+Decoded convergence-late-pipe failure and R-088 are unchanged. The surplus-read and late-pipe failures remain the two exact
 counted failures.
 
 ## Verification and completion
@@ -485,7 +485,7 @@ runtime, failure, security or malformed-input case.
 | `FlightInlineDateDelivery.alt.cfg` | 58,581 / 20,660 | 43 | Safety and fair drain pass |
 
 Both configurations exhausted the queue on everystate 0.4.7 with
-`-workers auto -coverage 1` and took under a second each. Both retain
+`-workers auto -coverage 1`. Both retain
 all five service checks, with no symmetry. The profile alternates item
 count and slot count, not window count. Coverage counts below are
 distinct / generated, as printed by the checker.

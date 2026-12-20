@@ -520,8 +520,8 @@ keeps states with `next > 3` or more than one item per stream out
 of the search queue. Everystate 0.4.7 checks invariants on those
 successors before applying the queue limit, so steps advancing the
 counter past 3 or adding a second item are still checked. The check
-has 147,354 distinct states and 1,149,762 generated states, and runs
-in about 15 seconds on Everystate 0.4.7. A looser
+has 147,354 distinct states and 1,149,762 generated states on
+Everystate 0.4.7. A looser
 bound that also expanded the successors did not finish in 180 s, and
 was not needed by B4.
 
@@ -557,7 +557,7 @@ counts. The standard checker verifies the named controls at count two:
 ## Rulings
 
 Pinned React build–source correspondence are unchanged. Cutoff argument governs B4. Historical proof policy is not used. No decoded convergence lift is
-made. the surplus-read and late-pipe failures stay the two counted failures.
+made. The surplus-read and late-pipe failures stay the two counted failures.
 
 ### Checked-bound ruling for B8
 
@@ -593,7 +593,7 @@ pnpm --config.verify-deps-before-run=false --offline check llp-refs
 pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
-The first command runs the model and the nine mutants in about 20 s.
+The first command runs the model and the nine mutants.
 It is a partial check, not a `pnpm check` pass. Completion of the
 matrix premise needs a checked link from the JavaScript to the
 operators, the other configurations of B6, and the success and
@@ -620,8 +620,8 @@ pnpm --config.verify-deps-before-run=false --offline check \
 pnpm flight empty-demand-source --mode production -- <local-.react-dir> <everystate>
 ```
 
-Each run exhausted its queue, including final liveness, in under a
-second per configuration. The one-item graph had 236 generated, 51
+Each run exhausted its queue and completed final liveness.
+The one-item graph had 236 generated, 51
 distinct, depth 6. The two-item graph had 872 generated, 132 distinct,
 depth 8. Coverage below is everystate distinct : generated per action.
 No action in either scope was unreachable.

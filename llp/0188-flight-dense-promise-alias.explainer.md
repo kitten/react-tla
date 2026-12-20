@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-Close the producer and demanded observation for the bounded finite profile
+Close the producer and demanded observation for the bounded profile
 of [LLP 0112 B8](0112-flight-ordinary-end-to-end.explainer.md#b8-reusing-one-ordinary-promise-records-an-undeclared-ledger-edge).
 This is the matrix row immediately after R-088, not an extension of
 R-088's renderer result or a proof of active ledger capture.
@@ -164,7 +164,7 @@ pnpm --offline --config.verify-deps-before-run=false check pairing
 ```
 
 Both safety and liveness exhausted 3,772 generated and 414 distinct
-states, depth 17. Each finished in under one second. Reported
+states, depth 17. Reported
 distinct/generated action coverage, aggregating indexed actions as
 reported by the engine:
 

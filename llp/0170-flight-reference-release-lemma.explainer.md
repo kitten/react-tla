@@ -28,7 +28,7 @@ Keep three results apart:
   related to the source by this LLP.
 
 This LLP does not close a coverage unit, a producer row or an iterator
-cell. It does not give all-order coverage coverage. It adds no per-family claim. Status
+cell. It does not give all-order coverage. It adds no per-family claim. Status
 is Draft.
 
 ## Behaviour
@@ -211,7 +211,7 @@ through `beginRow` and `endRow`.
   DEV branch are out of scope.
 - **Composition.** This LLP does not relate the release to the
   abstract models of wire, to the renderer, or to any arrival order.
-  It is not all-order coverage coverage.
+  It is not all-order coverage.
 
 ## Boundary contract
 
@@ -264,7 +264,7 @@ Mutants, each caught by `RefReleaseLemma`:
 
 ## Rulings
 
-None. This LLP uses cutoff argument and all-order coverage as ruled.
+The existing rules for cutoff argument and all-order coverage apply. This LLP adds no ruling.
 
 ## Verification and completion
 

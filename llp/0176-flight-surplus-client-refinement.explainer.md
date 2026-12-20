@@ -201,7 +201,7 @@ and the stronger goal `[](SNP!ProvedLaws /\ qwi = 0)`.
   client is the prose of LLP 0155 B2–B7.
 - No liveness, completion, delivery, callback order, EOF, `then` with
   only a reject function, or error case.
-- No cutoff and no a pass for all arrival orders.
+- No cutoff and no pass for all arrival orders.
 
 ### B6: The layout entry word satisfies the producer certificate
 
@@ -446,11 +446,10 @@ also the framing predicates, the transport steps and the goal. A
 changed pin stops the run before any proof.
 
 The live module does not take these operators by `INSTANCE`, as
-`FlightRecordReturnDemand` does in B6. That edit changes every model
-that extends `FlightIteratorHintsFlush`: seven shell check scripts and
-their models and mutants. Some of those take 5 to 10 minutes, and some
-give no verdict at that limit (the everystate runner evaluation). This
-LLP does not make that edit.
+`FlightRecordReturnDemand` does in B6. The distinction affects every model
+that extends `FlightIteratorHintsFlush`, including the models and mutants
+covered by seven shell check scripts. The everystate runner evaluation left some checks
+inconclusive at its limits of 5 to 10 minutes.
 
 **The transport step premise.** `FlightEntryTransportLive` extends the
 live module. With `NSub`, the number of regular entries in
@@ -481,7 +480,7 @@ read (alternate); a hint read that appends to `dec` (`Transport`).
   `Spec`. For a composition, `NReg = Done` is its assumption
   `NReg = QNReg`, a hand step. The live row hypotheses of B6 are still
   by hand.
-- No source transfer, no a pass for all arrival orders and no cutoff.
+- No source transfer, no pass for all arrival orders and no cutoff.
 
 **Finite pressure handoff probe.** The R-110 primary configuration
 models publication at the flush handoff and lets the client read a
@@ -603,7 +602,7 @@ the edited text.
   `FlightRecordReturnDemand` implies `Init`, and each step of `DNext` is
   a `Next` step or keeps `vars`. So each step meets `[Next]_vars`.
 - The core covers `Spec`, not `FairSpec`.
-- No source transfer, no a pass for all arrival orders and no cutoff.
+- No source transfer, no pass for all arrival orders and no cutoff.
 
 ### B9: Historical check of the live-count transport relation
 
@@ -726,7 +725,7 @@ the use of `LiveBinding`, shift the count, or require singleton units.
   The row premises are false for the record writer with `RetP = 0`.
 - `TextBinding` does not check the record surplus client's `CSpec`.
 - The core covers `Spec`, not `FairSpec`. B9 gives no liveness.
-- No source transfer, no a pass for all arrival orders and no cutoff. The two
+- No source transfer, no pass for all arrival orders and no cutoff. The two
   finite profiles of B7 are regression checks, not a cutoff.
 
 ### B10: Record widths and the writer row ID of the live jobs
@@ -835,7 +834,7 @@ selection. Their models are checked above, and the agreement of
 - `FlightReturnDemand`, `FlightReturnCertificate` and
   `FlightRecordReturnCertificate` also define `U == 2 + PTotal`. Only
   the definition in `FlightRecordReturnDemand` is pinned.
-- No source transfer, no a pass for all arrival orders and no cutoff.
+- No source transfer, no pass for all arrival orders and no cutoff.
 
 ### B11: From the audited text prefix to the live surplus client
 
@@ -869,7 +868,7 @@ on the behavior. The historical `TextClientLaws` run used the client refinement 
 The symbolic run is historical. No cutoff establishes the arbitrary-size text transfer. The two finite text configurations and
 their controls are regressions. This proof does not show that any
 schedule or witness is reachable, that React supplies the model
-behaviors, or that they complete fairly. It gives no a pass for all arrival orders.
+behaviors, or that they complete fairly. It gives no pass for all arrival orders.
 
 ### B12: The live plain return has certified prefixes
 
@@ -903,8 +902,8 @@ as the submitted word.
 certificate and its post-state prefix to derive `WordNext` when a
 live read appends a decoded row. The pinned read gate supplies
 `Idle`. The archived `PlainClientLaws` run applied B5 to target `SC!SN!Spec` and the ten B13 mapped safety laws, with the live plain hypotheses including `Want = 0`. This does not include `ExcludeWitness` or prove
-symbolic reachability, source transfer, completion, liveness, a cutoff argument
-cutoff or a pass for all arrival orders.
+symbolic reachability, source transfer, completion, liveness, a cutoff
+argument or a pass for all arrival orders.
 
 <a id="b13"></a>
 ### B13: Compare controller observations at each dispatch and read
@@ -972,7 +971,7 @@ and B9 for the distinct B12 claims.
 
 ## Rulings
 
-No ruling is added or changed. No cutoff and no a pass for all arrival orders.
+No ruling is added or changed. No cutoff and no pass for all arrival orders.
 
 ## Verification and completion
 
@@ -1010,36 +1009,36 @@ pnpm --offline check:proofs --jobs 6 --only FlightItemLayoutProof \
    pass with the named `IsItemRow` test.
 4. **Laws on the image.** The historical proof run discharged the 11
    obligations of `ClientLaws` of B5, and its four controls fail. On
-   2026-12-10, tla-ts 0.0.20 and 0.0.10 each took about 6 seconds for the
-   five items with `--jobs 4`.
+   2026-12-10, the five-item runs used tla-ts 0.0.20 and 0.0.10
+   with `--jobs 4`.
 5. **Layout entry word.** The historical proof run discharged the 443
    obligations of `FlightSurplusLayoutWordProof` of B6, and its nine
-   mutants fail. On 2026-12-10, tla-ts 0.0.20 and 0.0.10 each took
-   about 84 seconds for the ten items with `--jobs 4`.
+   mutants fail. On 2026-12-10, the ten-item runs used tla-ts 0.0.20
+   and 0.0.10 with `--jobs 4`.
 6. **Live row link.** The historical proof run discharged the 72 obligations of
    `FlightSurplusLiveRowProof` of B6, and its eight mutants fail. On
-   2026-12-10, tla-ts 0.0.20 took about 53 seconds for the nine items
+   2026-12-10, the nine-item run used tla-ts 0.0.20
    with `--jobs 4`. The finite checks of the live module did not change:
    the quick record and text sections of
    `pnpm flight record-return` (99 and 56 cases) and the 12 models
    and 61 mutants of `pnpm check` that depend on
    `FlightRecordReturnDemand` gave the same verdicts and state counts as
-   at the base commit. The deep cases were not run. With the tables,
-   the quick record section took 61 seconds, not 116 seconds, and the
-   `FlightSurplusRecordReturn` model took 4 seconds, not 18 seconds.
+   at the base commit. The deep cases were not run. The quick record
+   section and the `FlightSurplusRecordReturn` model used the tables.
+
 7. **Read order.** The historical proof run discharged the 472 obligations of
    `FlightEntryTransportProof` of B7, and its nine mutants fail. On
-   2026-12-10, tla-ts 0.0.20 took about 52 seconds for the ten items
+   2026-12-10, the ten-item run used tla-ts 0.0.20
    with `--jobs 4`. `pnpm check` passes the two configurations of
    `FlightEntryTransportLive` (795 and 145 distinct states) and its
-   four mutants, in about one second. The live modules did not change,
+   four mutants. The live modules did not change,
    so their finite checks were not run again.
 8. **Join and bound.** The historical proof run discharged the 236 obligations
    of `FlightSubmittedBoundProof` and the 96 obligations of
    `FlightSurplusDispatchBridgeProof` of B8, and their 19 mutants fail.
-   On 2026-12-10, tla-ts 0.0.20 took about 19 seconds for the nine bound
-   items with `--jobs 4`, and about 116 seconds for the twelve bridge
-   items with `--jobs 2`. Each item took less than one minute. A run
+   On 2026-12-10, tla-ts 0.0.20 ran nine bound items with `--jobs 4`
+   and twelve bridge items with `--jobs 2`.
+   A run
    with an edited live paragraph, an edited core paragraph, or an
    indented line after a pinned paragraph stopped before any proof. The
    live modules did not change, so their finite checks were not run
@@ -1047,10 +1046,9 @@ pnpm --offline check:proofs --jobs 6 --only FlightItemLayoutProof \
 9. **Live binding.** The historical proof run discharged the 516 obligations
    of `FlightTransportBindingProof` and the 14 obligations of
    `FlightSurplusLiveJoinProof` of B9, and their 17 mutants fail.
-   On 2026-12-10, tla-ts 0.0.20 took about 152 seconds for the 14
-   binding items and about 17 seconds for the five join items, each with
-   `--jobs 1`. One binding mutant alone took about 7 seconds. A full
-   proof run of 123 items took about 527 seconds with
+   On 2026-12-10, tla-ts 0.0.20 ran the 14 binding items and the five
+   join items, both with `--jobs 1`. A binding mutant also ran alone.
+   A full proof run covered 123 items with
    `--jobs 4`. A run with an edited live `RIds`, `NSub`, `Transport` or
    `TransportSteps` stopped before any proof. The live modules did not
    change in that check. The archived text projection run discharged 19 obligations and detected its eight proof controls on tla-ts 0.0.20. Both existing
@@ -1058,32 +1056,30 @@ pnpm --offline check:proofs --jobs 6 --only FlightItemLayoutProof \
    model controls are caught. These profiles are regression checks.
 10. **Live jobs.** The historical proof run discharged the 154 obligations of
     `FlightYieldJobsProof` of B10, and its 11 mutants fail. On
-    2026-12-10, tla-ts 0.0.20 took about 34 seconds for the 12 items
+    2026-12-10, the 12-item run used tla-ts 0.0.20
     with `--jobs 4`. A run with an edited live `U`, an extra assumption on its own line,
     or a continued assumption of `FlightYieldJobs` stopped before any
-    proof. The 373 profiles of the agreement of `PBefore` took about 33
-    seconds on everystate 0.4.7. The batches of `pnpm check` took
-    between 3 and 313 seconds for each side. The three deep
-    `split-ind` mutants of the induction batch took 128 to 288 seconds
-    each, on each side. The quick record and text sections took 55 and
-    33 seconds, against 61 and 34 seconds at the base commit. The
-    unverified runs are listed in B10.
+    proof. Everystate 0.4.7 ran the 373 profiles for agreement of
+    `PBefore`. The `pnpm check` batches ran on each side, including
+    the three deep `split-ind` mutants of the induction batch. The
+    quick record and text sections also ran at the base commit for
+    comparison. See B10 for the unverified runs.
 11. **Text client transfer.** The historical tla-ts 0.0.20 run discharged all 140 obligations
-    and rejected the five proof controls in 55 seconds with `--jobs 3`.
+    and rejected the five proof controls with `--jobs 3`.
     The controls remove the certificate use, the post-prefix, the idle
     gate, the audited join and B5, respectively. The two existing text
-    profiles passed in 4.2 and 11.2 seconds, and all 12 selected model
+    profiles passed, and all 12 selected model
     controls were caught.
 12. **Open.** The corresponding links from `FlightReturnDemand` and
     `FlightPublicationBlocks` to the client premise are outside B11.
     The other live row hypotheses and source transfer remain open.
 13. **Plain authored word.** The historical tla-ts 0.0.20 audit discharged all
     94 obligations in `FlightSurplusPlainRowProof` and rejected all five
-    controls in about 100 seconds. It does not replace a full dependency
+    controls. It does not replace a full dependency
     proof run.
 14. **No-writer authored word.** The historical tla-ts 0.0.20 audit discharged
     all 130 obligations in `FlightSurplusNoWriterRowProof` and rejected
-    all eight controls in about 135 seconds. The unchanged publication
+    all eight controls. The unchanged publication
     model passed on everystate 0.4.7 with 4,248 distinct states.
 15. **Plain composition.** The historical tla-ts 0.0.20 audit discharged all
     254 obligations in `FlightSurplusPlainCompositionProof`, with no

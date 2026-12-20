@@ -336,7 +336,7 @@ change only the live operators:
 ## Rulings
 
 Pinned React build–source correspondence are unchanged. Cutoff argument governs B4. Historical proof policy is not used. No decoded convergence lift is
-made. the surplus-read and late-pipe failures stay the two counted failures.
+made. The surplus-read and late-pipe failures stay the two counted failures.
 
 ## Verification and completion
 

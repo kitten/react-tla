@@ -327,7 +327,7 @@ status test.
 
 ## Rulings
 
-None. This LLP uses cutoff argument, all-order coverage and executable verification as ruled.
+The existing rules for cutoff argument, all-order coverage and executable verification apply. This LLP adds no ruling.
 
 ## Verification and completion
 

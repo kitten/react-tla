@@ -38,7 +38,7 @@ Keep three results apart:
   related to the source by this LLP.
 
 This LLP does not close a coverage unit, a producer row or an iterator
-cell. It does not give all-order coverage coverage or a whole-source refinement. Status
+cell. It does not give all-order coverage or a whole-source refinement. Status
 is Draft.
 
 ## Behaviour
@@ -322,7 +322,7 @@ Mutants, each caught by `DecodeRefines` unless named:
 
 ## Rulings
 
-None. This LLP uses cutoff argument and all-order coverage as ruled.
+The existing rules for cutoff argument and all-order coverage apply. This LLP adds no ruling.
 
 ## Verification and completion
 
