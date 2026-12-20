@@ -173,6 +173,37 @@ test('the direct dependency inventory follows the installed and workspace manife
   }
 });
 
+test('the installed interface includes the named APIs, model assets and evidence', () => {
+  const manifest = JSON.parse(read(new URL('../../package.json', import.meta.url)));
+  const typed = [
+    '.', './loader', './checker', './integration', './models', './specs', './mutants',
+    './public-contracts', './explain', './host-replay', './gate', './run', './report', './adapter-protocol',
+  ];
+  for (const name of typed) {
+    expect(manifest.exports[name], name).toMatchObject({
+      types: expect.stringMatching(/\.d\.ts$/), default: expect.stringMatching(/\.mjs$/),
+    });
+  }
+  const contracts = [
+    'activity', 'child-reconcile', 'children', 'commit-phase', 'context-propagation', 'context',
+    'dom-dispatch', 'dom-event-priority', 'dom-host', 'effects-refs', 'effects', 'error-boundaries',
+    'external-store', 'external-stores', 'fabric-surface', 'fizz-stream', 'flight-transport', 'hydration',
+    'memo', 'reconciler', 'refs', 'render-commit', 'render-phase', 'strict-mode', 'suspense-transitions',
+    'suspense', 'transitions', 'update-queue', 'use-reducer',
+  ];
+  const environments = [
+    'action-queue', 'cache-observation', 'commit-observation', 'external-store', 'hook-observation',
+    'lifetime', 'resource-attempt', 'root', 'scheduler', 'store-attempt', 'store-boundary',
+    'suspense-transitions', 'suspense', 'transition-schedule', 'update-queue-class-selection', 'update-queue',
+  ];
+  expect(Object.keys(manifest.exports)).toEqual(expect.arrayContaining([
+    ...contracts.map(name => `./contracts/${name}.tla`),
+    ...environments.map(name => `./environments/${name}.tla`),
+    './adapter-protocol.schema.json', './allowed.json', './contract-catalogue.json', './SKILL.md',
+    './tree/*', './package.json',
+  ]));
+});
+
 test('loads the documented archive and semantic exports with the runtime dependencies', () => {
   const pkg = join(root, 'node_modules/react-tla');
   const copy = path => cpSync(new URL('../../' + path, import.meta.url), join(pkg, path), {
@@ -462,6 +493,11 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
 
   const help = execBin(['--help']);
   expect(help.status, help.stderr).toBe(0);
+  for (const command of ['find', 'explain', 'check', 'conformance', 'compare-flight']) {
+    const result = execBin([command, '--help']);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('react-tla ' + command);
+  }
   const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));
   if (typescript === '6.0.3') {
     const { proofLookup } = await import(join(installedRoot, 'scripts/reference/explain.mjs'));
@@ -793,6 +829,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   // Exercise the isolated install before any caller-provided Flight dependencies.
   for (const [path, args] of [
     ['tree/l0/external-store/server-snapshot.mjs', ['release', 'production']],
+    ['scripts/check-rewrite.mjs', []],
+    ['scripts/store-registration.mjs', ['release']],
     ['scripts/check-store-consumer.mjs', []],
     ['scripts/group-evidence.mjs', []],
     ['scripts/check-joint-consumer.mjs', []],
@@ -818,6 +856,10 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     cwd: consumer, encoding: 'utf8', timeout: 60_000,
   });
   expect(flight.status, flight.stderr).toBe(0);
+  const retained = spawnSync(process.execPath, [join(installedRoot, 'scripts/flight/object-streams/retained-view.mjs'), 'release'], {
+    cwd: consumer, env: {...process.env, NODE_ENV: 'production'}, encoding: 'utf8', timeout: 30_000,
+  });
+  expect(retained.status, retained.stderr).toBe(0);
   const comparison = execBin(['compare-flight', join(repoRoot, '.react')]);
   expect(comparison.status, comparison.stderr).toBe(0);
   const { pin, reports } = JSON.parse(comparison.stdout);
