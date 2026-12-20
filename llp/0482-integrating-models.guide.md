@@ -428,6 +428,10 @@ claim for behaviors the caller omitted.
 
 ## Comparing smaller searches in the checkout
 
+The checkout benchmark measures search size and runtime. Focused tests
+check that the smaller searches preserve the reference verdicts and
+still detect the declared faults.
+
 The checkout compares the public default against a direct reference and
 other variants on the same built product. The following measurements
 isolate the cost of combining the checks and adding a view.

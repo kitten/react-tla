@@ -4,11 +4,12 @@ import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { auditPublicBoundary, checkPublicBoundary, contracts, environments } from '../../src/contracts/public-contracts.mjs';
 import { listRulings, proofLookup } from '../../src/reference/lookup/explain.mjs';
 import { checkPairing } from '../../src/reference/verification/pairing.mjs';
 import { ledgers, loadLLPs } from '../../src/reference/verification/llps.mjs';
+import * as specs from '../../src/checker/specs.mjs';
 import { configuredSpecs, moduleIndex, moduleImports, read, readConfig } from '../../src/checker/specs.mjs';
 
 // All cases in this file read the same immutable checkout.
@@ -420,6 +421,26 @@ test('explain separates bare file and archive citations from commands', async ()
   expect(cited('0102#b8', 'LLP command')).toContain('pnpm exec sh scripts/model/controls/check-ordered-sequence.sh');
   expect(cited('0149#b14', 'Historical script').match(/Flight case: /g)).toHaveLength(4);
   expect(cited('0149#b14', 'LLP command')).not.toMatch(/check-flight-|publication-block\.sh/);
+});
+
+test('a focused control without manual configs leaves the LLP recipe as the fallback', async () => {
+  const original = specs.read;
+  const readFile = vi.spyOn(specs, 'read').mockImplementation(file => {
+    if (!file.endsWith('/models/data/controls.json')) return original(file);
+    const controls = JSON.parse(original(file));
+    delete controls['scripts/model/controls/check-ordered-sequence.sh'];
+    return JSON.stringify(controls);
+  });
+  try {
+    const explain = await proofLookup();
+    const result = explain('OrderedSequence#OrdinalPrefix');
+    expect(result).toContain('    Recipe  see LLP Verification and completion');
+    expect(result.join('\n')).not.toContain('Launcher  pnpm exec sh scripts/model/controls/check-ordered-sequence.sh');
+    expect(explain('ScheduleReductionContract#LocalDiamond').join('\n'))
+      .toContain('Launcher  pnpm exec sh scripts/model/controls/check-schedule-reduction.sh');
+  } finally {
+    readFile.mockRestore();
+  }
 });
 
 test('explain follows the focused zero profiles to their own shell recipes', async () => {

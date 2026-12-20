@@ -135,6 +135,10 @@ The applicable leaf scope is recorded in [Activity](0022-activity.explainer.md),
 
 ## Verification and completion
 
+The bound table records the four successful visibility and follow-up
+profiles below. The negative controls check that each profile detects
+its declared fault and are counted separately.
+
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"

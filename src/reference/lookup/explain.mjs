@@ -973,7 +973,7 @@ function manualLaunchers(focused) {
   const routes = new Map(), models = new Map();
   const controls = JSON.parse(read(join(root, 'src/models/data/controls.json')));
   for (const [file, commands] of focused) {
-    for (const cfg of controls[file]) {
+    for (const cfg of controls[file] ?? []) {
       for (const command of commands) append(routes, cfg, command);
     }
   }

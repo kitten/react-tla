@@ -589,6 +589,10 @@ extend the profile bounds or cover arbitrary JSX transformations.
 
 ## Verification and completion
 
+The bound ledger ties each child-path and ref-lifetime configuration
+to its generated and distinct state counts. Each negative control names
+the property it must violate.
+
 Run the models and their declared controls together:
 
 ```sh
