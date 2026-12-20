@@ -33,7 +33,8 @@ stamps. The harness resolves release pins separately from
 
 See [runtime and peer requirements](0483-library-verification.guide.md#installed-dependencies).
 
-For Flight, `react-tla explain late-pipe-witness` identifies the inputs
+For Flight, `react-tla explain build` identifies the build used by the
+checkout launcher. `react-tla explain late-pipe-witness` identifies the inputs
 for the late-pipe observation and `react-tla explain render-service`
 identifies the renderer inputs. Use `react-tla explain flight/pin-refresh`
 for the pin comparison. Live pin replays require matching build artifacts.
@@ -47,7 +48,7 @@ without a TLA property says `prose-only`. Checked backwards invariants also
 pair the LLP's invariant ID with the property definition.
 
 The [selection rule](0329-library-selector-store.explainer.md#b1-each-published-selection-comes-from-the-store-read)
-pairs a published selection with its checked property.
+illustrates [pairing](0485-reading-evidence.guide.md#pairing) for a published selection.
 
 ## Verify
 

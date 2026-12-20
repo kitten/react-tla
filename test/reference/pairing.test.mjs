@@ -121,10 +121,11 @@ test('earlier source and grading keys resolve to the public evidence', () => {
 });
 
 test('installed Flight examples keep the public source evidence', () => {
-  for (const name of ['late-pipe-witness', 'render-service']) {
+  for (const name of ['build', 'late-pipe-witness', 'render-service']) {
     const result = lookup(name).join('\n');
     expect(result).toContain('llp/0485-reading-evidence.guide.md:');
     expect(result).toContain('Cited  llp/0486-ruling-catalogue.explainer.md#verification-on-the-pin');
+    expect(result).toContain('Cited  llp/0485-reading-evidence.guide.md#pairing');
   }
 });
 

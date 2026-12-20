@@ -803,8 +803,8 @@ checking (a different React version is never treated as a match, adapter protoco
 terminal `drained` row enforcement, `pristineConfig` verification, and
 `consumerVerdict` grading.
 
-Uncomment the option below only if [`reactTlaRevision()`](#install-the-checker)
-returns `null`. Use the release's full 40-character commit in lowercase hex.
+If [`reactTlaRevision()`](#install-the-checker) returns `null`, set
+`REACT_TLA_REVISION` to the verified release commit in lowercase hex.
 Replay rejects dirty checkouts and mismatched revisions.
 
 This fragment reuses the model and configurations above. Supply your own
@@ -826,7 +826,7 @@ const result = replayWordTrace({
   modules: { 'SuspenseContract.tla': contract },
   checkModule,
   reactVersion: loadedReactVersion,
-  // reactTlaRevision: releaseCommit,
+  reactTlaRevision: process.env.REACT_TLA_REVISION,
 })
 ```
 

@@ -228,7 +228,8 @@ test('loads the documented archive and semantic exports with the runtime depende
   expect(manifest).not.toHaveProperty('main');
   expect(manifest.bin).toEqual({ 'react-tla': './src/cli/react-tla.mjs' });
   expect(Array.isArray(manifest.files) && manifest.files.length > 0).toBe(true);
-  expect(manifest.files).toEqual(expect.arrayContaining(['src/', 'examples/', '!llp/private/**']));
+  expect(manifest.files).toEqual(expect.arrayContaining(['src/', 'examples/', 'llp/*.explainer.md', 'llp/*.guide.md']));
+  expect(manifest.files).not.toContain('llp/');
   expect(manifest.files.some(entry => /^!?scripts\//.test(entry))).toBe(false);
   expect(manifest.files).toContain('skills/');
   expect(manifest.files).toContain('react-tla.sha');

@@ -31,7 +31,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     expect(manifest).toMatchObject({ name: 'react-tla', private: true });
     expect(manifest).not.toHaveProperty('version');
     expect(manifest.files.some(entry => entry.startsWith('docs/'))).toBe(false);
-    expect(manifest.files).toContain('llp/');
+    expect(manifest.files).toContain('llp/*.guide.md');
 
     const exportEntries = Object.entries(manifest.exports)
       .filter(([key]) => key.startsWith('./contracts/'));

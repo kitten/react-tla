@@ -66,7 +66,7 @@ properties.
 
 ## Rulings
 
-Each [ruling](#category-counts) links to its evidence, scope and disposition.
+Each [ruling](0486-ruling-catalogue.explainer.md#category-counts) links to its evidence, scope and disposition.
 
 R-001 is UNDOCUMENTED. Qualify the no-tearing invariant to stores that
 notify subscribers and record the overstatement in
