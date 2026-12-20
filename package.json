@@ -1,6 +1,12 @@
 {
   "name": "react-tla",
   "version": "0.0.0",
+  "description": "Bounded TLA+ models, public contracts, and conformance checks for React behaviour.",
+  "keywords": ["react", "tla+", "model-checking", "formal-verification", "conformance-testing"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kitten/react-tla.git"
+  },
   "type": "module",
   "engines": { "node": ">=22" },
   "packageManager": "pnpm@12.30.1",

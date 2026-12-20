@@ -412,9 +412,11 @@ test('direct and temporary packs identify the clean source commit without changi
   for (const file of [direct, staged]) {
     expect(run('tar', ['-xOf', file, 'package/react-tla.sha'])).toBe(head);
     const pkg = JSON.parse(run('tar', ['-xOf', file, 'package/package.json']));
-    expect(pkg.version).toBe(manifest.version);
-    expect(pkg.publishConfig?.directory).toBeUndefined();
-    expect(pkg.scripts?.prepack).toBeUndefined();
+    for (const field of ['name', 'version', 'description', 'keywords', 'repository', 'license']) {
+      expect(pkg).toHaveProperty(field, manifest[field]);
+    }
+    expect(pkg).not.toHaveProperty('publishConfig');
+    expect(pkg).not.toHaveProperty('scripts');
   }
   expect(read(stamp)).toBe(original);
   expect(git('status', '--porcelain')).toBe('');
