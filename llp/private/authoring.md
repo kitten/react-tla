@@ -67,6 +67,15 @@ result. Limit replay claims to the traces observed. A finite check alone
 cannot establish an unbounded claim. Keep source arguments, checked
 results and rulings distinct.
 
+Describe the implementation or behaviour. Strip work notes such as
+incidental benchmark timings and speedups, progress reports, plans,
+next steps, change histories, accounts of review rounds and implementation
+details outside the specification. Keep any measurement or count that
+defines a bound or cutoff, records a checked result or supports a ruling.
+Before cutting, check that readers can still apply the contract, follow
+the proof, trace the evidence and reproduce the example. State any
+remaining proof obligation as a limit on the claim.
+
 Compare the edit with the original. Preserve formulas and symbols verbatim,
 identifiers, paths, commands, quoted evidence, citations and ruling IDs.
 Keep behaviour labels, property pairings, `prose-only` markers, `@ref`
