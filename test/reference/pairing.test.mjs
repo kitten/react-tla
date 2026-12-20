@@ -726,7 +726,7 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   expect(optimistic).toContain('OptimisticPassthrough.tla#StableBaseFold');
   expect(optimistic).toContain('Ruling  R-178');
 
-  // C-2: Audited rules 0020#b6, 0044#b7, and 0024#b4 are linked on their owning APIs.
+  // Rules 0020#b6, 0044#b7, and 0024#b4 are linked on their owning APIs.
   const suspense = lookup('Suspense').join('\n');
   expect(suspense).toContain('0020#b6');
   expect(suspense).toContain('0044#b7');
@@ -823,7 +823,7 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   expect(publishText).toContain('Owning LLP  0010  llp/0010-update-queue.explainer.md');
   expect(run('UpdateQueueContract#Publish')).toMatchObject({ status: 0, stdout: workspaceLookup('UpdateQueueContract#Publish').join('\n') + '\n', stderr: '' });
 
-  // C-4: Operator signatures and non-guarantees for SuspenseTransitionsContract#Frame and StrictModeContract#Allows
+  // Operator signatures and non-guarantees for SuspenseTransitionsContract#Frame and StrictModeContract#Allows
   const frameText = lookup('SuspenseTransitionsContract#Frame').join('\n');
   expect(frameText).toContain('Signature  Frame(view, identity, value, pending, input, base, optimistic, actionPending)');
   expect(frameText).toContain('Non-guarantees  Safety frame predicate only: places no liveness deadline on settling or completing a transition.');
@@ -951,7 +951,7 @@ test('explain shows profile bounds, safety or progress, checked at bounds, sourc
   expect(lookup('Reconciler#Starvation').join('\n')).toContain('Kind  progress · checked at bounds');
   expect(lookup('LanesSchedulerWorkLoop#Starve').join('\n')).toContain('Kind  progress · checked at bounds');
 
-  // C-3: Contract-catalogue provenance fallback and hardcoded source bounds when .cfg has no CONSTANT line
+  // Contract-catalogue provenance fallback and hardcoded source bounds when .cfg has no CONSTANT line
   expect(lookup('StrictModeContract#PublicRender').join('\n')).toContain('Source tag  TESTED (contract catalogue)');
   expect(lookup('StrictMode').join('\n')).toContain('Source tag  TESTED (contract catalogue)');
   expect(lookup('ExternalStoreContract#PublicRead').join('\n')).toContain('Source tag  DOCUMENTED (contract catalogue)');

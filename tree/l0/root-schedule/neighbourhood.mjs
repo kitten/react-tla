@@ -1,4 +1,4 @@
-// RR7 seam sweep. Vary the origin of the queued work, event/drain placement,
+// Vary the origin of the queued work, event/drain placement,
 // the scheduler's stopping point, and one versus two prior ordinary commits.
 import { gestureFixture } from './fixture-words.mjs';
 

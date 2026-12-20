@@ -710,7 +710,7 @@ moves the tracked callback's gesture to that later drain fails.
 A forged empty flush after either two-drain witness passes projection
 but fails the model.
 
-The RR7 neighborhood sweep covers 29 words across both pinned modes
+The [neighborhood sweep](../tree/l0/root-schedule/neighbourhood.mjs) covers 29 words across both pinned modes
 and hosts. It varies same-root and cross-root origin, a discrete
 control, one yield versus paint versus full flush, and one versus
 two prior claimed ordinary commits. The 116 replays include these
@@ -1183,7 +1183,7 @@ and collapsed multiple detachments to one bit. The model at 7a16f99
 counted detached callbacks, but its folded flush and idle actions
 reset that count to 0 rather than consuming one callback per turn.
 It rejected the forged empty or single-gesture results in the R-039
-witnesses of that round. The Scheduler-window actions of LLP 0013 B8
+witnesses. The Scheduler-window actions of LLP 0013 B8
 consume one callback per detached turn.
 
 ## R-043

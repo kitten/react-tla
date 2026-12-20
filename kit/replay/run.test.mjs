@@ -300,7 +300,7 @@ test('conformance CLI runs selected adapter areas, writes a report file and reje
     await expect(runReport(['--adapter-version', '19.4.0'])).rejects.toThrow('--adapter-version requires --adapter');
     await expect(runReport(['--adapter', 'harness/missing-adapter.mjs'])).rejects.toThrow('Local adapter not found');
 
-    // A5: fail fast before workers start when --source release --strict needs built React and it is missing
+    // Strict release checks that need a React build must fail before workers start.
     const unbuilt = join(dir, 'unbuilt-repo');
     mkdirSync(unbuilt, { recursive: true });
     writeFileSync(join(unbuilt, 'react.sha'), readFileSync(new URL('../../react.sha', import.meta.url)));
@@ -378,8 +378,8 @@ test('a duplicate, extra case and missing host prevent a queue comparison', () =
   expect(candidate.errors).toContain('missing ' + rebase.replace('mutation', 'persistence'));
 }, 35000);
 
-test('D2: update-queue rows attach drained fields, React 19.3.1 keeps R-002 allowance, and non-React / --projection drained suppresses spurious unused failures', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'react-tla-d2-'));
+test('update-queue rows attach drained fields, React 19.3.1 keeps R-002 allowance, and non-React / --projection drained suppresses spurious unused failures', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'react-tla-drained-'));
   try {
     // 1. React 19.3.1 via --adapter keeps conformance/allowed.json (R-002) active and attaches drained fields.
     const reactRun = await runReport([
@@ -614,12 +614,12 @@ for await (const line of createInterface({ input: process.stdin })) {
   }
 }, 45000);
 
-test('D3: documented --adapter recipe catches drop-replay-copy on npm react-reconciler with exit 1', () => {
+test('documented --adapter recipe catches drop-replay-copy on npm react-reconciler with exit 1', () => {
   const adapters = readFileSync(new URL('../../llp/0484-adapters-and-replay.guide.md', import.meta.url), 'utf8');
   const section = adapters.split('## Test a patched npm `react-reconciler` bundle via `--adapter`\n')[1];
   expect(section).toBeTruthy();
   const recipe = section.split('```sh\n')[1].split('\n```')[0];
-  const dir = mkdtempSync(join(tmpdir(), 'rtla-d3-recipe-'));
+  const dir = mkdtempSync(join(tmpdir(), 'rtla-adapter-recipe-'));
   try {
     const outReport = join(dir, 'report.json');
     const script = recipe.replaceAll('"$scratch/report.json"', JSON.stringify(outReport));

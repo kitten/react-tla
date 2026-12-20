@@ -538,7 +538,7 @@ describe('library replay helper', () => {
   });
 });
 
-describe('Plan B4: replayWordTrace consumer helper', () => {
+describe('replayWordTrace consumer helper', () => {
   const suspenseContract = readFileSync(join(repoRoot, 'public/contracts/SuspenseContract.tla'), 'utf8');
   const goodRows = [
     { kind: 'settle' },

@@ -78,7 +78,7 @@ export const rr12SweepWords = [
   'c+F c+1 c c c c c c c c c c c c c cC+1',
 ];
 
-// The twelve edges.ndjson differences from the RR12 review probe.
+// These twelve words exposed differences in edges.ndjson.
 export const rr12AuditEdges = [
   'C+1 c C c+1 Cc B D c C C C+1 +P Cc c c c+1',
   'c+F c+1 c B C D C C c C+1 C C c +P C +1 +F',

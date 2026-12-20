@@ -189,6 +189,5 @@ argument service and identity with Node webpack, and the debug sideband's
 independence guards and endpoint service can be specified independently.
 They are not prerequisites of this bridge. Where the protocol-wide scope
 includes those channels or dependencies, their corresponding refinement
-obligations remain open as well. Bundler integration outside Node webpack and
-the server-action round are not prerequisites for this result or
-grounds to reopen Wire here.
+obligations remain open as well. The wire result for these two shapes does
+not depend on other bundlers or on server actions.

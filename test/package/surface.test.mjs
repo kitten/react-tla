@@ -10,7 +10,10 @@ import { allowanceMirror, incidentFingerprints, indexLLPs, queueDigest } from '.
 test('check names and all tracked contents including reports, tests and drafts', () => {
   for (const text of ['pnpm check scripts/'+'run-flight.mjs','Run scripts/'+'check-flight-a.sh',
     'Use scripts/'+'Old.cfg','java -cp tla2'+'tools.jar','Until it '+'lands','In the next '+'round',
-    'Round '+43,'plan-'+9,'ordinal '+123,'Thread #'+18,'driver '+'decision','P'+12+'.4','task #'+4]) {
+    'Round '+43,'plan-'+9,'ordinal '+123,'Thread #'+18,'driver '+'decision','P'+12+'.4','task #'+4,
+    'Plan '+'B'+4,'Phase '+'C-'+2,'driver '+4,'Task '+2+': update','docs/'+'brief.md',
+    'witnesses of that '+'round','server-action '+'round','review '+'probe','decision '+'log',
+    'react-tla-d'+2+'-','rtla-d'+3+'-recipe-','RR'+7+' sweep']) {
     expect(procedures('llp/guide.md',text),text).toHaveLength(1);
   }
   for (const file of ['docs/support/example.md','conformance/allowed.json','scripts/x.test.mjs','X.tla','example.tsv']) {
@@ -18,12 +21,20 @@ test('check names and all tracked contents including reports, tests and drafts',
       expect(procedures(file,'{"citation":"'+token+'"}')).toHaveLength(1);
     }
   }
-  for (const marker of ['Work package '+'WP-'+12,'task-'+17,'task_'+9]) {
+  for (const marker of ['Work package '+'WP-'+12,'task-'+17,'task_'+9,'LAN-'+123,'plan-'+'B'+4]) {
     expect(procedures('notes/'+marker+'.md',''),marker).toHaveLength(1);
     expect(procedures('README.md','[see](../'+marker+')'),marker).toHaveLength(1);
   }
   expect(procedures('llp/private/workspace.md', 'See llp/private/authoring.md')).toEqual([]);
   expect(procedures('llp/private/workspace.md', 'task-'+17)).toHaveLength(1);
+  for (const prefix of ['// A'+5,'  // C-'+2,"test('D"+3,'describe("B'+4]) {
+    expect(procedures('kit/example.test.mjs',prefix+': example')).toHaveLength(1);
+  }
+  expect(procedures('kit/example.test.mjs','// R-039: see LLP 0013 B8')).toEqual([]);
+  expect(procedures('report.json','root-schedule/rr8-m1-cross')).toEqual([]);
+  expect(procedures('llp/example.md','Full-grammar round-trip and worker thread')).toEqual([]);
+  expect(procedures('notes/$Q'+12+'.md','')).toHaveLength(1);
+  expect(procedures('example.md','$q'+12+' and $Q-'+12)).toHaveLength(2);
   expect(procedures('wire.mjs','Task 1 at ordinal 3, "$Q3", "$Q5".')).toEqual([]);
   expect(procedures('docs/support/report-q'+16+'.md','')).toHaveLength(1);
   expect(procedures('llp/example.md','R-123, 0130#b8, $Q3 at ordinal 3.')).toEqual([]);

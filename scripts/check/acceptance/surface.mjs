@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isEntry } from '../../../kit/entry.mjs';
@@ -9,17 +9,21 @@ import { ledgers } from '../../../src/reference/verification/llps.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const source = path => readFileSync(join(root, path), 'utf8');
-// A wire Map tag starts with a dollar. The proof also has two local indices
-// and the ordinary identity example names its two concrete promise sites.
-const decision = /(?<![$a-z0-9])q[-#]?\d+[a-z]?(?![a-z0-9])/gi;
+// Scheduler fixture families also name checks in the stored conformance reports.
+const schedulerFamilies = new Set(readdirSync(join(root, 'tree/l0/root-schedule'))
+  .flatMap(name => name.match(/^rr\d+(?=-neighbourhood\.mjs$)/) ?? []));
+const decision = /(?<![a-z0-9])q[-#]?\d+[a-z]?(?![a-z0-9])/gi;
 // Single-digit Flight task IDs and occurrence ordinals describe the wire.
 // Four-digit P labels name source-line events in the scalar model.
 const planning = new RegExp([
-  /\b(?:plans?|rounds?|sprints?|threads?|milestones?|phases?)(?:[._-]|[ \t]*#?[ \t]*)\d+[a-z]?\b/,
+  /\b(?:plans?|rounds?|sprints?|threads?|milestones?|phases?|drivers?)(?:[._-]|[ \t]*#?[ \t]*)(?:[a-z]-?)?\d+[a-z]?\b/,
+  /\b(?:lan-|rr)\d+\b|\b(?:rtla|react-tla)-[a-e]-?\d+-|\b(?:task|ordinal)\s+\d+:/,
+  /(?:^\s*\/\/\s*|\b(?:test|it|describe)\(\s*['"`])[a-e]-?\d+:/,
   /(?:^|[^a-z0-9])(?:wp|task|ordinal|work[ _-]package)[_-]\d+(?![a-z0-9])|\bwork[ _-]package\s+(?:wp[ _-]?)?\d+\b/,
   /\b(?:ordinal|task)\s*(?:#\s*\d+|\d{2,})\b|\b(?:review|audit|task|thread|planning) ordinal\b/,
-  /\bphase[ -][A-Z]\b|\b(?:todo|review|audit|fix) (?:task|round) #?\d+\b/,
-  /\b(?:plan|planning|decisions)\.md\b|\b(?:driver|coordinator) (?:call|decision|asked|ruled|approved|said)\b/,
+  /\b(?:plan|phase)[ -][a-z]\b|\b(?:todo|review|audit|fix) (?:task|round) #?\d+\b/,
+  /\b(?:plan|planning|decisions|docs\/brief)\.md\b|\b(?:driver|coordinator) (?:call|decision|asked|ruled|approved|said)\b/,
+  /\b(?:(?:of (?:that|this)|[a-z]+-[a-z]+)\s+round(?![ -]trip)|review\s+probe|decision\s+log)\b/,
   /\b(?:next free (?:question|ruling)|in the next\s+round|until\s+[^\n]{1,50} lands|planning\s+task|round\s+handoff|task\s+burndown)\b/,
   /\b(?:t\d+u|P\d+\.\d+|S\d\d-\d\d|[PS]\d{2}|P\d+(?:–P\d+)?(?= ·| (?:core|host platforms|return,|Flight (?:capture|wire)|gate\b))|P\d+(?:P\d+)?(?=--))\b/,
   /t3-thread:\/\//,
@@ -27,6 +31,8 @@ const planning = new RegExp([
 const retired = /\bscripts\/(?:check-flight-[\w.-]+|run-flight\.mjs|[\w.-]+\.cfg)\b|--java\s+\d+|java\s+[^\n`]*tla2tools\.jar/gi;
 
 function technical(file, line) {
+  // Flight Map references are a case-sensitive tag followed by a hex row ID.
+  line = line.replace(/\$Q[0-9a-f]+\b/g, '');
   if (file === 'pnpm-lock.yaml') return line.replace(/sha512-[a-zA-Z0-9+/=]+/g, '');
   if (file.endsWith('/FlightEntryTransportProof.tla')) {
     const offset = line.indexOf('\\*');
@@ -43,7 +49,10 @@ export function references(file, text) {
   const hits = [];
   const inspect = (line, number) => {
     for (const [kind, pattern] of [['decision', decision], ['planning', planning], ['retired instruction', retired]]) {
-      for (const [token] of line.matchAll(pattern)) hits.push({ file, number, kind, token });
+      for (const [token] of line.matchAll(pattern)) {
+        if (schedulerFamilies.has(token.toLowerCase())) continue;
+        hits.push({ file, number, kind, token });
+      }
     }
   };
   inspect(file, 0);
