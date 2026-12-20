@@ -26,7 +26,7 @@ node --input-type=module -e "import { reactTlaRevision } from 'react-tla'; conso
 cat node_modules/react-tla/react.sha
 ```
 
-Record the package version, package commit and React source pin. If the commit is `null`, [find the matching release](../../README.md#pin-the-proofs) and pass its full commit as `reactTlaRevision` to replay. TypeScript is required for model generation, including `check --only`. A skills approval notice does not block reading the skill at the path printed by `--help`.
+Record the package version, package commit and React source pin. If the commit is `null`, [find the matching release](../../README.md#pin-the-proofs) and pass its full commit as `reactTlaRevision` to replay. Set `REACT_TLA_REVISION` to that commit for the store example, capture fixtures and replay snippets. Keep the unknown revision and unmatched mapping warnings. TypeScript is required for model generation, including `check --only`. A skills approval notice does not block reading the skill at the path printed by `--help`.
 
 Resolve shipped `llp/`, `tree/` and evidence paths under `node_modules/react-tla/`. The [LLP index](../../README.md#llp-index) links the specifications and guides. Follow checkout-only citations in the source at the cited revision.
 

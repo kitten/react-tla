@@ -180,7 +180,9 @@ The consumer test ([source checkout](0001-project-setup.guide.md#reading-source-
 property, copy and corruption errors. The joint tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/consumer/joint-consumer.test.mjs`)
 distinguish a changed observer from a second bound. The
 [store example](../examples/check-store-consumer.mjs) requires a clean
-manifest. An unresolved notice about an arbitrary combination remains
+mapping when the installed revision is known. With a [caller-supplied
+revision](../README.md#pin-the-proofs), the replay can pass while the claim
+retains an unmatched revision warning. An unresolved notice about an arbitrary combination remains
 subject to [exact-group audit](0458-joint-profiles.guide.md). The table grants no
 exception to that audit.
 

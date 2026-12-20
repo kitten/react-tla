@@ -874,6 +874,31 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     }
   }
 
+  if (typescript === '6.0.3') {
+    // Keep changes to the metadata off the package manager's linked files.
+    const copy = join(root, 'unstamped');
+    cpSync(installedRoot, copy, { recursive: true, filter: path => !path.endsWith('/node_modules') });
+    symlinkSync(dirname(installedRoot), join(copy, 'node_modules'), 'dir');
+    const manifest = JSON.parse(read(join(copy, 'package.json')));
+    delete manifest.gitHead;
+    writeFileSync(join(copy, 'package.json'), JSON.stringify(manifest));
+    writeFileSync(join(copy, 'react-tla.sha'), '$Format:%H$');
+    const runStore = revision => spawnSync(process.execPath, [join(copy, 'examples/check-store-consumer.mjs')], {
+      cwd: copy, encoding: 'utf8', env: { ...process.env, REACT_TLA_REVISION: revision },
+    });
+    expect(runStore().stderr).toContain('Missing react-tla revision');
+    const supplied = runStore(head);
+    expect(supplied.status, supplied.stderr).toBe(0);
+    expect(JSON.parse(supplied.stdout).claim).toMatchObject({
+      reactTlaRevision: null,
+      caveats: expect.arrayContaining(['react-tla revision unknown']),
+      correspondence: { replay: { revision: head }, warnings: ['Unmatched replay for PublishedProjection (revision)'] },
+    });
+    writeFileSync(join(copy, 'package.json'), JSON.stringify({ ...manifest, gitHead: head }));
+    expect(runStore('0'.repeat(40)).stderr).toContain('react-tla revision mismatch');
+    expect(JSON.parse(runStore().stdout).claim.reactTlaRevision).toBe(head);
+  }
+
   // Only the live comparison gets the caller's release packages.
   const flight = spawnSync('pnpm', ['add', '--store-dir', join(repoRoot, '.react/pnpm-store'),
     'react@19.3.1', 'react-dom@19.3.1', 'react-server-dom-webpack@19.3.1'], {

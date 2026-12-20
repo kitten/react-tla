@@ -69,7 +69,12 @@ Record the installed version and full `react-tla` commit alongside your proof
 keys. The [React pin](react.sha) identifies a separate React source commit.
 If [`reactTlaRevision()`](llp/0483-library-verification.guide.md#install-the-checker)
 returns `null`, find the installed version on [GitHub Releases](https://github.com/kitten/react-tla/releases)
-and pass its 40-character commit as `reactTlaRevision` to replay.
+and pass its 40-character lowercase commit as `reactTlaRevision` to replay.
+For the store example, capture fixtures and replay snippets, set
+`REACT_TLA_REVISION` to that verified commit in the shell before running them.
+A supplied commit cannot override detected metadata. Without metadata,
+`consumerVerdict` keeps the unknown revision caveat and reports the replay
+mapping as unmatched.
 
 For source checkout work use the
 `pnpm` version in [package.json](package.json) with the default isolated linker.

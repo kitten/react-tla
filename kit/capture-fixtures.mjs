@@ -120,10 +120,11 @@ async function verifyStore(source, mode, strict, reconnect = false) {
     await agrees(rows.with(1, { ...rows[1], snapshot: 0, snapshots: [0] }), false);
   }
   if (source === 'release') {
-    const replay = replayStoreTrace({ ...capture, project });
+    const reactTlaRevision = process.env.REACT_TLA_REVISION;
+    const replay = replayStoreTrace({ ...capture, project, reactTlaRevision });
     assert(replay.accepted && replay.rejectedTampered, replay.reason);
     assert.equal(replay.traceOrigin, 'captured in this process');
-    const failure = replayStoreTrace({ ...stale, project });
+    const failure = replayStoreTrace({ ...stale, project, reactTlaRevision });
     assert(!failure.accepted);
     assert.match(failure.runs.pristine.output, /StoreAgreement/);
   }

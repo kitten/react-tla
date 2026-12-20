@@ -112,7 +112,7 @@ test('one-shot hosts preserve exit and diagnostic policies and clean up on failu
   }
 });
 
-function offlineGrade(change, afterCapture = () => {}, installed = '1'.repeat(40)) {
+function offlineGrade(change, afterCapture = () => {}, installed = '1'.repeat(40), supplied) {
   const guide = readFileSync(new URL('../../llp/0484-adapters-and-replay.guide.md', import.meta.url), 'utf8');
   const block = guide.split('## Recheck library observations offline\n')[1].split('```sh\n')[1];
   const input = block.split("<<'JS'\n")[1].split('\nJS\n')[0];
@@ -146,7 +146,7 @@ function offlineGrade(change, afterCapture = () => {}, installed = '1'.repeat(40
     afterCapture(runs);
     writeFileSync(recording, JSON.stringify([identity, runs]));
     const result = spawnSync(process.execPath, ['--input-type=module', '-', revision, recording, receipt],
-      { cwd: dir, input, encoding: 'utf8' });
+      { cwd: dir, input, encoding: 'utf8', env: { ...process.env, REACT_TLA_REVISION: supplied } });
     expect(result.status).toBe(1);
     expect(result.stdout).not.toContain('complete');
     return result;
@@ -162,7 +162,10 @@ test('the offline guide accepts a legal prefix without crediting a complete work
 });
 
 test('the offline guide distinguishes changed bytes, requested choices and event order', () => {
-  expect(offlineGrade(() => {}, undefined, '3'.repeat(40)).stderr).toContain('installed proof revision');
+  const supplied = '1'.repeat(40);
+  expect(offlineGrade(() => {}, undefined, '', supplied).stdout).toContain('selectors batched prefix accepted 2');
+  expect(offlineGrade(() => {}, undefined, '').stderr).toContain('installed proof revision');
+  expect(offlineGrade(() => {}, undefined, '3'.repeat(40), supplied).stderr).toContain('installed proof revision');
   const reorder = runs => runs[0][1].reverse();
   expect(offlineGrade(() => {}, reorder).stderr).toContain('recording changed');
   expect(offlineGrade(reorder).stderr).toContain('observation order');

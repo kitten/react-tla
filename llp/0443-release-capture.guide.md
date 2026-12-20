@@ -45,7 +45,7 @@ const capture = captureReleaseTrace({
   },
 })
 assert.equal(active.size, 0)
-const result = replayStoreTrace({ ...capture, project: n => labels[n] })
+const result = replayStoreTrace({ ...capture, project: n => labels[n], reactTlaRevision: process.env.REACT_TLA_REVISION })
 assert.ok(result.accepted && result.rejectedTampered, result.reason)
 console.log(capture.rows, result.traceOrigin)
 JS

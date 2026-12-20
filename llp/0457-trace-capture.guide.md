@@ -46,7 +46,7 @@ const capture = await captureReleaseTraceAsync({
 })
 const profile = checkCaptureEvents(capture, requiredEvents)
 assert.ok(profile.pass, profile.reason)
-const replay = replayStoreTrace({ ...capture, requiredEvents, project })
+const replay = replayStoreTrace({ ...capture, requiredEvents, project, reactTlaRevision: process.env.REACT_TLA_REVISION })
 assert.ok(replay.accepted && replay.rejectedTampered, replay.reason)
 assert.deepEqual(traceValues(capture, ['snapshot']).map(r => r.snapshot),
   ['number:-0', 'number:-0', 'number:0', 'number:0'])

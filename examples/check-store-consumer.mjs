@@ -49,9 +49,10 @@ function project(token) {
 const drains = capture.rows.filter(row => row.kind === 'drained');
 assert.deepEqual(drains.map(row => [row.snapshot, row.text]), [...expected]);
 assert.equal(listeners.size, 0);
-const replay = replayStoreTrace({...capture, project});
+const reactTlaRevision = process.env.REACT_TLA_REVISION;
+const replay = replayStoreTrace({...capture, project, reactTlaRevision});
 assert.ok(replay.accepted && replay.rejectedTampered, replay.reason);
-const stale = replayStoreTrace({...capture, project: () => 'server'});
+const stale = replayStoreTrace({...capture, project: () => 'server', reactTlaRevision});
 assert.equal(stale.accepted, false);
 assert.match(stale.reason, /StoreAgreement/);
 withScratch('store-projection-', dir => {
@@ -78,7 +79,9 @@ withScratch('store-projection-', dir => {
   const mislabeled = gradeWith({...mapping, inputs: ['skip']});
   assert.match(mislabeled.claim.correspondence.warnings.join(' '), /Unmatched replay.*input schedule/);
   assert(grade.pass, grade.expected);
-  assert.deepEqual(grade.claim.correspondence.warnings, []);
+  const warnings = grade.claim.reactTlaRevision === null
+    ? ['Unmatched replay for PublishedProjection (revision)'] : [];
+  assert.deepEqual(grade.claim.correspondence.warnings, warnings);
   assert.equal(grade.claim.evidence, 'model + real trace replay');
   assert.equal(grade.claim.traceOrigin, 'captured in this process');
   console.log(JSON.stringify({rows: capture.rows, claim: grade.claim}));

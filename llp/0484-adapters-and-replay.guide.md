@@ -324,6 +324,7 @@ NeverAccepted == cursor <= Len(Word) \/ cursor # 4
 `
 const cfg = 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT '
 const options = {
+  reactTlaRevision: process.env.REACT_TLA_REVISION,
   ...capture, model: 'CountTrace', renderModule: render, checkModule,
   safetyConfig: cfg + 'AtMostOne\n', acceptConfig: cfg + 'NeverAccepted\n',
   properties: ['AtMostOne'],
@@ -358,7 +359,10 @@ can be too. Neither tells you that the recorder finished. Here the caller
 checks the observations against the existing trace models, then checks
 that the requested workload ran to its last drain.
 
-Set `revision` to the full [installed proof revision](../README.md#pin-the-proofs).
+Set `revision` to the full proof commit expected for the recording.
+The grader checks it against the installed package. If the package lacks
+revision metadata, set `REACT_TLA_REVISION` independently from the
+[matching release](../README.md#pin-the-proofs).
 Set `recording` to the file of selector batches and both router settlement
 orders captured in that checkout. Set `receipt` to the separately trusted
 receipt binding those bytes to the revision, React pin and build. A party
@@ -387,7 +391,7 @@ assert.ok(Array.isArray(identity) && identity.length === 3 && Array.isArray(iden
 assert.deepEqual(identity, expected, 'capture identity')
 assert.match(revision, /^[0-9a-f]{40}$/)
 assert.equal(identity[0], revision, 'proof revision')
-assert.equal(reactTlaRevision(), revision, 'installed proof revision')
+assert.equal(reactTlaRevision() ?? process.env.REACT_TLA_REVISION, revision, 'installed proof revision')
 const pin = new URL('react.sha', import.meta.resolve('react-tla/package.json'))
 assert.equal(identity[1], readFileSync(pin, 'utf8').trim(), 'React pin')
 assert.equal(identity[2].length, 7)
