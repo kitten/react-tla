@@ -626,12 +626,10 @@ requires a drained screen to equal the history alone, excluding the
 adjustment case in [R-158](#r-158). The unchanged profile reaches
 943,180 distinct states on everystate 0.4.7 and Java TLC 2.19.
 
-Run `pnpm check` for exhaustive checking, refinement and model mutants.
-Run `pnpm check pairing` and `pnpm check llp-refs` for the two-way mapping.
-Run `pnpm check gate --mode both --host both` and `pnpm check self-test`
-for real traces and the staged drop-replay-copy React bundles. Regenerate
-the four committed build reports with
-`pnpm check conformance --strict --mode both --host both --write-reports`.
+The staged drop-replay-copy React bundles test whether the trace matcher
+rejects the rebase fixture when an update loses its replay copy.
+The [strict gate](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+compares real traces with the committed reports.
 
 <!-- Ruling records -->
 

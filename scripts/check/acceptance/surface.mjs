@@ -17,7 +17,6 @@ const decision = /(?<![$a-z0-9])q[-#]?\d+[a-z]?(?![a-z0-9])/gi;
 const planning = new RegExp([
   /\b(?:plans?|rounds?|sprints?|threads?|milestones?|phases?)(?:[._-]|[ \t]*#?[ \t]*)\d+[a-z]?\b/,
   /(?:^|[^a-z0-9])(?:wp|task|ordinal|work[ _-]package)[_-]\d+(?![a-z0-9])|\bwork[ _-]package\s+(?:wp[ _-]?)?\d+\b/,
-  /llp[\\/]private[\\/]/,
   /\b(?:ordinal|task)\s*(?:#\s*\d+|\d{2,})\b|\b(?:review|audit|task|thread|planning) ordinal\b/,
   /\bphase[ -][A-Z]\b|\b(?:todo|review|audit|fix) (?:task|round) #?\d+\b/,
   /\b(?:plan|planning|decisions)\.md\b|\b(?:driver|coordinator) (?:call|decision|asked|ruled|approved|said)\b/,

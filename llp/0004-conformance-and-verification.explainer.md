@@ -141,11 +141,9 @@ wrapper when they are not part of the imported promise. An explicit configuratio
 profile pairs the alternate bound with a mutant that hard-codes the
 primary bound. A state count records the explored search.
 
-`pnpm check gate --write-reports` runs the full strict replay and writes
-reports only if there are no unexpected failures or unused exceptions.
-It does not measure drift against the files it writes. After committing
-them, `pnpm check gate` reruns the same gate without writes and measures
-drift against the existing reports. The gate reports unexpected, unused,
+Report writing requires a full strict replay without unexpected failures
+or unused exceptions. Only a separate run without writes can measure
+drift against the recorded results. The gate reports unexpected, unused,
 and drift separately, and prints queue totals per configuration.
 `--per-change` never writes reports.
 
@@ -193,8 +191,7 @@ schedules or other inputs.
 
 ## Bound audit
 
-Regenerate the [property table](../conformance/bound-table.tsv)
-with `node src/reference/verification/bound-inventory.mjs --table`. Match full configuration
+The [property table](../conformance/bound-table.tsv) matches full configuration
 keys against [all evidence ledgers](../README.md#proof-evidence), including
 both histories where R-158 replaces counts. Treat the original counts
 below as historical. The [collection control](0096-flight-wire-collections.explainer.md#collection-row-boundary)
@@ -424,8 +421,8 @@ Checker comparison retired the legacy comparison flag.
 
 The early caps above are historical. The live model and script files
 for these comparisons are unchanged from `fc2edea`. The table uses the
-exact profiles from [yield-induction](../conformance/flight/cases/iterators/yield-induction.sh)
-and [record-return](../conformance/flight/cases/iterators/record-return.sh), with
+exact profiles from yield-induction ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/yield-induction.sh`)
+and record-return ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/record-return.sh`), with
 unlisted constants and deadlock settings inherited from their base
 configs. Three current everystate profiles were rerun and agree in
 verdict and generated/distinct counts with older legacy results, not

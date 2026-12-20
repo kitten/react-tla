@@ -472,13 +472,6 @@ deterministic expressions. Build errors, including invalid assumptions,
 still stop before either search. A failing case may cost more than direct
 checking because it can run both ways.
 
-Run the focused comparison and benchmark from the checkout.
-
-```sh
-pnpm exec vitest run test/integration/ --reporter verbose
-pnpm exec node scripts/integration/benchmarks/benchmark.mjs
-```
-
 The public default never uses the view. The extra workload uses the stream
 example with three independent `LaneSelection` consumers. Each output
 requests sync work at all three.

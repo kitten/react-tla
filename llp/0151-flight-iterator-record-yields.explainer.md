@@ -497,7 +497,7 @@ row moves the ordinals of the later cells. One more is checked against
 against the demand model (B12), and five more against the terminal
 cell (B13).
 
-[`conformance/flight/cases/iterators/yield-induction.sh`](../conformance/flight/cases/iterators/yield-induction.sh)
+[source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/yield-induction.sh`
 runs every property of LLP 0143 and the block properties on two
 adjacent records, a record first, three records, wide and direct
 contents, direct owners, an accepting writable, generator calls and

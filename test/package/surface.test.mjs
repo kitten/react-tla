@@ -18,10 +18,12 @@ test('check names and all tracked contents including reports, tests and drafts',
       expect(procedures(file,'{"citation":"'+token+'"}')).toHaveLength(1);
     }
   }
-  for (const marker of ['Work package '+'WP-'+12,'task-'+17,'task_'+9,'llp/'+'private/map.tsv']) {
+  for (const marker of ['Work package '+'WP-'+12,'task-'+17,'task_'+9]) {
     expect(procedures('notes/'+marker+'.md',''),marker).toHaveLength(1);
     expect(procedures('README.md','[see](../'+marker+')'),marker).toHaveLength(1);
   }
+  expect(procedures('llp/private/workspace.md', 'See llp/private/authoring.md')).toEqual([]);
+  expect(procedures('llp/private/workspace.md', 'task-'+17)).toHaveLength(1);
   expect(procedures('wire.mjs','Task 1 at ordinal 3, "$Q3", "$Q5".')).toEqual([]);
   expect(procedures('docs/support/report-q'+16+'.md','')).toHaveLength(1);
   expect(procedures('llp/example.md','R-123, 0130#b8, $Q3 at ordinal 3.')).toEqual([]);

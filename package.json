@@ -152,6 +152,7 @@
     "skills/",
     "public/",
     "llp/",
+    "!llp/private/**",
     "react-tla.sha",
     "react.sha",
     "react-native.sha",

@@ -176,7 +176,7 @@ profiles, or renderer observations require separate evidence.
 
 ## Verification and completion
 
-[demand-render implementation](../conformance/flight/cases/iterators/demand-render.sh)
+demand-render implementation ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/demand-render.sh`)
 takes a lock-matched offline worktree with everystate 0.4.7 and a new
 report directory. `pnpm flight demand-render` generates the `zero`,
 `mixed` and `hint` profiles from the primary config, which itself runs

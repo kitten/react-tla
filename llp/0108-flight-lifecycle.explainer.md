@@ -884,7 +884,7 @@ no qualified pass.
 | `OwedService` | `flight-lifecycle-serve-after-close` | Main |
 | `PostCloseService` | `flight-lifecycle-unserved` | Alt |
 
-The [standalone lifecycle check](../conformance/flight/cases/termination/lifecycle.sh)
+The standalone lifecycle check ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/termination/lifecycle.sh`)
 also passed both baselines and all seven fault controls, including its
 additional premature-close check for `Delivered`.
 

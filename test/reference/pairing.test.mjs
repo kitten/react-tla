@@ -68,6 +68,20 @@ test('checks named properties and the LLP backlink for an applicable invariant',
   expect(checkPairing(root).errors).toContain('LLP 0010: INV-ATOMIC has no matching check');
 });
 
+test('the handbook cannot supply rules or rulings to numbered LLPs', () => {
+  doc(target);
+  moduleFile('(* @ref LLP 0010#b1 *)');
+  mkdirSync(join(root, 'llp/private'));
+  write('llp/private/authoring.md', '# Authoring');
+  write('llp/private/0010-copy.guide.md', '## R-001\n');
+  const rulings = new Map();
+  expect([...loadLLPs(root, rulings).keys()]).toEqual(['0010']);
+  expect(rulings.size).toBe(0);
+  expect(checkPairing(root)).toEqual({ errors: [], propertyCount: 1, llpCount: 1 });
+  write('llp/authoring.md', '# Authoring');
+  expect(() => loadLLPs(root)).toThrow('Invalid LLP filename');
+});
+
 test('rejects an unpaired rule and an unannotated property', () => {
   doc('A rule without a target');
   moduleFile('');

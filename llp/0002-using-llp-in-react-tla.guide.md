@@ -6,52 +6,28 @@
 
 ## Layout
 
-Use numbered files under `llp/` with a `.explainer.md` or `.guide.md`
-suffix and a metadata block. Use Active for a current contract, Draft for
-work in progress, and Deferred for intentionally postponed work. Numbers
-identify documents permanently. Use sparse `@ref LLP` references to the
-section that explains an implementation decision.
-
-Explain rules, justifications and exceptions in LLPs or TLA, or cite React
-docs, tests or source comments. Keep other Markdown and code comments terse.
+Each numbered LLP has a permanent ID. An `@ref LLP` reference points to
+the document and, where relevant, the section explaining an implementation
+decision. The source checkout includes `llp/private/authoring.md` for
+contributors.
 
 ## Behaviour explainers
 
-Use Intent and status, Behaviour, Sources, Invariants, Model, Rulings, and
-Verification and completion. Add Boundary contract for compositions.
-Number Behaviour headings `B1:`, `B2:` and so on. Cite in-repo material
-only. For upstream evidence use the `Docs <page>#<anchor>`,
-`Test <file> "<title>"`, and `Source <file>:<line>@<sha>` forms in the
-[docs](../conformance/docs-index.md), [test](../conformance/test-index.md),
-and [source](../conformance/source-index.md) indexes. Keep external links in
-those indexes.
-
-Place standalone check profiles in the model node's `manual-configs/`
-directory. Their launchers select them explicitly, and the bound inventory
-tracks their evidence separately from ordinary model discovery.
+Each numbered behaviour states a rule. The [docs](../conformance/docs-index.md),
+[test](../conformance/test-index.md) and [source](../conformance/source-index.md)
+indexes resolve its upstream citations. Standalone profiles under
+`manual-configs/` require explicit selection and have separate bound
+evidence outside ordinary discovery.
 
 ## Pairing
 
-Choose an LLP's scope by the behaviour it describes. Several tree nodes may
-share one LLP and several modules may state the rules of one LLP.
-
-Every invariant or temporal property named in a checker config has an
-immediately preceding `@ref LLP` rule reference with a `#bN` anchor on its
-TypeScript or hand-written TLA definition. Use a block comment in TypeScript
-and a TLA block or line comment in hand-written modules. Name the matching
-property in the rule as `TLA tree/l0/node/Module.tla#Property`. A rule with
-no TLA property must explicitly say `prose-only`.
-
-List checked backwards invariants in the Invariants section, with a TLA
-property on the same line as the INV id. Add `@invariant INV-...` to the
-property's comment alongside the LLP rule reference. Update prose and checked
-properties together.
+Every invariant or temporal property named in a checker config refers to
+a numbered behaviour through an `@ref LLP` reference with a `#bN` anchor.
+The rule names the matching TLA module and property in return. A rule
+without a TLA property says `prose-only`. Checked backwards invariants also
+pair the LLP's invariant ID with the property definition.
 
 ## Verification
-
-Run `pnpm check llp-refs` for numbered targets, anchors and evidence
-citations. Run `pnpm check pairing` for both directions of the property
-mapping and the invariants listed by each LLP.
 
 For each check, name its passing profile or replay command and record the
 inputs and assumptions that bound the claim. For a guarded property, show
@@ -1003,12 +979,6 @@ ordered checks and set `complete: false`. An omitted check then gives no
 credit and does not consume an allowance. Keep standard grading separate
 from strict grading. Use the historical main pair only with its own
 full SHA and selected variants, separately from the current four.
-
-Report regeneration stages all four files before replacing any. A
-replacement error rolls back files already installed. Each rename is
-atomic. Readers should wait for successful completion before reading
-the set. After a hard stop, inspect the staging directory and backups
-before retrying. Run the gate again without writes to check drift.
 
 ## Compare two queue adapters
 

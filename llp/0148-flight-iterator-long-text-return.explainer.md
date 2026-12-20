@@ -81,7 +81,7 @@ round-trip, which `r` does not need (B7).
 
 Prose-only. LLPs 0142–0147 describe their profile as production with
 "Flight ledgers off". That is not the pinned build.
-[`pnpm build flight`](../scripts/build/run.sh) builds with
+`pnpm build flight` ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/build/run.sh`) builds with
 `RELEASE_CHANNEL=experimental`, and `enableFlightLedgers` is
 `__EXPERIMENTAL__`. So the flag is **on**, as
 [LLP 0112](0112-flight-ordinary-end-to-end.explainer.md) B7 records.

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { basename, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
+import { loadLLPs } from '../../src/reference/verification/llps.mjs';
 import { checkModule } from '../../src/checker/checker.mjs';
 import { configuredSpecs, filesUnder, moduleImports, moduleIndex, moduleLibraries, read } from '../../src/checker/specs.mjs';
 import { builtReactStampMessage, hasBuiltReactStamp } from '../../tree/l5/library-contracts/check.mjs';
@@ -165,11 +166,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
       configsByTla.set(relTla, [...(configsByTla.get(relTla) ?? []), relCfg].sort());
     }
 
-    const llpIds = new Set(
-      filesUnder(join(repoRoot, 'llp'))
-        .filter(file => file.endsWith('.md'))
-        .map(file => basename(file).slice(0, 4)),
-    );
+    const llpIds = loadLLPs(repoRoot);
 
     const exportByPath = new Map(
       Object.entries(manifest.exports)

@@ -3,6 +3,8 @@
 Consumer usage for installed packages lives in [skills/react-tla/SKILL.md](skills/react-tla/SKILL.md).
 Repository workflow and specification guides live in [llp/0001-project-setup.guide.md](llp/0001-project-setup.guide.md),
 [llp/0002-using-llp-in-react-tla.guide.md](llp/0002-using-llp-in-react-tla.guide.md), and the [LLP index](README.md#llp-index).
+For checkout procedures, see [workspace checks and builds](llp/private/workspace.md),
+[authoring LLPs](llp/private/authoring.md) and [maintaining evidence](llp/private/evidence-maintenance.md).
 
 - Use Node 22+ and `pnpm` (`pnpm exec`, `pnpm dlx`) with the default isolated linker; Yarn 1 runs via Corepack only inside `.react/source`.
 - Look up proofs with `pnpm check explain <key>` or `pnpm exec react-tla explain <key>` using one exact, case-sensitive key. Discover keys with `pnpm exec react-tla find [query] [--area <id>] [--json]` and trace evidence with `pnpm exec react-tla explain <key> --walk [--reverse] [--json]` ([README.md#find-a-proof](README.md#find-a-proof)).
