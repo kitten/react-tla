@@ -275,6 +275,7 @@ test('loads the documented archive and semantic exports with the runtime depende
     'react-tla/gate', 'react-tla/run', 'react-tla/report',
   ]);
   imports.set('react-tla/public-contracts', 'library, tree');
+  imports.set('react-tla/tree/l0/root-schedule/drive.mjs', 'fixtures, drive');
   for (const [, names, path] of guide.matchAll(/^import \{ (.+) \} from '(react-tla\/.+)'$/gm)) {
     const documented = imports.get(path);
     for (const name of names.split(', ')) expect(documented?.split(', '), path).toContain(name);
@@ -287,7 +288,6 @@ test('loads the documented archive and semantic exports with the runtime depende
     `import.meta.resolve('react-tla/SKILL.md');`,
     `import.meta.resolve('react-tla/contracts/external-store.tla');`,
     `import.meta.resolve('react-tla/environments/update-queue.tla');`,
-    `import.meta.resolve('react-tla/tree/l0/root-schedule/drive.mjs');`,
   ].join('\n');
   const result = spawnSync(process.execPath, ['--input-type=module'], { cwd: root, input, encoding: 'utf8' });
   expect(result.status, result.stderr).toBe(0);

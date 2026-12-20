@@ -22,7 +22,7 @@ version from the hook and reads the label separately. The caller supplies
 the meaning of each version independently of the observed text.
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { captureReleaseTrace, replayStoreTrace } from 'react-tla'
 const labels = ['first', 'second']
@@ -104,7 +104,17 @@ The caller controls the external promises. The release host can call
 `use` inside a child of `R.Suspense`. Wrap it in `R.ErrorBoundary` with
 `fallback` (an element or function of the error) and `onError(error)`.
 A caught error can publish that fallback. Uncaught errors still fail
-capture. For a complete example see [capture-outcomes.mjs](../kit/capture-outcomes.mjs).
+capture. To replay the six [release outcomes](../kit/capture-outcomes.mjs),
+save this as `replay.mjs` in the consumer project and run `node replay.mjs`.
+
+```js
+import { captureOutcomes } from './node_modules/react-tla/kit/capture-outcomes.mjs'
+import { replaySuspenseOutcomes } from 'react-tla'
+const rows = await captureOutcomes('release', 'production')
+console.log(await replaySuspenseOutcomes(rows))
+```
+
+Expect `pass: true` and `checked: 6` for five fulfillments and one rejection.
 JSON text preserves the difference between the ready payloads 0, false,
 the empty string and null, all of which can otherwise produce ambiguous
 host output.
@@ -169,7 +179,7 @@ microtask checkpoint promises future quiescence. See
 
 ## Verification
 
-Run `pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release`
+Run `node node_modules/react-tla/kit/capture-fixtures.mjs release`
 from a packed consumer. From a checkout with the pin built, run
 `pnpm exec vitest run kit/release-capture.test.mjs`. The tests cover
 the pin and React 19.3.1. Only release traces can receive the verified

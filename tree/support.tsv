@@ -140,7 +140,7 @@ tree/l0/request-cache/overlap.mjs	implementation	use the owning model or conform
 tree/l0/request-cache/server.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/l0/root-schedule/checks.mjs	implementation	use the owning model or conformance command
 tree/l0/root-schedule/claimed-ordinary-fixtures.json	fixture or index	read data, preserve schema and provenance
-tree/l0/root-schedule/drive.mjs	implementation	use the owning model or conformance command
+tree/l0/root-schedule/drive.mjs	installed example	LLP 0002 only, with its inputs
 tree/l0/root-schedule/fixture-words.mjs	implementation	use the owning model or conformance command
 tree/l0/root-schedule/fixtures.json	fixture or index	read data, preserve schema and provenance
 tree/l0/root-schedule/gesture-host.mjs	implementation	use the owning model or conformance command

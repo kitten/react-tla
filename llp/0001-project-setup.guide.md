@@ -15,14 +15,14 @@ react-tla revision stamped in `react-tla.sha`. A citation to an earlier
 revision belongs to that revision. Source tests, instrumented builds and
 raw reports require that checkout. For installed results, start with the
 [verification summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
-and use `pnpm exec react-tla explain` with the rule or property key. The
+and use `react-tla explain` with the rule or property key. The
 reported bounds and premises limit what each result establishes.
 
 ## Workspace
 
-Consumers need Node 22 or newer. Use pnpm and the default isolated linker
-so each package resolves the dependencies it declares. The source checkout
-includes build and verification instructions in `llp/private/workspace.md`.
+Consumers need Node 22 or newer. In the source checkout use pnpm and the
+default isolated linker. Build and verification instructions live in
+`llp/private/workspace.md` there.
 
 ## Workspace style checks
 
@@ -91,7 +91,7 @@ stamps. The harness resolves release pins separately from
 ## Run a Flight case
 
 Each Flight case ID identifies a checkout launcher, build, modes, inputs
-and expected checks. Use `pnpm exec react-tla explain flight/pin-refresh`
+and expected checks. Use `react-tla explain flight/pin-refresh`
 to look up a case from an installation. In the checkout, `pnpm flight build`
 prepares the Flight bundles. For example, `pnpm flight --describe late-pipe-witness`
 identifies the late-pipe inputs and `pnpm flight --describe render-service`

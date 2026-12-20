@@ -16,7 +16,7 @@ The private helpers of each history remain private.
 
 <a id="b1"></a>
 
-Prose-only. Run `pnpm exec react-tla explain StoreAttempts`, or use any
+Prose-only. Run `react-tla explain StoreAttempts`, or use any
 name below. Each result includes the callable operators and both bounds.
 The module fixes the constant from its primary configuration. Passing
 `true` as the second argument to `jointProfile` selects the alternate.
@@ -40,7 +40,7 @@ composition notice in place.
 These are histories at named bounds. They give no deadline. Even with
 service, checks on the application's selector, edition or network policy
 are conditional on the supplied adapter. To replay the selector adapter,
-run `NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/external-store/attempts.mjs release production`.
+run `NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/attempts.mjs release production`.
 Use `development` in both positions for the development control.
 The [adapter](../tree/l5/library-contracts/selector-attempts.mjs) exposes
 `inputs`, `captureSelectorWord` and `validateSelectorWord`. Its independent
@@ -197,7 +197,7 @@ as evidence that the application satisfies them.
   with an independent ref publication entering its layout window.
   [Commit phase evidence](0460-composition-commit.explainer.md) requires
   aligned mutation and finish and the companion projection. A matching
-  pair name grants neither. Check `pnpm exec react-tla explain pair:FI --walk`.
+  pair name grants neither. Check `react-tla explain pair:FI --walk`.
 
 Other helper imports, shared services, additional callbacks and arbitrary
 temporal formulas require separate evidence. The audit leaves the notice
@@ -208,7 +208,7 @@ for other histories.
 
 ## Verification
 
-Run `pnpm exec node node_modules/react-tla/examples/check-joint-consumer.mjs`
+Run `node node_modules/react-tla/examples/check-joint-consumer.mjs`
 from an installation. The driver checks both bounds of all six profiles
 and inverts one reachable observation on each. The version 2 evidence
 inventory in `examples/group-evidence.mjs` records the observer digest,

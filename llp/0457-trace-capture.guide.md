@@ -19,7 +19,7 @@ and payload fields for the particular property being checked.
 Prose-only. For example, run this from a packed consumer.
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { captureReleaseTraceAsync, checkCaptureEvents, replayStoreTrace, traceValues } from 'react-tla'
 const active = new Set()

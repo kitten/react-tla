@@ -15,7 +15,7 @@ use noop. LLPs 0071–0073 define the renderer-specific call grammars.
 
 A caller supplies the inputs at the indicated observation point. Each
 linked configuration names the actual model to check. For example, run
-`pnpm exec react-tla check --only l3/dom/DOMHostLibrary.cfg` to test
+`react-tla check --only l3/dom/DOMHostLibrary.cfg` to test
 the reset observation and its failing control. Each of the first five
 relations has a separate scoped library premise in the linked model
 section. Their callers check safety without fairness. The remaining

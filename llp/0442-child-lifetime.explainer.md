@@ -208,14 +208,14 @@ caller excludes tokens retired in the current step from that premise.
 
 ## Verification and completion
 
-Run `pnpm check --only ChildLifetime --only ChildLifetime.alt --only ChildLifetimeSuspense`.
+Run `react-tla check --only ChildLifetime --only ChildLifetime.alt --only ChildLifetimeSuspense`.
 
-After building React, run the mutation-host and DOM cases together.
+In a source checkout with built React, run the mutation-host and DOM cases together.
 
 `pnpm exec vitest run tree/l2/reconciler/lifetime.test.mjs`
 
 From an installed package, run the release mutation-host cases with
-`NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l2/reconciler/observe-lifetime.mjs release production`.
+`NODE_ENV=production node node_modules/react-tla/tree/l2/reconciler/observe-lifetime.mjs release production`.
 Set both occurrences of `production` to `development` to check warnings.
 
 ## R-354

@@ -30,7 +30,7 @@ with both subscriptions installed. It cannot justify that initialization.
 Run the [DOM fixture](../examples/store-registration.mjs) in an installation.
 
 ```sh
-NODE_ENV=production pnpm exec node node_modules/react-tla/examples/store-registration.mjs release
+NODE_ENV=production node node_modules/react-tla/examples/store-registration.mjs release
 ```
 
 It records both getters, listener ownership, writes, layout text and live
@@ -282,14 +282,16 @@ silent case changes the ruling.
 
 ## Verification and completion
 
+In a source checkout run both tests.
+
 - B5 — `pnpm exec vitest run conformance/observations/store-registration/registration.test.mjs`
 - B6 — `pnpm exec vitest run tree/l0/external-store/server-snapshot.test.mjs`
 
-For B6, also run `pnpm check --only ServerSnapshot --only ServerSnapshot.alt`.
+For B6, also run `react-tla check --only ServerSnapshot --only ServerSnapshot.alt`.
 The server snapshot test checks 28 traces, each from initial state to removal.
 The controls drop the server commit or claim false host reuse.
 From an installed package run
-`NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/external-store/server-snapshot.mjs release production`.
+`NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/server-snapshot.mjs release production`.
 Use `development` in both places for development.
 
 The [model mutants](../tree/l0/external-store/external-store.mutants.mjs)
@@ -301,7 +303,7 @@ records review entry, compared samples, listener and refresh inputs, and sync
 requests. Release evidence uses only reader, subscription and host
 observations.
 
-For raw B5 registration traces run
+For raw B5 registration traces in the checkout run
 `NODE_ENV=production pnpm exec node conformance/observations/store-registration/capture.mjs main production`.
 Use `release` for the black-box build or append `ignore-review` for the
 planted pin variant.

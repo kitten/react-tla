@@ -17,7 +17,7 @@ pnpm add react-tla@file:/path/to/react-tla.tgz react@19.3.1 react-dom@19.3.1 "ty
 
 For webpack Node Flight replay, also run `pnpm add react-server-dom-webpack@19.3.1`.
 
-Run commands from the consumer project. If `react-tla` isn't on your `PATH`, use `./node_modules/.bin/react-tla`. Drop package manager prefixes from printed `react-tla …` and `node …` commands, keeping settings like `NODE_ENV=production`. Translate a workspace `check --only <selector>` to `react-tla check --only <selector>`.
+Run commands from the consumer project. If `react-tla` isn't on your `PATH`, use `./node_modules/.bin/react-tla`. In CLI output and linked guides, drop package manager prefixes before `react-tla` and `node`. Keep settings like `NODE_ENV=production`. Translate a workspace `check --only <selector>` to `react-tla check --only <selector>`.
 
 ```sh
 react-tla --help
@@ -226,7 +226,7 @@ NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/server-sn
 
 - Vary one argument at a time while mounted. Compare both directions with stable renders and remounts. Inspect diagnostics, hooks, commits and listener ownership through teardown. For server snapshot diagnostics use `development` in both positions.
 - Label inputs with `steps.input` and drain after each, even without publication. For [store replay](../../llp/0443-release-capture.guide.md) call `replayStoreTrace({ ...capture, project })` with the full `captureReleaseTrace` result and an independent snapshot-to-text function `project`. Keep the original rows, required `reactVersion`, codec and any events together. Use `onReplayGap` for cleanup-to-setup writes.
-- For [promises](../../llp/0446-store-boundary.explainer.md#b1) use `captureReleaseTraceAsync` and `replaySuspenseOutcomes`. Separate pending from drained observations. Witness a serviced retry for each [payload and rejection case](../../llp/0448-resource-attempt.explainer.md), including falsy values.
+- For [promises](../../llp/0446-store-boundary.explainer.md#b1) use `captureReleaseTraceAsync` and `replaySuspenseOutcomes`. Run the [example](../../llp/0443-release-capture.guide.md#b2) with `node replay.mjs`. The replay worker inherits `--input-type=module` and fails with that flag. Separate pending from drained observations. Witness a serviced retry for each [payload and rejection case](../../llp/0448-resource-attempt.explainer.md), including falsy values.
 - For [queue replay](../../llp/0445-transition-schedule.explainer.md#b2) pass frozen rows and `reactVersion` to `replayWordTrace`. Use `UpdateQueueClassSelection` with `ReserveAny`, `Abort`, `Publish` and the interrupt guard. The exploration-only `UpdateQueueEnvironment` triggers `permissiveReplayEnvironment`.
 - For [identity-sensitive traces](../../llp/0457-trace-capture.guide.md) keep the codec sidecar. Specify `captureEvents` and `requiredEvents`, preflight with `checkCaptureEvents` and decode with `traceValues` or `valueFields`. Supply `tamperedCodec` with `tamperedRows` if JSON erases the change.
 

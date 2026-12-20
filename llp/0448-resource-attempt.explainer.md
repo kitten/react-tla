@@ -185,8 +185,8 @@ composition, deadlines or a waiver for combining arbitrary instances.
 
 ## Verification and completion
 
-Run `pnpm check --only ResourceAttempt --only ResourceAttempt.alt --only StoreTransitionTicket --only StoreTransitionTicket.alt`
-and `pnpm exec vitest run tree/l0/suspense/resource-attempt.test.mjs`.
+Run `react-tla check --only ResourceAttempt --only ResourceAttempt.alt --only StoreTransitionTicket --only StoreTransitionTicket.alt`.
+In a source checkout run `pnpm exec vitest run tree/l0/suspense/resource-attempt.test.mjs`.
 In an installed project use
-`NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/suspense/observe-attempts.mjs release production`.
+`NODE_ENV=production node node_modules/react-tla/tree/l0/suspense/observe-attempts.mjs release production`.
 Use development in both positions for the other build mode.

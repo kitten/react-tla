@@ -36,9 +36,9 @@ passing checks, expected counterexamples and recorded allowances.
 
 ## Reuse pinned inputs
 
-Run these two examples independently from an installed source revision
-containing this section. Use the [source pinning steps](../README.md#pin-the-proofs)
-with that revision's full commit ID. The examples need no React build.
+Run these two examples independently from the [consumer project](#install-the-checker).
+Record the [installed revision](../README.md#pin-the-proofs) by full commit ID.
+The examples need no React build.
 Keep your configuration, selected fixture and input hashes with that ID
 when comparing revisions. An archive replay still requires the checkout,
 artifacts and command recorded for that run.
@@ -63,7 +63,7 @@ configuration. The path and SHA-256 pairs below identify the expected
 inputs independently of what the resolver finds.
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { constants, copyFileSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
@@ -72,7 +72,7 @@ import { withScratch } from 'react-tla/host-replay'
 import { checkModule } from 'react-tla/checker'
 import { moduleIndex, moduleLibraries } from 'react-tla/specs'
 
-const tree = realpathSync('tree')
+const tree = realpathSync(new URL('tree/', import.meta.resolve('react-tla/package.json')))
 const model = join(tree, 'l5/library-contracts/SelectorStore.tla')
 const files = []
 const libraries = moduleLibraries(tree, moduleIndex(tree), model, files)
@@ -131,10 +131,10 @@ the exact inputs to replay. Collecting them alone makes no claim about
 how a renderer responds.
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { fixtures, drive } from './tree/l0/root-schedule/drive.mjs'
+import { fixtures, drive } from 'react-tla/tree/l0/root-schedule/drive.mjs'
 
 const matches = fixtures.filter(f => f.id === 'two-roots-one-microtask')
 assert.equal(matches.length, 1)
@@ -155,24 +155,15 @@ new hashes.
 
 ## Install the checker
 
-Use Node 22 or newer and pnpm's default isolated linker. In a project with
-a package manifest, install the registry package.
-
-```sh
-pnpm add react-tla
-```
-
-The required peers are `react@19.3.1`, `react-dom@19.3.1` and
-`typescript@^6.0.3`. Provide them explicitly if automatic peer installation
-is disabled. Use a separate project when your application targets a
-different React release. The checker resolves everystate from its own
-dependencies. Keep the lockfile and record the installed revision.
+[Install the tarball and peers](../README.md#install-as-a-package-dependency).
+The checker resolves everystate from its own dependencies. Keep the
+lockfile and record the installed revision.
 
 Save scripts that import `react-tla` inside the consumer project. Node
 resolves the package from the script's directory, so a script stored
 elsewhere can fail with `ERR_MODULE_NOT_FOUND` even when launched from
 the project. You can also pass the script on standard input to
-`pnpm exec node --input-type=module` from the consumer directory as below.
+`node --input-type=module` from the consumer directory as below.
 
 For trace replay, `reactTlaRevision()` from `react-tla/host-replay` reads
 the clean checkout revision or the installed package's `gitHead` or
@@ -184,14 +175,15 @@ root entry point (`react-tla`), focused subpath exports with TypeScript
 declarations, `react-tla/contracts/*.tla`, `react-tla/environments/*.tla`,
 `react-tla/SKILL.md`, and the `react-tla` command-line binary. Use a
 [source workspace](../README.md#pin-the-proofs) for suites that require a
-built React checkout (`--source main`, `--strict`, `libraries`, `gate`,
-`self-test`, `leaf-mutants`, `api-coverage`).
+built React checkout (`--source main`, `noop`, `libraries`, `gate`,
+`self-test`, `leaf-mutants`, `api-coverage`). See [release conformance](../README.md#run-conformance)
+for when `--strict` needs that build.
 
 From the consumer directory, run the [selector profile](0329-library-selector-store.explainer.md#verification-and-completion)
 with one worker. Start with `TLA_CHECKER` unset.
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -248,7 +240,7 @@ Only replace text inside the caller's step. The imported contract and
 the projections stay fixed.
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -344,7 +336,7 @@ one result at a time.
 
 ## Follow an adapter session
 
-Use the installed source tree. In a module at its root, this exercises the
+In a module in the consumer project, this exercises the
 release empty root without building React. Inspect both returned fields.
 
 ```js
@@ -415,7 +407,7 @@ or incomplete batch cannot supply a successful run.
 
 ## Try a local adapter
 
-Run this block with `sh` from an [installed source revision](../README.md#pin-the-proofs)
+Run this block with `sh` from a [source checkout](../README.md#pin-the-proofs)
 containing this example. Use the default checker. No pinned React build
 is needed. The program in the temporary directory owns its protocol loop
 and 2g encoding. It shares the release loader, host and queue driver to
@@ -430,8 +422,8 @@ version string on the `ready` handshake (omitting it checks against the
 harness release version). The [fixture grader](../kit/reporting/report.mjs) accepts the
 URL (and optional `expectedVersion`) after the strictness argument, and
 `replay` and `explore` in [explore.mjs](../kit/replay/explore.mjs) accept it for
-generated queue batches. For multi-area runs from the existing suite command,
-`pnpm check conformance --adapter <path>` defaults to `--source release`,
+generated queue batches. For multi-area runs from an installed package,
+`react-tla conformance --adapter <path>` defaults to `--source release`,
 accepts repeatable `--leaf <name>` selectors (or runs all 23 adapter-driven
 release areas when `--leaf` is omitted, excluding non-Protocol-1 `gestureHost`
 `root-schedule` fixtures), and accepts `--adapter-version <ver>` and
@@ -623,9 +615,9 @@ Neither needs a React build. The declared runtime version must match the
 handshake. Run each command even though each exits 1.
 
 ```sh
-adapter=$(pnpm exec node --input-type=module -e "import { sequentialQueueAdapterPath } from 'react-tla'; console.log(sequentialQueueAdapterPath)")
-pnpm exec react-tla conformance --adapter "$adapter" --adapter-version sequential-1 --leaf update-queue --strict --mode production --host mutation --report every.json
-pnpm exec react-tla conformance --adapter "$adapter" --adapter-version sequential-1 --leaf update-queue --strict --mode production --host mutation --projection drained --report drained.json
+adapter=$(node --input-type=module -e "import { sequentialQueueAdapterPath } from 'react-tla'; console.log(sequentialQueueAdapterPath)")
+react-tla conformance --adapter "$adapter" --adapter-version sequential-1 --leaf update-queue --strict --mode production --host mutation --report every.json
+react-tla conformance --adapter "$adapter" --adapter-version sequential-1 --leaf update-queue --strict --mode production --host mutation --projection drained --report drained.json
 ```
 
 - **Every frame** gives 24 checks, 11 PASS and 13 FAIL. The sequential
@@ -710,7 +702,7 @@ recording. Use the default checker. This step needs no Git, React
 artifacts or running adapter.
 
 ```sh
-pnpm exec node --input-type=module - "$revision" "$recording" "$receipt" <<'JS'
+node --input-type=module - "$revision" "$recording" "$receipt" <<'JS'
 import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -857,7 +849,7 @@ limits the count to one. Doubling the increment should violate it, and the
 original model must reject a recording with that doubled value.
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { captureReleaseTrace, checkModule, replayWordTrace } from 'react-tla'
 
@@ -917,7 +909,7 @@ repeat in development.
 
 ## Grade saved conformance reports
 
-Pass the full check ID to `pnpm exec react-tla explain` to see the area,
+Pass the full check ID to `react-tla explain` to see the area,
 run command and owning rule's proof. For example, use
 `update-queue/eager-after-yield/release/production/mutation`. A fixture
 name alone can refer to several areas and gives hints on the unknown-key path.
@@ -943,7 +935,7 @@ A caller can instead supply the planned `build`, `grading` and ordered
 graded. The two-argument call alone checks allowances.
 
 ```sh
-pnpm exec node --input-type=module - "$report" "$code" <<'JS'
+node --input-type=module - "$report" "$code" <<'JS'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { evaluateGate } from 'react-tla/gate'
@@ -1143,7 +1135,7 @@ every witness of [R-158](0010-update-queue.explainer.md#r-158) in
 the complete sequences and counter positions in all four scopes.
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import allowed from 'react-tla/allowed.json' with { type: 'json' }
 console.log(JSON.stringify(allowed.find(row => row.id === 'R-158').scope, null, 2))
 JS
@@ -1154,7 +1146,7 @@ Choose the complete word **and** its position. For new words,
 `positionsFor(sequence)` from `react-tla` enumerates positions.
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import { replay } from 'react-tla'
 import allowed from 'react-tla/allowed.json' with { type: 'json' }
 
@@ -1182,7 +1174,7 @@ comparison. A **drained** comparison sees `"41"` on both builds.
 stays restricted to `--source main` (a built React checkout). To inject a
 fault into the installed npm `react-reconciler` release bundle without building
 React from source or editing `node_modules`, write a patched copy and a thin
-`--adapter` wrapper in a temporary directory and run `pnpm exec react-tla conformance` from the consumer project.
+`--adapter` wrapper in a temporary directory and run `react-tla conformance` from the consumer project.
 Import `loadReact` from `react-tla/loader` or the package root. Call
 `loadReact('release', mode, (react, constants) => hostConfig)` in a fresh
 process with the matching `NODE_ENV`. The return value contains that React
@@ -1203,7 +1195,7 @@ the mutation driver ([source checkout](0001-project-setup.guide.md#reading-sourc
 set -eu
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-pnpm exec node --input-type=module - "$scratch" <<'JS'
+node --input-type=module - "$scratch" <<'JS'
 import { createRequire } from 'node:module'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -1232,8 +1224,8 @@ await import(${JSON.stringify(new URL('harness/adapter.mjs', base).href)})
 `)
 JS
 status=0
-pnpm exec react-tla conformance --adapter "$scratch/adapter.mjs" --leaf update-queue --strict --mode production --host mutation --report "$scratch/report.json" || status=$?
-pnpm exec node -e 'for (const row of require(process.argv[1]).reports.flatMap(r => r.checks)) if (row.status === "FAIL") console.log(row.id, row.proof?.key, row.finding)' "$scratch/report.json"
+react-tla conformance --adapter "$scratch/adapter.mjs" --leaf update-queue --strict --mode production --host mutation --report "$scratch/report.json" || status=$?
+node -e 'for (const row of require(process.argv[1]).reports.flatMap(r => r.checks)) if (row.status === "FAIL") console.log(row.id, row.proof?.key, row.finding)' "$scratch/report.json"
 exit "${status:-0}"
 )
 ```
@@ -1279,7 +1271,7 @@ history or finishes. `FixtureDrains` checks eventual completion separately.
 Deadlock checking is off because completion is terminal.
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -1617,7 +1609,7 @@ Verdict: checked at bounds
     before settling is rejected (`NeverAccepted` holds with exit `0`):
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -1731,6 +1723,9 @@ Uncomment the option below only when the install does not identify a
 commit, and set it to the original 40-character lowercase Git SHA.
 Replay rejects dirty checkouts and mismatched revisions.
 
+This fragment reuses the model and configurations above. Supply your own
+`goodRows`, `tamperedRows` and `loadedReactVersion`.
+
 ```js
 import { checkModule } from 'react-tla/checker'
 import { replayWordTrace } from 'react-tla/host-replay'
@@ -1809,7 +1804,7 @@ of the same locked version. Run this from your original project and set
 of the reference package.
 
 ```sh
-pnpm exec node --input-type=module - "${reference:?set the reference package path}" <<'JS'
+node --input-type=module - "${reference:?set the reference package path}" <<'JS'
 import assert from 'node:assert/strict'
 import { lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs'
 import { dirname, isAbsolute, join, sep } from 'node:path'

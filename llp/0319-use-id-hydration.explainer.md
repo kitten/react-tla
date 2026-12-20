@@ -130,9 +130,9 @@ custom roots, Flight and inspection.
 From an install run the bounded profile and both real 19.3.1 modes.
 
 ```sh
-pnpm exec react-tla check --only l4/use-id/UseIdHydration.cfg
+react-tla check --only l4/use-id/UseIdHydration.cfg
 for mode in development production; do
-  NODE_ENV=$mode pnpm exec node -e "
+  NODE_ENV=$mode node -e "
     import('react-tla/tree/l4/use-id/conformance.mjs')
       .then(m => m.observeUseId({source: 'release', mode: process.env.NODE_ENV}))
       .then(rows => console.log(JSON.stringify(rows)))

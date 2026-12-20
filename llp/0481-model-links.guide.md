@@ -12,11 +12,11 @@ use the prepared workspace described in LLP 0001.
 
 | Task | First step | Where the evidence stops |
 |---|---|---|
-| Find what React promises | `pnpm exec react-tla explain useState`, then follow a property key | Check the source grade, profile and bounds before relying on the claim. |
-| Reproduce an observation | `pnpm exec react-tla conformance --source release --mode production --leaf strict-mode` | Release observations are black-box. A pin comparison needs the matching build. |
+| Find what React promises | `react-tla explain useState`, then follow a property key | Check the source grade, profile and bounds before relying on the claim. |
+| Reproduce an observation | `react-tla conformance --source release --mode production --leaf strict-mode` | Release observations are black-box. A pin comparison needs the matching build. |
 | Check a fork | Follow [an adapter session](0002-using-llp-in-react-tla.guide.md#follow-an-adapter-session) | Declare the version and projection. Protocol 1 cannot attest private lane selection. |
-| Compose a library | `pnpm exec react-tla explain SelectorStore#FreshSelection`, then [the two-reader example](0329-library-selector-store.explainer.md) | Audit the boundary and supply every premise. Captures test individual words. |
-| Evaluate a rewrite | `pnpm exec react-tla explain UpdateQueueRefinement#RefinesPublicContract` | Match initial states, step mapping, bounds and progress. A failing mutant tests sensitivity only. |
+| Compose a library | `react-tla explain SelectorStore#FreshSelection`, then [the two-reader example](0329-library-selector-store.explainer.md) | Audit the boundary and supply every premise. Captures test individual words. |
+| Evaluate a rewrite | `react-tla explain UpdateQueueRefinement#RefinesPublicContract` | Match initial states, step mapping, bounds and progress. A failing mutant tests sensitivity only. |
 
 As in graphql-tla at b74c41c1, where fixtures pass through adapters to checks
 and reference evidence, a concrete word here passes through a harness or
@@ -26,7 +26,7 @@ links to distinguish immediate imports from callers you can use.
 
 ## Following a property
 
-Use `pnpm exec react-tla explain` with one exact key from this diagram.
+Use `react-tla explain` with one exact key from this diagram.
 
 ```
 UpdateQueueRefinement#RefinesPublicContract       queue projection

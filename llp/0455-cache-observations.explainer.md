@@ -172,10 +172,10 @@ has a fault branch.
 
 ## Verification and completion
 
-Run `pnpm check --only CacheObservations --only CacheObservations.alt`
-and `pnpm exec vitest run tree/l0/hook-dispatch/cache-observations.test.mjs`.
+Run `react-tla check --only CacheObservations --only CacheObservations.alt`.
+In a source checkout run `pnpm exec vitest run tree/l0/hook-dispatch/cache-observations.test.mjs`.
 In a packed consumer run
-`NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/hook-dispatch/cache-observations.mjs release production`.
+`NODE_ENV=production node node_modules/react-tla/tree/l0/hook-dispatch/cache-observations.mjs release production`.
 For development change the mode in both positions. The script captures
 React observations before loading the public module for replay.
 

@@ -244,8 +244,8 @@ require its internal label under all six imported contracts.
 
 ## Verification and completion
 
-Run `pnpm check --only CommitErrors --only CommitErrors.alt --jobs 1 --workers 1`
-and `pnpm exec vitest run tree/l2/reconciler/commit-errors.test.mjs`.
+Run `react-tla check --only CommitErrors --only CommitErrors.alt --jobs 1 --workers 1`.
+In a source checkout run `pnpm exec vitest run tree/l2/reconciler/commit-errors.test.mjs`.
 Both profiles exhaust with an empty queue on native everystate 0.4.7.
 The replay checks both profiles in development and production on the
 stamped pin and unmodified React 19.3.1. Each stimulus selects its own

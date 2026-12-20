@@ -179,10 +179,10 @@ distinct states. Task 2 returns one continuation.
 
 ## Verification and completion
 
-Run `pnpm check --only SchedulerEnvironmentCheck --only SchedulerEnvironmentCheck.alt --only SchedulerProgress --only SchedulerProgress.alt`
-and `pnpm exec vitest run tree/l0/scheduler/service.test.mjs`.
+Run `react-tla check --only SchedulerEnvironmentCheck --only SchedulerEnvironmentCheck.alt --only SchedulerProgress --only SchedulerProgress.alt`.
+In a source checkout run `pnpm exec vitest run tree/l0/scheduler/service.test.mjs`.
 An installed consumer can replay the release with
-`NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/scheduler/observe-service.mjs release production`.
+`NODE_ENV=production node node_modules/react-tla/tree/l0/scheduler/observe-service.mjs release production`.
 Use `development` in both places for that mode.
 
 ## R-391

@@ -10,7 +10,7 @@ a root with a gesture, and read a Flight result at the sync checkpoint?
 Which cases allow a fallback? Which deliveries reach the error boundary?
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import { integrationExamples, checkIntegration } from 'react-tla/integration'
 for (const [name, request] of Object.entries(integrationExamples())) {
   const run = await checkIntegration(request)
@@ -86,7 +86,7 @@ with different deferred domains can admit and schedule a shared sync
 request while also receiving private deferred work.
 
 ```sh
-pnpm exec node --input-type=module <<'JS'
+node --input-type=module <<'JS'
 import { checkIntegration } from 'react-tla/integration'
 const result = await checkIntegration({
   models: { A: 'LaneSelection', B: 'LaneSelection.alt.cfg' },

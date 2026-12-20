@@ -17,7 +17,7 @@ mapping, reachability witness and negative control are needed for each.
 
 <a id="b1"></a>
 
-Run `pnpm exec node node_modules/react-tla/examples/check-store-consumer.mjs`.
+Run `node node_modules/react-tla/examples/check-store-consumer.mjs`.
 The model checks PublishedProjection. The trace observer checks
 StoreAgreement on the recorded snapshots and committed text. Here the
 caller maps the former to the latter at **drained** checkpoints. For an
@@ -97,7 +97,7 @@ the observation independently of the candidate. The
 Run the [two-edit example](../examples/check-rewrite.mjs) from an install.
 
 ```sh
-pnpm exec node node_modules/react-tla/examples/check-rewrite.mjs
+node node_modules/react-tla/examples/check-rewrite.mjs
 ```
 
 On the React 19.3.1 production mutation host, submit two synchronous

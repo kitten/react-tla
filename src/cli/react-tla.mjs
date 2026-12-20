@@ -27,7 +27,7 @@ Examples that need no React source build
 With pnpx, replace only --help with the arguments after react-tla above.
 Keep the full prefix, including --package file:/path/to/react-tla.tgz if used.
 In suggested commands, replace "pnpm exec react-tla" with that same prefix.
-Use pnpm exec react-tla only after installing the package in your project.
+After installing, use react-tla or ./node_modules/.bin/react-tla directly.
 
 Run react-tla <command> --help for options. Full conformance needs a source build.
 
@@ -45,7 +45,7 @@ Options:
   --source <main|release|both>       Target build (default: release with --adapter, both otherwise)
   --mode <development|production|both>  Build mode (default: development)
   --host <mutation|persistence|both>    Host mode (default: mutation)
-  --strict                           Enable strict grading and generated queue comparison (needs built React without --adapter)
+  --strict                           Enable strict grading. Generating update-queue checks without --adapter needs built React.
   --leaf <name>                      Select one or more conformance areas (repeatable or comma-separated)
   --adapter <path>                   Run a local Protocol 1 NDJSON or JS adapter against release areas
   --adapter-version <ver>            Expected React/runtime version string for --adapter handshake

@@ -324,7 +324,7 @@ the caller's write window. No status describes a new conformance run.
 | BOUNDED | 102 | The result is limited to the checked profiles or the stated cutoff argument. |
 | SCOPED | 30 | A qualification, observation boundary or coverage decision limits the claim. |
 
-Use `pnpm exec react-tla explain rulings` for JSON. Each object has an
+Use `react-tla explain rulings` for JSON. Each object has an
 `id`, `category`, `status`, `scope`, `disposition`, `evidence` (package-relative
 LLP anchor) and `line` (ledger location). The two former category names
 are accepted as filter and lookup aliases for compatibility. Use `explain R-092` to inspect the supporting text.

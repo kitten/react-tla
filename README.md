@@ -92,11 +92,11 @@ takes one exact, case-sensitive key and reads the full local record.
 Workspace `pnpm check explain <key>` keeps that form.
 
 ```sh
-pnpm exec react-tla find
-pnpm exec react-tla find useId --json
-pnpm exec react-tla find --area flight
-pnpm exec react-tla explain useId --walk
-pnpm exec react-tla explain '0319#b5' --walk --reverse --json
+react-tla find
+react-tla find useId --json
+react-tla find --area flight
+react-tla explain useId --walk
+react-tla explain '0319#b5' --walk --reverse --json
 ```
 
 Use `find [query] --area <id>` to restrict discovery. Add `--walk` to
@@ -106,21 +106,21 @@ for machine-readable results. Lookup runs no model. Check the indicated
 configuration, host, build and scope before using a result.
 
 ```sh
-pnpm exec react-tla explain coverage
-pnpm exec react-tla explain coverage/devtools
-pnpm exec react-tla explain react-devtools-core
-pnpm exec react-tla explain G160
-pnpm exec react-tla explain useState
-pnpm exec react-tla explain 'UpdateQueueContract#Publish'
-pnpm exec react-tla explain '0329#b1'
-pnpm exec react-tla explain 'SelectorStore#FreshSelection'
-pnpm exec react-tla explain 'tree/l5/library-contracts/SelectorStore.tla#FreshSelection'
-pnpm exec react-tla explain R-001
+react-tla explain coverage
+react-tla explain coverage/devtools
+react-tla explain react-devtools-core
+react-tla explain G160
+react-tla explain useState
+react-tla explain 'UpdateQueueContract#Publish'
+react-tla explain '0329#b1'
+react-tla explain 'SelectorStore#FreshSelection'
+react-tla explain 'tree/l5/library-contracts/SelectorStore.tla#FreshSelection'
+react-tla explain R-001
 
-pnpm exec react-tla explain key
-pnpm exec react-tla explain pin-refresh
-pnpm exec react-tla explain flight/pin-refresh
-pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation
+react-tla explain key
+react-tla explain pin-refresh
+react-tla explain flight/pin-refresh
+react-tla explain update-queue/eager-after-yield/release/production/mutation
 ```
 
 Use `key`, `identity` or `reconciliation` for mounted state, and `Key` for
@@ -131,16 +131,16 @@ workspace's `.react` directory after `pnpm build react` and `pnpm build flight`:
 
 ```sh
 pnpm add react@19.3.1 react-dom@19.3.1 react-server-dom-webpack@19.3.1
-pnpm exec react-tla compare-flight /absolute/path/to/.react
+react-tla compare-flight /absolute/path/to/.react
 ```
 
-For passive cleanup order, start with `pnpm exec react-tla explain '0040#b4'`.
+For passive cleanup order, start with `react-tla explain '0040#b4'`.
 The release control runs eight fixtures, including live updates and deletion.
 Use the [patched bundle recipe](llp/0002-using-llp-in-react-tla.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter)
 for a modified runtime.
 
 ```sh
-pnpm exec react-tla conformance --source release --mode production --host mutation --leaf render-commit
+react-tla conformance --source release --mode production --host mutation --leaf render-commit
 ```
 
 Browse coverage by group or look up a package name or gap ID directly.
@@ -149,9 +149,9 @@ contract or environment operator (`Module#Operator`), LLP rule
 (`NNNN#bN`), model property (`Module#Property` or repo-relative path),
 ruling ID (`R-NNN`), Flight case ID or full conformance
 check ID. Pass any printed `Export` path directly to `explain`, for example
-`pnpm exec react-tla explain react-tla/contracts/context.tla`.
-Try `pnpm exec react-tla explain StoreAttemptEnvironment` and
-`pnpm exec react-tla explain StoreAttemptEnvironment#Review`. When one
+`react-tla explain react-tla/contracts/context.tla`.
+Try `react-tla explain StoreAttemptEnvironment` and
+`react-tla explain StoreAttemptEnvironment#Review`. When one
 admitted relation is also a checked property, both views appear together.
 Other ambiguous keys are rejected.
 
@@ -168,12 +168,12 @@ the owning rule's proof. Unknown keys exit 1 with suggestions on stderr.
 A bare fixture ID such as `rebase` can suggest rules in multiple areas.
 Exact proof keys take precedence.
 Unexpected `FAIL` rows include the same LLP pointer. Pass the JSON row's
-`proof.key` to `explain`, for example `pnpm exec react-tla explain '0010#b4'`.
+`proof.key` to `explain`, for example `react-tla explain '0010#b4'`.
 
 ### Filter the rulings
 
-`pnpm exec react-tla explain R-092` shows one finding with its supporting
-text. For JSON, use `pnpm exec react-tla explain rulings` or pass one
+`react-tla explain R-092` shows one finding with its supporting
+text. For JSON, use `react-tla explain rulings` or pass one
 category such as `REACT-BUG` instead of `rulings`.
 The same records are available from `react-tla` and `react-tla/explain`.
 
@@ -207,10 +207,10 @@ link back to its assumptions.
 ### Can two subscribers show a fresh price?
 
 ```sh
-pnpm exec react-tla explain useSyncExternalStore --walk
-pnpm exec react-tla explain 'SelectorStore#FreshSelection' --walk
-pnpm exec react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
-pnpm exec react-tla explain '0329#b1' --walk --reverse
+react-tla explain useSyncExternalStore --walk
+react-tla explain 'SelectorStore#FreshSelection' --walk
+react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
+react-tla explain '0329#b1' --walk --reverse
 ```
 
 The [two-reader caller](llp/0329-library-selector-store.explainer.md#boundary-contract)
@@ -226,11 +226,11 @@ shows why repair cannot certify the first quote.
 ### Why did a Flight sibling lose its bytes?
 
 ```sh
-pnpm exec react-tla explain R-100 --walk
-pnpm exec react-tla explain '0259#b1' --walk
-pnpm exec react-tla check --only l4/flight-wire/FlightPairedDelivery.cfg
-pnpm exec react-tla check --only l4/flight-wire/FlightPairedStream.cfg
-pnpm exec react-tla explain '0259#b2' --walk --reverse
+react-tla explain R-100 --walk
+react-tla explain '0259#b1' --walk
+react-tla check --only l4/flight-wire/FlightPairedDelivery.cfg
+react-tla check --only l4/flight-wire/FlightPairedStream.cfg
+react-tla explain '0259#b2' --walk --reverse
 ```
 
 The [paired profiles](llp/0259-flight-paired-stream-isolation.explainer.md)
@@ -240,7 +240,7 @@ webpack Node client. To reproduce the separate [detachment](llp/0259-flight-pair
 with the optional Flight dependency installed, run the release probe.
 
 ```sh
-NODE_ENV=production pnpm exec node node_modules/react-tla/examples/flight/retained-view.mjs release
+NODE_ENV=production node node_modules/react-tla/examples/flight/retained-view.mjs release
 ```
 
 Expect the 34-byte body to detach the sibling at cut 30. Copying the
@@ -252,10 +252,10 @@ establish correctness under arbitrary chunking.
 ### When does a boundary recover?
 
 ```sh
-pnpm exec react-tla explain ErrorBoundary --walk
-pnpm exec react-tla explain 'CommitErrors#Capture' --walk
-pnpm exec react-tla check --only l2/reconciler/CommitErrors.cfg
-pnpm exec react-tla explain '0477#b1' --walk --reverse
+react-tla explain ErrorBoundary --walk
+react-tla explain 'CommitErrors#Capture' --walk
+react-tla check --only l2/reconciler/CommitErrors.cfg
+react-tla explain '0477#b1' --walk --reverse
 ```
 
 Follow the [eligible sites](llp/0477-commit-errors.explainer.md#recovery-eligibility)
@@ -266,7 +266,7 @@ and cleanup. The control that aborts later cleanups must fail.
 Do not infer async or event-handler capture.
 
 For a hydration diagnostic without recovery, start at
-`pnpm exec react-tla explain useId --walk` and compare
+`react-tla explain useId --walk` and compare
 [matching IDs](llp/0319-use-id-hydration.explainer.md#b1-match-ids-used-by-server-output-and-hydration)
 with [the two mismatch controls](llp/0319-use-id-hydration.explainer.md#b5).
 Run both release modes there. Reverse the walk from `0319#b5` to check
@@ -275,10 +275,10 @@ the prefix and path assumptions.
 ### Can a rewrite coalesce visible edits?
 
 ```sh
-pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation --walk
-pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue
-pnpm exec node node_modules/react-tla/examples/check-rewrite.mjs
-pnpm exec react-tla explain '0010#b4' --walk --reverse
+react-tla explain update-queue/eager-after-yield/release/production/mutation --walk
+react-tla conformance --source release --mode production --host mutation --leaf update-queue
+node node_modules/react-tla/examples/check-rewrite.mjs
+react-tla explain '0010#b4' --walk --reverse
 ```
 
 The release queue reports 23 passes and one allowed failure. Inspect
@@ -299,8 +299,8 @@ its rule. An invalid handshake supplies no comparison.
 ### May a caller reveal content?
 
 ```sh
-pnpm exec react-tla explain Suspense --walk
-pnpm exec react-tla explain 'SuspenseContract#ShowContent' --walk --reverse
+react-tla explain Suspense --walk
+react-tla explain 'SuspenseContract#ShowContent' --walk --reverse
 ```
 
 Check the [admitted relation](llp/0331-contract-catalogue.guide.md)
@@ -353,7 +353,7 @@ Run the [alternate selector profile](tree/l5/library-contracts/SelectorStore.alt
 (24 distinct states, up to three write or publication steps):
 
 ```sh
-pnpm exec react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
+react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
 ```
 
 Expect both lines (in either order), confirming the model passes and the
@@ -392,11 +392,11 @@ two-version model with its release trace. The second exercises the recorder,
 the Strict Mode cleanup gap, hook schedules and promise outcomes.
 
 ```sh
-pnpm exec react-tla explain useSyncExternalStore
-pnpm exec node node_modules/react-tla/examples/check-store-consumer.mjs
-pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release
-pnpm exec node node_modules/react-tla/kit/hook-schedules.mjs release
-pnpm exec react-tla check --only StorePublication --only StoreBoundary --only TransitionScheduleCheck --only InterruptSelection
+react-tla explain useSyncExternalStore
+node node_modules/react-tla/examples/check-store-consumer.mjs
+node node_modules/react-tla/kit/capture-fixtures.mjs release
+node node_modules/react-tla/kit/hook-schedules.mjs release
+react-tla check --only StorePublication --only StoreBoundary --only TransitionScheduleCheck --only InterruptSelection
 ```
 
 To plug in a component, follow the [capture guide](llp/0443-release-capture.guide.md).
@@ -406,12 +406,12 @@ compares fulfillment or rejection with the observed screen and error report.
 
 ### Check bounded consumer guarantees
 
-Use `pnpm exec react-tla explain` with the following names.
+Use `react-tla explain` with the following names.
 
 - [CacheObservationEnvironment](llp/0455-cache-observations.explainer.md) covers dependency reuse, discard and restore, committed ref cells and custom comparators on the pin and release. React may evict caches elsewhere. Declare a pure, total comparator or check its explicit fault branch.
 - [SchedulerEnvironment](llp/0456-scheduler-environment.explainer.md) separates root choice, transfer, preemption and task order from progress under stated service and weak fairness premises.
 - [checkCaptureEvents and traceValues](llp/0457-trace-capture.guide.md) check optional recording requirements and codec v1 payloads. Specify the fields whose identities matter to the property when reading a legacy word. Supply `tamperedCodec` to `replayWordTrace` if JSON erases a negative control's changed value.
-- [jointProfile](llp/0458-joint-profiles.guide.md) provides StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts, LifetimeHistory and QueueSearch. Run `pnpm exec node node_modules/react-tla/examples/check-joint-consumer.mjs` to exercise both bounds. Supply the exact binding and premises. Outside those profiles, require verified independence or a checked interface for the actual interaction. Retain unresolved notices.
+- [jointProfile](llp/0458-joint-profiles.guide.md) provides StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts, LifetimeHistory and QueueSearch. Run `node node_modules/react-tla/examples/check-joint-consumer.mjs` to exercise both bounds. Supply the exact binding and premises. Outside those profiles, require verified independence or a checked interface for the actual interaction. Retain unresolved notices.
 
 An unrelated accepted replay can change the evidence label from
 `model only` to `model + real trace replay`. Read
@@ -424,9 +424,9 @@ Without building React from source, run release adapter areas or your own
 Protocol 1 NDJSON adapter (`react-tla/adapter-protocol.schema.json`):
 
 ```sh
-pnpm exec react-tla conformance --source release --mode production --host mutation --leaf strict-mode
-pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue
-pnpm exec react-tla conformance --adapter ./my-adapter.mjs --adapter-version 19.3.1 --leaf update-queue --report ./report.json
+react-tla conformance --source release --mode production --host mutation --leaf strict-mode
+react-tla conformance --source release --mode production --host mutation --leaf update-queue
+react-tla conformance --adapter ./my-adapter.mjs --adapter-version 19.3.1 --leaf update-queue --report ./report.json
 ```
 
 Pass `--projection drained` with `--adapter` to grade `update-queue` checks by
@@ -480,7 +480,7 @@ that archive before invoking `pnpm pack`. The repository manifest omits
   pnpm init
   pnpm --version
   pnpm add "file:$tarball" react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
-  pnpm exec react-tla --help
+  ./node_modules/.bin/react-tla --help
   cat node_modules/react-tla/react-tla.sha node_modules/react-tla/react.sha
 )
 ```
@@ -875,10 +875,10 @@ for the caller assumptions and library examples.
 
 ## Proof evidence
 
-Run `pnpm check explain coverage` to browse gaps by group or package.
-For example, `pnpm check explain coverage/devtools` lists the DevTools
-gaps. Go straight to `pnpm check explain react-devtools-core` or
-`pnpm check explain G61` for the checked scope, remaining work and
+Run `react-tla explain coverage` to browse gaps by group or package.
+For example, `react-tla explain coverage/devtools` lists the DevTools
+gaps. Go straight to `react-tla explain react-devtools-core` or
+`react-tla explain G61` for the checked scope, remaining work and
 replay commands. Follow a proof key for the underlying rule.
 The [coverage gap inventory](tree/l5/api-coverage/coverage-gap-inventory.md)
 and [package map](tree/l5/api-coverage/react-package-coverage.md) supply these entries.
