@@ -503,6 +503,9 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     const result = execBin([command, '--help']);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain('react-tla ' + command);
+    if (command === 'find' || command === 'models') {
+      expect(result.stdout).toContain('JSON schema 1. Exit 0 for a match, 1 for no match, 2 for invalid input.');
+    }
     expect(result.stdout).not.toMatch(/\bpnpm (?!add )/);
   }
   const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));

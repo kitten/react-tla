@@ -3,13 +3,15 @@ import { proofLookup } from './explain.mjs';
 import { navigationFor } from './navigation.mjs';
 import { shellCommand } from './discovery.mjs';
 
+const resultHelp = 'JSON schema 1. Exit 0 for a match, 1 for no match, 2 for invalid input.';
+
 const help = `Usage
   react-tla find [query] [--area <id>] [--json]
   react-tla explain <key> --walk [--reverse] [--json]
 
 Browse areas with find. Quote multiword queries. Walk an exact key or result ID.
 Reverse follows evidence back to its owners. Discovery never runs the actions.
-JSON schema 1. Exit 0 for a match, 1 for no match, 2 for invalid input.`;
+${resultHelp}`;
 
 const modelsHelp = `Usage
   react-tla models [query] [--json]
@@ -17,7 +19,8 @@ const modelsHelp = `Usage
 List distinct modelCatalogue() names, including helpers. Filter names by
 case-insensitive substring, e.g. react-tla models refs. Keep the printed
 case in integrationProfiles(). Use --json for paths and aliases per entry.
-Use react-tla check --list for check profiles.`;
+Use react-tla check --list for check profiles.
+${resultHelp}`;
 
 function parse(command,args) {
   const seen = new Set();
