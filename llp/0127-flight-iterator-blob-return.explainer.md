@@ -265,7 +265,9 @@ the counted failures.
 
 At bd1b10d8245d, `pnpm flight mixed-blobs` checks sixteen deliveries. Early return and partial content violate `ReturnLeaves`. These are R-129 observations.
 
-The pinned source audit uses the verified LLP 0126 storage-audit evidence manifest
+The source audit requires one seal covering the exact committed archive,
+the scoped pinned React source, the check logs and the verified LLP 0126
+storage-audit evidence manifest
 (SHA256SUMS digest
 `d45c5e8ed95be68555777af5f5955fec9e484f45772a5a64e088b2b9ed6ca77b`).
 No runtime, wire, boundary or model probes are part of this source explanation.

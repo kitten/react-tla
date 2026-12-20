@@ -1972,7 +1972,8 @@ writes rows after close and violates `NoPostClose`. Use the verified
 model seal (SHA256SUMS digest
 `16a1dbd59292e7976e3a69f8166dba2a9da1cd3c72ec61c31022509d54499d9a`).
 
-The preceding rules use the ordinary and development resource checks, the sideband
+The preceding rules require an isolated copy of the committed snapshot
+for the ordinary and development resource checks, the sideband
 and replay checks, and the opaque identity checks with alt, zero and
 the three controls. No runtime or wire probes are run. Prior combined
 development evidence manifest SHA-256

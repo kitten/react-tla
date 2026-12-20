@@ -94,7 +94,7 @@ reject controls that accept a stale offer, apply the newest transaction
 first or retain stale host output. The caller controls impose the zero
 explorer budget on preparation or retain the old host.
 
-The historical Fantom observation used
+Reproducing the historical Fantom observation requires an isolated checkout of
 `6cf20f7a6fe35b0196c2732baf9827aca3a1f4f7`. Its launcher validates both
 source heads and its React Fabric build stamp. The historical React pin
 is `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The current launcher

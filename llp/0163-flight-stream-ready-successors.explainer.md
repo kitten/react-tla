@@ -625,7 +625,8 @@ through its config and mutant list.
 react-tla check --only FlightObjectStream --jobs 4 --workers 1
 ```
 
-Source checkout only.
+Source checkout only. The tools must match the lockfile and the production
+artifacts must match the checkout's React revision.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 tree/l4/flight-wire/FlightObjectStream.tla

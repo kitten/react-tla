@@ -501,7 +501,8 @@ The B5–B7 evidence reports give the witness and replay commands. The
 B6 and B7 public runners require the historical
 artifact manifest ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/flight/flight-date-roundtrip/pin.json`)
 for React `f732f2ad70f3`. Evidence revision `d5a96215^`. The runners stop before capture if the repository pin and
-manifest disagree. The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
+manifest disagree. The source audit covers the cited React blobs and
+the scoped repository archive. The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 records the remaining producer, decoder, round-trip and renderer work.
 
 <!-- Ruling records -->
