@@ -95,8 +95,9 @@ maintainer guides and tests.
 ### Test a staged archive
 
 From the source checkout, pack committed `HEAD` in a temporary directory.
-The helper writes the revision stamp and transient version there. Packing
-the checkout directly fails because its manifest omits `version`.
+The helper writes the revision stamp and transient version there. Direct
+`pnpm pack` uses the checkout version and leaves the placeholder in
+`react-tla.sha`. Use the staged archive to test revision detection.
 
 ```sh
 (

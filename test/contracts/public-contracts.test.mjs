@@ -28,8 +28,8 @@ afterEach(() => {
 
 describe('package exports, public allow-list, and contract catalogue', () => {
   test('package.json ./contracts/* exports match the public-contracts allow-list 1-to-1', () => {
-    expect(manifest).toMatchObject({ name: 'react-tla', private: true });
-    expect(manifest).not.toHaveProperty('version');
+    expect(manifest).toMatchObject({ name: 'react-tla', version: expect.any(String) });
+    expect(manifest).not.toHaveProperty('private');
     expect(manifest.files.some(entry => entry.startsWith('docs/'))).toBe(false);
     expect(manifest.files).toContain('llp/*.guide.md');
 

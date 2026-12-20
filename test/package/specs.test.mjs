@@ -215,9 +215,9 @@ test('loads the documented archive and semantic exports with the runtime depende
   copy('package.json');
   const manifest = JSON.parse(read(join(pkg, 'package.json')));
   expect(manifest).toMatchObject({
-    name: 'react-tla', private: true, type: 'module', engines: { node: '>=22' }, packageManager: 'pnpm@12.30.1',
+    name: 'react-tla', version: expect.any(String), type: 'module', engines: { node: '>=22' }, packageManager: 'pnpm@12.30.1',
   });
-  expect(manifest).not.toHaveProperty('version');
+  expect(manifest).not.toHaveProperty('private');
   expect(Object.keys(manifest.dependencies).sort()).toEqual([
     '2g', 'everystate', 'jsdom', 'react-reconciler', 'scheduler', 'tla-ts',
   ]);
@@ -407,15 +407,9 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   writeFileSync(join(staged, 'kit/node_modules/.bin/dummy'), '#!/bin/sh\n');
   const head = headRevision(repoRoot);
   expect(read(join(repoRoot, 'react-tla.sha')).trim()).toBe('$Format:%H$');
-  expect(JSON.parse(read(join(repoRoot, 'package.json')))).not.toHaveProperty('version');
   expect(() => writeRevisionStamp(repoRoot, head)).toThrow('staged copy');
   writeRevisionStamp(staged, head);
-  const stagedManifestPath = join(staged, 'package.json');
-  const stagedManifest = JSON.parse(read(stagedManifestPath));
-  expect(stagedManifest).not.toHaveProperty('version');
-  // Transient pack input only.
-  stagedManifest.version = '0.0.0-pack-test';
-  writeFileSync(stagedManifestPath, JSON.stringify(stagedManifest, null, 2) + '\n');
+  const stagedManifest = JSON.parse(read(join(staged, 'package.json')));
 
   const packed = spawnSync('pnpm', ['pack', '--pack-destination', root], {
     cwd: staged, encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
@@ -509,6 +503,9 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     expect(result.stdout).not.toMatch(/\bpnpm (?!add )/);
   }
   const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));
+  const installedManifest = JSON.parse(read(join(installedRoot, 'package.json')));
+  expect(installedManifest.version).toBe(stagedManifest.version);
+  expect(installedManifest).not.toHaveProperty('private');
   if (typescript === '6.0.3') {
     const { proofLookup } = await import(join(installedRoot, 'src/reference/lookup/explain.mjs'));
     const { navigationFor } = await import(join(installedRoot, 'src/reference/lookup/navigation.mjs'));
