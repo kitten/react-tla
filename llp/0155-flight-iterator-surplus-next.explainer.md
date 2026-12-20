@@ -1564,14 +1564,14 @@ control with no controller obligation (`SplitTerminates`, both
 writers). Program: a program bound of `NItems` calls, so
 `Calls < NItems + 1` (`SplitTerminates`, record writer).
 
-Each default check took about 24 s on tla-ts 0.0.10 (historical). With
+The historical default checks used tla-ts 0.0.10. With
 four calls, the call count of B11, the safety properties passed once
 for both writers and `SplitTerminates` passed once for the record writer, each on
-50,337 distinct states, the count of `FlightSurplusRecordReturn`, in
-about 86 s each. Four calls reach a call inside a loop wake. The
+50,337 distinct states, the count of `FlightSurplusRecordReturn`.
+Four calls reach a call inside a loop wake. The
 safety properties also passed once on the alternate text profile of
 B12, a record and then an empty text with four calls, on 119,438
-distinct states, the count of `FlightSurplusTextReturn.alt`, in 5 min.
+distinct states, the count of `FlightSurplusTextReturn.alt`.
 These runs are not part of `pnpm check`. They used a scratch copy of
 the modules. In that copy the definitions of the four properties were
 at the end of `FlightSurplusSplitProjection`, not in the two split
@@ -1745,8 +1745,8 @@ leaves out a site:
 | `FlightSurplusTextOwed` | text | `OwedCalls`, `OwedThens`, `OwedWitness` under `OFairSpec` | 14,237 |
 
 Each count is that of the B14 checks at the same constants, so the two
-new constants add no state. Each check took about 31 s on tla-ts
-0.0.10 (historical).
+new constants add no state. These historical checks used tla-ts
+0.0.10.
 
 `surplus-owed.mutants.mjs` has ten mutants. Faults: the call
 obligation only through `NItems + 1`, as `PCalls` (`OwedCalls`, both
@@ -1997,8 +1997,8 @@ on every site:
 | `FlightSurplusReturnOwed` | plain | `SurplusRelation`, `OwedWitness`, `OwedCalls`, `OwedThens` under `OFairSpec` | 10,481 |
 
 Each count is that of a tla-ts 0.0.10 run of the committed module and
-configuration archived at `86b466ad19835573e2520cea45a48fd734aec1af`. Each
-check took less than 10 s.
+configuration archived at `86b466ad19835573e2520cea45a48fd734aec1af`.
+
 
 `surplus-transfer.mutants.mjs` has twelve mutants. Faults: the call
 obligation only through `NItems + 1` (`OwedCalls`, both writers); no
@@ -2213,8 +2213,8 @@ so one surplus call:
 Each count is the distinct-state count of a tla-ts 0.0.10 run of the
 committed module and configuration archived at
 `b0d52cf0381fb229bb750b8e9dd042200fc57a69`, the count of
-`FlightSurplusReturnOwed` at the same constants. Each check took about
-10 s.
+`FlightSurplusReturnOwed` at the same constants.
+
 
 `surplus-return-split.mutants.mjs` has seven faults. Projection: the
 result object of the terminal cell counted as a certificate object
@@ -2228,8 +2228,8 @@ controller obligation (`SplitTerminates`). Program: a program bound of
 
 Two scratch runs with four calls, the call count of
 `FlightSurplusReturn.cfg` in B11, each reported no error on 40,589
-distinct states, the count of `FlightSurplusReturn` in B11, in about
-38 s each: one for the safety properties and one for
+distinct states, the count of `FlightSurplusReturn` in B11. One run
+checked the safety properties and one checked
 `SplitTerminates`. Four calls reach a call inside a loop wake. The
 runs read a scratch copy of the modules before the commit, with
 scratch configurations that set `Calls` to 4. Only their logs are
@@ -2461,7 +2461,7 @@ the completion of its image.
 and liveness arguments do not carry checked credit beyond their
 separately ruled profiles.
 
-the surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage coverage requirement is
+The surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage requirement is
 still unmet, with no qualified pass. No cutoff and no proof reuse claim. The wrapper
 shape uses LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
 [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the applicable decisions.

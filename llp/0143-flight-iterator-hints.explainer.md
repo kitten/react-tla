@@ -692,7 +692,7 @@ the rules.
 
 ## Rulings
 
-the surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
+The surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
 qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 applicable decisions.
 
@@ -834,7 +834,7 @@ Coverage for demand safety and liveness is Slice 956/2330, Request
 1890/2406, EOF 688/688 (action distinct/generated as printed).
 All transport actions had nonzero distinct coverage in each profile.
 The static frame `Next` intentionally only stutters. Search and final
-liveness each finished in less than one reported second. Witnesses
+liveness each completed. Witnesses
 reached an early terminal reservation, a terminal still callable after
 `C`, an early surplus reservation and first demand still possible
 after EOF. Controls detected a split pair at `PairAtomic`, naive hint

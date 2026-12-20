@@ -29,7 +29,7 @@ correspondence, FIFO transport and demand. B9–B10 give the evidence
 and open cases. B11–B13 give the finite flush-to-certificate link
 and its concrete consumer through the terminal ordinal `M + 1`.
 
-This LLP advances all-order coverage coverage for this family only. The all-order coverage coverage
+This LLP advances all-order coverage for this family only. The all-order coverage
 requirement is still unmet. This LLP gives no qualified pass and no
 cutoff.
 
@@ -564,11 +564,10 @@ TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#YDebit
 TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#YDefsReady
 TLA tree/l4/flight-wire/FlightPublicationBlocks.tla#YCellIdentity
 
-**Derived blocks.** Before this section was added, each cfg of
-`FlightPublicationBlocks` entered `NReg`, `RPair` and the block spans
-by hand, separately from the items of `FlightYieldCertificate`. Now
-both models read the same authored item sequence, `NItems` and `Recs`
-of `FlightYieldJobs`. `FlightPublicationBlocks` derives from it the
+**Derived blocks.** `FlightPublicationBlocks` and `FlightYieldCertificate` read the same
+authored item sequence, `NItems` and `Recs` of `FlightYieldJobs`.
+The cfg supplies no separate manual entries for `NReg`, `RPair` or
+block spans. From this sequence, `FlightPublicationBlocks` derives the
 entries in push order: the start row, the root model row, then for
 each item its text pair, or the `pi` pairs and the yield row of its
 record, then `s:C`. The cfg substitutes `NReg` and `RPair` of the loop
@@ -676,8 +675,8 @@ runs with a consumer, under explicit demand and service premises. The
 script checks `YieldFair` and `YDrained` on the tree, the
 adjacent and the three profiles. Two controls fail each of them while
 `YieldRefines` holds: the spec without fairness, and a client that
-never reads `s:C`. These runs take minutes, so only the script runs
-them.
+never reads `s:C`. Only the script runs these checks.
+
 
 **Fault controls.** The split-job controls run the loop model without
 the atomic jobs, and `YieldRefines` fails at a flush that submits the
@@ -979,7 +978,7 @@ The script also runs `done-missing-settlement` as a liveness control:
 - **Scope.** This is a check of finite profiles: three items, and four
   items with a lighter profile for liveness. It is not unbounded and
   not a TLAPS proof. It is not a link to source. The source facts are
-  prose. It supplies no justified bound and no a pass for all arrival orders.
+  prose. It supplies no justified bound and no pass for all arrival orders.
 
 ### B14: Callback delivery at a selected record yield
 
@@ -1119,13 +1118,12 @@ distinguished, so no symmetry set is used.
 | Owed, adjacent records | 143,415 / 56,198 | 55 |
 
 In the record/text/record probe that checked the mapped weak fairness
-conjuncts individually, exploration reached all 18,376 states within
-one reported second but final liveness exceeded the probe budget.
+conjuncts individually, exploration reached all 18,376 states.
+Final liveness exceeded the probe budget.
 The bounded verdict uses the equivalent finite-suffix check documented
 in the certificate, with no change to concrete fairness or constants.
-On that run the final liveness pass took less than one reported second
-after exploration. The per-action
-coverage probe distributes the existing `BlocksNext` guard over its
+Final liveness passed in that check after exploration.
+The per-action coverage probe distributes the existing `BlocksNext` guard over its
 disjuncts, reaches the same graph sizes, and reports the following
 distinct/generated counts in the checker's discovery order.
 
@@ -1244,8 +1242,8 @@ profiles, witnesses, controls and mutants. B2–B8 give the prose argument.
 [R-109](0090-flight.explainer.md#r-109) records the configured
 `FlightPublicationBlocks` checks. The every-size extension remains open.
 
-the surplus-read and late-pipe failures each remain one exact
-counted FAIL. The all-order coverage coverage requirement is still unmet, with no
+The surplus-read and late-pipe failures each remain one exact
+counted FAIL. The all-order coverage requirement is still unmet, with no
 qualified pass. No cutoff and no proof reuse claim.
 
 ## Verification and completion

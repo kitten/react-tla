@@ -221,10 +221,10 @@ call can reuse:
   LLP 0143 B3 and B7. The close fact needs a new argument, because a
   late hint row is not queued before the start row.
 
-A question on whether INV-WIRE includes hint dispatch timing becomes
-ripe only when a graded claim depends on it. B5 makes no new timing
-claim, and the case of B6 is blocked first on P-ALS. So this LLP
-raises no new question.
+Whether INV-WIRE includes hint dispatch timing matters only when a graded
+claim depends on it. B5 makes no new timing claim. B6 first requires P-ALS.
+
+
 
 ### B7: Open branches
 
@@ -328,7 +328,7 @@ context. B2–B5 explain the source behavior. Checked credit is limited to
 
 ## Rulings
 
-the surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
+The surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
 qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 applicable decisions.
 

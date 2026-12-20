@@ -514,7 +514,7 @@ dispatcher. B2–B8 explain the source behavior. Checked credit is limited to
 
 ## Rulings
 
-the surplus-read and late-pipe failures each remain one exact
+The surplus-read and late-pipe failures each remain one exact
 counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
 and no proof reuse claim.
 

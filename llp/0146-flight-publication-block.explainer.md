@@ -378,17 +378,21 @@ fourteen profiles: blocks of one, two and three entries, a writer row
 that fills the staged view, a direct writer row, no yields, an
 accepting writable, `Gap = 2`, free hint sizes, a text definition that
 overflows the staged view and one that is direct (LLP 0148), and a
-block of three that a later single row or a later pair follows. Five
-witnesses show a pressure cut after the first and after the second
+block of three that a later single row or a later pair follows.
+
+Five witnesses show a pressure cut after the first and after the second
 entry of a block of three, a hint row inside a block on the wire, the
 owner submitted with a hint row still queued, and hint rows between an
 empty text row and the first entry of a block. Four more witnesses use
 the block that a later row follows: a pressure cut after its first and
 after its second entry, and, at the boundary after the owner, a flush
 that ends with an empty queue and one that ends with a pressure cut.
+
 The controls `splitjob` and `splitjob-later` show that `BlockWhole`
 fails under `FairSpec`. The script then runs four main and two alternate
-mutants, then checks `FlightHintResplit` with a block of two after two empty text rows,
+mutants.
+
+It then checks `FlightHintResplit` with a block of two after two empty text rows,
 and after one empty text row with three 1-byte hint rows. The
 re-split model has abstract rows, so a block there is only the rows
 after the empty rows.
@@ -408,7 +412,7 @@ content.
 
 ## Rulings
 
-the surplus-read and late-pipe failures each remain one exact
+The surplus-read and late-pipe failures each remain one exact
 counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
 and no proof reuse claim.
 

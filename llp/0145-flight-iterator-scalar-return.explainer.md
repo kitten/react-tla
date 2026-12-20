@@ -24,7 +24,7 @@ pressure, hint erasure and demand arguments.
 The result has the two parts of LLP 0143. The decoded observation,
 the iterator and its return value included, is that of the base
 input. The client hint dispatches are the certified list, once each,
-in order. This LLP advances all-order coverage coverage for this family only. It does
+in order. This LLP advances all-order coverage for this family only. It does
 not close all-order coverage, give a qualified pass or supply a cutoff.
 
 ## Behaviour
@@ -506,10 +506,10 @@ client cells and the dispatcher. B2–B7 explain the source behavior. Checked cr
 
 ## Rulings
 
-the surplus-read and late-pipe failures each remain one exact
+The surplus-read and late-pipe failures each remain one exact
 counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
-and no proof reuse claim. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) names the
-next question.
+and no proof reuse claim. See the [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin).
+
 
 ## Verification and completion
 

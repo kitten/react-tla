@@ -478,7 +478,7 @@ The LLP 0130 B8 pair differs at A's third call: the reason in one
 schedule, done/undefined in the other. A registration with both
 functions, or an `await`, observes that difference. The LLP 0138 B6
 pair differs at an authored item, and such a registration observes
-that difference too. So the surplus-read failure failure and the late-pipe failure failure stay, each
+that difference too. So the surplus-read failure and the late-pipe failure stay, each
 as one counted FAIL. Post-rejection service still includes every serviced `next()`
 outcome. This LLP removes no site from the comparison and adds no
 pass.
@@ -636,7 +636,7 @@ or the development wrapper.
 [R-108](0090-flight.explainer.md#r-108) records the exact checked profiles.
 The every-size extension remains open.
 
-the surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
+The surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
 qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 applicable decisions.
 

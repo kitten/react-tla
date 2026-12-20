@@ -339,7 +339,7 @@ B9 and B10, for the bounded controller and slicing checks. The every-size extens
 
 ## Rulings
 
-the surplus-read and late-pipe failures each remain one exact
+The surplus-read and late-pipe failures each remain one exact
 counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
 and no proof reuse claim.
 

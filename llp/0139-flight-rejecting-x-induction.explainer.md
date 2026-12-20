@@ -394,7 +394,7 @@ closed test on enqueue and a rejection that overwrites an item.
 [R-108](0090-flight.explainer.md#r-108) records the exact checked profiles.
 The every-size extension remains open.
 
-the surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
+The surplus-read and late-pipe failures each remain one exact counted FAIL. All-order coverage remains open with no
 qualified pass. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 applicable decisions.
 

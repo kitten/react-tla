@@ -457,9 +457,9 @@ text value and an early terminal cell that does not read chunk `U`
 - the split consumer `SplitSpec` of LLP 0153 B6 on the tree profile, with
   `QMCellIdentity` and `QMDefsReady`; and the split runs of B11.
 
-The `FlightHintResplit` profile with the pair after empty text rows is
-the profile of LLP 0153 B9. The resplit model does not depend on the
-return kind, so this LLP does not run it again.
+For the pair after empty text rows, this LLP relies on the existing
+`FlightHintResplit` profile of LLP 0153 B9. The resplit model does not
+depend on the return kind.
 
 **Limits.** A pass shows only that these finite profiles satisfy the
 rules. The largest model ID is 8, and no model encodes an ID as hex
@@ -619,7 +619,7 @@ for the exact owed programs in its runbook. This adds finite terminal,
 surplus and completion evidence only, not callback delivery, arbitrary
 wire slicing or composition coverage.
 
-the surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage coverage requirement is
+The surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage requirement is
 still unmet, with no qualified pass. No cutoff and no proof reuse claim. The
 [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the applicable decisions.
 

@@ -558,7 +558,8 @@ tree profile of B9 (`U = 5`) with the five invariants, `SListenerLaw`
 and `STerminates` under the three obligations: 14,933 distinct states.
 It runs `FlightReturnSplitDemand.cfg` on the tree profile of the
 concrete model of B9 (`U = 3`, `Want = 3`) with `RSRefines` and the
-five `RSM` invariants: 13,748 distinct states, about 57 s.
+five `RSM` invariants: 13,748 distinct states.
+
 `return-split.mutants.mjs` has eighteen faults for these two cfgs.
 Certificate: a yield row that ignores the resolve listener
 (`SReservation`); a `then` on the resolved terminal cell that only sets
@@ -819,7 +820,7 @@ was run.
 The wider safety transfer remains open. The link to
 the production client and server is the prose of B4, B5 and B11. It
 covers no call past `M + 1`, no development client and no callback
-delivery. It gives no cutoff and no a pass for all arrival orders.
+delivery. It gives no cutoff and no pass for all arrival orders.
 
 ### B14: Liveness of the split certificate and of the concrete split model
 
@@ -907,7 +908,7 @@ of LLP 0153 B14 is not run again.
   the certificate of B11 and the analogue of `SplitTerminates` of
   LLP 0155 B14 for it, but no fairness of the image.
 
-B14 gives no cutoff, no a pass for all arrival orders and no proof reuse claim.
+B14 gives no cutoff, no pass for all arrival orders and no proof reuse claim.
 
 <a id="b15"></a>
 ### B15: Check all reserved calls through scalar completion
@@ -996,7 +997,7 @@ for the exact owed programs in its runbook. This adds finite terminal,
 surplus and completion evidence only, not callback delivery, arbitrary
 wire slicing or composition coverage.
 
-the surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage coverage requirement is
+The surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage requirement is
 still unmet, with no qualified pass. No cutoff and no proof reuse claim. The
 [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the applicable decisions.
 

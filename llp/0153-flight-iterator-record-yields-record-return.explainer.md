@@ -873,8 +873,8 @@ of one field each and a return of scalar fields only (`NItems = 2`,
 `Recs = {101, 201}`, `RetP = 0`) the step check without A5 fails
 `SDefsReady`. From 1,313,680 initial states it finds a resolved record
 cell with the wrong refs that a `then` initializes with `bad` set,
-after 1,841,268 distinct states and about 100 s. An audit run found
-this control first. The `record` section of the script runs it as
+after 1,841,268 distinct states. The `record` section of the script
+runs it as
 `split-ind-no-cell-frame`. It is not in `pnpm check`.
 
 **Checks.** `pnpm check` runs `FlightRecordReturnSplitInduction.cfg`:
@@ -1096,7 +1096,7 @@ them without that premise, by eventual disablement on the image. B13
 relates two models. It does not relate the concrete
 model to the production client or server, which is the prose of B4,
 B5 and B11. It covers no call past `M + 1`, no development client and
-no callback delivery. It gives no cutoff and no a pass for all arrival orders.
+no callback delivery. It gives no cutoff and no pass for all arrival orders.
 
 ### B14: Liveness of the split certificate and of the concrete split model
 
@@ -1368,7 +1368,7 @@ regressions. They establish only the stated finite cases.
 - a pointwise version of the premise of B13. The paragraph on `sub`
   shows that it is false state by state.
 
-B14 gives no cutoff, no a pass for all arrival orders and no proof reuse claim.
+B14 gives no cutoff, no pass for all arrival orders and no proof reuse claim.
 
 <a id="b15"></a>
 ### B15: Check record returns with and without field definitions
@@ -1458,7 +1458,7 @@ for the exact owed programs in its runbook. This adds finite terminal,
 surplus and completion evidence only, not callback delivery, arbitrary
 wire slicing or composition coverage.
 
-the surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage coverage requirement is
+The surplus-read and late-pipe failures each remain one exact counted FAIL. The all-order coverage requirement is
 still unmet, with no qualified pass. No cutoff and no proof reuse claim. The
 [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the applicable decisions.
 

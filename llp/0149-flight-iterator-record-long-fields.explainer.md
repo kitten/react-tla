@@ -25,7 +25,7 @@ client observation. B5–B8 give the block, pressure, hint and
 demand arguments. B9 separates checked profiles from producer
 admission, and B10 lists the gaps.
 
-This LLP advances all-order coverage coverage for this family only. It does not close
+This LLP advances all-order coverage for this family only. It does not close
 All-order coverage, give a qualified pass or supply a cutoff.
 
 ## Behaviour
@@ -622,7 +622,7 @@ renderer and its declared container observation. The direct transfer
 uses the existing read and service premises. Optional decoded convergence lifts
 remain frozen.
 
-the surplus-read and late-pipe failures each remain one exact
+The surplus-read and late-pipe failures each remain one exact
 counted FAIL. All-order coverage remains open with no qualified pass. No cutoff
 and no proof reuse claim.
 
