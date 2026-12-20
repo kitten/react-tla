@@ -80,10 +80,11 @@ test('removing declared package assets identifies the affected dispatchers and e
 
 test('installed documentation resolves complete pair keys, reverse paths and area names', () => {
   const index = { exact: key => key === 'pair:S+FT' ? [key] : [], incoming: new Map() };
-  const resolve = text => discoveryReferences('pnpm exec react-tla ' + text, index,
+  const resolve = text => discoveryReferences('react-tla ' + text, index,
     key => key === 'pair' ? ['unrelated'] : [], () => ({status:'invalid'}));
   expect(resolve('explain pair:S+FT --walk')).toEqual([]);
   expect(resolve('explain pair or pnpm exec react-tla explain missing')).toEqual(['Unresolved explain key missing']);
+  expect(resolve('explain pair or react-tla explain pair:S+FT --walk')).toEqual([]);
   expect(resolve('explain pair:S+XX --walk')).toEqual(['Unresolved discovery key pair:S+XX']);
   expect(resolve('explain pair:S+FT --walk --reverse')).toEqual(['No reverse evidence for pair:S+FT']);
   expect(resolve('find --area nonexistent')).toEqual(['Unknown area nonexistent']);

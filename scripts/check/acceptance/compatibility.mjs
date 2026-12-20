@@ -62,10 +62,10 @@ export function routes(index, models, files) {
 // Only resolve references. Never run shell text embedded in a guide or diagnostic.
 export function discoveryReferences(text, index, lookup, discover) {
   const errors = [];
-  const target = /pnpm exec react-tla (find|explain)[ \t]+(?:"([^"\n]+)"|'([^'\n]+)'|([\w./#!:+-]+))(?=([^\x60\n]*))/g;
+  const target = /\breact-tla (find|explain)[ \t]+(?:"([^"\n]+)"|'([^'\n]+)'|([\w./#!:+-]+))(?=([^\x60\n]*))/g;
   for (const [, command, quoted, single, plain, rest] of text.matchAll(target)) {
     const key = quoted ?? single ?? plain.replace(/\.$/, '');
-    const flags = rest.split('pnpm exec', 1)[0].trim().split(/\s+/);
+    const flags = rest.split('react-tla ', 1)[0].trim().split(/\s+/);
     if (command === 'find' && key === '--area') {
       if (discover(index, {area: flags[0]}).status !== 'match') errors.push('Unknown area ' + flags[0]);
     } else if (command === 'find' || flags.includes('--walk')) {
