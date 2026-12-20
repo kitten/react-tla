@@ -924,7 +924,9 @@ code=0
 pnpm check conformance --strict --mode both --host both > "$report" || code=$?
 ```
 
-Use the installed proof revision you chose independently for grading.
+Grade in the consumer project. Set `inventory` to the absolute path of
+`conformance/reports` from the trusted checkout matching the installed
+revision, or a copy of that directory. The tarball omits these reports.
 
 The third argument to [evaluateGate](../kit/reporting/allowed.mjs) is an ordered
 inventory you trust. Here it comes from the four committed reports.
@@ -935,16 +937,17 @@ A caller can instead supply the planned `build`, `grading` and ordered
 graded. The two-argument call alone checks allowances.
 
 ```sh
-node --input-type=module - "$report" "$code" <<'JS'
+node --input-type=module - "$report" "$code" "${inventory:?set the trusted reports directory}" <<'JS'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { evaluateGate } from 'react-tla/gate'
 
-const [file, exit] = process.argv.slice(2)
-const pin = readFileSync('react.sha', 'utf8').trim()
+const [file, exit, inventory] = process.argv.slice(2)
+const pin = readFileSync(new URL('react.sha', import.meta.resolve('react-tla/package.json')), 'utf8').trim()
 const expected = ['grey-box-' + pin.slice(0, 12), 'black-box-19.3.1'].flatMap(prefix =>
   ['development', 'production'].map(mode =>
-    JSON.parse(readFileSync('conformance/reports/' + prefix + '-' + mode + '.json'))))
+    JSON.parse(readFileSync(join(inventory, prefix + '-' + mode + '.json')))))
 const variants = expected.flatMap(({ build: { source, mode } }) =>
   ['mutation', 'persistence'].map(hostMode => ({ source, mode, hostMode })))
 const { reports, unexpected, unused } = JSON.parse(readFileSync(file))
