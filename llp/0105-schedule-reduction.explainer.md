@@ -283,8 +283,8 @@ protocol-wide cutoff or expansion of an equivalence is established.
 
 ## Verification and completion
 
-Run the focused checker from a snapshot of the committed baseline with
-only this unit added:
+Source checkout only. Run the focused checker from a snapshot of the
+committed baseline with only this unit added.
 
 ```sh
 pnpm exec sh scripts/model/controls/check-schedule-reduction.sh "$report_dir"

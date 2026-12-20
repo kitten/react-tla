@@ -301,7 +301,7 @@ cancellation, byte controllers, or render history.
 
 ## Verification and completion
 
-Run the focused checker:
+Source checkout only. Run the focused checker.
 
 ```sh
 pnpm exec sh scripts/model/controls/check-ordered-sequence.sh "$report_dir"
