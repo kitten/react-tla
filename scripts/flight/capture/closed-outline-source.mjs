@@ -1,6 +1,6 @@
 // LLP 0117 B4. Compare independently derived words, then use public demand.
 import assert from 'node:assert/strict';
-import { execConformance, offlineEverystate, writeTrace } from '../../check-report.mjs';
+import { execConformance, offlineEverystate, writeTrace } from '../../../src/checker/check-report.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { loadProductionFlight, until } from '../shared/production-replay.mjs';
+import { loadProductionFlight, until } from '../../../src/flight/shared/production-replay.mjs';
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'pass the stamped .react directory');

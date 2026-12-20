@@ -6,7 +6,7 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { dropped, kept, pear, profiles } from './fixtures/error-data-profiles.mjs';
-import { cachedFlightHash, openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { cachedFlightHash, openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifacts, capture] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;

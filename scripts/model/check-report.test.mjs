@@ -6,13 +6,13 @@ import { withScratch } from '../../kit/host-replay.mjs';
 import { describe, expect, test } from 'vitest';
 import {
   assertProductionDigest, cachedFlightHash, harnessFlightRequire, openPinnedFlightNode, sha256, wireBundleHashes,
-} from '../flight/shared/node-artifacts.mjs';
-import { finishSlices, profileCuts, rows, sliceEdges } from '../flight/shared/production-replay.mjs';
+} from '../../src/flight/shared/node-artifacts.mjs';
+import { finishSlices, profileCuts, rows, sliceEdges } from '../../src/flight/shared/production-replay.mjs';
 import {
   assertListedViolation, checkBound, checkConformance, checkDemandTrace, checkedTraceOutput,
   checkReplayLog, everystateArgs, failureReport, headline, modelVerdict,
   mutantVerdict, namedViolation, pool, reportProfile, stageProfile, stateCounts,
-} from '../check-report.mjs';
+} from '../../src/checker/check-report.mjs';
 
 const pass = [
   'Progress(113) at 2026-12-10 07:01:34: 1,151,088 states generated, 534,408 distinct states found, 0 states left on queue.',
@@ -84,8 +84,7 @@ describe('caller-owned mutants', () => {
 
   test('the guide isolates the notification fault and rejects a broken read on the same caller', () => {
     const guide = read(here, '../llp/0002-using-llp-in-react-tla.guide.md');
-    const script = guide.split("## Isolate a caller's mutant")[1].split("<<'JS'\n")[1].split('\nJS\n')[0]
-      .replaceAll("from 'react-tla/", "from './").replace("'react-tla/package.json'", "'./package.json'");
+    const script = guide.split("## Isolate a caller's mutant")[1].split("<<'JS'\n")[1].split('\nJS\n')[0];
     const run = input => spawnSync(process.execPath, ['--input-type=module'], {
       cwd: join(here, '..'), input, encoding: 'utf8', env: { ...process.env, TLA_CHECKER: '' },
     });
@@ -102,8 +101,7 @@ describe('caller-owned mutants', () => {
 
 function rewriteTrial(change = script => script) {
   const guide = read(here, '../llp/0002-using-llp-in-react-tla.guide.md');
-  const script = guide.split('## Check a bounded rewrite\n')[1].split("<<'JS'\n")[1].split('\nJS\n')[0]
-    .replaceAll("from 'react-tla/", "from './").replace("'react-tla/package.json'", "'./package.json'");
+  const script = guide.split('## Check a bounded rewrite\n')[1].split("<<'JS'\n")[1].split('\nJS\n')[0];
   return spawnSync(process.execPath, ['--input-type=module'], {
     cwd: join(here, '..'), input: change(script), encoding: 'utf8',
     env: { ...process.env, TLA_CHECKER: '', REACT_TLA_ENGINE: 'everystate' },
@@ -157,7 +155,7 @@ describe('output', () => {
       '  key: l4/x.mutants.mjs:m',
       '  expected: a violation of P',
       '  got: exit 0, 1151088 generated, 534408 distinct, 2.0s; 1151088 states generated, 534408 distinct states found, 0 states left on queue.',
-      "  rerun: node scripts/check.mjs --only 'l4/x.mutants.mjs:m' --timings",
+      "  rerun: node src/cli/model-check.mjs --only 'l4/x.mutants.mjs:m' --timings",
     ]);
     expect(report).toContain('No error has been found');
   });
@@ -485,8 +483,8 @@ test('suite and Flight dispatch preserve child signals and stop at the failed st
   const models = ['SelectorStore', 'SelectorStore.alt', 'SelectorStoreCaller',
     'CacheRouter', 'CacheRouter.alt', 'CacheRouterCaller'];
   const call = { command: process.execPath, stdio: 'inherit' };
-  expect(intercepted('check-suite.mjs', ['libraries'], killed)).toStrictEqual({
-    status: 143, stderr: '', calls: [{ ...call, argv: ['scripts/check.mjs', ...models.flatMap(m => ['--only', m])] }],
+  expect(intercepted('check/run.mjs', ['libraries'], killed)).toStrictEqual({
+    status: 143, stderr: '', calls: [{ ...call, argv: ['src/cli/model-check.mjs', ...models.flatMap(m => ['--only', m])] }],
   });
   const args = ['pin', 'checkout', 'date'];
   const argv = ['--conditions=react-server', join(here, 'flight/replies/reply-values.mjs'), ...args];
@@ -579,23 +577,23 @@ test('Flight slice edges and profile demands retain order and require the last b
 });
 
 test('suite help names the option groups and quick forwards overrides after its defaults', () => {
-  const script = 'check-suite.mjs';
+  const script = 'check/run.mjs';
   const help = spawnSync(process.execPath, [join(here, script), '--help'], { encoding: 'utf8' });
   expect(help.status).toBe(0);
   expect(help.stdout).toContain('quick takes model options. gate and conformance take report options');
   const opts = ['--workers', '2', '--list'];
   const [model] = intercepted(script, opts, { status: 0 }).calls;
-  expect(model.argv).toEqual(['scripts/check.mjs', ...opts]);
+  expect(model.argv).toEqual(['src/cli/model-check.mjs', ...opts]);
   expect(intercepted(script, ['quick', ...opts], { status: 0 }).calls).toEqual([
-    { ...model, argv: ['scripts/check.mjs', '--quick', '--jobs', '16', '--workers', '1', ...opts] },
+    { ...model, argv: ['src/cli/model-check.mjs', '--quick', '--jobs', '16', '--workers', '1', ...opts] },
   ]);
 });
 
 test('focused style and replay suites run each selection once and stop on the first failed child', () => {
-  const calls = name => intercepted('check-suite.mjs', [name], { status: 0 }).calls.map(c => c.argv);
+  const calls = name => intercepted('check/run.mjs', [name], { status: 0 }).calls.map(c => c.argv);
   expect(calls('style')).toEqual([
     ['node_modules/oxlint/bin/oxlint', '--deny-warnings'],
-    ['node_modules/oxfmt/bin/oxfmt', '--check', 'bin', 'public'],
+    ['node_modules/oxfmt/bin/oxfmt', '--check', 'src'],
     ['scripts/acceptance/surface.mjs'],
     ['scripts/acceptance/derive.mjs'],
   ]);
@@ -610,7 +608,7 @@ test('focused style and replay suites run each selection once and stop on the fi
   expect(addon).toContainEqual(['tree/addons/devtools/socket.mjs']);
   expect(addon).toContainEqual(['tree/addons/devtools/debug-labels.mjs', 'production']);
   for (const name of ['devtools-all', 'flight-traces', 'style']) {
-    const failed = intercepted('check-suite.mjs', [name], { status: 7 });
+    const failed = intercepted('check/run.mjs', [name], { status: 7 });
     expect(failed.status).toBe(7);
     expect(failed.calls).toHaveLength(1);
   }
@@ -639,7 +637,7 @@ test('Flight rejects retired checker options before launching a case', () => {
 test('explicit quick selection includes the deep model and only its own controls', () => {
   const key = 'l0/update-queue/UpdateQueueRefinement.cfg';
   const { status, stdout } = spawnSync(process.execPath,
-    [join(here, 'check-suite.mjs'), 'quick', '--list', '--only', key, '--only', key], { encoding: 'utf8' });
+    [join(here, 'check/run.mjs'), 'quick', '--list', '--only', key, '--only', key], { encoding: 'utf8' });
   expect(status).toBe(0);
   const rows = stdout.trim().split('\n').map(line => line.split('\t'));
   expect(rows).toContainEqual(['model', 'run', 'deep', key, 'UpdateQueueRefinement']);

@@ -1,13 +1,13 @@
 // LLP 0159 B38. Replay pinned production bytes at the model's landmarks.
 import assert from 'node:assert/strict';
-import { execConformance, offlineEverystate, writeTrace } from '../../check-report.mjs';
+import { execConformance, offlineEverystate, writeTrace } from '../../../src/checker/check-report.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { finishSlices, loadProductionFlight, sliceEdges } from '../shared/production-replay.mjs';
+import { finishSlices, loadProductionFlight, sliceEdges } from '../../../src/flight/shared/production-replay.mjs';
 import { produceRootBlob, profiles, sourceOrders } from './fixtures/root-blob-fixture.mjs';
 
 const [artifacts] = process.argv.slice(2);

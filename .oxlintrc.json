@@ -91,7 +91,7 @@
     {
       "files": [
         "kit/replay/explore.mjs",
-        "scripts/check-report.mjs"
+        "src/checker/check-report.mjs"
       ],
       "rules": {
         "unicorn/no-new-array": "off"
@@ -142,7 +142,7 @@
       "files": [
         "harness/flight/flight-wire-cycle.mjs",
         "harness/flight/flight-wire-producer.mjs",
-        "scripts/check-report.mjs",
+        "src/checker/check-report.mjs",
         "scripts/store-registration/registration.test.mjs",
         "tree/l4/fizz-platforms/markup.mjs",
         "tree/l4/fizz-platforms/platform.mjs"

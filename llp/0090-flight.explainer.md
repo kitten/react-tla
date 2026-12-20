@@ -246,7 +246,7 @@ Existing enrolled failures retain their rulings.
 correspondence. Surplus-read failure, late-pipe failure, R-093 and R-096 remain enrolled
 for the same production main observations at the refreshed React SHA
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
-The public Node Flight replays in `scripts/flight/pin-refresh.mjs`
+The public Node Flight replays in `src/flight/pin-refresh.mjs`
 retain the third-call disagreement for surplus-read failure, second-call disagreement
 for late-pipe failure, and all five Blob/FormData positions for R-096. The R-096
 delivery uses the same 243-byte digest previously sealed and checks the
@@ -461,7 +461,7 @@ The exhaustive model suite was outside this targeted run.
 
 The audit at `e39247c3` covered 39 checker configs for 26 module basenames in
 `tree/l4/flight-wire`. It resolved each existing registration to the checked
-module and config in the same order as [the checker](../scripts/check.mjs),
+module and config in the same order as [the checker](../src/cli/model-check.mjs),
 using the explicit config first, then the primary config of the explicit
 module or of the edited source.
 
@@ -501,7 +501,7 @@ At `e39247c3`, the non-trace configurations under
 `tree/l4/flight-wire` for basenames FlightR through FlightZ contained
 565 config/property pairs across 136 configurations and 83 modules.
 The audit used `configuredSpecs` and resolved all `*.mutants.mjs` registrations
-under `tree/` using the same check target as `scripts/check.mjs`.
+under `tree/` using the same check target as `src/cli/model-check.mjs`.
 An explicit config selects the checked configuration. Otherwise an explicit
 module selects its primary configuration, or the edited file selects its own
 primary configuration. Only the registered property counts toward named coverage.

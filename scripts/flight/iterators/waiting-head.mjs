@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate as turn } from 'node:timers/promises';
-import { loadProductionFlight } from '../shared/production-replay.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+import { loadProductionFlight } from '../../../src/flight/shared/production-replay.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight('.react');
 const timeout = () => ({ signal: AbortSignal.timeout(5000) });
 async function capture(n) {

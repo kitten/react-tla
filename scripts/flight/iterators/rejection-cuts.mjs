@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate as turn } from 'node:timers/promises';
-import { loadProductionFlight } from '../shared/production-replay.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+import { loadProductionFlight } from '../../../src/flight/shared/production-replay.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight('.react');
 const timeout = () => ({ signal: AbortSignal.timeout(5000) });
 const text = '€'.repeat(1360);
@@ -68,7 +68,7 @@ async function capture(last, late, mark, extra = false) {
   return { events, returns, drains, writes: writes.map((b) => b.length), wire: Buffer.concat(writes) };
 }
 import { instrument } from '../values/length-frame-probe.mjs';
-import { openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 let observe;
 const probe = instrument(openPinnedFlightNode('.react').load, (...args) => observe(...args));
 async function replay(wire, n, cut, probed) {

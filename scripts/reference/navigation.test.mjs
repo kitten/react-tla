@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { adapterAreas, allAreas } from '../../kit/reporting/report.mjs';
 import { releaseWireLeaves } from '../../kit/adapter-protocol.mjs';
-import { contracts } from '../../public/public-contracts.mjs';
-import { modelCatalogue } from '../model/assets.mjs';
+import { contracts } from '../../src/contracts/public-contracts.mjs';
+import { modelCatalogue } from '../../src/models/assets.mjs';
 import { apiSurface } from '../../tree/l5/api-coverage/surface.mjs';
-import { proofLookup } from './explain.mjs';
-import { navigationFor } from './navigation.mjs';
-import { discover, render } from './browse.mjs';
-import { prefixMap, shellCommand } from './discovery.mjs';
+import { proofLookup } from '../../src/reference/lookup/explain.mjs';
+import { navigationFor } from '../../src/reference/lookup/navigation.mjs';
+import { discover, render } from '../../src/reference/lookup/browse.mjs';
+import { prefixMap, shellCommand } from '../../src/reference/lookup/discovery.mjs';
 
 const lookup = await proofLookup();
 const index = navigationFor(lookup);
@@ -28,7 +28,7 @@ test('historic collection paths are accepted but never advertised', () => {
   }
 });
 
-const bin = fileURLToPath(new URL('../../bin/react-tla.mjs', import.meta.url));
+const bin = fileURLToPath(new URL('../../src/cli/react-tla.mjs', import.meta.url));
 const cli = (...argv) =>
   spawnSync(process.execPath, [bin, ...argv], { encoding: 'utf8', maxBuffer: 4e6 });
 const ids = result => result.nodes.map(n => n.id);

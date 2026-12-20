@@ -3,8 +3,8 @@ import { lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { checkModule } from './checker.mjs';
-import { moduleImports, moduleIndex, moduleLibraries, read } from './specs.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { moduleImports, moduleIndex, moduleLibraries, read } from '../src/checker/specs.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tree = join(root, 'tree');
@@ -146,7 +146,7 @@ describe('upward compositions and bridges', () => {
   test('pnpm check explain resolves every new LLP anchor and module property', () => {
     for (const item of bridges) {
       for (const key of [item.anchor, item.sampleProp]) {
-        const result = spawnSync(process.execPath, [join(root, 'scripts/check-suite.mjs'), 'explain', key], {
+        const result = spawnSync(process.execPath, [join(root, 'src/cli/check.mjs'), 'explain', key], {
           cwd: root,
           encoding: 'utf8',
         });

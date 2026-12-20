@@ -2,8 +2,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { deepStrictEqual, ok } from 'node:assert/strict';
 import * as engine from 'everystate';
-import * as seamEngine from '../../public/integration-seam.mjs';
-import * as products from '../../public/integration-obligations.mjs';
+import * as seamEngine from '../../src/integration/seam/integration-seam.mjs';
+import * as products from '../../src/integration/integration-obligations.mjs';
 import { decision, reducedProduct } from './reduction.mjs';
 import { seamProduct } from './seam.mjs';
 import { hasNative, nativeCheck } from './native.mjs';
@@ -12,7 +12,7 @@ vi.mock('everystate', async original => ({ ...(await original()) }));
 
 // Faults and reduced caps are scoped to a single test invocation.
 const extraction = new AsyncLocalStorage();
-vi.mock('../../public/integration-seam-runtime.mjs', async original => {
+vi.mock('../../src/integration/seam/integration-seam-runtime.mjs', async original => {
   const runtime = await original();
   return {
     get limits() {

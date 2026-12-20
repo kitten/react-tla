@@ -4,7 +4,7 @@ import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { fixture, profiles as mixed } from './fixtures/mixed-iterator-fixture.mjs';
-import { openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifacts, capture] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight mixed-owed-source -- <pinned .react dir>');

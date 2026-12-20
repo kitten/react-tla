@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { withScratch } from '../kit/host-replay.mjs';
 import { captureReleaseTrace } from '../kit/release-capture.mjs';
-import { mutantVerdict, stateCounts } from './check-report.mjs';
-import { checkModule } from './checker.mjs';
-import { moduleIndex, moduleLibraries, read, readConfig } from './specs.mjs';
+import { mutantVerdict, stateCounts } from '../src/checker/check-report.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { moduleIndex, moduleLibraries, read, readConfig } from '../src/checker/specs.mjs';
 import hiddenMutants from '../tree/l2/composition-replay/hidden-batch.mutants.mjs';
 import replayMutants from '../tree/l2/composition-replay/replay-batch.mutants.mjs';
 

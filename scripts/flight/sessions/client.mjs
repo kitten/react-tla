@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { captureReplay, checkReplayLog } from '../../check-report.mjs';
+import { captureReplay, checkReplayLog } from '../../../src/checker/check-report.mjs';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { checkModule } from '../../checker.mjs';
+import { checkModule } from '../../../src/checker/checker.mjs';
 
 const report = resolve(process.argv[2] ?? '.react/flight-r2/replay');
 mkdirSync(report, { recursive: true });

@@ -2,7 +2,7 @@ import { existsSync as hasSource } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { compile } from '../../scripts/model/generate.mjs';
+import { compile } from '../../src/models/run/generate.mjs';
 import { makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
 import contractMutants from '../../tree/l0/update-queue/updateQueueContract.mutants.mjs';
 import modelMutants from '../../tree/l0/update-queue/updateQueue.mutants.mjs';
@@ -50,7 +50,7 @@ const check = makeTraceChecker();
 // The generated trace checker decides reachability of runtime observations.
 // These faults instead violate the configured model's drained-order invariant.
 const invariantMutants = modelMutants.filter(({ selfTest }) => selfTest === 'invariant');
-const modelRunner = fileURLToPath(new URL('../../scripts/check.mjs', import.meta.url));
+const modelRunner = fileURLToPath(new URL('../../src/cli/model-check.mjs', import.meta.url));
 if (invariantMutants.length > 0) {
   execFileSync(process.execPath, [modelRunner, '--timings',
     ...invariantMutants.flatMap(({ name }) => ['--only', name])], { stdio: 'inherit' });

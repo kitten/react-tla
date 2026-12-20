@@ -1,5 +1,5 @@
 import { isEntry } from '../../../kit/entry.mjs';
-import * as checker from '../../../scripts/checker.mjs';
+import * as checker from '../../../src/checker/checker.mjs';
 import { fixtures } from './drive.mjs';
 import { fixtureTraceChecks, runFixtureChecks } from '../../../kit/host-replay.mjs';
 

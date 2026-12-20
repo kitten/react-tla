@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {PassThrough} from 'node:stream';
 import {fileURLToPath} from 'node:url';
 import {source, mode, published, load, fizz, checkFlight} from './runtime.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 
 checkFlight();
 if (process.execArgv.includes('--conditions=react-server')) {

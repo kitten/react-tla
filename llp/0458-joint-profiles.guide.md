@@ -104,7 +104,7 @@ for each pair. Only the six original bindings set `joint`. An unresolved
 edge keeps the notice even if every other projection passes. A missing
 required operator premise remains a separate grading failure.
 
-The installed [profile builder](../public/composition-profiles.mjs)
+The installed [profile builder](../src/composition/composition-profiles.mjs)
 constructs closed callers from one to six components. Run this example
 in an installed project. It checks the private traversal and gate, then a
 two-reader publication. The negative observation must actually be reached.
@@ -113,7 +113,7 @@ two-reader publication. The negative observation must actually be reached.
 import { auditPublicBoundary, checkModule, moduleIndex, moduleLibraries,
   stageProfile, tree, withScratch } from 'react-tla'
 const { compositionProfile } = await import(new URL(
-  './public/composition-profiles.mjs', import.meta.resolve('react-tla/package.json')))
+  './src/composition/composition-profiles.mjs', import.meta.resolve('react-tla/package.json')))
 for (const parts of [['visit', 'reveal'], ['readers']]) {
   const p = compositionProfile(parts)
   withScratch('observations-', home => {
@@ -136,7 +136,7 @@ for (const parts of [['visit', 'reveal'], ['readers']]) {
 }
 ```
 
-The [audit](../public/composition-audit.mjs) reconstructs all substitutions,
+The [audit](../src/composition/composition-audit.mjs) reconstructs all substitutions,
 bounds, helper bodies, guards, frames, action choices and properties from
 the binding. A comment naming a product cannot certify a different source.
 Keep the matching configuration beside the source. The verdict checks the

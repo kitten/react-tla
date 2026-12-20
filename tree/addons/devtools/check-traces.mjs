@@ -3,7 +3,7 @@ import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { replayJsonSync, withScratch } from '../../../kit/host-replay.mjs';
-import { checkModule } from '../../../scripts/checker.mjs';
+import { checkModule } from '../../../src/checker/checker.mjs';
 
 const moduleName = 'DevToolsHookTrace';
 const config = readFileSync(new URL(`${moduleName}.trace.cfg`, import.meta.url), 'utf8');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {setImmediate} from 'node:timers/promises';
 import {assertDOMStamps, domHostRequires, installHostDOM} from '../../../kit/host-replay.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 import {rootFlush} from './roots.mjs';
 import {sourceEntry} from '../hydration-entry/pin.mjs';
 

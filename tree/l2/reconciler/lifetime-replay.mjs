@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {modelTraceAccepted, tlaHostTuple as tla} from '../../../kit/host-replay.mjs';
-import {check} from '../../../scripts/model/model-check.mjs';
+import {check} from '../../../src/models/engine/model-check.mjs';
 
 export const row = (label, key = '-', kind = 'direct') => ({label, key, kind});
 export const group = (kind, children, key = '-', target = '-', hidden = false) => ({

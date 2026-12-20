@@ -1,6 +1,6 @@
 // LLP 0126 B13–B15: pinned Node client, real direct then and native Promise jobs.
 import assert from 'node:assert/strict';
-import { checkConformance, writeTrace } from '../../check-report.mjs';
+import { checkConformance, writeTrace } from '../../../src/checker/check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -10,11 +10,11 @@ import { fileURLToPath } from 'node:url';
 
 import { profiles, fieldSlots, longFieldsRows } from './fixtures/long-fields-fixture.mjs';
 
-import { loadProductionFlight } from '../shared/production-replay.mjs';
+import { loadProductionFlight } from '../../../src/flight/shared/production-replay.mjs';
 import { passiveObserver } from './fixtures/iterator-passive-observer.mjs';
 import { recordProfiles } from './fixtures/record-yield-fixture.mjs';
 import { produceOutcomeBlobs } from '../blobs/fixtures/outcome-blob-fixture.mjs';
-import { openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const blobs = process.argv[2] === '--blob-outcomes';
 const recordYields = process.argv[2] === '--record-yields';

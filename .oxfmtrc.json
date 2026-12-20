@@ -4,5 +4,5 @@
   "singleQuote": true,
   "arrowParens": "avoid",
   "objectWrap": "preserve",
-  "ignorePatterns": ["**/*", "!**/", "!bin/*.mjs", "!public/*.mjs", "!public/*.d.ts"]
+  "ignorePatterns": ["**/*", "!**/", "!src/*.mjs", "!src/*.d.ts", "!src/cli/*.mjs", "!src/contracts/*.mjs", "!src/contracts/*.d.ts", "!src/composition/*.mjs", "!src/integration/**/*.mjs", "!src/integration/*.d.ts"]
 }

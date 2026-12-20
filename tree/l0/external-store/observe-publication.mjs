@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {modelTraceAccepted, tlaTraceValue} from '../../../kit/host-replay.mjs';
-import {check} from '../../../scripts/model/model-check.mjs';
+import {check} from '../../../src/models/engine/model-check.mjs';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
-import {assertPinnedReactHead} from '../../../scripts/model/check-observations.mjs';
+import {assertPinnedReactHead} from '../../../src/models/replay/check-observations.mjs';
 
 const [source, mode] = process.argv.slice(2);
 assert(['main', 'release'].includes(source));

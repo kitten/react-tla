@@ -5,8 +5,8 @@ import {finished} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
 import {
   flightNodePairHashes, loadHarnessPair, openPinnedFlightNode,
-} from '../../../scripts/flight/shared/node-artifacts.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 
 const [source, mode] = process.argv.slice(2);
 assert(['main', 'release'].includes(source));

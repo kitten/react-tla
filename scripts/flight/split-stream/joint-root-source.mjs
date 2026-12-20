@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { setImmediate, setTimeout } from 'node:timers/promises';
-import { loadProductionFlight, replayStream, until } from '../shared/production-replay.mjs';
+import { loadProductionFlight, replayStream, until } from '../../../src/flight/shared/production-replay.mjs';
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight joint-root-source --mode production -- <stamped-.react-dir>');

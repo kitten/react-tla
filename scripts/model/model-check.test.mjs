@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { check, parseValue } from './model-check.mjs';
+import { check, parseValue } from '../../src/models/engine/model-check.mjs';
 
 const tuple = (...range) => ({ kind: 'Function', domain: range.map((_, i) => i + 1), range, functionClass: 'tuple' });
 

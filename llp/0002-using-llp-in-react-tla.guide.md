@@ -92,9 +92,9 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { constants, copyFileSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { basename, join, relative, sep } from 'node:path'
-import { withScratch } from './kit/host-replay.mjs'
-import { checkModule } from './scripts/checker.mjs'
-import { moduleIndex, moduleLibraries } from './scripts/specs.mjs'
+import { withScratch } from 'react-tla/host-replay'
+import { checkModule } from 'react-tla/checker'
+import { moduleIndex, moduleLibraries } from 'react-tla/specs'
 
 const tree = realpathSync('tree')
 const model = join(tree, 'l5/library-contracts/SelectorStore.tla')
@@ -219,8 +219,8 @@ pnpm exec node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkModule } from 'react-tla/scripts/checker.mjs'
-import { moduleIndex, moduleLibraries } from 'react-tla/scripts/specs.mjs'
+import { checkModule } from 'react-tla/checker'
+import { moduleIndex, moduleLibraries } from 'react-tla/specs'
 
 const tree = fileURLToPath(new URL('tree/', import.meta.resolve('react-tla/package.json')))
 const dir = join(tree, 'l5/library-contracts')
@@ -241,7 +241,7 @@ Windows x64. With no packaged binary the CLI invokes the same checker
 through WebAssembly in one worker. Repository shell experiments use
 native diagnostics and still require a supported binary.
 
-`checkerCommand` in [the driver](../scripts/checker.mjs) shows the executable
+`checkerCommand` in [the driver](../src/checker/checker.mjs) shows the executable
 and arguments for a model, config, worker count and library list.
 `TLA_CHECKER` overrides the executable at call time. Quote paths with
 spaces inside the value. The driver splits arguments without a shell
@@ -277,10 +277,10 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { withScratch } from 'react-tla/kit/host-replay.mjs'
-import { checkModule } from 'react-tla/scripts/checker.mjs'
-import { stageProfile, mutantVerdict } from 'react-tla/scripts/check-report.mjs'
-import { readConfig } from 'react-tla/scripts/specs.mjs'
+import { withScratch } from 'react-tla/host-replay'
+import { checkModule } from 'react-tla/checker'
+import { stageProfile, mutantVerdict } from 'react-tla/mutants'
+import { readConfig } from 'react-tla/specs'
 
 const name = 'ExternalStoreContract.tla'
 const pinned = new URL('public/contracts/' + name, import.meta.resolve('react-tla/package.json'))
@@ -372,7 +372,7 @@ Use the installed source tree. In a module at its root, this exercises the
 release empty root without building React. Inspect both returned fields.
 
 ```js
-import { run } from './kit/replay/run.mjs'
+import { run } from 'react-tla/run'
 const { version, trace } = await run({
   source: 'release', mode: 'production', hostMode: 'mutation',
 })
@@ -547,8 +547,8 @@ pnpm exec node --input-type=module - "$dir/adapter.mjs" "$claims" <<'JS'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { run } from './kit/replay/run.mjs'
-import { gradeFixture } from './kit/reporting/report.mjs'
+import { run } from 'react-tla/run'
+import { gradeFixture } from 'react-tla/report'
 import { fixtures } from './tree/l0/update-queue/drive.mjs'
 
 const adapter = pathToFileURL(process.argv[2])
@@ -693,7 +693,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { replayJsonSync } from './kit/host-replay.mjs'
+import { replayJsonSync } from 'react-tla/host-replay'
 
 const [revision, recording, receipt] = process.argv.slice(2)
 const mode = 'production', host = 'mutation'
@@ -970,7 +970,7 @@ graded. The two-argument call alone checks allowances.
 pnpm exec node --input-type=module - "$report" "$code" <<'JS'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { evaluateGate } from './kit/reporting/allowed.mjs'
+import { evaluateGate } from 'react-tla/gate'
 
 const [file, exit] = process.argv.slice(2)
 const pin = readFileSync('react.sha', 'utf8').trim()
@@ -1042,8 +1042,8 @@ import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { release } from './harness/load-react.mjs'
-import { evaluateGate } from './kit/reporting/allowed.mjs'
-import { adjustmentCheck, gradeFixture } from './kit/reporting/report.mjs'
+import { evaluateGate } from 'react-tla/gate'
+import { adjustmentCheck, gradeFixture } from 'react-tla/report'
 import { fixtures } from './tree/l0/update-queue/drive.mjs'
 
 const [revision, baseline, candidate] = process.argv.slice(2)
@@ -1279,7 +1279,7 @@ Try this in the [consumer directory](#install-the-checker)
 with the default checker. Leave `TLA_CHECKER` unset. Model the decision at
 [LLP 0019 B3](0019-external-store.explainer.md#b3)
 and the [read at B1](0019-external-store.explainer.md#b1). Use only
-`Request` and `Reads` from the [public boundary](../public/public-contracts.mjs).
+`Request` and `Reads` from the [public boundary](../src/contracts/public-contracts.mjs).
 
 Start with either saved snapshot. The caller supplies two successive
 notifications, each with either current snapshot. At each notification
@@ -1314,9 +1314,9 @@ import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { withScratch } from 'react-tla/kit/host-replay.mjs'
-import { checkModule } from 'react-tla/scripts/checker.mjs'
-import { modelVerdict, stateCounts } from 'react-tla/scripts/check-report.mjs'
+import { withScratch } from 'react-tla/host-replay'
+import { checkModule } from 'react-tla/checker'
+import { modelVerdict, stateCounts } from 'react-tla/mutants'
 
 const name = 'ExternalStoreContract.tla'
 const pinned = new URL('public/contracts/' + name, import.meta.resolve('react-tla/package.json'))
@@ -1450,9 +1450,9 @@ Follow these eleven rules when checking a library model against `react-tla`
 contracts so finite checks do not produce false or overstated proofs:
 
 1. **Grade through `checkModule` and `consumerVerdict`; never pipe a verdict through the shell.**
-   Invoke the checker through `checkModule` in [scripts/checker.mjs](../scripts/checker.mjs)
+   Invoke the checker through `checkModule` in [src/checker/checker.mjs](../src/checker/checker.mjs)
    (`react-tla/checker`) and grade the results with `consumerVerdict` in
-   [scripts/check-report.mjs](../scripts/check-report.mjs) (`react-tla/mutants`).
+   [src/checker/check-report.mjs](../src/checker/check-report.mjs) (`react-tla/mutants`).
    Do not read a verdict through a shell pipe (for example `everystate ... | grep ...`
    or `| tail ...`), which masks non-zero exit codes unless `pipefail` is set and
    can mistake error output for a pass. The scratch shell block in
@@ -1529,7 +1529,7 @@ contracts so finite checks do not produce false or overstated proofs:
 
    Pass the pristine consumer modules as `modelFiles` (directory or array
    of paths, excluding staged contract and environment copies) to
-   `consumerVerdict`. It runs [`auditPublicBoundary`](../public/public-contracts.mjs)
+   `consumerVerdict`. It runs [`auditPublicBoundary`](../src/contracts/public-contracts.mjs)
    and fails for every remaining `requiredPremises` entry. Supply
    `declaredPremises` as an array or Set of IDs, or a plain object mapping IDs to
    `true` or non-empty justifications. For `callerChosenClassSets` or
@@ -1651,9 +1651,9 @@ pnpm exec node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { withScratch } from 'react-tla/kit/host-replay.mjs'
-import { checkModule } from 'react-tla/scripts/checker.mjs'
-import { consumerVerdict, modelVerdict, stageProfile } from 'react-tla/scripts/check-report.mjs'
+import { withScratch } from 'react-tla/host-replay'
+import { checkModule } from 'react-tla/checker'
+import { consumerVerdict, modelVerdict, stageProfile } from 'react-tla/mutants'
 
 const contractName = 'SuspenseContract.tla'
 const contract = readFileSync(
@@ -1762,8 +1762,8 @@ commit, and set it to the original 40-character lowercase Git SHA.
 Replay rejects dirty checkouts and mismatched revisions.
 
 ```js
-import { checkModule } from 'react-tla/scripts/checker.mjs'
-import { replayWordTrace } from 'react-tla/kit/host-replay.mjs'
+import { checkModule } from 'react-tla/checker'
+import { replayWordTrace } from 'react-tla/host-replay'
 
 const result = replayWordTrace({
   model: 'RevealTrace',
@@ -1793,16 +1793,16 @@ selector check, isolated caller mutant and bounded rewrite in this guide.
 These examples use the following package paths at the pinned revision.
 Recheck them on each upgrade, including the WebAssembly path when distributing across architectures.
 
-| Path under `react-tla/` | Use from the consumer |
+| Package entry | Use from the consumer |
 | --- | --- |
-| [package.json](../package.json) | Resolve the root for model and config paths. Keep the full Git ID separately. |
-| [scripts/checker.mjs](../scripts/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` (also `react-tla/checker`) |
-| [scripts/specs.mjs](../scripts/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` (also `react-tla/specs`) |
-| [scripts/check-report.mjs](../scripts/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `consumerVerdict`, `stateCounts` (also `react-tla/mutants`) |
-| [kit/host-replay.mjs](../kit/host-replay.mjs) | `completedModelCheck`, `tlaTraceValue`, `withScratch`, `reactTlaRevision`, `replayLibraryTrace`, `replayWordTrace` (also `react-tla/host-replay`) |
-| [kit/reporting/allowed.mjs](../kit/reporting/allowed.mjs) | `evaluateAllowList`, `evaluateGate` (also `react-tla/gate`) |
-| [kit/replay/run.mjs](../kit/replay/run.mjs) | `run`, `releaseAdapterLeaves` (also `react-tla/run`) |
-| [kit/reporting/report.mjs](../kit/reporting/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` (also `react-tla/report`) |
+| [react-tla/package.json](../package.json) | Resolve the root for model and config paths. Keep the full Git ID separately. |
+| [react-tla/checker](../src/checker/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` |
+| [react-tla/specs](../src/checker/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` |
+| [react-tla/mutants](../src/checker/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `consumerVerdict`, `stateCounts` |
+| [react-tla/host-replay](../kit/host-replay.mjs) | `completedModelCheck`, `tlaTraceValue`, `withScratch`, `reactTlaRevision`, `replayLibraryTrace`, `replayWordTrace`, `replayJsonSync` |
+| [react-tla/gate](../kit/reporting/allowed.mjs) | `evaluateAllowList`, `evaluateGate` |
+| [react-tla/run](../kit/replay/run.mjs) | `run`, `releaseAdapterLeaves` |
+| [react-tla/report](../kit/reporting/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` |
 
 The `react-tla/public-contracts` export supplies `library` and `tree` for locating installed models.
 The root exports `captureReleaseTrace`, `replay`, `positionsFor` and
@@ -1810,8 +1810,8 @@ The root exports `captureReleaseTrace`, `replay`, `positionsFor` and
 Read the full allowance data from `react-tla/allowed.json`.
 
 The ESM package exposes a unified root entry point (`react-tla`,
-[public/api.mjs](../public/api.mjs)), the `react-tla` binary
-([bin/react-tla.mjs](../bin/react-tla.mjs)), the language-neutral NDJSON
+[src/api.mjs](../src/api.mjs)), the `react-tla` binary
+([src/cli/react-tla.mjs](../src/cli/react-tla.mjs)), the language-neutral NDJSON
 adapter protocol schema (`react-tla/adapter-protocol.schema.json`) and helpers
 (`react-tla/adapter-protocol`), the contract catalogue
 (`react-tla/contract-catalogue.json`), the public boundary checker
@@ -1820,12 +1820,12 @@ adapter protocol schema (`react-tla/adapter-protocol.schema.json`) and helpers
 Its `exports` map
 exposes the semantic subpaths above with TypeScript `.d.ts` declarations along
 with `react-tla/contracts/*.tla`, `react-tla/environments/*.tla`, and
-`react-tla/tree/*`. Its `files` allow-list ships `react-tla.sha`, `bin/`, `skills/`, `public/`,
+`react-tla/tree/*`. Its `files` allow-list ships `react-tla.sha`, `src/`, `skills/`, `public/`,
 `llp/`, citation indexes, bound evidence, and runtime helpers without
 workspace reports and internal notes. `evaluateGate` and
 `react-tla explain` both run from a `files`-filtered tarball install. Other
 helpers, engine installation paths and generated files remain internal. The
-[contract boundary](../public/public-contracts.mjs)
+[contract boundary](../src/contracts/public-contracts.mjs)
 limits which TLA operators a library can assume.
 
 For an optional byte comparison, use a second clean registry installation
@@ -1948,7 +1948,7 @@ Pinned source, upstream test locations and historical documentation are indexed 
 | Item | Disposition | Evidence and consumer implication |
 | --- | --- | --- |
 | Core 01 · LLP 0000 B3, importable contracts | Existing ruling | [`llp/0000-boundaries.explainer.md`](0000-boundaries.explainer.md), [`llp/0005-composition-contracts.explainer.md`](0005-composition-contracts.explainer.md) B1–B2, [Decisions](0003-sources-and-rulings.explainer.md#decisions) explicit configuration/finite verification. [`tree/l5/library-contracts/SelectorStore.tla`](../tree/l5/library-contracts/SelectorStore.tla) and the library contracts listed by LLPs 0329/0330 show the independent consumer pattern. Each consumer owns its inputs, state and scheduling premises. |
-| Core 02 · LLPs 0001/0003/0004, grading and provenance | Existing ruling | [`scripts/check-suite.mjs`](../scripts/check-suite.mjs), [`kit/reporting/report.mjs`](../kit/reporting/report.mjs), [`kit/reporting/changed.mjs`](../kit/reporting/changed.mjs), [`react-tla/allowed.json`](../conformance/allowed.public.json), [Rulings](0003-sources-and-rulings.explainer.md#category-counts) R-156/R-158. For classification and witness accounting use [the strict gate rule](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report). A release root-gesture capability skip consumes no allowance. |
+| Core 02 · LLPs 0001/0003/0004, grading and provenance | Existing ruling | [`src/cli/check.mjs`](../src/cli/check.mjs), [`kit/reporting/report.mjs`](../kit/reporting/report.mjs), [`kit/reporting/changed.mjs`](../kit/reporting/changed.mjs), [`react-tla/allowed.json`](../conformance/allowed.public.json), [Rulings](0003-sources-and-rulings.explainer.md#category-counts) R-156/R-158. For classification and witness accounting use [the strict gate rule](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report). A release root-gesture capability skip consumes no allowance. |
 | Core 03 · LLP 0002, guarded evidence and finite verification | Existing ruling | [`llp/0002-using-llp-in-react-tla.guide.md`](0002-using-llp-in-react-tla.guide.md), [bound audit](0004-conformance-and-verification.explainer.md#bound-audit), [`conformance/bound-table.tsv`](../conformance/bound-table.tsv) and R-127/R-129 provide exact-profile evidence. Pairing and reference validation check structure. A consumer needing reachability must exercise the antecedent, and one needing a cutoff must justify the lift. |
 | Core 04 · LLP 0005 B3, queue prefix and acknowledged IDs | Existing ruling | [`tree/l0/update-queue/QueueClassRefinement.tla`](../tree/l0/update-queue/QueueClassRefinement.tla) `#ClassInclusionMatches` checks resulting IDs after enabled publication. The configured wrapper permits three IDs over sync/d1/d2 and uses full prefix and empty adjustments. Scratch baseline passed at 416 distinct states. The existing skip-selected-class mutant is caught. |
 | Core 05 · LLP 0005 B3, queue publication enablement | Excluded extension | Removing the already-acknowledged branch in [`public/contracts/UpdateQueueContract.tla`](../public/contracts/UpdateQueueContract.tla) `#Publish` leaves the `acknowledged ⊆ chosen` guard intact. Submit d1, publish d1, then offer sync-only. The fault disables the last publication and `ClassInclusionMatches` still passes at 365 distinct states. Scratch `∀ included ∈ SUBSET Classes: ENABLED Publish(included)` passes the baseline and catches the fault at 10 distinct states. Credit the postcondition alone. Universal guard availability is excluded. This probe covers full boundaries and empty adjustments. Partial prefixes, nonempty adjustments, explicit no-op acknowledgements, and result values require their own premises/checks. Queue consumers cannot derive action availability from this invariant. |
@@ -2098,7 +2098,7 @@ Current React `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. Historical React `f732
 | F27 | [0189](0189-flight-inline-tokens.explainer.md), [0199](0199-flight-plain-text-bound.explainer.md) | Scope limit | Inline tokens and two accepting-writer text schedules support exact row, owner and late service projections. Outlined text is a scalar definition, not the result owner. Additional roles, token placements, text lengths or grammar and non-accepting producers need matching author and byte/service evidence. [LLP 0133 · five ordinary profiles](0133-flight-date-symbol.explainer.md#five-ordinary-profiles) · [LLP 0093 · wire coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix). |
 | F28 | [0264](0264-flight-ordinary-terminal-evidence.explainer.md) | Documentation correction | Terminal antecedent witnesses: the replay deliberately withholds the final newline and demonstrates subscription service on complete E, then drains callbacks before normal EOF, then subscribes late. The model separately admits a pending registration crossing Close. Changed the verification text to distinguish these witnesses. If that concrete transfer is needed, add an isolated cross-close match with source-legal callback placement; DEV and production can have different cuts. replay.mjs ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-promise-rejection/replay.mjs`) · [FlightPromiseRejection.tla](../tree/l4/flight-wire/FlightPromiseRejection.tla). |
 | F29 | [0264](0264-flight-ordinary-terminal-evidence.explainer.md) | Scope limit | Accepted abort has one prepared/published scalar sibling and two users of the shared revived error in the concrete profile. The queued/unwritten pressure cut belongs to LLP 0108 B9. Explicit rejection has two independent fixed error/digest sites. Broader abort partitions, scalar definitions, received versus outstanding error classes, error identity/stack/cause, larger or coupled siblings, diagnostics and arbitrary partitions require new matched evidence. replay.mjs ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/flight-promise-rejection/replay.mjs`) · [FlightAcceptedAbort.tla](../tree/l4/flight-wire/FlightAcceptedAbort.tla). |
-| F30 | [0327](0327-flight-lone-surrogate.explainer.md) | Existing scope | R-157 and the public replay cover nested short/long lone, paired and ASCII strings and the projected caller action. Current server checks well-formedness before the ordinary nested-string text outline; debug sites have separate gates. Arbitrary malformed UTF-16 and debug roles do not acquire full correspondence from the finite check. [LLP 0090 · pin refresh evidence](0090-flight.explainer.md#pin-refresh-evidence) · [R-157](0327-flight-lone-surrogate.explainer.md#r-157) · [pin-refresh.mjs](../scripts/flight/pin-refresh.mjs). |
+| F30 | [0327](0327-flight-lone-surrogate.explainer.md) | Existing scope | R-157 and the public replay cover nested short/long lone, paired and ASCII strings and the projected caller action. Current server checks well-formedness before the ordinary nested-string text outline; debug sites have separate gates. Arbitrary malformed UTF-16 and debug roles do not acquire full correspondence from the finite check. [LLP 0090 · pin refresh evidence](0090-flight.explainer.md#pin-refresh-evidence) · [R-157](0327-flight-lone-surrogate.explainer.md#r-157) · [pin-refresh.mjs](../src/flight/pin-refresh.mjs). |
 | F31 | [0090](0090-flight.explainer.md), [0093](0093-flight-wire.explainer.md), [0327](0327-flight-lone-surrogate.explainer.md) | Scope limit | Old pin evidence transfer: R-156 reruns exact enrolled findings, R-157 supplies the narrow string discrepancy and controls. Archived generators, case policies and host/build provenance must travel with individual historical claims. Current source byte framing and iterator branches corroborate their local logic, but error constructor ordering and long string routes changed across the pins. No blanket replay or evidence migration. [LLP 0090 · pin refresh evidence](0090-flight.explainer.md#pin-refresh-evidence) · [R-156](0090-flight.explainer.md#r-156) · [R-157](0327-flight-lone-surrogate.explainer.md#r-157). |
 | F32 | [0110](0110-flight-iterator-service.explainer.md), [0126](0126-flight-iterator-producer.explainer.md) | Scope limit | Successful single-shot iterator refinement needs actual writer, slot recipe, writer release, close, reservation and demanded result service premises before indexed comparison. Archived wrappers/ledgers, DEV profile alternatives, deferred storage/forwarding, nested registration and callback windows are finite and profile-specific. Broad service and reentrant input, array returns, other roots, splits, hints and renditions outside named profiles require their own mapping. [LLP 0126 · single shot measurements](0126-flight-iterator-producer.explainer.md#single-shot-measurements) · [finite verification finite ruling for iterator attachment and callback order](0126-flight-iterator-producer.explainer.md#finite-verification-finite-ruling-for-iterator-attachment-and-callback-order) · [LLP 0093 · flight verification runs](0093-flight-wire.explainer.md#flight-verification-runs). |
 | F33 | [0130](0130-flight-repeatable-iterator.explainer.md) | Scope limit | Repeatable X generalizes only after independent reader cursor, shared retained cells and all served sites are projected. General successful/rejecting forms, authored Date alias and DEV extensions, other writers and read programs remain open. Surplus-read failure observes a surplus reject/done difference even with identical bytes.  · [R-105](0090-flight.explainer.md#r-105) · [FlightRejectingX.tla](../tree/l4/flight-wire/FlightRejectingX.tla). |
@@ -2144,7 +2144,7 @@ React Flight client and server source files under the corresponding
 02. **Scope limit — scalar split induction, image and liveness.** LLP 0152 B11–B14, `FlightReturnSplit{Certificate,Induction,Relation,Demand}` check `SReservation`, `SListenerLaw`, `SInd`, `SIndListenerLaw`, `SRel`, `RSRefines` and the configured RSM invariants in the R-108 profiles. Standalone `SFairSpec`/`SServiceSpec` variants have the exact high/low demand and omitted fairness controls in B14. Client:325, 785, 2664, 4096–4210@old distinguish first state-changing attachment, pending resolve listener and initialization via the writer. An every-size extension needs action/image preservation with that attachment distinction and service at the mapped guards.
 03. **Scope limit — record return split and authored graph scope.** LLP 0153 B10–B14, `FlightRecordReturn{Certificate,Demand,SplitCertificate,SplitInduction,SplitDemand,SplitRelation}`. R-109 records 3,132/5,744 certificate/demand states, 17,688 split certificate states, 89,266 step states and 18,180 relation states for the record profiles. B14’s standalone concrete record fairness profiles cover the stated demand and service. Server:4216–4226, 5038, 5250 and Client:2664, 4207@old bind definitions to the writer and writer to the terminal. Extend only after checking prefix registration, definition-before-use and source/attachment/service mapping. The admitted fresh flat record does not cover repeated, aliased, nested or cyclic values, general holders or delivery of callbacks.
 04. **Scope limit — concrete long-text split completion.** LLP 0154 B10–B11, `FlightRecordReturnSplitDemand` `QSMTerminates`, `QSMFair`, `QSMDrained`, `QSMTransport` have no `RetText` concrete temporal profile. R-109’s alternate split certificate (16,202 states) and induction (88,598 states), the alternate demand refinement and `record-return` text `STerminates`/`SDrained`/`text-split-relation` are the actual evidence. The script generates the concrete temporal cases from the record split at lines 525–538 and the text cases at lines 641–652. Server:4332, 6214, 7813 and Client:325, 3763, 4207@old give the text-definition and lazy terminal path. Proposed extension needs text concrete service/demand profiles and omitted-attachment/service controls, followed by an every-size argument only if sought.
-05. **Existing ruling — long-text domain at the refreshed pin.** R-157, LLP 0327 and `scripts/flight/pin-refresh.mjs` record escaped JSON preservation for the long unpaired-surrogate author at current versus lossy raw-text emission in release 19.3.1. Server:4593 and :5306@current add the well-formed guard. Server:4332 and :5250@old describe the historical text route. Preserve LLP 0154’s long-text authored domain and this existing pin/release distinction. Any larger malformed-string domain needs its own checked semantics.
+05. **Existing ruling — long-text domain at the refreshed pin.** R-157, LLP 0327 and `src/flight/pin-refresh.mjs` record escaped JSON preservation for the long unpaired-surrogate author at current versus lossy raw-text emission in release 19.3.1. Server:4593 and :5306@current add the well-formed guard. Server:4332 and :5250@old describe the historical text route. Preserve LLP 0154’s long-text authored domain and this existing pin/release distinction. Any larger malformed-string domain needs its own checked semantics.
 
 #### Surplus, layout and live transfer
 
@@ -2164,7 +2164,7 @@ React Flight client and server source files under the corresponding
 16. **Scope limit — fixed immutable-list and serviced callback regimes.** LLP 0270 `FlightServicedList`, 0275 `FlightServicedAlternate`, 0279 `FlightServicedMain` and LLPs 0160/0161. The archived production relay preserves explicit receipt, service and frame sampling for four exact list programs (31 positive runs), the two alternate schedules (216 distinct states each) and the main covered order/adoption schedules (14 single-shot plus 20 repeatable runs). Client:4199/4207/4176 and ReactFiberThenable.js:122@old. Broader callback interleavings, observer-list length, native adoption outside the prescribed registrations and other transport schedules require the original thenables, actual registration boundaries and service of jobs in the same run.
 17. **Scope limit — Blob/render stepwise conformance.** LLP 0271 B1–B4 `FlightBlobRender` and R-095 certify fixed successful serviced full-list profiles. The 54 production replays exercise the same captured families with pending and completed observations. Source boundaries include Server:4496 and Client:1014, 1337, 2664, 4176, 4207@old. A complete concrete step relation across registrations, Blob wait/wake, row receipt, C, EOF, native reactions and renderer retries remains open. Preserve values and allocations while mapping guarded steps and allowing hidden service only where justified.
 18. **Scope limit — joint demand/render/callback stepwise conformance.** LLP 0289 `FlightDemandCallbacks` zero/mixed configs (9,336/22,194 states) and 36 archived production replays at `04437cff` exercise joint completion for six cut witnesses. Client:325, 785, 1337, 4176, 4207 and ReactFiberThenable.js:122@old give attachment, settlement and renderer reads. Combined stepwise correspondence for broader writer/producer words, other demand/receipt schedules, registration interleavings, stopped consumption and original rejecting programs remains open. A successful relay or a check of the abstract conjunction does not bridge those programs.
-19. **Existing ruling — retained rejecting renderer discrepancies.** surplus-read failure/late-pipe failure, R-088, R-095 and R-156 record the exact enrolled observation disagreements and successful conditional renderer correspondence. LLP 0111 B5, LLP 0166 Rulings, LLP 0289 Rulings and the original rejecting controls in the mixed-program evidence refer to them. The refreshed `scripts/flight/pin-refresh.mjs` preserves the selected disagreements on Node production. Preserve the existing allow-list scope. Any independent bridge needs pinned original submission, registration, read and primary commit for the rejecting programs.
+19. **Existing ruling — retained rejecting renderer discrepancies.** surplus-read failure/late-pipe failure, R-088, R-095 and R-156 record the exact enrolled observation disagreements and successful conditional renderer correspondence. LLP 0111 B5, LLP 0166 Rulings, LLP 0289 Rulings and the original rejecting controls in the mixed-program evidence refer to them. The refreshed `src/flight/pin-refresh.mjs` preserves the selected disagreements on Node production. Preserve the existing allow-list scope. Any independent bridge needs pinned original submission, registration, read and primary commit for the rejecting programs.
 
 #### Scalar, Date–Blob and framing
 
@@ -2280,7 +2280,7 @@ fixtures and reports validated by the strict gate at `9adfb216`.
 | Libraries-08 / 0330 B1–B4 | Update/settle/publish step correspondence and boundary identity | Scope limit | `ReactFiberHooks.js` transition setter, `ReactFiberBeginWork.js` Suspense fallback/reveal; `CacheRouter!Present` plus `SuspenseContract`, `SuspenseTransitionsContract`, `TransitionsContract`; R-163 eight traces. Completion and work classes are inferred; replay derives boundary identity from fixture topology. | Project actual effective navigation and keyed promise readiness/settlement inputs, relate host frames and stutters at each step, independently justify completion, lane, started/unfinished sets and stable boundary identity. |
 | Libraries-09 / 0330 B1/B3 | Router cache and request domain | Scope limit | `CacheRouter!Settle,Present`, R-163 one monotone successful value per key. `replay.mjs` uses stable per-route promise and one Suspense boundary; latest-/obsolete-first settlement permutations and cache revisit. | Add generations to exclude stale overwrite or reveal, and check invalidation, retries/rejection, urgent navigation, replacement/nested boundaries, initial fallbacks and more route/state/schedule counts or reduction. |
 | Libraries-10 / 0330 B5–B6 | Router eventual reveal, resource and retry service | Scope limit | `CacheRouterCaller!CallerCanNavigate` checks enabled five steps; `CacheRouterTrace!ReplayRouter` checks legal prefixes and authored drains; R-163 and prefix control. React Suspense path requires a ping and scheduler service after resource readiness. | Prove settlement, ping/retry and transition service separately, with assumptions for superseding intent and work admitted after readiness. A finite matching drain does not supply eventual reveal. |
-| Libraries-11 / 0329–0330 and compiler | General consumer verification and exact finite credit | Excluded extension | finite verification/R-163 and `public/public-contracts.mjs` check import paths and lexical boundary, never a semantic implementation refinement; [compiler scope](0329-library-selector-store.explainer.md#public-contract-inventory) inventories public assumptions. | Require each new consumer to specify captures, observations and action simulation, prove preservation of domain assumptions, and justify finite bounds or reduction and service. compiler grants no extra Flight credit. |
+| Libraries-11 / 0329–0330 and compiler | General consumer verification and exact finite credit | Excluded extension | finite verification/R-163 and `src/contracts/public-contracts.mjs` check import paths and lexical boundary, never a semantic implementation refinement; [compiler scope](0329-library-selector-store.explainer.md#public-contract-inventory) inventories public assumptions. | Require each new consumer to specify captures, observations and action simulation, prove preservation of domain assumptions, and justify finite bounds or reduction and service. compiler grants no extra Flight credit. |
 
 #### Targeted evidence for the platform dispositions
 

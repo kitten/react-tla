@@ -2,7 +2,7 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
-import {requireReplayBuild} from '../../model/replay-build.mjs';
+import {requireReplayBuild} from '../../../src/models/replay/replay-build.mjs';
 
 const script = fileURLToPath(new URL('./check.mjs', import.meta.url));
 const archive = new URL('../../../conformance/flight/residuals-pin-production.ndjson', import.meta.url);

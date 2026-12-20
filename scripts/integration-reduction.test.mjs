@@ -3,9 +3,9 @@ import { seamProduct } from './integration/seam.mjs';
 import { expect, test, vi } from 'vitest';
 import { check } from 'everystate';
 import { buildIntegration, integrationExamples } from 'react-tla/integration';
-import { checkProduct } from '../public/integration-obligations.mjs';
+import { checkProduct } from '../src/integration/integration-obligations.mjs';
 import { decision, reducedProduct } from './integration/reduction.mjs';
-import * as specs from './specs.mjs';
+import * as specs from '../src/checker/specs.mjs';
 
 function checkBoth(request) {
   const product = buildIntegration(request);

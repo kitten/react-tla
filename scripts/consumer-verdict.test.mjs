@@ -3,11 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { checkModule } from './checker.mjs';
-import { consumerVerdict, mutantVerdict, stageProfile } from './check-report.mjs';
-import { readConfig } from './specs.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { consumerVerdict, mutantVerdict, stageProfile } from '../src/checker/check-report.mjs';
+import { readConfig } from '../src/checker/specs.mjs';
 import { reactTlaRevision, withScratch } from '../kit/host-replay.mjs';
-import { auditPublicBoundary } from '../public/public-contracts.mjs';
+import { auditPublicBoundary } from '../src/contracts/public-contracts.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 

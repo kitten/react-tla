@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {compileFunction} from 'node:vm';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
-import {assertPinnedReactHead} from '../../../scripts/model/check-observations.mjs';
+import {assertPinnedReactHead} from '../../../src/models/replay/check-observations.mjs';
 const [source, mode] = process.argv.slice(2);
 assert(['main','release'].includes(source));
 assert.equal(mode, process.env.NODE_ENV);

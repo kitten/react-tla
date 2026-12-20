@@ -9,7 +9,7 @@ import { capturePhases, phaseStream } from './flight-wire-producer.mjs';
 import {
   assertFlightStamps, harnessFlightRequire, loadHarnessReact,
   readFlightPin, sha256 as digest, wireBundleHashes,
-} from '../../scripts/flight/shared/node-artifacts.mjs';
+} from '../../src/flight/shared/node-artifacts.mjs';
 
 const [target, action, anchor, first] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target));

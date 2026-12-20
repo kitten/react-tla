@@ -2,7 +2,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {expect, test} from 'vitest';
 import {withScratch} from '../../kit/host-replay.mjs';
-import {requireReplayBuild} from './replay-build.mjs';
+import {requireReplayBuild} from '../../src/models/replay/replay-build.mjs';
 
 test('a replay identifies the required build for an absent or stale pin stamp', () => {
   withScratch('replay-stamp-', root => {

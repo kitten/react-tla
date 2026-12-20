@@ -1,6 +1,6 @@
 // LLP 0126 B12. Observe real production server bytes, client dispatch and next results.
 import assert from 'node:assert/strict';
-import { checkConformance, writeTrace } from '../../check-report.mjs';
+import { checkConformance, writeTrace } from '../../../src/checker/check-report.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -10,7 +10,7 @@ import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import {
   assertFlightHead, assertFlightStamps, compileFlightNodeServer, flightBundlePath, readFlightPin,
-} from '../shared/node-artifacts.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifactArg, reportArg] = process.argv.slice(2);
 assert(artifactArg && reportArg,

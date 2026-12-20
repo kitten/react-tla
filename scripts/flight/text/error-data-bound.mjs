@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { runEverystate, stageBound, checkBound } from '../../check-report.mjs';
+import { runEverystate, stageBound, checkBound } from '../../../src/checker/check-report.mjs';
 import { profiles } from './fixtures/error-data-profiles.mjs';
 
 const [out, runner = 'everystate'] = process.argv.slice(2);

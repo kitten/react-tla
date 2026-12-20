@@ -3,7 +3,7 @@ import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/adapter/load-react.mjs';
 import { run } from '../../../kit/replay/run.mjs';
-import { checkModule } from '../../../scripts/checker.mjs';
+import { checkModule } from '../../../src/checker/checker.mjs';
 import { fixtures } from './drive.mjs';
 import { completedModelCheck, withScratch } from '../../../kit/host-replay.mjs';
 

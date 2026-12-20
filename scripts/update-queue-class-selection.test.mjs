@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { consumerVerdict } from './check-report.mjs';
-import { checkModule } from './checker.mjs';
-import { moduleIndex, moduleLibraries } from './specs.mjs';
-import { checkPublicBoundary } from '../public/public-contracts.mjs';
+import { consumerVerdict } from '../src/checker/check-report.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { moduleIndex, moduleLibraries } from '../src/checker/specs.mjs';
+import { checkPublicBoundary } from '../src/contracts/public-contracts.mjs';
 import selMutants from '../tree/l0/update-queue/updateQueueClassSelection.mutants.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));

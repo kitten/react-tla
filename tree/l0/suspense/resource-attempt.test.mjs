@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { test, expect } from 'vitest';
 import { observeJson, modelTraceAccepted } from '../../../kit/host-replay.mjs';
-import { check } from '../../../scripts/model/model-check.mjs';
+import { check } from '../../../src/models/engine/model-check.mjs';
 
 const script = fileURLToPath(new URL('./observe-attempts.mjs', import.meta.url));
 for (const source of ['main', 'release']) {

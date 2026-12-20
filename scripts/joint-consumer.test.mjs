@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {correspondence} from './evidence.mjs';
+import {correspondence} from '../src/checker/evidence.mjs';
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {auditPublicBoundary, checkModule, moduleIndex, moduleLibraries, stageProfile, tree, jointGroups, jointProfile, proofLookup, withScratch} from 'react-tla';

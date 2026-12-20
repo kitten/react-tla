@@ -1,5 +1,5 @@
-import {readConfig} from '../scripts/parse-config.mjs';
-import {rememberReplay} from '../scripts/evidence.mjs';
+import {readConfig} from '../src/checker/parse-config.mjs';
+import {rememberReplay} from '../src/checker/evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { constants, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { moduleCode } from '../public/module-code.mjs';
+import { moduleCode } from '../src/contracts/module-code.mjs';
 import { checkCaptureEvents, isCapturedRows } from './release-capture.mjs';
 import { replayValues, storeText } from './trace-tags.mjs';
 import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
@@ -505,12 +505,12 @@ export function replayLibraryTrace({
 
 const requireHostHelper = createRequire(import.meta.url);
 let checkReportModule;
-const loadCheckReport = () => (checkReportModule ??= requireHostHelper('../scripts/check-report.mjs'));
+const loadCheckReport = () => (checkReportModule ??= requireHostHelper('../src/checker/check-report.mjs'));
 
 // Look through reachable replay helpers, including modules supplied
 // in a library directory. An unused example alongside a model is harmless.
 function usesPermissiveQueue(main, home, libraries) {
-  const { moduleImports } = requireHostHelper('../scripts/specs.mjs');
+  const { moduleImports } = requireHostHelper('../src/checker/specs.mjs');
   const files = new Set([main]);
   let classSelection = false;
   let reservedPublication = false;

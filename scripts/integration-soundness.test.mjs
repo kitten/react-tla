@@ -2,9 +2,9 @@ import './integration/engines.mjs';
 import { expect, test, vi } from 'vitest';
 import { buildIntegration, checkIntegration, integrationExamples } from 'react-tla/integration';
 import { modelCatalogue } from 'react-tla/models';
-import * as specs from './specs.mjs';
-import { checkProduct } from '../public/integration-obligations.mjs';
-import { complete, violation } from '../public/integration-evidence.mjs';
+import * as specs from '../src/checker/specs.mjs';
+import { checkProduct } from '../src/integration/integration-obligations.mjs';
+import { complete, violation } from '../src/integration/integration-evidence.mjs';
 
 async function withSource(changes, run) {
   const read = specs.read;

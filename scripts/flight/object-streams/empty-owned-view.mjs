@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { setImmediate as turn } from 'node:timers/promises';
-import { loadPinnedFlight } from '../shared/production-replay.mjs';
+import { loadPinnedFlight } from '../../../src/flight/shared/production-replay.mjs';
 import { scan } from './fixtures/object-stream-rows.mjs';
 
 const dev = process.env.NODE_ENV === 'development';

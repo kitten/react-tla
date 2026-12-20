@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {PassThrough} from 'node:stream';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
 import {source, mode, load, checkFlight} from '../dom-entry/runtime.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 
 const traces = [];
 const rejects = [];

@@ -1,7 +1,7 @@
 // @ref LLP 0328#b8
 // @ref LLP 0328#b9
 // @ref LLP 0328#b10
-import { traceCheck } from '../../../scripts/model/trace-check.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import assert from 'node:assert/strict';
 import { backendFixture, connect, fiberHost, turn } from './backend-fixture.mjs';
 

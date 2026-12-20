@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {setTimeout as pause} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
-import {assertPinnedReactHead} from '../../../scripts/model/check-observations.mjs';
+import {assertPinnedReactHead} from '../../../src/models/replay/check-observations.mjs';
 import {packages, profile} from '../compiler-lint/tool.mjs';
 
 assertPinnedReactHead();

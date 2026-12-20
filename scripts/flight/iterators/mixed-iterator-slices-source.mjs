@@ -1,13 +1,13 @@
 // Replay the exact successful main words through the pinned public Node client.
 import assert from 'node:assert/strict';
-import { execConformance, writeTrace } from '../../check-report.mjs';
+import { execConformance, writeTrace } from '../../../src/checker/check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { finishSlices, sliceEdges } from '../shared/production-replay.mjs';
+import { finishSlices, sliceEdges } from '../../../src/flight/shared/production-replay.mjs';
 import { fixture, profiles } from './fixtures/mixed-iterator-fixture.mjs';
 
 const [artifacts, reports, checker] = process.argv.slice(2);

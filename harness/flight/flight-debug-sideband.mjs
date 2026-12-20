@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { PassThrough, Writable } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { harnessFlightRequire, wireBundleHashes } from '../../scripts/flight/shared/node-artifacts.mjs';
+import { harnessFlightRequire, wireBundleHashes } from '../../src/flight/shared/node-artifacts.mjs';
 
 const [target, action] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target));

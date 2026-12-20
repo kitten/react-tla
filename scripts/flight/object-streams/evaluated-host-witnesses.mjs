@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { offlineEverystate, runEverystate } from '../../check-report.mjs';
+import { offlineEverystate, runEverystate } from '../../../src/checker/check-report.mjs';
 
 const module = 'FlightEvaluatedHost';
 const source = readFileSync(new URL('../../../tree/l4/flight-wire/' + module + '.tla', import.meta.url), 'utf8');

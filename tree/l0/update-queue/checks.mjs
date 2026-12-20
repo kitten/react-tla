@@ -1,7 +1,7 @@
 import { cpSync, readFileSync, writeFileSync } from 'node:fs';
-import { check } from '../../../scripts/model/model-check.mjs';
+import { check } from '../../../src/models/engine/model-check.mjs';
 import { join } from 'node:path';
-import { checkModule } from '../../../scripts/checker.mjs';
+import { checkModule } from '../../../src/checker/checker.mjs';
 import { loadTraceTypes } from '../../../harness/trace/trace-types.mjs';
 import {
   completedModelCheck, hostTraceAccepted, reachedTraceAcceptance, tlaTraceValue as tla, withScratch,

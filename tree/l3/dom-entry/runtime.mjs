@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {domHostRequires, assertDOMStamps} from '../../../kit/host-replay.mjs';
-import {assertPinnedReactHead} from '../../../scripts/model/check-observations.mjs';
+import {assertPinnedReactHead} from '../../../src/models/replay/check-observations.mjs';
 
 export const [source, mode] = process.argv.slice(2);
 assert(['main', 'release'].includes(source));

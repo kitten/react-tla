@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { release } from '../../../harness/adapter/load-react.mjs';
 import { run } from '../../../kit/replay/run.mjs';
-import { checkModule } from '../../../scripts/checker.mjs';
+import { checkModule } from '../../../src/checker/checker.mjs';
 import { reachedTraceAcceptance, stageModelFiles, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
 
 export const fixtures = {

@@ -4,7 +4,7 @@ import { check } from 'everystate';
 import { check as typedCheck } from 'tla-ts';
 import { buildIntegration, integrationExamples } from 'react-tla/integration';
 import { broadcast } from './integration/workloads.mjs';
-import * as specs from './specs.mjs';
+import * as specs from '../src/checker/specs.mjs';
 
 const compare = request => compareSeam(buildIntegration(request));
 

@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate as turn } from 'node:timers/promises';
-import { loadPinnedFlight } from '../shared/production-replay.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+import { loadPinnedFlight } from '../../../src/flight/shared/production-replay.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 const { createFromNodeStream, renderToPipeableStream, manifest } = loadPinnedFlight('.react');
 const options = () => ({ signal: AbortSignal.timeout(6000) });
 async function author(reverse) {

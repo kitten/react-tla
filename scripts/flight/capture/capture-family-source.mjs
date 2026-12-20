@@ -1,8 +1,8 @@
 // LLP 0192 B1 and LLP 0193 B1. The production capture runs in a react-server subprocess.
 import assert from 'node:assert/strict';
-import { checkedTraceOutput, spawnConformance, writeTrace } from '../../check-report.mjs';
+import { checkedTraceOutput, spawnConformance, writeTrace } from '../../../src/checker/check-report.mjs';
 import { spawnSync } from 'node:child_process';
-import { captureServerJSON } from '../shared/production-replay.mjs';
+import { captureServerJSON } from '../../../src/flight/shared/production-replay.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
@@ -10,7 +10,7 @@ import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import {
   compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, flightFileHash,
-} from '../shared/node-artifacts.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifacts, out, checker, child, layout, write, schedule, instrument] = process.argv.slice(2);
 assert(artifacts && out && checker && process.env.NODE_ENV === 'production',

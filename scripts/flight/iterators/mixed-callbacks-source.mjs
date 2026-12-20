@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnConformance, writeTrace } from '../../check-report.mjs';
+import { spawnConformance, writeTrace } from '../../../src/checker/check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -7,7 +7,7 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { fixture, profiles } from './fixtures/mixed-iterator-fixture.mjs';
-import { loadProductionFlight } from '../shared/production-replay.mjs';
+import { loadProductionFlight } from '../../../src/flight/shared/production-replay.mjs';
 
 const [artifacts, report, selection] = process.argv.slice(2);
 assert(artifacts && report && [undefined, '--pair'].includes(selection), 'usage: pnpm flight mixed-callbacks-source -- <pinned .react> <new report dir> [--pair]');

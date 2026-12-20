@@ -1,5 +1,5 @@
 // @ref LLP 0328#b17
-import { traceCheck } from '../../../scripts/model/trace-check.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import assert from 'node:assert/strict';
 import { EventEmitter, once } from 'node:events';
 import { createRequire } from 'node:module';

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { checkConformance } from '../../check-report.mjs';
+import { checkConformance } from '../../../src/checker/check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,8 +7,8 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
-import { assertFlightStamps, readFlightPin } from '../shared/node-artifacts.mjs';
-import { loadProductionFlight, rows, until } from '../shared/production-replay.mjs';
+import { assertFlightStamps, readFlightPin } from '../../../src/flight/shared/node-artifacts.mjs';
+import { loadProductionFlight, rows, until } from '../../../src/flight/shared/production-replay.mjs';
 
 import { evaluatedHostProbes } from '../object-streams/fixtures/evaluated-host-probes.mjs';
 

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
 import {tlaTraceValue} from '../../../kit/host-replay.mjs';
-import {check} from '../../../scripts/model/model-check.mjs';
+import {check} from '../../../src/models/engine/model-check.mjs';
 
 const moduleText = readFileSync(new URL('../../../public/contracts/MemoContract.tla', import.meta.url), 'utf8');
 

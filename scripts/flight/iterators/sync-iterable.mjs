@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { offlineEverystate, runEverystate, stageProfile, checkBound } from '../../check-report.mjs';
+import { offlineEverystate, runEverystate, stageProfile, checkBound } from '../../../src/checker/check-report.mjs';
 import mutants from '../../../tree/l4/flight-wire/sync-iterable.mutants.mjs';
 import { profiles } from './fixtures/sync-iterable-profiles.mjs';
 

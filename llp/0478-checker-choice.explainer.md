@@ -254,7 +254,7 @@ use the version required by pnpm even when the tag points to 0.0.0.
 * The generic compiler in tla-ts 0.0.22 emits Program and ESRuntime for
   six sources and rejects actionConstraint or noDeadlock in three.
   The refinements need the named state operators. The [finite
-  frontend](../scripts/model/generate.mjs) compiles the supported
+  frontend](../src/models/run/generate.mjs) compiles the supported
   TypeScript subset, checks its emitted signature against the new
   tla-ts module AST and generates a config from those parsed definitions.
   Reparse the config to verify the exact property categories and flags.

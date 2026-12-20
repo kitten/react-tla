@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execConformance, writeTrace } from '../../check-report.mjs';
+import { execConformance, writeTrace } from '../../../src/checker/check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,7 +9,7 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { profiles } from './fixtures/mixed-iterator-fixture.mjs';
-import { loadProductionFlight } from '../shared/production-replay.mjs';
+import { loadProductionFlight } from '../../../src/flight/shared/production-replay.mjs';
 import { initial, lanesFor, pairs, programFor, resultFor, transition } from './mixed-site-pairs.mjs';
 
 const [artifacts, bin] = process.argv.slice(2);

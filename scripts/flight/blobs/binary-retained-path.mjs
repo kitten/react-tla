@@ -4,7 +4,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { checkRetainedPath } from './check-retained-path.mjs';
-import { assertPinnedFlightManifest, assertProductionDigest } from '../shared/node-artifacts.mjs';
+import { assertPinnedFlightManifest, assertProductionDigest } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const checkout = realpathSync(resolve(process.argv[2]));
 assert.equal(process.env.NODE_ENV, 'production');

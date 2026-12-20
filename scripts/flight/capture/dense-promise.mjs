@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runEverystate, checkedLog, drained, completed, namedViolation, checkVersion } from '../../check-report.mjs';
+import { runEverystate, checkedLog, drained, completed, namedViolation, checkVersion } from '../../../src/checker/check-report.mjs';
 
 const model = fileURLToPath(new URL('../../../tree/l4/flight-wire/FlightDensePromise.tla', import.meta.url));
 const [out, checker = fileURLToPath(new URL(

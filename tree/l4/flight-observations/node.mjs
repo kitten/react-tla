@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {
   flightNodePairHashes, loadHarnessPair, openPinnedFlightNode,
-} from '../../../scripts/flight/shared/node-artifacts.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
 
 export const [source, mode] = process.argv.slice(2);
 assert(['main', 'release'].includes(source));

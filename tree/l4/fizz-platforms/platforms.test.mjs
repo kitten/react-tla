@@ -1,8 +1,8 @@
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
-import {requireReplayBuild} from '../../../scripts/model/replay-build.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {requireReplayBuild} from '../../../src/models/replay/replay-build.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 
 function reject(model, trace) {
   const copy = structuredClone(trace);

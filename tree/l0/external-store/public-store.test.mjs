@@ -1,6 +1,6 @@
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
-import {auditPublicBoundary} from '../../../public/public-contracts.mjs';
+import {auditPublicBoundary} from '../../../src/contracts/public-contracts.mjs';
 
 test.each([
   ['../../../public/environments/ExternalStoreEnvironment.tla', 'ExternalStoreContract'],

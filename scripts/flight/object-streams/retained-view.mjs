@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PassThrough } from 'node:stream';
-import { checkTerminalBuild, flightVersions, terminalBundleHashes } from '../shared/node-artifacts.mjs';
+import { checkTerminalBuild, flightVersions, terminalBundleHashes } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [target, role, location] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;

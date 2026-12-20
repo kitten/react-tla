@@ -3,7 +3,7 @@ import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { checkTerminalBuild, flightVersions, terminalBundleHashes } from '../../scripts/flight/shared/node-artifacts.mjs';
+import { checkTerminalBuild, flightVersions, terminalBundleHashes } from '../../src/flight/shared/node-artifacts.mjs';
 
 const [target, scenario] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;

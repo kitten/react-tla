@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { loadProductionFlight, replayStream, until } from '../shared/production-replay.mjs';
+import { loadProductionFlight, replayStream, until } from '../../../src/flight/shared/production-replay.mjs';
 
 const [artifacts, modelWords] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight joint-production-source --mode production -- <stamped-.react-dir> [model-words.tla]');

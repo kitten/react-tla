@@ -7,8 +7,8 @@ import {
   integrationProfiles,
 } from 'react-tla/integration';
 import { modelCatalogue } from 'react-tla/models';
-import * as specs from './specs.mjs';
-import { resolveModel } from './model/assets.mjs';
+import * as specs from '../src/checker/specs.mjs';
+import { resolveModel } from '../src/models/assets.mjs';
 
 test('every catalogue configuration is accounted for, including unsupported ones', () => {
   const all = integrationProfiles();

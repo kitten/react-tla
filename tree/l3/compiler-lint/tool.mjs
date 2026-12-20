@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {compileFunction} from 'node:vm';
-import {assertPinnedReactHead, checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {assertPinnedReactHead, checkObservations} from '../../../src/models/replay/check-observations.mjs';
 import {domHostRequires} from '../../../kit/host-replay.mjs';
 
 export const root = fileURLToPath(new URL('../../../.react/source/', import.meta.url));

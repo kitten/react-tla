@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {domHostRequires} from '../../../kit/host-replay.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 import {sourceEntry} from '../../l3/hydration-entry/pin.mjs';
 
 const [source, mode] = process.argv.slice(2);

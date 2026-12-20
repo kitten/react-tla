@@ -11,7 +11,7 @@ This guide is the readable counterpart to the machine-readable
 Every `*Contract.tla` module under `public/contracts/` and `tree/` appears once below.
 
 The catalogue is separate from the public library allow-list in
-[public-contracts.mjs](../public/public-contracts.mjs)
+[public-contracts.mjs](../src/contracts/public-contracts.mjs)
 and separate from the internal shared-field boundary table in
 @ref LLP 0005#b1. Twenty-nine contract modules are public library interfaces. They include
 `ExternalStoreContract`, `SuspenseContract`, `TransitionsContract`, and
@@ -25,7 +25,7 @@ hydration, render phase and child reconciliation contracts in place. It also adm
 ## Reading the columns
 
 - **Callable relations** lists the exact TLA+ operators admitted by
-  [public-contracts.mjs](../public/public-contracts.mjs) for
+  [public-contracts.mjs](../src/contracts/public-contracts.mjs) for
   public library interfaces, or `not a library interface` for non-public contracts.
 - **Shape** distinguishes `stateless relation`, `observation predicate`,
   `observation offer`, `frame predicate`, and `stateful transition` modules.
@@ -205,7 +205,7 @@ for the instance and the neutral unmount trace.
 
 ## Standard consumer environments and class-selection module
 
-Alongside the twenty-nine public contracts, sixteen reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). The package exports them under `react-tla/environments/*.tla`.
+Alongside the twenty-nine public contracts, sixteen reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../src/contracts/public-contracts.mjs). The package exports them under `react-tla/environments/*.tla`.
 
 For queue traces, use `UpdateQueueClassSelection`. A direct instance of
 `UpdateQueueEnvironment` in the pristine trace module triggers a

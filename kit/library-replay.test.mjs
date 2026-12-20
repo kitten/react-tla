@@ -6,10 +6,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { makeHost } from '../harness/host.mjs';
 import { loadReact, release } from '../harness/load-react.mjs';
-import { checkModule } from '../scripts/checker.mjs';
-import { consumerVerdict } from '../scripts/check-report.mjs';
-import { moduleIndex, moduleLibraries } from '../scripts/specs.mjs';
-import { library, tree } from '../public/public-contracts.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { consumerVerdict } from '../src/checker/check-report.mjs';
+import { moduleIndex, moduleLibraries } from '../src/checker/specs.mjs';
+import { library, tree } from '../src/contracts/public-contracts.mjs';
 import { captureReleaseTrace } from './release-capture.mjs';
 import { reactTlaRevision, replayLibraryTrace, replayWordTrace } from './host-replay.mjs';
 
@@ -57,10 +57,10 @@ afterEach(() => {
 async function makeTempHostReplay(dir, manifest) {
   mkdirSync(join(dir, 'kit'), { recursive: true });
   mkdirSync(join(dir, 'harness'), { recursive: true });
-  cpSync(join(repoRoot, 'public/module-code.mjs'), join(dir, 'public/module-code.mjs'));
+  cpSync(join(repoRoot, 'src/contracts/module-code.mjs'), join(dir, 'src/contracts/module-code.mjs'));
   cpSync(join(repoRoot, 'kit/host-replay.mjs'), join(dir, 'kit/host-replay.mjs'));
   cpSync(join(repoRoot, 'kit/replay-validation.mjs'), join(dir, 'kit/replay-validation.mjs'));
-  for (const path of ['public/joint-profiles.mjs', 'scripts/parse-config.mjs', 'scripts/evidence.mjs', 'kit/release-capture.mjs', 'kit/trace-tags.mjs', 'harness/package.json', 'harness/adapter', 'harness/probes']) {
+  for (const path of ['src/composition/joint-profiles.mjs', 'src/checker/parse-config.mjs', 'src/checker/evidence.mjs', 'kit/release-capture.mjs', 'kit/trace-tags.mjs', 'harness/package.json', 'harness/adapter', 'harness/probes']) {
     cpSync(join(repoRoot, path), join(dir, path), { recursive: true });
   }
   if (manifest !== undefined) {

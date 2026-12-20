@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { checkerCommand } from '../checker.mjs';
+import { checkerCommand } from '../../src/checker/checker.mjs';
 
 const { executable } = checkerCommand('Model.tla', 'Model.cfg', 1, [], '');
 export const hasNative = executable !== process.execPath;

@@ -1,5 +1,5 @@
 {
-  "publicAllowList": "public/public-contracts.mjs",
+  "publicAllowList": "src/contracts/public-contracts.mjs",
   "proseGuide": "llp/0331-contract-catalogue.guide.md",
   "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
   "contracts": [

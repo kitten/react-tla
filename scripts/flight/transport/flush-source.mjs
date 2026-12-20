@@ -10,8 +10,8 @@ import {
   openPinnedFlightNode,
   compileFlightNodeProbe,
   flightProductionNodeBundlePath,
-} from '../shared/node-artifacts.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 
 const { load } = openPinnedFlightNode('.react');
 const file = flightProductionNodeBundlePath(load, 'server');

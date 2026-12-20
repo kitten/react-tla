@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {check} from '../../../../scripts/model/model-check.mjs';
+import {check} from '../../../../src/models/engine/model-check.mjs';
 import { modelTraceAccepted, observeTextSync, tlaHostValue as tla } from '../../../../kit/host-replay.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');

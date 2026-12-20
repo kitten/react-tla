@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate as turn } from 'node:timers/promises';
-import { openPinnedFlightNode } from '../shared/node-artifacts.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+import { openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 const { load } = openPinnedFlightNode('.react');
 const React = load('react');
 const { prefetchDNS } = load('react-dom');
@@ -51,7 +51,7 @@ function start(id, hinted, ordinary) {
   return { post, writes, done, initial, gate, same, hint };
 }
 import { readFileSync } from 'node:fs';
-import { compileFlightNodeProbe, flightProductionNodeBundlePath } from '../shared/node-artifacts.mjs';
+import { compileFlightNodeProbe, flightProductionNodeBundlePath } from '../../../src/flight/shared/node-artifacts.mjs';
 const file = flightProductionNodeBundlePath(load, 'server');
 const input = readFileSync(file, 'utf8');
 const at =

@@ -6,10 +6,10 @@ import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { runEverystate, completed } from '../../check-report.mjs';
+import { runEverystate, completed } from '../../../src/checker/check-report.mjs';
 import { checkBranchingRows, checkCyclicRows } from '../../../harness/flight/flight-wire-cycle.mjs';
 import { checkMulticycleRows } from '../../../harness/flight/flight-wire-multicycle.mjs';
-import { loadProductionFlight, rows, until } from '../shared/production-replay.mjs';
+import { loadProductionFlight, rows, until } from '../../../src/flight/shared/production-replay.mjs';
 
 import faults from '../../../tree/l4/flight-wire/flight-wire.mutants.mjs';
 

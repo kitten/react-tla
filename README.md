@@ -312,7 +312,8 @@ progress or general joint guarantee.
 ## Package exports
 
 Use the [package manifest](package.json) for stable JavaScript entry points.
-The files under `public/` implement those entries. Parsing, composition and
+The facades in `src/` expose the APIs. The `public/` directory holds TLA+
+contracts, environments and their catalogue. Parsing, composition and
 module helpers imported by an entry are implementation details. A path in
 `tree/` remains readable via the wildcard export. For runnable models and
 fixed inputs use `react-tla/models`. The [support file index](tree/support.tsv)

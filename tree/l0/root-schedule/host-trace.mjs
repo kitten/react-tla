@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { hostTraceAccepted, hostTraceConfig } from '../../../kit/host-replay.mjs';
-import { check } from '../../../scripts/model/model-check.mjs';
+import { check } from '../../../src/models/engine/model-check.mjs';
 
 const assets = new URL('./', import.meta.url);
 const scheduleContract = readFileSync(new URL('RootScheduleContract.tla', assets), 'utf8');

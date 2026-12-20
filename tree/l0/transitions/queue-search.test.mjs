@@ -1,7 +1,7 @@
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
 import {observeJson} from '../../../kit/host-replay.mjs';
-import {auditPublicBoundary} from '../../../public/public-contracts.mjs';
+import {auditPublicBoundary} from '../../../src/contracts/public-contracts.mjs';
 
 test('an ordered receipt and serial action observation give no joint scheduling credit', () => {
   const sample = fileURLToPath(new URL('./ActionQueueCheck.tla', import.meta.url));

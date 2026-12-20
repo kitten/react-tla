@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate as turn } from 'node:timers/promises';
-import { openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 const { load } = openPinnedFlightNode('.react');
 const React = load('react');
 const warnings = [];

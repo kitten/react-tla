@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { finishSlices, sliceEdges } from '../shared/production-replay.mjs';
+import { finishSlices, sliceEdges } from '../../../src/flight/shared/production-replay.mjs';
 
 const [artifacts, checker, mode] = process.argv.slice(2);
 assert(artifacts && checker,

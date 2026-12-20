@@ -1,6 +1,6 @@
 import { isEntry } from '../kit/entry.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
-import {contracts, environments} from '../public/public-contracts.mjs';
+import {contracts, environments} from '../src/contracts/public-contracts.mjs';
 
 export function consumerTable() {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));

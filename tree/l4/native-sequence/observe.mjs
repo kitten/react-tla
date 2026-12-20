@@ -4,7 +4,7 @@ import {PassThrough} from 'node:stream';
 import {finished} from 'node:stream/promises';
 import {setImmediate as turn} from 'node:timers/promises';
 import {openFlight} from '../flight-observations/node.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 
 const {renderToPipeableStream, createFromNodeStream, manifest} = openFlight();
 const blob = () => new Blob(['A', 'B'], {type: 'text/test'});

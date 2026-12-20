@@ -1,6 +1,6 @@
 // LLP 0149 B11–B12. Capture the pinned production word, then replay whole rows.
 import assert from 'node:assert/strict';
-import { execConformance, writeTrace } from '../../check-report.mjs';
+import { execConformance, writeTrace } from '../../../src/checker/check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -8,8 +8,8 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { href, profiles, fieldSlots, longFieldsRows } from './fixtures/long-fields-fixture.mjs';
-import { captureSequence } from '../shared/production-replay.mjs';
-import { openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { captureSequence } from '../../../src/flight/shared/production-replay.mjs';
+import { openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifacts, reports, checker, capture] = process.argv.slice(2);
 assert(artifacts && reports && checker,

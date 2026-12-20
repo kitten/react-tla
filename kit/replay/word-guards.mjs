@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import '../../scripts/specs.mjs'; // Reject obsolete engine requests at the same boundary as the CLI.
+import '../../src/checker/specs.mjs'; // Reject obsolete engine requests at the same boundary as the CLI.
 
 const config = [
   'INIT InputInit',

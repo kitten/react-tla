@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 import { check } from 'everystate';
 import { expect, test } from 'vitest';
 import { buildIntegration, checkIntegration } from 'react-tla/integration';
-import { checkCombined, checkProduct } from '../public/integration-obligations.mjs';
-import { evidence } from '../public/integration-evidence.mjs';
+import { checkCombined, checkProduct } from '../src/integration/integration-obligations.mjs';
+import { evidence } from '../src/integration/integration-evidence.mjs';
 
 function delivery() {
   return {

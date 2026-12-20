@@ -7,12 +7,12 @@ import { setImmediate as turn } from 'node:timers/promises';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { traceCheck } from '../../model/trace-check.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import {
   openPinnedFlightNode,
   flightProductionNodeBundlePath,
   compileFlightNodeProbe,
-} from '../shared/node-artifacts.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
 const { load } = openPinnedFlightNode('.react');
 const stock = process.argv[2] === 'stock';
 let record;

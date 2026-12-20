@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkModule } from '../../../scripts/checker.mjs';
+import { checkModule } from '../../../src/checker/checker.mjs';
 import { fixtures, observation, requiredIds } from './drive.mjs';
 import { checkRenderTrace, renderOutsideBound, renderScript } from './host-trace.mjs';
 

@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-export { traceVerifier } from '../model/joint.mjs';
+export { traceVerifier } from '../../src/models/replay/joint.mjs';
 
 export function expectWitness(run, invariant = 'WitnessAbsent') {
   expect(run.status, run.output).toBe(12);

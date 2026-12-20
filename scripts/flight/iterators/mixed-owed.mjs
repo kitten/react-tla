@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { runEverystate, drained, writeCheckLog, checkVersion } from '../../check-report.mjs';
+import { runEverystate, drained, writeCheckLog, checkVersion } from '../../../src/checker/check-report.mjs';
 import mutants from '../../../tree/l4/flight-wire/mixed-owed.mutants.mjs';
 
 const [reports, checker] = process.argv.slice(2);

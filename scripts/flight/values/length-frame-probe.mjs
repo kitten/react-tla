@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { traceCheck } from '../../model/trace-check.mjs';
-import { compileFlightNodeProbe, flightProductionNodeBundlePath } from '../shared/node-artifacts.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
+import { compileFlightNodeProbe, flightProductionNodeBundlePath } from '../../../src/flight/shared/node-artifacts.mjs';
 
 // Capture loop locals, including the two temporaries renamed by Closure.
 // Limit all edits to an in-memory copy and require unique anchors.

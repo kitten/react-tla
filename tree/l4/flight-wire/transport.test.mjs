@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { check } from '../../../scripts/model/model-check.mjs';
+import { check } from '../../../src/models/engine/model-check.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const transport = read('../../../public/contracts/FlightTransportContract.tla');

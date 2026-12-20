@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {loadLLPs} from '../../../scripts/reference/llps.mjs';
+import {loadLLPs} from '../../../src/reference/verification/llps.mjs';
 import {captureSurface} from './capture-surface.mjs';
 import {surface, verifySurface} from './surface.mjs';
 import {inventory} from './inventory.mjs';

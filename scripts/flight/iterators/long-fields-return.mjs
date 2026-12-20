@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runEverystate, drained, namedViolation, checkVersion } from '../../check-report.mjs';
+import { runEverystate, drained, namedViolation, checkVersion } from '../../../src/checker/check-report.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const [out, checker = join(root, 'node_modules/everystate/native',

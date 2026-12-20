@@ -1,7 +1,7 @@
 // @ref LLP 0107#b4
 // @ref LLP 0112#b16
-import { openPinnedFlightNode } from '../shared/node-artifacts.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+import { openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate as turn } from 'node:timers/promises';

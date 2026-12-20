@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execConformance, writeTrace } from '../../check-report.mjs';
+import { execConformance, writeTrace } from '../../../src/checker/check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { pressureSink, scan } from './fixtures/object-stream-rows.mjs';
-import { loadPinnedFlight, until } from '../shared/production-replay.mjs';
+import { loadPinnedFlight, until } from '../../../src/flight/shared/production-replay.mjs';
 
 const [artifacts, checker, mode] = process.argv.slice(2);
 assert(artifacts && checker && (mode === undefined || mode === '--timing'),

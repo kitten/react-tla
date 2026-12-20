@@ -5,7 +5,7 @@ import {
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { drained, namedViolation, everystateArgs } from '../../check-report.mjs';
+import { drained, namedViolation, everystateArgs } from '../../../src/checker/check-report.mjs';
 import yields from '../../../tree/l4/flight-wire/yield-induction.mutants.mjs';
 import dispatch from '../../../tree/l4/flight-wire/surplus-dispatch.mutants.mjs';
 import transfer from '../../../tree/l4/flight-wire/surplus-transfer.mutants.mjs';

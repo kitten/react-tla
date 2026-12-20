@@ -10,9 +10,9 @@ labels) prints only the `PARTIAL` counts. `--list` runs nothing and prints
 no `PARTIAL` line.
 
 ```sh
-pnpm check quick                       # node scripts/check.mjs --quick --jobs 16 --workers 1
-node scripts/check.mjs --only FlightRecordReturnSplitInduction   # a model and its mutants
-node scripts/check.mjs --quick --list  # run/skip and deep marks, runs nothing
+pnpm check quick                       # node src/cli/model-check.mjs --quick --jobs 16 --workers 1
+node src/cli/model-check.mjs --only FlightRecordReturnSplitInduction   # a model and its mutants
+node src/cli/model-check.mjs --quick --list  # run/skip and deep marks, runs nothing
 pnpm flight record-return -- <new dir> record --quick --jobs 8
 pnpm flight record-return -- <new dir> text --quick --jobs 8
 pnpm flight record-return -- <new dir> record split-refines-two   # one deep case
@@ -42,7 +42,7 @@ once, each in `run/<label>` with links to the modules. Use everystate 0.4.13. Mu
 
 ## Deep items
 
-`scripts/model/check-deep.mjs` lists the 11 models and 6 mutants that took over
+`src/models/run/check-deep.mjs` lists the 11 models and 6 mutants that took over
 60 s in the full check on tla-ts 0.0.10; `deep` in the focused script
 lists the cases that took over 150 s in the sealed sections. A stale entry in
 `check-deep.mjs` is an error. Run deep items

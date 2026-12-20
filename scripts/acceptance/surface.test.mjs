@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 import { withScratch } from '../../kit/host-replay.mjs';
 import { discoveryReferences } from './compatibility.mjs';
-import { checkLinks } from '../reference/links.mjs';
+import { checkLinks } from '../../src/reference/verification/links.mjs';
 import { artifacts, procedures, packedSurface } from './surface.mjs';
 import { allowanceMirror, incidentFingerprints, indexLLPs, queueDigest } from './derive.mjs';
 
@@ -72,8 +72,8 @@ test('logical references resolve on disk and in the package with exact case and 
 
 test('removing declared package assets identifies the affected dispatchers and exports', () => {
   const errors = packedSurface('.', new Set());
-  expect(errors).toContain('dispatcher requires missing package file scripts/check.mjs');
-  expect(errors).toContain('./models requires missing package file scripts/model/catalogue.mjs');
+  expect(errors).toContain('dispatcher requires missing package file src/cli/model-check.mjs');
+  expect(errors).toContain('./models requires missing package file src/models/catalogue.mjs');
 });
 
 test('installed documentation resolves complete pair keys, reverse paths and area names', () => {

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { checkModule } from '../../../scripts/checker.mjs';
+import { checkModule } from '../../../src/checker/checker.mjs';
 import { fixtures, replay } from './drive.mjs';
 
 const dir = fileURLToPath(new URL('./', import.meta.url));

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { basename, join } from 'node:path';
-import { modelCatalogue, findModels, resolveModel, modelFixture } from './catalogue.mjs';
-import { moduleImports, read } from '../specs.mjs';
+import { modelCatalogue, findModels, resolveModel, modelFixture } from '../../src/models/catalogue.mjs';
+import { moduleImports, read } from '../../src/checker/specs.mjs';
 
 export function verifyModelCensus(root, contents) {
   const tracked = execFileSync('git', ['ls-files', '-z', '--', '*.tla', '*.cfg'], { cwd: root, encoding: 'utf8' })

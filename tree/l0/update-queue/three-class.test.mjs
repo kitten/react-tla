@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { run } from '../../../kit/replay/run.mjs';
-import { checkObservations } from '../../../scripts/model/check-observations.mjs';
+import { checkObservations } from '../../../src/models/replay/check-observations.mjs';
 import { makeTraceChecker } from './checks.mjs';
 
 const check = makeTraceChecker();

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { runEverystate, checkedLog, drained, completed, namedViolation, stageProfile, checkVersion } from '../../check-report.mjs';
+import { runEverystate, checkedLog, drained, completed, namedViolation, stageProfile, checkVersion } from '../../../src/checker/check-report.mjs';
 
 import mutants from '../../../tree/l4/flight-wire/capture-family.mutants.mjs';
 

@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { check } from 'everystate';
 import { check as typedCheck } from 'tla-ts';
 import { buildIntegration, checkIntegration, integrationExamples } from 'react-tla/integration';
-import { checkProduct } from '../public/integration-obligations.mjs';
+import { checkProduct } from '../src/integration/integration-obligations.mjs';
 import { hasNative, nativeCheck } from './integration/native.mjs';
 import { seamProduct } from './integration/seam.mjs';
 

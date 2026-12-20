@@ -3,8 +3,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { gradeIncident, replayLadder, reproduceIncident } from './catalogue.mjs';
-import { root } from './assets.mjs';
+import { gradeIncident, replayLadder, reproduceIncident } from '../../src/models/catalogue.mjs';
+import { root } from '../../src/models/assets.mjs';
 
 test('each incident names its source and separates the recorded result from a paired control', () => {
   const rows = replayLadder();

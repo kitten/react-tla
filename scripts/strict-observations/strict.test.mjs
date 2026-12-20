@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { tlaTraceValue as tla } from '../../kit/host-replay.mjs';
-import { check } from '../model/model-check.mjs';
-import { moduleIndex } from '../specs.mjs';
+import { check } from '../../src/models/engine/model-check.mjs';
+import { moduleIndex } from '../../src/checker/specs.mjs';
 
 const tree = fileURLToPath(new URL('../../tree', import.meta.url));
 const modules = moduleIndex(tree);

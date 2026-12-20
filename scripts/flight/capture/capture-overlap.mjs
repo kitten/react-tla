@@ -3,8 +3,8 @@ import {
   openPinnedFlightNode,
   compileFlightNodeProbe,
   flightProductionNodeBundlePath,
-} from '../shared/node-artifacts.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';

@@ -194,7 +194,7 @@ schedules or other inputs.
 ## Bound audit
 
 Regenerate the [property table](../conformance/bound-table.tsv)
-with `node scripts/reference/bound-inventory.mjs --table`. Match full configuration
+with `node src/reference/verification/bound-inventory.mjs --table`. Match full configuration
 keys against [all evidence ledgers](../README.md#proof-evidence), including
 both histories where R-158 replaces counts. Treat the original counts
 below as historical. The [collection control](0096-flight-wire-collections.explainer.md#collection-row-boundary)

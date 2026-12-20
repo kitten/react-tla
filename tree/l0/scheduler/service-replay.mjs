@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { modelTraceAccepted, tlaTraceValue as tla } from '../../../kit/host-replay.mjs';
-import { check } from '../../../scripts/model/model-check.mjs';
+import { check } from '../../../src/models/engine/model-check.mjs';
 
 const environment = readFileSync(new URL(import.meta.resolve('react-tla/environments/scheduler.tla')), 'utf8');
 

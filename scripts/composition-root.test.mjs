@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { withScratch } from '../kit/host-replay.mjs';
 import controls from '../tree/l2/composition-root/RootComposition.mutants.mjs';
-import { checkModule } from './checker.mjs';
-import { moduleIndex, moduleLibraries, read, readConfig as parseConfig } from './specs.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { moduleIndex, moduleLibraries, read, readConfig as parseConfig } from '../src/checker/specs.mjs';
 
 const tree = fileURLToPath(new URL('../tree', import.meta.url));
 const model = join(tree, 'l2/composition-root/RootComposition.tla');

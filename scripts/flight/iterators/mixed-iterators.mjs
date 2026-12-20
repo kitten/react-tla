@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runEverystate, drained, writeCheckLog, checkVersion, assertListedViolation } from '../../check-report.mjs';
+import { runEverystate, drained, writeCheckLog, checkVersion, assertListedViolation } from '../../../src/checker/check-report.mjs';
 import multi from '../../../tree/l4/flight-wire/multi-handle.mutants.mjs';
 import repeatable from '../../../tree/l4/flight-wire/repeatable-readers.mutants.mjs';
 

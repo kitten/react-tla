@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
-import {requireReplayBuild} from '../../../scripts/model/replay-build.mjs';
+import {requireReplayBuild} from '../../../src/models/replay/replay-build.mjs';
 
 const runner = fileURLToPath(new URL('../../../kit/replay/core-api.mjs', import.meta.url));
 for (const source of ['main', 'release']) for (const mode of ['development', 'production']) {

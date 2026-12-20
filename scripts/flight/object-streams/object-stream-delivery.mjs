@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { checkConformance, offlineEverystate, writeTrace } from '../../check-report.mjs';
+import { checkConformance, offlineEverystate, writeTrace } from '../../../src/checker/check-report.mjs';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { loadPinnedFlight, loadProductionFlight, until } from '../shared/production-replay.mjs';
+import { loadPinnedFlight, loadProductionFlight, until } from '../../../src/flight/shared/production-replay.mjs';
 import { pressureSink, scan } from './fixtures/object-stream-rows.mjs';
 
 const [artifacts, mode] = process.argv.slice(2);

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { compile } from './generate.mjs';
+import { compile } from '../../src/models/run/generate.mjs';
 
 const counter = `
 /** @noDeadlock */

@@ -1,8 +1,8 @@
 import './integration/engines.mjs';
 import { check } from 'everystate';
 import { expect, test } from 'vitest';
-import { assumptionChecks } from '../public/integration-assumptions.mjs';
-import { machine, profile } from '../public/integration-profiles.mjs';
+import { assumptionChecks } from '../src/integration/integration-assumptions.mjs';
+import { machine, profile } from '../src/integration/integration-profiles.mjs';
 
 test('Flight checks its client assumptions through the concrete slot binding', () => {
   const sources = new Map();

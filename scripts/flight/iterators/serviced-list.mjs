@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { runEverystate, drained, completed, writeCheckLog, checkVersion } from '../../check-report.mjs';
+import { runEverystate, drained, completed, writeCheckLog, checkVersion } from '../../../src/checker/check-report.mjs';
 
 const [reportArg, artifactArg] = process.argv.slice(2);
 assert(reportArg && artifactArg,

@@ -137,7 +137,7 @@ test('report writes cannot replace a partial matrix', async () => {
 });
 
 test('replays the R-158 release witness including its duplicate final publication', async () => {
-  const { replay: replayWitness } = await import('../../public/api.mjs');
+  const { replay: replayWitness } = await import('../../src/api.mjs');
   const { default: allowed } = await import('../../conformance/allowed.json', { with: { type: 'json' } });
   const { scope } = allowed.find(row => row.id === 'R-158');
   const { witnesses } = scope.find(s => s.mode === build.mode && s.hostMode === build.hostMode);

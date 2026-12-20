@@ -1,6 +1,6 @@
 // @ref LLP 0328#b12
 // @ref LLP 0328#b13
-import { traceCheck } from '../../../scripts/model/trace-check.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';

@@ -2,9 +2,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { withScratch } from '../kit/host-replay.mjs';
-import { checkModule } from './checker.mjs';
-import { mutantVerdict, stageProfile } from './check-report.mjs';
-import { moduleIndex, moduleLibraries, read, readConfig } from './specs.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { mutantVerdict, stageProfile } from '../src/checker/check-report.mjs';
+import { moduleIndex, moduleLibraries, read, readConfig } from '../src/checker/specs.mjs';
 import mutants from '../tree/l2/composition-commit/composition-commit.mutants.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));

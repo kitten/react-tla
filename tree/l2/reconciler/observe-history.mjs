@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { classHost } from '../../../harness/adapter/class-host.mjs';
 import { modelTraceAccepted, observeJson, tlaTraceValue as tla } from '../../../kit/host-replay.mjs';
-import { check } from '../../../scripts/model/model-check.mjs';
+import { check } from '../../../src/models/engine/model-check.mjs';
 
 const [source, mode] = process.argv.slice(2);
 assert.ok(['main','release'].includes(source));

@@ -7,7 +7,7 @@ import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { cachedFlightHash, openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { cachedFlightHash, openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifacts, channel, payload, bit] = process.argv.slice(2);
 assert(artifacts && process.env.NODE_ENV === 'development');

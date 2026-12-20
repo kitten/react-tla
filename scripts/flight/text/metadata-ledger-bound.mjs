@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { runEverystate, stageBound, checkBound } from '../../check-report.mjs';
+import { runEverystate, stageBound, checkBound } from '../../../src/checker/check-report.mjs';
 
 const [output, checker = 'everystate'] = process.argv.slice(2);
 assert(output, 'usage: pnpm flight metadata-ledger-bound -- <new-report-dir> [everystate]');

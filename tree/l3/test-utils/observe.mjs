@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {domHostRequires, installHostDOM} from '../../../kit/host-replay.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 import {sourceEntry} from '../hydration-entry/pin.mjs';
 import {dependencies, tools} from '../test-output/deps.mjs';
 

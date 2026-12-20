@@ -1,13 +1,13 @@
 // @ref LLP 0451#r-383
 // @ref LLP 0458#b1
-import {jointGroups} from '../public/joint-profiles.mjs';
+import {jointGroups} from '../src/composition/joint-profiles.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync, realpathSync} from 'node:fs';
 import {basename, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {checkedFiles} from './evidence.mjs';
-import {moduleImports, moduleIndex, moduleLibraries, readConfig} from './specs.mjs';
+import {checkedFiles} from '../src/checker/evidence.mjs';
+import {moduleImports, moduleIndex, moduleLibraries, readConfig} from '../src/checker/specs.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export function groupEvidence() {

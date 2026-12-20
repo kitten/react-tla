@@ -311,7 +311,7 @@ as can passive cleanup and setup.
 
 ## R-402
 
-INTENDED. The [queue probe](../scripts/joint-runtime/QueueRuntimeTrace.tla)
+INTENDED. The [queue probe](../src/models/replay/joint-runtime/QueueRuntimeTrace.tla)
 checks the [primary joint queue pilot](0461-composition-queue.explainer.md)
 with `Linked = FALSE`, passive debt, two numbered updates and a two-node
 render chain. The application remains idle. The first update appends 1
@@ -384,7 +384,7 @@ relates two exact schedules and carries no liveness claim.
 
 MODEL-CORRECTION for the two altered histories in the
 linked interruption check ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/joint-runtime/counter.test.mjs`).
-The [monitor](../scripts/joint-runtime/LinkedRuntimeTrace.tla) uses the
+The [monitor](../src/models/replay/joint-runtime/LinkedRuntimeTrace.tla) uses the
 existing linked QueueComposition caller. It matches the complete
 ordered scheduler word and both mutation receipts at settlement. It
 requires one canceled ticket and all three applied IDs. This projection
@@ -412,7 +412,7 @@ and [R-402](#r-402). Neither is a React failure.
 
 ## R-403
 
-INTENDED. The [root probe](../scripts/joint-runtime/RootRuntimeTrace.tla)
+INTENDED. The [root probe](../src/models/replay/joint-runtime/RootRuntimeTrace.tla)
 checks the replacement word with two attempts, two publications, one real
 context read per render, one retained layout/passive owner and a keyed host
 child. It submits two serial deferred root updates. At claim the

@@ -12,11 +12,11 @@ import {
 import { adapterLeaves } from './replay/leaves.mjs';
 import { adapterAreas, gradeFixture } from './reporting/report.mjs';
 import { releaseAdapterLeaves, run } from './replay/run.mjs';
-import { runCli } from '../bin/react-tla.mjs';
-import { proofLookup } from '../scripts/reference/explain.mjs';
+import { runCli } from '../src/cli/react-tla.mjs';
+import { proofLookup } from '../src/reference/lookup/explain.mjs';
 import { fixtures as queueFixtures } from '../tree/l0/update-queue/drive.mjs';
 
-const binPath = fileURLToPath(new URL('../bin/react-tla.mjs', import.meta.url));
+const binPath = fileURLToPath(new URL('../src/cli/react-tla.mjs', import.meta.url));
 const variant = { source: 'release', mode: 'production', hostMode: 'mutation' };
 
 async function withTempDir(fn) {

@@ -13,8 +13,8 @@ import {
   openPinnedFlightNode,
   compileFlightNodeProbe,
   flightProductionNodeBundlePath,
-} from '../shared/node-artifacts.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 const { load } = openPinnedFlightNode('.react');
 const timeout = () => ({ signal: AbortSignal.timeout(5000) });
 const manifest = { moduleMap: {}, serverModuleMap: {}, moduleLoading: null };

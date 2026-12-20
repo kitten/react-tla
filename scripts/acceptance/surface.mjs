@@ -4,8 +4,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isEntry } from '../../kit/entry.mjs';
-import { checkLinks } from '../reference/links.mjs';
-import { ledgers } from '../reference/llps.mjs';
+import { checkLinks } from '../../src/reference/verification/links.mjs';
+import { ledgers } from '../../src/reference/verification/llps.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const source = path => readFileSync(join(root, path), 'utf8');
@@ -104,14 +104,12 @@ export function packedSurface(root, contents) {
       requirePath(path,posix.join(posix.dirname(path),target));
     }
   }
-  const dispatch = read('scripts/check-suite.mjs');
-  for (const [,path] of dispatch.matchAll(/['"]((?:tree|scripts|kit)\/[\w./-]+\.mjs)['"]/g)) {
-    if (path.startsWith('scripts/acceptance/')) continue;
-    if (path==='scripts/flight/run.mjs' && dispatch.includes("name === 'flight-traces'")) continue;
+  const dispatch = read('src/cli/check.mjs');
+  for (const [,path] of dispatch.matchAll(/['"]((?:tree|src|kit)\/[\w./-]+\.mjs)['"]/g)) {
     requirePath('dispatcher',path);
   }
-  for (const {id,script} of JSON.parse(read('scripts/flight/cases.json')).cases) {
-    if (!existsSync(join(root,'scripts',script))) errors.push(id+' missing source runner '+script);
+  for (const {id,script} of JSON.parse(read('src/flight/cases.json')).cases) {
+    if (!existsSync(join(root,script))) errors.push(id+' missing source runner '+script);
   }
   for (const doc of ['README.md','skills/react-tla/SKILL.md']) {
     const text = read(doc);

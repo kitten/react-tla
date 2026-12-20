@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {test, expect} from 'vitest';
-import {requireReplayBuild} from '../../../scripts/model/replay-build.mjs';
+import {requireReplayBuild} from '../../../src/models/replay/replay-build.mjs';
 
 const path = fileURLToPath(new URL('./observe.mjs', import.meta.url));
 for (const source of ['main', 'release']) {

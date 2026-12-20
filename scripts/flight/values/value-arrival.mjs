@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
-import { loadFlightNodeArtifacts, openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { loadFlightNodeArtifacts, openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 import { instrument, collector, comparePasses } from './length-frame-probe.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 
 const { server, client: stock, pin } = loadFlightNodeArtifacts('pin', '.');
 const { load } = openPinnedFlightNode('.react');

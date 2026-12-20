@@ -2,7 +2,7 @@ import {expect, test} from 'vitest';
 import {join} from 'node:path';
 import {readFileSync} from 'node:fs';
 import {captureReleaseTrace, replayStoreTrace, consumerVerdict, withScratch, stageProfile, checkModule} from 'react-tla';
-import {correspondence, rememberReplay} from './evidence.mjs';
+import {correspondence, rememberReplay} from '../src/checker/evidence.mjs';
 import {consumerTable} from './consumer-table.mjs';
 
 test('the skill uses the complete generated table', () => {

@@ -96,7 +96,7 @@ At `bd1b10d8245d`, the `isWellFormedString` guard routes the same
 authored string through the escaped JSON payload, preserving
 `U+D800`. The short lone-surrogate and long ASCII and paired-surrogate
 controls agree with their expected routes on both builds. The release
-difference is asserted explicitly in `scripts/flight/pin-refresh.mjs`.
+difference is asserted explicitly in `src/flight/pin-refresh.mjs`.
 
 LLP 0327 checks one nested string over the four authored profiles
 through two observations, the two long-text alternate cases through

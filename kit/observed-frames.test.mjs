@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
-import { captureReleaseTrace, checkModule, tlaTraceValue } from '../public/api.mjs';
+import { captureReleaseTrace, checkModule, tlaTraceValue } from '../src/api.mjs';
 import { replay } from '../tree/l1/suspense-transitions/conformance.mjs';
 import { classHost } from '../harness/adapter/class-host.mjs';
 

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate as turn } from 'node:timers/promises';
-import { loadProductionFlight } from '../shared/production-replay.mjs';
+import { loadProductionFlight } from '../../../src/flight/shared/production-replay.mjs';
 const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight('.react');
 import { author, capture, observe } from './constructor-observations.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 const runs = [];
 let fresh;
 for (const profile of ['shared', 'fresh', 'metadata']) {

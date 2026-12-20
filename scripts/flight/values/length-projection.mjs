@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { once } from 'node:events';
-import { openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 import { instrument, collector } from './length-frame-probe.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 
 const { load } = openPinnedFlightNode('.react');
 let observe;

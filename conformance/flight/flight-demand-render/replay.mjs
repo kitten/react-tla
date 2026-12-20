@@ -8,10 +8,10 @@ import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setTimeout } from 'node:timers/promises';
-import { captureFlight } from '../../../scripts/flight/command.mjs';
+import { captureFlight } from '../../../src/flight/command.mjs';
 import { passiveObserver } from '../../../scripts/flight/iterators/fixtures/iterator-passive-observer.mjs';
 import { recordProfiles } from '../../../scripts/flight/iterators/fixtures/record-yield-fixture.mjs';
-import { loadProductionFlight, until } from '../../../scripts/flight/shared/production-replay.mjs';
+import { loadProductionFlight, until } from '../../../src/flight/shared/production-replay.mjs';
 import { longFieldsRows, profiles } from '../../../scripts/flight/iterators/fixtures/long-fields-fixture.mjs';
 
 const [artifactArg, reportArg, mode] = process.argv.slice(2);

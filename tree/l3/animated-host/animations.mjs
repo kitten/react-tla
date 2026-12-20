@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {runBrowser} from '../browser-host/browser.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 
 async function observe({probed}) {
   const {createElement: h, ViewTransition, useOptimistic, useLayoutEffect, startTransition,

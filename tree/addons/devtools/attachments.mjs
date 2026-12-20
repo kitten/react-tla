@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { traceCheck } from '../../../scripts/model/trace-check.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import { backendFixture, fromSource, fromBuild, fiberHost, turn, connect } from './backend-fixture.mjs';
 
 const { backend, hook } = await backendFixture();

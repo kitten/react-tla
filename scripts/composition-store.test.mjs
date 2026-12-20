@@ -5,9 +5,9 @@ import { expect, test } from 'vitest';
 import { withScratch } from '../kit/host-replay.mjs';
 import hydrationMutants from '../tree/l0/external-store/hydration-ownership.mutants.mjs';
 import storeMutants from '../tree/l2/composition-store/store-composition.mutants.mjs';
-import { checkModule } from './checker.mjs';
-import { modelVerdict, mutantVerdict, stateCounts } from './check-report.mjs';
-import { moduleIndex, moduleLibraries, read, readConfig } from './specs.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { modelVerdict, mutantVerdict, stateCounts } from '../src/checker/check-report.mjs';
+import { moduleIndex, moduleLibraries, read, readConfig } from '../src/checker/specs.mjs';
 
 const tree = fileURLToPath(new URL('../tree', import.meta.url));
 const modules = moduleIndex(tree);

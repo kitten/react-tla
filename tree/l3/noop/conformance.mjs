@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { checkModuleAsync } from '../../../scripts/checker.mjs';
+import { checkModuleAsync } from '../../../src/checker/checker.mjs';
 import { release } from '../../../harness/adapter/load-react.mjs';
 import { checkHostObservation, firstCheckerError, observeJson, reachedTraceAcceptance } from '../../../kit/host-replay.mjs';
 

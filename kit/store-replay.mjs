@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { checkModule } from '../scripts/checker.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
 import { replayWordTrace, tlaTraceValue } from './host-replay.mjs';
 import { legacyStoreStrings, recordedCodec, replayValues, restoreValue, storeText, tagWord } from './trace-tags.mjs';
 

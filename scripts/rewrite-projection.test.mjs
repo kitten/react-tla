@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { loadLLPs } from './reference/llps.mjs';
+import { loadLLPs } from '../src/reference/verification/llps.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -64,7 +64,7 @@ describe('rewrite claim observation projection (LLP 0005 B6)', () => {
   });
 
   test('pnpm check explain 0005#b6 resolves the prose-only rule cleanly', () => {
-    const result = spawnSync(process.execPath, [join(root, 'scripts/check-suite.mjs'), 'explain', '0005#b6'], {
+    const result = spawnSync(process.execPath, [join(root, 'src/cli/check.mjs'), 'explain', '0005#b6'], {
       cwd: root,
       encoding: 'utf8',
     });

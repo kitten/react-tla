@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { createHash } from 'node:crypto';
-import { loadProductionFlight, rows, until } from '../shared/production-replay.mjs';
+import { loadProductionFlight, rows, until } from '../../../src/flight/shared/production-replay.mjs';
 
 const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight(process.argv[2]);
 const wait = () => ({ signal: AbortSignal.timeout(3000) });

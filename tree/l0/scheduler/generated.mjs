@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { check } from '../../../scripts/model/model-check.mjs';
+import { check } from '../../../src/models/engine/model-check.mjs';
 import { replaySegments } from './drive.mjs';
 
 export const schedulerBound = 4;

@@ -1,0 +1,154 @@
+import {readConfig} from './parse-config.mjs';
+import {createHash} from 'node:crypto';
+import {existsSync, readFileSync} from 'node:fs';
+import {basename, dirname, join, resolve} from 'node:path';
+import {jointBinding} from '../composition/joint-profiles.mjs';
+import {moduleCode} from '../contracts/module-code.mjs';
+
+// @ref LLP 0450#b1
+// Metadata lives on the actual invocation. A copied result cannot attest to the files checked.
+const runs = new WeakMap();
+const captures = new WeakMap();
+const replays = new WeakMap();
+const hash = value => createHash('sha256').update(value).digest('hex');
+
+function normalizedConfig(text) {
+  // Preserve spaces inside string constants.
+  return (text.match(/"(?:[^"\\]|\\.)*"|\\\*[^\n]*|[^\s"\\]+|\\/g) ?? [])
+    .filter(part => !part.startsWith('\\*')).join(' ');
+}
+
+export function checkedFiles(tla, config, cwd, libraries, imports) {
+  try {
+    const root = resolve(cwd ?? '.', tla);
+    const dirs = [dirname(root), ...libraries.map(dir => resolve(cwd ?? '.', dir))];
+    const sources = new Map();
+    let joint;
+    function visit(path) {
+      if (sources.has(basename(path))) return;
+      const source = readFileSync(path, 'utf8');
+      sources.set(basename(path), hash(source));
+      if (path === root) {
+        const binding = jointBinding(basename(path, '.tla'), source);
+        if (binding) joint = {group: binding.group, bound: binding.bound, observations: hash(binding.suffix)};
+      }
+      for (const dependency of imports(moduleCode(source))) {
+        const file = dirs.map(dir => join(dir, dependency + '.tla')).find(path => existsSync(path));
+        if (file) visit(file);
+      }
+    }
+    visit(root);
+    const text = readFileSync(resolve(cwd ?? '.', config), 'utf8');
+    const parsed = readConfig(text);
+    return {...(joint ? {joint} : {}), properties: Object.fromEntries(parsed.properties), model: basename(root, '.tla'), sources: Object.fromEntries([...sources].sort()),
+      config: hash(text), bounds: hash(normalizedConfig(parsed.rest.join('\n')))};
+  } catch {
+    // Checker diagnostics still own missing inputs and unsupported command forms.
+    return null;
+  }
+}
+
+export function rememberRun(result, files) {
+  if (files) runs.set(result, files);
+  return result;
+}
+
+export function rememberCapture(rows, artifact, inputs) {
+  captures.set(rows, {artifact, inputs: [...inputs]});
+}
+
+export function rememberReplay(result, {rows, model, word, projection, properties, run, tampered}) {
+  const capture = captures.get(rows);
+  replays.set(result, {
+    model, projection: projection ?? 'not stated', properties: [...properties],
+    artifact: capture?.artifact ?? null, inputs: capture?.inputs ?? [], word: hash(word),
+    files: runs.get(run) ?? null, revision: result.reactTlaRevision, reactVersion: result.reactVersion,
+    distinctTamper: tampered === undefined ? null : tampered !== word,
+  });
+  return result;
+}
+
+export function correspondence({pristine, alternates, replay, replayMapping, modelFiles}, properties, projection, revision, config) {
+  const warnings = [];
+  const bounds = new Map();
+  const outputs = new Map();
+  const files = [pristine, ...alternates].map((run, i) => {
+    const recorded = runs.get(run);
+    // Unattributed equal output is suspicious but cannot establish which bound ran.
+    if (typeof run?.output === 'string' && run.output) {
+      const fingerprint = hash(run.status + '\n' + run.output);
+      const previous = outputs.get(fingerprint);
+      if (previous && (!recorded || !previous.recorded))
+        warnings.push('Duplicate solver output in profiles ' + previous.index + ' and ' + (i + 1) +
+          ' (unverified copy or coincident output)');
+      if (!previous) outputs.set(fingerprint, {index: i + 1, recorded});
+    }
+    const cfg = i ? run?.config : config;
+    const text = typeof cfg === 'string' && cfg.endsWith('.cfg') && existsSync(cfg) ? readFileSync(cfg,'utf8') : cfg;
+    const declared = typeof text === 'string' ? readConfig(text) : text;
+    const rest = declared?.rest;
+    const synthetic = Array.isArray(rest) ? normalizedConfig(rest.join('\n')) : null;
+    // The generator substitutes the actual bound in the module. Keep
+    // comparing the config separately, including all its other directives.
+    const configKey = recorded?.bounds ?? (synthetic === null ? null : hash(synthetic));
+    const key = recorded?.joint
+      ? hash(JSON.stringify([configKey, recorded.joint.group, recorded.joint.bound]))
+      : configKey;
+    if (!recorded) warnings.push('Unverified model files for profile ' + (i + 1));
+    if (recorded) {
+      for (const property of properties) {
+        const checked = recorded.properties[property];
+        if (!Object.hasOwn(recorded.properties, property) || checked !== declared?.properties?.get?.(property))
+          warnings.push('Unverified property ' + property + ' in profile ' + (i + 1));
+      }
+    }
+    if (recorded && synthetic !== null && hash(synthetic) !== configKey)
+      warnings.push('Declared configuration differs from checked profile ' + (i + 1));
+    if (key && bounds.has(key)) warnings.push('Duplicate profile bounds ' + (i + 1) + ' and ' + bounds.get(key));
+    else if (key) bounds.set(key, i + 1);
+    return recorded ?? null;
+  });
+  if (files[0]) {
+    const name = files[0].model + '.tla';
+    const root = Array.isArray(modelFiles) ? modelFiles.find(file => typeof file === 'string' && basename(file) === name)
+      : typeof modelFiles === 'string' ? join(modelFiles, name) : undefined;
+    if (modelFiles) {
+      let digest;
+      try { if (root) digest = hash(readFileSync(root)); } catch { /* reported below */ }
+      if (digest !== files[0].sources[name])
+        warnings.push('Audited module differs from checked model or could not be located');
+    }
+    function comparableSources(file) {
+      // Normalize only a recognized generated header. Retain all the
+      // dependency hashes and the caller's complete observation suffix.
+      return JSON.stringify(file.joint ? {...file.sources, [file.model + '.tla']: file.joint.observations} : file.sources);
+    }
+    for (const [index, other] of files.entries()) {
+      if (other && comparableSources(other) !== comparableSources(files[0]))
+        warnings.push('Different model sources in profile ' + (index + 1));
+    }
+  }
+  const trace = replays.get(replay);
+  const mappings = [];
+  if (replay !== undefined) {
+    if (!trace) warnings.push('Unverified replay manifest');
+    if (trace?.distinctTamper === null) warnings.push('No tampered word supplied');
+    if (trace?.distinctTamper === false) warnings.push('Tampered word encodes identically to the original');
+    for (const property of properties) {
+      const map = replayMapping?.[property];
+      const missing = [];
+      if (!files[0] || map?.model !== files[0].model) missing.push('model');
+      if (!trace?.files || map?.observer !== trace.model) missing.push('observer');
+      if (!trace?.properties.includes(map?.property) || !trace.files ||
+          !Object.hasOwn(trace.files.properties, map.property) ||
+          !files[0] || !Object.hasOwn(files[0].properties, property)) missing.push('property');
+      if (!trace || projection === 'not stated' || projection !== trace.projection) missing.push('projection');
+      if (!trace?.inputs.length || JSON.stringify(map?.inputs) !== JSON.stringify(trace.inputs)) missing.push('input schedule');
+      if (!trace?.artifact || trace.artifact !== map?.artifact) missing.push('artifact');
+      if (!revision || revision !== trace?.revision) missing.push('revision');
+      if (missing.length) warnings.push('Unmatched replay for ' + property + ' (' + missing.join(', ') + ')');
+      mappings.push({property, replayProperty: map?.property ?? null, status: missing.length ? 'unmatched' : 'caller mapping'});
+    }
+  }
+  return {files: structuredClone(files), distinctBounds: bounds.size, replay: structuredClone(trace ?? null), mappings, warnings};
+}

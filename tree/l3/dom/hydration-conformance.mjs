@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkModuleAsync } from '../../../scripts/checker.mjs';
+import { checkModuleAsync } from '../../../src/checker/checker.mjs';
 import { observeJson, tlaHostValue as tla, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
 
 const observe = fileURLToPath(new URL('./observe-hydration.mjs', import.meta.url));

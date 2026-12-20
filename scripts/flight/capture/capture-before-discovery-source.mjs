@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import {
   captureServerJSON, feedLedgerWord, ledgerConformance, ledgerSchedules, ledgerTrace,
   rejectLedgerEdits, startLedgerCapture,
-} from '../shared/production-replay.mjs';
-import { flightFileHash, openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+} from '../../../src/flight/shared/production-replay.mjs';
+import { flightFileHash, openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifactArg, capture, mode, bit] = process.argv.slice(2);
 assert(artifactArg, 'usage: pnpm flight capture-before-discovery-source --mode production -- <pinned .react dir>');

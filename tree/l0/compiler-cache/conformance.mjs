@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
-import {check} from '../../../scripts/model/model-check.mjs';
+import {check} from '../../../src/models/engine/model-check.mjs';
 
 const tla = readFileSync(new URL('CompilerCache.tla', import.meta.url), 'utf8');
 const fixture = {

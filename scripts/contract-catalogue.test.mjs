@@ -2,9 +2,9 @@ import { existsSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { loadLLPs } from './reference/llps.mjs';
-import { filesUnder, read } from './specs.mjs';
-import { contracts, publicRoot, tree } from '../public/public-contracts.mjs';
+import { loadLLPs } from '../src/reference/verification/llps.mjs';
+import { filesUnder, read } from '../src/checker/specs.mjs';
+import { contracts, publicRoot, tree } from '../src/contracts/public-contracts.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const cataloguePath = join(publicRoot, 'contract-catalogue.json');

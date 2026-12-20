@@ -1,7 +1,7 @@
-import { compositionRegister } from '../../public/composition-register.mjs';
-import { contracts } from '../../public/public-contracts.mjs';
+import { compositionRegister } from '../../src/composition/composition-register.mjs';
+import { contracts } from '../../src/contracts/public-contracts.mjs';
 import { expect, test } from 'vitest';
-import { checkComposition, checkControls, compositionInputs } from './composition.mjs';
+import { checkComposition, checkControls, compositionInputs } from '../../src/reference/composition.mjs';
 
 const snapshot = compositionInputs();
 const copy = () => structuredClone(snapshot);

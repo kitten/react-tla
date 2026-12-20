@@ -7,7 +7,7 @@ import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import {
   harnessFlightRequire, loadHarnessReact, sha256 as hash, webpackBundleEntries,
-} from '../../scripts/flight/shared/node-artifacts.mjs';
+} from '../../src/flight/shared/node-artifacts.mjs';
 
 const [target, action, order] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;

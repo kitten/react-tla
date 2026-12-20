@@ -80,7 +80,7 @@ from application code or decide which public assumptions actually hold.
 
 ## Describing a new caller
 
-The [request type](../public/integration.d.ts) takes trusted TLA+
+The [request type](../src/integration/integration.d.ts) takes trusted TLA+
 expressions. The following caller tests whether two bounded lane selectors
 with different deferred domains can admit and schedule a shared sync
 request while also receiving private deferred work.
@@ -354,7 +354,7 @@ action property such as `P!FlushBoundary`.
 
 ## Exercised interactions
 
-The [examples](../public/integration-examples.mjs) use the pinned checkers.
+The [examples](../src/integration/integration-examples.mjs) use the pinned checkers.
 The first two use direct checking. The third reaches 136 joint locations
 with `seam`. The table gives the full direct counts for comparison.
 The native and WebAssembly Everystate checks agree on these counts. The configured column counts the original
@@ -511,7 +511,7 @@ model variables or eliminate required history distinctions.
 
 ## Composing participant graphs
 
-The [default search](../public/integration-seam.mjs) starts with
+The [default search](../src/integration/seam/integration-seam.mjs) starts with
 the freshly built product. Invalid assumptions, including nested
 instance bindings, stop the build. A claim already assumed by a premise
 goes to Everystate. The premise still prevents a pass.

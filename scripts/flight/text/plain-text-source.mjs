@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
-import { profileCuts, replayStream, startProfile } from '../shared/production-replay.mjs';
+import { profileCuts, replayStream, startProfile } from '../../../src/flight/shared/production-replay.mjs';
 import { setImmediate } from 'node:timers/promises';
 import { profiles } from './fixtures/plain-text-profiles.mjs';
-import { loadProductionFlightBundles, openPinnedFlightNode, flightFileHash } from '../shared/node-artifacts.mjs';
+import { loadProductionFlightBundles, openPinnedFlightNode, flightFileHash } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [arg] = process.argv.slice(2);
 assert(arg, 'usage: pnpm flight plain-text-source --mode production -- <pinned .react directory>');

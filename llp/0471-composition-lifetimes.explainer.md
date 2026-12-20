@@ -633,5 +633,5 @@ Use `tree/l2/composition-lifetimes/` plus the config filenames above for
 the ledger's `cfg` values. The four model timing rows supply status,
 generated and distinct counts. The mutant declarations name the
 configuration and failed property for each control. Regenerate the table
-with `pnpm exec node scripts/reference/bound-inventory.mjs --table` after
+with `pnpm exec node src/reference/verification/bound-inventory.mjs --table` after
 the applicable ledger entries are added.

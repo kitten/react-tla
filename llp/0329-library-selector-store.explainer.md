@@ -151,7 +151,7 @@ of drain checkpoints come from the fixture.
 ### Check a caller outside the workspace
 
 You can check your own observations against four contracts from the
-[public allow-list](../public/public-contracts.mjs).
+[public allow-list](../src/contracts/public-contracts.mjs).
 Run this block from the [installed consumer directory](0002-using-llp-in-react-tla.guide.md#install-the-checker)
 or the root of a react-tla checkout. Leave `TLA_CHECKER` and
 `REACT_TLA_ENGINE` unset for the default checker. The block writes a
@@ -356,7 +356,7 @@ same pinned write and publication and is rejected by ReplaySelectors.
 ## Public contract inventory
 
 Use the [contract catalogue](0331-contract-catalogue.guide.md), the
-[public allow-list](../public/public-contracts.mjs), and the
+[public allow-list](../src/contracts/public-contracts.mjs), and the
 [API](../tree/l5/api-coverage/react-api-coverage.md),
 [renderer](../tree/l5/api-coverage/renderer-api-coverage.md) and
 [package](../tree/l5/api-coverage/react-package-coverage.md) maps to
@@ -398,7 +398,7 @@ of their library operations without introducing a liveness premise.
 
 The model boundary is checked transitively. The import graph permits
 the interfaces listed in the [contract catalogue](0331-contract-catalogue.guide.md)
-and admitted by [public-contracts.mjs](../public/public-contracts.mjs),
+and admitted by [public-contracts.mjs](../src/contracts/public-contracts.mjs),
 standard environments, standard TLA+ modules and the library’s own modules.
 Ordinary hook callers cannot assume renderer behavior from a hook alone.
 Using a renderer relation requires its own inputs and scope premises. A lexical

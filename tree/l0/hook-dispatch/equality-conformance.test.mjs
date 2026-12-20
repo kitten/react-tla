@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
-import {readConfig} from '../../../scripts/specs.mjs';
+import {readConfig} from '../../../src/checker/specs.mjs';
 import contextMutants from '../context/contextObjectIs.mutants.mjs';
 import deferredMutants from './deferredObjectIs.mutants.mjs';
 import optimisticMutants from './optimisticPassthrough.mutants.mjs';

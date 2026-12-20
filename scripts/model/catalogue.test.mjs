@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { verifyModelCensus } from './census.mjs';
-import { findModels, gradeModel, modelCatalogue, modelFixture, resolveModel, runModel } from './catalogue.mjs';
+import { findModels, gradeModel, modelCatalogue, modelFixture, resolveModel, runModel } from '../../src/models/catalogue.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 

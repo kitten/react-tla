@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {compileFunction} from 'node:vm';
 import {tools, load, R, compatibility, session} from './runtime.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 const babel = tools('@babel/core');
 const config = {filename:'fixture.js', configFile:false, babelrc:false};
 const options = [{}, {}, {}, {compilationMode:'annotation'}, {compilationMode:'all'},

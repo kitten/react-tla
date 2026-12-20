@@ -1,14 +1,14 @@
 // Pinned wire and single-reader controller traces for the bounded owed programs.
 import assert from 'node:assert/strict';
-import { execConformance, writeTrace } from '../../check-report.mjs';
+import { execConformance, writeTrace } from '../../../src/checker/check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { captureSequence } from '../shared/production-replay.mjs';
-import { openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { captureSequence } from '../../../src/flight/shared/production-replay.mjs';
+import { openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifacts, reports, checker, profile, capture] = process.argv.slice(2);
 assert(artifacts && reports && checker,

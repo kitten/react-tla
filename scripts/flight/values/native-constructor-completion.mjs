@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { author, capture, observe, replay } from './constructor-observations.mjs';
 import { fileURLToPath } from 'node:url';
-import { loadProductionFlight, rows } from '../shared/production-replay.mjs';
+import { loadProductionFlight, rows } from '../../../src/flight/shared/production-replay.mjs';
 
 const [target, location, childProfile] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target) && location);

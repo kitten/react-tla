@@ -1,15 +1,15 @@
-import { compositionProfile } from '../../public/composition-profiles.mjs';
+import { compositionProfile } from '../../src/composition/composition-profiles.mjs';
 import { execFile, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { auditPublicBoundary, checkPublicBoundary, contracts, environments } from '../../public/public-contracts.mjs';
-import { listRulings, proofLookup } from './explain.mjs';
-import { checkPairing } from './pairing.mjs';
-import { ledgers, loadLLPs } from './llps.mjs';
-import { configuredSpecs, moduleIndex, moduleImports, read, readConfig } from '../specs.mjs';
+import { auditPublicBoundary, checkPublicBoundary, contracts, environments } from '../../src/contracts/public-contracts.mjs';
+import { listRulings, proofLookup } from '../../src/reference/lookup/explain.mjs';
+import { checkPairing } from '../../src/reference/verification/pairing.mjs';
+import { ledgers, loadLLPs } from '../../src/reference/verification/llps.mjs';
+import { configuredSpecs, moduleIndex, moduleImports, read, readConfig } from '../../src/checker/specs.mjs';
 
 // All cases in this file read the same immutable checkout.
 const lookup = await proofLookup();
@@ -369,7 +369,7 @@ test('explain joins exact keys without merging owners, profiles or evidence runs
   expect(suites('TraceBackendSession#Inspections')).toEqual(['Suite  pnpm check devtools-backend']);
   expect(lookup('TraceRenderService#StableReads')).toContain('    Launcher  Source checkout only · pnpm flight render-service --mode production');
   expect(lookup('0300#b6')).toContain('    Launcher  Source checkout only · pnpm flight action-result --mode development -- release .');
-  const help = spawnSync(process.execPath, ['scripts/check-suite.mjs', '--help'], { encoding: 'utf8' });
+  const help = spawnSync(process.execPath, ['src/cli/check.mjs', '--help'], { encoding: 'utf8' });
   expect(help.status).toBe(0);
   const registered = /^Suites: (.+)\.$/m.exec(help.stdout)[1].split(', ');
   const addonCommands = registered.filter(name => name.startsWith('devtools') && name !== 'devtools-all')
@@ -434,14 +434,14 @@ test.each([
   ['', 'Unknown proof: '],
   ['foo\nbar', 'Unknown proof: foo bar'],
 ])('both explain commands report the unknown key %j only on stderr', async (key, message) => {
-  await Promise.all(['scripts/check-suite.mjs', 'bin/react-tla.mjs'].map(command =>
+  await Promise.all(['src/cli/check.mjs', 'src/cli/react-tla.mjs'].map(command =>
     expect(runCli(process.execPath, [command, 'explain', key], { encoding: 'utf8' })).rejects.toMatchObject({
       code: 1, stdout: '', stderr: `${message}\n${keyKinds}\n`,
     })));
 });
 
 test('full check IDs show the owning proof and bare fixture IDs still get hints', async () => {
-  const run = key => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', key], { encoding: 'utf8' });
+  const run = key => spawnSync(process.execPath, ['src/cli/check.mjs', 'explain', key], { encoding: 'utf8' });
   const command = 'Run  pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue';
   for (const [token, rule, flags] of [
     ['eager-after-yield', '0010#b4', ''],
@@ -515,7 +515,7 @@ test('every committed conformance check ID resolves without a collision with ano
 });
 
 test('explain accepts one exact key and rejects unknown keys and extra options', () => {
-  const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
+  const run = (...args) => spawnSync(process.execPath, ['src/cli/check.mjs', 'explain', ...args], { encoding: 'utf8' });
   expect(run('pin-refresh')).toMatchObject({ status: 0, stdout: expect.stringContaining('llp/0327-'), stderr: '' });
   expect(run('unknown')).toMatchObject({ status: 1, stdout: '', stderr: `Unknown proof: unknown\n${keyKinds}\n` });
   for (const args of [[], ['0329#b1', '--list']]) {
@@ -585,7 +585,7 @@ test('commit errors disclose the separate caller, semantics and limits', () => {
 });
 
 test('explain supports API names, rulings, and Module#Operator (read-only, no new flags)', async () => {
-  const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
+  const run = (...args) => spawnSync(process.execPath, ['src/cli/check.mjs', 'explain', ...args], { encoding: 'utf8' });
 
   // API name: useState maps to multiple rules of the same kind and prints them all.
   const useState = lookup('useState');
@@ -718,7 +718,7 @@ test('explain supports API names, rulings, and Module#Operator (read-only, no ne
   expect(publishText).toContain('Signature  Publish(includedClasses, boundary, adjustments)');
   expect(publishText).toContain('Contract  public/contracts/UpdateQueueContract.tla  public/contract-catalogue.json');
   expect(publishText).toContain('Guide  llp/0331-contract-catalogue.guide.md:');
-  expect(publishText).toContain('Public allow-list  public/public-contracts.mjs');
+  expect(publishText).toContain('Public allow-list  src/contracts/public-contracts.mjs');
   expect(publishText).toContain('Export  react-tla/contracts/update-queue.tla');
   expect(publishText).toContain('Kind  safety · checked at bounds');
   expect(publishText).toContain('Operator source tag  COMMENTED  public/contracts/UpdateQueueContract.tla:52');
@@ -829,7 +829,7 @@ test('explain rejects a key that matches more than one kind (checked property an
 });
 
 test('explain shows profile bounds, safety or progress, checked at bounds, source tag or untagged, and catalogue premises', async () => {
-  const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
+  const run = (...args) => spawnSync(process.execPath, ['src/cli/check.mjs', 'explain', ...args], { encoding: 'utf8' });
 
   // 0010#b3: tagged property with profile constant MaxCalls and catalogue premises
   const b3 = lookup('0010#b3').join('\n');

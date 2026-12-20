@@ -1,6 +1,6 @@
 // @ref LLP 0180#b8
 import assert from 'node:assert/strict';
-import { checkDemandTrace } from '../../check-report.mjs';
+import { checkDemandTrace } from '../../../src/checker/check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifacts, checker] = process.argv.slice(2);
 assert(artifacts && checker, 'usage: pnpm flight empty-demand-source --mode production -- <local .react dir> <everystate>');

@@ -1,7 +1,7 @@
 // LLP 0166 B8. Feed the production client's actual parser bytes from the
 // pinned production server, without supplying chunks or model values.
 import assert from 'node:assert/strict';
-import { checkConformance, offlineEverystate, writeTrace } from '../../check-report.mjs';
+import { checkConformance, offlineEverystate, writeTrace } from '../../../src/checker/check-report.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { loadProductionFlight, rows, until } from '../shared/production-replay.mjs';
+import { loadProductionFlight, rows, until } from '../../../src/flight/shared/production-replay.mjs';
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight inline-date-delivery --mode production -- <local .react directory>');

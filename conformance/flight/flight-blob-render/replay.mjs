@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { loadProductionFlight, until } from '../../../scripts/flight/shared/production-replay.mjs';
+import { loadProductionFlight, until } from '../../../src/flight/shared/production-replay.mjs';
 import { orders, produceOutcomeBlobs } from '../../../scripts/flight/blobs/fixtures/outcome-blob-fixture.mjs';
 import { produceRootBlob, profiles, sourceOrders } from '../../../scripts/flight/blobs/fixtures/root-blob-fixture.mjs';
 

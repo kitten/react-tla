@@ -1,5 +1,5 @@
 import { builtReactStampMessage } from '../../harness/adapter/load-react.mjs';
-import { conformanceUsage } from '../../bin/react-tla.mjs';
+import { conformanceUsage } from '../../src/cli/react-tla.mjs';
 import { formatReportSummary, runReport } from './report.mjs';
 
 const args = process.argv.slice(2);

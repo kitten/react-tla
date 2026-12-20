@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import Module, { createRequire } from 'node:module';
 import { expect, test } from 'vitest';
-import { captureReleaseTrace } from '../public/api.mjs';
+import { captureReleaseTrace } from '../src/api.mjs';
 import { release } from '../harness/adapter/load-react.mjs';
 
 test('the guide captures a passive increment, replays it and rejects a doubled frame', () => {

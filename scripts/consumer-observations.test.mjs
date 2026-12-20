@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import {expect, test} from 'vitest';
 import {
   auditPublicBoundary, checkModule, consumerVerdict, contracts, environments, stageProfile, withScratch,
-} from '../public/api.mjs';
+} from '../src/api.mjs';
 
 const skill = readFileSync(new URL('../skills/react-tla/SKILL.md', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));

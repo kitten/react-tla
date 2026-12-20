@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
 
 import { runInherited } from '../../kit/host-replay.mjs';
-import { flightCases, flightCommand } from './command.mjs';
+import { flightCases, flightCommand } from '../../src/flight/command.mjs';
 
 const helpModes = [...new Set([...flightCases.values()].flatMap(entry => entry.modes ?? []))];
 const help = `Usage:

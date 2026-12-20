@@ -191,10 +191,10 @@ Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#v
 The atomic-offer baseline is archived at `51249dcd`.
 
 ```sh
-pnpm exec node scripts/check.mjs --only FlightRejectingXTwoCalls \
+pnpm exec node src/cli/model-check.mjs --only FlightRejectingXTwoCalls \
   --only FlightRejectingXFraming --only FlightRejectingXCallbacks --workers 1
-pnpm exec node scripts/reference/check-llp-refs.mjs
-pnpm exec node scripts/reference/check-pairing.mjs
+pnpm exec node src/reference/verification/check-llp-refs.mjs
+pnpm exec node src/reference/verification/check-pairing.mjs
 ```
 
 The archived run generated 231,605 states and exhausted 63,330 distinct

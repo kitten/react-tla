@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { compileFlightNodeServer, openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { compileFlightNodeServer, openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const { JSDOM } = createRequire(new URL('../../../harness/package.json', import.meta.url))('jsdom');
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {PassThrough} from 'node:stream';
 import {finished} from 'node:stream/promises';
 import {setImmediate as turn} from 'node:timers/promises';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 
 function identity() {
   const ids = new Map();

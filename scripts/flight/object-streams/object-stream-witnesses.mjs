@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { offlineEverystate, runEverystate } from '../../check-report.mjs';
+import { offlineEverystate, runEverystate } from '../../../src/checker/check-report.mjs';
 
 const [out, mode] = process.argv.slice(2);
 assert(out, 'usage: pnpm flight object-stream-witnesses -- <new report directory> [--ready-models]');

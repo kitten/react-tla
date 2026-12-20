@@ -4,9 +4,9 @@ import {createRequire} from 'node:module';
 import {PassThrough, Readable} from 'node:stream';
 import {finished} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
-import {checkObservations} from '../../model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 import {author, observe, replay} from '../values/constructor-observations.mjs';
-import {loadPinnedFlight, until} from '../shared/production-replay.mjs';
+import {loadPinnedFlight, until} from '../../../src/flight/shared/production-replay.mjs';
 import {dateMarker, transportReceipt} from './wire.mjs';
 
 const manifest = {moduleMap: {}, serverModuleMap: null, moduleLoading: null};

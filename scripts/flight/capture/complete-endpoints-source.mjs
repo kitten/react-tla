@@ -10,7 +10,7 @@ import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import {
   assertFlightStamps, cachedFlightHash, readFlightPin, sha256 as hash,
-} from '../shared/node-artifacts.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifacts, capture] = process.argv.slice(2);
 assert(artifacts && process.env.NODE_ENV === 'development',

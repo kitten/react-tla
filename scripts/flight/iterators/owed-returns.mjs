@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runEverystate, drained, checkVersion, assertListedViolation } from '../../check-report.mjs';
+import { runEverystate, drained, checkVersion, assertListedViolation } from '../../../src/checker/check-report.mjs';
 import completionMutants from '../../../tree/l4/flight-wire/owed-return-completion.mutants.mjs';
 import owedMutants from '../../../tree/l4/flight-wire/surplus-owed.mutants.mjs';
 import textYieldMutants from '../../../tree/l4/flight-wire/text-yield-return-bound.mutants.mjs';

@@ -7,7 +7,7 @@ import {
   flightNodePairHashes,
   harnessFlightRequire,
   loadHarnessPair,
-} from '../../scripts/flight/shared/node-artifacts.mjs';
+} from '../../src/flight/shared/node-artifacts.mjs';
 
 const [target] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;

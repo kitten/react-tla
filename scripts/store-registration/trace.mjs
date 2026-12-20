@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from 'vitest';
-import { check } from '../model/model-check.mjs';
-import { moduleIndex } from '../specs.mjs';
+import { check } from '../../src/models/engine/model-check.mjs';
+import { moduleIndex } from '../../src/checker/specs.mjs';
 
 const tree = fileURLToPath(new URL('../../tree', import.meta.url));
 const modules = moduleIndex(tree);

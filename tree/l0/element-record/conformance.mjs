@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
-import {check} from '../../../scripts/model/model-check.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
+import {check} from '../../../src/models/engine/model-check.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const pinned = createRequire(new URL('.react/source/build/node_modules/react/package.json', root));

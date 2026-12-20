@@ -195,7 +195,7 @@ not a decoder of the Flight grammar.
 
 ### Model checks
 
-The existing `scripts/check.mjs` runner, scoped to a temporary copy of this
+The existing `src/cli/model-check.mjs` runner, scoped to a temporary copy of this
 leaf, passed four configurations and caught seven model mutants. TLC 1.7.4
 also checked the four configurations independently.
 

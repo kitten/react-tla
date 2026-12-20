@@ -1,4 +1,4 @@
-import { checkBuilt } from '../../public/integration-seam.mjs';
+import { checkBuilt } from '../../src/integration/seam/integration-seam.mjs';
 import { decision } from './reduction.mjs';
 
 // Compare the production path, including its retries, with the direct oracle.

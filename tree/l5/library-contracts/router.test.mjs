@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
-import { checkObservations } from '../../../scripts/model/check-observations.mjs';
+import { checkObservations } from '../../../src/models/replay/check-observations.mjs';
 
 const replay = fileURLToPath(new URL('replay.mjs', import.meta.url));
 const contracts = fileURLToPath(new URL('../../../public/contracts/', import.meta.url));

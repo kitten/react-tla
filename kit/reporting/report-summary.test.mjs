@@ -5,14 +5,14 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { evaluateAllowList, evaluateGate } from './allowed.mjs';
-import { loadLLPs } from '../../scripts/reference/llps.mjs';
+import { loadLLPs } from '../../src/reference/verification/llps.mjs';
 import { checkProofIndex, conformanceHints } from './proof.mjs';
 import { adapterAreas, formatReportSummary, summarizeReport } from './report.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const cliPath = fileURLToPath(new URL('./cli.mjs', import.meta.url));
-const binPath = fileURLToPath(new URL('../../bin/react-tla.mjs', import.meta.url));
-const checkPath = fileURLToPath(new URL('../../scripts/check.mjs', import.meta.url));
+const binPath = fileURLToPath(new URL('../../src/cli/react-tla.mjs', import.meta.url));
+const checkPath = fileURLToPath(new URL('../../src/cli/model-check.mjs', import.meta.url));
 
 describe('exported result summaries and model-check markers', () => {
   test('summarizeReport and formatReportSummary report allowed FAIL counts, ruling IDs, and checked at bounds', async () => {
@@ -391,7 +391,7 @@ describe('exported result summaries and model-check markers', () => {
     }
   }, 40000);
 
-  test('scripts/check.mjs prints checked at bounds for exhaustive runs and selected passes for --only and --quick', () => {
+  test('src/cli/model-check.mjs prints checked at bounds for exhaustive runs and selected passes for --only and --quick', () => {
     const exhaustive = spawnSync(process.execPath, [checkPath, '--addon', 'devtools'], {
       cwd: root, encoding: 'utf8', timeout: 30000,
     });

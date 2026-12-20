@@ -10,8 +10,8 @@ import {
   openPinnedFlightNode,
   flightProductionNodeBundlePath,
   compileFlightNodeProbe,
-} from '../shared/node-artifacts.mjs';
-import { traceCheck } from '../../model/trace-check.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 const { load } = openPinnedFlightNode('.react');
 const React = load('react');
 const native = process.argv[2] === 'stock';

@@ -8,7 +8,7 @@ import {
   flightVersions,
   sha256,
   terminalBundleHashes,
-} from '../shared/node-artifacts.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
 const target = process.argv[2],
   mode = process.env.NODE_ENV;
 assert(['pin', 'release'].includes(target));

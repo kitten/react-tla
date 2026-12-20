@@ -1,4 +1,4 @@
-import {rememberCapture} from '../scripts/evidence.mjs';
+import {rememberCapture} from '../src/checker/evidence.mjs';
 import Module from 'node:module';
 import { classHost } from '../harness/adapter/class-host.mjs';
 import { withUpdatePriority } from '../harness/adapter/drive.mjs';

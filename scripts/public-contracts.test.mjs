@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os';
 import { basename, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
-import { checkModule } from './checker.mjs';
-import { configuredSpecs, filesUnder, moduleImports, moduleIndex, moduleLibraries, read } from './specs.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { configuredSpecs, filesUnder, moduleImports, moduleIndex, moduleLibraries, read } from '../src/checker/specs.mjs';
 import { builtReactStampMessage, hasBuiltReactStamp } from '../tree/l5/library-contracts/check.mjs';
-import { auditPublicBoundary, checkPublicBoundary, contracts, environments, library, publicRoot, tree } from '../public/public-contracts.mjs';
+import { auditPublicBoundary, checkPublicBoundary, contracts, environments, library, publicRoot, tree } from '../src/contracts/public-contracts.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const manifest = JSON.parse(read(join(repoRoot, 'package.json')));
@@ -148,7 +148,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
   });
 
   test('machine-readable contract catalogue is separate from the allow-list and matches public/contracts/ and tree/', () => {
-    expect(catalogue.publicAllowList).toBe('public/public-contracts.mjs');
+    expect(catalogue.publicAllowList).toBe('src/contracts/public-contracts.mjs');
     expect(cataloguePath).not.toBe(join(publicRoot, 'public-contracts.mjs'));
 
     const actualFiles = [...filesUnder(join(publicRoot, 'contracts')), ...filesUnder(tree)]
@@ -955,7 +955,7 @@ describe('library-contracts built.sha stamp check', () => {
     }
 
     // 3. pnpm check libraries (via check-suite.mjs) prints one error line naming pnpm build react, no stack trace, exits non-zero.
-    const libraries = spawnSync(process.execPath, [join(repoRoot, 'scripts/check-suite.mjs'), 'libraries'], {
+    const libraries = spawnSync(process.execPath, [join(repoRoot, 'src/cli/check.mjs'), 'libraries'], {
       cwd: repoRoot, encoding: 'utf8', timeout: 30000,
     });
     expect(libraries.status).toBe(1);

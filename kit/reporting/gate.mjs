@@ -1,5 +1,5 @@
-import { checkBounds } from '../../scripts/reference/check-bounds.mjs';
-import { runCompositionGate } from '../../scripts/reference/composition.mjs';
+import { checkBounds } from '../../src/reference/verification/check-bounds.mjs';
+import { runCompositionGate } from '../../src/reference/composition.mjs';
 import {checkApiCoverage} from '../../tree/l5/api-coverage/check.mjs';
 import { formatReportSummary, runReport } from './report.mjs';
 

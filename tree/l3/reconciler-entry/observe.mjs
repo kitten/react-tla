@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {makeHost} from '../../../harness/adapter/host.mjs';
 import {flushWithMicrotasks} from '../../../harness/adapter/drive.mjs';
 import {loadReact} from '../../../harness/adapter/load-react.mjs';
-import {assertPinnedReactHead, checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {assertPinnedReactHead, checkObservations} from '../../../src/models/replay/check-observations.mjs';
 
 const [source, mode] = process.argv.slice(2);
 assert(['main', 'release'].includes(source));

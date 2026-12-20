@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PassThrough} from 'node:stream';
 import {fileURLToPath} from 'node:url';
-import {check} from '../../../scripts/model/model-check.mjs';
+import {check} from '../../../src/models/engine/model-check.mjs';
 import {assertDOMStamps, domHostRequires, modelTraceAccepted, tlaHostValue as tla} from '../../../kit/host-replay.mjs';
 import {releaseReactVersion} from '../../../kit/replay-validation.mjs';
 

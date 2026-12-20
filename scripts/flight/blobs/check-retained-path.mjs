@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
-import { loadProductionFlight, until } from '../shared/production-replay.mjs';
+import { loadProductionFlight, until } from '../../../src/flight/shared/production-replay.mjs';
 
 const payload = [10, 44];
 const rootRow = Buffer.from('0:{"first":"$@1","later":"$@2"}\n');

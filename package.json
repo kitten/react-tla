@@ -5,7 +5,7 @@
   "engines": { "node": ">=22" },
   "packageManager": "pnpm@12.30.1",
   "bin": {
-    "react-tla": "./bin/react-tla.mjs"
+    "react-tla": "./src/cli/react-tla.mjs"
   },
   "exports": {
     "./environments/cache-observation.tla": "./public/environments/CacheObservationEnvironment.tla",
@@ -28,40 +28,40 @@
     "./contracts/commit-phase.tla": "./tree/l0/commit-phase/CommitPhaseContract.tla",
     "./contracts/children.tla": "./tree/l0/children-traversal/ChildrenContract.tla",
     ".": {
-      "types": "./public/api.d.ts",
-      "default": "./public/api.mjs"
+      "types": "./src/api.d.ts",
+      "default": "./src/api.mjs"
     },
     "./loader": {
-      "types": "./public/loader.d.ts",
-      "default": "./public/loader.mjs"
+      "types": "./src/loader.d.ts",
+      "default": "./src/loader.mjs"
     },
     "./checker": {
-      "types": "./scripts/checker.d.ts",
-      "default": "./scripts/checker.mjs"
+      "types": "./src/checker/checker.d.ts",
+      "default": "./src/checker/checker.mjs"
     },
     "./integration": {
-      "types": "./public/integration.d.ts",
-      "default": "./public/integration.mjs"
+      "types": "./src/integration/integration.d.ts",
+      "default": "./src/integration/integration.mjs"
     },
     "./models": {
-      "types": "./scripts/model/catalogue.d.ts",
-      "default": "./scripts/model/catalogue.mjs"
+      "types": "./src/models/catalogue.d.ts",
+      "default": "./src/models/catalogue.mjs"
     },
     "./specs": {
-      "types": "./scripts/specs.d.ts",
-      "default": "./scripts/specs.mjs"
+      "types": "./src/checker/specs.d.ts",
+      "default": "./src/checker/specs.mjs"
     },
     "./mutants": {
-      "types": "./scripts/check-report.d.ts",
-      "default": "./scripts/check-report.mjs"
+      "types": "./src/checker/check-report.d.ts",
+      "default": "./src/checker/check-report.mjs"
     },
     "./public-contracts": {
-      "types": "./public/public-contracts.d.ts",
-      "default": "./public/public-contracts.mjs"
+      "types": "./src/contracts/public-contracts.d.ts",
+      "default": "./src/contracts/public-contracts.mjs"
     },
     "./explain": {
-      "types": "./scripts/reference/explain.d.ts",
-      "default": "./scripts/reference/explain.mjs"
+      "types": "./src/reference/lookup/explain.d.ts",
+      "default": "./src/reference/lookup/explain.mjs"
     },
     "./host-replay": {
       "types": "./kit/host-replay.d.ts",
@@ -115,16 +115,16 @@
     "./environments/root.tla": "./public/environments/RootEnvironment.tla",
     "./tree/*": "./tree/*",
     "./scripts/checker.mjs": {
-      "types": "./scripts/checker.d.ts",
-      "default": "./scripts/checker.mjs"
+      "types": "./src/checker/checker.d.ts",
+      "default": "./src/checker/checker.mjs"
     },
     "./scripts/specs.mjs": {
-      "types": "./scripts/specs.d.ts",
-      "default": "./scripts/specs.mjs"
+      "types": "./src/checker/specs.d.ts",
+      "default": "./src/checker/specs.mjs"
     },
     "./scripts/check-report.mjs": {
-      "types": "./scripts/check-report.d.ts",
-      "default": "./scripts/check-report.mjs"
+      "types": "./src/checker/check-report.d.ts",
+      "default": "./src/checker/check-report.mjs"
     },
     "./kit/host-replay.mjs": {
       "types": "./kit/host-replay.d.ts",
@@ -147,7 +147,7 @@
   },
   "files": [
     "LICENSE",
-    "bin/",
+    "src/",
     "skills/",
     "public/",
     "llp/",
@@ -200,9 +200,9 @@
   "scripts": {
     "build": "sh scripts/build.sh",
     "flight": "node scripts/flight/run.mjs",
-    "check": "node scripts/check-suite.mjs",
-    "format": "oxfmt --write bin public",
-    "format:check": "oxfmt --check bin public",
+    "check": "node scripts/check/run.mjs",
+    "format": "oxfmt --write src",
+    "format:check": "oxfmt --check src",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run"
   },

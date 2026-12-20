@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { withScratch } from '../kit/host-replay.mjs';
 import controls from '../tree/l2/composition-context/compositionContext.mutants.mjs';
-import { checkModule } from './checker.mjs';
-import { modelVerdict, mutantVerdict, stateCounts } from './check-report.mjs';
-import { moduleIndex, moduleLibraries, read, readConfig } from './specs.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { modelVerdict, mutantVerdict, stateCounts } from '../src/checker/check-report.mjs';
+import { moduleIndex, moduleLibraries, read, readConfig } from '../src/checker/specs.mjs';
 
 const tree = fileURLToPath(new URL('../tree', import.meta.url));
 const dir = join(tree, 'l2/composition-context');

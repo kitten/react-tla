@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
-import { replayStream } from '../shared/production-replay.mjs';
+import { replayStream } from '../../../src/flight/shared/production-replay.mjs';
 import { boundProfiles } from './fixtures/sync-iterable-bound.mjs';
 import { leaves, profiles } from './fixtures/sync-iterable-profiles.mjs';
-import { loadProductionFlightBundles, openPinnedFlightNode, flightFileHash } from '../shared/node-artifacts.mjs';
+import { loadProductionFlightBundles, openPinnedFlightNode, flightFileHash } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [arg, mode] = process.argv.slice(2);
 assert(arg, 'usage: pnpm flight sync-iterable-source --mode production -- <pinned .react directory> [--row-bound]');

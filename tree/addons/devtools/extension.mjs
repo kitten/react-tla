@@ -1,5 +1,5 @@
 // @ref LLP 0328#b14
-import { traceCheck } from '../../../scripts/model/trace-check.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import assert from 'node:assert/strict';
 import { compileFunction } from 'node:vm';
 import { readFileSync } from 'node:fs';

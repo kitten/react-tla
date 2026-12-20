@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
-import { rows, until } from '../../shared/production-replay.mjs';
+import { rows, until } from '../../../../src/flight/shared/production-replay.mjs';
 
 export const value = i => ({ n: i });
 const roles = ['direct', 'result'];

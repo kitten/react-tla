@@ -1,7 +1,7 @@
 import {setImmediate} from 'node:timers/promises';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
 import {source, mode, dev} from '../dom-entry/runtime.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 
 const traces = [];
 const rejects = [];

@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {makeHost} from '../../../harness/adapter/host.mjs';
 import {withUpdatePriority, flushWithMicrotasks} from '../../../harness/adapter/drive.mjs';
 import {loadReact} from '../../../harness/adapter/load-react.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 import {sourceEntry} from './pin.mjs';
 
 const [source, mode] = process.argv.slice(2);

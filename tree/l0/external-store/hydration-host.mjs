@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {PassThrough} from 'node:stream';
 import {fileURLToPath} from 'node:url';
 import {assertDOMStamps, domHostRequires, installHostDOM} from '../../../kit/host-replay.mjs';
-import {assertPinnedReactHead} from '../../../scripts/model/check-observations.mjs';
+import {assertPinnedReactHead} from '../../../src/models/replay/check-observations.mjs';
 
 export function hydrationHost(source, mode) {
   assert(['main', 'release'].includes(source));

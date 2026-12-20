@@ -3,7 +3,7 @@ import {
   captureReleaseTrace, captureReleaseTraceAsync, checkCaptureEvents, checkModule,
   replayLibraryTrace, replayStoreTrace, replaySuspenseOutcomes, replayWordTrace,
   tagWord, traceCodecVersion, traceValues,
-} from '../public/api.mjs';
+} from '../src/api.mjs';
 
 const requiredEvents = ['input', 'checkpoint', 'terminal', 'unmount', 'listeners'];
 const project = value => Object.is(value, -0) ? 'negative' : 'positive';

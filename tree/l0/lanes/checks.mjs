@@ -1,7 +1,7 @@
 import { isEntry } from '../../../kit/entry.mjs';
 import { readFileSync } from 'node:fs';
 import { hostTraceAccepted } from '../../../kit/host-replay.mjs';
-import { check } from '../../../scripts/model/model-check.mjs';
+import { check } from '../../../src/models/engine/model-check.mjs';
 import { fixtures } from './drive.mjs';
 
 const assets = new URL('./', import.meta.url);

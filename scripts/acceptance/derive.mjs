@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
-import { auditPublicBoundary, contracts, environments } from '../../public/public-contracts.mjs';
-import { configuredSpecs, filesUnder, moduleIndex, moduleImports } from '../specs.mjs';
+import { auditPublicBoundary, contracts, environments } from '../../src/contracts/public-contracts.mjs';
+import { configuredSpecs, filesUnder, moduleIndex, moduleImports } from '../../src/checker/specs.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { flightCitations } from '../../kit/reporting/flight-wire-findings.mjs';
 import { evaluateGate } from '../../kit/reporting/allowed.mjs';
 import { summarizeReport } from '../../kit/reporting/report.mjs';
-import { listRulings } from '../reference/explain.mjs';
-import { loadLLPs } from '../reference/llps.mjs';
-import { checkBounds } from '../reference/check-bounds.mjs';
+import { listRulings } from '../../src/reference/lookup/explain.mjs';
+import { loadLLPs } from '../../src/reference/verification/llps.mjs';
+import { checkBounds } from '../../src/reference/verification/check-bounds.mjs';
 import { consumerTable } from '../consumer-table.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -183,7 +183,7 @@ async function derive(write) {
   };
   checkBounds({ write });
   update('conformance/allowed.json', allowanceMirror(read('conformance/allowed.public.json')));
-  const incidents = 'scripts/model/incidents.json';
+  const incidents = 'src/models/data/incidents.json';
   update(incidents, incidentFingerprints(read(incidents), read));
   const docs = loadLLPs(fileURLToPath(root));
   update('tree/support.tsv',supportIndex(docs));

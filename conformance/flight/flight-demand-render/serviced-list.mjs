@@ -7,9 +7,9 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { captureFlight } from '../../../scripts/flight/command.mjs';
+import { captureFlight } from '../../../src/flight/command.mjs';
 import { fixture, owedProfiles } from '../../../scripts/flight/iterators/fixtures/mixed-iterator-fixture.mjs';
-import { loadProductionFlight, until } from '../../../scripts/flight/shared/production-replay.mjs';
+import { loadProductionFlight, until } from '../../../src/flight/shared/production-replay.mjs';
 import { mixedFraming } from './mixed-framing.mjs';
 import { positionalRenderer } from './renderer.mjs';
 

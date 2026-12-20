@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import {
   auditPublicBoundary, checkModule, consumerVerdict, jointGroups, jointProfile,
   moduleIndex, moduleLibraries, stageProfile, tree, withScratch,
-} from '../public/api.mjs';
-import { compositionProfile } from '../public/composition-profiles.mjs';
-import { compositionRegister } from '../public/composition-register.mjs';
+} from '../src/api.mjs';
+import { compositionProfile } from '../src/composition/composition-profiles.mjs';
+import { compositionRegister } from '../src/composition/composition-register.mjs';
 
 const index = moduleIndex(tree);
 const notice = 'multiContractComposition';

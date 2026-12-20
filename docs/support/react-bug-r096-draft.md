@@ -18,7 +18,7 @@ persist after completion even though the surviving Blob bytes and form
 entry order are intact. Could the references to slots 0 and 3 be resolved
 after their constructor writes complete?
 
-The [fixture](../../scripts/flight/pin-refresh.mjs) records the result as
+The [fixture](../../src/flight/pin-refresh.mjs) records the result as
 `r96` and the wire fingerprint as `nativeWire`. Both production builds
 reproduced it on bd1b10d8245d and 19.3.1.
 

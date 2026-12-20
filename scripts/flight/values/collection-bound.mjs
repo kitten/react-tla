@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { runEverystate, checkedLog, drained, temporalCheck, completed, stageProfile, checkVersion } from '../../check-report.mjs';
+import { runEverystate, checkedLog, drained, temporalCheck, completed, stageProfile, checkVersion } from '../../../src/checker/check-report.mjs';
 
 const [out, checker] = process.argv.slice(2);
 assert(out && checker, 'usage: pnpm flight collection-bound -- <new-report-dir> <native-everystate>');

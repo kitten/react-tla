@@ -3,9 +3,9 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { withScratch } from '../kit/host-replay.mjs';
 import mutants from '../tree/l2/composition-resource/composition-resource.mutants.mjs';
-import { completed, drained, namedViolation, stageProfile, stateCounts } from './check-report.mjs';
-import { checkModule } from './checker.mjs';
-import { moduleIndex, moduleLibraries, read, readConfig } from './specs.mjs';
+import { completed, drained, namedViolation, stageProfile, stateCounts } from '../src/checker/check-report.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { moduleIndex, moduleLibraries, read, readConfig } from '../src/checker/specs.mjs';
 
 const tree = fileURLToPath(new URL('../tree', import.meta.url));
 const name = 'CompositionResource';

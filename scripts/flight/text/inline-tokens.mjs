@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { offlineEverystate, runEverystate, stageProfile, reportProfile } from '../../check-report.mjs';
+import { offlineEverystate, runEverystate, stageProfile, reportProfile } from '../../../src/checker/check-report.mjs';
 import { profiles } from './fixtures/inline-token-profiles.mjs';
 
 const [out] = process.argv.slice(2);

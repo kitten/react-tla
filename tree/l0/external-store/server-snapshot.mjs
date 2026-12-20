@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {setImmediate} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 import {hydrationHost} from './hydration-host.mjs';
 
 const [source, mode] = process.argv.slice(2);

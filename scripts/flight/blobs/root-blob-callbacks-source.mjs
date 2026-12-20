@@ -1,13 +1,13 @@
 // LLP 0159 B38. Check public callback arguments before projecting them into TLA+.
 import assert from 'node:assert/strict';
-import { checkConformance, offlineEverystate, writeTrace } from '../../check-report.mjs';
+import { checkConformance, offlineEverystate, writeTrace } from '../../../src/checker/check-report.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { loadProductionFlight } from '../shared/production-replay.mjs';
+import { loadProductionFlight } from '../../../src/flight/shared/production-replay.mjs';
 import { produceRootBlob, value } from './fixtures/root-blob-fixture.mjs';
 
 const [artifacts] = process.argv.slice(2);

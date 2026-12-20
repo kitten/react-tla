@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import Module from 'node:module';
 import {loadReact} from '../../../harness/adapter/load-react.mjs';
 import {domHostRequires} from '../../../kit/host-replay.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 import {sourceEntry} from '../hydration-entry/pin.mjs';
 import {dependencies, tools} from './deps.mjs';
 

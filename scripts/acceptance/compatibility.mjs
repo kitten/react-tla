@@ -15,7 +15,7 @@ function installed(folder) {
   const files = new Set(readdirSync(root,{recursive:true,withFileTypes:true}).filter(d=>d.isFile())
     .map(d=>join(d.parentPath,d.name).slice(root.length+1)).filter(s=>!s.includes('node_modules/')));
   const cli = args => {
-    const {status,stdout,stderr} = spawnSync(process.execPath,[join(root,'bin/react-tla.mjs'),...args],
+    const {status,stdout,stderr} = spawnSync(process.execPath,[join(root,'src/cli/react-tla.mjs'),...args],
       {cwd:root,encoding:'utf8'});
     return {status,stdout:stdout.replaceAll(root,'<install>'),stderr:stderr.replaceAll(root,'<install>')};
   };
@@ -130,21 +130,21 @@ export async function compare(before, after, probes) {
     keys.add(id);
     for (const [,b] of old.read(file).matchAll(/^### (B\d+):/gm)) keys.add(id+'#'+b.toLowerCase());
   }
-  for (const {id} of old.json('scripts/flight/cases.json').cases) { keys.add(id); keys.add('flight/'+id); }
-  const previous = await old.load('scripts/reference/explain.mjs');
-  const candidate = await next.load('scripts/reference/explain.mjs');
+  for (const {id} of old.json('src/flight/cases.json').cases) { keys.add(id); keys.add('flight/'+id); }
+  const previous = await old.load('src/reference/lookup/explain.mjs');
+  const candidate = await next.load('src/reference/lookup/explain.mjs');
   const stripLine = rows => rows.map(({line,...record})=>record);
   if (!isDeepStrictEqual(stripLine(previous.listRulings()),stripLine(candidate.listRulings()))) errors.push('Changed ruling evidence');
   for (const {id,category} of previous.listRulings()) { keys.add(id); keys.add(category); }
   const a = await previous.proofLookup(), b = await candidate.proofLookup();
-  const {discover} = await next.load('scripts/reference/browse.mjs');
-  const index = (await next.load('scripts/reference/navigation.mjs')).navigationFor(b);
+  const {discover} = await next.load('src/reference/lookup/browse.mjs');
+  const index = (await next.load('src/reference/lookup/navigation.mjs')).navigationFor(b);
   let hits=0, unchanged=0, commandsChecked=0, reachable=0;
   const visited = new Set(), missingWalk=[], changed = new Map();
   const fields = lines => new Set(lines.map(l=>l.trim().split(/\s{2,}/,1)[0]).filter(label=>label.length < 45 && !label.includes('README.md:') && !/[`[({]/.test(label)));
   const flags = text => new Set(text.match(/--[a-z][-a-z0-9]+/g));
-  for (const path of ['bin/react-tla.mjs','scripts/check-suite.mjs','scripts/check.mjs','kit/reporting/cli.mjs']) {
-    const current = flags(next.read(path)+(path==='scripts/check-suite.mjs' ? '\n'+JSON.stringify(next.json('package.json').scripts) : ''));
+  for (const path of ['src/cli/react-tla.mjs','src/cli/check.mjs','src/cli/model-check.mjs','kit/reporting/cli.mjs']) {
+    const current = flags(next.read(path)+(path==='src/cli/check.mjs' ? '\n'+JSON.stringify(next.json('package.json').scripts) : ''));
     for (const flag of flags(old.read(path))) if (!current.has(flag)) errors.push('Removed option '+flag);
   }
   for (const key of keys) {
@@ -171,7 +171,7 @@ export async function compare(before, after, probes) {
       }
     }
   }
-  const models=(await next.load('scripts/model/catalogue.mjs')).modelCatalogue();
+  const models=(await next.load('src/models/catalogue.mjs')).modelCatalogue();
   for (const [label,key] of changed) errors.push('Removed field '+label+' for '+key);
   const coverage = checkCoverage(index,b,models,next.files,next.read,discover);
   errors.push(...coverage.errors);

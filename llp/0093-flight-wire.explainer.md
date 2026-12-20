@@ -1885,7 +1885,7 @@ pnpm flight cyclic-row-bound --mode production -- \
 ```
 
 ```sh
-node scripts/check.mjs --only FlightWireCycle --only FlightWireBranchCycle \
+node src/cli/model-check.mjs --only FlightWireCycle --only FlightWireBranchCycle \
   --only FlightWireMultiCycle --jobs 3 --workers 1
 ```
 
@@ -2072,7 +2072,7 @@ No capture, replay or source-wide liveness claim is part of this check.
 ### Abstract checks
 
 With the lock-matched Everystate 0.4.7 dependencies, the focused
-`node scripts/check.mjs --only FlightWireDeferred --only FlightWireDeferred.alt --jobs 2 --workers 1 --timings`
+`node src/cli/model-check.mjs --only FlightWireDeferred --only FlightWireDeferred.alt --jobs 2 --workers 1 --timings`
 check passed both existing configurations (48 and 25 distinct states).
 The five registered faults were rejected: early writer selection,
 payment on migration, skipped cycle recheck, missing wake, and cursor

@@ -1,7 +1,7 @@
 // LLP 0158 B36. Replay positive landmarks through the public production client.
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
-import { finishSlices, loadProductionFlight, sliceEdges } from '../shared/production-replay.mjs';
+import { finishSlices, loadProductionFlight, sliceEdges } from '../../../src/flight/shared/production-replay.mjs';
 import { orders, owners, produceOutcomeBlobs } from './fixtures/outcome-blob-fixture.mjs';
 
 const [artifacts] = process.argv.slice(2);

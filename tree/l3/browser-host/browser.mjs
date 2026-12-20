@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {realpathSync} from 'node:fs';
 import {assertDOMStamps, domHostRequires} from '../../../kit/host-replay.mjs';
-import {assertPinnedReactHead} from '../../../scripts/model/check-observations.mjs';
+import {assertPinnedReactHead} from '../../../src/models/replay/check-observations.mjs';
 
 const reactTools = createRequire(new URL('../../../.react/source/package.json', import.meta.url));
 const {chromium} = reactTools('playwright');

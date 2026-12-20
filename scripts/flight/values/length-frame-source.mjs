@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
-import { loadFlightNodeArtifacts, openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { loadFlightNodeArtifacts, openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 import { instrument, collector, comparePasses } from './length-frame-probe.mjs';
 
 const { server, client: stock, pin } = loadFlightNodeArtifacts('pin', '.');

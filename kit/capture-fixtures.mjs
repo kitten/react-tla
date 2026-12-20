@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { captureReleaseTrace, checkHookOrder } from './release-capture.mjs';
 import { captureOutcomes } from './capture-outcomes.mjs';
 import { replayStoreTrace, storeReplayModel } from './store-replay.mjs';
-import { check } from '../scripts/model/model-check.mjs';
+import { check } from '../src/models/engine/model-check.mjs';
 import { tlaTraceValue } from './host-replay.mjs';
 
 // @ref LLP 0443#b3

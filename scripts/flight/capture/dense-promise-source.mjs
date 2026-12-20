@@ -1,8 +1,8 @@
 // LLP 0188 B1. Observe the pinned server and replay its actual bytes to the pinned reader.
 import assert from 'node:assert/strict';
-import { checkedTraceOutput, spawnConformance, writeTrace } from '../../check-report.mjs';
+import { checkedTraceOutput, spawnConformance, writeTrace } from '../../../src/checker/check-report.mjs';
 import { spawnSync } from 'node:child_process';
-import { captureServerJSON } from '../shared/production-replay.mjs';
+import { captureServerJSON } from '../../../src/flight/shared/production-replay.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -10,7 +10,7 @@ import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import {
   compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, flightFileHash,
-} from '../shared/node-artifacts.mjs';
+} from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifacts, reports, checker, captureMode] = process.argv.slice(2);
 assert(artifacts && reports && checker,

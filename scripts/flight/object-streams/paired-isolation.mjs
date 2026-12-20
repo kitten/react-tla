@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { setImmediate as turn } from 'node:timers/promises';
-import { loadProductionFlight, until } from '../shared/production-replay.mjs';
+import { loadProductionFlight, until } from '../../../src/flight/shared/production-replay.mjs';
 
 let expectedCallback;
 const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight('.react');

@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { observeJson, withScratch } from '../../../kit/host-replay.mjs';
-import { auditPublicBoundary } from '../../../public/public-contracts.mjs';
-import { check } from '../../../scripts/model/model-check.mjs';
+import { auditPublicBoundary } from '../../../src/contracts/public-contracts.mjs';
+import { check } from '../../../src/models/engine/model-check.mjs';
 import { serviceTrace } from './service-replay.mjs';
 
 const script = fileURLToPath(new URL('./observe-service.mjs', import.meta.url));

@@ -3,9 +3,9 @@ import { mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { replayJsonSync, withScratch } from '../../../kit/host-replay.mjs';
-import { checkModule } from '../../../scripts/checker.mjs';
-import { moduleIndex, moduleLibraries } from '../../../scripts/specs.mjs';
-import { checkPublicBoundary, library, tree } from '../../../public/public-contracts.mjs';
+import { checkModule } from '../../../src/checker/checker.mjs';
+import { moduleIndex, moduleLibraries } from '../../../src/checker/specs.mjs';
+import { checkPublicBoundary, library, tree } from '../../../src/contracts/public-contracts.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 import { builtReactStampMessage, hasBuiltReactStamp } from '../../../harness/adapter/load-react.mjs';

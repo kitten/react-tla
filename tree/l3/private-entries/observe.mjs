@@ -3,7 +3,7 @@ import {setTimeout} from 'node:timers/promises';
 import {installHostDOM} from '../../../kit/host-replay.mjs';
 import {source, mode, load, published} from '../dom-entry/runtime.mjs';
 import {sourceEntry} from '../hydration-entry/pin.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 
 const window = installHostDOM(published, '<main></main>', {pretendToBeVisual: true});
 globalThis.requestAnimationFrame = cb => window.requestAnimationFrame(() => cb(performance.now()));

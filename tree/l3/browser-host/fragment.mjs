@@ -1,5 +1,5 @@
 import {runBrowser} from './browser.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
 
 async function observe() {
   const {createElement: h, createRef, Fragment, Activity} = React;

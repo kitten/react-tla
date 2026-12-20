@@ -1,6 +1,6 @@
 // @ref LLP 0293#b4
 import { resolve } from 'node:path';
-import { openPinnedFlightNode } from '../shared/node-artifacts.mjs';
+import { openPinnedFlightNode } from '../../../src/flight/shared/node-artifacts.mjs';
 import { checkRetainedPath } from './check-retained-path.mjs';
 
 const artifacts = resolve('.react');

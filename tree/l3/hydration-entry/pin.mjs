@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {join, resolve} from 'node:path';
 import {readFileSync} from 'node:fs';
 import {compileFunction} from 'node:vm';
-import {assertPinnedReactHead} from '../../../scripts/model/check-observations.mjs';
+import {assertPinnedReactHead} from '../../../src/models/replay/check-observations.mjs';
 
 // The targeted build omits reflection and both FB DOM entries. Bundle
 // these source entries in memory with the checkout's own Flow tooling.

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {PassThrough, Writable} from 'node:stream';
 import {finished} from 'node:stream/promises';
 import {setImmediate as turn} from 'node:timers/promises';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
-import {assertFlightStamps, readFlightPin} from '../../../scripts/flight/shared/node-artifacts.mjs';
+import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
+import {assertFlightStamps, readFlightPin} from '../../../src/flight/shared/node-artifacts.mjs';
 import {openFlight, pin, dev} from './node.mjs';
 
 // Install the host console before React captures the server methods.

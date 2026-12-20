@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { drained, completed, namedViolation, everystateArgs } from '../../check-report.mjs';
+import { drained, completed, namedViolation, everystateArgs } from '../../../src/checker/check-report.mjs';
 import mutants from '../../../tree/l4/flight-wire/iterator-callbacks.mutants.mjs';
 import returnMutants from '../../../tree/l4/flight-wire/return-callbacks.mutants.mjs';
 import textYieldMutants from '../../../tree/l4/flight-wire/text-yield-return-callbacks.mutants.mjs';

@@ -4,8 +4,8 @@ import {expect, test} from 'vitest';
 import {
   checkModule, contracts, jointGroups, moduleIndex, moduleLibraries, stageProfile, tree, withScratch,
 } from 'react-tla';
-import {configuredSpecs} from './specs.mjs';
-import {compositionInputs} from './reference/composition.mjs';
+import {configuredSpecs} from '../src/checker/specs.mjs';
+import {compositionInputs} from '../src/reference/composition.mjs';
 import delivery from '../tree/l4/flight-wire/paired-delivery.mutants.mjs';
 import streams from '../tree/l4/flight-wire/paired-stream.mutants.mjs';
 import ids from '../tree/l4/use-id/useId.mutants.mjs';

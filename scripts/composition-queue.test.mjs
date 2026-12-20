@@ -3,8 +3,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { withScratch } from '../kit/host-replay.mjs';
-import { checkModule } from './checker.mjs';
-import { moduleIndex, moduleLibraries, read } from './specs.mjs';
+import { checkModule } from '../src/checker/checker.mjs';
+import { moduleIndex, moduleLibraries, read } from '../src/checker/specs.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tree = join(root, 'tree');

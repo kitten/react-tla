@@ -1,7 +1,7 @@
 import { isEntry } from '../kit/entry.mjs';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
-import {check} from './model/model-check.mjs';
+import {check} from '../src/models/engine/model-check.mjs';
 
 const modelDirectory = new URL('../tree/l4/fabric/', import.meta.url);
 function loadModule(name) {

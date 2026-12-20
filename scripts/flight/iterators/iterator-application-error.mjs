@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { runEverystate, checkedLog, drained, temporalCheck, completed, namedViolation } from '../../check-report.mjs';
+import { runEverystate, checkedLog, drained, temporalCheck, completed, namedViolation } from '../../../src/checker/check-report.mjs';
 import mutants from '../../../tree/l4/flight-wire/iterator-application-error.mutants.mjs';
 
 const [out, executable] = process.argv.slice(2);

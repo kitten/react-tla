@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
-import { traceCheck } from '../../model/trace-check.mjs';
-import { loadFlightNodeArtifacts, sha256 } from '../shared/node-artifacts.mjs';
+import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
+import { loadFlightNodeArtifacts, sha256 } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [target, artifactCheckout] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target) && artifactCheckout,

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkModuleAsync } from '../../../scripts/checker.mjs';
+import { checkModuleAsync } from '../../../src/checker/checker.mjs';
 import { fixtures } from './fixtures.mjs';
 import { projectPair } from './wire.mjs';
 import { observeJson, stageModelFiles, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';

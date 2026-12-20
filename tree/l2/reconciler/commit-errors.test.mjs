@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { observeJson, tlaHostTuple as tla, withScratch } from '../../../kit/host-replay.mjs';
-import { stateCounts } from '../../../scripts/check-report.mjs';
-import { checkModule } from '../../../scripts/checker.mjs';
-import { moduleIndex, moduleLibraries } from '../../../scripts/specs.mjs';
+import { stateCounts } from '../../../src/checker/check-report.mjs';
+import { checkModule } from '../../../src/checker/checker.mjs';
+import { moduleIndex, moduleLibraries } from '../../../src/checker/specs.mjs';
 
 const tree = fileURLToPath(new URL('../../', import.meta.url));
 const node = fileURLToPath(new URL('.', import.meta.url));

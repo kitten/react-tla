@@ -624,7 +624,7 @@ test('D3: documented --adapter recipe catches drop-replay-copy on npm react-reco
     const script = recipe.replaceAll('"$scratch/report.json"', JSON.stringify(outReport));
     mkdirSync(join(dir, 'node_modules/.bin'), { recursive: true });
     symlinkSync(fileURLToPath(new URL('../../', import.meta.url)), join(dir, 'node_modules/react-tla'));
-    symlinkSync('../react-tla/bin/react-tla.mjs', join(dir, 'node_modules/.bin/react-tla'));
+    symlinkSync('../react-tla/src/cli/react-tla.mjs', join(dir, 'node_modules/.bin/react-tla'));
     writeFileSync(join(dir, 'package.json'), '{"private":true}');
     const run = spawnSync('sh', ['-e'], {
       cwd: dir,

@@ -1,15 +1,15 @@
 import { checkCoverage } from '../acceptance/compatibility.mjs';
 import { packedSurface } from '../acceptance/surface.mjs';
-import { checkLinks } from '../reference/links.mjs';
+import { checkLinks } from '../../src/reference/verification/links.mjs';
 import { verifyModelCensus } from './census.mjs';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { checkerCommand, checkModule, checkModuleAsync } from '../checker.mjs';
+import { checkerCommand, checkModule, checkModuleAsync } from '../../src/checker/checker.mjs';
 import { headRevision, writeRevisionStamp } from '../pack-stamp.mjs';
-import { engine, everystatePackage, filesUnder, legacyPackage, moduleImports, moduleIndex, moduleLibraries, read } from '../specs.mjs';
+import { engine, everystatePackage, filesUnder, legacyPackage, moduleImports, moduleIndex, moduleLibraries, read } from '../../src/checker/specs.mjs';
 
 let root;
 const tree = () => join(root, 'tree');
@@ -127,7 +127,7 @@ test('removed checker overrides fail before checking', () => {
   for (const command of ['tlc', 'java -cp t.jar tlc2.TLC', 'java -jar t.jar', 'tla-ts']) {
     expect(() => checkerCommand('M.tla', 'M.cfg', 1, [], command)).toThrow(/everystate/);
   }
-  const result = spawnSync(process.execPath, ['--input-type=module', '-e', "import './scripts/specs.mjs'"], {
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', "import './src/checker/specs.mjs'"], {
     cwd: new URL('../../', import.meta.url), encoding: 'utf8', env: { ...process.env, REACT_TLA_ENGINE: 'legacy' },
   });
   expect(result.status).not.toBe(0);
@@ -224,21 +224,21 @@ test('loads the documented archive and semantic exports with the runtime depende
   expect(manifest.devDependencies).toMatchObject({react: '19.3.1', 'react-dom': '19.3.1'});
   expect(manifest.devDependencies.typescript).toBe('6.0.3');
   expect(manifest).not.toHaveProperty('main');
-  expect(manifest.bin).toEqual({ 'react-tla': './bin/react-tla.mjs' });
+  expect(manifest.bin).toEqual({ 'react-tla': './src/cli/react-tla.mjs' });
   expect(Array.isArray(manifest.files) && manifest.files.length > 0).toBe(true);
-  expect(manifest.files).toContain('bin/');
+  expect(manifest.files).toContain('src/');
   expect(manifest.files).toContain('skills/');
   expect(manifest.files).toContain('react-tla.sha');
   expect(manifest.files).toContain('conformance/*-index.md');
   expect(manifest.files).not.toContain('conformance/reports/');
   expect(manifest.files.some(entry => entry.startsWith('docs/'))).toBe(false);
   expect(manifest.exports).toMatchObject({
-    '.': { types: './public/api.d.ts', default: './public/api.mjs' },
-    './checker': { types: './scripts/checker.d.ts', default: './scripts/checker.mjs' },
-    './specs': { types: './scripts/specs.d.ts', default: './scripts/specs.mjs' },
-    './mutants': { types: './scripts/check-report.d.ts', default: './scripts/check-report.mjs' },
-    './public-contracts': { types: './public/public-contracts.d.ts', default: './public/public-contracts.mjs' },
-    './explain': { types: './scripts/reference/explain.d.ts', default: './scripts/reference/explain.mjs' },
+    '.': { types: './src/api.d.ts', default: './src/api.mjs' },
+    './checker': { types: './src/checker/checker.d.ts', default: './src/checker/checker.mjs' },
+    './specs': { types: './src/checker/specs.d.ts', default: './src/checker/specs.mjs' },
+    './mutants': { types: './src/checker/check-report.d.ts', default: './src/checker/check-report.mjs' },
+    './public-contracts': { types: './src/contracts/public-contracts.d.ts', default: './src/contracts/public-contracts.mjs' },
+    './explain': { types: './src/reference/lookup/explain.d.ts', default: './src/reference/lookup/explain.mjs' },
     './host-replay': { types: './kit/host-replay.d.ts', default: './kit/host-replay.mjs' },
     './gate': { types: './kit/reporting/allowed.d.ts', default: './kit/reporting/allowed.mjs' },
     './run': { types: './kit/replay/run.d.ts', default: './kit/replay/run.mjs' },
@@ -263,28 +263,23 @@ test('loads the documented archive and semantic exports with the runtime depende
   }
   symlinkSync(everystatePackage, join(pkg, 'node_modules/everystate'));
   symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts'));
-  for (const entry of ['bin', 'skills', 'public', 'react-tla.sha', 'react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
+  for (const entry of ['src', 'skills', 'public', 'react-tla.sha', 'react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
   const imports = new Map();
-  const aliases = new Map([['react-tla/public-contracts', 'library, tree']]);
-  for (const [, path, rest] of install.matchAll(/^\| \[([^\]]+\.mjs)\]\(.+?\) \| (.+) \|$/gm)) {
-    const [, rawNames, alias] = rest.match(/^(.+?)(?: \(also `([^`]+)`\))?$/);
-    const names = rawNames.replaceAll('`', '');
-    imports.set('react-tla/' + path, names);
-    if (alias) aliases.set(alias, names);
+  for (const [, path, names] of install.matchAll(/^\| \[(react-tla\/[\w-]+)\]\(.+?\) \| (.+) \|$/gm)) {
+    imports.set(path, names.replaceAll('`', ''));
   }
   expect([...imports.keys()]).toEqual([
-    'react-tla/scripts/checker.mjs', 'react-tla/scripts/specs.mjs',
-    'react-tla/scripts/check-report.mjs', 'react-tla/kit/host-replay.mjs',
-    'react-tla/kit/reporting/allowed.mjs', 'react-tla/kit/replay/run.mjs', 'react-tla/kit/reporting/report.mjs',
+    'react-tla/checker', 'react-tla/specs', 'react-tla/mutants', 'react-tla/host-replay',
+    'react-tla/gate', 'react-tla/run', 'react-tla/report',
   ]);
+  imports.set('react-tla/public-contracts', 'library, tree');
   for (const [, names, path] of guide.matchAll(/^import \{ (.+) \} from '(react-tla\/.+)'$/gm)) {
-    const documented = imports.get(path) ?? aliases.get(path);
+    const documented = imports.get(path);
     for (const name of names.split(', ')) expect(documented?.split(', '), path).toContain(name);
   }
   const input = [
     `import * as rootApi from 'react-tla'; for (const k of ['checkModule', 'consumerVerdict', 'checkPublicBoundary', 'auditPublicBoundary', 'proofLookup', 'replayWordTrace', 'captureReleaseTrace', 'sequentialQueueAdapterPath', 'positionsFor', 'replay', 'run', 'runReport']) if (!(k in rootApi)) throw new Error('react-tla:' + k);`,
     ...[...imports].map(([path, names], i) => `import * as p${i} from '${path}'; for (const k of ${JSON.stringify(names.split(', '))}) if (!(k in p${i})) throw new Error('${path}:' + k);`),
-    ...[...aliases].map(([path, names], i) => `import * as a${i} from '${path}'; for (const k of ${JSON.stringify(names.split(', '))}) if (!(k in a${i})) throw new Error('${path}:' + k);`),
     `import.meta.resolve('react-tla/adapter-protocol.schema.json');`,
     `import.meta.resolve('react-tla/contract-catalogue.json');`,
     `import.meta.resolve('react-tla/SKILL.md');`,
@@ -391,7 +386,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   mkdirSync(staged);
   for (const entry of [
     'package.json', 'LICENSE', 'README.md', 'AGENTS.md', 'react-tla.sha', 'react.sha', 'react-native.sha',
-    'bin', 'skills', 'public', 'llp', 'conformance', 'harness', 'kit', 'scripts', 'tree',
+    'src', 'skills', 'public', 'llp', 'conformance', 'harness', 'kit', 'scripts', 'tree',
   ]) {
     cpSync(join(repoRoot, entry), join(staged, entry), {
       recursive: true,
@@ -460,7 +455,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(stagedManifest.license).toBe('MIT');
   expect(tarEntries).toContain('package/LICENSE');
   expect(tarEntries).toContain('package/react-tla.sha');
-  expect(tarEntries).toContain('package/public/api.d.ts');
+  expect(tarEntries).toContain('package/src/api.d.ts');
   const packedStamp = spawnSync('tar', ['-xOf', tarball, 'package/react-tla.sha'], {
     encoding: 'utf8', timeout: 15_000,
   });
@@ -500,15 +495,15 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   }
   const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));
   if (typescript === '6.0.3') {
-    const { proofLookup } = await import(join(installedRoot, 'scripts/reference/explain.mjs'));
-    const { navigationFor } = await import(join(installedRoot, 'scripts/reference/navigation.mjs'));
-    const { modelCatalogue } = await import(join(installedRoot, 'scripts/model/assets.mjs'));
-    const { discover } = await import(join(installedRoot, 'scripts/reference/browse.mjs'));
+    const { proofLookup } = await import(join(installedRoot, 'src/reference/lookup/explain.mjs'));
+    const { navigationFor } = await import(join(installedRoot, 'src/reference/lookup/navigation.mjs'));
+    const { modelCatalogue } = await import(join(installedRoot, 'src/models/assets.mjs'));
+    const { discover } = await import(join(installedRoot, 'src/reference/lookup/browse.mjs'));
     const installedLookup = await proofLookup();
-    for (const {id, script} of JSON.parse(read(join(installedRoot, 'scripts/flight/cases.json'))).cases) {
+    for (const {id, script} of JSON.parse(read(join(installedRoot, 'src/flight/cases.json'))).cases) {
       if (id === 'pin-refresh') continue;
       const result = installedLookup(id).join('\n');
-      expect(result, id).toContain('Source checkout only · scripts/' + script);
+      expect(result, id).toContain('Source checkout only · ' + script);
       expect(result, id).toContain('Source checkout only · pnpm flight --describe ' + id);
     }
     expect(JSON.stringify(modelCatalogue())).not.toContain('docs/support/flight-collection-row-boundary/');
@@ -549,7 +544,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
         }
         assert.equal(listRulings().length, 314);
         const local = path => import(pathToFileURL(installed.resolve(path)));
-        const { compile } = await local('./scripts/model/generate.mjs');
+        const { compile } = await local('./src/models/run/generate.mjs');
         assert.throws(() => compile('let n = 0;', 'test.ts'), {message: ${JSON.stringify(message)}});
         await local('./scripts/check-store-consumer.mjs');
       `,
@@ -882,7 +877,7 @@ test('an unbundled architecture uses everystate WASM with libraries and fails cl
   ]) {
     writeFileSync(join(tree(), 'Count.cfg'), 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT ' + op);
     const run = spawnSync(process.execPath, ['--input-type=module', '-e', `
-      import { checkModule } from './scripts/checker.mjs';
+      import { checkModule } from './src/checker/checker.mjs';
       Object.defineProperty(process, 'arch', { value: 'unbundled' });
       const result = checkModule('Count.tla', 'Count.cfg', process.argv[1], 2, ['lib']);
       console.log(result.output);

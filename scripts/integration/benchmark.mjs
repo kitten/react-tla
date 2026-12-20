@@ -2,7 +2,7 @@ import { deepStrictEqual, equal, ok } from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { check } from 'everystate';
 import { buildIntegration, integrationExamples } from 'react-tla/integration';
-import { checkCombined, checkProduct } from '../../public/integration-obligations.mjs';
+import { checkCombined, checkProduct } from '../../src/integration/integration-obligations.mjs';
 import { nativeCheck } from './native.mjs';
 import { decision, reducedProduct } from './reduction.mjs';
 import { broadcast, fanout } from './workloads.mjs';

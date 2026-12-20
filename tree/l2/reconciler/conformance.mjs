@@ -3,7 +3,7 @@ import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/adapter/load-react.mjs';
 import { run } from '../../../kit/replay/run.mjs';
-import { checkModuleAsync } from '../../../scripts/checker.mjs';
+import { checkModuleAsync } from '../../../src/checker/checker.mjs';
 import { firstCheckerError, reachedTraceAcceptance, stageModelFiles, withScratch } from '../../../kit/host-replay.mjs';
 
 const mount = { op: 'mount', id: 1, context: 0, children: [['a', 'item'], ['b', 'item']] };

@@ -5,8 +5,8 @@ import { makeSuspenseTransitionsFixture } from '../../l1/suspense-transitions/dr
 import { classHost } from '../../../harness/adapter/class-host.mjs';
 import { captureOutcomes } from '../../../kit/capture-outcomes.mjs';
 import { modelTraceAccepted, tlaTraceValue as tla } from '../../../kit/host-replay.mjs';
-import { check } from '../../../scripts/model/model-check.mjs';
-import { assertPinnedReactHead } from '../../../scripts/model/check-observations.mjs';
+import { check } from '../../../src/models/engine/model-check.mjs';
+import { assertPinnedReactHead } from '../../../src/models/replay/check-observations.mjs';
 
 const [source, mode] = process.argv.slice(2);
 assert(['main', 'release'].includes(source));

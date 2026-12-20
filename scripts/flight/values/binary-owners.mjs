@@ -1,6 +1,6 @@
 // @ref LLP 0274#b5
 import assert from 'node:assert/strict';
-import { checkDemandTrace } from '../../check-report.mjs';
+import { checkDemandTrace } from '../../../src/checker/check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { openPinnedFlightNode, requireFlightNodeEntry } from '../shared/node-artifacts.mjs';
+import { openPinnedFlightNode, requireFlightNodeEntry } from '../../../src/flight/shared/node-artifacts.mjs';
 
 const [artifacts, checker, childKind] = process.argv.slice(2);
 assert(artifacts && checker, 'usage: pnpm flight binary-owners --mode production -- <local .react dir> <native-everystate>');

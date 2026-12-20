@@ -1,7 +1,7 @@
-import type { CheckModuleResult } from '../scripts/checker.js';
+import type { CheckModuleResult } from '../src/checker/checker.js';
 import type { CaptureRequirements } from './release-capture.js';
 import type { TraceCodec, TraceValuesOptions } from './trace-tags.js';
-import type { ConsumerClaim, ConsumerPropertySpec, ConsumerVerdictResult, StateCounts } from '../scripts/check-report.js';
+import type { ConsumerClaim, ConsumerPropertySpec, ConsumerVerdictResult, StateCounts } from '../src/checker/check-report.js';
 
 export type TraceOrigin = 'captured in this process' | 'supplied by caller';
 

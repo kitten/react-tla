@@ -1,6 +1,6 @@
 import { check, TlaError } from 'everystate';
-import { complete, identity } from '../../public/integration-evidence.mjs';
-import { checkProduct, combinedInput, witnesses } from '../../public/integration-obligations.mjs';
+import { complete, identity } from '../../src/integration/integration-evidence.mjs';
+import { checkProduct, combinedInput, witnesses } from '../../src/integration/integration-obligations.mjs';
 
 // See LLP 0482. Only consume a fresh buildIntegration result. The assumption
 // probes, premise checks and original configuration all precede this step.
