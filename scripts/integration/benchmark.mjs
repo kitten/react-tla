@@ -5,7 +5,8 @@ import { buildIntegration, integrationExamples } from 'react-tla/integration';
 import { checkDefault, checkProduct } from '../../public/integration-obligations.mjs';
 import { nativeCheck } from './native.mjs';
 import { decision, reducedProduct } from './reduction.mjs';
-import { fanout } from './workloads.mjs';
+import { broadcast, fanout } from './workloads.mjs';
+import { seamProduct } from './seam.mjs';
 
 function measure(product, run, engine) {
   const searches = [];
@@ -30,7 +31,11 @@ function standard(product, execute) {
   ok(!report.evidence.config.includes('VIEW '));
   return { mode: 'default', decision: decision(report) };
 }
-for (const [name, request] of Object.entries({ ...integrationExamples(), fanout: fanout() })) {
+for (const [name, request] of Object.entries({
+  ...integrationExamples(),
+  fanout: fanout(),
+  broadcast: broadcast(6),
+})) {
   const product = buildIntegration(request);
   console.log(
     JSON.stringify({
@@ -51,17 +56,35 @@ for (const [name, request] of Object.entries({ ...integrationExamples(), fanout:
       direct,
       default: standard,
       ...(product.runs.length && { batch }),
-      view: reducedProduct,
+      ...(name === 'broadcast' ? {} : { view: reducedProduct }),
+      seam: seamProduct,
     })) {
       const { outcome, searches, ms } = measure(product, run, engine);
       const { mode, decision: verdict } = outcome;
-      equal(mode, path, outcome.reason);
+      const fallback = path === 'seam' && ['gestureFlight', 'preemption'].includes(name);
+      equal(mode, fallback ? 'oracle' : path, outcome.reason);
       equal(verdict.pass, true);
       oracle ??= verdict;
       deepStrictEqual(verdict, oracle);
-      equal(searches.length, path === 'direct' ? 1 + product.runs.length : 1);
+      equal(
+        searches.length,
+        path === 'direct'
+          ? 1 + product.runs.length
+          : mode === 'seam'
+            ? Object.keys(product.profiles).length
+            : 1,
+      );
       comparison[path] ??= searches;
       deepStrictEqual(searches, comparison[path]);
+      if (path === 'seam') {
+        const { participants, locations, transitions, reason } = outcome;
+        const metrics = { participants, locations, transitions, reason };
+        comparison.metrics ??= metrics;
+        deepStrictEqual(metrics, comparison.metrics);
+        if (!fallback) ok(locations < comparison.direct[0].distinct);
+        console.log(JSON.stringify({ name, runtime, path, mode, ms: +ms.toFixed(2), ...metrics }));
+        continue;
+      }
       const sum = field => searches.reduce((n, s) => n + s[field], 0);
       console.log(
         JSON.stringify({
@@ -78,7 +101,7 @@ for (const [name, request] of Object.entries({ ...integrationExamples(), fanout:
       );
     }
   }
-  ok(comparison.view[0].distinct <= comparison.direct[0].distinct);
+  if (comparison.view) ok(comparison.view[0].distinct <= comparison.direct[0].distinct);
   deepStrictEqual(comparison.default[0], comparison.direct[0]);
   if (name === 'fanout') {
     equal(product.runs.length, 6);

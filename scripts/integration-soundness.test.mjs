@@ -335,7 +335,7 @@ test('Flight can reach its event budget before end, even with a separate live la
   ).toBe('9');
   x.models.F = 'FlightServerContract';
   expect(checkIntegration(x).pass).toBe(true);
-});
+}, 30000);
 
 test('disjunction reachability gives no credit for an unvisited branch', () => {
   const x = paired();

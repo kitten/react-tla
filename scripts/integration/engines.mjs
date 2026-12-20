@@ -3,6 +3,7 @@ import { deepStrictEqual, ok } from 'node:assert/strict';
 import * as engine from 'everystate';
 import * as products from '../../public/integration-obligations.mjs';
 import { decision, reducedProduct } from './reduction.mjs';
+import { seamProduct } from './seam.mjs';
 import { hasNative, nativeCheck } from './native.mjs';
 
 vi.mock('everystate', async original => ({ ...(await original()) }));
@@ -18,8 +19,23 @@ let mirror, compare, parityError;
 let count = 0,
   defaults = 0,
   combined = 0,
+  seams = 0,
+  oracleRuns = 0,
   accepted = 0,
   fallback = 0;
+
+export function compareSeam(
+  product,
+  oracle = products.checkProduct(product, engine.check),
+  execute,
+) {
+  const seam = seamProduct(product, execute);
+  deepStrictEqual(seam.decision, decision(oracle));
+  if (seam.mode === 'seam') seams++;
+  else oracleRuns++;
+  return seam;
+}
+
 beforeAll(() => {
   if (hasNative) {
     const check = engine.check;
@@ -69,6 +85,7 @@ beforeAll(() => {
       deepStrictEqual(actual, oracle);
     }
     defaults++;
+    compareSeam(product, oracle);
     const other = reducedProduct(product);
     deepStrictEqual(other.decision, decision(oracle));
     if (other.mode === 'view') accepted++;
@@ -104,4 +121,6 @@ afterAll(() => {
     );
   if (accepted + fallback)
     console.log('Direct agreement for ' + accepted + ' views and ' + fallback + ' fallbacks');
+  if (seams + oracleRuns)
+    console.log('Seam agreement for ' + seams + ' JS products and ' + oracleRuns + ' fallbacks');
 });

@@ -400,8 +400,9 @@ claim for behaviors the caller omitted.
 ## Comparing smaller searches in the checkout
 
 The checkout compares the public default against a direct reference and
-two internal variants on the same built product. The internal variants
-isolate the cost of combining the checks and adding a view.
+internal variants on the same built product. The first two measurements
+isolate the cost of combining the checks and adding a view. A separate
+experiment below composes smaller participant graphs in JavaScript.
 
 1. Put handoff and budget checks into the main configuration. Their
    specification and constants must be identical. Global deadlock detection
@@ -479,3 +480,93 @@ generates 53,067. Most of the saving here comes from avoiding repeated
 searches. The view helps when multiple steps reach identical model and
 caller state. It cannot shrink the underlying product of independent
 model variables or eliminate required history distinctions.
+
+## Composing participant graphs in the checkout
+
+The internal comparison in `scripts/integration/seam.mjs` starts with
+the same freshly built product. Invalid assumptions, including nested
+instance bindings, stop the build. A claim already assumed by a premise
+goes to the public checker. There is no public switch for this experiment.
+
+A participant's **seam** consists of the values the caller observes and
+the choices it can make on each named step. For example, two selectors
+can both have pending work while only one can select the sync class.
+Merging on the pending bit alone can hide a blocked handoff.
+
+1. Ask Everystate to explore each configured participant with its own
+   initial and next predicates and the local part of each step. A local
+   initial restriction can also be applied here. Dropping the other
+   participants and the caller's guards admits extra paths. Check the
+   participant's original invariants, action and temporal properties,
+   specification and requested local enabledness on this larger graph.
+   An idle action covers steps taken by others. A private violation may
+   be impossible jointly, so only a complete success can be used.
+2. Export full local state and observed values in one record. Toggle a
+   bit on every transition to retain self edges in the projected graph.
+   Pair the two copies of each state by reversible idle edges. Check the
+   distinct count, the two copies' observations and both copies of every
+   labelled edge. The export must faithfully enumerate the checker graph.
+3. Group states by observed values. Split groups until every member has
+   the same set of triples of step name, actual movement and destination
+   group. A change to hidden state can count as movement even when the
+   destination group stays the same. This strong bisimulation lets any
+   representative realize each outgoing choice. A path lifts one step at
+   a time starting from a concrete initial member.
+4. Visit only reachable combinations of groups, caller variables and
+   ordered history positions. At a shared step, index each receiver's
+   outcomes by the output values already chosen by earlier participants.
+   Keep all matches, including different deliveries with the same key.
+   Check bindings on every outcome. Credit steps and branches only for
+   qualifying movement. Update history before deduplicating destinations.
+   A terminal stutter preserves the recorder.
+
+Local expressions run in TLA+. The caller language covers Boolean and
+safe integer operations, membership in explicit sets or integer ranges,
+and equality of supported observations, including flat sets of model
+values. Cross-participant `where` accepts conjunctions of equalities
+between primed local outputs. Both `gestureFlight` and `preemption`
+use another participant's output inside an `advance` expression, so
+they take the ordinary checker path before extracting any graph.
+
+Availability, budget stops and global deadlock are separate checks.
+For each eventual response the comparison requires one fixed weakly or
+strongly fair step with a moving outcome available in **every** pending,
+unsettled location. Every outcome of that step must settle the request.
+Other steps must settle it or keep it pending. Hence a path that waits
+forever would continuously enable the fair step and never take it.
+More general progress arguments and joint temporal formulas go to
+Everystate.
+
+The comparison assumes trusted deterministic models and caller expressions.
+It relies on the generated module layout, lexical ownership of names,
+single-line expression ranges and the checker's printed observations.
+Unsupported inputs, incomplete exports, failed checks, missing occurrences
+and inconclusive progress all return to the public checker, including its
+separate direct rerun for diagnostics. Only that rerun supplies traces.
+The comparison checks the full decision, including premises, ordered
+history labels, individual obligations and diagnostic traces, against a
+separate direct search. A successful comparison is bounded by the same
+configuration and declared observations as the original request.
+
+The larger example broadcasts to six `LaneSelection` instances with one
+sync class and two deferred classes each. All queues must be empty before
+a broadcast. They must agree on urgency, so there is one sync outcome
+and up to 64 deferred combinations. Each receiver drains independently.
+The caller checks single-item queues, both branches, complete drainage
+and a deferred broadcast followed by receipt A and then a sync broadcast
+on one history.
+
+| Caller | Local states → observation groups → refined groups | Direct distinct per search | Joint locations | Joint transitions |
+|---|---|---:|---:|---:|
+| streamTasks | Scheduler 24 → 2 → 6, Fizz 53 → 13 → 26 | 1,554 | 136 | 233 |
+| fanout | Same pair plus three selectors each 4 → 2 → 2 | 20,775 | 962 | 2,776 |
+| broadcast | Six selectors each 32 → 10 → 12 | 232,810 | 414 | 1,272 |
+
+Local counts exclude the duplicate bit. Joint locations exclude the
+local searches and the last occurrence labels. The benchmark times
+include graph extraction and refinement. Refinement scans all local
+edges and sorts each state's distinct choices on every split pass.
+Indexed lookup avoids enumerating rejected pairs. Matching outcomes
+and reachable joint locations can still grow exponentially. The
+comparison returns to Everystate above 100,000 locations or 1,000,000
+joint transitions. These limits do not bound local graph extraction.

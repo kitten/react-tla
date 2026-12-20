@@ -23,3 +23,34 @@ export function fanout() {
     'F!Successful(F_stream) /\\ A_pending = {} /\\ B_pending = {} /\\ C_pending = {}';
   return request;
 }
+export function broadcast(n = 5) {
+  const ids = 'ABCDEF'.slice(0, n).split('');
+  const every = fn => ids.map(fn).join(' /\\ ');
+  const urgent = id => '(' + id + '_Sync \\in ' + id + "_pending')";
+  const x = {
+    models: {},
+    steps: {
+      Broadcast: {
+        when: every(i => i + '_pending = {}'),
+        advance: {},
+        where: ids
+          .slice(1)
+          .map(i => urgent('A') + ' = ' + urgent(i))
+          .join(' /\\ '),
+        branches: { Urgent: urgent('A'), Deferred: '~' + urgent('A') },
+      },
+    },
+    invariants: { Single: every(i => 'Cardinality(' + i + '_pending) <= 1') },
+    covers: { Drained: every(i => i + '_pending = {} /\\ ' + i + '_selected # {}') },
+    sameHistory: { Again: ['branch:Broadcast:Deferred', 'step:TakeA', 'branch:Broadcast:Urgent'] },
+  };
+  for (const id of ids) {
+    x.models[id] = 'LaneSelection';
+    x.steps.Broadcast.advance[id] = '\\E c \\in ' + id + '!Classes : ' + id + '!Request(c)';
+    x.steps['Take' + id] = {
+      when: id + '_pending # {}',
+      advance: { [id]: id + '!Select(' + id + '_pending, {})' },
+    };
+  }
+  return x;
+}

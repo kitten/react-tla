@@ -1,4 +1,4 @@
-import './integration/engines.mjs';
+import { compareSeam } from './integration/engines.mjs';
 import { createHash } from 'node:crypto';
 import { check } from 'everystate';
 import { expect, test } from 'vitest';
@@ -30,6 +30,7 @@ function delivery() {
 
 const hash = text => createHash('sha256').update(text).digest('hex');
 function measured(product, first = check) {
+  compareSeam(product);
   const configs = [];
   const report = checkDefault(product, input => {
     configs.push(input.config);
@@ -82,11 +83,14 @@ test('a completed combined search cannot discharge a binding assumed by its own 
   });
 });
 
-test.each(['strategy', 'reduction', 'view'])('the public request rejects a %s selector', key => {
-  expect(() => checkIntegration({ ...delivery(), [key]: true })).toThrow(
-    /Unknown integration field/,
-  );
-});
+test.each(['strategy', 'reduction', 'view', 'engine'])(
+  'the public request rejects a %s selector',
+  key => {
+    expect(() => checkIntegration({ ...delivery(), [key]: true })).toThrow(
+      /Unknown integration field/,
+    );
+  },
+);
 
 test.each([
   'Len(JointMarks) > 0',
