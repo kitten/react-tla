@@ -46,6 +46,35 @@ property on the same line as the INV id. Add `@invariant INV-...` to the
 property's comment alongside the LLP rule reference. Update prose and checked
 properties together.
 
+## Editing an LLP
+
+In an explainer, lead with the behaviour, the conditions under which it
+holds and what the observer can see. In a guide, put prerequisites before
+the command and the expected result beside it. Keep examples that show
+where a rule applies or why an exception matters.
+
+Name the actor and the action. Replace introductions, repeated summaries
+and vague assurances with the claim itself. Split a dense paragraph where
+it moves from a premise to an argument or from a result to its limits.
+Use lists for parallel cases. Cut repetition only when the claims have
+the same scope. Leave clear prose alone.
+
+Keep the force of each claim. “May” and “must”, “some” and “all”, and
+“enabled” and “eventually taken” are different. Preserve quantifiers,
+negation, action order, fairness assumptions and the direction of each
+implication. Keep the bounds, build, host and observation point with the
+result. Limit replay claims to the traces observed. A finite check alone
+cannot establish an unbounded claim. Keep source arguments, checked
+results and rulings distinct.
+
+Compare the edit with the original. Preserve formulas and symbols verbatim,
+identifiers, paths, commands, quoted evidence, citations and ruling IDs.
+Keep behaviour labels, property pairings, `prose-only` markers, `@ref`
+targets and explicit anchors intact. Check incoming links before reflowing
+line-cited passages or changing headings. Preserve every referenced anchor.
+If a cut might change the meaning, keep the passage and flag it for review
+outside the LLP.
+
 ## Verification
 
 Run `pnpm check llp-refs` for numbered targets, anchors and evidence
