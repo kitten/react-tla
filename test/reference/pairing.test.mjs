@@ -295,8 +295,8 @@ test('coverage offers only the checks linked from the gap and keeps the scope vi
   expect(lookup('useDebugValue')).toContain('  Gap  pnpm exec react-tla explain G38');
   expect(replays('G38')).toEqual(['Replay  pnpm check --only l0/hook-dispatch/DebugValue.cfg']);
   expect(replays('G5')).toEqual([]);
-  expect(replays('G43')).toContain("Replay  pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs -t 'compiler plugin'");
-  expect(replays('G76')).toContain('Replay  pnpm exec vitest run tree/l3/hydration-entry/entry.test.mjs');
+  expect(replays('G43')).toContain("Replay  Source checkout only · pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs -t 'compiler plugin'");
+  expect(replays('G76')).toContain('Replay  Source checkout only · pnpm exec vitest run tree/l3/hydration-entry/entry.test.mjs');
   expect(replays('G168')).toContain("Replay  Source checkout only · pnpm exec vitest run conformance/flight/cases/residuals/check.test.mjs -t 'flight residual date'");
   expect(replays('G170').filter(line => line.includes('vitest run'))).toHaveLength(4);
 });
@@ -435,11 +435,26 @@ test('a focused control without manual configs leaves the LLP recipe as the fall
     const explain = await proofLookup();
     const result = explain('OrderedSequence#OrdinalPrefix');
     expect(result).toContain('    Recipe  see LLP Verification and completion');
-    expect(result.join('\n')).not.toContain('Launcher  pnpm exec sh scripts/model/controls/check-ordered-sequence.sh');
+    expect(result.join('\n')).not.toContain('pnpm exec sh scripts/model/controls/check-ordered-sequence.sh');
     expect(explain('ScheduleReductionContract#LocalDiamond').join('\n'))
-      .toContain('Launcher  pnpm exec sh scripts/model/controls/check-schedule-reduction.sh');
+      .toContain('Launcher  Source checkout only · pnpm exec sh scripts/model/controls/check-schedule-reduction.sh');
   } finally {
     readFile.mockRestore();
+  }
+});
+
+test('installed lookup marks checkout paths in control summaries and ruling excerpts', () => {
+  const path = 'scripts/model/controls/check-schedule-reduction.sh';
+  const summary = '  Focused shell controls for LocalDiamond  gate, history, wrong-local  ';
+  expect(lookup('ScheduleReductionContract#LocalDiamond')).toContain(summary + 'Source checkout only · ' + path);
+  expect(workspaceLookup('ScheduleReductionContract#LocalDiamond')).toContain(summary + path);
+  for (const [key, file] of [
+    ['R-408', 'conformance/observations/store-seal/dom-witnesses.mjs'],
+    ['R-101', 'conformance/flight/cases/object-streams/empty-owned-view.mjs'],
+    ['R-357', 'test/consumer/consumer-observations.test.mjs'],
+  ]) {
+    expect(lookup(key).find(line => line.includes(file))).toContain('Source checkout only · ');
+    expect(workspaceLookup(key).find(line => line.includes(file))).not.toContain('Source checkout only · ');
   }
 });
 
@@ -449,11 +464,12 @@ test('explain follows the focused zero profiles to their own shell recipes', asy
     ['OrderedSequenceAdapter#AdapterGrants', 'ordered-sequence', '0102'],
     ['ScheduleReductionContract#LocalDiamond', 'schedule-reduction', '0105'],
   ]) {
-    const result = lookup(key);
+    const result = workspaceLookup(key);
     const routes = result.filter(line => line.startsWith('    Launcher  '));
     expect(routes).toHaveLength(1);
     const [, command, location] = routes[0].trim().split('  ');
     expect(command).toBe(`pnpm exec sh scripts/model/controls/check-${name}.sh "$report_dir"`);
+    expect(lookup(key)).toContain('    Launcher  Source checkout only · ' + command + '  ' + location);
     expect(location.startsWith('llp/' + owner + '-')).toBe(true);
     const [file, line] = location.split(':');
     expect(read(file).split('\n')[line - 1]).toBe(command);

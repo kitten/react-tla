@@ -679,6 +679,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     ['ExternalStoreContract#PublicRead', 'public/contracts/ExternalStoreContract.tla#PublicRead'],
     ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],
     ['FlightCollectionRowBoundary#Publication', 'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#Publication'],
+    ['ScheduleReductionContract#LocalDiamond', 'Source checkout only · scripts/model/controls/check-schedule-reduction.sh'],
     ['R-001', 'Ruling  R-001'],
     ['R-167', 'Category  MODEL-CORRECTION'],
     ['R-414', 'Category  CALLER-CONTRACT-BREACH'],

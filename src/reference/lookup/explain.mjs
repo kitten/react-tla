@@ -1430,9 +1430,16 @@ export async function proofLookup(options = {}) {
       /^(?:Category|Contract source tag|  Non-DOCUMENTED provenance|  Source tag)  /.test(line));
     const output = provenance < 0 ? result : result.toSpliced(provenance + 1, 0, provenanceNote);
     if (options.workspace) return output;
-    // The Flight launcher and its repository scripts are checkout recipes.
-    return output.map(line => line.replace(/\bpnpm (?:flight\b|exec vitest run conformance\/flight\/)/g,
-      'Source checkout only · $&'));
+    return output.map(line => {
+      // Keep commands intact, including those quoted in ruling excerpts.
+      if (/\[source checkout\]|Source checkout only/.test(line)) return line;
+      if (/conformance\/(?:observations|fabric|flight\/cases)\/|\.test\.mjs\b/.test(line) &&
+          !line.includes('pnpm exec vitest run ')) {
+        return line.replace(/^(\s*)/, '$1Source checkout only · ');
+      }
+      return line.replace(/\bpnpm (?:flight\b|exec vitest run\b)|\b(?:pnpm exec sh )?scripts\/model\/controls\/[\w-]+\.sh\b/g,
+        'Source checkout only · $&');
+    });
   }
 
   const checkProof = checkProofIndex(docs, { validateFixtures: true });
