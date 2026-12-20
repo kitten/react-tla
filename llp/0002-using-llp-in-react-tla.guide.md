@@ -155,7 +155,7 @@ new hashes.
 
 ## Install the checker
 
-[Install the tarball and peers](../README.md#install-as-a-package-dependency).
+[Install `react-tla` and its peers from npm](../README.md#install-as-a-package-dependency).
 The checker resolves everystate from its own dependencies. Keep the
 lockfile and record the installed revision.
 
@@ -926,7 +926,7 @@ pnpm check conformance --strict --mode both --host both > "$report" || code=$?
 
 Grade in the consumer project. Set `inventory` to the absolute path of
 `conformance/reports` from the trusted checkout matching the installed
-revision, or a copy of that directory. The tarball omits these reports.
+revision, or a copy of that directory. The package omits these reports.
 
 The third argument to [evaluateGate](../kit/reporting/allowed.mjs) is an ordered
 inventory you trust. Here it comes from the four committed reports.
@@ -1719,11 +1719,9 @@ checking (a different React version is never treated as a match, adapter protoco
 terminal `drained` row enforcement, `pristineConfig` verification, and
 `consumerVerdict` grading.
 
-Omit `reactTlaRevision` for a clean Git checkout or a package whose
-`react-tla.sha` is the 40-character commit.
-Outside a checkout a valid `gitHead` takes precedence over the stamp.
-Uncomment the option below only when the install does not identify a
-commit, and set it to the original 40-character lowercase Git SHA.
+Outside a checkout a valid `gitHead` takes precedence over `react-tla.sha`.
+Uncomment the option below only if `reactTlaRevision()` returns `null`.
+Use the [matching release's full commit](../README.md#pin-the-proofs) in lowercase hex.
 Replay rejects dirty checkouts and mismatched revisions.
 
 This fragment reuses the model and configurations above. Supply your own
@@ -1745,7 +1743,7 @@ const result = replayWordTrace({
   modules: { 'SuspenseContract.tla': contract },
   checkModule,
   reactVersion: loadedReactVersion,
-  // reactTlaRevision: packedCommit,
+  // reactTlaRevision: releaseCommit,
 })
 ```
 
@@ -1795,7 +1793,7 @@ with `react-tla/contracts/*.tla`, `react-tla/environments/*.tla`, and
 `react-tla/tree/*`. Its `files` allow-list ships `react-tla.sha`, `src/`, `examples/`, `skills/`, `public/`,
 `llp/`, citation indexes, bound evidence, and runtime helpers without
 workspace reports and internal notes. `evaluateGate` and
-`react-tla explain` both run from a `files`-filtered tarball install. Other
+`react-tla explain` both run from the installed package. Other
 helpers, engine installation paths and generated files remain internal. The
 [contract boundary](../src/contracts/public-contracts.mjs)
 limits which TLA operators a library can assume.
@@ -1861,10 +1859,9 @@ the package manager's dependency directory. Use an independent copy
 when checking for local edits. Run the selector example to verify
 platform support.
 
-Use the [installed source tree](../README.md#pin-the-proofs) for examples
-with relative JavaScript imports, and for
-CLI and adapter sessions. It retains the links and installs the kit and
-harness dependencies. For historical evidence use the recorded checkout,
+Run the CLI and adapter sessions from the consumer project. Examples that
+use workspace scripts require a [source checkout](../README.md#pin-the-proofs).
+For historical evidence use the recorded checkout,
 React pin and invocation even if a similar launcher exists today.
 [LLP 0094](0094-flight-ordered-terminal.explainer.md#verification-and-completion)
 separates a current model check, an archived pin replay and a release run.

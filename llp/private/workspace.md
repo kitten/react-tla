@@ -60,6 +60,27 @@ runtime sources, revision stamps, numbered LLPs and conformance evidence.
 Exclude workspace modules, generated trace directories, checkout tools,
 maintainer guides and tests.
 
+### Test a staged archive
+
+From the source checkout, pack committed `HEAD` in a temporary directory.
+The helper writes the revision stamp and transient version there. Packing
+the checkout directly fails because its manifest omits `version`.
+
+```sh
+(
+  set -eu
+  unset NODE_PATH
+  tarball=$(pnpm exec node scripts/package/staged-pack.mjs)
+  consumer=$(mktemp -d)
+  printf 'Tarball %s\nConsumer %s\n' "$tarball" "$consumer"
+  cd "$consumer"
+  pnpm init
+  pnpm add -D react-tla@file:"$tarball" react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
+  ./node_modules/.bin/react-tla --help
+  cat node_modules/react-tla/react-tla.sha node_modules/react-tla/react.sha
+)
+```
+
 ## Build React
 
 Run `pnpm build react` with Corepack and Java available. The script fetches

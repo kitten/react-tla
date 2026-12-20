@@ -7,24 +7,26 @@ description: "Look up bounded React proofs and rulings, explain edge cases, run 
 
 Describe a passing model check as **checked at bounds**. Name the property, configuration, inputs, observation point, premises and exclusions. Distinguish recorded evidence, a fresh check and a replay on a specific runtime.
 
-## Install a staged tarball
+## Install from npm
 
-Use Node 22+ in a project with a package manifest. Substitute the absolute path to the supplied archive. Use a separate project if your React versions differ.
+Use Node 22+ in a project with a package manifest. Omit peers already installed at compatible versions. Use a separate project if your app needs different versions.
 
 ```sh
-pnpm add react-tla@file:/path/to/react-tla.tgz react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
+pnpm add -D react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
 ```
 
-For webpack Node Flight replay, also run `pnpm add react-server-dom-webpack@19.3.1`.
+For webpack Node Flight replay or `compare-flight`, also run `pnpm add -D react-server-dom-webpack@19.3.1`.
 
 Run commands from the consumer project. If `react-tla` isn't on your `PATH`, use `./node_modules/.bin/react-tla`. In CLI output and linked guides, drop package manager prefixes before `react-tla` and `node`. Keep settings like `NODE_ENV=production`. Translate a workspace `check --only <selector>` to `react-tla check --only <selector>`.
 
 ```sh
 react-tla --help
-cat node_modules/react-tla/react-tla.sha node_modules/react-tla/react.sha
+node -p "require('react-tla/package.json').version"
+node --input-type=module -e "import { reactTlaRevision } from 'react-tla'; console.log(reactTlaRevision())"
+cat node_modules/react-tla/react.sha
 ```
 
-Record both commits, package then React source pin. Supply `reactTlaRevision` to replay only if the package revision is unknown. TypeScript is required for model generation, including `check --only`. A skills approval notice does not block reading the skill at the path printed by `--help`.
+Record the package version, package commit and React source pin. If the commit is `null`, [find the matching release](../../README.md#pin-the-proofs) and pass its full commit as `reactTlaRevision` to replay. TypeScript is required for model generation, including `check --only`. A skills approval notice does not block reading the skill at the path printed by `--help`.
 
 Resolve shipped `llp/`, `tree/` and evidence paths under `node_modules/react-tla/`. The [LLP index](../../README.md#llp-index) links the specifications and guides. Follow checkout-only citations in the source at the cited revision.
 

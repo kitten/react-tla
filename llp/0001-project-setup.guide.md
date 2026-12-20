@@ -11,7 +11,7 @@ Set up the checker, React builds and adapter entry points.
 ## Reading source evidence
 
 A link labelled **source checkout** identifies a file relative to the
-react-tla revision stamped in `react-tla.sha`. A citation to an earlier
+[installed revision](../README.md#pin-the-proofs). A citation to an earlier
 revision belongs to that revision. Source tests, instrumented builds and
 raw reports require that checkout. For installed results, start with the
 [verification summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin)
@@ -41,7 +41,7 @@ different schedule. The committed snapshots use these same keys.
 
 ## Installed dependencies
 
-The root [manifest](../package.json) controls a tarball install. The nested
+The root [manifest](../package.json) declares the package dependencies. The nested
 [harness](../harness/package.json) and [kit](../kit/package.json) manifests
 also serve as metadata. pnpm installs their separate dependency sets when
 developing in the workspace. The [inventory](dependency-audit.tsv) gives
@@ -51,7 +51,7 @@ the section for each direct pin.
 | --- | --- |
 | Check models and replay traces | `everystate` supplies native and WebAssembly execution. Both paths must be available on a clean install. |
 | Verify generated inputs and compile changed TypeScript controls | `typescript` supplies the compiler API. `tla-ts` parses the generated module and configuration. Even a selected check verifies generated sources. The specs API also exports the generator directory. |
-| Capture and replay events | The harness imports `2g`, the kit imports `2g/api`, and both resolve through the root in the tarball. |
+| Capture and replay events | The harness imports `2g` and the kit imports `2g/api`. Both resolve through the installed package root. |
 | Capture the reference release | `react`, `react-reconciler` and `scheduler` supply a version-checked renderer with a mock scheduler. `react-dom` supplies DOM and server entry points. `jsdom` supplies the document. |
 
 React and React DOM are required peers at exactly 19.3.1. This lets the

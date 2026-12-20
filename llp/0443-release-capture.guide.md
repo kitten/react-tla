@@ -180,7 +180,7 @@ microtask checkpoint promises future quiescence. See
 ## Verification
 
 Run `node node_modules/react-tla/kit/capture-fixtures.mjs release`
-from a packed consumer. From a checkout with the pin built, run
+from the consumer project. From a checkout with the pin built, run
 `pnpm exec vitest run kit/release-capture.test.mjs`. The tests cover
 the pin and React 19.3.1. Only release traces can receive the verified
 origin through the release word grader.

@@ -14,23 +14,25 @@ minimize and triage discrepancies by hand rather than auto-filing upstream.
 
 ## Install as a package dependency
 
-Use Node 22+ in a project with a package manifest. Install the supplied
-tarball and its required peers. If `react-tla` isn't on your `PATH`, use
-`./node_modules/.bin/react-tla` for the commands below.
+Use Node 22+ and install `react-tla` from npm. Omit any peers your project
+already supplies at compatible versions. Use a separate project if your
+application needs different versions.
 
 ```sh
-pnpm add react-tla@file:/path/to/react-tla.tgz react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
+pnpm add -D react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
+```
+
+For webpack Node Flight replay or `compare-flight`, also run
+`pnpm add -D react-server-dom-webpack@19.3.1`. A live pin comparison needs
+[matching build artifacts](#find-a-proof). Model generation, including
+`check --only`, requires the [TypeScript peer](llp/0001-project-setup.guide.md#installed-dependencies).
+
+If `react-tla` isn't on your `PATH`, use `./node_modules/.bin/react-tla`.
+
+```sh
 react-tla find
 react-tla explain useState --walk
 ```
-
-Use a separate project if your application needs different React versions.
-Model generation, including a selected `check --only`, uses the TypeScript
-compiler. For webpack Node Flight replay or `compare-flight`, also run
-`pnpm add react-server-dom-webpack@19.3.1`. A live pin comparison needs
-[matching build artifacts](#find-a-proof). See
-[installed dependencies](llp/0001-project-setup.guide.md#installed-dependencies)
-and [testing a staged archive](#test-a-staged-archive).
 
 > **First publication can be stale.** Two `useSyncExternalStore` readers
 > can agree on an old snapshot when a synchronous store write occurs
@@ -63,19 +65,19 @@ Use the conformance verdict to assess your own run.
 
 ## Pin the proofs
 
-Record the full `react-tla` commit alongside the proof keys you rely on. The
-[React pin](react.sha) in that revision identifies the pinned React source;
-both revisions move independently. For source checkout work use the
+Record the installed version and full `react-tla` commit alongside your proof
+keys. The [React pin](react.sha) identifies a separate React source commit.
+If [`reactTlaRevision()`](llp/0002-using-llp-in-react-tla.guide.md#install-the-checker)
+returns `null`, find the installed version on [GitHub Releases](https://github.com/kitten/react-tla/releases)
+and pass its 40-character commit as `reactTlaRevision` to replay.
+
+For source checkout work use the
 `pnpm` version in [package.json](package.json) with the default isolated linker.
 [Everystate 0.4.13](llp/0478-checker-choice.explainer.md) runs the checks.
 Model checks through `checkModule`, including `replayStoreTrace`, use its
 native binary where supplied and WebAssembly otherwise. `replaySuspenseOutcomes`
 uses WebAssembly in a worker thread. The repository's Vitest runner
 requires Node 22.12+, 24 or 26+ within its supported lines.
-
-Trace replay reads the commit from a [package install](llp/0002-using-llp-in-react-tla.guide.md#install-the-checker)
-or from that staged stamp. Pass `reactTlaRevision` only when the install
-does not identify a commit.
 
 An installation supports lookup, ordinary model checks and release or
 adapter conformance for compatible leaves. For additional model inputs,
@@ -126,11 +128,11 @@ react-tla explain update-queue/eager-after-yield/release/production/mutation
 Use `key`, `identity` or `reconciliation` for mounted state, and `Key` for
 the Flow declaration. `pin-refresh` lists selected React pin and 19.3.1
 differences. `flight/pin-refresh` opens the specific Flight replay.
-To rerun that comparison from an installed project, supply a matching
-workspace's `.react` directory after `pnpm build react` and `pnpm build flight`:
+To rerun that comparison, [install the Flight dependency](#install-as-a-package-dependency)
+and supply a matching source checkout's `.react` directory after
+`pnpm build react` and `pnpm build flight` in that checkout.
 
 ```sh
-pnpm add react@19.3.1 react-dom@19.3.1 react-server-dom-webpack@19.3.1
 react-tla compare-flight /absolute/path/to/.react
 ```
 
@@ -461,34 +463,6 @@ Start with [Check a local change](llp/0001-project-setup.guide.md#check-a-local-
 [serial verification](llp/0001-project-setup.guide.md#serial-verification),
 [disagreement records](llp/0001-project-setup.guide.md#follow-a-disagreement),
 and [provenance](llp/0001-project-setup.guide.md#trace-the-material).
-
-### Test a staged archive
-
-From the repository root, pack committed `HEAD` into a fresh temporary
-directory and install it in a separate project. The helper archives tracked
-files and writes the revision stamp and transient version only inside
-that archive before invoking `pnpm pack`. The repository manifest omits
-`version`, so packing it directly fails.
-
-```sh
-(
-  set -eu
-  tarball=$(pnpm exec node scripts/package/staged-pack.mjs)
-  consumer=$(mktemp -d)
-  printf 'Tarball %s\nConsumer %s\n' "$tarball" "$consumer"
-  cd "$consumer"
-  pnpm init
-  pnpm --version
-  pnpm add "file:$tarball" react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
-  ./node_modules/.bin/react-tla --help
-  cat node_modules/react-tla/react-tla.sha node_modules/react-tla/react.sha
-)
-```
-
-Run the remaining installed commands in the printed consumer directory.
-Its pnpm version may differ from the workspace pin. A skills approval
-notice does not prevent reading `node_modules/react-tla/skills/react-tla/SKILL.md`.
-Verify the installed CLI and both stamps after any install warnings.
 
 ### Extract a clean source workspace
 

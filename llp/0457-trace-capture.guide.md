@@ -16,7 +16,7 @@ and payload fields for the particular property being checked.
 
 <a id="b1"></a>
 
-Prose-only. For example, run this from a packed consumer.
+Prose-only. Run this example from the consumer project.
 
 ```sh
 node --input-type=module <<'JS'

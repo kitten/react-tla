@@ -118,10 +118,10 @@ use the published host props and a separate uncommitted render marker.
 
 ## Verification and completion
 
-Run `pnpm check --only HookObservations --only HookObservations.alt`
-and `pnpm exec vitest run tree/l0/hook-dispatch/hook-observations.test.mjs`.
-In a packed consumer run
-`NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/hook-dispatch/hook-observations.mjs release production`.
+Run `react-tla check --only HookObservations --only HookObservations.alt`.
+In a source checkout run `pnpm exec vitest run tree/l0/hook-dispatch/hook-observations.test.mjs`.
+In the consumer project run
+`NODE_ENV=production node node_modules/react-tla/tree/l0/hook-dispatch/hook-observations.mjs release production`.
 Use development in both positions to check double initialization.
 
 ## R-385

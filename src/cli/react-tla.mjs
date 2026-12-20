@@ -24,10 +24,8 @@ Examples that need no React source build
   react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
   react-tla conformance --source release --mode production --leaf strict-mode
 
-With pnpx, replace only --help with the arguments after react-tla above.
-Keep the full prefix, including --package file:/path/to/react-tla.tgz if used.
-In suggested commands, replace "pnpm exec react-tla" with that same prefix.
-After installing, use react-tla or ./node_modules/.bin/react-tla directly.
+If react-tla isn't on your PATH, use ./node_modules/.bin/react-tla.
+In suggested commands, omit package manager prefixes before react-tla and node.
 
 Run react-tla <command> --help for options. Full conformance needs a source build.
 
@@ -123,7 +121,7 @@ export async function runCli(
     const help =
       'Usage: react-tla compare-flight <path-to-.react>\n' +
       'Requires pnpm build react and pnpm build flight in the source workspace.\n' +
-      'In this project run pnpm add react@19.3.1 react-dom@19.3.1 react-server-dom-webpack@19.3.1';
+      'With React and React DOM 19.3.1 installed, run pnpm add -D react-server-dom-webpack@19.3.1';
     if (rest.length === 1 && isHelpArg(rest[0])) {
       stdout(help);
       return 0;
