@@ -1,5 +1,5 @@
-import { instanceBindings } from '../../public/integration-profiles.mjs';
 import { parseModule } from 'tla-ts';
+import { instanceBindings } from '../../public/integration-profiles.mjs';
 import { combinedInput } from '../../public/integration-obligations.mjs';
 import { requireSeam } from './seam-graph.mjs';
 
@@ -12,9 +12,15 @@ function integer(value) {
   requireSeam(Number.isSafeInteger(value), 'expected safe integer');
   return value;
 }
+// Observations are booleans, integers or canonical encodings of finite
+// sets. Delegate incompatible kinds to the checker for its exact diagnostic.
+export function equal(a, b) {
+  requireSeam(typeof a === typeof b, 'incompatible comparison');
+  return a === b;
+}
 const ops = {
-  '=': (a, b) => a === b,
-  '#': (a, b) => a !== b,
+  '=': equal,
+  '#': (a, b) => !equal(a, b),
   '~': a => !bool(a),
   '=>': (a, b) => !bool(a) || bool(b),
   '+': (a, b) => integer(integer(a) + integer(b)),
@@ -42,13 +48,16 @@ const builtins = new Set([
 // language of caller connectives are interpreted outside the checker.
 export function compileSeam(product) {
   const { request: q } = product.evidence;
+  parseModule(product.modules[product.root]);
   requireSeam(
     combinedInput(product) && !product.claims.some(c => c.assumedBy.length),
     'sensitive premise',
   );
   requireSeam(!entries(q.properties).length, 'joint temporal formula');
   requireSeam(
-    !JSON.stringify(q).includes('Seam') && !Object.hasOwn(product.modules, 'SeamGraph'),
+    !JSON.stringify(q).includes('Seam') &&
+      !Object.hasOwn(product.modules, 'SeamGraph') &&
+      !Object.hasOwn(product.modules, 'SeamDeclarations'),
     'reserved name',
   );
   const bindings = instanceBindings.get(product);
@@ -183,16 +192,26 @@ export function compileSeam(product) {
       }
       requireSeam(node.kind === 'Apply', 'unsupported caller ' + node.kind);
       const op = node.operator;
-      if (op === '\\in') {
+      if (op === '\\in' || op === '\\notin') {
         const x = compile(node.args[0]),
           set = node.args[1];
         if (set.kind === 'SetEnumeration') {
           const options = set.elements.map(compile);
-          return (s, t) => options.some(f => f(s, t) === x(s, t));
+          return (s, t) => {
+            const value = x(s, t);
+            // Check the entire enumeration, even after a matching member.
+            const matches = options.map(f => equal(f(s, t), value));
+            return matches.includes(true) === (op === '\\in');
+          };
         }
         if (set.operator === '..') {
           const [lo, hi] = set.args.map(compile);
-          return (s, t) => integer(lo(s, t)) <= integer(x(s, t)) && x(s, t) <= integer(hi(s, t));
+          return (s, t) => {
+            const value = integer(x(s, t));
+            const start = integer(lo(s, t)),
+              end = integer(hi(s, t));
+            return (start <= value && value <= end) === (op === '\\in');
+          };
         }
       }
       requireSeam(Object.hasOwn(ops, op), 'unsupported caller ' + op);

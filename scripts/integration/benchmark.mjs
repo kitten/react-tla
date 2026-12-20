@@ -71,7 +71,12 @@ for (const [name, request] of Object.entries({
         path === 'direct'
           ? 1 + product.runs.length
           : mode === 'seam'
-            ? 3 * Object.keys(product.profiles).length
+            ? 1 +
+              2 * Object.keys(product.profiles).length +
+              Object.values(request.steps).reduce(
+                (n, s) => n + Object.keys(s.advance ?? {}).length,
+                0,
+              )
             : 1,
       );
       comparison[path] ??= searches;

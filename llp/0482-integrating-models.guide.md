@@ -300,10 +300,10 @@ the loop destination and trace steps because it omits the closing action.
 
 ### Identifying a run
 
-The catalogue guides discovery. Each selected configuration is read
-once per build. Its text, normalized bounds, resolved initial and next
-operators, properties and sections in `profiles` come from the same
-input used to generate the check. `evidence` records the request including
+The catalogue guides discovery. A single parse of each selected
+configuration supplies the generated checks, normalized bounds, resolved
+initial and next operators, properties and sections reported in `profiles`.
+`evidence` records the request including
 joint formulas, generated configuration, checker name, runtime, version
 and binary digest. SHA-256 values identify the selected configurations,
 module sources including the generated product, assumption probes and
@@ -494,8 +494,13 @@ can both have pending work while only one can select the sync class.
 Merging on the pending bit alone can hide a blocked handoff.
 
 1. Keep the generator's exact bindings, declarations and operator arities
-   in a private map keyed by the built product. Parse caller expressions
-   with `tla-ts`. Resolve identifiers and qualified operator applications
+   in a private map keyed by the built product. On first use, rebuild
+   from the request to obtain an independent snapshot. Check the entire
+   product against that snapshot before and after extraction so edits
+   cannot leave stale bindings in use. Parse the root and caller expressions
+   with `tla-ts`. Also load the root in Everystate with a single inert
+   state because the parsers accept different declaration names.
+   Resolve identifiers and qualified operator applications
    against these bindings. The syntax tree distinguishes current and
    primed variables from field names and string contents. Reuse the local
    TLA+ expressions in a participant specification with the configured
@@ -524,13 +529,17 @@ Merging on the pending bit alone can hide a blocked handoff.
    qualifying movement. Update history before deduplicating destinations.
    A terminal stutter preserves the recorder.
 
-Each participant has three Everystate checks. The initial-only search
+Each participant has three basic Everystate checks. The initial-only search
 counts initial states. The full local search checks distinct states and
 generated transitions, including repeated outcomes. It retains configured
 invariants, action and temporal properties, the specification and any
 requested local enabledness. A third search drops only explicit self-loops.
 The reachable state count must stay fixed and the generated count must
-fall by the number of self-loops seen by the callbacks. A private failure
+fall by the number of self-loops seen by the callbacks. For each action
+except the last, repeat its disjunct in the local next relation. This
+keeps reachability fixed and increases the generated count by that
+action's transition count. The total determines the remaining count.
+Each must match the callbacks for that label. A private failure
 may be impossible jointly, so it always requires the public checker.
 Agreement of counts alone cannot establish that two graphs have identical
 labelled edges. The independent direct product remains the reference for
@@ -538,8 +547,10 @@ the full decision and all traces.
 
 Local expressions run in TLA+. The caller language covers Boolean and
 safe integer operations, membership in explicit sets or integer ranges,
-and equality of supported observations, including flat sets of model
-values. Cross-participant `where` accepts conjunctions of equalities
+and equality of supported observations, including flat sets of untyped
+model values. Comparisons across incompatible kinds, including indexed
+joins and membership tests, go to Everystate for evaluation.
+Cross-participant `where` accepts conjunctions of equalities
 between primed local outputs. Both `gestureFlight` and `preemption`
 use another participant's output inside an `advance` expression, so
 they take the ordinary checker path before extracting any graph.
@@ -594,8 +605,8 @@ on one history.
 | Each broadcast selector | 1 | 116 | 48 |
 
 Joint locations exclude the local searches and the last occurrence
-labels. The benchmark times include typed graph extraction, the three
-local Everystate checks per participant and refinement. Refinement scans all local
+labels. The benchmark times include root validation, typed graph extraction,
+local Everystate checks and refinement. Refinement scans all local
 edges and sorts each state's distinct choices on every split pass.
 Indexed lookup avoids enumerating rejected pairs. Matching outcomes
 and reachable joint locations can still grow exponentially. The

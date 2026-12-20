@@ -1,9 +1,13 @@
+import { isDeepStrictEqual } from 'node:util';
+import { buildIntegration } from 'react-tla/integration';
+import { instanceBindings } from '../../public/integration-profiles.mjs';
 import { check } from 'everystate';
 import { TlaError } from 'tla-ts';
 import { checkDefault } from '../../public/integration-obligations.mjs';
+import { complete } from '../../public/integration-evidence.mjs';
 import { decision } from './reduction.mjs';
 import { extract, requireSeam, Unsupported } from './seam-graph.mjs';
-import { bool, compileSeam } from './seam-formulas.mjs';
+import { bool, compileSeam, equal } from './seam-formulas.mjs';
 
 // An equality is tested when its second endpoint joins. Each index is
 // local to a step, endpoint and departure class. Keep every matching edge.
@@ -22,16 +26,27 @@ function index(step) {
       choices(state, after) {
         const from = state.at[part.index];
         const edges = from.actions.get(step.action) ?? [];
-        if (!keys.length) return edges;
+        if (!keys.length || !edges.length) return edges;
+        const sample = part.classes[edges[0].target].values;
         if (!cache.has(from)) {
           const table = new Map();
           for (const edge of edges) {
             const values = part.classes[edge.target].values;
-            const k = JSON.stringify(keys.map(([local]) => values[local.slot]));
+            const k = JSON.stringify(
+              keys.map(([local]) => {
+                equal(sample[local.slot], values[local.slot]);
+                return values[local.slot];
+              }),
+            );
             if (!table.has(k)) table.set(k, []);
             table.get(k).push(edge);
           }
           cache.set(from, table);
+        }
+        // Indexing must not silently discard an ill-typed equality as a
+        // nonmatch. Each indexed column has a single kind.
+        for (const [local, peer] of keys) {
+          equal(sample[local.slot], after[peer.part.index].values[peer.slot]);
         }
         return (
           cache
@@ -108,7 +123,7 @@ function explore(c, required) {
         }
         const t = { at: after.slice(), vars: { ...s.vars } };
         for (const [name, assign] of step.set) t.vars[name] = assign(s);
-        if (!i) moved = step.set.some(([name]) => s.vars[name] !== t.vars[name]);
+        if (!i) moved = step.set.some(([name]) => !equal(s.vars[name], t.vars[name]));
         enabled = true;
         requireSeam(++transitions <= 1000000, 'joint edge limit');
         for (const [key, test] of step.bindings) requireSeam(bool(test(s, t)), 'binding ' + key);
@@ -152,16 +167,69 @@ function explore(c, required) {
   return { locations: seen.size, transitions, reached: required.filter(label => hit.has(label)) };
 }
 
-export async function seamProduct(product, execute = check, options) {
+// Products from the public builder are mutable, even before their first
+// comparison. Seed the private snapshot from an independent build, never
+// from the caller's possibly edited modules, configurations or evidence.
+const snapshots = new WeakMap();
+function verifiedProduct(product) {
+  requireSeam(instanceBindings.has(product), 'missing participant metadata');
+  let snapshot = snapshots.get(product);
+  if (!snapshot) {
+    try {
+      snapshot = buildIntegration(product.evidence.request);
+    } catch {
+      requireSeam(false, 'cannot reconstruct participant metadata');
+    }
+    snapshots.set(product, snapshot);
+  }
+  requireSeam(isDeepStrictEqual(product, snapshot), 'changed product');
+  return snapshot;
+}
+
+// tla-ts accepts some definitions (including TRUE) that Everystate
+// rejects. Load the original root with its bindings and a single inert
+// state, before trusting any of its declarations.
+function validateRoot(product, parts, execute) {
+  const variables = [
+    ...parts.flatMap(p => p.binding.state),
+    ...Object.keys(product.evidence.request.state ?? {}),
+    'JointMarks',
+  ];
+  const source = [
+    '---- MODULE SeamDeclarations ----',
+    'EXTENDS ' + product.root,
+    'SeamInit == ' + variables.map(v => v + ' = 0').join(' /\\ '),
+    'SeamStay == UNCHANGED <<' + variables.join(', ') + '>>',
+    '====',
+  ].join('\n');
+  try {
+    const { result } = execute({
+      root: 'SeamDeclarations',
+      modules: { ...product.modules, SeamDeclarations: source },
+      config:
+        ['INIT SeamInit', 'NEXT SeamStay', ...parts.flatMap(p => p.binding.bindings)].join('\n') +
+        '\n',
+    });
+    if (complete(result) && result.distinct === 1) return;
+  } catch {
+    // Surface only the diagnostic from the unmodified product.
+  }
+  throw new Unsupported('invalid root declarations');
+}
+
+export async function seamProduct(input, execute = check, options) {
   const participants = {};
   try {
+    const product = verifiedProduct(input);
     const c = compileSeam(product);
+    validateRoot(product, c.parts, execute);
     for (const part of c.parts) {
       const extracted = await extract(product, part, execute, options);
       participants[part.id] = extracted.counts;
       Object.assign(part, extracted);
     }
-    const { required, claims, premises, runs } = product;
+    requireSeam(verifiedProduct(input) === product, 'changed product');
+    const { required, claims, premises, runs } = input;
     const { locations, transitions, reached } = explore(c, required);
     const coverage = { kind: 'existential', searchComplete: true, required, reached, missing: [] };
     const result = { status: 'ok', exit: 0 };
@@ -186,7 +254,7 @@ export async function seamProduct(product, execute = check, options) {
       mode: 'oracle',
       participants,
       reason: error.message,
-      decision: decision(checkDefault(product, execute)),
+      decision: decision(checkDefault(input, execute)),
     };
   }
 }

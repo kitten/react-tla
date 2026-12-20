@@ -22,6 +22,14 @@ function probe(product, part) {
   const labels = [...actions.keys()];
   if (labels.length > 1) source.push('SeamNext == ' + labels.join(' \\/ '));
   const next = labels.length === 1 ? labels[0] : 'SeamNext';
+  // Duplicate one disjunct at a time. Reachability stays fixed and
+  // Everystate generates exactly that label's outcomes a second time.
+  // The total determines the last label, including a sole action.
+  const repeats = labels.slice(0, -1).map((action, i) => {
+    const name = 'SeamRepeat' + i;
+    source.push(name + ' == ' + next + ' \\/ ' + action);
+    return [action, name];
+  });
   source.push(
     'SeamNone == FALSE /\\ UNCHANGED SeamRaw',
     'SeamMoving == ' + next + " /\\ SeamRaw' # SeamRaw",
@@ -50,6 +58,10 @@ function probe(product, part) {
     config: cfg.join('\n') + '\n',
     initialOnly: ['INIT SeamInit', 'NEXT SeamNone', ...base].join('\n') + '\n',
     moving: ['INIT SeamInit', 'NEXT SeamMoving', ...base].join('\n') + '\n',
+    repeated: repeats.map(([action, name]) => [
+      action,
+      ['INIT SeamInit', 'NEXT ' + name, ...base].join('\n') + '\n',
+    ]),
   };
 }
 
@@ -80,6 +92,7 @@ function ordered(values) {
 }
 
 function collect(part, limits) {
+  const counts = new Map([...part.actions.keys()].map(action => [action, 0]));
   const nodes = [],
     starts = [],
     byFingerprint = new Map(),
@@ -114,7 +127,13 @@ function collect(part, limits) {
     requireSeam(alias?.present === true, 'missing observation');
     const values = part.tests.map((_, i) => {
       const value = alias['v' + i];
-      if (value?.kind === 'Set') return JSON.stringify(encoding(value));
+      if (value?.kind === 'Set') {
+        requireSeam(
+          value.elements.every(v => v?.kind === 'ModelValue' && !v.type),
+          'unsupported set elements',
+        );
+        return JSON.stringify(encoding(value));
+      }
       requireSeam(
         typeof value === 'boolean' || Number.isSafeInteger(value),
         'unsupported observation',
@@ -143,6 +162,7 @@ function collect(part, limits) {
         requireSeam(++transitions <= limits.transitions, 'participant transition limit');
         const action = label?.name;
         requireSeam(part.actions.has(action), 'unknown local action ' + action);
+        counts.set(action, counts.get(action) + 1);
         const from = intern(s),
           to = intern(t);
         if (from === to) loops++;
@@ -165,7 +185,7 @@ function collect(part, limits) {
           result.generatedStates === starts.length + transitions,
         'incomplete participant graph',
       );
-      return { nodes, starts, transitions, loops };
+      return { nodes, starts, transitions, loops, counts };
     },
   };
 }
@@ -217,7 +237,7 @@ export async function extract(
   execute,
   { limits = defaults, run = typedCheck } = {},
 ) {
-  const { moving, initialOnly, ...input } = probe(product, part);
+  const { moving, initialOnly, repeated, ...input } = probe(product, part);
   const graph = collect(part, limits);
   try {
     const result = await run({
@@ -233,6 +253,11 @@ export async function extract(
       [initialOnly, new Set(data.starts).size, 0],
       [input.config, data.nodes.length, data.transitions],
       [moving, data.nodes.length, data.transitions - data.loops],
+      ...repeated.map(([action, config]) => [
+        config,
+        data.nodes.length,
+        data.transitions + data.counts.get(action),
+      ]),
     ]) {
       const { result: reference } = execute({ ...input, config });
       requireSeam(
