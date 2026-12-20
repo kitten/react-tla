@@ -1,6 +1,6 @@
 // Compare two actual installed packages. An optional probe file supplies extra
 // application keys, one per line (only the first TSV column is used).
-import { readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -18,7 +18,10 @@ function installed(folder) {
   const cli = args => {
     const {status,stdout,stderr} = spawnSync(process.execPath,[join(root,bin),...args],
       {cwd:root,encoding:'utf8'});
-    return {status,stdout:stdout.replaceAll(root,'<install>'),stderr:stderr.replaceAll(root,'<install>')};
+    // Keep diagnostic text and error codes, discount relocated stack positions.
+    const diagnostic = stderr.replaceAll(root,'<install>').replace(
+      /(at file:\/\/<install>\/)([\w./-]+\.mjs):\d+:\d+/g, (_, prefix, path) => prefix+destination(path));
+    return {status,stdout:stdout.replaceAll(root,'<install>'),stderr:diagnostic};
   };
   return {read,json,load,files,cli,root};
 }
@@ -103,19 +106,128 @@ export function checkCoverage(index, lookup, models, files, read, discover) {
   return {rules,properties,errors};
 }
 
+// Translate only the former package layout. A moved runtime file must still
+// exist in the candidate archive, even when no export points to it.
+const moved = new Map([
+  ['bin/react-tla.mjs', 'src/cli/react-tla.mjs'],
+  ['scripts/check-suite.mjs', 'src/cli/check.mjs'],
+  ['scripts/check.mjs', 'src/cli/model-check.mjs'],
+  ['scripts/model/check.mjs', 'src/cli/model-check.mjs'],
+  ['scripts/flight/object-streams/retained-view.mjs', 'examples/flight/retained-view.mjs'],
+]);
+function move(from, to, names) {
+  for (const name of names.split(' ')) moved.set(from+'/'+name, to+'/'+name);
+}
+move('public', 'src', 'api.mjs api.d.ts loader.mjs loader.d.ts');
+move('public', 'src/contracts', 'declared-premises.mjs module-code.mjs public-contracts.mjs public-contracts.d.ts');
+move('public', 'src/composition', 'composition-audit.mjs composition-profiles.mjs composition-register.mjs joint-profiles.mjs');
+move('public', 'src/integration', 'integration.mjs integration.d.ts integration-assumptions.mjs integration-evidence.mjs integration-examples.mjs integration-obligations.mjs integration-premises.mjs integration-profiles.mjs');
+move('public', 'src/integration/seam', 'integration-seam.mjs integration-seam-formulas.mjs integration-seam-graph.mjs integration-seam-runtime.mjs');
+move('scripts', 'examples', 'check-joint-consumer.mjs check-rewrite.mjs check-store-consumer.mjs group-evidence.mjs store-registration.mjs');
+move('scripts', 'src/checker', 'checker.mjs checker.d.ts check-report.mjs check-report.d.ts specs.mjs specs.d.ts parse-config.mjs evidence.mjs');
+move('scripts/flight', 'src/flight', 'cases.json command.mjs compare.mjs pin-refresh.mjs shared/node-artifacts.mjs shared/production-replay.mjs');
+move('scripts/model', 'src/models', 'assets.mjs catalogue.mjs catalogue.d.ts incidents.mjs');
+move('scripts/model', 'src/models/data', 'fixtures.json incidents.json');
+move('scripts/model', 'src/models/engine', 'everystate-worker.mjs model-check.mjs wasm-cli.mjs');
+move('scripts/model', 'src/models/replay', 'check-observations.mjs joint.mjs replay-build.mjs trace-check.mjs');
+move('scripts/model', 'src/models/run', 'check-deep.mjs generate.mjs');
+move('scripts/reference', 'src/reference', 'composition.mjs');
+move('scripts/reference', 'src/reference/lookup', 'browse.mjs coverage.mjs discovery.mjs explain.mjs explain.d.ts navigation.mjs receipt.mjs');
+move('scripts/reference', 'src/reference/verification', 'bound-inventory.mjs check-bounds.mjs check-llp-refs.mjs check-pairing.mjs links.mjs llps.mjs pairing.mjs');
+
+function destination(file) {
+  return moved.get(file) ?? file
+    .replace(/^scripts\/model\/fixtures\//, 'src/models/data/fixtures/')
+    .replace(/^scripts\/joint-runtime\//, 'src/models/replay/joint-runtime/');
+}
+
+const checkoutOnly = new Map([
+  ['scripts/build.sh', 'scripts/build/run.sh'],
+  ['scripts/model/census.mjs', 'scripts/check/package/census.mjs'],
+  ['scripts/consumer-table.mjs', 'scripts/data/consumer-table.mjs'],
+  ['scripts/pack-stamp.mjs', 'scripts/package/pack-stamp.mjs'],
+  ['scripts/staged-pack.mjs', 'scripts/package/staged-pack.mjs'],
+  ['scripts/replay-fabric-trace.mjs', 'conformance/fabric/replay-fabric-trace.mjs'],
+  ['scripts/run-fabric-fantom.mjs', 'conformance/fabric/run-fabric-fantom.mjs'],
+  ['harness/fabric/fabric-surface-itest.js', 'conformance/fabric/fabric-surface-itest.js'],
+]);
+for (const file of ['kit/controls/self-test.mjs', 'kit/controls/leaf-self-test.mjs',
+  'llp/composition/tlc/run.sh', 'conformance/flight/flight-collection-row-boundary/check.sh']) {
+  checkoutOnly.set(file, file);
+}
+function checkoutDestination(file) {
+  if (/^scripts\/flight\/shared\/[^/]+\.sh$/.test(file)) return file.replace('scripts/flight/shared/', 'conformance/flight/shell/');
+  if (/^scripts\/flight\/[^/]+\/[^/]+\.sh$/.test(file)) return file.replace('scripts/flight/', 'conformance/flight/cases/');
+  if (/^scripts\/model\/[^/]+\.sh$/.test(file)) return file.replace('scripts/model/', 'scripts/model/controls/');
+  return checkoutOnly.get(file);
+}
+
+const retired = new Set([
+  './scripts/checker.mjs', './scripts/specs.mjs', './scripts/check-report.mjs',
+  './kit/host-replay.mjs', './kit/reporting/allowed.mjs', './kit/replay/run.mjs',
+  './kit/reporting/report.mjs', './kit/adapter-protocol.schema.json',
+]);
+function relocated(target) {
+  if (typeof target === 'string') return target.startsWith('./') ? './'+destination(target.slice(2)) : target;
+  return Object.fromEntries(Object.entries(target).map(([key,value]) => [key,relocated(value)]));
+}
+
+const checkout = file => new URL('../../../'+file, import.meta.url);
+
+export function commandChanges(before, after) {
+  const errors = [];
+  function check(kind, pattern, from, to) {
+    const names = text => new Set(Array.from(text.matchAll(pattern), match => match[1]));
+    const current = names(to);
+    for (const name of names(from)) if (!current.has(name)) errors.push('Removed '+kind+name);
+  }
+  check('command ', /command === ['"]([\w-]+)['"]/g, before.bin, after.bin);
+  check('suite ', /(?:\[|\b\w+\.set\()\s*['"]([\w-]+)['"],\s*(?:suite|withOptions)\(/g, before.dispatch, after.dispatch);
+  for (const key of ['bin','dispatch','model','reportCli']) {
+    check('option ', /(--[a-z][-a-z0-9]+)/g, before[key], after[key]);
+  }
+  // A flag mentioned in help can still disappear from the actual parser.
+  for (const key of ['model','report']) {
+    check('option --', /^\s*['"]?([\w-]+)['"]?:\s*\{\s*type: ['"](?:boolean|string)['"]/gm, before[key], after[key]);
+  }
+  return errors;
+}
+
+function commandSources(pkg, manifest) {
+  const legacy = pkg.files.has('scripts/check-suite.mjs');
+  return {
+    bin: pkg.read(manifest.bin['react-tla']),
+    dispatch: legacy ? pkg.read('scripts/check-suite.mjs') :
+      pkg.read('src/cli/check.mjs') + '\n' + readFileSync(checkout('scripts/check/run.mjs'),'utf8'),
+    model: pkg.read(legacy ? 'scripts/model/check.mjs' : 'src/cli/model-check.mjs'),
+    reportCli: pkg.read('kit/reporting/cli.mjs'),
+    report: pkg.read('kit/reporting/report.mjs'),
+  };
+}
+
 export async function compare(before, after, probes) {
   const old = installed(before), next = installed(after);
   const errors = [];
   const pkg = old.json('package.json'), current = next.json('package.json');
-  for (const file of old.files) if (!next.files.has(file)) errors.push('Removed file '+file);
+  for (const file of old.files) {
+    const source = checkoutDestination(file);
+    if (source ? !existsSync(checkout(source)) : !next.files.has(destination(file))) errors.push('Removed file '+file);
+  }
+  if (errors.length) throw Error(errors.join('\n'));
   for (const [key,target] of Object.entries({...pkg.exports,...pkg.bin})) {
     const binding = current.exports[key] ?? current.bin[key];
-    if (!isDeepStrictEqual(target,binding)) errors.push('Changed binding '+key);
+    if (!binding) {
+      if (!retired.has(key)) errors.push((key in pkg.bin ? 'Removed command ' : 'Removed export ')+key);
+      continue;
+    }
+    if (!isDeepStrictEqual(relocated(target),binding)) errors.push('Changed binding '+key);
     if (!target.default || !binding?.default) continue;
     const left = await old.load(target.default), right = await next.load(binding.default);
     for (const name of Object.keys(left)) if (typeof right[name] !== typeof left[name]) errors.push('Missing export '+key+' '+name);
   }
-  const commands = [[],['-h'],['explain','-h'],['check','-h'],['conformance','-h'],['compare-flight','-h'],
+  if (errors.length) throw Error(errors.join('\n'));
+  errors.push(...commandChanges(commandSources(old,pkg), commandSources(next,current)));
+  const commands = [[],['find','--help'],['-h'],['explain','-h'],['check','-h'],['conformance','-h'],['compare-flight','-h'],
     ['lookup','useId'],['search','RSC'],['explain','--json','useState'],['--help'],['check','--help'],['explain','--help'],['conformance','--help'],
     ['compare-flight','--help'],['explain'],['explain','--invalid'],['check','--bad-option']];
   for (const args of commands) {
@@ -146,18 +258,6 @@ export async function compare(before, after, probes) {
   let hits=0, unchanged=0, commandsChecked=0, reachable=0;
   const visited = new Set(), missingWalk=[], changed = new Map();
   const fields = lines => new Set(lines.map(l=>l.trim().split(/\s{2,}/,1)[0]).filter(label=>label.length < 45 && !label.includes('README.md:') && !/[`[({]/.test(label)));
-  const flags = text => new Set(text.match(/--[a-z][-a-z0-9]+/g));
-  const commandsBefore = [
-    pkg.bin['react-tla'], legacy ? 'scripts/check-suite.mjs' : 'src/cli/check.mjs',
-    legacy ? 'scripts/check.mjs' : 'src/cli/model-check.mjs', 'kit/reporting/cli.mjs',
-  ];
-  const commandsAfter = [
-    current.bin['react-tla'], 'src/cli/check.mjs', 'src/cli/model-check.mjs', 'kit/reporting/cli.mjs',
-  ];
-  for (const [i, path] of commandsBefore.entries()) {
-    const available = flags(next.read(commandsAfter[i]) + (i === 1 ? '\n'+JSON.stringify(current.scripts) : ''));
-    for (const flag of flags(old.read(path))) if (!available.has(flag)) errors.push('Removed option '+flag);
-  }
   for (const key of keys) {
     let lines;
     try { lines=a(key); } catch { continue; }

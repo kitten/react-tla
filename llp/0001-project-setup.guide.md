@@ -92,14 +92,19 @@ stamps. The harness resolves release pins separately from
 
 Each Flight case ID identifies a checkout launcher, build, modes, inputs
 and expected checks. Use `pnpm exec react-tla explain flight/pin-refresh`
-to look up a case from an installation.
+to look up a case from an installation. In the checkout, `pnpm flight build`
+prepares the Flight bundles. For example, `pnpm flight --describe late-pipe-witness`
+identifies the late-pipe inputs and `pnpm flight --describe render-service`
+identifies the renderer inputs.
 
 ## Verify
 
 Workspace verification covers references, rule and property pairing,
 models, mutants and replay against the pinned and release builds. Each
 LLP records its own selectors and evidence. A model selector alone
-does not execute React.
+does not execute React. See the [browser prerequisites](0416-fragment-browser.explainer.md#verification-and-completion)
+and [DOM forms replays](0408-dom-forms.explainer.md#verification-and-completion)
+for examples of the additional evidence.
 
 Check the [fixture prerequisites](composition/failures.tsv) when a test
 cannot load a build or launch a browser. A missing input provides no
@@ -141,6 +146,9 @@ Identify the caller, observation, assumptions and bound. Check that an
 input reaches the changed branch and a fault violates the named property.
 Use the [evidence index](../README.md#proof-evidence) to compare runs at
 the same proof revision and with the same inputs.
+The [selection rule](0329-library-selector-store.explainer.md#b1-each-published-selection-comes-from-the-store-read)
+illustrates [pairing](0002-using-llp-in-react-tla.guide.md#pairing) between a
+behaviour and its checked property.
 
 ## Serial verification
 

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
 import { withScratch } from '../../kit/host-replay.mjs';
-import { discoveryReferences } from '../../scripts/check/acceptance/compatibility.mjs';
+import { commandChanges, discoveryReferences } from '../../scripts/check/acceptance/compatibility.mjs';
 import { checkLinks } from '../../src/reference/verification/links.mjs';
 import { artifacts, procedures, packedSurface } from '../../scripts/check/acceptance/surface.mjs';
 import { allowanceMirror, incidentFingerprints, indexLLPs, queueDigest } from '../../scripts/check/acceptance/derive.mjs';
@@ -88,4 +88,18 @@ test('installed documentation resolves complete pair keys, reverse paths and are
   expect(resolve('explain pair:S+FT --walk --reverse')).toEqual(['No reverse evidence for pair:S+FT']);
   expect(resolve('find --area nonexistent')).toEqual(['Unknown area nonexistent']);
   expect(resolve('explain "bad key"')).toEqual(['Unresolved explain key bad key']);
+});
+
+test('compatibility checks command handlers, suite registration and parser options independently of help', () => {
+  const before = {
+    bin: "if (command === 'find') run();",
+    dispatch: "['pairing', suite(['verify.mjs'])] // --source",
+    model: "only: { type: 'string' },",
+    reportCli: '',
+    report: "source: { type: 'string' },",
+  };
+  expect(commandChanges(before, before)).toEqual([]);
+  expect(commandChanges(before, {
+    ...before, bin: '', dispatch: '// --source', model: '', report: '',
+  })).toEqual(['Removed command find', 'Removed suite pairing', 'Removed option --only', 'Removed option --source']);
 });
