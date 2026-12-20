@@ -9,9 +9,8 @@
 Capture scripts and Vitest checks in this LLP run in the source checkout.
 The package contains the models and their configurations.
 
-Pair assessment asks whether an observed
-cleanup can dispatch or write without another host publication for the
-replayed operation. This pilot covers the seven replay rows of the
+The check asks whether an observed cleanup can dispatch or write without
+another host publication for the replayed operation. It covers the seven replay rows of the
 [assessment](0459-composition-assessment.guide.md) and its
 [pair inventory](composition/pairs.tsv). Each row closes for the two
 configured bounds and the caller premises below.
@@ -141,9 +140,8 @@ Every nonstuttering turn advances the finite script. There can be at
 most one admission after the mount, and every hide has one body entry
 and one reveal. The models check that weak fairness of their respective
 Next action suffices for termination. The caller owns that service,
-including delivery and eligibility to admit the recorded batch. Under
-conditional progress and weak fairness this gives a
-conditional finite progress claim using weak fairness. Each temporal
+including delivery and eligibility to admit the recorded batch. Finite
+progress is conditional on that weakly fair service. Each temporal
 control removes service fairness only at an enabled admission or reveal
 turn, leaving the transitions and other service obligations intact.
 The counterexample reaches that turn and stutters indefinitely. With
@@ -246,8 +244,9 @@ episodes, has different demand and needs another check.
 
 ## Rulings
 
-Pair assessment supplies the pilot
-scope. Apply scheduler guarantee/weak fairness to service as in B8. These are internal checks. [joint profiles and exact matching](0458-joint-profiles.guide.md)
+For the assessed replay rows, apply the scheduler guarantee/weak fairness
+to service as in B8. These are internal checks. The rules for
+[joint profiles and exact matching](0458-joint-profiles.guide.md)
 govern public profiles and automatic discharge.
 The seven closures concern the modeled bindings. General React
 correspondence, including hidden-lane admission and the interpretation of

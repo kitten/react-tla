@@ -214,11 +214,9 @@ with mutation and persistence hosts in development and production.
 The callback replay rejects a duplicated callback history. The pinned
 one-updater recursive submission fixture joins a same-lane append to
 the current scan and development reports the update-function warning.
-An initial
-fixture used the mock scheduler's paint boundary and allowed both
-commits to drain in one observation. The harness now drains synchronous
-work separately from the scheduled deferred task. This was a fixture
-boundary error. The exhaustive profiles use stable props, one visible
+The mock scheduler's paint boundary can let both commits drain into a
+single observation, obscuring the intermediate commit. The replay
+drains synchronous work separately from the scheduled deferred task. The exhaustive profiles use stable props, one visible
 instance and simple field payloads. They give no cutoff for longer
 histories, hidden callbacks or changing props across a pending rebase.
 

@@ -12,8 +12,7 @@
 
 ## Intent and status
 
-This pair assessment pilot covers the
-seven resource pair rows of the [assessment](0459-composition-assessment.guide.md)
+The seven resource pair rows come from the [assessment](0459-composition-assessment.guide.md)
 and [inventory](composition/pairs.tsv). The claims apply to the finite caller
 in [CompositionResource](../tree/l2/composition-resource/CompositionResource.tla)
 under the bindings and service premises below.
@@ -239,7 +238,9 @@ and its `Allows` operator has no readiness or publication bound. B's
 explorer path depth and values do not bound `Fault` or `Handler`. T's
 sampled request alphabet, queue and folds do not limit its Pending,
 ActionView or ActionFailure relations. N's sample alphabet and enumerated
-sets do not limit Reads, Request or Review. O's operator requires an
+sets do not limit Reads, Request or Review.
+
+O's operator requires an
 incrementing ID and a nonempty coherent sequence. This pilot supplies
 exactly two real sample slots independently of the size of a mathematical
 review set, which may collapse identical comparisons. Therefore operator

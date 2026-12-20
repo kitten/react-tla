@@ -6,19 +6,18 @@
 
 ## Intent and status
 
-This guide is the readable counterpart to the machine-readable
-[contract catalogue](../public/contract-catalogue.json).
 Every `*Contract.tla` module under `public/contracts/` and `tree/` appears once below.
+The [contract catalogue](../public/contract-catalogue.json) supplies the machine-readable inventory.
+The public library allow-list is in
+[public-contracts.mjs](../src/contracts/public-contracts.mjs).
+The internal shared-field boundary table is in @ref LLP 0005#b1.
 
-The catalogue is separate from the public library allow-list in
-[public-contracts.mjs](../src/contracts/public-contracts.mjs)
-and separate from the internal shared-field boundary table in
-@ref LLP 0005#b1. Twenty-nine contract modules are public library interfaces. They include
+Twenty-nine contract modules are public library interfaces. They include
 `ExternalStoreContract`, `SuspenseContract`, `TransitionsContract`, and
 `SuspenseTransitionsContract` from the initial library-contracts boundary, plus
 `UpdateQueueContract`, `StrictModeContract`, `RenderCommitContract`, and
-`ReconcilerContract` in the public contract catalogue, and `ActivityContract`, `MemoContract` and
-`UseReducerContract` in the contract catalogue. Consumer observation admits the existing context, effects, refs, error boundary,
+`ReconcilerContract`, as well as `ActivityContract`, `MemoContract` and
+`UseReducerContract`. Consumer observation admits the existing context, effects, refs, error boundary,
 hydration, render phase and child reconciliation contracts in place. It also admits child traversal, commit phase, context propagation, effect/ref windows and coherent identical store getters. The six renderer and transport projections below require explicit scope premises. Every other contract module, including
 `HostConfigContract`, is marked `not a library interface`.
 

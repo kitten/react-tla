@@ -6,9 +6,9 @@
 
 ## Intent and status
 
-The pair assessment root pilot binds a
-completed render walk to one claimed commit, one root publication and its
-later layout, paint and attachments. It covers the seven root rows of the
+A completed render walk is bound to one claimed commit, one root
+publication and its later layout, paint and attachments. This binding
+covers the seven root rows of the
 [assessment](0459-composition-assessment.guide.md) and its
 [pair inventory](composition/pairs.tsv). The claim is conditional on the
 caller and observation scopes below.
@@ -246,8 +246,8 @@ model's separate clock and starvation claims do not transfer.
 ## Rulings
 
 Pair assessment covers the conditional
-composition claims above. conditional progress and weak fairness
-govern the explicitly fair service. [joint profiles and exact matching](0458-joint-profiles.guide.md)
+composition claims above. Conditional progress and weak fairness
+govern the explicitly fair service. The rules for [joint profiles and exact matching](0458-joint-profiles.guide.md)
 continue to govern joint disclosure and audit notices.
 
 ## Verification and completion

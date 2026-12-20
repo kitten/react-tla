@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-This pair assessment pilot covers the
-eight commit and attachment pairs in the [assessment](0459-composition-assessment.guide.md#bounds-and-discharge-procedure).
+The eight commit and attachment pairs are listed in the [assessment](0459-composition-assessment.guide.md#bounds-and-discharge-procedure).
 [CompositionCommit](../tree/l2/composition-commit/CompositionCommit.tla)
 uses one completed offer, one ordered chain and one attachment per
 publication. Seven pair dispositions use the joint check. FL has a local
@@ -213,8 +212,7 @@ TLA tree/l2/composition-commit/CompositionCommit.tla#TicketProjection
 
 ### B9: Service an already offered ticket
 
-Under conditional progress and weak fairness,
-progress assumes weak fairness of the combined `Service` action. On
+Progress assumes weak fairness of the combined `Service` action. On
 these serial histories, only one service turn is enabled at an
 outstanding rank. Offer and Place cannot intervene while that turn is
 pending. The enabledness check covers Begin, Mutate, Layout, Flush and

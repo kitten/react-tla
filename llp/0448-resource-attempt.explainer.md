@@ -9,7 +9,7 @@
 B1 to B3 specify public observations. Under [joint profiles](0458-joint-profiles.guide.md#b1)
 B4 supplies the public StoreTransitionTicket guarantee for registered
 samples, finite blockers, explicit settlement and blocking retry.
-[exact-group audit](0458-joint-profiles.guide.md#b2) requires one exact binding and
+The [exact-group audit](0458-joint-profiles.guide.md#b2) requires one exact binding and
 all four premises to discharge the composition notice.
 
 ## Behaviour

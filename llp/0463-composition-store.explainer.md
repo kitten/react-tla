@@ -6,12 +6,12 @@
 
 ## Intent and status
 
-Pair assessment uses the pair keys in the
+The pair keys are listed in the
 [assessment](0459-composition-assessment.guide.md) and
 [directional inventory](composition/pairs.tsv). The claims below apply to
 the stated callers and observations. A caller using React must separately
 establish the read, write, listener and commit mapping on the same execution.
-[joint profiles and exact matching](0458-joint-profiles.guide.md) retain their existing scope.
+The rules for [joint profiles and exact matching](0458-joint-profiles.guide.md) retain their existing scope.
 
 | Pair | Discharge | Claim |
 | --- | --- | --- |

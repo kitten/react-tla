@@ -121,8 +121,7 @@ were rejected. A pending transition, render-time rejection, insertion
 call and post-commit call replay in all eight pin/release, mode and
 host variants. The replay rejects premature installation. This profile
 covers one mounted hook. Multiple hooks and Activity topology require
-a larger model. Two fixture issues were corrected during verification.
-A scheduler yield could drain the update before the observation, so
-the fixture now holds a descendant on a controlled promise. Production
+a larger model. The fixture holds a descendant on a controlled promise
+so a scheduler yield cannot drain the update before the observation. Production
 throws minified error 440 where development provides the full message,
 and the replay normalizes both to the same rejection.

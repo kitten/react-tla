@@ -50,12 +50,14 @@ substitution with the configuration. When comparing model sources,
 retain every dependency digest and the caller's full observation suffix.
 Only the recognized generated prefix can vary by bound. This comparison
 does not decide semantic equivalence.
+
 Only original in-process results carry checked file metadata. An alternate
 copied into a new object can still have its supplied configuration compared.
 If no configuration survives the copy, identical solver output gets a
 duplicate-output warning. Equal output alone cannot identify a bound.
 The count includes only identifiable bounds. A missing tampered word
 and identical original and tampered encodings have distinct warnings.
+
 Inspect warnings for unverified files, duplicate bounds, unverified traces,
 missing or identical encoded corruptions and unmatched property mappings.
 An environment rejection remains visible in the outer notices.
@@ -186,7 +188,7 @@ exception to that audit.
 
 <a id="b2"></a>
 
-[trace codec](0457-trace-capture.guide.md#b2) standardizes tagged values for new captures.
+The [trace codec](0457-trace-capture.guide.md#b2) standardizes tagged values for new captures.
 The legacy trace conversion preserves false and the empty string, merges
 signed zeros, maps NaN and 1.5 to the same empty record and throws on null
 and undefined. Literal marker strings such as `throws`, `unset` and `none`
@@ -235,7 +237,7 @@ INTENDED limit of the legacy trace domain. The internal tag experiment in
 `kit/trace-tags.mjs` distinguishes the tested values, references and marker
 strings and locates an unsupported symbol by field path. The original and
 signed-zero corruption encode differently after tagging. No existing word
-is rewritten or rejected by this experiment. [trace codec](0457-trace-capture.guide.md#b2) subsequently adopted versioned tags for new captures and detects ambiguity in selected legacy fields.
+is rewritten or rejected by this experiment. The [trace codec](0457-trace-capture.guide.md#b2) uses versioned tags for new captures and detects ambiguity in selected legacy fields.
 
 ## R-381
 

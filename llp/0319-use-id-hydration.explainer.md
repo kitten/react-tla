@@ -177,9 +177,8 @@ pairs and two prefixes in the primary, or two pairs and one prefix
 in the alternate. The caller independently provides one prefix and
 one path with two hook occurrences. Six mutants were rejected.
 Two profiles replay Fizz Node output into DOM hydration and a fresh
-client root at the pin and React 19.3.1 in both modes. The initial
-runtime projection held the update's mutable layout log by reference.
-Later client layout callbacks then appeared in the update log.
-The harness now snapshots the update before mounting the client root.
+client root at the pin and React 19.3.1 in both modes. Snapshot the update's
+mutable layout log before mounting the client root so later client layout
+callbacks cannot appear in the update log.
 The checked equality families do not give a cutoff for IDs in
 differing trees, the full path encoding, or other dispatchers.

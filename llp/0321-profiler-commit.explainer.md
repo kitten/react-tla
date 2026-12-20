@@ -77,7 +77,7 @@ and effects.
 commits, both modes and durations 0 and 1), 13 alternate states (three
 profiled commits of duration 2) and nine caller states. Nested profiler
 timing, interruptions and nested-update labels remain outside the
-bound. DevTools is optional within the optional DevTools scope.
+bound. DevTools is optional.
 
 ## Verification and completion
 

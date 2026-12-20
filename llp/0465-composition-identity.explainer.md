@@ -6,10 +6,10 @@
 
 ## Intent and status
 
-Pair assessment asks for the bindings behind the
-identity rows in the [pair assessment](0459-composition-assessment.guide.md) and
-[measured inventory](composition/pairs.tsv). The bounded caller below checks the
-seven rows under one shared schedule and observation model.
+The bounded caller checks the bindings of seven identity rows under one shared
+schedule and observation model. The rows are listed in the
+[pair assessment](0459-composition-assessment.guide.md) and
+[measured inventory](composition/pairs.tsv).
 
 | Pair | Discharge | Checked claim |
 |---|---|---|
@@ -168,8 +168,7 @@ TLA tree/l2/composition-identity/CompositionIdentity.tla#ServiceEnabled
 
 TLA tree/l2/composition-identity/CompositionIdentity.tla#Drains
 
-Under conditional progress and weak fairness, the profile
-assumes weak fairness of `Host` and of `Network`. Host can process the current
+Progress assumes weak fairness of `Host` and `Network`. Host can process the current
 offer or credit, drain layout and passive debt, and paint. Network can deliver
 any registered wake. An external submit is optional and capped. After the
 last submit there can be only finitely many host turns and registrations.
@@ -249,10 +248,9 @@ epochs, payloads or retired-name reuse.
 
 ## Rulings
 
-Pair assessment supplies the pair scope.
-conditional progress and weak fairness supply the progress
-standard. These checks leave the audit requirements of
-[joint profiles and exact matching](0458-joint-profiles.guide.md) in force.
+Discharge applies to the assessed pair bindings, with progress conditional
+on the stated weak fairness premises. Public audit still follows
+[joint profiles and exact matching](0458-joint-profiles.guide.md).
 
 ## Verification and completion
 

@@ -6,11 +6,10 @@
 
 ## Intent and status
 
-This pair assessment pilot covers GJ, GR,
-GW, JM, JR and JW from the [pair inventory](composition/pairs.tsv) and
-[assessment](0459-composition-assessment.guide.md). It describes a bounded
-caller for one root with a fixed provider spine and a retained default-memo
-reader. Every modeled publication is in scope, including mount and a
+GJ, GR, GW, JM, JR and JW use a bounded caller for one root with a fixed
+provider spine and a retained default-memo reader. See the
+[pair inventory](composition/pairs.tsv) and
+[assessment](0459-composition-assessment.guide.md). Every modeled publication is in scope, including mount and a
 publication that acknowledges work without changing the observed value.
 
 | Pair | Disposition | Discharge |
@@ -271,8 +270,8 @@ check. There is no search cutoff theorem.
 
 ## Rulings
 
-Pair assessment is the authority for this pilot. The argument and joint rows are
-conditional discharges for this caller. The public catalogue and
+The argument and joint rows conditionally discharge the six assessed pairs
+for this one-root caller with a fixed provider spine and retained default-memo reader. The public catalogue and
 composition notices continue to follow
 [joint profiles and exact matching](0458-joint-profiles.guide.md). These pairs need no
 additional ruling for the stated scope.

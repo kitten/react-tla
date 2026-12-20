@@ -6,10 +6,9 @@
 
 ## Intent and status
 
-Pair assessment asks for conditional
-discharge of the [assessed pairs](composition/pairs.tsv). This pilot
-uses [QueueSearch](0449-action-queue.explainer.md) as the queue and
-application driver. Five pairs use one bounded joint model. QU has a
+[QueueSearch](0449-action-queue.explainer.md) drives the queue and
+application for conditional discharge of the [assessed pairs](composition/pairs.tsv).
+Five pairs use one bounded joint model. QU has a
 fold argument with a bounded regression check. The guarantee applies
 to the stated bindings and observable fields.
 
@@ -302,8 +301,8 @@ their own argument or check.
 
 ## Rulings
 
-conditional progress and weak fairness apply to B8.
-[joint profiles and exact matching](0458-joint-profiles.guide.md) keep their exact public
+Conditional progress and weak fairness apply to B8.
+The rules for [joint profiles and exact matching](0458-joint-profiles.guide.md) keep their exact public
 binding conditions. This pilot is an internal check and supplies
 no additional automatic audit discharge.
 
