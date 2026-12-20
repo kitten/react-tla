@@ -26,7 +26,19 @@ test('every catalogue configuration is accounted for, including unsupported ones
   expect(hits[0].touches).toHaveLength(3);
   expect(hits[0].module).toMatch(/RootScheduleWorkLoopComposition.tla$/);
   expect(hits.at(-1).touches).toHaveLength(1);
-  expect(() => integrationProfiles(['NotAnEndpoint'])).toThrow(/Unknown model/);
+  expect(() => integrationProfiles(['UseRef'])).toThrow(/Unknown model UseRef.*modelCatalogue\(\).*react-tla\/models/);
+});
+
+test('ref cell samples and commit attachments have separate configured callers', () => {
+  const hits = integrationProfiles(['CacheObservationEnvironment', 'RefsContract']);
+  const supported = hits.filter(row => !row.unsupported);
+  expect(supported.find(row => row.profile.endsWith('/CacheObservations.alt.cfg'))).toMatchObject({
+    touches: ['public/environments/CacheObservationEnvironment.tla'],
+    variables: ['scenario', 'sample'],
+    properties: expect.arrayContaining(['CommittedCell']),
+  });
+  expect(supported.find(row => row.profile.endsWith('/RefsContract.cfg'))?.touches)
+    .toEqual(['tree/l0/refs/RefsContract.tla']);
 });
 
 test('product retains every selected property, dependency, configuration and projection', () => {

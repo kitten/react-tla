@@ -33,6 +33,27 @@ const cli = (...argv) =>
   spawnSync(process.execPath, [bin, ...argv], { encoding: 'utf8', maxBuffer: 4e6 });
 const ids = result => result.nodes.map(n => n.id);
 
+test('useRef distinguishes a retained hook cell from host attachment', () => {
+  const summary = lookup('useRef').join('\n');
+  expect(summary).toContain('react-tla explain CacheObservationEnvironment#RefCell');
+  expect(summary).toContain('react-tla explain RefsContract');
+  const text = render(walk('useRef'));
+  expect(text).toContain('react-tla check --only l0/hook-dispatch/CacheObservations.alt.cfg');
+  expect(text).toContain('react-tla check --only l0/refs/RefsContract.cfg');
+});
+
+test('action and transition lookups lead to the async capture entry point', () => {
+  for (const api of ['useActionState', 'useTransition', 'startTransition', 'useOptimistic']) {
+    for (const text of [lookup(api).join('\n'), render(walk(api))]) {
+      expect(text).toContain('react-tla explain captureReleaseTraceAsync');
+      expect(text).toContain('react-tla check --only');
+    }
+  }
+  const guide = lookup('captureReleaseTraceAsync').join('\n');
+  expect(guide).toContain('import from react-tla');
+  expect(guide).toContain('await s.checkpoint');
+});
+
 test('all generated keys, aliases and inverse edge records are closed over the same index', () => {
   for (const [id] of index.nodes) assert.equal(index.exact(id)[0], id);
   for (const [key, targets] of index.aliases) {

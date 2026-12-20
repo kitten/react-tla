@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkProofIndex, conformanceHints, proofRun } from '../../../kit/reporting/proof.mjs';
 import { flightCases, traceCommands } from '../../flight/command.mjs';
 import { contracts as publicContracts, environments, jointGroups, jointProfile, operatorPremises } from '../../contracts/public-contracts.mjs';
-import { shellCommand } from './discovery.mjs';
+import { asyncCaptureAPIs, shellCommand } from './discovery.mjs';
 import { bindNavigation, navigationFor } from './navigation.mjs';
 import { coverageIndex } from './coverage.mjs';
 import { ledgers, loadLLPs, propertyRefs } from '../verification/llps.mjs';
@@ -362,7 +362,7 @@ function profileSelector(cfg) {
 // Prefer a checked profile for the named API over a shared prerequisite.
 const primaryProfiles = new Map(Object.entries({
   useActionState: 'ActionQueueCheck', useState: 'UseStateBailout', useReducer: 'UseReducerBailout',
-  useContext: 'ContextObjectIs', useDeferredValue: 'DeferredObjectIs',
+  useContext: 'ContextObjectIs', useDeferredValue: 'DeferredObjectIs', useRef: 'ClientWrappers',
   useOptimistic: 'OptimisticPassthrough', memo: 'MemoRows',
   flushSync: 'DOMEntry', useLayoutEffect: 'DOMEntry', useEffect: 'RenderCommit',
   Suspense: 'Suspense', Activity: 'ActivityContract', StrictMode: 'StrictModeResiduals',
@@ -389,6 +389,7 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
     useTransition: ['ResourceAttemptEnvironment'], useActionState: ['ActionQueueEnvironment'],
     StrictMode: ['CommitObservationEnvironment'], Activity: ['CommitObservationEnvironment'],
     useState: ['HookObservationEnvironment'], useReducer: ['HookObservationEnvironment'],
+    useRef: ['CacheObservationEnvironment'], useOptimistic: ['ActionQueueEnvironment'],
   };
   const modules = [...environments.map(env => env.module), ...(observations[name] ?? [])];
   const count = (n, label) => `${n} ${label}${n === 1 ? '' : 's'}`;
@@ -399,6 +400,12 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
     `  Standard environment  ${modules.join(', ') || 'none'}`,
     `  Evidence  ${count(ruleKeys.length, 'rule')} · ${count(rulingIds.size, 'ruling')} · ${count(profiles.size, 'profile')} checked at bounds`,
     `  Run  react-tla ${command}`,
+    ...(name === 'useRef' ? [
+      '  Retained cell or remount  react-tla explain CacheObservationEnvironment#RefCell',
+      '  Commit attachment and cleanup  react-tla explain RefsContract',
+    ] : []),
+    ...(asyncCaptureAPIs.includes(name)
+      ? ['  Async actions  react-tla explain captureReleaseTraceAsync'] : []),
     ...(['useLayoutEffect', 'flushSync'].includes(name) ? ['  Layout flushSync  0407#b2 · DOMEntry#FlushCallback'] : []),
     ...(name === 'useEffect' ? passiveReplay : []),
     ...(name === 'useSyncExternalStore' ? [
@@ -1308,9 +1315,13 @@ export async function proofLookup(options = {}) {
     '  Inspect  react-tla explain coverage/identity',
   ];
   const recording = [
-    'Capture commits and test hook order · LLP 0443 · store publication and settled outcomes',
+    'Capture commits and test hook order · LLP 0443 · import from react-tla',
+    '  Capture  captureReleaseTrace for synchronous steps',
+    '  Async actions, transitions, useOptimistic and Suspense  await captureReleaseTraceAsync(options)',
+    '  In async steps(s)  await s.checkpoint(label, turns) to flush without requiring a drain',
+    '  Options and rows  kit/release-capture.d.ts',
+    '  Hook order  checkHookOrder',
     '  Optional events  checkCaptureEvents · payloads  traceValues · llp/0457-trace-capture.guide.md',
-    '  Capture  captureReleaseTrace, captureReleaseTraceAsync, checkHookOrder',
     '  Replay  replayStoreTrace, replaySuspenseOutcomes',
     '  Run  node node_modules/react-tla/kit/capture-fixtures.mjs release',
     '  Hook schedules  node node_modules/react-tla/kit/hook-schedules.mjs release',

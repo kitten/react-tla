@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { builtReactStampMessage, hasBuiltReactStamp } from '../../harness/adapter/load-react.mjs';
 import { runInherited } from '../../kit/host-replay.mjs';
 import { isEntry } from '../../kit/entry.mjs';
+import { buildRequired } from './react-tla.mjs';
 
 const model = 'src/cli/model-check.mjs';
 const libraryProfiles = [
@@ -96,7 +97,7 @@ export function runCheck(args, checkout) {
       !hasBuiltReactStamp() ||
       !existsSync(new URL('../../mutants/react/make.mjs', import.meta.url)))
   ) {
-    console.error(builtReactStampMessage);
+    console.error(installed ? buildRequired : builtReactStampMessage);
     return 1;
   }
   const selected = named ? suites.get(name) : defaults;

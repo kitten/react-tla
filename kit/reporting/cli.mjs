@@ -1,5 +1,5 @@
 import { builtReactStampMessage } from '../../harness/adapter/load-react.mjs';
-import { conformanceUsage } from '../../src/cli/react-tla.mjs';
+import { buildRequired, conformanceUsage } from '../../src/cli/react-tla.mjs';
 import { formatReportSummary, runReport } from './report.mjs';
 
 const args = process.argv.slice(2);
@@ -35,7 +35,7 @@ if (args.includes('--help') || args.includes('-h')) {
   } catch (error) {
     if (error?.cliError || error?.message === builtReactStampMessage ||
         (typeof error?.code === 'string' && error.code.startsWith('ERR_PARSE_ARGS_'))) {
-      console.error(error.message);
+      console.error(error.message === builtReactStampMessage ? buildRequired : error.message);
       process.exitCode = 1;
     } else {
       throw error;

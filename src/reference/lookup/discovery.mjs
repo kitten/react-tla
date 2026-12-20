@@ -2,6 +2,7 @@ import { areaWireMap } from '../../../kit/adapter-protocol.mjs';
 import { adapterLeaves, allLeaves, checkoutInputs } from '../../../kit/replay/leaves.mjs';
 
 export const areas = ['empty-root','update-queue',...allLeaves];
+export const asyncCaptureAPIs = ['useTransition', 'startTransition', 'useOptimistic', 'useActionState'];
 const adapter = new Set(['empty-root','update-queue',...adapterLeaves]);
 const owners = {
   'empty-root':'0487', 'update-queue':'0010', lanes:'0011', scheduler:'0012', 'root-schedule':'0013',

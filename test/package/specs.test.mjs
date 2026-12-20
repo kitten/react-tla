@@ -432,7 +432,9 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(packedSurface(staged, contents)).toEqual([]);
   const docs = tarEntries.filter(name => name.endsWith('.md')).map(name => name.slice('package/'.length));
   expect(checkLinks(staged, docs, contents)).toEqual([]);
-  expect(docs.filter(file => read(join(staged, file)).includes('llp/private/'))).toEqual([]);
+  // Check citations in shipped code and evidence too. Bare numbers can be patch names or legacy input aliases.
+  const privateReference = /llp\/private\b|\b(?:llp[ /:#-]+|rule:)(?:000[1-4]|0478)\b|\b(?:000[1-4]|0478)(?:#b\d+|-[\w-]+\.(?:guide|explainer)\.md)\b/i;
+  expect(tarEntries.filter(file => privateReference.test(read(join(staged, file.slice('package/'.length)))))).toEqual([]);
   expect(tarEntries.filter(file => /^package\/(?:scripts|test|llp\/private|conformance\/(?:fabric|observations|flight\/(?:cases|shell)))\//.test(file)
     || /^package\/(?:kit\/controls\/(?:leaf-)?self-test\.mjs|harness\/fabric\/fabric-surface-itest\.js)$/.test(file)
     || file === 'package/conformance/flight/run.mjs' || /\.(?:sh|test\.mjs)$/.test(file))).toEqual([]);
@@ -490,7 +492,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(installed.status, installed.stderr).toBe(0);
   expect(installed.stdout).toMatch(/react-tla[\s\S]*skills|Agent skills awaiting approval:.*react-tla/);
 
-  const execBin = (args, timeout = 30_000) => spawnSync('pnpm', ['exec', 'react-tla', ...args], {
+  const execBin = (args, timeout = 30_000) => spawnSync(join(consumer, 'node_modules/.bin/react-tla'), args, {
     cwd: consumer, encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'],
   });
 
@@ -500,6 +502,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     const result = execBin([command, '--help']);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain('react-tla ' + command);
+    expect(result.stdout).not.toMatch(/\bpnpm (?!add )/);
   }
   const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));
   if (typescript === '6.0.3') {
@@ -677,6 +680,9 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
 
   for (const [key, expected] of [
     ['useState', 'Summary  useState'],
+    ['G43', 'Source checkout only · node node_modules/vitest/vitest.mjs run'],
+    ['G61', 'Source checkout only · node scripts/check/run.mjs devtools-backend'],
+    ['action-result', 'Source checkout only · node conformance/flight/run.mjs --describe action-result'],
     ['coverage', 'Browse  react-tla explain coverage/packages'],
     ['useReducer', 'export: react-tla/environments/update-queue.tla'],
     ['react-tla/contracts/context.tla', 'Public contract  ContextContract'],
@@ -696,6 +702,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     const res = execBin(['explain', key]);
     expect(res.status, `explain ${key}: ${res.stderr}`).toBe(0);
     expect(res.stdout).toContain(expected);
+    expect(res.stdout).not.toMatch(/\bpnpm (?!add )/);
   }
 
   const fixture = execBin(['explain', 'rebase']);
@@ -732,13 +739,14 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   for (const args of [
     ['conformance', '--source', 'release', '--strict'],
     ['conformance', '--source', 'main'],
+    ['check', 'conformance', '--source', 'main'],
     ['check', 'self-test'],
     ['check', 'leaf-mutants'],
   ]) {
     const res = execBin(args, 15_000);
     expect(res.status).toBe(1);
     expect(res.stdout).toBe('');
-    expect(res.stderr).toBe('Source checkout only · Run pnpm build react for the current pin\n');
+    expect(res.stderr).toBe('Source checkout only · Build React for the current pin.\n');
   }
 
   // Exercise both copyable checker examples as an installed consumer.

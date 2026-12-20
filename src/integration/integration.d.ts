@@ -30,7 +30,7 @@ export interface IntegrationHandoff {
 }
 
 export interface Integration {
-  /** Local instance names mapped to catalogue keys or explicit configuration paths. */
+  /** At least two local instances. Use a module with a primary configuration or an exact profile path. */
   models: Readonly<Record<string, string>>;
   initial?: string;
   state?: Readonly<Record<string, string>>;
@@ -169,6 +169,11 @@ export interface IntegrationReport extends IntegrationScope {
   variables: string[];
 }
 
+/**
+ * Find configurations whose module or dependencies match any key. Omit keys for all profiles.
+ * Use paths or unambiguous aliases from modelCatalogue() in react-tla/models, including helpers.
+ * Inspect touches for overlap and unsupported before choosing a profile for models.
+ */
 export function integrationProfiles(keys?: readonly string[]): IntegrationCandidate[];
 export function buildIntegration(request: Integration): BuiltIntegration;
 /**

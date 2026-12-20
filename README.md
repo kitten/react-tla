@@ -76,13 +76,10 @@ A supplied commit cannot override detected metadata. Without metadata,
 `consumerVerdict` keeps the unknown revision caveat and reports the replay
 mapping as unmatched.
 
-For source checkout work use the
-`pnpm` version in [package.json](package.json) with the default isolated linker.
 [Everystate 0.4.13](llp/0487-conformance-results.explainer.md#checker-execution) runs the checks.
 Model checks through `checkModule`, including `replayStoreTrace`, use its
 native binary where supplied and WebAssembly otherwise. `replaySuspenseOutcomes`
-uses WebAssembly in a worker thread. The repository's Vitest runner
-requires Node 22.12+, 24 or 26+ within its supported lines.
+uses WebAssembly in a worker thread.
 
 An installation supports lookup, ordinary model checks and release or
 adapter conformance for compatible leaves. For additional model inputs,
@@ -96,7 +93,6 @@ Use `find` to list areas, then narrow a search with `--area` and an ID
 from the list. Quote multiword queries. Choose the host and package before
 following a name shared by DOM, Fabric, Fizz or Flight. Plain `explain`
 takes one exact, case-sensitive key and reads the full local record.
-Workspace `pnpm check explain <key>` keeps that form.
 
 ```sh
 react-tla find
@@ -134,8 +130,8 @@ Use `key`, `identity` or `reconciliation` for mounted state, and `Key` for
 the Flow declaration. `pin-refresh` lists selected React pin and 19.3.1
 differences. `flight/pin-refresh` opens the specific Flight replay.
 To rerun that comparison, [install the Flight dependency](#install-as-a-package-dependency)
-and supply a matching source checkout's `.react` directory after
-`pnpm build react` and `pnpm build flight` in that checkout.
+and supply a source checkout's `.react` directory with
+[matching React and Flight builds](llp/0485-reading-evidence.guide.md#build-provenance).
 
 ```sh
 react-tla compare-flight /absolute/path/to/.react
@@ -407,6 +403,8 @@ react-tla check --only StorePublication --only StoreBoundary --only TransitionSc
 ```
 
 To plug in a component, follow the [capture guide](llp/0443-release-capture.guide.md).
+For async actions, transitions and optimistic updates, import
+[`captureReleaseTraceAsync`](skills/react-tla/SKILL.md#check-a-binding-on-react) from `react-tla`.
 The [store environment](llp/0444-external-store-environment.explainer.md)
 checks missed writes and concurrent review. The [joint boundary example](llp/0446-store-boundary.explainer.md)
 compares fulfillment or rejection with the observed screen and error report.
@@ -451,9 +449,8 @@ and [Recheck library observations offline](llp/0484-adapters-and-replay.guide.md
 On release, `--strict` needs built React when it generates `update-queue`
 checks without an adapter. The `strict-mode` leaf alone works with `--strict`
 without a build.
-`--source main`, `noop`, instrumented DOM/Fizz checks,
-`pnpm check libraries` and `pnpm check gate` require a source checkout with
-`pnpm build react` (Git, Corepack and Java). A passing gate
+`--source main`, `noop`, instrumented DOM/Fizz checks and the library and gate
+suites require a source checkout with built React. A passing gate
 can include allowed `FAIL` rows. The stderr summary and JSON
 `summary.allowedFailureClasses` show the ruling or LLP rule and witness
 counts by configuration for each class. See `summary.allowedWitnesses` for

@@ -15,18 +15,20 @@ Use Node 22+ in a project with a package manifest. Omit peers already installed 
 pnpm add -D react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
 ```
 
+Declare React directly if your code imports it. The recorder can resolve a peer that your project cannot. Model generation, including `check --only`, requires TypeScript.
+
 For webpack Node Flight replay or `compare-flight`, also run `pnpm add -D react-server-dom-webpack@19.3.1`.
 
-Run commands from the consumer project. If `react-tla` isn't on your `PATH`, use `./node_modules/.bin/react-tla`. Keep settings like `NODE_ENV=production`. For a workspace `check --only <selector>` in a cited guide, use `react-tla check --only <selector>`.
+Keep scripts in the consumer project and run commands there. If `react-tla` isn't on your `PATH`, use `./node_modules/.bin/react-tla`. A skills approval notice does not block reading the skill at the path printed by `--help`.
 
 ```sh
 react-tla --help
 node -p "require('react-tla/package.json').version"
 node --input-type=module -e "import { reactTlaRevision } from 'react-tla'; console.log(reactTlaRevision())"
-cat node_modules/react-tla/react.sha
+node -p "require('node:fs').readFileSync('node_modules/react-tla/react.sha', 'utf8').trim()"
 ```
 
-Record the package version, package commit and React source pin. If the commit is `null`, [find the matching release](../../README.md#pin-the-proofs) and pass its full commit as `reactTlaRevision` to replay. Set `REACT_TLA_REVISION` to that commit for the store example, capture fixtures and replay snippets. Keep the unknown revision and unmatched mapping warnings. TypeScript is required for model generation, including `check --only`. A skills approval notice does not block reading the skill at the path printed by `--help`.
+Record the package version, package commit and React source pin. If the commit is `null`, [find the matching release](../../README.md#pin-the-proofs) and pass its full commit as `reactTlaRevision` to replay. Set `REACT_TLA_REVISION` to that commit for the store example, capture fixtures and replay snippets. Keep the unknown revision and unmatched mapping warnings.
 
 Resolve shipped `llp/`, `tree/` and evidence paths under `node_modules/react-tla/`. The [LLP index](../../README.md#llp-index) links the specifications and guides. Follow checkout-only citations in the source at the cited revision.
 
@@ -44,7 +46,7 @@ react-tla explain useId --walk
 react-tla explain '0319#b5' --walk --reverse --json
 ```
 
-`find [query] [--area <id>]` lists areas or searches by topic. Follow a result ID with `--walk` for evidence, bounds and runnable commands. Add `--reverse` for owners and callers. Lookup runs no checks.
+`find [query] [--area <id>]` lists areas or searches by topic. Run `react-tla explain <id> --walk` on a result for evidence, bounds and runnable commands. Add `--reverse` for owners and callers. Lookup runs no checks.
 
 Plain `explain` takes one exact, case-sensitive key. Check stderr for alternatives on exit 1. Use the API summary to select the relevant rule and profile before running its command. For example, `flushSync` points to `0407#b2` for layout reentry.
 
@@ -71,7 +73,7 @@ Follow the LLP's behaviour, source, model and verification sections. Match the h
 - For a [store handoff](../../llp/0019-external-store.explainer.md#subscription-handoff), compare first publication with later repair. Two readers can agree on a stale value.
 - For [Flight detachment](../../README.md#why-did-a-flight-sibling-lose-its-bytes), check the reader's retained view separately from the bytes offered to the decoder.
 
-Use selectors from `check --list` or the walk. For fixed inputs and other profiles use `findModels(key)`, `resolveModel(key)` and `await runModel(key, options)` from `react-tla/models`. Check `origin`, `expected` and `verdict` even when `matched` is true. A fixture can expect a violation.
+Use selectors from `react-tla check --list` or the walk. For fixed inputs and other profiles use `findModels(key)`, `resolveModel(key)` and `await runModel(key, options)` from `react-tla/models`. Check `origin`, `expected` and `verdict` even when `matched` is true. A fixture can expect a violation.
 
 ```sh
 react-tla check --list
@@ -103,7 +105,7 @@ A clean run can include allowed failures. Compare `summary.allowedFails` (rows) 
 node node_modules/react-tla/examples/check-rewrite.mjs
 ```
 
-Choose the observation before comparing. The [fixture](../../llp/0450-evidence.guide.md#compare-a-rewrite) checks separate roots with identical inputs. Coalescing two edits loses frame 1 from `0, 1, 2` but preserves drains `0, 2`. Keep the raw frames even for a drained claim.
+Choose the observation before comparing. The [fixture](../../llp/0450-evidence.guide.md#compare-a-rewrite) checks separate roots with identical inputs. Coalescing two edits loses frame 1 from `0, 1, 2` but preserves drains `0, 2`. Keep the raw frames even for a drained claim. For async actions, [capture pending, rollback and completion frames](#check-a-binding-on-react).
 
 Check the reference first. For [bounded equivalence](../../llp/0483-library-verification.guide.md#check-a-bounded-rewrite), relate initial states and match ordered inputs and observations in both directions, including extra or missing steps. Check completion separately under stated fairness. Require the named counterexample for a difference. Parse, import, input and resource failures are inconclusive.
 
@@ -138,7 +140,9 @@ Transition == INSTANCE TransitionsContract WITH Values <- {}, Requests <- {}, Ma
 
 ### Compose public contracts
 
-Run `node node_modules/react-tla/examples/check-joint-consumer.mjs` for both bounds of the [joint profiles](../../llp/0458-joint-profiles.guide.md). Choose from `jointGroups` in `react-tla`. Stage the module and configuration returned by `jointProfile('StoreAttempts')` together. Justify its premises and check `audit.joint`. For other bindings verify independence or check the shared interface. Retain unresolved `multiContractComposition` notices even if declared.
+Run `node node_modules/react-tla/examples/check-joint-consumer.mjs` for both bounds of the [joint profiles](../../llp/0458-joint-profiles.guide.md). Choose from `jointGroups` in `react-tla`. Stage the module and configuration returned by `jointProfile('StoreAttempts')` together. Justify its premises and check `audit.joint`.
+
+For `multiContractComposition`, check independence or the shared interface for each [pair in the notice](../../llp/0459-composition-assessment.guide.md#pair-key). Record the coupling in `declaredPremises`, for example `{multiContractComposition: "Both readers sample one commit before either can write."}`. Keep the notice even when `declared: true` and justify each required premise separately.
 
 ## Check a new behaviour at finite bounds
 
@@ -218,7 +222,7 @@ For `projection: 'every frame'`, preserve class distinctions and publication cho
 
 ## Check a binding on React
 
-Run the actual component with the recorder's React instance, including its imports. For a custom host use `loadReact` from `react-tla/loader` with matching `NODE_ENV` and the [returned scheduler](../../README.md#load-the-release-renderer).
+Import the [capture helpers](../../kit/release-capture.d.ts) from `react-tla`. Use the React instance supplied to `component(R)` throughout the component and its imports. For a custom host use `loadReact` from `react-tla/loader` with matching `NODE_ENV` and the [returned scheduler](../../README.md#load-the-release-renderer).
 
 ```sh
 node node_modules/react-tla/kit/hook-schedules.mjs release
@@ -226,9 +230,10 @@ node node_modules/react-tla/kit/capture-fixtures.mjs release
 NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/server-snapshot.mjs release production
 ```
 
-- Vary one argument at a time while mounted. Compare both directions with stable renders and remounts. Inspect diagnostics, hooks, commits and listener ownership through teardown. For server snapshot diagnostics use `development` in both positions.
-- Label inputs with `steps.input` and drain after each, even without publication. For [store replay](../../llp/0443-release-capture.guide.md) call `replayStoreTrace({ ...capture, project })` with the full `captureReleaseTrace` result and an independent snapshot-to-text function `project`. Keep the original rows, required `reactVersion`, codec and any events together. Use `onReplayGap` for cleanup-to-setup writes.
-- For [promises](../../llp/0446-store-boundary.explainer.md#b1) use `captureReleaseTraceAsync` and `replaySuspenseOutcomes`. Run the [example](../../llp/0443-release-capture.guide.md#b2) with `node replay.mjs`. The replay worker inherits `--input-type=module` and fails with that flag. Separate pending from drained observations. Witness a serviced retry for each [payload and rejection case](../../llp/0448-resource-attempt.explainer.md), including falsy values.
+- Use `captureReleaseTrace` for synchronous steps. For async actions, transitions and optimistic updates (`useActionState`, `useTransition`, `startTransition`, `useOptimistic`), use `await captureReleaseTraceAsync(options)`. In `async steps(s)`, label inputs with `s.input` and use [`await s.checkpoint('pending', 2)`](../../llp/0457-trace-capture.guide.md#b1) to flush two turns before resolving or rejecting the action. Compare [optimistic frames](../../llp/0449-action-queue.explainer.md#b1) through rollback or completion.
+- Use [checkHookOrder](../../llp/0443-release-capture.guide.md#b3) to vary one argument at a time in both directions. Compare stable renders and remounts. Inspect diagnostics, hooks, commits and listener ownership through teardown. For server snapshot diagnostics use `development` in both positions.
+- For [store replay](../../llp/0443-release-capture.guide.md), label inputs with `steps.input` and drain after each, even without publication. Call `replayStoreTrace({ ...capture, project })` with the full `captureReleaseTrace` result and an independent snapshot-to-text function `project`. Keep the original rows, required `reactVersion`, codec and any events together. Use `onReplayGap` for cleanup-to-setup writes.
+- For [Suspense promises](../../llp/0446-store-boundary.explainer.md#b1) use `captureReleaseTraceAsync` and `replaySuspenseOutcomes`. With `allowPending: true`, a final `pending` row earns no drain credit. Run the [example](../../llp/0443-release-capture.guide.md#b2) with `node replay.mjs`. The replay worker inherits `--input-type=module` and fails with that flag. Witness a serviced retry for each [payload and rejection case](../../llp/0448-resource-attempt.explainer.md), including falsy values.
 - For [queue replay](../../llp/0445-transition-schedule.explainer.md#b2) pass frozen rows and `reactVersion` to `replayWordTrace`. Use `UpdateQueueClassSelection` with `ReserveAny`, `Abort`, `Publish` and the interrupt guard. The exploration-only `UpdateQueueEnvironment` triggers `permissiveReplayEnvironment`.
 - For [identity-sensitive traces](../../llp/0457-trace-capture.guide.md) keep the codec sidecar. Specify `captureEvents` and `requiredEvents`, preflight with `checkCaptureEvents` and decode with `traceValues` or `valueFields`. Supply `tamperedCodec` with `tamperedRows` if JSON erases the change.
 
@@ -250,17 +255,26 @@ if (!pass) process.exitCode = 1
 JS
 ```
 
-`checkIntegration(request)` returns `Promise<IntegrationReport>`. Read `evidence.execution` to see which search produced the report. Selection and fallback are automatic.
+Read `evidence.execution` for the search that produced the report. Fallback is automatic.
 
 - `seam` first tries to collapse participant states with the same visible values and future choices using `tla-ts` `stateGraph` and everystate validation.
 - `combined` checks compatible extra obligations together when the first search cannot establish a pass.
 - `direct` checks the product and each obligation separately when combining is unavailable or inconclusive. Only this path supplies counterexample traces.
 
+`integrationProfiles(keys)` takes model paths or unambiguous aliases. List the paths, including helpers, or start from a React API.
+
+```sh
+node --input-type=module -e "import { modelCatalogue } from 'react-tla/models'; for (const m of modelCatalogue()) console.log(m.path)"
+react-tla explain useRef --walk
+```
+
+For [`useRef` retention or keyed remount](../../llp/0455-cache-observations.explainer.md#b1), include `C: 'CacheObservations.alt.cfg'` in `models` and `C: 'C!Update'` in a step's `advance`. When `C_scenario = "update"`, compare caller state with `C_sample.after.current` (`"written"` if retained, `"empty"` on remount). This samples one update without intervening writes. Keep cancellation writes in caller state. `RefsContract` covers attachment and cleanup.
+
 Adapt `streamTasks`, `preemption` or `gestureFlight` from `integrationExamples()`.
 
-1. Search `integrationProfiles(['LaneSelection'])` for callers and check `unsupported`. Bind each instance in `models` to a module or exact configuration. Give a shared resource one instance. Inspect `buildIntegration(request)` for profiles, generated source, premises and required witnesses.
+1. Find callers with `integrationProfiles(['CacheObservationEnvironment'])` from `react-tla/integration`. Results match any key. Check `touches` and `unsupported`. Bind at least two instances in `models` by module (primary configuration) or exact `profile` path. Give a shared resource one instance. Inspect `buildIntegration(request)` for profiles, generated source, premises and required witnesses.
 2. Enumerate all allowed `steps`, including private interference. In `advance`, `true` admits any configured next step and an expression filters successors. Omitted participants stutter. Use `when` and `where` for premises, `bindings`, `invariants` and `properties` for claims. A filter can hide disagreement.
-3. Use `enabledWhen` for availability and `handoffs` for service and response. A deadlock-free product can still leave a request pending. Separate `covers` may succeed on different paths. Use one conjunction for simultaneous facts or `sameHistory` for ordered events on one path.
+3. Use `enabledWhen` for availability and `handoffs` for service and response. On deadlock, check for missing completion or cancellation steps. `terminal` permits stuttering at intended endpoints. A deadlock-free product can still leave a request pending. Separate `covers` may succeed on different paths. Use one conjunction for simultaneous facts or `sameHistory` for ordered events on one path.
 4. Require `pass`. Inspect `coverage.searchComplete`, `missing`, `deadlock` and each obligation's status. For a negative control set `request.invariants.NeverServed = 'served = 0'` on `streamTasks` before checking. Expect `result.name` to be `NeverServed` with a trace in `result.trace`.
 
 ## Public imports and relations

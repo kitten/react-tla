@@ -7,6 +7,8 @@ import { runInherited } from '../../kit/host-replay.mjs';
 export const explainKeySpec =
   '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|PublicModule|Flight-case-ID|conformance-check-ID|API|R-NNN|rulings|category|coverage|coverage/group|GNN|package>';
 
+export const buildRequired = 'Source checkout only · Build React for the current pin.';
+
 export const usage = `react-tla checks React behaviour against bounded TLA+ models. Requires Node 22+.
 Model checks use everystate 0.4.13 (native or WebAssembly).
 
@@ -68,12 +70,25 @@ Read-only lookup for one exact, case-sensitive key (no lookup flags):
   Ruling                R-001, R-092
   Ruling records (JSON) rulings, MODEL-CORRECTION, CALLER-CONTRACT-BREACH
   Child identity        key, identity, reconciliation
+  Release capture       captureReleaseTrace, captureReleaseTraceAsync, checkHookOrder
   React pin comparison  pin-refresh
   Flight case ID        flight/pin-refresh, late-pipe-witness, ...
   Conformance check ID  update-queue/eager-after-yield/release/production/mutation`;
 
 function isHelpArg(arg) {
   return arg === '--help' || arg === '-h';
+}
+
+// Keep source-only launchers identifiable without suggesting a package-manager
+// command in the consumer project. Leave the underlying evidence records intact.
+function explainLine(line) {
+  if (!line.includes('Source checkout only ·')) return line;
+  return line
+    .replaceAll('pnpm flight ', 'node conformance/flight/run.mjs ')
+    .replaceAll('pnpm check ', 'node scripts/check/run.mjs ')
+    .replaceAll('pnpm exec vitest ', 'node node_modules/vitest/vitest.mjs ')
+    .replaceAll('pnpm exec node ', 'node ')
+    .replaceAll('pnpm exec sh scripts/', 'Shell script · scripts/');
 }
 
 function isCliError(error, builtReactStampMessage) {
@@ -119,7 +134,7 @@ export async function runCli(
   if (command === 'compare-flight') {
     const help =
       'Usage: react-tla compare-flight <path-to-.react>\n' +
-      'Requires pnpm build react and pnpm build flight in the source checkout.\n' +
+      'Requires matching React and Flight builds from the source checkout.\n' +
       'With React and React DOM 19.3.1 installed, run pnpm add -D react-server-dom-webpack@19.3.1';
     if (rest.length === 1 && isHelpArg(rest[0])) {
       stdout(help);
@@ -152,7 +167,7 @@ export async function runCli(
       result = await runReport(rest);
     } catch (error) {
       if (isCliError(error, builtReactStampMessage)) {
-        stderr(error.message);
+        stderr(error.message === builtReactStampMessage ? buildRequired : error.message);
         return 1;
       }
       throw error;
@@ -209,7 +224,7 @@ export async function runCli(
       const lookup = await loadLookup();
       const lines = lookup(rest[0]);
       if (lines) {
-        stdout(lines.join('\n'));
+        stdout(lines.map(explainLine).join('\n'));
         return 0;
       }
       stderr(lookup.unknownProof(rest[0]));

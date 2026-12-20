@@ -2,7 +2,7 @@ import { canonicalModelKey } from '../../models/assets.mjs';
 import { basename } from 'node:path';
 import { apiSurface, surface } from '../../../tree/l5/api-coverage/surface.mjs';
 import { compositionRegister } from '../../composition/composition-register.mjs';
-import { areas, areaFor, capability, checkAction, modelAction, prefixMap, projections, releaseAction, topics } from './discovery.mjs';
+import { areas, areaFor, asyncCaptureAPIs, capability, checkAction, modelAction, prefixMap, projections, releaseAction, topics } from './discovery.mjs';
 
 const indexes = new WeakMap();
 export function bindNavigation(lookup, data) {
@@ -298,10 +298,12 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
     for (const key of targets) link(id,key,'choose','Separate observation or exclusion');
   }
   for (const [from,to,reason] of [
+    ...asyncCaptureAPIs.map(name => ['api:react.'+name,'llp:0443','Async steps · react-tla explain captureReleaseTraceAsync']),
     ['api:react-dom.hydrateRoot','react-dom/client.hydrateRoot','OSS client entry. The FB wrapper has its own scope.'],
     ['api:react-dom.createRoot','react-dom/client.createRoot','OSS client entry. The FB wrapper has its own scope.'],
     ['api:react.useSyncExternalStore','0329#b1','Already subscribed selector example. Caller supplies equality.'],
     ['api:react.useSyncExternalStore','R-408','First publication and later repair differ.'],
+    ['api:react.useRef','0455#b1','CacheObservationEnvironment!RefCell checks retention or remount. RefsContract covers attachment.'],
     ['api:react.useId','topic:ID hydration','Compare dispatch, hydration, recovery and replay.'],
     ['api:react.useId','G39','Dispatcher coverage only.'],
     ['api:react.Suspense','SuspenseContract#ShowContent','The caller must establish readiness.'],
