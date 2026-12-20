@@ -72,7 +72,7 @@ interface Obligation {
   name: string;
   formula: string;
   section: 'INVARIANT' | 'PROPERTY';
-  /** The checked configuration, shared across obligations after a combined pass. */
+  /** The checked configuration, shared across obligations after a seam or combined pass. */
   config: string;
 }
 
@@ -96,12 +96,18 @@ interface IntegrationScope {
   }[];
   evidence: {
     /** The configurations represented here. Builds describe the direct inputs. */
-    execution: 'direct' | 'combined';
+    execution: 'seam' | 'combined' | 'direct';
+    /** Present only for a validated joint search over participant graphs. */
+    seam?: {
+      extractor: { engine: 'tla-ts'; version: string; sha256: string };
+      root: InputIdentity;
+      graphs: Record<string, { graph: InputIdentity; validation: InputIdentity[] }>;
+    };
     checker: { engine: 'everystate'; runtime: 'wasm'; version: string; sha256: string };
     inputs: InputIdentity;
     selected: Record<string, string>;
     probes: Record<string, InputIdentity[]>;
-    /** Configuration digest by obligation name. Combined checks share inputs.configHash. */
+    /** Configuration digest by obligation name. Seam and combined checks share inputs.configHash. */
     runs: Record<string, string>;
     sha256: string;
     request: Integration;
@@ -157,6 +163,7 @@ export interface IntegrationReport extends IntegrationScope {
     variables: string[];
   })[];
   missing: string[];
+  /** Seam counts describe joint locations after grouping and omit local validation searches. */
   result: CheckResult;
   /** Column names for result.trace[].state. */
   variables: string[];
@@ -165,11 +172,11 @@ export interface IntegrationReport extends IntegrationScope {
 export function integrationProfiles(keys?: readonly string[]): IntegrationCandidate[];
 export function buildIntegration(request: Integration): BuiltIntegration;
 /**
- * Checks compatible handoff and budget obligations together, without projection.
- * Sensitive expressions, incompatible inputs, errors, missing witnesses and
- * incomplete or failed searches use separate checks for exact diagnostics.
+ * Tries validated stateGraph composition first. Unsupported or inconclusive
+ * searches retry compatible obligations together, then separately for
+ * exact diagnostics. Bounds and requested witnesses apply to every path.
  */
-export function checkIntegration(request: Integration): IntegrationReport;
+export function checkIntegration(request: Integration): Promise<IntegrationReport>;
 export function integrationExamples(): Record<
   'gestureFlight' | 'preemption' | 'streamTasks',
   Integration

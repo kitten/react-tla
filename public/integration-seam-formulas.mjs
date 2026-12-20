@@ -1,7 +1,6 @@
 import { parseModule } from 'tla-ts';
-import { instanceBindings } from '../../public/integration-profiles.mjs';
-import { combinedInput } from '../../public/integration-obligations.mjs';
-import { requireSeam } from './seam-graph.mjs';
+import { combinedInput } from './integration-obligations.mjs';
+import { requireSeam } from './integration-seam-graph.mjs';
 
 const entries = record => Object.entries(record ?? {});
 export function bool(value) {
@@ -9,7 +8,11 @@ export function bool(value) {
   return value;
 }
 function integer(value) {
-  requireSeam(Number.isSafeInteger(value), 'expected safe integer');
+  // Everystate reports overflow before JavaScript loses integer precision.
+  requireSeam(
+    Number.isInteger(value) && value >= -2147483648 && value <= 2147483647,
+    'integer range',
+  );
   return value;
 }
 // Observations are booleans, integers or canonical encodings of finite
@@ -46,13 +49,11 @@ const builtins = new Set([
 
 // Local expressions stay in TLA+. Only scalar observations and a small
 // language of caller connectives are interpreted outside the checker.
-export function compileSeam(product) {
+export function compileSeam(product, bindings) {
   const { request: q } = product.evidence;
-  parseModule(product.modules[product.root]);
-  requireSeam(
-    combinedInput(product) && !product.claims.some(c => c.assumedBy.length),
-    'sensitive premise',
-  );
+  const root = parseModule(product.modules[product.root]);
+  const combined = combinedInput(product);
+  requireSeam(combined && !product.claims.some(c => c.assumedBy.length), 'sensitive premise');
   requireSeam(!entries(q.properties).length, 'joint temporal formula');
   requireSeam(
     !JSON.stringify(q).includes('Seam') &&
@@ -60,8 +61,6 @@ export function compileSeam(product) {
       !Object.hasOwn(product.modules, 'SeamDeclarations'),
     'reserved name',
   );
-  const bindings = instanceBindings.get(product);
-  requireSeam(bindings, 'missing participant metadata');
   const parts = Array.from(bindings, ([id, binding], index) => ({
     id,
     index,
@@ -293,6 +292,8 @@ export function compileSeam(product) {
     progress: h.progress !== false,
   }));
   return {
+    combined,
+    variables: root.variables.map(v => v.name),
     parts,
     steps,
     state,

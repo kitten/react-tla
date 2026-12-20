@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { deepStrictEqual, ok } from 'node:assert/strict';
 import * as engine from 'everystate';
+import * as seamEngine from '../../public/integration-seam.mjs';
 import * as products from '../../public/integration-obligations.mjs';
 import { decision, reducedProduct } from './reduction.mjs';
 import { seamProduct } from './seam.mjs';
@@ -19,6 +20,7 @@ let mirror, compare, parityError;
 let count = 0,
   defaults = 0,
   combined = 0,
+  grouped = 0,
   seams = 0,
   oracleRuns = 0,
   accepted = 0,
@@ -37,8 +39,7 @@ export async function compareSeam(
   return seam;
 }
 
-// The public checker is synchronous. Finish its comparisons sequentially
-// before the test ends, since tla-ts permits only one active check.
+// The combined and VIEW controls queue a separate comparison with the default.
 const pending = [];
 export function queueSeam(product, oracle) {
   pending.push([product, oracle]);
@@ -79,42 +80,59 @@ beforeAll(() => {
   }
   // Use the exact same built product so a changed source is read only once.
   // A diagnostic fallback reruns the original checks independently.
-  const standard = products.checkDefault;
-  compare = vi.spyOn(products, 'checkDefault').mockImplementation((product, execute) => {
-    if (execute) return standard(product, execute);
-    const actual = standard(product);
-    const oracle = products.checkProduct(product);
-    if (actual.evidence.execution === 'combined') {
-      combined++;
-      deepStrictEqual(decision(actual), decision(oracle));
-      deepStrictEqual(actual.result, oracle.result);
-      deepStrictEqual(
-        actual.obligations.map(o => o.result),
-        oracle.obligations.map(o => o.result),
-      );
-    } else {
-      deepStrictEqual(actual, oracle);
-    }
-    defaults++;
-    queueSeam(product, oracle);
-    const other = reducedProduct(product);
-    deepStrictEqual(other.decision, decision(oracle));
-    if (other.mode === 'view') accepted++;
-    else {
-      fallback++;
-      if (other.attempt) {
-        const { status, name, exit } = other.attempt;
-        ok(
-          [oracle, ...oracle.obligations].some(
-            ({ result: r }) => r.status === status && r.name === name && r.exit === exit,
-          ),
-          'Unexpected reduced failure ' + status + ' ' + name,
-        );
-      }
-    }
-    return actual;
-  });
+  compare = vi
+    .spyOn(seamEngine, 'checkBuilt')
+    .mockImplementation((...args) =>
+      args.length === 1 ? verifyPublic(args[0]) : standard(...args),
+    );
 });
+
+const standard = seamEngine.checkBuilt;
+// Inject a checker or extraction fault below the public request boundary.
+export function instrumentNext({ execute, options, edit }) {
+  compare.mockImplementationOnce(product => {
+    edit?.(product);
+    return verifyPublic(product, execute, options);
+  });
+}
+async function verifyPublic(product, execute, options) {
+  const outcome = await standard(product, execute, options);
+  const actual = outcome.report;
+  const oracle = products.checkProduct(product, execute);
+  if (actual.evidence.execution === 'seam') {
+    grouped++;
+    deepStrictEqual(decision(actual), decision(oracle));
+    ok(actual.pass && actual.evidence.seam);
+  } else if (actual.evidence.execution === 'combined') {
+    combined++;
+    deepStrictEqual(decision(actual), decision(oracle));
+    deepStrictEqual(actual.result, oracle.result);
+    deepStrictEqual(
+      actual.obligations.map(o => o.result),
+      oracle.obligations.map(o => o.result),
+    );
+  } else {
+    deepStrictEqual(actual, oracle);
+  }
+  defaults++;
+  if (execute || options) return outcome;
+  const other = reducedProduct(product);
+  deepStrictEqual(other.decision, decision(oracle));
+  if (other.mode === 'view') accepted++;
+  else {
+    fallback++;
+    if (other.attempt) {
+      const { status, name, exit } = other.attempt;
+      ok(
+        [oracle, ...oracle.obligations].some(
+          ({ result: r }) => r.status === status && r.name === name && r.exit === exit,
+        ),
+        'Unexpected reduced failure ' + status + ' ' + name,
+      );
+    }
+  }
+  return outcome;
+}
 afterAll(() => {
   compare.mockRestore();
   if (mirror) {
@@ -126,9 +144,13 @@ afterAll(() => {
     console.log(
       'Default matched direct for ' +
         defaults +
-        ' products including ' +
+        ' products, ' +
+        grouped +
+        ' seam, ' +
         combined +
-        ' combined searches',
+        ' combined, ' +
+        (defaults - grouped - combined) +
+        ' direct',
     );
   if (accepted + fallback)
     console.log('Direct agreement for ' + accepted + ' views and ' + fallback + ' fallbacks');

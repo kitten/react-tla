@@ -28,10 +28,11 @@ const request = {
 } as const satisfies Integration;
 
 const built = buildIntegration(request);
-const report: IntegrationReport = checkIntegration(request);
-const execution: 'direct' | 'combined' = report.evidence.execution;
+const report: IntegrationReport = await checkIntegration(request);
+const execution: 'seam' | 'combined' | 'direct' = report.evidence.execution;
 const inputs: string[] = [
   execution,
+  report.evidence.seam?.graphs.A.graph.configHash ?? report.evidence.inputs.configHash,
   report.evidence.runs[report.obligations[0].name],
   report.obligations[0].config,
   built.config,

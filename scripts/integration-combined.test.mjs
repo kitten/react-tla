@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { check } from 'everystate';
 import { expect, test } from 'vitest';
 import { buildIntegration, checkIntegration } from 'react-tla/integration';
-import { checkDefault, checkProduct } from '../public/integration-obligations.mjs';
+import { checkCombined, checkProduct } from '../public/integration-obligations.mjs';
 import { evidence } from '../public/integration-evidence.mjs';
 
 function delivery() {
@@ -32,7 +32,7 @@ const hash = text => createHash('sha256').update(text).digest('hex');
 function measured(product, first = check) {
   queueSeam(product);
   const configs = [];
-  const report = checkDefault(product, input => {
+  const report = checkCombined(product, input => {
     configs.push(input.config);
     return configs.length === 1 ? first(input) : check(input);
   });
@@ -43,11 +43,12 @@ function directConfigs(product) {
   return [product.config, ...product.runs.map(r => r.config)];
 }
 
-test('the public checker shares one unprojected search and records the exact executed input', () => {
+test('an unsupported binder shares one combined search and records the exact executed input', async () => {
   const request = delivery();
+  request.invariants = { Domain: '\\A c \\in A!Classes : c \\in A!Classes' };
   const product = buildIntegration(request);
   const { report, configs } = measured(product);
-  expect(report).toEqual(checkIntegration(request));
+  expect(report).toEqual(await checkIntegration(request));
   expect(configs).toEqual([
     product.config + 'INVARIANT Blocked_Save\nPROPERTY Response_Save\nINVARIANT Budget_Lost\n',
   ]);
@@ -70,10 +71,10 @@ test('the public checker shares one unprojected search and records the exact exe
   }
 });
 
-test('a completed combined search cannot discharge a binding assumed by its own filter', () => {
+test('a completed combined search cannot discharge a binding assumed by its own filter', async () => {
   const request = delivery();
   request.steps.Offer.where = "A_pending' = B_pending'";
-  const report = checkIntegration(request);
+  const report = await checkIntegration(request);
   expect(report).toMatchObject({
     pass: false,
     evidence: { execution: 'combined' },
@@ -85,8 +86,8 @@ test('a completed combined search cannot discharge a binding assumed by its own 
 
 test.each(['strategy', 'reduction', 'view', 'engine'])(
   'the public request rejects a %s selector',
-  key => {
-    expect(() => checkIntegration({ ...delivery(), [key]: true })).toThrow(
+  async key => {
+    await expect(checkIntegration({ ...delivery(), [key]: true })).rejects.toThrow(
       /Unknown integration field/,
     );
   },
@@ -149,7 +150,7 @@ test.each([
 test('a checker error on the direct retry propagates', () => {
   let calls = 0;
   expect(() =>
-    checkDefault(buildIntegration(delivery()), () => {
+    checkCombined(buildIntegration(delivery()), () => {
       calls++;
       throw Error(calls === 1 ? 'combined failed' : 'direct failed');
     }),
@@ -169,7 +170,7 @@ test.each([
       x.handoffs.Save.service = ['Late'];
     },
   ],
-])('%s restores every separate result and counterexample', (_, change) => {
+])('%s restores every separate result and counterexample', async (_, change) => {
   const request = delivery();
   change(request);
   const product = buildIntegration(request);
@@ -180,5 +181,41 @@ test.each([
   expect(report.evidence.execution).toBe('direct');
   expect(report.evidence).toEqual(product.evidence);
   expect(report).toEqual(checkProduct(product, check));
-  expect(checkIntegration(request)).toEqual(report);
+  expect(await checkIntegration(request)).toEqual(report);
+});
+
+test('concurrent public checks retain separate histories and validated graph identities', async () => {
+  const x = delivery();
+  const y = delivery();
+  y.steps.Offer.branches.Sync = 'FALSE';
+  const [first, failed, repeated] = await Promise.all(
+    [x, y, x].map(request => checkIntegration(request)),
+  );
+  expect(first.evidence.execution).toBe('seam');
+  expect(first).toEqual(repeated);
+  expect(first.coverage.reached).toContain('history:Delivered');
+  expect(first.evidence.seam.root.sha256).toMatch(/^[0-9a-f]{64}$/);
+  for (const { graph, validation } of Object.values(first.evidence.seam.graphs)) {
+    expect(graph.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(validation).toHaveLength(3);
+    expect(validation[1].sources).toEqual(graph.sources);
+    expect(validation[1].configHash).not.toBe(graph.configHash);
+  }
+  expect(first.obligations).toHaveLength(3);
+  for (const o of first.obligations) {
+    expect(o.config).toBe(first.evidence.config);
+    expect(first.evidence.runs[o.name]).toBe(hash(o.config));
+    expect(o.result).toBe(first.result);
+  }
+  expect(failed).toEqual(checkProduct(buildIntegration(y), check));
+  expect(failed.missing).toContain('history:Delivered');
+});
+
+test('only the four integration functions are public', async () => {
+  expect(Object.keys(await import('react-tla/integration')).sort()).toEqual([
+    'buildIntegration',
+    'checkIntegration',
+    'integrationExamples',
+    'integrationProfiles',
+  ]);
 });

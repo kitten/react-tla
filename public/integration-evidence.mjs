@@ -24,7 +24,7 @@ export function identity({ root, modules, config }) {
   };
 }
 
-export function evidence(input, request, probes, obligations, execution = 'direct') {
+export function evidence(input, request, probes, obligations, execution = 'direct', seam) {
   const selected = Object.fromEntries(
     Object.values(input.profiles).map(p => [p.profile, sha256(p.configuration)]),
   );
@@ -35,14 +35,18 @@ export function evidence(input, request, probes, obligations, execution = 'direc
       config === input.config ? inputs.configHash : sha256(config),
     ]),
   );
-  return {
+  const details = {
     execution,
     checker: { ...checker },
     inputs,
     selected,
     probes,
     runs,
-    sha256: sha256(JSON.stringify({ execution, checker, inputs, selected, probes, runs, request })),
+    ...(seam && { seam }),
+  };
+  return {
+    ...details,
+    sha256: sha256(JSON.stringify({ ...details, request })),
     request: structuredClone(request),
     config: input.config,
   };

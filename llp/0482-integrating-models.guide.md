@@ -13,8 +13,8 @@ Which cases allow a fallback? Which deliveries reach the error boundary?
 pnpm exec node --input-type=module <<'JS'
 import { integrationExamples, checkIntegration } from 'react-tla/integration'
 for (const [name, request] of Object.entries(integrationExamples())) {
-  const run = checkIntegration(request)
-  console.log(name, run.pass, run.result.distinct, run.missing)
+  const run = await checkIntegration(request)
+  console.log(name, run.pass, run.evidence.execution, run.result.distinct, run.missing)
   if (!run.pass) {
     console.log(run.result.name, run.result.message)
     for (const step of run.result.trace ?? [])
@@ -24,6 +24,10 @@ for (const [name, request] of Object.entries(integrationExamples())) {
 }
 JS
 ```
+
+Await `checkIntegration(request)` on every path. It returns a promise
+because participant graph extraction is asynchronous. The other three
+functions remain synchronous.
 
 These are finite hypotheses about model behavior. Each run checks **all**
 the properties of the selected configurations on the product and the
@@ -84,7 +88,7 @@ request while also receiving private deferred work.
 ```sh
 pnpm exec node --input-type=module <<'JS'
 import { checkIntegration } from 'react-tla/integration'
-const result = checkIntegration({
+const result = await checkIntegration({
   models: { A: 'LaneSelection', B: 'LaneSelection.alt.cfg' },
   state: { phase: '0' },
   steps: {
@@ -150,8 +154,7 @@ JS
 * **Witnesses.** Read `pass` alongside the engine status. In addition to a
   completed nonempty exploration, every step must occur with all named
   participants changing, and every `covers` predicate and `enabledWhen`
-  trigger must occur. The checker projects a tuple of witness labels
-  from the same search. Separate witnesses can occur on different paths.
+  trigger must occur. The checker records witness labels in the same search. Separate witnesses can occur on different paths.
   Put a conjunction in one cover or record the history for a single-path
   claim. On failure, `missing` may describe a partial search.
 
@@ -216,7 +219,7 @@ This example requests a sync admission, checks the shared result, and
 requires a path from waiting to a particular branch.
 
 ```js
-const report = checkIntegration({
+const report = await checkIntegration({
   models: { A: 'LaneSelection', B: 'LaneSelection.alt.cfg' },
   state: { done: 'FALSE' },
   steps: {
@@ -259,13 +262,25 @@ const report = checkIntegration({
 
 ### How the checker runs the obligations
 
-`checkIntegration` checks compatible handoff and budget obligations in
-the main search by default. The combined configuration includes the same
+By default, `checkIntegration` first tries to check the product using
+[participant graphs](#composing-participant-graphs). It uses `tla-ts`
+`stateGraph` callbacks and an `ALIAS` observation record to group local
+states that have the same visible values and future choices. Everystate
+validates the root, local checks and graph counts. The joint search
+retains caller variables, witness histories and participant groups.
+Only a complete, validated pass with every witness can finish here.
+
+Unsupported expressions, a size limit, an invalid or incomplete graph,
+a validation mismatch, a parse or evaluation error, a possible violation
+or a missing witness all discard this attempt. The next path combines
+compatible handoff and budget obligations in one Everystate search.
+With no extra obligations or when combining is unsafe, the checker goes
+straight to the direct path. There is no public search selector.
+
+The combined configuration includes the same
 specification, constants, model checks, caller assertions and global
 deadlock detection. It adds the individual invariants and temporal
-properties. All model, caller and recorder state stays visible. The
-public API has no search selector. With no extra obligations the main
-search already does all the work.
+properties. All model, caller and recorder state stays visible.
 
 A combined result is usable only after a nonempty exhaustive search with
 a drained queue, no violation and every witness present. The premise
@@ -312,7 +327,21 @@ mode and the request.
 
 `buildIntegration` exposes the direct configurations for inspection.
 In the checked report, `evidence.execution` names the execution that
-produced the result. For `combined`, each obligation has its own formula
+produced the result. It is one of `seam`, `combined` or `direct`.
+
+For `seam`, the configuration and obligation hashes identify the joint
+specification being checked. The checker composes participant graphs
+instead of running that whole configuration in Everystate.
+`evidence.seam` records the extractor version and entry file hash, the
+root validation input and each participant's graph input (including
+`ALIAS SeamObservation`) and Everystate validation inputs. The evidence
+digest includes these identities. In `result`, `distinct` counts reachable
+joint locations after grouping. `generated` counts initial combinations
+accepted and generated step outcomes, excluding the implicit terminal
+stutter. Depth starts at one. These counts exclude local extraction
+and validation. Count the joint search once across obligations.
+
+For `combined`, each obligation has its own formula
 and status and shares the main configuration, result and state counts.
 The hashes in `evidence.runs` all equal `evidence.inputs.configHash`.
 Count this search once. For `direct`, including after a retry, the main
@@ -325,14 +354,14 @@ action property such as `P!FlushBoundary`.
 
 ## Exercised interactions
 
-The [examples](../public/integration-examples.mjs) run with the pinned
-Everystate WebAssembly engine. Running the three generated modules and
-configurations through the native checker gave the same generated and
-distinct state counts. The configured column counts the original
+The [examples](../public/integration-examples.mjs) use the pinned checkers.
+The first two use direct checking. The third reaches 136 joint locations
+with `seam`. The table gives the full direct counts for comparison.
+The native and WebAssembly Everystate checks agree on these counts. The configured column counts the original
 invariants and temporal properties. The total also includes projections,
 local deadlock obligations, availability and new joint assertions.
 
-| Caller | Configured | Total | Distinct states | Scope |
+| Caller | Configured | Total | Direct distinct states | Scope |
 |---|---:|---:|---:|---|
 | gestureFlight | 22 | 33 | 480 | Plain and portal paths, stops, parent bubble click, optional experimental gesture on the same root, one success or error row before or after demand |
 | preemption | 6 | 11 | 167 | One concurrent offer, a possible click between yield and restart, a sync receipt before resuming deferred work |
@@ -358,7 +387,7 @@ lose the fallback, so the caller records it when the row arrives.
 ```js
 const { gestureFlight } = integrationExamples()
 gestureFlight.invariants.NoPortalRetry = '~(' + gestureFlight.covers.PortalRetry + ')'
-const { result } = checkIntegration(gestureFlight)
+const { result } = await checkIntegration(gestureFlight)
 if (result.status !== 'invariant' || result.name !== 'NoPortalRetry')
   throw Error('Expected the portal retry witness')
 console.log(result.trace.map(step => step.action?.name))
@@ -391,18 +420,17 @@ behind unnamed, local or parameterized instance bindings. The probe
 does not validate the caller's premises.
 
 The product can grow rapidly. Bound caller state and use small profiles.
-The synchronous checker has no time or state cutoff. Parsing a profile
+The Everystate fallback has no time or state cutoff. Parsing a profile
 does not guarantee that every nested operator or liveness check will
-execute in WebAssembly. A setup error can throw. The result carries no
+execute in WebAssembly. A setup error can reject the promise. The result carries no
 general cutoff, trace inclusion, runtime correspondence, or completeness
 claim for behaviors the caller omitted.
 
 ## Comparing smaller searches in the checkout
 
 The checkout compares the public default against a direct reference and
-internal variants on the same built product. The first two measurements
-isolate the cost of combining the checks and adding a view. A separate
-experiment below composes smaller participant graphs in JavaScript.
+other variants on the same built product. The following measurements
+isolate the cost of combining the checks and adding a view.
 
 1. Put handoff and budget checks into the main configuration. Their
    specification and constants must be identical. Global deadlock detection
@@ -475,18 +503,18 @@ Distinct states are per search. Totals include repeated exploration.
 | streamTasks | 1 | 1,554 | 1,038 | 2,670 | 1,812 |
 | fanout | 7 | 20,775 | 18,201 | 371,469 | 46,146 |
 
-The default combines the seven checks. It visits 20,775 distinct states and
+The combined fallback folds the seven checks into one search. It visits 20,775 distinct states and
 generates 53,067. Most of the saving here comes from avoiding repeated
 searches. The view helps when multiple steps reach identical model and
 caller state. It cannot shrink the underlying product of independent
 model variables or eliminate required history distinctions.
 
-## Composing participant graphs in the checkout
+## Composing participant graphs
 
-The internal comparison in `scripts/integration/seam.mjs` starts with
-the same freshly built product. Invalid assumptions, including nested
+The [default search](../public/integration-seam.mjs) starts with
+the freshly built product. Invalid assumptions, including nested
 instance bindings, stop the build. A claim already assumed by a premise
-goes to the public checker. There is no public switch for this experiment.
+goes to Everystate. The premise still prevents a pass.
 
 A participant's **seam** consists of the values the caller observes and
 the choices it can make on each named step. For example, two selectors
@@ -494,8 +522,7 @@ can both have pending work while only one can select the sync class.
 Merging on the pending bit alone can hide a blocked handoff.
 
 1. Keep the generator's exact bindings, declarations and operator arities
-   in a private map keyed by the built product. On first use, rebuild
-   from the request to obtain an independent snapshot. Check the entire
+   and an independent snapshot in a private map at build time. Check the entire
    product against that snapshot before and after extraction so edits
    cannot leave stale bindings in use. Parse the root and caller expressions
    with `tla-ts`. Also load the root in Everystate with a single inert
@@ -533,30 +560,32 @@ Each participant has three basic Everystate checks. The initial-only search
 counts initial states. The full local search checks distinct states and
 generated transitions, including repeated outcomes. It retains configured
 invariants, action and temporal properties, the specification and any
-requested local enabledness. A third search drops only explicit self-loops.
+requested local enabledness. It also evaluates the observation record to
+catch local evaluation errors. A third search drops only explicit self-loops.
 The reachable state count must stay fixed and the generated count must
 fall by the number of self-loops seen by the callbacks. For each action
 except the last, repeat its disjunct in the local next relation. This
 keeps reachability fixed and increases the generated count by that
 action's transition count. The total determines the remaining count.
 Each must match the callbacks for that label. A private failure
-may be impossible jointly, so it always requires the public checker.
+may be impossible jointly, so it always requires a full product check.
 Agreement of counts alone cannot establish that two graphs have identical
 labelled edges. The independent direct product remains the reference for
 the full decision and all traces.
 
 Local expressions run in TLA+. The caller language covers Boolean and
-safe integer operations, membership in explicit sets or integer ranges,
+signed 32-bit integer operations, membership in explicit sets or integer ranges,
 and equality of supported observations, including flat sets of untyped
 model values. Comparisons across incompatible kinds, including indexed
-joins and membership tests, go to Everystate for evaluation.
+joins and membership tests, go to Everystate for evaluation. An integer
+overflow also requires the original checker diagnostic.
 Cross-participant `where` accepts conjunctions of equalities
 between primed local outputs. Both `gestureFlight` and `preemption`
 use another participant's output inside an `advance` expression, so
-they take the ordinary checker path before extracting any graph.
+they take the Everystate path before extracting any graph.
 
 Availability, budget stops and global deadlock are separate checks.
-For each eventual response the comparison requires one fixed weakly or
+For each eventual response the seam search requires one fixed weakly or
 strongly fair step with a moving outcome available in **every** pending,
 unsettled location. Every outcome of that step must settle the request.
 Other steps must settle it or keep it pending. Hence a path that waits
@@ -564,19 +593,19 @@ forever would continuously enable the fair step and never take it.
 More general progress arguments and joint temporal formulas go to
 Everystate.
 
-The comparison assumes trusted deterministic models and caller expressions.
+The seam search assumes trusted deterministic models and caller expressions.
 It uses syntax tree source ranges for single-line caller expressions.
 Caller `LET` bindings, quantifiers, ambiguous or unresolved names, mixed
 current and successor observations, unsupported lazy values, inconsistent
 fingerprints and products copied without their private metadata all take
-the ordinary checker path. Local model definitions can still use their
+the Everystate path. Local model definitions can still use their
 own binders. Unsupported inputs, incomplete graphs, failed checks,
-missing occurrences and inconclusive progress all return to the public checker, including its
-separate direct rerun for diagnostics. Only that rerun supplies traces.
-The comparison checks the full decision, including premises, ordered
-history labels, individual obligations and diagnostic traces, against a
-separate direct search. A successful comparison is bounded by the same
-configuration and declared observations as the original request.
+missing occurrences and inconclusive progress all return to Everystate.
+Only direct checking supplies traces. The focused tests compare the
+full decision, including premises, ordered history labels, individual
+obligations and diagnostic traces, against a separate direct search.
+A successful seam search is bounded by the same configuration and
+declared observations as the original request.
 
 The larger example broadcasts to six `LaneSelection` instances with one
 sync class and two deferred classes each. All queues must be empty before
@@ -615,5 +644,5 @@ collector stops before retaining more than 5,000 distinct states or
 callbacks to 5,000. A callback error stops collection even if the checker
 retries the failing step. The joint search allows 100,000 locations and
 1,000,000 transitions. Exceeding any limit discards the attempted decision
-and runs the public checker. These count limits do not bound individual
-value size, checker evaluation time or the public search.
+and retries with Everystate. These count limits do not bound individual
+value size, checker evaluation time or the fallback search.

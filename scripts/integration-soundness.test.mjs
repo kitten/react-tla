@@ -3,9 +3,10 @@ import { expect, test, vi } from 'vitest';
 import { buildIntegration, checkIntegration, integrationExamples } from 'react-tla/integration';
 import { modelCatalogue } from 'react-tla/models';
 import * as specs from './specs.mjs';
+import { checkProduct } from '../public/integration-obligations.mjs';
 import { complete, violation } from '../public/integration-evidence.mjs';
 
-function withSource(changes, run) {
+async function withSource(changes, run) {
   const read = specs.read;
   const spy = vi.spyOn(specs, 'read').mockImplementation(path => {
     const source = read(path);
@@ -14,18 +15,18 @@ function withSource(changes, run) {
     return source;
   });
   try {
-    return run();
+    return await run();
   } finally {
     spy.mockRestore();
   }
 }
 
-test('a false nested Flight assumption rejects the joint product at its actual binding', () => {
+test('a false nested Flight assumption rejects the joint product at its actual binding', async () => {
   const { gestureFlight } = integrationExamples();
-  withSource(
+  await withSource(
     { 'FlightClientContract.tla': s => s.replace('ASSUME MaxSlots', 'ASSUME FALSE /\\ MaxSlots') },
-    () => {
-      expect(() => checkIntegration(gestureFlight)).toThrow(
+    async () => {
+      await expect(checkIntegration(gestureFlight)).rejects.toThrow(
         /Assumption .*IntegrationBounds.*FlightClientContract/,
       );
     },
@@ -47,57 +48,60 @@ test.each([
   "LET One == left' Two == right' IN Two = One",
   "LET Box(v) == [outer |-> [inner |-> v]] IN Box(A_pending') = Box(B_pending')",
   "LET Target == {A_Sync} IN A_pending' = Target /\\ B_pending' = {A_Sync}",
-])('nested equalities are premises even when every requested occurrence is reached (%s)', where => {
-  const x = paired();
-  x.state.left = '[outer |-> [inner |-> A_pending]]';
-  x.state.right = '[outer |-> [inner |-> B_pending]]';
-  x.steps.Pair.set.left = "[outer |-> [inner |-> A_pending']]";
-  x.steps.Pair.set.right = "[outer |-> [inner |-> B_pending']]";
-  x.steps.Pair.where = where;
-  const assumed = checkIntegration(x);
-  expect(assumed).toMatchObject({
-    pass: false,
-    missing: [],
-    result: { status: 'ok' },
-    claims: [{ name: 'Agree', assumedBy: ['Pair.where'] }],
-  });
-  expect(assumed.premises['Pair.where']).toBe(where);
-  delete x.steps.Pair.where;
-  const independent = checkIntegration(x);
-  expect(independent).toMatchObject({
-    pass: false,
-    result: { status: 'invariant', name: 'Agree' },
-  });
-});
+])(
+  'nested equalities are premises even when every requested occurrence is reached (%s)',
+  async where => {
+    const x = paired();
+    x.state.left = '[outer |-> [inner |-> A_pending]]';
+    x.state.right = '[outer |-> [inner |-> B_pending]]';
+    x.steps.Pair.set.left = "[outer |-> [inner |-> A_pending']]";
+    x.steps.Pair.set.right = "[outer |-> [inner |-> B_pending']]";
+    x.steps.Pair.where = where;
+    const assumed = await checkIntegration(x);
+    expect(assumed).toMatchObject({
+      pass: false,
+      missing: [],
+      result: { status: 'ok' },
+      claims: [{ name: 'Agree', assumedBy: ['Pair.where'] }],
+    });
+    expect(assumed.premises['Pair.where']).toBe(where);
+    delete x.steps.Pair.where;
+    const independent = await checkIntegration(x);
+    expect(independent).toMatchObject({
+      pass: false,
+      result: { status: 'invariant', name: 'Agree' },
+    });
+  },
+);
 
-test('a shared identity remains a premise, a separate binding must survive unconstrained outcomes', () => {
+test('a shared identity remains a premise, a separate binding must survive unconstrained outcomes', async () => {
   const x = paired();
   x.invariants = { BothAccepted: 'done => A_pending # {} /\\ B_pending # {}' };
   x.steps.Pair.where = "A_pending' = B_pending'";
-  const shared = checkIntegration(x);
+  const shared = await checkIntegration(x);
   expect(shared.pass).toBe(true);
   expect(shared.claims[0].premises).toContain('Pair.where');
   x.steps.Pair.bindings = { SameRequest: "A_pending' = B_pending'" };
-  expect(checkIntegration(x)).toMatchObject({
+  expect(await checkIntegration(x)).toMatchObject({
     pass: false,
     claims: [{}, { assumedBy: ['Pair.where'] }],
   });
   delete x.steps.Pair.where;
-  expect(checkIntegration(x)).toMatchObject({
+  expect(await checkIntegration(x)).toMatchObject({
     pass: false,
     result: { name: 'Binding_Pair_SameRequest' },
   });
   x.steps.Pair.advance = { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' };
-  expect(checkIntegration(x).pass).toBe(true);
+  expect((await checkIntegration(x)).pass).toBe(true);
 });
 
-test('warm discovery cannot supply stale constant values, properties or a stale next operator', () => {
+test('warm discovery cannot supply stale constant values, properties or a stale next operator', async () => {
   modelCatalogue();
   const x = paired();
   x.steps.Pair.advance = { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' };
-  const prior = checkIntegration(x);
+  const prior = await checkIntegration(x);
   let reads = 0;
-  withSource(
+  await withSource(
     {
       'LaneSelection.cfg': s => {
         reads++;
@@ -109,8 +113,8 @@ test('warm discovery cannot supply stale constant values, properties or a stale 
         );
       },
     },
-    () => {
-      const current = checkIntegration(x);
+    async () => {
+      const current = await checkIntegration(x);
       expect(current.pass).toBe(true);
       expect(reads).toBe(1);
       expect(current.profiles.A.bounds).toContain('CONSTANT DeferredClassCount = 3');
@@ -120,17 +124,17 @@ test('warm discovery cannot supply stale constant values, properties or a stale 
       expect(current.evidence.selected).not.toEqual(prior.evidence.selected);
     },
   );
-  withSource(
+  await withSource(
     {
       'LaneSelection.tla': s =>
         s.replace('\n====', '\nHold == UNCHANGED <<pending, selected>>\n===='),
       'LaneSelection.cfg': s => s.replace('NEXT Next', 'NEXT Hold'),
     },
-    () => {
+    async () => {
       x.steps.Pair.advance = { A: true, B: true };
       delete x.invariants.Agree;
       x.invariants.NoDelivery = 'A_pending = {}';
-      const hold = checkIntegration(x);
+      const hold = await checkIntegration(x);
       expect(hold).toMatchObject({ pass: false, missing: ['step:Pair'], result: { status: 'ok' } });
       expect(hold.profiles.A.next).toBe('Hold');
       expect(hold.profiles.A.bounds).toContain('NEXT Hold');
@@ -142,11 +146,11 @@ test('warm discovery cannot supply stale constant values, properties or a stale 
   );
 });
 
-test('the evidence binds predicates, generated inputs, checker and the exact named failure', () => {
+test('the evidence binds predicates, generated inputs, checker and the exact named failure', async () => {
   const x = paired();
   x.steps.Pair.advance = { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' };
-  const clean = checkIntegration(x);
-  const repeated = checkIntegration(x);
+  const clean = await checkIntegration(x);
+  const repeated = await checkIntegration(x);
   expect(clean.pass).toBe(true);
   expect(clean.evidence).toEqual(repeated.evidence);
   expect(clean.evidence.checker).toMatchObject({
@@ -159,7 +163,7 @@ test('the evidence binds predicates, generated inputs, checker and the exact nam
   expect(complete({ ...clean.result, queue: 1 })).toBe(false);
   expect(complete({ ...clean.result, mode: 'simulate' })).toBe(false);
   x.invariants.Agree = 'A_pending = {}';
-  const bad = checkIntegration(x);
+  const bad = await checkIntegration(x);
   expect(bad.evidence.config).toBe(clean.evidence.config);
   expect(bad.evidence.inputs.sources.Integration).not.toBe(
     clean.evidence.inputs.sources.Integration,
@@ -173,25 +177,25 @@ test('the evidence binds predicates, generated inputs, checker and the exact nam
   expect(violation(bad.result, 'Agree', 'PROPERTY')).toBe(false);
 });
 
-test('sensitivity needs the target failure on an exercised path in the same configuration', () => {
+test('sensitivity needs the target failure on an exercised path in the same configuration', async () => {
   const x = paired();
   x.steps.Pair.advance = { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' };
   x.steps.Pair.bindings = { Together: "A_pending' = B_pending'" };
   delete x.invariants;
-  const clean = checkIntegration(x);
+  const clean = await checkIntegration(x);
   expect(clean.pass).toBe(true);
   x.steps.Pair.advance.B = '\\E d \\in B_Deferred : B!Request(d)';
-  const fault = checkIntegration(x);
+  const fault = await checkIntegration(x);
   const target = 'Binding_Pair_Together';
   expect(violation(fault.result, target, 'INVARIANT')).toBe(true);
   expect(fault.evidence.selected).toEqual(clean.evidence.selected);
   expect(fault.result.trace.at(-1).action.name).toBe('Step_Pair');
   x.invariants = { Earlier: 'done' };
-  const wrong = checkIntegration(x);
+  const wrong = await checkIntegration(x);
   expect(wrong.result.name).toBe('Earlier');
   expect(violation(wrong.result, target, 'INVARIANT')).toBe(false);
   x.state.done = 'TRUE';
-  const masked = checkIntegration(x);
+  const masked = await checkIntegration(x);
   expect(masked).toMatchObject({ pass: false, result: { status: 'ok' }, missing: ['step:Pair'] });
   expect(violation(masked.result, target, 'INVARIANT')).toBe(false);
 });
@@ -215,9 +219,9 @@ function response() {
   };
 }
 
-test('a polling path can hide a blocked handoff from global deadlock and individual covers', () => {
+test('a polling path can hide a blocked handoff from global deadlock and individual covers', async () => {
   const x = response();
-  const safety = checkIntegration(x);
+  const safety = await checkIntegration(x);
   expect(safety).toMatchObject({
     pass: true,
     deadlock: 'none',
@@ -227,7 +231,7 @@ test('a polling path can hide a blocked handoff from global deadlock and individ
   x.handoffs = {
     Save: { pending: 'phase \\in {1,2}', response: 'phase = 3', service: ['Deliver'] },
   };
-  const result = checkIntegration(x);
+  const result = await checkIntegration(x);
   expect(result).toMatchObject({
     pass: false,
     deadlock: 'none',
@@ -245,12 +249,12 @@ test('a polling path can hide a blocked handoff from global deadlock and individ
       .every(t => t.state[result.obligations[1].variables.indexOf('phase')] === '2'),
   ).toBe(true);
   x.handoffs.Save.terminal = 'phase=2';
-  expect(checkIntegration(x).pass).toBe(true);
+  expect((await checkIntegration(x)).pass).toBe(true);
   x.handoffs.Save.pending = 'phase=2';
-  expect(checkIntegration(x)).toMatchObject({ pass: false, missing: ['cover:Pending_Save'] });
+  expect(await checkIntegration(x)).toMatchObject({ pass: false, missing: ['cover:Pending_Save'] });
 });
 
-test('a global deadlock cannot hide a budget stop, a blocked service or a final stutter', () => {
+test('a global deadlock cannot hide a budget stop, a blocked service or a final stutter', async () => {
   const x = response();
   delete x.steps.Poll;
   x.terminal = 'phase = 3';
@@ -258,7 +262,7 @@ test('a global deadlock cannot hide a budget stop, a blocked service or a final 
     Save: { pending: 'phase \\in {1,2}', response: 'phase = 3', service: ['Deliver'] },
   };
   x.budgetStops = { Exhausted: 'phase = 2' };
-  expect(checkIntegration(x)).toMatchObject({
+  expect(await checkIntegration(x)).toMatchObject({
     pass: false,
     deadlock: 'deadlock',
     coverage: { searchComplete: false },
@@ -270,7 +274,7 @@ test('a global deadlock cannot hide a budget stop, a blocked service or a final 
   });
 });
 
-test('a service step that only toggles the caller cannot stand in for model service', () => {
+test('a service step that only toggles the caller cannot stand in for model service', async () => {
   const x = paired();
   x.steps.Pair.advance = { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' };
   delete x.steps.Pair.when;
@@ -278,7 +282,7 @@ test('a service step that only toggles the caller cannot stand in for model serv
   x.handoffs = {
     Again: { pending: 'done', response: '~done', service: ['Pair'], progress: false },
   };
-  expect(checkIntegration(x)).toMatchObject({
+  expect(await checkIntegration(x)).toMatchObject({
     pass: false,
     missing: [],
     deadlock: 'none',
@@ -286,7 +290,7 @@ test('a service step that only toggles the caller cannot stand in for model serv
   });
 });
 
-test('withdraw only fresh service after an earlier completion and the later request can starve', () => {
+test('withdraw only fresh service after an earlier completion and the later request can starve', async () => {
   const x = response();
   x.steps.Stall = { when: 'phase=3', set: { phase: '2' } };
   x.steps.Fresh = { when: 'phase=2', set: { phase: '4' }, fair: 'SF' };
@@ -295,12 +299,13 @@ test('withdraw only fresh service after an earlier completion and the later requ
     Old: { pending: 'phase=1', response: 'phase=3', service: ['Deliver'] },
     Fresh: { pending: 'phase=2', response: 'phase=4', service: ['Fresh'] },
   };
-  const positive = checkIntegration(x);
+  const positive = await checkIntegration(x);
+  const original = checkProduct(buildIntegration(x));
   expect(positive.pass).toBe(true);
   delete x.steps.Fresh.fair;
-  const withheld = checkIntegration(x);
+  const withheld = await checkIntegration(x);
   expect(withheld.pass).toBe(false);
-  expect(withheld.result.distinct).toBe(positive.result.distinct);
+  expect(withheld.result.distinct).toBe(original.result.distinct);
   expect(withheld.obligations.map(r => r.status)).toEqual([
     'satisfied',
     'satisfied',
@@ -309,13 +314,13 @@ test('withdraw only fresh service after an earlier completion and the later requ
   ]);
   expect(withheld.obligations.at(-1).result.name).toBe('Response_Fresh');
   x.steps.Alternative = { ...x.steps.Fresh, fair: 'WF' };
-  expect(checkIntegration(x).pass).toBe(true);
+  expect((await checkIntegration(x)).pass).toBe(true);
   delete x.steps.Alternative;
   delete x.handoffs.Fresh;
-  expect(checkIntegration(x).pass).toBe(true);
+  expect((await checkIntegration(x)).pass).toBe(true);
 });
 
-test('Flight can reach its event budget before end, even with a separate live lane', () => {
+test('Flight can reach its event budget before end, even with a separate live lane', async () => {
   const x = {
     models: { F: 'FlightServerContract.alt.cfg', L: 'LaneSelection' },
     steps: { Supply: { advance: { F: true } }, Request: { advance: { L: 'L!Request(L_Sync)' } } },
@@ -323,7 +328,7 @@ test('Flight can reach its event budget before end, even with a separate live la
     budgetStops: { Unclosed: 'F_events = F_MaxEvents /\\ F_response.phase # "closed"' },
     covers: { Closed: 'F_response.phase = "closed"' },
   };
-  const r = checkIntegration(x);
+  const r = await checkIntegration(x);
   expect(r).toMatchObject({
     pass: false,
     deadlock: 'none',
@@ -334,10 +339,10 @@ test('Flight can reach its event budget before end, even with a separate live la
     r.obligations[0].result.trace.at(-1).state[r.obligations[0].variables.indexOf('F_events')],
   ).toBe('9');
   x.models.F = 'FlightServerContract';
-  expect(checkIntegration(x).pass).toBe(true);
+  expect((await checkIntegration(x)).pass).toBe(true);
 }, 30000);
 
-test('disjunction reachability gives no credit for an unvisited branch', () => {
+test('disjunction reachability gives no credit for an unvisited branch', async () => {
   const x = paired();
   x.steps.Pair.advance = {
     A: 'A!Request(A_Sync) \\/ (\\E d \\in A_Deferred : A!Request(d))',
@@ -345,29 +350,29 @@ test('disjunction reachability gives no credit for an unvisited branch', () => {
   };
   x.steps.Pair.where = "A_Sync \\in A_pending'";
   x.steps.Pair.branches = { Sync: "A_Sync \\in A_pending'", Deferred: "A_Sync \\notin A_pending'" };
-  expect(checkIntegration(x)).toMatchObject({
+  expect(await checkIntegration(x)).toMatchObject({
     pass: false,
     result: { status: 'ok' },
     missing: ['branch:Pair:Deferred'],
   });
   delete x.steps.Pair.where;
   x.invariants = { Both: 'done => A_pending # {} /\\ B_pending # {}' };
-  expect(checkIntegration(x).pass).toBe(true);
+  expect((await checkIntegration(x)).pass).toBe(true);
 });
 
-test('separately reached outcomes do not establish one history', () => {
+test('separately reached outcomes do not establish one history', async () => {
   const x = response();
   x.sameHistory = {
     Either: ['step:Offer', 'cover:Waiting'],
     Both: ['cover:Waiting', 'cover:Delivered'],
   };
-  expect(checkIntegration(x)).toMatchObject({
+  expect(await checkIntegration(x)).toMatchObject({
     pass: false,
     missing: ['history:Both'],
     result: { status: 'ok' },
   });
   x.steps.Recover = { when: 'phase=2', set: { phase: '1' } };
-  expect(checkIntegration(x).pass).toBe(true);
+  expect((await checkIntegration(x)).pass).toBe(true);
   x.sameHistory.Both = ['cover:Absent'];
   expect(() => buildIntegration(x)).toThrow(/ordered list/);
 });

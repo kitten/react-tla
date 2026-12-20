@@ -1,5 +1,5 @@
 import { check as typedCheck } from 'tla-ts';
-import { complete } from '../../public/integration-evidence.mjs';
+import { complete, identity } from './integration-evidence.mjs';
 
 export class Unsupported extends Error {}
 export function requireSeam(condition, reason) {
@@ -38,9 +38,12 @@ function probe(product, part) {
     'SeamObservation == [present |-> SeamRaw = SeamRaw' +
       tests.map((t, i) => ', v' + i + ' |-> (' + t + ')').join('') +
       ']',
+    // Force evaluation of the same local expressions in Everystate, which
+    // does not need to evaluate an ALIAS during a successful search.
+    'SeamDefined == SeamObservation = SeamObservation',
   );
   const base = [...binding.bindings, 'CHECK_DEADLOCK FALSE'];
-  const cfg = ['SPECIFICATION SeamSpec', ...base];
+  const cfg = ['SPECIFICATION SeamSpec', ...base, 'INVARIANT SeamDefined'];
   function verify(section, name, value) {
     source.push('SeamCheck_' + name + ' == ' + value);
     cfg.push(section + ' SeamCheck_' + name);
@@ -230,19 +233,33 @@ function minimize({ nodes, starts }) {
   };
 }
 
+// tla-ts has process-local checker state. Queue just the typed checks so
+// concurrent callers can safely interleave separate product searches.
+let idle = Promise.resolve();
+function serialCheck(input) {
+  const result = idle.then(() => typedCheck(input));
+  idle = result.then(
+    () => {},
+    () => {},
+  );
+  return result;
+}
+
 const defaults = { states: 5000, transitions: 50000 };
 export async function extract(
   product,
   part,
   execute,
-  { limits = defaults, run = typedCheck } = {},
+  { limits = defaults, run = serialCheck } = {},
 ) {
   const { moving, initialOnly, repeated, ...input } = probe(product, part);
   const graph = collect(part, limits);
   try {
+    const alias = input.config + 'ALIAS SeamObservation\n';
+    const validation = [];
     const result = await run({
       source: input.modules.SeamGraph,
-      config: input.config + 'ALIAS SeamObservation\n',
+      config: alias,
       loadModule: name => input.modules[name],
       stateGraph: graph.stateGraph,
     });
@@ -259,7 +276,9 @@ export async function extract(
         data.transitions + data.counts.get(action),
       ]),
     ]) {
-      const { result: reference } = execute({ ...input, config });
+      const check = { ...input, config };
+      const { result: reference } = execute(check);
+      validation.push(identity(check));
       requireSeam(
         complete(reference) &&
           !reference.trace &&
@@ -271,6 +290,7 @@ export async function extract(
     const reduced = minimize(data);
     return {
       ...reduced,
+      evidence: { graph: identity({ ...input, config: alias }), validation },
       counts: {
         ...reduced.counts,
         starts: data.starts.length,

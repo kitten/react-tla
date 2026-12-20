@@ -2,7 +2,7 @@ import { deepStrictEqual, equal, ok } from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { check } from 'everystate';
 import { buildIntegration, integrationExamples } from 'react-tla/integration';
-import { checkDefault, checkProduct } from '../../public/integration-obligations.mjs';
+import { checkCombined, checkProduct } from '../../public/integration-obligations.mjs';
 import { nativeCheck } from './native.mjs';
 import { decision, reducedProduct } from './reduction.mjs';
 import { broadcast, fanout } from './workloads.mjs';
@@ -25,11 +25,11 @@ const direct = (product, execute) => ({
   decision: decision(checkProduct(product, execute)),
 });
 const batch = (product, execute) => reducedProduct(product, execute, false);
-function standard(product, execute) {
-  const report = checkDefault(product, execute);
+function combined(product, execute) {
+  const report = checkCombined(product, execute);
   equal(report.evidence.execution, product.runs.length ? 'combined' : 'direct');
   ok(!report.evidence.config.includes('VIEW '));
-  return { mode: 'default', decision: decision(report) };
+  return { mode: 'combined', decision: decision(report) };
 }
 for (const [name, request] of Object.entries({
   ...integrationExamples(),
@@ -54,7 +54,7 @@ for (const [name, request] of Object.entries({
   ]) {
     for (const [path, run] of Object.entries({
       direct,
-      default: standard,
+      combined,
       ...(product.runs.length && { batch }),
       ...(name === 'broadcast' ? {} : { view: reducedProduct }),
       seam: seamProduct,
@@ -107,7 +107,7 @@ for (const [name, request] of Object.entries({
     }
   }
   if (comparison.view) ok(comparison.view[0].distinct <= comparison.direct[0].distinct);
-  deepStrictEqual(comparison.default[0], comparison.direct[0]);
+  deepStrictEqual(comparison.combined[0], comparison.direct[0]);
   if (name === 'fanout') {
     equal(product.runs.length, 6);
     deepStrictEqual(comparison.batch[0], comparison.direct[0]);

@@ -1,9 +1,9 @@
+import { compareSeam, instrumentNext } from './integration/engines.mjs';
 import { expect, test } from 'vitest';
 import { check } from 'everystate';
 import { check as typedCheck } from 'tla-ts';
-import { buildIntegration } from 'react-tla/integration';
+import { buildIntegration, checkIntegration } from 'react-tla/integration';
 import { checkProduct } from '../public/integration-obligations.mjs';
-import { compareSeam } from './integration/engines.mjs';
 import { hasNative, nativeCheck } from './integration/native.mjs';
 import { seamProduct } from './integration/seam.mjs';
 
@@ -27,7 +27,88 @@ for (const [runtime, execute] of [
   ['WASM', input => check(input)],
   ...(hasNative ? [['native', nativeCheck]] : []),
 ]) {
+  function publicRun(x, hooks = {}) {
+    instrumentNext({ execute, ...hooks });
+    return checkIntegration(x);
+  }
+
+  test(runtime + ' uses validated seam evidence before combined and direct fallback', async () => {
+    const x = request('A_pending = B_pending');
+    x.budgetStops = { Lost: 'done /\\ B_pending = {}' };
+    const good = await publicRun(x);
+    expect(good).toMatchObject({
+      pass: true,
+      evidence: {
+        execution: 'seam',
+        seam: { extractor: { engine: 'tla-ts', version: '0.0.22' }, graphs: { A: {}, B: {} } },
+      },
+      obligations: [{ status: 'satisfied' }],
+    });
+    const limited = { options: { limits: { states: 1, transitions: 10 } } };
+    const combined = await publicRun(x, limited);
+    expect(combined).toMatchObject({ pass: true, evidence: { execution: 'combined' } });
+    expect(combined.evidence).not.toHaveProperty('seam');
+    expect(combined.evidence.sha256).not.toBe(good.evidence.sha256);
+    expect(combined.evidence.config).toBe(good.evidence.config);
+    x.budgetStops.Lost = 'done';
+    const failed = await publicRun(x, limited);
+    expect(failed).toEqual(checkProduct(buildIntegration(x), execute));
+    expect(failed.evidence.execution).toBe('direct');
+    expect(failed.obligations[0].result.trace.length).toBeGreaterThan(1);
+  });
+
+  test(runtime + ' retries an extraction error or a binder with combined checks', async () => {
+    const x = request();
+    x.budgetStops = { Max: 'FALSE' };
+    let calls = 0;
+    const report = await publicRun(x, {
+      options: {
+        run: () => {
+          calls++;
+          throw Error('extraction failed');
+        },
+      },
+    });
+    expect(calls).toBe(1);
+    expect(report.evidence.execution).toBe('combined');
+    x.invariants.Safe = 'LET v == A_pending IN v = B_pending';
+    expect(await publicRun(x)).toMatchObject({ pass: true, evidence: { execution: 'combined' } });
+  });
+
   const compare = (p, options) => compareSeam(p, checkProduct(p, execute), options, execute);
+  test.each(['num', 'Cardinality(A_pending)'])(
+    runtime + ' preserves overflow in %s',
+    async term => {
+      const x = request('(' + term + ' + 2147483647) > 1');
+      const direct = checkProduct(buildIntegration(x), execute);
+      expect(direct.result.message).toMatch(/Overflow/);
+      expect(await publicRun(x)).toEqual(direct);
+      x.invariants.Safe = '(' + term + ' + 2147483646) > 1';
+      expect(await publicRun(x)).toMatchObject({ pass: true, evidence: { execution: 'seam' } });
+    },
+  );
+
+  test(runtime + ' stops at the public initial callback cap', async () => {
+    let accepted = 0;
+    const run = ({ stateGraph, ...input }) =>
+      typedCheck({
+        ...input,
+        stateGraph: {
+          ...stateGraph,
+          addInitialState(s) {
+            for (let i = 0; i < 5001; i++) {
+              stateGraph.addInitialState(s);
+              accepted++;
+            }
+          },
+        },
+      });
+    const x = request();
+    const result = await publicRun(x, { options: { run } });
+    expect(accepted).toBe(5000);
+    expect(result).toEqual(checkProduct(buildIntegration(x), execute));
+  });
+
   test.each([
     'done # num',
     'A_pending # num',
@@ -38,6 +119,7 @@ for (const [runtime, execute] of [
     const p = buildIntegration(request(formula));
     const direct = checkProduct(p, execute);
     expect(direct.result.message).toMatch(/equality/);
+    expect(await publicRun(request(formula))).toEqual(direct);
     expect(await compareSeam(p, direct, undefined, execute)).toMatchObject({
       mode: 'oracle',
       reason: 'incompatible comparison',
@@ -74,6 +156,9 @@ for (const [runtime, execute] of [
         });
       const r = await compare(p, { run });
       expect(changed).toBe(4);
+      changed = 0;
+      expect(await publicRun(x, { options: { run } })).toEqual(checkProduct(p, execute));
+      expect(changed).toBe(4);
       expect(r).toMatchObject({
         mode: 'oracle',
         reason: 'participant A oracle mismatch',
@@ -87,7 +172,14 @@ for (const [runtime, execute] of [
     async phase => {
       const p = buildIntegration(request());
       if (phase === 'warm') expect((await compare(p)).mode).toBe('seam');
-      p.modules.Integration = p.modules.Integration.replace('Safe == (TRUE)', 'Safe == (~done)');
+      function edit(built) {
+        built.modules.Integration = built.modules.Integration.replace(
+          'Safe == (TRUE)',
+          'Safe == (~done)',
+        );
+      }
+      edit(p);
+      expect(await publicRun(request(), { edit })).toEqual(checkProduct(p, execute));
       expect(p.modules.Integration).toContain('Safe == (~done)');
       expect(await compare(p)).toMatchObject({
         mode: 'oracle',
@@ -122,9 +214,11 @@ for (const [runtime, execute] of [
     if (runtime === 'WASM') {
       expect(() => checkProduct(p, execute)).toThrow(message);
       await expect(seamProduct(p, execute)).rejects.toThrow(message);
+      await expect(publicRun(p.evidence.request)).rejects.toThrow(message);
     } else {
       const direct = checkProduct(p, execute);
       expect(direct.result.message).toMatch(message);
+      expect(await publicRun(p.evidence.request)).toEqual(direct);
       expect(await compareSeam(p, direct, undefined, execute)).toMatchObject({
         mode: 'oracle',
         decision: { pass: false, result: { status: 'setup-error', exit: 150 } },

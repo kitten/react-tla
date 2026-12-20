@@ -9,7 +9,6 @@ import { assumptionChecks } from './integration-assumptions.mjs';
 import { complete, evidence, identity } from './integration-evidence.mjs';
 import { coupling } from './integration-premises.mjs';
 import {
-  checkDefault,
   conjunction,
   entries,
   expression,
@@ -18,6 +17,7 @@ import {
   recorder,
   tuple,
 } from './integration-obligations.mjs';
+import { checkBuilt } from './integration-seam.mjs';
 
 function preflight(endpoint, sources) {
   return assumptionChecks(endpoint, sources).map(input => {
@@ -231,10 +231,11 @@ export function buildIntegration(request) {
     ...coupling(request, joint),
   };
   const product = { ...input, evidence: evidence(input, request, probes, runs) };
-  instanceBindings.set(product, instances);
+  instanceBindings.set(product, { instances, snapshot: structuredClone(product) });
   return product;
 }
 
-export function checkIntegration(request) {
-  return checkDefault(buildIntegration(request));
+export async function checkIntegration(request) {
+  const { report } = await checkBuilt(buildIntegration(request));
+  return report;
 }

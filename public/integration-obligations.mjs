@@ -213,7 +213,7 @@ export function combinedInput({ root, modules, config, runs, evidence: { request
   return { root, modules, config: combined, graph: 'JointMarks' };
 }
 
-export function checkDefault(input, execute = check) {
+export function checkCombined(input, execute = check) {
   const direct = () => checkProduct(input, execute);
   if (!input.runs.length) return direct();
   const combined = combinedInput(input);
@@ -238,6 +238,10 @@ export function checkDefault(input, execute = check) {
   const labels = witnesses(input.required, main.graph);
   if (labels.missing.length) return direct();
 
+  return sharedReport(input, combined, main, labels);
+}
+
+export function sharedReport(input, combined, main, labels, seam) {
   const variables = main.model.vars.map(v => v.name);
   const runs = input.runs.map(run => ({
     ...run,
@@ -252,7 +256,8 @@ export function checkDefault(input, execute = check) {
     request,
     probes,
     runs,
-    'combined',
+    seam ? 'seam' : 'combined',
+    seam,
   );
   return report(input, main, labels, runs, actual);
 }
