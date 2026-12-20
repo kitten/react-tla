@@ -185,35 +185,22 @@ function explore(c, required) {
   };
 }
 
-// tla-ts accepts some definitions (including TRUE) that Everystate
-// rejects. Load the original root with its bindings and a single inert
-// state, before trusting any of its declarations.
-function validateRoot(product, { parts, variables }, execute) {
-  const source = [
-    '---- MODULE SeamDeclarations ----',
-    'EXTENDS ' + product.root,
-    'SeamInit == ' + variables.map(v => v + ' = 0').join(' /\\ '),
-    'SeamStay == UNCHANGED <<' + variables.join(', ') + '>>',
-    '====',
-  ].join('\n');
+// Parse the actual configuration in Everystate. A valid TLA+ operator
+// name can still be a directive in a configuration. Use the original
+// initial states and restrict the probe to stuttering at those states.
+function validateRoot(combined, setup, execute) {
   const probe = {
-    root: 'SeamDeclarations',
-    modules: { ...product.modules, SeamDeclarations: source },
-    config:
-      ['INIT SeamInit', 'NEXT SeamStay', ...parts.flatMap(p => p.binding.bindings)].join('\n') +
-      '\n',
+    ...combined,
+    modules: { ...combined.modules, [combined.root]: setup },
   };
   const { result } = execute(probe);
-  requireSeam(
-    complete(result) && !result.trace && result.distinct === 1,
-    'invalid root declarations',
-  );
+  requireSeam(complete(result) && !result.trace, 'invalid root configuration');
   return identity(probe);
 }
 
 // Only a validated, exhaustive pass can leave this path. The retry runs
 // outside the attempt so exceptions from direct checking stay observable.
-export async function checkBuilt(input, execute = check, options) {
+export async function checkBuilt(input, execute = check) {
   const participants = {};
   try {
     const metadata = instanceBindings.get(input);
@@ -221,16 +208,16 @@ export async function checkBuilt(input, execute = check, options) {
     const { snapshot: product, instances } = metadata;
     requireSeam(isDeepStrictEqual(input, product), 'changed product');
     const c = compileSeam(product, instances);
-    const root = validateRoot(product, c, execute);
     const graphs = {};
     for (const part of c.parts) {
-      const extracted = await extract(product, part, execute, options);
+      const extracted = await extract(product, part, execute);
       participants[part.id] = extracted.counts;
       graphs[part.id] = extracted.evidence;
       Object.assign(part, extracted);
     }
     requireSeam(isDeepStrictEqual(input, product), 'changed product');
     const { locations, transitions, generated, depth, reached } = explore(c, product.required);
+    const root = validateRoot(c.combined, metadata.setup, execute);
     const main = {
       result: { status: 'ok', exit: 0, distinct: locations, generated, depth, queue: 0 },
       model: { vars: c.variables.map(name => ({ name })) },

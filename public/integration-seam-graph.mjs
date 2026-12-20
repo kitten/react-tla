@@ -1,4 +1,4 @@
-import { check as typedCheck } from 'tla-ts';
+import { limits, serialCheck } from './integration-seam-runtime.mjs';
 import { complete, identity } from './integration-evidence.mjs';
 
 export class Unsupported extends Error {}
@@ -233,31 +233,13 @@ function minimize({ nodes, starts }) {
   };
 }
 
-// tla-ts has process-local checker state. Queue just the typed checks so
-// concurrent callers can safely interleave separate product searches.
-let idle = Promise.resolve();
-function serialCheck(input) {
-  const result = idle.then(() => typedCheck(input));
-  idle = result.then(
-    () => {},
-    () => {},
-  );
-  return result;
-}
-
-const defaults = { states: 5000, transitions: 50000 };
-export async function extract(
-  product,
-  part,
-  execute,
-  { limits = defaults, run = serialCheck } = {},
-) {
+export async function extract(product, part, execute) {
   const { moving, initialOnly, repeated, ...input } = probe(product, part);
   const graph = collect(part, limits);
   try {
     const alias = input.config + 'ALIAS SeamObservation\n';
     const validation = [];
-    const result = await run({
+    const result = await serialCheck({
       source: input.modules.SeamGraph,
       config: alias,
       loadModule: name => input.modules[name],

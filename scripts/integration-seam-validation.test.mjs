@@ -2,10 +2,19 @@ import { compareSeam, instrumentNext } from './integration/engines.mjs';
 import { expect, test } from 'vitest';
 import { check } from 'everystate';
 import { check as typedCheck } from 'tla-ts';
-import { buildIntegration, checkIntegration } from 'react-tla/integration';
+import { buildIntegration, checkIntegration, integrationExamples } from 'react-tla/integration';
 import { checkProduct } from '../public/integration-obligations.mjs';
 import { hasNative, nativeCheck } from './integration/native.mjs';
 import { seamProduct } from './integration/seam.mjs';
+
+function captureSetupError(run) {
+  try {
+    run();
+  } catch (error) {
+    return error;
+  }
+  throw Error('Expected direct setup to fail');
+}
 
 function request(formula = 'TRUE') {
   return {
@@ -23,6 +32,20 @@ function request(formula = 'TRUE') {
   };
 }
 
+test('public callers cannot replace the checker, extractor or caps', async () => {
+  let calls = 0;
+  function forbidden() {
+    calls++;
+    throw Error('unexpected override');
+  }
+  const result = await checkIntegration(request(), forbidden, {
+    run: forbidden,
+    limits: { states: 0, transitions: 0 },
+  });
+  expect(result.evidence.execution).toBe('seam');
+  expect(calls).toBe(0);
+});
+
 for (const [runtime, execute] of [
   ['WASM', input => check(input)],
   ...(hasNative ? [['native', nativeCheck]] : []),
@@ -32,10 +55,51 @@ for (const [runtime, execute] of [
     return checkIntegration(x);
   }
 
+  test.each(['INIT', 'NEXT', 'SPECIFICATION', 'VIEW', 'ALIAS', 'SYMMETRY'])(
+    runtime + ' preserves the configuration diagnostic for an invariant named %s',
+    async name => {
+      const { streamTasks: x } = integrationExamples();
+      x.invariants[name] = 'TRUE';
+      const product = buildIntegration(x);
+      const message = 'Expected an identifier after ' + name;
+      if (runtime === 'WASM') {
+        const error = captureSetupError(() => checkProduct(product, execute));
+        expect(error.exit).toBe(151);
+        expect(error.message).toContain(message);
+        await expect(publicRun(x)).rejects.toMatchObject({
+          exit: error.exit,
+          message: error.message,
+        });
+      } else {
+        const direct = checkProduct(product, execute);
+        expect(direct.result).toMatchObject({ status: 'setup-error', exit: 151 });
+        expect(direct.result.message).toContain(message);
+        expect(await publicRun(x)).toEqual(direct);
+      }
+    },
+  );
+
+  test.each([
+    ['terminal', 'TRUE \\/ (1 + 2147483647 = 0)', /Overflow/],
+    ['local terminal', 'TRUE \\/ (Cardinality(A_pending) + 2147483647 = 0)', /Overflow/],
+    ['when', '~done /\\ (TRUE \\/ (num = FALSE))', /equality/],
+    ['initial', '~done /\\ (TRUE \\/ (num = FALSE))', /equality/],
+  ])(runtime + ' does not skip the failing disjunct in %s', async (kind, formula, diagnostic) => {
+    const x = kind === 'terminal' ? integrationExamples().streamTasks : request();
+    if (kind === 'when') x.steps.Offer.when = formula;
+    else if (kind === 'initial') x.initial = formula;
+    else x.terminal = formula;
+    const direct = checkProduct(buildIntegration(x), execute);
+    expect(direct.result.status).toBe('error');
+    expect(direct.result.message).toMatch(diagnostic);
+    expect(await publicRun(x)).toEqual(direct);
+  });
+
   test(runtime + ' uses validated seam evidence before combined and direct fallback', async () => {
     const x = request('A_pending = B_pending');
     x.budgetStops = { Lost: 'done /\\ B_pending = {}' };
     const good = await publicRun(x);
+    expect(good.evidence.seam.root.configHash).toBe(good.evidence.inputs.configHash);
     expect(good).toMatchObject({
       pass: true,
       evidence: {

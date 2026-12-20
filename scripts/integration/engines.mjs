@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { deepStrictEqual, ok } from 'node:assert/strict';
 import * as engine from 'everystate';
@@ -8,6 +9,20 @@ import { seamProduct } from './seam.mjs';
 import { hasNative, nativeCheck } from './native.mjs';
 
 vi.mock('everystate', async original => ({ ...(await original()) }));
+
+// Faults and reduced caps are scoped to a single test invocation.
+const extraction = new AsyncLocalStorage();
+vi.mock('../../public/integration-seam-runtime.mjs', async original => {
+  const runtime = await original();
+  return {
+    get limits() {
+      return extraction.getStore()?.limits ?? runtime.limits;
+    },
+    serialCheck(input) {
+      return (extraction.getStore()?.run ?? runtime.serialCheck)(input);
+    },
+  };
+});
 
 function trace({ model, result }) {
   return result.trace?.map(({ action, state }) => ({
@@ -32,7 +47,7 @@ export async function compareSeam(
   options,
   execute = engine.check,
 ) {
-  const seam = await seamProduct(product, execute, options);
+  const seam = await extraction.run(options, () => seamProduct(product, execute));
   deepStrictEqual(seam.decision, decision(oracle));
   if (seam.mode === 'seam') seams++;
   else oracleRuns++;
@@ -96,7 +111,7 @@ export function instrumentNext({ execute, options, edit }) {
   });
 }
 async function verifyPublic(product, execute, options) {
-  const outcome = await standard(product, execute, options);
+  const outcome = await extraction.run(options, () => standard(product, execute));
   const actual = outcome.report;
   const oracle = products.checkProduct(product, execute);
   if (actual.evidence.execution === 'seam') {

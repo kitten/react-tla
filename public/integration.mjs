@@ -194,10 +194,11 @@ export function buildIntegration(request) {
   const branches = steps.map(([name]) => 'Step_' + name);
   if (request.terminal !== undefined)
     branches.push('(' + expression(request.terminal) + ' /\\ UNCHANGED JointVars)');
-  lines.push(
-    'JointNext ==\n  \\/ ' + branches.join('\n  \\/ '),
-    'JointSpec == ' + conjunction(['JointInit', '[][JointNext]_JointVars', ...fairness]),
-  );
+  lines.push('JointNext ==\n  \\/ ' + branches.join('\n  \\/ '));
+  const specIndex = lines.length;
+  const specification = next =>
+    'JointSpec == ' + conjunction(['JointInit', '[][' + next + ']_JointVars', ...fairness]);
+  lines.push(specification('JointNext'));
   lines.push(...extra);
   config.push('CHECK_DEADLOCK TRUE');
   const joint = [
@@ -231,7 +232,10 @@ export function buildIntegration(request) {
     ...coupling(request, joint),
   };
   const product = { ...input, evidence: evidence(input, request, probes, runs) };
-  instanceBindings.set(product, { instances, snapshot: structuredClone(product) });
+  // Keep the original declarations and check directives for setup validation.
+  // Change only the action used by the specification, leaving JointNext in scope.
+  const setup = lines.with(specIndex, specification('UNCHANGED JointVars')).join('\n') + '\n';
+  instanceBindings.set(product, { instances, setup, snapshot: structuredClone(product) });
   return product;
 }
 

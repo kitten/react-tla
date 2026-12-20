@@ -525,8 +525,7 @@ Merging on the pending bit alone can hide a blocked handoff.
    and an independent snapshot in a private map at build time. Check the entire
    product against that snapshot before and after extraction so edits
    cannot leave stale bindings in use. Parse the root and caller expressions
-   with `tla-ts`. Also load the root in Everystate with a single inert
-   state because the parsers accept different declaration names.
+   with `tla-ts`.
    Resolve identifiers and qualified operator applications
    against these bindings. The syntax tree distinguishes current and
    primed variables from field names and string contents. Reuse the local
@@ -555,6 +554,13 @@ Merging on the pending bit alone can hide a blocked handoff.
    Check bindings on every outcome. Credit steps and branches only for
    qualifying movement. Update history before deduplicating destinations.
    A terminal stutter preserves the recorder.
+5. Before accepting a pass, run Everystate with the generated configuration,
+   including all check directives. An operator name such as `INIT` can be
+   valid in a module yet reserved in a configuration. The probe keeps
+   the declarations, initial states and fairness conditions. It changes
+   only the action in `JointSpec` to `UNCHANGED JointVars` so validation
+   stops at the initial states. Its configuration hash matches the joint
+   configuration hash. Any failure requires the full product check.
 
 Each participant has three basic Everystate checks. The initial-only search
 counts initial states. The full local search checks distinct states and
@@ -579,6 +585,11 @@ and equality of supported observations, including flat sets of untyped
 model values. Comparisons across incompatible kinds, including indexed
 joins and membership tests, go to Everystate for evaluation. An integer
 overflow also requires the original checker diagnostic.
+An `initial`, `when` or `terminal` expression containing a disjunction
+goes to Everystate, even when the expression reads a single participant.
+During state generation Everystate can enumerate both arms. Treating
+the expression as a Boolean test could skip an error in the second arm
+when the first arm is true.
 Cross-participant `where` accepts conjunctions of equalities
 between primed local outputs. Both `gestureFlight` and `preemption`
 use another participant's output inside an `advance` expression, so

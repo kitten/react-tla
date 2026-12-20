@@ -56,9 +56,7 @@ export function compileSeam(product, bindings) {
   requireSeam(combined && !product.claims.some(c => c.assumedBy.length), 'sensitive premise');
   requireSeam(!entries(q.properties).length, 'joint temporal formula');
   requireSeam(
-    !JSON.stringify(q).includes('Seam') &&
-      !Object.hasOwn(product.modules, 'SeamGraph') &&
-      !Object.hasOwn(product.modules, 'SeamDeclarations'),
+    !JSON.stringify(q).includes('Seam') && !Object.hasOwn(product.modules, 'SeamGraph'),
     'reserved name',
   );
   const parts = Array.from(bindings, ([id, binding], index) => ({
@@ -83,7 +81,7 @@ export function compileSeam(product, bindings) {
 
   // Attribute reads to exact declarations. An operator may close over
   // additional state of its own instance even if it has no arguments.
-  function reads(root) {
+  function reads(root, generating = false) {
     const owners = new Set(),
       primes = [];
     let before = false;
@@ -114,6 +112,9 @@ export function compileSeam(product, bindings) {
           return;
         case 'And':
         case 'Or':
+          // Everystate can enumerate each arm when generating states.
+          // Check before a whole local predicate becomes an ALIAS observation.
+          requireSeam(!generating || node.kind !== 'Or', 'disjunctive generator');
           node.operands.forEach(visit);
           return;
         case 'FunctionApplication':
@@ -164,14 +165,14 @@ export function compileSeam(product, bindings) {
     return { body: unit.definitions[0].body, read };
   }
   const owners = text => reads(syntax(text).body).ids;
-  function expression(text, action = false) {
+  function expression(text, context = 'state') {
     const { body, read } = syntax(text);
     function compile(node) {
-      const { ids, primes, before } = reads(node);
+      const { ids, primes, before } = reads(node, context === 'generator');
       if (ids.length === 1 && ids[0]) {
         const part = ids[0];
         const after = primes.length > 0;
-        requireSeam(!after || (action && !before), 'mixed before and after');
+        requireSeam(!after || (context === 'action' && !before), 'mixed before and after');
         const probe = read(node, primes);
         if (!part.tests.includes(probe)) part.tests.push(probe);
         const slot = part.tests.indexOf(probe);
@@ -219,8 +220,7 @@ export function compileSeam(product, bindings) {
     }
     return compile(body);
   }
-  const formulas = (map, action = false) =>
-    entries(map).map(([k, v]) => [k, expression(v, action)]);
+  const formulas = (map, context) => entries(map).map(([k, v]) => [k, expression(v, context)]);
   const steps = entries(q.steps).map(([name, s], index) => {
     const action = 'SeamMove' + index;
     const active = entries(s.advance).map(([id, filter]) => {
@@ -242,7 +242,7 @@ export function compileSeam(product, bindings) {
         const { body, read } = syntax(s.where);
         for (const node of body.kind === 'And' ? body.operands : [body]) {
           requireSeam(node.kind === 'Apply' && node.operator === '=', 'nonlocal relation');
-          const [a, b] = node.args.map(x => expression(read(x), true));
+          const [a, b] = node.args.map(x => expression(read(x), 'action'));
           requireSeam(
             a.after &&
               b.after &&
@@ -261,11 +261,11 @@ export function compileSeam(product, bindings) {
       active,
       joins,
       fair: s.fair,
-      when: expression(s.when ?? 'TRUE'),
+      when: expression(s.when ?? 'TRUE', 'generator'),
       enabled: s.enabledWhen && expression(s.enabledWhen),
       set: formulas(s.set),
-      branches: formulas(s.branches, true),
-      bindings: formulas(s.bindings, true),
+      branches: formulas(s.branches, 'action'),
+      bindings: formulas(s.bindings, 'action'),
     };
   });
   if (q.initial) {
@@ -298,8 +298,8 @@ export function compileSeam(product, bindings) {
     steps,
     state,
     handoffs,
-    initial: expression(q.initial ?? 'TRUE'),
-    terminal: expression(q.terminal ?? 'FALSE'),
+    initial: expression(q.initial ?? 'TRUE', 'generator'),
+    terminal: expression(q.terminal ?? 'FALSE', 'generator'),
     covers: formulas(q.covers),
     invariants: formulas(q.invariants),
     budgets: formulas(q.budgetStops),
