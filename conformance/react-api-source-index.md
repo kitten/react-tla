@@ -2,7 +2,7 @@
 
 The source locations below describe the earlier React revision. For the current
 [React pin](../react.sha), use the [API inventory](../tree/l5/api-coverage/api-surface.json)
-and `pnpm exec react-tla explain React.useId --walk`.
+and `react-tla explain React.useId --walk`.
 
 The [correspondence source reading](../llp/0315-children-traversal.explainer.md#core-api-evidence) records the earlier
 pinned core and renderer API baseline.

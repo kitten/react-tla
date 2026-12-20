@@ -90,7 +90,7 @@ TLA tree/l4/flight-wire/FlightTransportRefinement.tla#TransportRefinement
 Import [FlightTransportContract](../public/contracts/FlightTransportContract.tla)
 through `react-tla/contracts/flight-transport.tla`. The
 [caller](../tree/l4/flight-wire/FlightPanelCaller.tla) sets `Branches` to its
-own width. Run `pnpm exec react-tla check --only FlightPanelCaller` for the
+own width. Run `react-tla check --only FlightPanelCaller` for the
 two-panel example or select `FlightPanelCaller.alt` for one branch.
 [TransportRefinement](../tree/l4/flight-wire/FlightTransportRefinement.tla)
 compares the initial state, enabled events, next observations, readiness and

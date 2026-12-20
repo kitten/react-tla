@@ -2,7 +2,7 @@
 
 The source locations below describe the earlier React revision. For the current
 [React pin](../react.sha), use the [API inventory](../tree/l5/api-coverage/api-surface.json)
-and `pnpm exec react-tla explain Fabric --walk`.
+and `react-tla explain Fabric --walk`.
 
 `react-native.sha` pins the facebook/react-native source read for Fabric.
 The separate `react.sha` pins the React reconciler and Fabric renderer.

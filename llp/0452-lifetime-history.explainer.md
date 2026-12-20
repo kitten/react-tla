@@ -146,8 +146,8 @@ There is no hidden-work deadline in these results.
 
 ## Verification and completion
 
-Run `pnpm check --only LifetimeHistory --only LifetimeHistory.alt` and
-`pnpm exec vitest run tree/l2/reconciler/lifetime-history.test.mjs`.
+Run `react-tla check --only LifetimeHistory --only LifetimeHistory.alt`.
+In a source checkout run `pnpm exec vitest run tree/l2/reconciler/lifetime-history.test.mjs`.
 From an installed consumer use
-`NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l2/reconciler/observe-history.mjs release production`.
+`NODE_ENV=production node node_modules/react-tla/tree/l2/reconciler/observe-history.mjs release production`.
 Use development in both positions for the other mode.

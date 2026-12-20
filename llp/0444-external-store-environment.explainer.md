@@ -106,10 +106,10 @@ these events in order. No scheduling deadline is inferred.
 
 ## Verification and completion
 
-Run `pnpm check --only StorePublication` and
-`pnpm exec vitest run tree/l0/external-store/observe-publication.test.mjs`.
+Run `react-tla check --only StorePublication`.
+In a source checkout run `pnpm exec vitest run tree/l0/external-store/observe-publication.test.mjs`.
 In an installed project run
-`NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/external-store/observe-publication.mjs release production`.
+`NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/observe-publication.mjs release production`.
 Use `development` in both places for the development build.
 
 ## R-365

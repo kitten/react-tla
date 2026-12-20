@@ -222,7 +222,7 @@ decoded convergence for independent producer publication orders.
 
 ## Verification and completion
 
-Inspect the scope with `pnpm exec react-tla explain 0124#b5`.
+Inspect the scope with `react-tla explain 0124#b5`.
 
 The recorded build uses `607fd6dc`. The derivation
 uses React `f732f2ad70f3` and Node v24.12.0 source.

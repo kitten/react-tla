@@ -267,7 +267,7 @@ SPECIFICATION Spec
 CHECK_DEADLOCK FALSE
 INVARIANTS Request Reads Pending Allows ShowContent
 CFG
-pnpm exec node --input-type=module - "$work" <<'JS'
+node --input-type=module - "$work" <<'JS'
 import { copyFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

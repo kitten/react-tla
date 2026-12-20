@@ -270,7 +270,7 @@ Named model mutants challenge render multiplicity, effect replay, and ordering.
 Separate pinned bundle mutants skip the second body call and drop passive
 cleanup from the validation cycle.
 
-Run `pnpm exec react-tla conformance --source both --mode both --host both --leaf strict-mode`
+In a source checkout with built React run `pnpm exec react-tla conformance --source both --mode both --host both --leaf strict-mode`
 for `window-effect` and `window-store` with their production controls.
 Run `pnpm check --only StrictModeContract.alt` to check B5. `PublicWindow`
 rejects a missed store snapshot, a production window and an update
@@ -314,5 +314,5 @@ count on reconnect, a copied store value, a lost render and a stale
 publication.
 
 From an installed package run
-`NODE_ENV=development pnpm exec node node_modules/react-tla/tree/l0/strict-mode/residuals.mjs release development`.
+`NODE_ENV=development node node_modules/react-tla/tree/l0/strict-mode/residuals.mjs release development`.
 Change both occurrences of `development` to `production` for the control.

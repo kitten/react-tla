@@ -92,7 +92,7 @@ development calls and ref ordering.
 
 ## Verification and completion
 
-Run `pnpm exec react-tla check --only CommitTicket --only CommitTicket.alt`.
+Run `react-tla check --only CommitTicket --only CommitTicket.alt`.
 Use `node_modules/react-tla/tree/l2/reconciler/observe-ticket.mjs` with
 arguments `release development` or `release production` for the observations.
 
@@ -128,4 +128,4 @@ MODEL-CORRECTION in the first installed evidence driver. Comparing the
 invocation path directly with the module URL skipped output through
 pnpm's package link. Resolve that link before checking the entry point.
 The installation test now parses all six groups and both profiles per
-group from `pnpm exec node node_modules/react-tla/examples/group-evidence.mjs`.
+group from `node node_modules/react-tla/examples/group-evidence.mjs`.

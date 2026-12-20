@@ -98,7 +98,7 @@ composition, and decoded convergence lifts remain outside the proposals.
 
 ## Verification and completion
 
-Inspect the scope with `pnpm exec react-tla explain FlightMixedSitePairs#Complete`.
+Inspect the scope with `react-tla explain FlightMixedSitePairs#Complete`.
 
 This section owns the shared mixed-site-pair model and source replay
 recipes. Keep each run tied to its recorded archive and worker arguments.

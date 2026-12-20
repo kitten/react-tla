@@ -134,14 +134,14 @@ compares the planted listener leak with a clean teardown.
 
 ## Verification and completion
 
-Run `pnpm check --only StoreAttempts --only StoreAttempts.alt --only HydrationOwnership --only HydrationOwnership.alt`
-and `pnpm exec vitest run tree/l0/external-store/attempts.test.mjs`.
+Run `react-tla check --only StoreAttempts --only StoreAttempts.alt --only HydrationOwnership --only HydrationOwnership.alt`.
+In a source checkout run `pnpm exec vitest run tree/l0/external-store/attempts.test.mjs`.
 From an installed project run both probes, substituting development
 in both positions for the development controls.
 
 ```sh
-NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/external-store/attempts.mjs release production
-NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/external-store/hydration-ownership.mjs release production
+NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/attempts.mjs release production
+NODE_ENV=production node node_modules/react-tla/tree/l0/external-store/hydration-ownership.mjs release production
 ```
 
 ## R-373

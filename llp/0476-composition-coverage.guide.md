@@ -34,7 +34,7 @@ The current register has 29 endpoints and 406 unordered pairs. Its first
 every earlier endpoint (A through W, then preceding rows here) with this row,
 in that order, separated by `+`. For example `S+FT` couples a Suspense
 observation to a Flight transport and `DD+DP` couples dispatch to priority.
-Use `pnpm exec react-tla explain pair:S+FT --walk` to see both directions.
+Use `react-tla explain pair:S+FT --walk` to see both directions.
 
 | Code | Endpoint | Checked scope | Caller input |
 | --- | --- | --- | --- |

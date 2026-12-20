@@ -192,10 +192,10 @@ witness matching all observations at the terminal state.
 
 ## Verification and completion
 
-Run `pnpm check --only ActionQueueCheck --only ActionQueueCheck.alt --only QueueSearch --only QueueSearch.alt`
-and `pnpm exec vitest run tree/l0/transitions/queue-search.test.mjs`.
+Run `react-tla check --only ActionQueueCheck --only ActionQueueCheck.alt --only QueueSearch --only QueueSearch.alt`.
+In a source checkout run `pnpm exec vitest run tree/l0/transitions/queue-search.test.mjs`.
 An installed release consumer can run
-`NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/transitions/observe-action-queue.mjs release production`.
+`NODE_ENV=production node node_modules/react-tla/tree/l0/transitions/observe-action-queue.mjs release production`.
 Use `development` in both places for that build.
 
 ## R-377

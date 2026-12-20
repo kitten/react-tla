@@ -194,7 +194,7 @@ For fresh release evidence, install matching React, React DOM and
 tested Node 24.22.3 host, run from that project's root.
 
 ```sh
-pnpm exec node --input-type=module -e "import { reproduceIncident } from 'react-tla/models'; console.log(await reproduceIncident('R-100'))"
+node --input-type=module -e "import { reproduceIncident } from 'react-tla/models'; console.log(await reproduceIncident('R-100'))"
 ```
 
 The default is release production. Use `{mode: 'development'}` to include

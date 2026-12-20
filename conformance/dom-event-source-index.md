@@ -2,7 +2,7 @@
 
 The source locations below describe the earlier React revision. For the current
 [React pin](../react.sha), use the [API inventory](../tree/l5/api-coverage/api-surface.json)
-and `pnpm exec react-tla explain DOMEventPriorityContract --walk`.
+and `react-tla explain DOMEventPriorityContract --walk`.
 
 Earlier React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Paths are
 relative to the upstream repository.
