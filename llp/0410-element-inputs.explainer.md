@@ -158,5 +158,5 @@ key still exists. ReactAsyncActions-test.js:1858–1868 checks the initial
 transfer. ReactChildFiber.js:1735–1740 explicitly saves the real key for
 one child. The array fallback at 997–1002 fails to establish the same
 identity. React 19.3.1 lacks the sentinel. Reproduce with
-`NODE_ENV=production pnpm exec node scripts/store-seal/dom-witnesses.mjs main`
+`NODE_ENV=production pnpm exec node conformance/observations/store-seal/dom-witnesses.mjs main`
 and repeat in development.

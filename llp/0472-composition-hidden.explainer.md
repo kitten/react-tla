@@ -250,7 +250,7 @@ bailout eligibility or completion from a retained identity.
 
 ### Reachable examples for the arguments
 
-The eight release tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/composition-hidden.test.mjs`) use the
+The eight release tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/contracts/composition-hidden.test.mjs`) use the
 installed React and React DOM 19.3.1 development builds with jsdom. Every
 row observes both sides in one root. The last column identifies a wrong
 coupling that the measured example distinguishes. These are selected
@@ -420,7 +420,7 @@ extension.
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
 pnpm check --only HiddenView --only HiddenView.alt --timings-json "$output/composition-hidden-timings.json"
-pnpm test scripts/composition-hidden.test.mjs
+pnpm test test/contracts/composition-hidden.test.mjs
 ```
 
 | Profile | Maximum attempts | Admitted update words | Mount | Generated / distinct |

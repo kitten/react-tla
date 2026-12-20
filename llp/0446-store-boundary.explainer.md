@@ -94,8 +94,8 @@ are checked with the same relation as controls.
 ## Verification and completion
 
 Run `pnpm check --only StoreBoundary` and
-`pnpm exec vitest run tree/l0/suspense/outcome-replay.test.mjs scripts/consumer-extensions.test.mjs`.
-Run `pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs`
+`pnpm exec vitest run tree/l0/suspense/outcome-replay.test.mjs test/consumer/consumer-extensions.test.mjs`.
+Run `pnpm exec node node_modules/react-tla/examples/check-store-consumer.mjs`
 in an installed consumer for a separately audited projection model with
 a changed-version witness, stale-text counterexample and release replay.
 

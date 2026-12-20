@@ -280,4 +280,4 @@ Run both profiles with
 `pnpm check --only CompositionIdentity --only CompositionIdentity.alt --workers 1`.
 Add `--timings-json composition-identity-timings.json` to save the
 two successful model records and all the control outcomes. Run the focused
-checks with `pnpm exec vitest run scripts/composition-identity.test.mjs`.
+checks with `pnpm exec vitest run test/contracts/composition-identity.test.mjs`.

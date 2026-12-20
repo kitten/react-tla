@@ -103,7 +103,7 @@ test('per-change selects a changed leaf and its parent', () => {
     .toEqual(selectLeaves(['tree/l0/update-queue/UpdateQueue.tla']));
   expect(selectLeaves(['public/environments/RootEnvironment.tla']))
     .toEqual(selectLeaves(['tree/l2/reconciler/Reconciler.tla']));
-  expect(selectLeaves(['scripts/build/java-bin/java'])).toEqual(selectLeaves(['scripts/build.sh']));
+  expect(selectLeaves(['scripts/build/java-bin/java'])).toEqual(selectLeaves(['scripts/build/run.sh']));
   expect(selectLeaves(['kit/replay/core-api.mjs']))
     .toEqual(selectLeaves(['llp/0317-memoization.explainer.md']));
   for (const file of ['leaves.mjs', 'word-guards.mjs', 'capabilities.mjs']) {

@@ -284,10 +284,10 @@ Run the focused checker from a snapshot of the committed baseline with
 only this unit added:
 
 ```sh
-pnpm exec sh scripts/model/check-schedule-reduction.sh "$report_dir"
+pnpm exec sh scripts/model/controls/check-schedule-reduction.sh "$report_dir"
 pnpm check llp-refs
 pnpm check pairing
-pnpm exec vitest run scripts/reference/pairing.test.mjs
+pnpm exec vitest run test/reference/pairing.test.mjs
 ```
 
 The all-order coverage baseline SHA256SUMS digest is

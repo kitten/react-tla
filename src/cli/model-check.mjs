@@ -35,7 +35,7 @@ import {
 
 // With no options this is the exhaustive check. --quick skips the deep
 // items of check-deep.mjs and --only selects items by name; either one is
-// a partial check and says so. See scripts/model/check-iteration.md.
+// a partial check and says so. See scripts/model/controls/check-iteration.md.
 const { values: options } = parseArgs({
   options: {
     addon: { type: 'string' },

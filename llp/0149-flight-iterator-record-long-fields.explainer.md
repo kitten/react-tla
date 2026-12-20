@@ -599,7 +599,7 @@ observation of `r`.
 ## Model
 
 The original profiles of B9 are in
-[`scripts/flight/iterators/publication-block.sh`](../scripts/flight/iterators/publication-block.sh). The model omits row content, IDs, the text, the client cells
+[`conformance/flight/cases/iterators/publication-block.sh`](../conformance/flight/cases/iterators/publication-block.sh). The model omits row content, IDs, the text, the client cells
 and the dispatcher. B2–B8 explain the source behavior. Those source arguments leave the every-size extension open.
 B11–B12 add the finite transport and row-boundary checks described in
 the [finite verification runbook](0149-flight-iterator-record-long-fields.explainer.md#checked-bound-ruling-for-llp-0149).

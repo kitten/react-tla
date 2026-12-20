@@ -84,7 +84,7 @@ remain outside the result leg.
 
 ## Sources
 
-- The runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/replies/action-result.mjs`) and
+- The runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/replies/action-result.mjs`) and
   [Action evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) establish
   the concrete source, receiver and completed observations.
 - [R-107](0090-flight.explainer.md#r-107) records the credited bound

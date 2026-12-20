@@ -21,10 +21,10 @@ The insertion order and contents agree throughout. The identity split
 means a mutation through one reference can be invisible through the other.
 Should publishing a bare collection register it for later references?
 
-The [public replay](../../scripts/flight/values/collection-row-boundary.mjs)
+The [public replay](../../conformance/flight/cases/values/collection-row-boundary.mjs)
 uses original producer bytes. On bd1b10d8245d all three delivery cuts per
 case reproduce the table. The same split was recorded for 19.3.1.
 
 ```sh
-NODE_ENV=production pnpm exec node scripts/flight/values/collection-row-boundary.mjs .react
+NODE_ENV=production pnpm exec node conformance/flight/cases/values/collection-row-boundary.mjs .react
 ```

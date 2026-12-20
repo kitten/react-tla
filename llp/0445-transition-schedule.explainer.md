@@ -143,7 +143,7 @@ mutation host and a controlled promise.
 ## Verification and completion
 
 Run `pnpm check --only TransitionScheduleCheck --only InterruptSelection`
-and `pnpm exec vitest run tree/l0/transitions/schedule.test.mjs scripts/update-queue-class-selection.test.mjs`.
+and `pnpm exec vitest run tree/l0/transitions/schedule.test.mjs test/contracts/update-queue-class-selection.test.mjs`.
 In an installed consumer the release probe runs as
 `NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/transitions/observe-schedule.mjs release production`.
 Set both occurrences of `production` to `development` for that mode.

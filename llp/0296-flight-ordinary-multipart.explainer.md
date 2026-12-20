@@ -43,7 +43,7 @@ input is already FormData at the decoder API boundary.
 ## Sources
 
 The workspace lockfile ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `pnpm-lock.yaml`) pins the webpack package and
-its React peers to 19.3.1. The runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/replies/ordinary-multipart.mjs`)
+its React peers to 19.3.1. The runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/replies/ordinary-multipart.mjs`)
 checks the two public entry files and their production bundle digests
 before exercising those entry points.
 

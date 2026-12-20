@@ -205,8 +205,8 @@ attempts and finite service. The B6 trace checks only its named observations.
 
 ## Model
 
-See the checker ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/split-stream/split-late-debug.mjs`) and
-external bounds ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/split-stream/bounds/split-late-debug.bounds.json`).
+See the checker ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/split-late-debug.mjs`) and
+external bounds ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/bounds/split-late-debug.bounds.json`).
 
 ## Rulings
 

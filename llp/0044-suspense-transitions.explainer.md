@@ -138,7 +138,7 @@ frame on a fallback. Checked profiles:
   `Values = {1, 2, 3}`, `MaxPublishes = 2`): 4,036 generated states, 769
   distinct states.
 
-At the primary bounds the `NoReplacementResult` witness ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/standard-environments.test.mjs`)
+At the primary bounds the `NoReplacementResult` witness ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/contracts/standard-environments.test.mjs`)
 reveals 1, previews 2, starts a transition back to 1 while 2 is pending,
 then settles and publishes 1.
 

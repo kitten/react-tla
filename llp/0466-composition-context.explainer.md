@@ -282,7 +282,7 @@ additional ruling for the stated scope.
 Run the focused tests and ordinary checker selectors from the workspace root.
 
 ```sh
-pnpm exec vitest run scripts/composition-context.test.mjs
+pnpm exec vitest run test/contracts/composition-context.test.mjs
 pnpm check --only CompositionContext --only CompositionContext.alt --jobs 1 --workers 1 --timings
 ```
 

@@ -118,11 +118,11 @@ From the selected react-tla checkout, with `rn_source` set to that
 disposable React Native checkout, capture the launcher output:
 
 ```sh
-pnpm exec node scripts/run-fabric-fantom.mjs "$rn_source" .react/source > fabric.log
+pnpm exec node conformance/fabric/run-fabric-fantom.mjs "$rn_source" .react/source > fabric.log
 ```
 
 To recheck a saved log from either launcher with the current model,
-run `pnpm exec node scripts/replay-fabric-trace.mjs fabric.log`.
+run `pnpm exec node conformance/fabric/replay-fabric-trace.mjs fabric.log`.
 This requires all four JavaScript mode and policy combinations.
 
 The runner validates the observed completed mounts for two children,
@@ -182,7 +182,7 @@ required resolving its placeholder Hermes compiler version to
 `260318099.0.9`. The replay uses a JavaScript bundle and does not run the
 Hermes bytecode compiler.
 
-Run `pnpm exec node scripts/run-fabric-fantom.mjs <rn-source> .react/source`.
+Run `pnpm exec node conformance/fabric/run-fabric-fantom.mjs <rn-source> .react/source`.
 The runner selects React from its pin for the temporary bundle, probes
 the Fabric publication and ordinary update request seams, and uses
 Metro's direct build so the disposable checkout needs no live watcher

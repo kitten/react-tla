@@ -379,7 +379,7 @@ native Promises. The fixed results are the collection itself for `p`
 and `{collection: sameCollection}` for `q`. Entries are ordered exact
 short scalars. Pipe on an accepting Node writable, wait for root,
 settle either Promise, wait for its batch, then settle the other.
-The public replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/values/collection-row-boundary.mjs`)
+The public replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/values/collection-row-boundary.mjs`)
 compares all actual bytes to independent recipes. In particular:
 
 | First outcome | Physical model order | Final collection identity |

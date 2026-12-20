@@ -1,0 +1,9 @@
+{
+  "scripts/model/controls/check-ordered-sequence.sh": [
+    "tree/l4/ordered-sequence/manual-configs/OrderedSequence.zero.cfg",
+    "tree/l4/ordered-sequence/manual-configs/OrderedSequenceAdapter.zero.cfg"
+  ],
+  "scripts/model/controls/check-schedule-reduction.sh": [
+    "tree/l4/schedule-reduction/manual-configs/ScheduleReductionContract.zero.cfg"
+  ]
+}

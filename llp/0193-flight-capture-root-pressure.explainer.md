@@ -140,7 +140,7 @@ Run the safety and alternate configs explicitly.
 ```sh
 pnpm check --only FlightCaptureRootPressure --only FlightCaptureRootPressure.alt
 ```
-The [pressure checker](../scripts/flight/capture/capture-pressure.sh)
+The [pressure checker](../conformance/flight/cases/capture/capture-pressure.sh)
 keeps all The configured model checks and reaches two exact-model witnesses.
 `NoRetainedResults` fails with two results retained after their ledger
 has been offered, and `NoDetachedRetry` fails with new ledger and

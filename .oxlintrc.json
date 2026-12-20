@@ -81,8 +81,8 @@
     },
     {
       "files": [
-        "scripts/flight/iterators/mixed-blobs.mjs",
-        "scripts/flight/values/binary-owners.mjs"
+        "conformance/flight/cases/iterators/mixed-blobs.mjs",
+        "conformance/flight/cases/values/binary-owners.mjs"
       ],
       "rules": {
         "eslint/require-yield": "off"
@@ -102,7 +102,7 @@
         "conformance/flight/flight-demand-render/serviced-list.mjs",
         "harness/flight/flight-wire-producer.mjs",
         "kit/hook-schedules.mjs",
-        "scripts/flight/host/render-service.mjs",
+        "conformance/flight/cases/host/render-service.mjs",
         "tree/l0/child-paths/observe.mjs",
         "tree/l0/request-cache/client.mjs",
         "tree/l0/request-cache/server.mjs",
@@ -119,8 +119,8 @@
     },
     {
       "files": [
-        "scripts/flight/iterators/iterator-callbacks-source.mjs",
-        "scripts/flight/iterators/owed-returns-source.mjs"
+        "conformance/flight/cases/iterators/iterator-callbacks-source.mjs",
+        "conformance/flight/cases/iterators/owed-returns-source.mjs"
       ],
       "rules": {
         "unicorn/no-unnecessary-await": "off"
@@ -143,7 +143,7 @@
         "harness/flight/flight-wire-cycle.mjs",
         "harness/flight/flight-wire-producer.mjs",
         "src/checker/check-report.mjs",
-        "scripts/store-registration/registration.test.mjs",
+        "conformance/observations/store-registration/registration.test.mjs",
         "tree/l4/fizz-platforms/markup.mjs",
         "tree/l4/fizz-platforms/platform.mjs"
       ],

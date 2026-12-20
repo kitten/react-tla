@@ -104,7 +104,7 @@ function evidenceLocations(file, text, mentions) {
       start = undefined;
     } else if (!start && command.test(line)) {
       commands.push(i + 1);
-    } else if (!start && /\b(?:scripts|harness)\/\S+\.(?:sh|mjs)\b/.test(line)) {
+    } else if (!start && /\b(?:src|scripts|harness|examples|conformance|test)\/\S+\.(?:sh|mjs)\b/.test(line)) {
       const refs = /\bscripts\/check-flight-/.test(line) ? historical : files;
       refs.push(i + 1);
     }
@@ -183,7 +183,7 @@ function documentIndex(rulings) {
     }
     for (const [i, line] of text.entries()) {
       const location = file + ':' + (i + 1);
-      const command = /^pnpm exec sh (scripts\/model\/check-[a-z-]+\.sh) "\$report_dir"$/.exec(line);
+      const command = /^pnpm exec sh (scripts\/model\/controls\/check-[a-z-]+\.sh) "\$report_dir"$/.exec(line);
       if (command) append(focused, command[1], line + '  ' + location);
       for (const [, id] of line.matchAll(/\bflight\s+(?:--describe\s+)?([a-z][\w-]*)\b/g)) {
         if (line.includes('pnpm')) cite(id, 'recipes', location);
@@ -399,7 +399,7 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
     ...(['useLayoutEffect', 'flushSync'].includes(name) ? ['  Layout flushSync  0407#b2 · DOMEntry#FlushCallback'] : []),
     ...(name === 'useEffect' ? passiveReplay : []),
     ...(name === 'useSyncExternalStore' ? [
-      '  Model and release replay  pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs',
+      '  Model and release replay  pnpm exec node node_modules/react-tla/examples/check-store-consumer.mjs',
       '  Verify projection, hook order and replay gap  pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release',
     ] : []),
     ...(name === 'Suspense' ? ['  Falsy payloads and handled rejection  pnpm exec react-tla check --only StoreBoundary'] : []),
@@ -969,31 +969,17 @@ function recordedRuns() {
   return evidence;
 }
 
-function manualLaunchers(files, focused) {
+function manualLaunchers(focused) {
   const routes = new Map(), models = new Map();
-  const manual = files.filter(isManualConfig).map(local);
+  const controls = JSON.parse(read(join(root, 'src/models/data/controls.json')));
   for (const [file, commands] of focused) {
-    const shell = read(join(root, file));
-    for (const [, pattern] of shell.matchAll(/^cp "\$root"\/(tree\/[\w/-]+\/manual-configs\/[\w.*-]+\.cfg) /gm)) {
-      const match = new RegExp('^' + pattern.replaceAll('.', '\\.').replaceAll('*', '[^/]*') + '$');
-      for (const cfg of manual) {
-        if (!match.test(cfg)) continue;
-        for (const route of commands) append(routes, cfg, route);
-      }
+    for (const cfg of controls[file]) {
+      for (const command of commands) append(routes, cfg, command);
     }
   }
-  for (const [id, { script }] of flightCases) {
-    if (!script.endsWith('.sh')) continue;
-    const shell = read(join(root, script));
-    const model = /^model=(?:.*\/)?(Flight\w+)$/m.exec(shell)?.[1];
+  for (const [id, { model, manualConfigs }] of flightCases) {
     if (model) models.set(id, model);
-    const staged = model ? shell.replaceAll('$model.cfg', model + '.cfg') : shell;
-    for (const cfg of manual) {
-      if (staged.includes('manual-configs/' + basename(cfg)) ||
-          (shell.includes('flight_stage_profiles ') && basename(cfg) === model + '.zero.cfg')) {
-        append(routes, cfg, 'pnpm flight --describe ' + id);
-      }
-    }
+    for (const cfg of manualConfigs ?? []) append(routes, cfg, 'pnpm flight --describe ' + id);
   }
   return { routes, models };
 }
@@ -1088,7 +1074,7 @@ export async function proofLookup(options = {}) {
   }
   const sourceBoundsCache = new Map();
   const mutants = await mutantLocations(files);
-  const { routes: launchers, models } = manualLaunchers(files, focused);
+  const { routes: launchers, models } = manualLaunchers(focused);
   const evidence = recordedRuns();
   const flightTraces = new Map();
   for (const entry of flightCases.values()) {
@@ -1179,7 +1165,7 @@ export async function proofLookup(options = {}) {
         CertifiedCommits: 'wrong',
         FixtureDrains: 'stall',
       };
-      if (controls[property]) result.push(`  Focused shell controls for ${property}  ${controls[property]}  scripts/model/check-schedule-reduction.sh`);
+      if (controls[property]) result.push(`  Focused shell controls for ${property}  ${controls[property]}  scripts/model/controls/check-schedule-reduction.sh`);
     }
     for (const control of mutants.get(id) ?? []) result.push('  Mutant  ' + control);
     const imports = dependencies.get(module) ?? [];
@@ -1207,7 +1193,7 @@ export async function proofLookup(options = {}) {
       'Premises  ' + group.premises.join(', '),
       'Bounds  ' + profile.bound + ' or ' + jointProfile(name, true).bound,
       'Guide  llp/0458-joint-profiles.guide.md',
-      'Example caller  pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs',
+      'Example caller  pnpm exec node node_modules/react-tla/examples/check-joint-consumer.mjs',
       'Check  pnpm exec react-tla check --only ' + profile.path + '.cfg',
     ];
     operatorEntries.set('react-tla/' + path, details);
@@ -1225,7 +1211,7 @@ export async function proofLookup(options = {}) {
     operatorEntries.set(name, ['Consumer  ' + name,
       'Guide  llp/0458-joint-profiles.guide.md',
       'Profiles  ' + Object.keys(jointGroups).join(', '),
-      'Example  pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs']);
+      'Example  pnpm exec node node_modules/react-tla/examples/check-joint-consumer.mjs']);
   }
   for (const name of ['traceValues', 'tagWord', 'traceCodecVersion', 'checkCaptureEvents']) {
     operatorEntries.set(name, ['Consumer  ' + name,
@@ -1445,7 +1431,7 @@ export async function proofLookup(options = {}) {
     const output = provenance < 0 ? result : result.toSpliced(provenance + 1, 0, provenanceNote);
     if (options.workspace) return output;
     // The Flight launcher and its repository scripts are checkout recipes.
-    return output.map(line => line.replace(/\bpnpm (?:flight\b|exec vitest run scripts\/flight\/)/g,
+    return output.map(line => line.replace(/\bpnpm (?:flight\b|exec vitest run conformance\/flight\/)/g,
       'Source checkout only · $&'));
   }
 

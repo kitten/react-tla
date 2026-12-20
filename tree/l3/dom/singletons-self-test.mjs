@@ -7,7 +7,7 @@ import { withScratch } from '../../../kit/host-replay.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 await withScratch('rtla-singleton-mutant-', async scratch => {
-  execFileSync('sh', ['scripts/build.sh', 'dom', 'keep-singleton-binding-on-release', scratch],
+  execFileSync('sh', ['scripts/build/run.sh', 'dom', 'keep-singleton-binding-on-release', scratch],
     { cwd: root, stdio: 'inherit' });
   for (const mode of ['development', 'production']) {
     const variant = { source: 'main', mode };

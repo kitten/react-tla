@@ -257,8 +257,8 @@ observations independently.
 
 ## Root replay, raw ref and the first follow-up
 
-Run `pnpm exec vitest run scripts/strict-observations/strict.test.mjs`.
-The capture ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/strict-observations/capture.mjs`) loads the
+Run `pnpm exec vitest run conformance/observations/strict-observations/strict.test.mjs`.
+The capture ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/strict-observations/capture.mjs`) loads the
 uninstrumented mutation reconciler at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and released React 19.3.1
 with react-reconciler 0.34.0. It records every body entry, host publication
@@ -285,7 +285,7 @@ At the pin see `packages/react-reconciler/src/ReactFiberWorkLoop.js`
 detach and host attach before parent setup, and `ReactFiberHooks.js`
 3689–3724 for reducer dispatch.
 
-The observation check ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/strict-observations/strict.test.mjs`)
+The observation check ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/strict-observations/strict.test.mjs`)
 selects B6's two-slot dispatch path at slot one, with changing dependencies.
 It extends ReplayBatchComposition and accumulates emitted trace suffixes,
 receipt creation, ref changes and samples at mutation. The within-turn
@@ -304,7 +304,7 @@ interrupted renders.
 Run this focused check from the repository root.
 
 ```sh
-pnpm exec vitest run scripts/composition-replay.test.mjs
+pnpm exec vitest run test/contracts/composition-replay.test.mjs
 pnpm check --only ReplayBatchComposition --only ReplayBatchComposition.alt \
   --only HiddenBatchComposition --only HiddenBatchComposition.alt --timings
 ```
@@ -350,7 +350,7 @@ remains conditional on the stated caller and observation mapping.
 
 ## Hidden cleanup observations
 
-Capture ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/hidden-observations/capture.mjs`) on the uninstrumented
+Capture ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/hidden-observations/capture.mjs`) on the uninstrumented
 pinned reconciler and 19.3.1 in development and production. The mutation
 host records every publication. Use the same child element for each render.
 Hide one boundary at depths two and three, dispatch from layout or passive
@@ -365,7 +365,7 @@ The hidden update is a **host** publication. B1 counts only visible
 reducer publications and separately records the hidden body entry.
 The projection would be wrong for a consumer counting every host commit.
 
-Replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/hidden-observations/hidden.test.mjs`) requires that raw
+Replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/hidden-observations/hidden.test.mjs`) requires that raw
 order and projects mount, input, receiving owner, hidden entry, visibility
 and reveal onto HiddenBatchComposition. Each positive word reaches the
 named observation in five states. Reverse the two received actions while
@@ -375,7 +375,7 @@ states. The order control matters because addition alone cannot distinguish
 the two inputs. The source boundaries are ReactFiberCommitWork.js at the
 [pin](../react.sha), lines 3000 and 3196 for layout and 5158 and 4377
 for passive disconnect and reconnect. Run
-`pnpm exec vitest run scripts/hidden-observations/hidden.test.mjs`.
+`pnpm exec vitest run conformance/observations/hidden-observations/hidden.test.mjs`.
 
 ## Cross-build observation check
 

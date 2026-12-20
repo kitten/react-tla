@@ -208,10 +208,10 @@ for other histories.
 
 ## Verification
 
-Run `pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs`
+Run `pnpm exec node node_modules/react-tla/examples/check-joint-consumer.mjs`
 from an installation. The driver checks both bounds of all six profiles
 and inverts one reachable observation on each. The version 2 evidence
-inventory in `scripts/group-evidence.mjs` records the observer digest,
+inventory in `examples/group-evidence.mjs` records the observer digest,
 module closure, directives, projections and solver results. The original
 model mutants and pin and release observations remain attached to the
 six linked specifications. Browser paint, arbitrary selector code and

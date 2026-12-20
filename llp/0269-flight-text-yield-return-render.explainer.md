@@ -176,7 +176,7 @@ checked cuts.
 
 ## Verification and completion
 
-[demand-render implementation](../scripts/flight/iterators/demand-render.sh)
+[demand-render implementation](../conformance/flight/cases/iterators/demand-render.sh)
 runs the finite checks with everystate 0.4.7. The alternate config
 selects only `scalar`. Use `pnpm flight demand-render` with the
 lock-matched worktree, a new report directory and

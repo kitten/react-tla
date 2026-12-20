@@ -207,4 +207,4 @@ Initialize the new child independently.
 The old library allow-list excluded these observations. B1–B3 support
 the first three predicates and [LLP 0442 B5](0442-child-lifetime.explainer.md#b5)
 checks keyed continuity against `Lifetime`. The public audit and
-fault checks run in `scripts/consumer-observations.test.mjs`.
+fault checks run in `test/consumer/consumer-observations.test.mjs`.

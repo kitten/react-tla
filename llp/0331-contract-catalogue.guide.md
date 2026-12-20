@@ -231,8 +231,8 @@ For an interruptible reservation use class selection.
 
 ## Verification
 
-Automated checks in contract-catalogue.test.mjs ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/contract-catalogue.test.mjs`)
-and public-contracts.test.mjs ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/public-contracts.test.mjs`) verify that:
+Automated checks in contract-catalogue.test.mjs ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/contracts/contract-catalogue.test.mjs`)
+and public-contracts.test.mjs ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/contracts/public-contracts.test.mjs`) verify that:
 
 - Every real `*Contract.tla` file under `public/contracts/` and `tree/` has an entry in both
   [contract-catalogue.json](../public/contract-catalogue.json)

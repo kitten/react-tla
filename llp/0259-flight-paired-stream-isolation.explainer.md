@@ -26,7 +26,7 @@ may still need that backing allocation. Disjoint ranges can alias the
 same allocation. Keep the producer windows stable, use transferable
 storage, and assume successful allocation and no external mutation.
 
-The fixed adapter ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/object-streams/paired-isolation.mjs`)
+The fixed adapter ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/object-streams/paired-isolation.mjs`)
 takes one of two captured 156-byte words. Split before **each** byte
 frame header, plus one extra cut in 0 through 156 inclusive. Coalesce
 duplicate cut points, ignore empty slices and deliver all slices in
@@ -98,7 +98,7 @@ infinite idle suffix before completion. Neither proves host service.
   stream value to native enqueue.
 - Node 24.22.3, `internal/webstreams/readablestream:3255–3270`,
   transfers the entire backing store in `readableByteStreamControllerEnqueue`.
-  The [minimal probe](../scripts/flight/object-streams/retained-view.mjs)
+  The [minimal probe](../examples/flight/retained-view.mjs)
   checks that call boundary separately from the public replay.
 
 ## Invariants
@@ -154,7 +154,7 @@ cuts for the object-first word at 145 violates `Exclusive`. Dropping
 only the second mandatory cut tests the stronger frame contract.
 Removing fairness permits an idle suffix.
 
-Run `pnpm exec vitest run scripts/flight/object-streams/paired-isolation.test.mjs`.
+Run `pnpm exec vitest run conformance/flight/cases/object-streams/paired-isolation.test.mjs`.
 Both words × 157 extra cuts × two demand schedules passed all 628
 paired drains on the unmodified public client. An instrumented client
 repeated the same 628 schedules to verify the callback premise. The
@@ -207,7 +207,7 @@ sibling. The adjacent cuts 29 and 31 and the copied byte must preserve 65.
 The positive isolation check above has its own framing and allocation
 premises. None of these results grants arbitrary buffer reuse.
 
-Run `NODE_ENV=production pnpm exec node scripts/flight/object-streams/retained-view.mjs pin`
+Run `NODE_ENV=production pnpm exec node examples/flight/retained-view.mjs pin`
 and repeat for development and for `release`. Each run tries every single
 cut including endpoints, preserving the development timing prefix. Only
 the cut after body byte 30 (plus that prefix) detaches the array. The

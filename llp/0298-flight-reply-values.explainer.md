@@ -61,12 +61,12 @@ this delivery schedule.
 
 ## Sources
 
-- The runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/replies/reply-values.mjs`) checks the
+- The runner ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/replies/reply-values.mjs`) checks the
   artifact checkout's lockfile, pin stamps, resolved package versions,
   and loaded bundle paths. It emits bundle hashes and completed values.
 - [Action evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) defines
   the client-reply observation. The
-  artifact build recipe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/build/flight.sh`) identifies the
+  artifact build recipe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/build/targets/flight.sh`) identifies the
   existing pinned tracing patches in the separate Flight render and
   client response paths.
 

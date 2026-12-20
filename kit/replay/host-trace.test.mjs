@@ -136,7 +136,7 @@ function offlineGrade(change, afterCapture = () => {}, installed = '1'.repeat(40
         recursive: true, filter: src => !src.endsWith('/node_modules'),
       });
     }
-    for (const path of ['harness', 'public', 'scripts', 'tree', 'node_modules']) {
+    for (const path of ['harness', 'public', 'src', 'tree', 'node_modules']) {
       symlinkSync(fileURLToPath(new URL('../../' + path, import.meta.url)), join(pkg, path), 'dir');
     }
     writeFileSync(join(pkg, 'react-tla.sha'), installed);

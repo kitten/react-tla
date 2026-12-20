@@ -291,7 +291,7 @@ Run the two default-discovery profiles and their registered mutants.
 
 ```sh
 pnpm check --only CompositionCommit --only CompositionCommit.alt --jobs 1 --workers 1
-pnpm test scripts/composition-commit.test.mjs
+pnpm test test/contracts/composition-commit.test.mjs
 ```
 
 | Configuration under `tree/l2/composition-commit/` | Commit budget | Host IDs | Dependency tokens | Generated / distinct |

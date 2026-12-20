@@ -175,5 +175,5 @@ the React-tree disagreement. The origin returns 32. Lines 3693–3707
 require the implementation-specific bit for such disagreements.
 Both React DOM builds reproduce this through `compareDocumentPosition`
 in both modes. In the checkout run
-`NODE_ENV=production pnpm exec node scripts/store-seal/dom-witnesses.mjs main`,
+`NODE_ENV=production pnpm exec node conformance/observations/store-seal/dom-witnesses.mjs main`,
 then repeat with `release` and both development variants.

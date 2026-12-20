@@ -477,7 +477,7 @@ these profiles, other modes, or other observation contracts.
 
 ## Verification and completion
 
-Run `pnpm exec vitest run scripts/flight/residuals/check.test.mjs -t 'flight residual date'` after
+Run `pnpm exec vitest run conformance/flight/cases/residuals/check.test.mjs -t 'flight residual date'` after
 `pnpm build react` and `pnpm build flight`.
 
 Run `pnpm check --only FlightNonfiniteDate --only FlightNonfiniteDate.alt`

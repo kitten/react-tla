@@ -1,0 +1,104 @@
+import { fileURLToPath } from 'node:url';
+import { expect, test } from 'vitest';
+import { verifyModelCensus } from '../../scripts/check/package/census.mjs';
+import { findModels, gradeModel, modelCatalogue, modelFixture, resolveModel, runModel } from '../../src/models/catalogue.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+
+test('matches tracked assets, aliases, dependencies and executable callers', () => {
+  expect(verifyModelCensus(root)).toBeGreaterThanOrEqual(1490);
+  const contents = new Set(modelCatalogue().map(row => 'package/' + row.path));
+  contents.delete('package/conformance/runner-evaluation-everystate/InstanceInner.tla');
+  expect(() => verifyModelCensus(root, contents)).toThrow();
+  expect(resolveModel('model:LaneObservation.tla')).toBe(resolveModel('react-tla/tree/l0/lanes/LaneObservation.tla'));
+  expect(resolveModel('tree/l4/flight-wire/FlightClientContract.tla')).toBe(resolveModel('FlightClientContract'));
+  expect(findModels('FlightWireContract.tla')[0].admitted).toBe(false);
+  expect(findModels('FlightWireContract.cfg')[0].properties).toContain('RoundTrip');
+  for (const name of ['FlightCollectionRowBoundary.tla', 'actual.cfg']) {
+    const current = 'conformance/flight/flight-collection-row-boundary/' + name;
+    for (const prefix of ['docs/support/', 'conformance/']) {
+      const old = prefix + 'flight-collection-row-boundary/' + name;
+      expect(resolveModel('model:' + old)).toBe(resolveModel(current));
+      expect(findModels(old)[0].aliases).not.toContain(old);
+    }
+  }
+  expect(findModels('FlightWireContract')).toHaveLength(2);
+}, 20000);
+
+test('keeps historical proof sources separate from their adjacent checks', async () => {
+  const proofs = modelCatalogue().filter(row => row.proof);
+  expect(proofs).toHaveLength(27);
+  expect(proofs.filter(row => row.proof.libraries.includes('TLAPS'))).toHaveLength(26);
+  expect(proofs.filter(row => row.proof.libraries.includes('FiniteSetTheorems'))).toHaveLength(14);
+  expect(findModels('FlightSurplusRecordJoinProof')[0].proof.obligations).toContain('RecordCore');
+  await expect(runModel('FlightIteratorFlushCore')).rejects.toThrow('Proof source only');
+});
+
+test.each([
+  ['DevToolsHookCaller.cfg', 'passed'], ['FlightRowCompletion.zero.cfg', 'passed'],
+  ['FlightScalarIndependence.collapse.cfg', 'expected-violation'], ['FlightR088.swap.cfg', 'expected-violation'],
+  ['FlightEntryTransportLive.handoff.cfg', 'expected-violation'], ['Spec.cfg', 'expected-violation'],
+  ['link1.cfg', 'passed'], ['unready.cfg', 'expected-violation'], ['Fits.cfg', 'expected-violation'],
+  ['TraceLanes.trace.cfg', 'witness'], ['TraceUpdateQueue', 'witness'], ['TraceDOMHost', 'witness'],
+  ['TraceFlightWire', 'passed'], ['TraceFlightClient', 'passed'], ['TraceFlightServer', 'passed'],
+  ['TraceOrdinarySource', 'passed'], ['DevToolsHookTrace', 'passed'], ['CacheRouterTrace', 'passed'],
+  ['GeneratedRefsInput', 'passed'], ['HostRender', 'witness'], ['FlightErrorDataBound', 'passed'],
+  ['QueueRuntimeTrace', 'witness'], ['RootRuntimeTrace', 'witness'], ['LinkedRuntimeTrace', 'witness'],
+])('%s grades its fixed input', async (name, verdict) => {
+  expect(await runModel(name)).toMatchObject({ matched: true, verdict });
+}, 15000);
+
+test('the engine diagnostic identifies the actual engine response', async () => {
+  const result = await runModel('InstanceInner.tla');
+  expect(result.profile).toContain('InstancePrime.cfg');
+  expect(result.verdict).not.toBe('passed');
+  if (result.matched) expect(result.output).toContain('identifier microtasks');
+});
+
+test('keeps both collection transformations independent of actual.cfg', async () => {
+  for (const [collection, verdict] of [['actual', 'passed'], ['identity', 'expected-violation'], ['registered', 'passed']]) {
+    const result = await runModel('actual.cfg', { collection });
+    expect(result.verdict).toBe(verdict);
+    expect(result.properties.includes('Identity')).toBe(collection !== 'actual');
+  }
+});
+
+test('rejects empty, malformed and altered observations without changing the fixed input', async () => {
+  const key = 'TraceOrdinarySource';
+  for (const observations of [[], {}, [{}], modelFixture('QueueRuntimeTrace').observations]) {
+    await expect(runModel(key, { observations })).rejects.toThrow();
+  }
+  const { observations } = modelFixture(key);
+  observations[0].aliases[2] = false;
+  expect(await runModel(key, { observations })).toMatchObject({
+    matched: false, verdict: 'unexpected', violation: 'OrdinaryService', origin: 'supplied',
+  });
+  expect(modelFixture(key).observations[0].aliases[2]).toBe(true);
+});
+
+test('catalogue input policy matches observation replay', async () => {
+  for (const key of ['TraceAttachment', 'QueueRuntimeTrace']) {
+    const { observations } = modelFixture(key);
+    for (const row of findModels(key)) {
+      expect(row.exclusions.join(' ')).toContain('Same-shape observations accepted');
+      expect(row.exclusions.join(' ')).not.toContain('Fixed input only');
+    }
+    await expect(runModel(key, { observations })).resolves.toMatchObject({ origin: 'supplied', matched: true });
+    await expect(runModel(key, { observations: observations.slice(1) })).rejects.toThrow(/shape/);
+    const sparse = observations.slice();
+    delete sparse[0];
+    await expect(runModel(key, { observations: sparse })).rejects.toThrow(/shape/);
+  }
+  const fixed = 'TraceFlightWire';
+  expect(findModels(fixed)[0].exclusions.join(' ')).toContain('Fixed input only');
+  await expect(runModel(fixed, { observations: modelFixture(fixed).observations })).rejects.toThrow(/fixed/);
+});
+
+test('requires actual evidence and the specified failing property', () => {
+  const qualified = { status: 13, output: 'Error: Action property S!Inner!Drains is violated.\nState 1: <Init>' };
+  expect(gradeModel(qualified, 'Drains')).toMatchObject({ matched: false, violation: 'S!Inner!Drains' });
+  const output = 'No error has been found.\n0 states generated, 0 distinct states found, 0 states left on queue.';
+  expect(gradeModel({ status: 0, output }, 'pass').matched).toBe(false);
+  expect(gradeModel({ status: 12, output: 'Error: Invariant Fits is violated.\nState 1: <Init>' }, 'Roles').matched).toBe(false);
+  expect(gradeModel({ status: 12, output: 'Error: Invariant Fits is violated.' }, 'Fits').matched).toBe(false);
+});

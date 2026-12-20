@@ -326,7 +326,7 @@ function graph({modelCatalogue,editDistance,categoryAliases,categoryNames,docs,r
   }
   action('ruling:R-100',{
     target:'R-100',availability:'installed',cwd:'consumer project',source:'release',mode:'production',host:'Node',
-    argv:['pnpm','exec','node','node_modules/react-tla/scripts/flight/object-streams/retained-view.mjs','release'],
+    argv:['pnpm','exec','node','node_modules/react-tla/examples/flight/retained-view.mjs','release'],
     env:{NODE_ENV:'production'},inputs:['Node 22+', 'React, react-dom and react-server-dom-webpack 19.3.1'],
     expected:'Observe sibling detachment at byte 30 and preservation with an isolated copy.',
   });

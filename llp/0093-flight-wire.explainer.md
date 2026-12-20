@@ -1814,7 +1814,7 @@ open. There is no cutoff.
 
 ## R-102
 
-ROW 69. Run `NODE_ENV=production pnpm exec node scripts/flight/object-streams/producer-offset.mjs pin`
+ROW 69. Run `NODE_ENV=production pnpm exec node conformance/flight/cases/object-streams/producer-offset.mjs pin`
 from a prepared checkout, repeating with `release` and both development
 variants. One default loop and one fresh four-byte BYOB loop (minimum
 one) each start with a pending read. Repeat the same producer error

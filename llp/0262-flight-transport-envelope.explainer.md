@@ -202,7 +202,7 @@ BYOB offsets, other authors and arbitrary turns stay outside it.
 
 For B5 run `pnpm check --only FlightTransportConcrete --only FlightTransportConcrete.alt`.
 After `pnpm build react` and `pnpm build flight`, run
-`pnpm exec vitest run scripts/flight/residuals/check.test.mjs -t 'flight residual transport'`.
+`pnpm exec vitest run conformance/flight/cases/residuals/check.test.mjs -t 'flight residual transport'`.
 It checks all four source and mode combinations. The six pin cases
 require the current Flight stamp. The six release cases use the
 published packages.
@@ -213,7 +213,7 @@ and each schedule's serviced results. A short program can stop before
 reading the terminal, so its answer can be `none` even when the effect
 is `done`. The pinned production test compares the full transport entry
 with a fresh replay. Reproduce the entry with
-`NODE_ENV=production node --conditions=react-server scripts/flight/residuals/check.mjs transport main`.
+`NODE_ENV=production node --conditions=react-server conformance/flight/cases/residuals/check.mjs transport main`.
 
 Run `pnpm flight transport-envelope -- <new-report-directory>`
 with Everystate 0.4.7. The envelope is one ordinary slot, two stream units and one

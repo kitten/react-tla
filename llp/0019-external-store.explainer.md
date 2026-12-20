@@ -27,10 +27,10 @@ the exact previous listener before replacement and remove it on unmount.
 The [selector caller](0329-library-selector-store.explainer.md) begins
 with both subscriptions installed. It cannot justify that initialization.
 
-Run the [DOM fixture](../scripts/store-registration.mjs) in an installation.
+Run the [DOM fixture](../examples/store-registration.mjs) in an installation.
 
 ```sh
-NODE_ENV=production pnpm exec node node_modules/react-tla/scripts/store-registration.mjs release
+NODE_ENV=production pnpm exec node node_modules/react-tla/examples/store-registration.mjs release
 ```
 
 It records both getters, listener ownership, writes, layout text and live
@@ -111,7 +111,7 @@ TLA public/contracts/ExternalStoreContract.tla#PublicReview
 
 #### Store registration during a client render
 
-The registration fixture ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/store-registration/capture.mjs`)
+The registration fixture ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/store-registration/capture.mjs`)
 uses two mounting readers, one concurrent mutation root, stable getter
 and subscribe identities per slot, and at most one silent write from
 `v0` to `v1`. It runs in development and production on React pin
@@ -130,7 +130,7 @@ host. The scheduler mock yields after the left reader.
 | Transition with a pending resource | Both speculative readers capture `v0`, with zero subscriptions while waiting. The previous view stays visible. A write while waiting precedes fulfillment and new captures of `v1`. | previous, `[v1,v1]` |
 | Transition with an already-ready resource | A write between the two reads makes a mixed candidate. Review rejects it before the resource result and reader pair publish. | previous, `[v1,v1]` |
 
-The trace test ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/store-registration/registration.test.mjs`)
+The trace test ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/store-registration/registration.test.mjs`)
 replays the first two schedules through `StoreCut`'s Read, Review,
 Seal and Publish actions. Each slot has a registered sample and the
 publication carries the observed host pair. `StoreCut` combines the
@@ -282,7 +282,7 @@ silent case changes the ruling.
 
 ## Verification and completion
 
-- B5 — `pnpm exec vitest run scripts/store-registration/registration.test.mjs`
+- B5 — `pnpm exec vitest run conformance/observations/store-registration/registration.test.mjs`
 - B6 — `pnpm exec vitest run tree/l0/external-store/server-snapshot.test.mjs`
 
 For B6, also run `pnpm check --only ServerSnapshot --only ServerSnapshot.alt`.
@@ -302,7 +302,7 @@ requests. Release evidence uses only reader, subscription and host
 observations.
 
 For raw B5 registration traces run
-`NODE_ENV=production pnpm exec node scripts/store-registration/capture.mjs main production`.
+`NODE_ENV=production pnpm exec node conformance/observations/store-registration/capture.mjs main production`.
 Use `release` for the black-box build or append `ignore-review` for the
 planted pin variant.
 

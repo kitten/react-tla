@@ -53,7 +53,7 @@ The first lint pass checked 978 files against 96 rules. Of 54 diagnostics,
 
 To check the generated indexes, receipts and installation examples use
 `pnpm check style`. After verifying changed inputs, regenerate the tables
-in the source checkout with `pnpm exec node scripts/acceptance/derive.mjs --write`.
+in the source checkout with `pnpm exec node scripts/check/acceptance/derive.mjs --write`.
 A regenerated table records a result only when its evidence already exists.
 
 ## Report citations
@@ -119,7 +119,7 @@ and tests out of the archive. Clear the inherited `NODE_PATH` for the
 consumer test. The pnpm Vitest wrapper can expose checkout-only packages
 such as jest-react to CommonJS resolution even from a new temporary directory.
 Check the installed surface with
-`pnpm exec vitest run scripts/model/specs.test.mjs`.
+`pnpm exec vitest run test/package/specs.test.mjs`.
 
 ## Build React
 

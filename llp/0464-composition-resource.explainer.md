@@ -271,7 +271,7 @@ during mutation. The first layout reads `[0,0]` at live 1. The next
 commit reads `[1,1]` at live 1. This establishes publication order,
 without a claim about a browser paint. The behaviour occurs on the pin
 and 19.3.1 in both modes. Reproduce with
-`NODE_ENV=production pnpm exec node scripts/store-seal/dom-witnesses.mjs main`
+`NODE_ENV=production pnpm exec node conformance/observations/store-seal/dom-witnesses.mjs main`
 and repeat with `release` and both development variants.
 
 A cooperative writer can defer the actual mutation in this callback
@@ -281,7 +281,7 @@ A subscribe adapter cannot stop unrelated writers or guarantee a
 transaction across arbitrary yields. The repair observed here does
 not establish immediate freshness or an unconditional progress bound.
 
-The store seal probe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/store-seal/probe.mjs`) uses a mutation
+The store seal probe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/store-seal/probe.mjs`) uses a mutation
 renderer and an already mounted primary with two `useSyncExternalStore`
 readers. It changes the getter identities for the target render so
 unchanged snapshots still participate in review. At the pin
@@ -312,7 +312,7 @@ payload on the same primary. A second commit publishes `[v1, v1]`. The
 counterexample concerns freshness of the first publication. It gives
 no React bug or documentation finding under these premises.
 
-The trace check ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/store-seal/store-seal.test.mjs`) also
+The trace check ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/store-seal/store-seal.test.mjs`) also
 offers the observed first target frame to the joint actions. StoreCut
 accepts the prefix through Seal, disables Write there and cannot publish
 that pair with the observed live token. CompositionResource has no
@@ -362,11 +362,11 @@ that altered receipt as evidence of fulfillment would be a model error.
 
 ## Verification and completion
 
-Run the store seal tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/store-seal/store-seal.test.mjs`)
+Run the store seal tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/store-seal/store-seal.test.mjs`)
 against the prepared pin build and locked release packages:
 
 ```sh
-pnpm exec vitest run scripts/store-seal/store-seal.test.mjs
+pnpm exec vitest run conformance/observations/store-seal/store-seal.test.mjs
 ```
 
 The four schedules run with and without a pending Suspense resource
@@ -377,7 +377,7 @@ stamp against the selected pin.
 
 
 Run `pnpm check --only CompositionResource --only CompositionResource.alt --workers 1 --timings`
-and `pnpm exec vitest run scripts/composition-resource.test.mjs`.
+and `pnpm exec vitest run test/contracts/composition-resource.test.mjs`.
 Use `--timings-json` with a temporary output path to capture the solver
 counts. Everystate 0.4.7 completed both profiles with an empty state queue.
 

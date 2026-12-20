@@ -464,4 +464,4 @@ TLA tree/l2/composition-work/CompositionWork.tla#PinnedLaneTurns
 Generated and distinct state counts are 6742 / 4463 in the primary profile,
 171413 / 106532 in the ordinary alternate and 175731 / 109143 in the wrapped
 alternate. The original alternate envelope reaches 203906 generated and 124017 distinct states.
-All four checks drain. Run `pnpm test scripts/joint-lanes`.
+All four checks drain. Run `pnpm test conformance/observations/joint-lanes`.

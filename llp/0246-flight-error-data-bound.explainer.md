@@ -18,7 +18,7 @@ authored identity preservation.
 ### B1: Derive the ordered writer inventory
 
 Prose-only for repository pairing. The standalone model checks `Inventory`.
-The word oracle ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/text/fixtures/error-data-profiles.mjs`) fixes five
+The word oracle ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/text/fixtures/error-data-profiles.mjs`) fixes five
 authors in each mode. Every Error has an explicit two-frame stack. The
 server filter keeps one frame. The default environment is `Fixture`.
 The AggregateError has an empty message, name `HarvestError` and authored
@@ -122,7 +122,7 @@ an Error destination. All model prerequisites occur before root
 dispatch and every row in the inventory is needed for the specified
 production and diagnostic comparison.
 
-The checker driver ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/text/error-data-bound.mjs`)
+The checker driver ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/text/error-data-bound.mjs`)
 walks the expected ordered row recipes, registers each constructor site,
 and follows only references to already materialized destinations. It
 checks the secondary diagnostic dependencies and derives the symbolic

@@ -128,4 +128,4 @@ MODEL-CORRECTION in the first installed evidence driver. Comparing the
 invocation path directly with the module URL skipped output through
 pnpm's package link. Resolve that link before checking the entry point.
 The installation test now parses all six groups and both profiles per
-group from `pnpm exec node node_modules/react-tla/scripts/group-evidence.mjs`.
+group from `pnpm exec node node_modules/react-tla/examples/group-evidence.mjs`.

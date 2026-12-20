@@ -210,8 +210,8 @@ readiness is independent of diagnostic demand. The B6 trace checks only its name
 
 ## Model
 
-See the checker ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/split-stream/split-debug-halt.mjs`) and
-external bounds ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/split-stream/bounds/split-debug-halt.bounds.json`).
+See the checker ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/split-debug-halt.mjs`) and
+external bounds ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/split-stream/bounds/split-debug-halt.bounds.json`).
 
 ## Rulings
 

@@ -5,7 +5,7 @@ import { flightCases, traceCommands } from '../../src/flight/command.mjs';
 function checkout(suites, suite) {
   suites.set('flight-traces', suite(...[...flightCases.values()]
     .filter(entry => entry.traceTemplates || entry.replayRule)
-    .flatMap(entry => traceCommands(entry).map(args => ['scripts/flight/run.mjs', ...args]))));
+    .flatMap(entry => traceCommands(entry).map(args => ['conformance/flight/run.mjs', ...args]))));
   const { scripts } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   const command = name => {
     const [bin, ...args] = scripts[name].split(' ');
@@ -13,8 +13,8 @@ function checkout(suites, suite) {
   };
   suites.set('style', suite(
     command('lint'), command('format:check'),
-    ['scripts/acceptance/surface.mjs'],
-    ['scripts/acceptance/derive.mjs'],
+    ['scripts/check/acceptance/surface.mjs'],
+    ['scripts/check/acceptance/derive.mjs'],
   ));
   const accepting = kind => [...suites].filter(([, suite]) => suite.options === kind).map(([name]) => name).join(' and ');
   return `Usage:

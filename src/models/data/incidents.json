@@ -316,7 +316,7 @@
   },
   "R-093": {
     "evidence": "llp/0096-flight-wire-collections.explainer.md#r-093",
-    "runner": "scripts/flight/values/collection-row-boundary.mjs",
+    "runner": "conformance/flight/cases/values/collection-row-boundary.mjs",
     "mode": "production",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
     "capture": {
@@ -359,7 +359,7 @@
   },
   "R-100": {
     "evidence": "llp/0259-flight-paired-stream-isolation.explainer.md#r-100",
-    "runner": "scripts/flight/object-streams/retained-view.mjs",
+    "runner": "examples/flight/retained-view.mjs",
     "mode": "production",
     "source": "19.3.1",
     "capture": {
@@ -622,7 +622,7 @@
   },
   "R-237": {
     "evidence": "llp/0410-element-inputs.explainer.md#r-237",
-    "runner": "scripts/store-seal/dom-witnesses.mjs",
+    "runner": "conformance/observations/store-seal/dom-witnesses.mjs",
     "mode": "production",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
     "capture": {
@@ -650,7 +650,7 @@
   },
   "R-250": {
     "evidence": "llp/0414-hydration-entry.explainer.md#r-250",
-    "runner": "scripts/store-seal/dom-witnesses.mjs",
+    "runner": "conformance/observations/store-seal/dom-witnesses.mjs",
     "mode": "production",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
     "capture": {

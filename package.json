@@ -148,6 +148,7 @@
   "files": [
     "LICENSE",
     "src/",
+    "examples/",
     "skills/",
     "public/",
     "llp/",
@@ -198,8 +199,8 @@
     "!tree/**/*.test.mjs"
   ],
   "scripts": {
-    "build": "sh scripts/build.sh",
-    "flight": "node scripts/flight/run.mjs",
+    "build": "sh scripts/build/run.sh",
+    "flight": "node conformance/flight/run.mjs",
     "check": "node scripts/check/run.mjs",
     "format": "oxfmt --write src",
     "format:check": "oxfmt --check src",

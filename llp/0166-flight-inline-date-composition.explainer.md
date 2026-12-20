@@ -192,7 +192,7 @@ execution reaches those interfaces.
 ### B6: Executable pinned item and cell interfaces
 
 Prose-only as a TLA rule. The source-side check is
-`scripts/flight/values/inline-date-source.mjs`. It loads the local Git
+`conformance/flight/cases/values/inline-date-source.mjs`. It loads the local Git
 object at the React pin and uses React's build-time Flow stripper. It
 runs the pinned item reservation and frame through the recursive model
 walk and regular row append. It checks the leaf markers, ID and pending

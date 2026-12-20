@@ -27,7 +27,7 @@
       "Profiles"
     ],
     "kind": "bounded",
-    "runner": "scripts/flight/text/error-data-bound.mjs",
+    "runner": "conformance/flight/cases/text/error-data-bound.mjs",
     "sha256": "c35a9c4c3239ce8f0cf8c85a43ab15c38a4f1f695483c3d05df7aaf88f09a70a",
     "source": "error-data-bound"
   },
@@ -35,7 +35,7 @@
     "expected": "pass",
     "inputs": [],
     "kind": "bounded",
-    "runner": "scripts/flight/text/metadata-ledger-bound.mjs",
+    "runner": "conformance/flight/cases/text/metadata-ledger-bound.mjs",
     "sha256": "99b71c78d901b95b6a89366db822e06f1856381d91a33608230a865d2d2ed2a7",
     "source": "metadata-ledger-bound"
   },
@@ -43,7 +43,7 @@
     "expected": "pass",
     "inputs": [],
     "kind": "bounded",
-    "runner": "scripts/flight/iterators/record-return.sh",
+    "runner": "conformance/flight/cases/iterators/record-return.sh",
     "sha256": "961b9b9c26b19014d30679fac35ec1d0ee56d032e90818f0e81020035c3ab9c7",
     "source": "split-refines-two"
   },
@@ -53,7 +53,7 @@
       "Profiles"
     ],
     "kind": "bounded",
-    "runner": "scripts/flight/iterators/sync-iterable-bound.mjs",
+    "runner": "conformance/flight/cases/iterators/sync-iterable-bound.mjs",
     "sha256": "8c0a6ba19269f2b4f8fb213efd4fbbbe8c0a0bb3fcdc889ccf4be52528772197",
     "source": "sync-iterable-bound"
   },
@@ -128,7 +128,7 @@
     ],
     "kind": "joint",
     "mode": "development",
-    "runner": "scripts/joint-runtime/counter.test.mjs",
+    "runner": "conformance/observations/joint-runtime/counter.test.mjs",
     "sha256": "1c3d75baf0265df406dcd94af6207d45969e46f05f457b23722ec39dfd791e38",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -140,7 +140,7 @@
     ],
     "kind": "joint",
     "mode": "development",
-    "runner": "scripts/joint-runtime/queue.test.mjs",
+    "runner": "conformance/observations/joint-runtime/queue.test.mjs",
     "sha256": "af33150cf967aa84dc6b0545af07671000c58d09d6678516e35590988e05afcf",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -152,7 +152,7 @@
     ],
     "kind": "joint",
     "mode": "development",
-    "runner": "scripts/joint-runtime/root.test.mjs",
+    "runner": "conformance/observations/joint-runtime/root.test.mjs",
     "sha256": "de3103926b879c8443786ef919c9b264df8d2981e5def1e6888dceceda4e34f5",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -174,7 +174,7 @@
     ],
     "kind": "witness",
     "mode": "development",
-    "runner": "scripts/flight/replies/action-result.mjs",
+    "runner": "conformance/flight/cases/replies/action-result.mjs",
     "sha256": "103bf6d17879ddeac13c59c957a9410005f0b26e24460f16e3617c3c1f2508ae",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -207,7 +207,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/capture/capture-overlap.mjs",
+    "runner": "conformance/flight/cases/capture/capture-overlap.mjs",
     "sha256": "de991ca3329f034fa6cb39055a35501cd785957e35554a1f7b161fa8058a0414",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -294,7 +294,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/values/date-keys.mjs",
+    "runner": "conformance/flight/cases/values/date-keys.mjs",
     "sha256": "6a2fba3d6d63d49fe01743d8cec479bda536469e36dbe848df240d2d61f067a6",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -305,7 +305,7 @@
     ],
     "kind": "witness",
     "mode": "development",
-    "runner": "scripts/flight/split-stream/development-source.mjs",
+    "runner": "conformance/flight/cases/split-stream/development-source.mjs",
     "sha256": "2241ef5d0c35338f5858f4e6bf05e35d7d6b130b02a6d1f1649d901f0a12c55f",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -381,7 +381,7 @@
     ],
     "kind": "session",
     "mode": "development",
-    "runner": "scripts/flight/sessions/client.mjs",
+    "runner": "conformance/flight/cases/sessions/client.mjs",
     "sha256": "3de479a92ebf5d29a4f5a43decbdb795e4a20cf67e6f64702f7ffbb50452590f",
     "source": "19.3.1"
   },
@@ -392,7 +392,7 @@
     ],
     "kind": "session",
     "mode": "development",
-    "runner": "scripts/flight/sessions/server.mjs",
+    "runner": "conformance/flight/cases/sessions/server.mjs",
     "sha256": "3806e3eb0e664c3eda53a39702bd29af7bedbfe2fb7f34e97fd42f85da69e227",
     "source": "19.3.1"
   },
@@ -403,7 +403,7 @@
     ],
     "kind": "session",
     "mode": "development",
-    "runner": "scripts/flight/values/wire.mjs",
+    "runner": "conformance/flight/cases/values/wire.mjs",
     "sha256": "cdfa76a91d32cca6374305c17faa2710f099d7f2818638c9db4fdf1e3e1982dd",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -414,7 +414,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/transport/flush-source.mjs",
+    "runner": "conformance/flight/cases/transport/flush-source.mjs",
     "sha256": "a53f91e19f659d17dc180ccc85cf04451d1b9160376a3f58aaa50a0674922596",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -436,7 +436,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/iterators/hint-owners.mjs",
+    "runner": "conformance/flight/cases/iterators/hint-owners.mjs",
     "sha256": "1faca0b40dfa3c1e29fccdeed40fa77dd66fd16e87473a749304ec766cbcdec2",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -457,7 +457,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/host/host-targets.mjs",
+    "runner": "conformance/flight/cases/host/host-targets.mjs",
     "sha256": "9f686104b323a21b2d8c1b4c9dd755187b8b108d3a8ef55601b4d4f8034da3d2",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -490,7 +490,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/iterators/joint-drains.mjs",
+    "runner": "conformance/flight/cases/iterators/joint-drains.mjs",
     "sha256": "8c395c8a1f9293cd79403f3680f71a19754fb59b2689fe3609928e1d759d7e0d",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -522,7 +522,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/values/length-frame-source.mjs",
+    "runner": "conformance/flight/cases/values/length-frame-source.mjs",
     "sha256": "29a4926edc225565b8905440f4f179fb578c5c7a1bd7a747f29f7367f2451a8f",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -533,7 +533,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/values/length-projection.mjs",
+    "runner": "conformance/flight/cases/values/length-projection.mjs",
     "sha256": "e2a5998dbad99aabac4f89fdd6ff33f9da46fef793a17d6f29fa7f69c339e74e",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -544,7 +544,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/iterators/mixed-blobs.mjs",
+    "runner": "conformance/flight/cases/iterators/mixed-blobs.mjs",
     "sha256": "4b94de293fac9da7935bfe6e9dbbea676a4fc3b043123c7cd54344693a642855",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -555,7 +555,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/iterators/mixed-callbacks.mjs",
+    "runner": "conformance/flight/cases/iterators/mixed-callbacks.mjs",
     "sha256": "bb324d5c1ba2c21217514bc17e30177c4cdd5c21a9cafd00ae9a586fa28fc946",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -566,7 +566,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/values/binary-mixed.mjs",
+    "runner": "conformance/flight/cases/values/binary-mixed.mjs",
     "sha256": "586c6bbe7b8be2703e8bf76633a48ca1389e5da94429dfefdb763072e4a7af17",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -577,7 +577,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/values/native-cuts.mjs",
+    "runner": "conformance/flight/cases/values/native-cuts.mjs",
     "sha256": "8499b55e66a5944c0ae8a2a588f3673e7a506289bb4757e812818450d2e4df2a",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -599,7 +599,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/values/ordinary-source.mjs",
+    "runner": "conformance/flight/cases/values/ordinary-source.mjs",
     "sha256": "bf0039bbf2a890664f29e2329928f91c8dd4fa988c5232c2849e0810e8a1f41d",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -610,7 +610,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/values/outline-orders.mjs",
+    "runner": "conformance/flight/cases/values/outline-orders.mjs",
     "sha256": "1cece1ae10eebd755d57065c680bd1faa8b67ab689c1966df7c2b9a1e463b5a8",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -621,7 +621,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/transport/flush-source.mjs",
+    "runner": "conformance/flight/cases/transport/flush-source.mjs",
     "sha256": "4b100b393402a00c43d95502fdf7862f5f2b027d519f2e8cf94fca56c322c0d1",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -632,7 +632,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/iterators/publication-source.mjs",
+    "runner": "conformance/flight/cases/iterators/publication-source.mjs",
     "sha256": "478eb2326ed8a5bf4d4cff81704db4a3299c35c21c1bb4c329dd5aab0c20503d",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -664,7 +664,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/iterators/rejection-cuts.mjs",
+    "runner": "conformance/flight/cases/iterators/rejection-cuts.mjs",
     "sha256": "74ae279023e6baf3f35b28d6402bf8dd232f1b3aa12a1d487429286a765da8b5",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -675,7 +675,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/host/render-service.mjs",
+    "runner": "conformance/flight/cases/host/render-service.mjs",
     "sha256": "f310f88625561606e3aa1e5be025c20d297f4dc7755d6e634d2fd5419e3f931e",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -686,7 +686,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/transport/scalar-source.mjs",
+    "runner": "conformance/flight/cases/transport/scalar-source.mjs",
     "sha256": "f3e636dbf2e31c0712b6483cad954021a7702c7fbc814c2a26c39cb45ca2129c",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -697,7 +697,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/iterators/shared-promises.mjs",
+    "runner": "conformance/flight/cases/iterators/shared-promises.mjs",
     "sha256": "cbd5a8f1488f88439f6bce7c6742c26178e605c2bb6a8455679b2e949e43e8bc",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -730,7 +730,7 @@
     ],
     "kind": "witness",
     "mode": "development",
-    "runner": "scripts/flight/split-stream/split-source.mjs",
+    "runner": "conformance/flight/cases/split-stream/split-source.mjs",
     "sha256": "29c43a64e0640e2f2d2fa6bdadfb185dbc0c908394d59b19cdadabe64245164e",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -752,7 +752,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/iterators/surplus-source.mjs",
+    "runner": "conformance/flight/cases/iterators/surplus-source.mjs",
     "sha256": "b3beadd7d5e82ab7d0e830bd3eb1679222f6973c976b861f01576651f9fb47bb",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -774,7 +774,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/iterators/sync-drains.mjs",
+    "runner": "conformance/flight/cases/iterators/sync-drains.mjs",
     "sha256": "d1d293b86af2f553e1cbb0115855f4eacf7f5a16e5566b28fda6ca4703a0a11a",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -830,7 +830,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/values/value-arrival.mjs",
+    "runner": "conformance/flight/cases/values/value-arrival.mjs",
     "sha256": "524169d819f4efadf2587768dd8b3c2ce350e034b6dff6abc2d1faed2e320b82",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   },
@@ -841,7 +841,7 @@
     ],
     "kind": "witness",
     "mode": "production",
-    "runner": "scripts/flight/iterators/waiting-head.mjs",
+    "runner": "conformance/flight/cases/iterators/waiting-head.mjs",
     "sha256": "01be5a3fc5826a8c1294d86276412b0a420fd889ebcc369f8d285da213ef1a1b",
     "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
   }

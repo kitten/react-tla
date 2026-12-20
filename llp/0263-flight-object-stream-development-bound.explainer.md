@@ -43,7 +43,7 @@ give the source correspondence at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The
 performance-track patch ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `patches/0001-enable-scheduling-profiler.patch`)
 accounts for the observed absence of timing D. The
-public probe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/object-streams/object-stream-delivery.mjs`)
+public probe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/object-streams/object-stream-delivery.mjs`)
 uses only authored native values and public Flight APIs for capture
 and replays captured bytes in order.
 
@@ -280,7 +280,7 @@ observes row receipt and reader settlement.
 ## R-101
 
 ROW 65. In the pinned Flight checkout run
-`NODE_ENV=production pnpm exec node scripts/flight/object-streams/empty-owned-view.mjs`
+`NODE_ENV=production pnpm exec node conformance/flight/cases/object-streams/empty-owned-view.mjs`
 and repeat with `NODE_ENV=development`. A six-item production stream
 has the fresh empty view in the ready prefix or in the first ready
 record after the blocked head. The development B7 stream has it in

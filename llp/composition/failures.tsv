@@ -1,5 +1,5 @@
 File	Required input
-scripts/model/specs.test.mjs	Git checkout with the original archive stamp placeholder
+test/package/specs.test.mjs	Git checkout with the original archive stamp placeholder
 tree/l0/compiler-tools/compiler.test.mjs	compiler.sha
 tree/l0/element-inputs/inputs.test.mjs	development and production server JSX runtime bundles
 tree/l0/package-helpers/helpers.test.mjs	helpers.sha

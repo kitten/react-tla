@@ -238,7 +238,7 @@ webpack Node client. To reproduce the separate [detachment](llp/0259-flight-pair
 with the optional Flight dependency installed, run the release probe.
 
 ```sh
-NODE_ENV=production pnpm exec node node_modules/react-tla/scripts/flight/object-streams/retained-view.mjs release
+NODE_ENV=production pnpm exec node node_modules/react-tla/examples/flight/retained-view.mjs release
 ```
 
 Expect the 34-byte body to detach the sibling at cut 30. Copying the
@@ -275,7 +275,7 @@ the prefix and path assumptions.
 ```sh
 pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation --walk
 pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue
-pnpm exec node node_modules/react-tla/scripts/check-rewrite.mjs
+pnpm exec node node_modules/react-tla/examples/check-rewrite.mjs
 pnpm exec react-tla explain '0010#b4' --walk --reverse
 ```
 
@@ -391,7 +391,7 @@ the Strict Mode cleanup gap, hook schedules and promise outcomes.
 
 ```sh
 pnpm exec react-tla explain useSyncExternalStore
-pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs
+pnpm exec node node_modules/react-tla/examples/check-store-consumer.mjs
 pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release
 pnpm exec node node_modules/react-tla/kit/hook-schedules.mjs release
 pnpm exec react-tla check --only StorePublication --only StoreBoundary --only TransitionScheduleCheck --only InterruptSelection
@@ -409,7 +409,7 @@ Use `pnpm exec react-tla explain` with the following names.
 - [CacheObservationEnvironment](llp/0455-cache-observations.explainer.md) covers dependency reuse, discard and restore, committed ref cells and custom comparators on the pin and release. React may evict caches elsewhere. Declare a pure, total comparator or check its explicit fault branch.
 - [SchedulerEnvironment](llp/0456-scheduler-environment.explainer.md) separates root choice, transfer, preemption and task order from progress under stated service and weak fairness premises.
 - [checkCaptureEvents and traceValues](llp/0457-trace-capture.guide.md) check optional recording requirements and codec v1 payloads. Specify the fields whose identities matter to the property when reading a legacy word. Supply `tamperedCodec` to `replayWordTrace` if JSON erases a negative control's changed value.
-- [jointProfile](llp/0458-joint-profiles.guide.md) provides StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts, LifetimeHistory and QueueSearch. Run `pnpm exec node node_modules/react-tla/scripts/check-joint-consumer.mjs` to exercise both bounds. Supply the exact binding and premises. Outside those profiles, require verified independence or a checked interface for the actual interaction. Retain unresolved notices.
+- [jointProfile](llp/0458-joint-profiles.guide.md) provides StoreTransitionTicket, CommitTicket, HydrationOwnership, StoreAttempts, LifetimeHistory and QueueSearch. Run `pnpm exec node node_modules/react-tla/examples/check-joint-consumer.mjs` to exercise both bounds. Supply the exact binding and premises. Outside those profiles, require verified independence or a checked interface for the actual interaction. Retain unresolved notices.
 
 An unrelated accepted replay can change the evidence label from
 `model only` to `model + real trace replay`. Read
@@ -468,7 +468,7 @@ that archive before invoking `pnpm pack`. The repository manifest omits
 ```sh
 (
   set -eu
-  tarball=$(pnpm exec node scripts/staged-pack.mjs)
+  tarball=$(pnpm exec node scripts/package/staged-pack.mjs)
   consumer=$(mktemp -d)
   printf 'Tarball %s\nConsumer %s\n' "$tarball" "$consumer"
   cd "$consumer"

@@ -607,7 +607,7 @@ Keep three results apart.
 3. **Gate grading.** Unchanged. The surplus-read failure input stays the one counted
    FAIL under its existing allowance, with the
    `FlightRejectingX` evidence of LLP 0130 B10
-   (`scripts/flight/iterators/rejecting-x.sh`). Covered inputs add no
+   (`conformance/flight/cases/iterators/rejecting-x.sh`). Covered inputs add no
    pass to the gate. All-order coverage has no all-orders proof or justified bound
    for every open input. The full authored round trip and the decoded convergence
    renderer correspondence remain separate.

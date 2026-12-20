@@ -17,7 +17,7 @@ mapping, reachability witness and negative control are needed for each.
 
 <a id="b1"></a>
 
-Run `pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs`.
+Run `pnpm exec node node_modules/react-tla/examples/check-store-consumer.mjs`.
 The model checks PublishedProjection. The trace observer checks
 StoreAgreement on the recorded snapshots and committed text. Here the
 caller maps the former to the latter at **drained** checkpoints. For an
@@ -77,7 +77,7 @@ are advisory and leave the label, caveats, profile count and verdict unchanged.
 
 Copy this table for each checked property. Fill the right column from
 the observation independently of the candidate. The
-[executable example](../scripts/check-store-consumer.mjs) supplies the
+[executable example](../examples/check-store-consumer.mjs) supplies the
 `replayMapping` above and checks its limits.
 
 | Field | Worked binding |
@@ -92,10 +92,10 @@ the observation independently of the candidate. The
 
 ## Compare a rewrite
 
-Run the [two-edit example](../scripts/check-rewrite.mjs) from an install.
+Run the [two-edit example](../examples/check-rewrite.mjs) from an install.
 
 ```sh
-pnpm exec node node_modules/react-tla/scripts/check-rewrite.mjs
+pnpm exec node node_modules/react-tla/examples/check-rewrite.mjs
 ```
 
 On the React 19.3.1 production mutation host, submit two synchronous
@@ -174,10 +174,10 @@ which observations to credit separately, following [R-379](#r-379).
 | Identical tampered encoding | The intended change disappeared. Use [tagged values](#value-alphabet) and check the encoded words differ. |
 | Unmatched replay | Credit only mapped observations. Reconcile each named field against the model, observer and actual capture. |
 
-The consumer test ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/evidence.test.mjs`) separates file, configuration,
-property, copy and corruption errors. The joint tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/joint-consumer.test.mjs`)
+The consumer test ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/checker/evidence.test.mjs`) separates file, configuration,
+property, copy and corruption errors. The joint tests ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/consumer/joint-consumer.test.mjs`)
 distinguish a changed observer from a second bound. The
-[store example](../scripts/check-store-consumer.mjs) requires a clean
+[store example](../examples/check-store-consumer.mjs) requires a clean
 manifest. An unresolved notice about an arbitrary combination remains
 subject to [exact-group audit](0458-joint-profiles.guide.md). The table grants no
 exception to that audit.

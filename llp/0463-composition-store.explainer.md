@@ -244,7 +244,7 @@ store domain guard. At width two, the synchronized reverse check still
 needs the other premises above. The parameterized claim concerns the
 caller's store projection. It adds no public root action or guarantee.
 
-The trace test ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/store-width/trace.test.mjs`) observes
+The trace test ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/store-width/trace.test.mjs`) observes
 `useSyncExternalStore` in a development mutation host with the
 prepared build (runtime probes disabled) on pin `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`
 (React reports `19.3.0`) and black-box release `19.3.1`. At widths
@@ -273,7 +273,7 @@ divergence was observed. Regenerate the raw traces with the following command.
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-STORE_WIDTH_EVIDENCE=1 pnpm exec vitest run scripts/store-width > "$output/store-width.log"
+STORE_WIDTH_EVIDENCE=1 pnpm exec vitest run conformance/observations/store-width > "$output/store-width.log"
 ```
 
 TLA tree/l2/composition-store/StoreCut.tla#RootSteps
@@ -434,7 +434,7 @@ publication. R-397 continues to rule on acceptance by literal R.
 
 ## Verification and completion
 
-The focused test ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/composition-store.test.mjs`) checks both
+The focused test ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `test/contracts/composition-store.test.mjs`) checks both
 configurations of each model, including the existing hydration witness.
 It checks 17 negative controls and confirms that the two wrong-width
 root offers and the two stale pairs still satisfy O. The registered
@@ -444,7 +444,7 @@ two mutants when selecting its profiles.
 ```sh
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
-pnpm exec vitest run scripts/composition-store.test.mjs
+pnpm exec vitest run test/contracts/composition-store.test.mjs
 pnpm check --only StoreCut --only StoreCut.alt --only StoreReplay --only StoreReplay.alt \
   --only HydrationOwnership --only HydrationOwnership.alt --workers 1 --timings \
   --timings-json "$output/composition-store-runs.json"

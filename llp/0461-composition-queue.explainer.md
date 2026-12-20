@@ -321,7 +321,7 @@ token, additional effect position and form variant remain caller fixtures.
 ```sh
 pnpm check llp-refs
 pnpm check pairing
-pnpm exec vitest run scripts/composition-queue.test.mjs
+pnpm exec vitest run test/contracts/composition-queue.test.mjs
 output=$(mktemp -d)
 printf 'Results in %s\n' "$output"
 pnpm check --only QueueComposition --only QueueComposition.alt --workers 1 --timings --timings-json "$output/queue-composition-timings.json"
@@ -375,7 +375,7 @@ and the pending-commit restriction on prewarming. The synthetic pending
 commit and source suspension cases are selector controls. Sealed offer
 retention remains the model's host premise. The pinned development
 bundle supplies executable selector and entanglement results. See
-the probe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/joint-lanes/joint-lanes.test.mjs`).
+the probe ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/observations/joint-lanes/joint-lanes.test.mjs`).
 
 TLA tree/l1/concurrent-updates/QueueSearch.tla#PinnedLaneTurns
 TLA tree/l2/composition-queue/QueueComposition.tla#JointPinnedLaneTurns
@@ -388,7 +388,7 @@ lane-turn assertion. Generated and distinct states are:
 | QueueSearch | 1036 / 1036 | 1084 / 1084 | 1084 / 1084 |
 | QueueComposition | 3640 / 3160 | 4056 / 3448 | 4056 / 3448 |
 
-Run `pnpm test scripts/joint-lanes`. In the linked queue and cohort
+Run `pnpm test conformance/observations/joint-lanes`. In the linked queue and cohort
 profiles, an independent paused-state assertion requires the first
 dispatch to lead in ordinary order and the second to lead at wrap. A
 separate witness requires reaching the pause in each order. The

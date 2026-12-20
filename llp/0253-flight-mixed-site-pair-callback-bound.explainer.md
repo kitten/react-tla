@@ -218,7 +218,7 @@ delivery marker, and remove fairness of FIFO service. The first four
 violate Order, the lookup fault violates Selection, the missing delivery
 violates Delivery, and the unfair service run violates Complete.
 
-The pair checker ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/iterators/mixed-site-pairs.mjs`)
+The pair checker ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/mixed-site-pairs.mjs`)
 executes a finite graph search in JavaScript, using the shared producer
 fixture. It exhausts logical block merges, caller and observer actions,
 both jobs and EOF. State counts sum the individually explored
@@ -240,7 +240,7 @@ results.
 | LLP 0157 alternate | 112 | 61074 | 163074 | 560 |
 | Total | 556 | 665300 | 1888654 | 3000 |
 
-The pinned replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `scripts/flight/iterators/mixed-site-pairs-source.mjs`)
+The pinned replay ([source checkout](0001-project-setup.guide.md#reading-source-evidence) `conformance/flight/cases/iterators/mixed-site-pairs-source.mjs`)
 captures each existing producer fixture and compares the literal bytes.
 For every site/kind configuration it samples pending attachments,
 reversed handle blocks and registration order, dispatch before J1,

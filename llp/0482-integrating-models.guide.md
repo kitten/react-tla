@@ -393,7 +393,7 @@ if (result.status !== 'invariant' || result.name !== 'NoPortalRetry')
 console.log(result.trace.map(step => step.action?.name))
 ```
 
-Run `pnpm exec vitest run scripts/integration*.test.mjs` in the checkout.
+Run `pnpm exec vitest run test/integration/` in the checkout.
 Faults change the lane, read too early, target another gesture root,
 admit input during a running callback, count an external event as output
 or retain a completed task. Each produces its named violation. Removing
@@ -475,8 +475,8 @@ checking because it can run both ways.
 Run the focused comparison and benchmark from the checkout.
 
 ```sh
-pnpm exec vitest run scripts/integration*.test.mjs --reporter verbose
-pnpm exec node scripts/integration/benchmark.mjs
+pnpm exec vitest run test/integration/ --reporter verbose
+pnpm exec node scripts/integration/benchmarks/benchmark.mjs
 ```
 
 The public default never uses the view. The extra workload uses the stream
