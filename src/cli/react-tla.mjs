@@ -87,8 +87,7 @@ function explainLine(line) {
     .replaceAll('pnpm flight ', 'node conformance/flight/run.mjs ')
     .replaceAll('pnpm check ', 'node scripts/check/run.mjs ')
     .replaceAll('pnpm exec vitest ', 'node node_modules/vitest/vitest.mjs ')
-    .replaceAll('pnpm exec node ', 'node ')
-    .replaceAll('pnpm exec sh scripts/', 'Shell script · scripts/');
+    .replaceAll('pnpm exec node ', 'node ');
 }
 
 function isCliError(error, builtReactStampMessage) {

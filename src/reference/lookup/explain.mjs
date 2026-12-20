@@ -184,7 +184,7 @@ function documentIndex(rulings) {
     for (const [i, line] of text.entries()) {
       const location = file + ':' + (i + 1);
       const command = /^pnpm exec sh (scripts\/model\/controls\/check-[a-z-]+\.sh) "\$report_dir"$/.exec(line);
-      if (command) append(focused, command[1], line + '  ' + location);
+      if (command) append(focused, command[1], { command: line, location });
       for (const [, id] of line.matchAll(/\bflight\s+(?:--describe\s+)?([a-z][\w-]*)\b/g)) {
         if (line.includes('pnpm')) cite(id, 'recipes', location);
       }
@@ -979,12 +979,15 @@ function recordedRuns() {
   return evidence;
 }
 
-function manualLaunchers(focused) {
+function manualLaunchers(focused, recipes, workspace) {
   const routes = new Map(), models = new Map();
   const controls = JSON.parse(read(join(root, 'src/models/data/controls.json')));
   for (const [file, commands] of focused) {
     for (const cfg of controls[file] ?? []) {
-      for (const command of commands) append(routes, cfg, command);
+      for (const { command, location } of commands) {
+        if (workspace) append(routes, cfg, command + '  ' + location);
+        else append(recipes, cfg, `Source checkout only · ${location}  Run ${file} with sh and a new report directory.`);
+      }
     }
   }
   for (const [id, { model, manualConfigs }] of flightCases) {
@@ -1084,7 +1087,7 @@ export async function proofLookup(options = {}) {
   }
   const sourceBoundsCache = new Map();
   const mutants = await mutantLocations(files);
-  const { routes: launchers, models } = manualLaunchers(focused);
+  const { routes: launchers, models } = manualLaunchers(focused, recipes, options.workspace);
   const evidence = recordedRuns();
   const flightTraces = new Map();
   for (const entry of flightCases.values()) {

@@ -179,10 +179,6 @@ const moved = new Map([
   ['tree/l4/flight-wire/FlightClientContract.tla', 'tree/l4/flight-client/FlightClientContract.tla'],
   ['tree/l4/flight-wire/FlightServerContract.tla', 'tree/l4/flight-server/FlightServerContract.tla'],
 ]);
-// Resolve historical evidence keys in both direct lookups and navigation walks.
-for (const [from, to] of [['0001', '0485'], ['0002', '0479'], ['0003', '0486'], ['0004', '0487'], ['0478', '0487']]) {
-  for (const prefix of ['', 'llp:', 'rule:']) moved.set(prefix + from, prefix + to);
-}
 for (const name of ['LinkedRuntimeTrace.tla', 'QueueRuntimeTrace.tla', 'RootRuntimeTrace.tla']) {
   moved.set('scripts/joint-runtime/' + name, 'src/models/replay/joint-runtime/' + name);
 }

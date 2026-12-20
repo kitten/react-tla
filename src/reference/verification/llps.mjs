@@ -34,8 +34,7 @@ function slug(heading) {
 
 export function loadLLPs(root, rulings) {
   const docs = new Map();
-  const directory = join(root, 'llp');
-  for (const file of filesUnder(directory, join(directory, 'private'))) {
+  for (const file of filesUnder(join(root, 'llp'), join(root, 'llp/private'))) {
     const name = basename(file);
     if (!name.endsWith('.md')) continue;
     const parts = /^(\d{4})-[\w-]+\.(explainer|guide)\.md$/.exec(name);

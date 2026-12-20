@@ -432,8 +432,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(packedSurface(staged, contents)).toEqual([]);
   const docs = tarEntries.filter(name => name.endsWith('.md')).map(name => name.slice('package/'.length));
   expect(checkLinks(staged, docs, contents)).toEqual([]);
-  // Check citations in shipped code and evidence too. Bare numbers can be patch names or legacy input aliases.
-  const privateReference = /llp\/private\b|\b(?:llp[ /:#-]+|rule:)(?:000[1-4]|0478)\b|\b(?:000[1-4]|0478)(?:#b\d+|-[\w-]+\.(?:guide|explainer)\.md)\b/i;
+  // Include bare resolver keys. The profiling patch has its own independent sequence number.
+  const privateReference = /llp\/private\/|\b(?:0001(?!-enable-scheduling-profiler\.patch)|000[2-4]|0478)\b/i;
   expect(tarEntries.filter(file => privateReference.test(read(join(staged, file.slice('package/'.length)))))).toEqual([]);
   expect(tarEntries.filter(file => /^package\/(?:scripts|test|llp\/private|conformance\/(?:fabric|observations|flight\/(?:cases|shell)))\//.test(file)
     || /^package\/(?:kit\/controls\/(?:leaf-)?self-test\.mjs|harness\/fabric\/fabric-surface-itest\.js)$/.test(file)
@@ -508,7 +508,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   if (typescript === '6.0.3') {
     const { proofLookup } = await import(join(installedRoot, 'src/reference/lookup/explain.mjs'));
     const { navigationFor } = await import(join(installedRoot, 'src/reference/lookup/navigation.mjs'));
-    const { modelCatalogue } = await import(join(installedRoot, 'src/models/assets.mjs'));
+    const { canonicalModelKey, modelCatalogue } = await import(join(installedRoot, 'src/models/assets.mjs'));
     const { discover } = await import(join(installedRoot, 'src/reference/lookup/browse.mjs'));
     const found = execBin(['find', 'useState', '--json']);
     expect(found.status, found.stderr).toBe(0);
@@ -518,6 +518,14 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     expect(walk.status, walk.stderr).toBe(0);
     expect(JSON.parse(walk.stdout).canonicalId).toBe('api:react.useState');
     const installedLookup = await proofLookup();
+    const index = navigationFor(installedLookup);
+    for (const id of ['0001', '0002', '0003', '0004', '0478']) {
+      for (const key of [id, 'llp:' + id, 'rule:' + id, id + '#b1', 'rule:' + id + '#b1']) {
+        expect(canonicalModelKey(key), key).toBe(key);
+        expect(installedLookup(key), key).toBeUndefined();
+        expect(index.exact(key), key).toEqual([]);
+      }
+    }
     for (const {id, script} of JSON.parse(read(join(installedRoot, 'src/flight/cases.json'))).cases) {
       if (id === 'pin-refresh') continue;
       const result = installedLookup(id).join('\n');
@@ -525,7 +533,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       expect(result, id).toContain('Source checkout only · pnpm flight --describe ' + id);
     }
     expect(JSON.stringify(modelCatalogue())).not.toContain('docs/support/flight-collection-row-boundary/');
-    expect(checkCoverage(navigationFor(installedLookup), installedLookup, modelCatalogue(), docs,
+    expect(checkCoverage(index, installedLookup, modelCatalogue(), docs,
       path => read(join(installedRoot, path)), discover).errors).toEqual([]);
   }
   if (typescript) {
@@ -683,6 +691,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     ['G43', 'Source checkout only · node node_modules/vitest/vitest.mjs run'],
     ['G61', 'Source checkout only · node scripts/check/run.mjs devtools-backend'],
     ['action-result', 'Source checkout only · node conformance/flight/run.mjs --describe action-result'],
+    ['0102#b1', 'Run scripts/model/controls/check-ordered-sequence.sh with sh'],
+    ['0105#b3', 'Run scripts/model/controls/check-schedule-reduction.sh with sh'],
     ['coverage', 'Browse  react-tla explain coverage/packages'],
     ['useReducer', 'export: react-tla/environments/update-queue.tla'],
     ['react-tla/contracts/context.tla', 'Public contract  ContextContract'],
@@ -703,6 +713,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     expect(res.status, `explain ${key}: ${res.stderr}`).toBe(0);
     expect(res.stdout).toContain(expected);
     expect(res.stdout).not.toMatch(/\bpnpm (?!add )/);
+    expect(res.stdout).not.toMatch(/Launcher  .*\.sh\b/);
   }
 
   const fixture = execBin(['explain', 'rebase']);

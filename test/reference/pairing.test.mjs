@@ -108,14 +108,14 @@ test('the proof index names every LLP once, including guides and prose-only docu
     .toEqual([...loadLLPs('.')].map(([id, doc]) => [id, doc.file]).sort());
 });
 
-test('earlier source and grading keys resolve to the public evidence', () => {
+test('source and grading rules resolve directly under their public owners', () => {
   const index = navigationFor(lookup);
-  for (const [from, to, count] of [['0003', '0486', 2], ['0004', '0487', 3]]) {
+  for (const [owner, count] of [['0486', 2], ['0487', 3]]) {
     for (let n = 1; n <= count; n++) {
-      const key = to + '#b' + n;
+      const key = owner + '#b' + n;
       expect(lookup(key).join('\n')).toContain('LLP ' + key);
-      expect(lookup(from + '#b' + n)).toEqual(lookup(key));
-      expect(index.exact(from + '#b' + n)).toEqual(['rule:' + key]);
+      expect(index.exact(key)).toEqual(['rule:' + key]);
+      expect(index.exact('rule:' + key)).toEqual(['rule:' + key]);
     }
   }
 });
@@ -460,9 +460,9 @@ test('a focused control without manual configs leaves the LLP recipe as the fall
     const explain = await proofLookup();
     const result = explain('OrderedSequence#OrdinalPrefix');
     expect(result).toContain('    Recipe  see LLP Verification and completion');
-    expect(result.join('\n')).not.toContain('pnpm exec sh scripts/model/controls/check-ordered-sequence.sh');
+    expect(result.some(line => line.includes('Recipe  Source checkout only'))).toBe(false);
     expect(explain('ScheduleReductionContract#LocalDiamond').join('\n'))
-      .toContain('Launcher  Source checkout only · pnpm exec sh scripts/model/controls/check-schedule-reduction.sh');
+      .toContain('Run scripts/model/controls/check-schedule-reduction.sh with sh');
   } finally {
     readFile.mockRestore();
   }
@@ -494,7 +494,9 @@ test('explain follows the focused zero profiles to their own shell recipes', asy
     expect(routes).toHaveLength(1);
     const [, command, location] = routes[0].trim().split('  ');
     expect(command).toBe(`pnpm exec sh scripts/model/controls/check-${name}.sh "$report_dir"`);
-    expect(lookup(key)).toContain('    Launcher  Source checkout only · ' + command + '  ' + location);
+    const installed = lookup(key);
+    expect(installed).toContain(`    Recipe  Source checkout only · ${location}  Run scripts/model/controls/check-${name}.sh with sh and a new report directory.`);
+    expect(installed.some(line => line.includes('Launcher') && line.includes('.sh'))).toBe(false);
     expect(location.startsWith('llp/' + owner + '-')).toBe(true);
     const [file, line] = location.split(':');
     expect(read(file).split('\n')[line - 1]).toBe(command);
