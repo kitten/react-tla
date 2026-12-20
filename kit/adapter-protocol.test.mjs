@@ -277,8 +277,8 @@ describe('react-tla CLI binary', () => {
     const result = spawnSync(binPath, ['explain', 'G61'], { encoding: 'utf8' });
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain('Browse  react-tla explain coverage/devtools');
-    expect(result.stdout).toContain('Replay  Source checkout only · pnpm check devtools-backend');
-    expect(result.stdout).toContain('Replay  Source checkout only · pnpm check devtools-socket');
+    expect(result.stdout).toContain('Replay  Source checkout only · node scripts/check/run.mjs devtools-backend');
+    expect(result.stdout).toContain('Replay  Source checkout only · node scripts/check/run.mjs devtools-socket');
   });
 
   test('supports --help, explain, check --list, and rejects unknown commands', () => {
