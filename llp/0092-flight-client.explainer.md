@@ -293,10 +293,9 @@ witnesses, one per source, mode and host combination.
 
 ## Corrective client runs
 
-This follow-up starts at `3f6affbc94777a7f5873440808fc9ace9e2512dc`
-and keeps the [client evidence](0092-flight-client.explainer.md#conformance) intact.
-The caller contract, explorer bounds, React pin and webpack Node
-binding are unchanged.
+The baseline is `3f6affbc94777a7f5873440808fc9ace9e2512dc`. These runs use
+the caller contract, explorer bounds, React pin and webpack Node binding
+of the [client evidence](0092-flight-client.explainer.md#conformance).
 
 - The instrumented root lookup provides a read-only view of chunk status.
   The harness samples the mapped data IDs after metadata and after every
@@ -311,7 +310,7 @@ binding are unchanged.
   slot 0, then `StringRow` fills slot 1 with slot 0 still empty and one
   piece buffered. The same-slot mutant remains a separate control.
   These check the model's input boundary, not React's behavior on mixed input.
-- The four client TLA module headers now cite the React source files
+- The four client TLA module headers cite the React source files
   listed in LLP 0092 and the exact pin.
 
 The rebuilt pin passed four public and two private replays, and all
@@ -319,7 +318,7 @@ three replay controls were rejected by both the repository checker and
 TLC 1.7.4. Each public replay reached 36 distinct states and each
 private replay reached 48. Both checkers passed the four client
 configurations and caught all nine client model mutants. The server
-server replay regression passed six replays and rejected its truncated
+replay regression passed six replays and rejected its truncated
 control.
 
 ### Source correspondence

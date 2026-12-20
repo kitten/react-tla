@@ -205,8 +205,8 @@ under R-129.
 
 ## R-139
 
-correspondence, coverage audit/coverage audit. RENDERER EXPORT CORRESPONDENCE. The four
-[export tables](../tree/l5/api-coverage/renderer-api-coverage.md) make claims only for the
+The coverage audit limits the renderer export correspondence in the four
+[export tables](../tree/l5/api-coverage/renderer-api-coverage.md) to the
 specified contract projections. Build markers, factory interop
 markers and private internals carry no library contract. Client and
 SSR entry modules reject the react-server condition at the pin.

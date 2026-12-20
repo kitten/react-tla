@@ -178,7 +178,9 @@ updates to its two observed values.
 
 The model mutants cover exposing a descendant under a third hidden
 boundary, leaving effects attached, resetting a retained value,
-accepting a split visible pair, rendering hidden work in the foreground,
+and accepting a split visible pair.
+
+Lane and tag mutants cover rendering hidden work in the foreground,
 dropping previously saved lanes on another foreground deferral,
 retaining the saved lanes after an Offscreen pass, using carried lanes
 for a tagged update, forgetting carried work, and failing to clear the tag.

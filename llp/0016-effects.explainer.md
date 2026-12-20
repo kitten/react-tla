@@ -58,10 +58,10 @@ and both are in list order. The layout list holds the layout effects. The
 passive list holds the passive effects, and this leaf runs it only after
 the layout list of the same commit.
 
-This is the one-component reading of cleanup before setup. Children before
-parents, and the full phase order across a tree, are render and commit (INV-EFFECTS).
-Decided single-component ordering: this leaf orders one component. render and commit reconciles
-children-before-parents with the deletion comment.
+The cleanup-before-setup rule here applies to one component. The render
+and commit model (INV-EFFECTS) governs phase order across the tree.
+It reconciles children-before-parents ordering with the deletion
+comment.
 
 TLA tree/l0/effects/Effects.tla#cleanupThenSetup
 TLA tree/l0/effects/EffectsContract.tla#CleanupThenSetup
@@ -218,8 +218,7 @@ unmount's cleanup, so no suffix is dropped. A mount expects layout
 `[4, 5]` and passive `[6]`. The first update expects layout `[1, 4]`
 and passive `[3, 6]`, with zero padding. The equal-deps layout hook
 contributes nothing to the update. Both an empty changed-deps update
-and an extra equal-deps cleanup/setup fail. Decided single-component ordering, dependency domain, effect kinds,
-and passive-list closure stay as recorded.
+and an extra equal-deps cleanup/setup fail.
 
 <!-- Ruling records -->
 

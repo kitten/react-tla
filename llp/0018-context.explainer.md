@@ -190,8 +190,8 @@ or stutter at the primary bounds. It maps fibers 0, 1 and 2 to contract
 ids 1, 2 and 3 and expands parent links into ancestor sets. An `offer`
 changes only pending values, so it stutters in the projection. A
 `commit` maps to the joint `Publish` of the provider values and consumer
-readings. INV-TEAR for stores, INV-STARVE, and INV-ATOMIC's R-003 qualification
-are other plans.
+readings. This context model excludes store-specific INV-TEAR, INV-STARVE,
+and INV-ATOMIC's R-003 qualification.
 
 The trace alphabet is arrange, offer, and commit. Fixtures: `happy-path`,
 `nested-providers`, `restore-outer-provider`, `consumer-outside-provider`,
@@ -214,10 +214,11 @@ update. With no child work already pending, the bailout is where React
 must propagate the change to reach the consumer. The planted transform
 removes the lazy propagation call before the bailout's child-lane recheck,
 leaving the first reading at 1 and the second stale at 1 instead of 2.
+
 Element identity is a host replay input, not part of the model trace.
-Decided three-fiber bound: the algorithm and fixture bound stays three fibers. A React
-tree with both an inner consumer and a following sibling consumer waits
-for L2.
+The algorithm and fixture bound is three fibers. A React tree with both an
+inner consumer and a following sibling consumer is outside this model’s
+scope and belongs at L2.
 
 ## Rulings
 

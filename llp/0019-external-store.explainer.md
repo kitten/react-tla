@@ -323,8 +323,8 @@ Documentation gap. The [Transition caveat](../conformance/docs-index.md) describ
 
 ## R-185
 
-Coverage ruling under coverage audit for the server snapshot facet of R-123 and
-R-154. The primary covers five cases in two modes for 50 generated
+The coverage audit for R-123 and R-154 includes the server snapshot.
+The primary covers five cases in two modes for 50 generated
 and 50 distinct states. The alternate keeps changed and missing for
 20 generated and 20 distinct states. Six mutants select the live
 getter in Fizz, accept a missing getter, skip the first commit, retain

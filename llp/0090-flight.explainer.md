@@ -28,18 +28,22 @@ argument. The server, client and wire replay commands use the current
 
 Wire correspondence requires INV-WIRE. Decoding an encoded serialisable value
 must yield an equivalent value. All legal arrival orders must yield equal
-completed decoded models for fixed authored inputs and outcomes. R-094
-compares completed runs of the same designated consumer program. A
+completed decoded models for fixed authored inputs and outcomes.
+
+R-094 compares completed runs of the same designated consumer program. A
 consumed cut counts only when that program ends there. Post-rejection service includes
 every serviced consumer `next()` outcome, including beyond each reader’s first
-rejection and on late calls into retained slots. The audited rejecting
-repeatable iterable in LLP 0130 B6–B8 disagrees. Surplus-read failure allow-lists only this
+rejection and on late calls into retained slots.
+
+The audited rejecting repeatable iterable in LLP 0130 B6–B8 disagrees. Surplus-read failure allow-lists only this
 pinned failure. Under late-pipe failure, late and prompt `pipe()` are both admitted
 schedules. The audited LLP 0138 pair disagrees on an authored item, and
-Late-pipe failure allow-lists only that pinned failure. R-093 records two exact pinned
+late-pipe failure allow-lists only that pinned failure. R-093 records two exact pinned
 Map/Set arrival-order failures. Their alias partitions remain observable.
 The Flight delivery checks establish only their recorded bounds. General arrival-order
-coverage under all-order coverage remains open. With fixed render inputs, final rendered
+coverage remains open.
+
+With fixed render inputs, final rendered
 trees must also agree if the renderer does not
 retain delivery history (decoded convergence, R-088). R-095 admits a serviced later
 submission of the completed immutable call list for exact programs with
@@ -98,7 +102,7 @@ all four producer rows open.
 ASYNC SEQUENCE AND REJECTING
 ITERATOR BOUNDS. Credit the scopes below. Their named obstructions
 leave both producer rows and all four Ordinary Rejecting X cells open.
-the surplus-read and late-pipe failures retain their exact programs, full outcome vectors, and FAILs.
+The surplus-read and late-pipe failures retain their exact programs, full outcome vectors, and FAILs.
 There is no cutoff, new renderer read syntax, or all-order coverage pass.
 
 | Item | Checked finite ruling | Named obstruction |
@@ -302,11 +306,11 @@ isolation and supplies no additional credit.
 | R-117 | DOM dispatch primary, alternate and zero-budget portal caller. The observed routes and first-handler stops do not cover arbitrary trees or nested dispatch. |
 | R-118 | DOM admission primary, alternate and zero-budget caller. The schedule inputs separate explicit flush opportunities from priority selection for one root. Cross-root concurrent scheduling remains open. |
 | R-119 | DOM hydration handoff primary, alternate and zero-budget caller. The four traces cover the stated mouse slot and click paths with one retained boundary. Additional blockers and replacement markup remain open. |
-| R-120 | class parity class coverage disposition. LLP 0023 B1–B5 supply the modeled boundary seam. Class parity remains package. |
+| R-120 | class parity coverage disposition. LLP 0023 B1–B5 supply the modeled boundary seam. Class parity remains package. |
 | R-121 | class parity correspondence disposition for view transitions, gestures and Compiler runtime. |
 | R-122 | class parity correspondence disposition for unmodeled runtime families, including Fragment. |
 | R-123 | class parity partial API coverage disposition. The linked LLP rules provide existing finite profiles, and the uncovered dispatcher, lifecycle and other API facets remain correspondence work. |
-| R-124 | class parity metadata and diagnostics disposition. correspondence owns API behavior under coverage audit and DevTools owns the optional DevTools scope DevTools integration. |
+| R-124 | class parity metadata and diagnostics disposition. Correspondence owns API behavior under the coverage audit. DevTools owns the optional DevTools integration. |
 | R-125 | class parity Flow declaration disposition. The static shapes are tracked outside runtime finite verification coverage. |
 | R-126 | class parity renderer events map to the existing Fabric and DOM profiles of R-113–R-119. Broader paths remain correspondence work. |
 
@@ -315,13 +319,13 @@ dispositions. Their numbers provide no additional search or bound credit.
 
 ## correspondence review of Flight checked bounds
 
-The [coverage review](0090-flight.explainer.md#coverage-review-of-earlier-rulings) reviews the same
-rows. This recheck compared the landed configurations,
-finite search records, adapter boundary and pinned decoder implementation.
+For the same rows as the [coverage review](0090-flight.explainer.md#coverage-review-of-earlier-rulings),
+the comparison covers the landed configurations, finite search records,
+adapter boundary and pinned decoder implementation.
 State counts below are distinct Everystate 0.4.7 states from the checked
 [ledger](../conformance/baseline-bound-evidence.ndjson). Each finite search earns final finite verification
-credit within its stated premises. correspondence reran 18 of the named profiles
-and their 128 targeted mutants. All profile counts matched and each mutant
+credit within its stated premises. The reruns covered 18 named
+profiles and their 128 targeted mutants. All profile counts matched and each mutant
 failed at its designated property. The remaining correspondence items are outside the final checked scope.
 
 | Ruling | Final checked scope | Items outside checked scope |
@@ -371,7 +375,7 @@ covers the identity no-op and the replacement counts.
 
 Both gates allowed eight R-002 render-adjustment retention witnesses
 (one per source, mode and host combination) and five main production
-mutation witnesses (one each for surplus-read failure surplus next, late-pipe failure late pipe,
+mutation witnesses (one each for surplus-read failure, late-pipe failure,
 R-093 Map alias, R-093 Set alias and R-096 Blob/FormData alias).
 The pre-refresh total was 13 witnesses in 13 rows. The refreshed gate
 also allowed 382 R-158 generated queue witnesses per release mode and
@@ -392,7 +396,7 @@ when the mutation edits a dependency. Primary and alternate configs share
 module/property coverage, as in the runner.
 
 The scope contains 103 configs for 63 modules and 281 distinct
-module/property pairs. Before this change, 239 pairs had a registered mutant
+module/property pairs. In the prior inventory, 239 pairs had a registered mutant
 and 42 pairs across 14 modules relied on the invariant catalogue exemption.
 All 281 pairs now have a named mutant. `FlightMixedOwedMain` and
 `FlightMixedOwed` are separate modules for this audit.
@@ -618,26 +622,24 @@ declarations workspace-wide. The exhaustive suite was outside this run.
 
 ## Flight audit controls
 
-The source correspondence sweep starts at `f2e3c58a` and covers server, client, wire and reply behaviour.
+The source correspondence evidence starts at `f2e3c58a` and covers server, client, wire and reply behaviour.
 
-| Area | Gap found and checked correction | Remaining scope |
+| Area | Checked evidence | Remaining scope |
 | --- | --- | --- |
-| 1 · Server | Added slot-quantified reservation and abort frames, an append-only delivery check, and three named faults. Requiring the public `Offer` relation on visible work replay steps rejects an unregistered prepared value. [Server evidence](0091-flight-server.explainer.md#server-replay-evidence) | General cutoffs, nested references, callback correspondence and drain liveness still need evidence. |
-| 2 · Client | Quantified offer availability and received-row retention over slots and rows. Replay now checks checkpoint labels against their events and confirms readable EOF. Named faults and replay controls exercise those boundaries. [Client evidence](0092-flight-client.explainer.md#corrective-client-runs) | The checks use finite slot, fragment and event bounds. Development idle initialization remains outside the fixture schedules. |
-| 3 · Wire | Reviewed all 35 producer and observed-role rows and 78 iterator cells. Added a per-registration check that native notification consumes its own J2 job and a mutant that substitutes allocation identity for rendered labels. Corrected evidence grades and the failure tally. [Wire sweep](0093-flight-wire.explainer.md#flight-verification-runs) | The new properties cover bounded abstract schedules. Broader source and host correspondence still need evidence. Optional decoded convergence read-syntax lifts remain frozen. |
-| 4 · Actions and replies | Paired the result replay with finite receipt, EOF, ordered projection and service properties. Made reply permanence and multipart content explicit in the models. Corrected the distinction between form destination preservation and state matching. [Action evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) | The result model abstracts bytes as offsets. See [R-231](0408-dom-forms.explainer.md#r-231) for public Node forms. There is no cutoff. |
+| 1 · Server | Server checks cover slot-quantified reservation and abort frames and append-only delivery, with three named faults. Requiring the public `Offer` relation on visible work replay steps rejects an unregistered prepared value. [Server evidence](0091-flight-server.explainer.md#server-replay-evidence) | General cutoffs, nested references, callback correspondence and drain liveness still need evidence. |
+| 2 · Client | Client checks quantify offer availability and received-row retention over slots and rows. Replay checks checkpoint labels against their events and confirms readable EOF. Named faults and replay controls exercise those boundaries. [Client evidence](0092-flight-client.explainer.md#corrective-client-runs) | The checks use finite slot, fragment and event bounds. Development idle initialization remains outside the fixture schedules. |
+| 3 · Wire | The wire evidence accounts for all 35 producer and observed-role rows and 78 iterator cells, with evidence grades and the failure tally. A per-registration check requires native notification to consume its own J2 job. A mutant substitutes allocation identity for rendered labels. [Wire sweep](0093-flight-wire.explainer.md#flight-verification-runs) | The properties cover bounded abstract schedules. Broader source and host correspondence still need evidence. Optional decoded convergence read-syntax lifts remain frozen. |
+| 4 · Actions and replies | The result replay is paired with finite receipt, EOF, ordered projection and service properties. The models specify reply permanence and multipart content explicitly. Form destination preservation and state matching are distinct claims. [Action evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) | The result model abstracts bytes as offsets. See [R-231](0408-dom-forms.explainer.md#r-231) for public Node forms. There is no cutoff. |
 
-The refinement shares the artifact provenance checks between the Action
-reply-value and result runners. It retains both fixture sets, all checks,
-and the original CLI and report fields. The refinement itself removes 30
-net lines from `scripts/`. Across the sweep and refinement, `harness/`
-and `scripts/` have 76 insertions and 94 deletions, a net reduction of 18.
-The refined runners passed all 20 reply round trips and 16 result replays.
+The Action reply-value and result runners share artifact provenance
+checks. Both runners use their fixture sets and checks in `harness/` and `scripts/`
+and preserve the original CLI and report fields. The runners passed
+all 20 reply round trips and 16 result replays.
 
 Integrated verification passed 18 selected Everystate configurations and
 63 named controls, both four-build server and client replay suites and
 their seven negative controls. LLP reference and pairing checks passed
-across 190 LLPs. Verification was scoped to the pass.
+across 190 LLPs. The results apply to this selected verification scope.
 
 R-103 through R-107 and the five enrolled Flight failures retain their
 scope. All-order coverage remains unmet. Row 70 has the fixed adapter bound in R-100.

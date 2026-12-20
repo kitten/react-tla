@@ -192,8 +192,8 @@ alongside it. Release fixtures observe the public DOM surface.
 
 ## R-138
 
-correspondence, coverage audit/coverage audit. LEGACY DOM ROOT ENTRY POINTS. The pinned
-`react-dom` and `react-dom/client` entries and published React DOM
+The coverage audit checks correspondence for legacy DOM root entry points.
+The pinned `react-dom` and `react-dom/client` entries and published React DOM
 19.3.1 lack `render`, `hydrate`, `unmountComponentAtNode` and
 `findDOMNode` in both development and production. At the pin
 `packages/react-dom/src/client/ReactDOMRootFB.js:172–194`

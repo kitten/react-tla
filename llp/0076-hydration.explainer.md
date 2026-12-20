@@ -72,15 +72,15 @@ current attempt, with the corresponding sibling lookup and, for elements,
 the child lookup. A nested boundary may defer its interior only if this
 attempt matches and binds its marker and observes the skip past its paired
 end. Closing markers and ordinary comments do not require bindings.
+
 Reset discards unfinished traversal evidence. Binding does not itself
 make a region interactive. Container completion runs inside the mutation
 window and boundary completion follows reset. A successful reset records
 the traversed boundary as committed and no longer dehydrated. Later resets,
 including empty commits, preserve that commitment. The marker cannot be
 entered again, even while its separate completion callback is pending.
-Recovery clears the failing range inside mutation. Clearing a boundary preserves
-the identities outside that range. The observed call result, binding
-presence and retained identities must match the model.
+Recovery clears the failing range during mutation. Clearing a boundary preserves
+identities outside it. The observed call result, binding presence and retained identities must match the model.
 TLA tree/l3/dom/TraceDOMHydration.tla#NeverAccepted
 
 ### B7: Check settled observations

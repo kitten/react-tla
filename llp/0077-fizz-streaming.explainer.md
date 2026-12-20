@@ -193,16 +193,16 @@ The named model mutants cover the checked rules by repeating content,
 overwriting the opening, publishing unavailable content or an unready opening, saving ready
 unwritten content, forgetting outstanding regions on continuation,
 abandoning already available content, closing with work outstanding,
-and charging imported events against the explorer budget. The trace
-control `fizz-omit-abort-handoff` removes a required output, and
+and charging imported events against the explorer budget.
+
+The trace control `fizz-omit-abort-handoff` removes a required output, and
 `fizz-misaddress-continuation` sends content to the wrong region or names
-a missing payload. The former is also planted in the pinned DOM writer,
+a missing payload. The omitted abort handoff is also planted in the pinned DOM writer,
 which is entered but does not emit the handoff. The same public replay
 rejects it in development and production.
-The separate `fizz-extra-misaddress-continuation` control inserts a
+`fizz-extra-misaddress-continuation` inserts a
 publication naming a missing payload before the valid publication in
-the same script. The separate `fizz-malformed-helper-then-valid` control
-inserts a helper with a comma-only parameter list before that publication.
+the same script. `fizz-malformed-helper-then-valid` inserts a helper with a comma-only parameter list before that publication.
 The verifier rejects both controls on the pin and the release in both modes.
 
 Six real stream fixtures run in each build and mode. The grey-box

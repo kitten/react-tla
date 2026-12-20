@@ -42,10 +42,14 @@ A key and kind retained from the adjacent frame keep their lifetime token.
 Publication retires every token removed from the visible frame, and no later
 publication can use a retired token. An empty frame and settlement do not
 erase retirement. The composition continues to mint new tokens from the
-publication generation and sibling position. Old refs are cleared before
+publication generation and sibling position.
+
+Old refs are cleared before
 the new layout attachments. Setup does not precede publication. A paint
 opportunity does not precede the completion of layout. Passive callbacks
-for one frame finish before the next publication. The public contract has
+for one frame finish before the next publication.
+
+The public contract has
 no scheduling, host-operation, or fiber representation. Examples and request
 counts limit only standalone enumeration. A direct caller can submit five
 descriptions and complete the publication with an empty sample alphabet and
