@@ -498,7 +498,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
 
   const help = execBin(['--help']);
   expect(help.status, help.stderr).toBe(0);
-  for (const command of ['find', 'explain', 'check', 'conformance', 'compare-flight']) {
+  expect(help.stdout).toContain('react-tla models');
+  for (const command of ['find', 'models', 'explain', 'check', 'conformance', 'compare-flight']) {
     const result = execBin([command, '--help']);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain('react-tla ' + command);
@@ -510,6 +511,11 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     const { navigationFor } = await import(join(installedRoot, 'src/reference/lookup/navigation.mjs'));
     const { canonicalModelKey, modelCatalogue } = await import(join(installedRoot, 'src/models/assets.mjs'));
     const { discover } = await import(join(installedRoot, 'src/reference/lookup/browse.mjs'));
+    const models = execBin(['models', 'refs', '--json']);
+    expect(models.status, models.stderr).toBe(0);
+    expect(JSON.parse(models.stdout).matches).toEqual(modelCatalogue()
+      .filter(row => /refs/i.test(row.name))
+      .map(({ name, path, aliases }) => ({ name, path, aliases })));
     const found = execBin(['find', 'useState', '--json']);
     expect(found.status, found.stderr).toBe(0);
     const { argv } = JSON.parse(found.stdout).matches.find(row => row.id === 'api:react.useState');

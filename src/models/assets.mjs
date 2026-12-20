@@ -211,7 +211,7 @@ export function findModels(key) {
 export function model(key) {
   const matches = findModels(key);
   if (!matches.length) {
-    throw new Error('Unknown model ' + key + '. Use a path or unambiguous alias from modelCatalogue() in react-tla/models.');
+    throw new Error('Unknown model ' + key + '. List names with react-tla models or inspect modelCatalogue() in react-tla/models.');
   }
   if (matches.length === 1) return matches[0];
   const module = matches.find(item => item.path.endsWith('.tla'));

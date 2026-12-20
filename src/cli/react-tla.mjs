@@ -16,6 +16,7 @@ Usage
   react-tla explain <key>          Look up an API, proof or coverage gap.
   react-tla find [query] [--area <id>] [--json]
   react-tla explain <key> --walk [--reverse] [--json]
+  react-tla models [query] [--json] List model names for integrationProfiles.
   react-tla check [suite|options]   Run model checks. Use --list for profiles.
   react-tla conformance [options]   Compare a React build or adapter with the models.
   react-tla compare-flight <dir>    Replay R-157 with a stamped .react directory.
@@ -204,7 +205,11 @@ export async function runCli(
     return clean ? 0 : 1;
   }
 
-  if (command === 'find' || (command === 'explain' && rest.includes('--walk'))) {
+  if (
+    command === 'models' ||
+    command === 'find' ||
+    (command === 'explain' && rest.includes('--walk'))
+  ) {
     const { runDiscovery } = await import('../reference/lookup/browse.mjs');
     return runDiscovery(command, rest, { stdout, stderr });
   }

@@ -262,10 +262,10 @@ Read `evidence.execution` for the search that produced the report. Fallback is a
 - `combined` checks compatible extra obligations together when the first search cannot establish a pass.
 - `direct` checks the product and each obligation separately when combining is unavailable or inconclusive. Only this path supplies counterexample traces.
 
-`integrationProfiles(keys)` takes model paths or unambiguous aliases. List the paths, including helpers, or start from a React API.
+`integrationProfiles(keys)` takes exact model names, paths or unambiguous aliases. `react-tla models` lists names including helpers. Filter by name, add `--json` for paths and aliases, or start from a React API.
 
 ```sh
-node --input-type=module -e "import { modelCatalogue } from 'react-tla/models'; for (const m of modelCatalogue()) console.log(m.path)"
+react-tla models refs
 react-tla explain useRef --walk
 ```
 

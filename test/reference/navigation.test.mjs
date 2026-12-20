@@ -6,7 +6,7 @@ import { expect, test } from 'vitest';
 import { adapterAreas, allAreas } from '../../kit/reporting/report.mjs';
 import { releaseWireLeaves } from '../../kit/adapter-protocol.mjs';
 import { contracts } from '../../src/contracts/public-contracts.mjs';
-import { modelCatalogue } from '../../src/models/assets.mjs';
+import { modelCatalogue, resolveModel } from 'react-tla/models';
 import { apiSurface } from '../../tree/l5/api-coverage/surface.mjs';
 import { proofLookup } from '../../src/reference/lookup/explain.mjs';
 import { navigationFor } from '../../src/reference/lookup/navigation.mjs';
@@ -32,6 +32,31 @@ const bin = fileURLToPath(new URL('../../src/cli/react-tla.mjs', import.meta.url
 const cli = (...argv) =>
   spawnSync(process.execPath, [bin, ...argv], { encoding: 'utf8', maxBuffer: 4e6 });
 const ids = result => result.nodes.map(n => n.id);
+
+test('models lists each usable catalogue name once, including helpers', () => {
+  const names = [...new Set(modelCatalogue().map(row => row.name))].sort();
+  const all = cli('models');
+  expect(all.status, all.stderr).toBe(0);
+  expect(all.stdout.trim().split('\n')).toEqual(names);
+  for (const name of names) resolveModel(name);
+  expect(names).toContain('CacheObservationEnvironment');
+  const refs = cli('models', 'rEfS');
+  expect(refs.status, refs.stderr).toBe(0);
+  expect(refs.stdout.trim().split('\n')).toEqual(names.filter(name => /refs/i.test(name)));
+  expect(refs.stdout).toMatch(/^RefsContract$/m);
+});
+
+test('models distinguishes missing names from invalid discovery options', () => {
+  const missing = cli('models', 'UseRef');
+  expect(missing.status).toBe(1);
+  expect(missing.stdout).toBe('');
+  expect(missing.stderr).toContain('react-tla find');
+  for (const args of [['--area', 'flight'], ['refs', 'extra'], ['--json']]) {
+    const invalid = cli('models', '--json', ...args);
+    expect(invalid.status).toBe(2);
+    expect(JSON.parse(invalid.stdout)).toMatchObject({ status: 'invalid', matches: [] });
+  }
+});
 
 test('useRef distinguishes a retained hook cell from host attachment', () => {
   const summary = lookup('useRef').join('\n');

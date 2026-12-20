@@ -82,8 +82,10 @@ native binary where supplied and WebAssembly otherwise. `replaySuspenseOutcomes`
 uses WebAssembly in a worker thread.
 
 An installation supports lookup, ordinary model checks and release or
-adapter conformance for compatible leaves. For additional model inputs,
-use `modelCatalogue()`, `findModels(key)` and `resolveModel(key)` from
+adapter conformance for compatible leaves. List names for `integrationProfiles`
+with `react-tla models`. Filter by name with `react-tla models refs` or add
+`--json` for paths and aliases. For additional model inputs, use
+`modelCatalogue()`, `findModels(key)` and `resolveModel(key)` from
 `react-tla/models` before `runModel(key, options)`. Check each entry's
 requirements. A recorded fixture alone establishes no fresh runtime result.
 

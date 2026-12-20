@@ -1,4 +1,4 @@
-import { canonicalModelKey } from '../../models/assets.mjs';
+import { canonicalModelKey, modelCatalogue } from '../../models/assets.mjs';
 import { proofLookup } from './explain.mjs';
 import { navigationFor } from './navigation.mjs';
 import { shellCommand } from './discovery.mjs';
@@ -10,6 +10,14 @@ const help = `Usage
 Browse areas with find. Quote multiword queries. Walk an exact key or result ID.
 Reverse follows evidence back to its owners. Discovery never runs the actions.
 JSON schema 1. Exit 0 for a match, 1 for no match, 2 for invalid input.`;
+
+const modelsHelp = `Usage
+  react-tla models [query] [--json]
+
+List distinct modelCatalogue() names, including helpers. Filter names by
+case-insensitive substring, e.g. react-tla models refs. Keep the printed
+case in integrationProfiles(). Use --json for paths and aliases per entry.
+Use react-tla check --list for check profiles.`;
 
 function parse(command,args) {
   const seen = new Set();
@@ -25,7 +33,7 @@ function parse(command,args) {
     const name = arg.split('=')[0];
     if (seen.has(name)) throw Error('Repeated option ' + name);
     seen.add(name);
-    if (!walk && name==='--area') {
+    if (command==='find' && name==='--area') {
       const area = arg===name ? args[++i] : arg.slice(7);
       if (!area || area.startsWith('-')) throw Error('Supply an area ID after --area.');
       options.area = area;
@@ -216,19 +224,34 @@ export function render(result) {
   return [...lines,...diagnostics].join('\n');
 }
 
+function listModels({key=''}) {
+  const needle = key.toLowerCase();
+  const result = empty({key},'match');
+  result.matches = modelCatalogue()
+    .filter(({name})=>name.toLowerCase().includes(needle))
+    .map(({name,path,aliases})=>({name,path,aliases}));
+  if (!result.matches.length) {
+    result.status = 'no-match';
+    result.diagnostics.push('No matching model name. Use react-tla find for React APIs.');
+  }
+  return result;
+}
+
 export async function runDiscovery(command,args,{stdout,stderr}) {
+  const models = command==='models';
   if (args.some(arg=>arg==='--help'||arg==='-h')) {
-    stdout(help);
+    stdout(models ? modelsHelp : help);
     return 0;
   }
   let result;
   try {
     const options = parse(command,args);
-    result = discover(navigationFor(await proofLookup()),options);
+    result = models ? listModels(options) : discover(navigationFor(await proofLookup()),options);
   } catch (error) {
     result = empty({command,args},'invalid',[error.message]);
   }
   if (args.includes('--json')) stdout(JSON.stringify(result));
+  else if (models && result.status==='match') stdout([...new Set(result.matches.map(row=>row.name))].sort().join('\n'));
   else if (result.status==='match') stdout(render(result));
   else stderr(render(result));
   return {match:0,'no-match':1,invalid:2}[result.status];

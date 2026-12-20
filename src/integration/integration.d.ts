@@ -171,7 +171,7 @@ export interface IntegrationReport extends IntegrationScope {
 
 /**
  * Find configurations whose module or dependencies match any key. Omit keys for all profiles.
- * Use paths or unambiguous aliases from modelCatalogue() in react-tla/models, including helpers.
+ * List names with react-tla models. Use paths or unambiguous aliases from modelCatalogue() in react-tla/models.
  * Inspect touches for overlap and unsupported before choosing a profile for models.
  */
 export function integrationProfiles(keys?: readonly string[]): IntegrationCandidate[];
