@@ -94,10 +94,15 @@ maintainer guides and tests.
 
 ### Test a staged archive
 
-From the source checkout, pack committed `HEAD` in a temporary directory.
-The helper writes the revision stamp and transient version there. Direct
-`pnpm pack` uses the checkout version and leaves the placeholder in
-`react-tla.sha`. Use the staged archive to test revision detection.
+Run `pnpm pack` from a clean checkout. The prepack hook archives committed
+`HEAD` and stages its full revision and manifest version in `.react/pack/`.
+The tracked `react-tla.sha` stays unchanged. A source archive without Git
+metadata needs the full revision already expanded by Git. Keep lifecycle
+scripts enabled so pnpm refreshes the staging directory.
+
+By default pnpm writes the tarball inside the staging directory. Use
+`--out` with an absolute path to choose a destination. The helper below
+uses the same hook and prints the path to a temporary tarball.
 
 ```sh
 (
@@ -113,6 +118,14 @@ The helper writes the revision stamp and transient version there. Direct
   cat node_modules/react-tla/react-tla.sha node_modules/react-tla/react.sha
 )
 ```
+
+Before a release, compare the installed version and `reactTlaRevision()`
+with the intended manifest and source commit. The configured publish branch
+is `main`. Check that it is clean and current with its upstream. For an
+interactive npm release, verify the account with
+`pnpm whoami --registry https://registry.npmjs.org/` and confirm its
+permission to publish the package. A missing registry entry alone does
+not establish permission.
 
 ## Build React
 

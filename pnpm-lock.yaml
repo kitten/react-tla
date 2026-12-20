@@ -224,6 +224,8 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(jsdom@26.1.0)(vite@8.4.4)
+    linkDirectory: false
+    publishDirectory: .react/pack
 
   harness:
     dependencies:

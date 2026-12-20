@@ -1,6 +1,7 @@
 packages:
   - harness
   - kit
+publishBranch: main
 storeDir: .react/pnpm-store
 cacheDir: .react/pnpm-cache
 packageExtensions:

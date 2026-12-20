@@ -2,7 +2,7 @@ import { checkCoverage } from '../../scripts/check/acceptance/compatibility.mjs'
 import { packedSurface } from '../../scripts/check/acceptance/surface.mjs';
 import { checkLinks } from '../../src/reference/verification/links.mjs';
 import { verifyModelCensus } from '../../scripts/check/package/census.mjs';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative } from 'node:path';
@@ -383,6 +383,48 @@ test('a checker signal cannot turn a partial violation into a witness', async ()
   await expect(checkModuleAsync('M.tla', 'M.cfg', root)).rejects.toThrow(diagnostic);
 });
 
+test('direct and temporary packs identify the clean source commit without changing the checkout', () => {
+  const checkout = join(root, 'checkout');
+  mkdirSync(checkout);
+  for (const file of ['.gitignore', '.gitattributes', 'package.json', 'react-tla.sha', 'scripts/package']) {
+    cpSync(new URL('../../' + file, import.meta.url), join(checkout, file), { recursive: true });
+  }
+  const env = { ...process.env, TMPDIR: root };
+  delete env.GIT_DIR;
+  delete env.GIT_WORK_TREE;
+  const run = (bin, args) => execFileSync(bin, args, { cwd: checkout, encoding: 'utf8', env }).trim();
+  const git = (...args) => run('git', args);
+  const manifest = JSON.parse(read(join(checkout, 'package.json')));
+  const stamp = join(checkout, 'react-tla.sha');
+  const original = read(stamp);
+  const pack = () => spawnSync('pnpm', ['pack', '--dry-run'], { cwd: checkout, encoding: 'utf8', env });
+  const unstamped = pack();
+  expect(unstamped.status).not.toBe(0);
+  expect(unstamped.stdout + unstamped.stderr).toContain('40-character revision');
+
+  git('init', '-q');
+  git('add', '.');
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'fixture');
+  const head = headRevision(checkout);
+  run('pnpm', ['pack']);
+  const direct = join(checkout, manifest.publishConfig.directory, manifest.name + '-' + manifest.version + '.tgz');
+  const staged = run(process.execPath, ['scripts/package/staged-pack.mjs']);
+  for (const file of [direct, staged]) {
+    expect(run('tar', ['-xOf', file, 'package/react-tla.sha'])).toBe(head);
+    const pkg = JSON.parse(run('tar', ['-xOf', file, 'package/package.json']));
+    expect(pkg.version).toBe(manifest.version);
+    expect(pkg.publishConfig?.directory).toBeUndefined();
+    expect(pkg.scripts?.prepack).toBeUndefined();
+  }
+  expect(read(stamp)).toBe(original);
+  expect(git('status', '--porcelain')).toBe('');
+  writeFileSync(join(checkout, 'README.md'), 'uncommitted change');
+  const dirty = pack();
+  expect(dirty.status).not.toBe(0);
+  expect(dirty.stdout + dirty.stderr).toContain('clean checkout');
+  expect(read(stamp)).toBe(original);
+}, 30_000);
+
 test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with TypeScript %s', async typescript => {
   const repoRoot = realpathSync(new URL('../../', import.meta.url));
   vi.stubEnv('NODE_PATH', undefined);
@@ -411,11 +453,11 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   writeRevisionStamp(staged, head);
   const stagedManifest = JSON.parse(read(join(staged, 'package.json')));
 
-  const packed = spawnSync('pnpm', ['pack', '--pack-destination', root], {
+  const tarball = join(root, 'react-tla.tgz');
+  const packed = spawnSync('pnpm', ['pack', '--out', tarball], {
     cwd: staged, encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
   });
   expect(packed.status, packed.stderr).toBe(0);
-  const tarball = packed.stdout.trim().split('\n').at(-1);
   expect(existsSync(tarball)).toBe(true);
 
   const tarList = spawnSync('tar', ['-tzf', tarball], { encoding: 'utf8', timeout: 15_000 });
@@ -506,6 +548,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const installedManifest = JSON.parse(read(join(installedRoot, 'package.json')));
   expect(installedManifest.version).toBe(stagedManifest.version);
   expect(installedManifest).not.toHaveProperty('private');
+  expect(installedManifest.publishConfig?.directory).toBeUndefined();
+  expect(installedManifest.scripts?.prepack).toBeUndefined();
   if (typescript === '6.0.3') {
     const { proofLookup } = await import(join(installedRoot, 'src/reference/lookup/explain.mjs'));
     const { navigationFor } = await import(join(installedRoot, 'src/reference/lookup/navigation.mjs'));
