@@ -15,10 +15,10 @@ minimize and triage discrepancies by hand rather than auto-filing upstream.
 ## Install as a package dependency
 
 Use Node 22+ and pnpm's isolated linker. In a project with a package
-manifest, install the registry package with its required peers.
+manifest, install the supplied tarball and its required peers.
 
 ```sh
-pnpm add react-tla react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
+pnpm add react-tla@file:/path/to/react-tla.tgz react@19.3.1 react-dom@19.3.1 "typescript@^6.0.3"
 pnpm exec react-tla find
 pnpm exec react-tla explain useState --walk
 ```
@@ -323,7 +323,7 @@ identifies data, controls, helpers and workspace drivers.
 All JavaScript exports ship TypeScript `.d.ts` declarations:
 
 - `react-tla` — unified consumer API (`loadReact`, `checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `operatorPremises`, `jointGroups`, `jointProfile`, `checkCaptureEvents`, `traceCodecVersion`, `tagWord`, `traceValues`, `proofLookup`, `listRulings`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
-- Focused subpaths: `react-tla/loader`, `react-tla/models`, `react-tla/checker`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
+- Focused subpaths: `react-tla/loader`, `react-tla/models`, `react-tla/checker`, `react-tla/integration`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
 - Data and skill assets: `react-tla/allowed.json`, `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
 - Public contract paths include `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration,children,commit-phase,context-propagation,effects-refs,external-stores,dom-host,dom-dispatch,dom-event-priority,fizz-stream,fabric-surface,flight-transport}.tla`.
 - Sixteen standard consumer environments include `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root,external-store,store-boundary,transition-schedule,store-attempt,resource-attempt,action-queue,commit-observation,lifetime,hook-observation,cache-observation,scheduler}.tla`.
