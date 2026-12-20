@@ -5,6 +5,7 @@ import {
 import { basename, join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { checkoutGit, headRevision, writeRevisionStamp } from './pack-stamp.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -15,8 +16,9 @@ const manifest = JSON.parse(read(join(root, 'package.json')));
 function stage(dir) {
   if (existsSync(join(root, '.git'))) {
     const revision = headRevision(root);
-    if (checkoutGit(root, 'status', '--porcelain')) {
-      throw new Error('Pack from a clean checkout so the revision identifies the package contents.');
+    const status = checkoutGit(root, 'status', '--porcelain');
+    if (status && status !== ' M package.json\n' && status !== 'M  package.json\n') {
+      throw new Error('Pack from a clean checkout or change only the root package.json version.');
     }
     const archive = join(dir, 'source.tar');
     checkoutGit(root, 'archive', '--output', archive, revision);
@@ -36,8 +38,13 @@ function stage(dir) {
   }
   const file = join(dir, 'package.json');
   const pkg = JSON.parse(read(file));
-  if (!pkg.version || pkg.version !== manifest.version) {
-    throw new Error('Pack version must match the source manifest');
+  // A temporary release version labels the committed source without changing its revision.
+  if (typeof manifest.version !== 'string' || !manifest.version.trim()) {
+    throw new Error('Pack requires a version in the root package.json.');
+  }
+  pkg.version = manifest.version;
+  if (!isDeepStrictEqual(pkg, manifest)) {
+    throw new Error('Only the root package.json version may differ from the committed manifest.');
   }
   // An installed gitHead takes precedence over the stamp.
   delete pkg.gitHead;

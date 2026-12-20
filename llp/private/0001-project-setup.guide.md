@@ -94,8 +94,10 @@ maintainer guides and tests.
 
 ### Test a staged archive
 
-Run `pnpm pack` from a clean checkout. The prepack hook archives committed
-`HEAD` and stages its full revision and manifest version in `.react/pack/`.
+Run `pnpm pack` from a clean checkout. For a temporary release, you may
+edit just the root `package.json` version before packing. The prepack hook
+archives committed `HEAD` and stages its full revision with the local
+version in `.react/pack/`. Other manifest fields must match the commit.
 The tracked `react-tla.sha` stays unchanged. A source archive without Git
 metadata needs the full revision already expanded by Git. Use the pinned
 pnpm with lifecycle scripts and the workspace pnpmfile enabled. Each pack

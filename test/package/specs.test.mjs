@@ -446,6 +446,25 @@ test('direct and temporary packs identify the clean source commit without changi
   }
   expect(read(stamp)).toBe(original);
   expect(git('status', '--porcelain')).toBe('');
+
+  const manifestPath = join(checkout, 'package.json');
+  const version = '0.0.0-canary-' + head.slice(0, 8);
+  const temporary = JSON.stringify({ ...manifest, version }, null, 2) + '\n';
+  writeFileSync(manifestPath, temporary);
+  run('pnpm', ['pack']);
+  const canary = join(checkout, manifest.publishConfig.directory, manifest.name + '-' + version + '.tgz');
+  git('add', 'package.json');
+  for (const file of [canary, run(process.execPath, ['scripts/package/staged-pack.mjs'])]) {
+    expect(JSON.parse(run('tar', ['-xOf', file, 'package/package.json'])).version).toBe(version);
+    expect(run('tar', ['-xOf', file, 'package/react-tla.sha'])).toBe(head);
+  }
+  expect(read(manifestPath)).toBe(temporary);
+  git('restore', '--staged', 'package.json');
+  writeFileSync(manifestPath, JSON.stringify({ ...manifest, version, description: 'uncommitted' }));
+  const changed = pack();
+  expect(changed.status).not.toBe(0);
+  expect(changed.stdout + changed.stderr).toContain('Only the root package.json version');
+  writeFileSync(manifestPath, temporary);
   writeFileSync(join(checkout, 'README.md'), 'uncommitted change');
   const dirty = pack(overrides);
   expect(dirty.status).not.toBe(0);
