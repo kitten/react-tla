@@ -15,9 +15,9 @@ for renderers that do not retain delivery history
 [LLP 0111](0111-flight-quiescent-render.explainer.md) gives the abstract
 rule (B1–B4), the R-088 primary tree (B5) and the two-position
 program used in B50 (B6).
-Item 5 of the plan for benign checks in the
-[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix) asks
-to lift each covered row to the final tree.
+Item 5 in the
+[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
+calls for lifting each covered row to the final tree.
 
 This LLP describes the proposed lift using production source at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, the historical evidence
@@ -107,7 +107,7 @@ tree is a function of the decoded observation. The component rules of B2 explain
 Its general scope remains open.
 
 B1–B49 are source explanations. B50 adds a finite renderer trace
-for two fixed lists. It gives no cutoff, no a pass for all arrival orders
+for two fixed lists. It gives no cutoff, no pass for all arrival orders
 and no new gate grade.
 
 ## Behaviour
@@ -10262,7 +10262,7 @@ zero, so it gives `undefined` on every typed array (item 2). On an
 empty typed array every canonical key misses, so B38 item 1 never
 applies and item 2 gives `undefined`.
 
-**Corrections of B38.** These fold the audit of B38:
+**Corrections to B38.**
 
 - **Negative zero.** `T` of B38 item 1 holds for the Number negative
   zero only when `t.length > 0`. B38 now states this bound.
@@ -10750,7 +10750,7 @@ for every choice. Under `NC` each choice is the same function of the
 same argument in both runs. The proposed conversion transfer composes facts 1–6 with the
 steps that have no choice.
 
-**Corrections.** These fold the audit of B30–B39:
+**Corrections to B30–B39.**
 
 - **B2 item 7, B5 and B33.** `String(n)` gives the same string in both
   runs when `n` is of F3, and otherwise under `NC`. So a concatenation
@@ -11230,7 +11230,7 @@ The prose argument explains the proposed extension of the congruence of the read
 premises of B1–B4, and states where the earlier lifts carry it. It
 adds the premise `OP` on the `%Object.prototype%` of the two client
 realms, and with `OP` it repairs the inherited reads of B5, B27 and
-B41, which read one object in both runs. It folds the audit of B41.
+B41, which read one object in both runs.
 For the language facts it reads the ECMAScript specification: the
 2025 edition and the current draft, which state these steps with the
 same results. B42 adds no input, no wire form, no tree family, no
@@ -11450,7 +11450,7 @@ their identity nor all their keys (fact 7). These corrections hold:
 - **B27.** A read at a deleted key is the row `x.k` above. The proposed B27 correction uses this case under `OP` for deleted keys, with the kind tests of the corrected row. It does not claim that the two
   inherited values are the same object.
 
-**Corrections of B41.** These fold the audit of B41:
+**Corrections to B41.**
 
 1. **`__proto__`.** B41 client fact 1 stated that no member sets a
    prototype because LLP 0107 excludes the key `__proto__`. That is
@@ -11588,7 +11588,7 @@ of B42 with a computed key. B41 lists `Object.values` in its limits.
 This section adds the read `vs = Object.values(x)` on an ordered
 record `x` of B41, with the reads `vs.length` and `vs[i]` of the
 value list `vs` that it returns. The source explanation describes their proposed congruence for inputs of `D`, with the premises of B1–B4, and states where the
-earlier lifts carry them. It folds the audit of B42. For the language
+earlier lifts carry them. For the language
 facts it reads the ECMAScript specification: the 2025 edition and the
 current draft, which state these steps with the same results. B43
 adds no input, no wire form, no tree family, no `use` operand class,
@@ -11826,7 +11826,7 @@ step writes a decoded slot.
   does not fix. B43 does not claim that these inputs are in `D`, a
   replay of the erased run, or any host effect of a hint.
 
-**Corrections of B42.** These fold the audit of B42:
+**Corrections to B42.**
 
 1. **The gate of B39 in B36 and B38.** After B40 the gate of B39 item 2
    is one rule: a fixed key with no premise, and every key under `NC`.
@@ -11911,7 +11911,7 @@ This section adds the read `es = Object.entries(x)` on an ordered
 record `x` of B41, with the reads `es.length` and `es[i]` of the
 entry list `es` that it returns, and the reads `p[0]` and `p[1]` of
 each pair `p` of that list. The source explanation describes their proposed congruence for inputs of `D`, with the premises of B1–B4, and states where the
-earlier lifts carry them. It folds the audit of B43. For the language
+earlier lifts carry them. For the language
 facts it reads the ECMAScript specification: the 2025 edition and the
 current draft, which state these steps with the same results. B44
 adds no input, no wire form, no tree family, no `use` operand class,
@@ -12148,7 +12148,7 @@ step writes a decoded slot.
   language does not fix. B44 does not claim that these inputs are in
   `D`, a replay of the erased run, or any host effect of a hint.
 
-**Corrections of B43.** These fold the audit of B43:
+**Corrections to B43.**
 
 1. **List indices.** B41 item 4 and B43 item 2 admitted `ks[i]` and
    `vs[i]` with "a literal or traversal index" below the length, and
@@ -12235,7 +12235,7 @@ returns. The prose argument explains the proposed extension of their congruence 
 `D`, with the
 premises of B1–B4, and states where the earlier lifts carry them. It
 adds the global `Reflect` to SG of B2 item 3. It corrects the row of
-B5 for a dense array, and it folds the audit of B44. For the language
+B5 for a dense array. For the language
 facts it reads the ECMAScript specification: the 2025 edition and the
 current draft, which state these steps with the same results. B45
 adds no input, no wire form, no tree family, no `use` operand class,
@@ -12453,8 +12453,8 @@ of the program, and no step writes a decoded slot.
   does not claim that these inputs are in `D`, a replay of the erased
   run, or any host effect of a hint.
 
-**Corrections.** These correct the row of B5 for a dense array and
-fold the audit of B44:
+**Corrections to the dense-array row of B5 and to B44.**
+
 
 1. **The index of a dense array.** The row of B5 for a dense array
    admitted `a[i]` with "a literal or traversal index", with no bound
@@ -12559,8 +12559,8 @@ item 2, with the own-index check of B45 correction 1 in `T`. As B38
 does for a typed array, it states the check for each kind of operand.
 The prose argument explains the proposed extension of the congruence of the reads to every input
 of `D`, with the
-premises of B1–B4, and states where the earlier lifts carry them. It
-folds the audit of B45. For the language facts it reads the ECMAScript
+premises of B1–B4, and states where the earlier lifts carry them.
+For the language facts it reads the ECMAScript
 specification: the 2025 edition and the current draft, which state
 these steps with the same results. B46 adds no input, no wire form, no
 tree family, no `use` operand class, no element kind, no key rule of
@@ -12824,7 +12824,7 @@ of the list that it reads:
   those parts. B46 does not claim that these inputs are in `D`, a
   replay of the erased run, or any host effect of a hint.
 
-**Corrections.** These fold the audit of B45:
+**Corrections to B45.**
 
 1. **The source line of the array branch.** B45 correction 1 and the
    Sources cited the head of `reviveModel` at line 6515 for the array
@@ -13256,9 +13256,13 @@ a read reaches `%Object.prototype%`.
 render service premise of LLP 0111 B5 is an obligation for the admitted
 chunks (B3). No React work runs inside a Flight client step (`RJ`),
 and the React registrations change neither `Π` nor the completed
-observation (`EX`). For the hint-free standalone roots `SR` of
+observation (`EX`).
+
+For the hint-free standalone roots `SR` of
 LLPs 0150–0154 under `ΠS`, B11 explains the corresponding open source transfer, with root acquisition and root delivery described
-from the pinned client and no model result as a premise. For the
+from the pinned client and no model result as a premise.
+
+For the
 inputs `SRH` with admitted hints it describes the proposed transfer for the container: the hint path does no React work, touches no chunk and
 writes outside the container (`RJ-H`), and the later React listeners
 of the new elements are inert (`RL`). B12 describes the proposed transfer
@@ -13269,7 +13273,9 @@ their inputs `SWH` with admitted hints. B14 describes the proposed transfer of B
 for the standalone Blob roots `SB` of LLPs 0127–0128, with eager, late
 and deferred grants. B15 describes the proposed transfer for the successful standalone
 roots `SX` of LLP 0130 under `ΠX`, with two readers and calls past the
-terminal. B16 describes the proposed transfer for `D` under a program of `ΠL`, with
+terminal.
+
+B16 describes the proposed transfer for `D` under a program of `ΠL`, with
 staggered calls and demand from returning listeners, and one render
 input captured in `f0`. B17 describes the proposed transfer under a program of `ΠN`, with
 `await` and `for await` nodes that run only in promise jobs. B18
@@ -13277,7 +13283,9 @@ describes the proposed transfer of B11–B13 under a direct program of `ΠL` or
 `ΠN`, for the container with admitted hints, with no equality at a
 node other than `f0`. B19 describes the proposed transfer of B8 for the joint
 single-shot roots of LLP 0156 B1 under a direct program, under the
-premises of that LLP. B20 describes the proposed transfer for the container for the inputs
+premises of that LLP.
+
+B20 describes the proposed transfer for the container for the inputs
 `SJH` with admitted hints before the first suspension, with no claim
 on host effects. B21 describes the proposed transfer for the container for the mixed inputs
 `MH` with such hints, under `Π`, `ΠL` and `ΠN`, with no claim on host
@@ -13303,7 +13311,9 @@ the same in both runs. B29 describes the same proposed comparison for the inputs
 `D` and for `MRKH` of LLP 0156 B20, with each decoded Map and Set of
 the same size, with the same keys and members in the same order, each
 special-number key and member compared by SameValue, and no lookup
-declared. B30 describes the proposed transfer of B8, B16 and B17 for `D`, and of
+declared.
+
+B30 describes the proposed transfer of B8, B16 and B17 for `D`, and of
 B21–B29 for the container, with code that also calls `m.get(k)`,
 `m.has(k)` or `s.has(k)` on a decoded collection with an argument of
 B30 item 2: each `has` gives the same boolean and each
@@ -14066,7 +14076,7 @@ remains open.
 ## Rulings
 
 Decoded convergence limits the lift to renderers that do not retain delivery history.
-the surplus-read and late-pipe failures each remain one exact counted FAIL. Flight scope accepts the
+The surplus-read and late-pipe failures each remain one exact counted FAIL. Flight scope accepts the
 recorded checked bounds and enrolled failures for Flight delivery.
 All-order coverage has no qualified pass, and general arrival-order coverage remains
 open. This lift claims no cutoff. Proof reuse keeps the optional B30–B46

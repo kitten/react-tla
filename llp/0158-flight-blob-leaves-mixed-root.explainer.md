@@ -5617,7 +5617,7 @@ Prose-only. B26 is a separate narrow claim for the inputs of `MBTP` of
 B23 and of `MBSDTP` and `MB1+SDTP` of B24 with the result Dates of
 B25. It does not widen B1–B25, and it does not widen LLP 0107,
 LLP 0133, LLP 0156 B37–B38, LLP 0157 B20–B21 or LLP 0159 B1–B9. It is
-a production claim, in both ledger profiles. It is a positive source
+a production claim, in both ledger profiles. It is a positive
 source explanation at the pin for every finite number of fields, readers,
 ordinary nodes, ordinary Dates, symbol slots, keys, Promise fields,
 result nodes, result Dates, items, Blob leaves, windows, outcome Dates
@@ -8491,7 +8491,7 @@ B1–B31, and it does not widen LLP 0107, LLP 0133,
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B38,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B21 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9. It
-is a production claim, in both ledger profiles. It is a positive source
+is a production claim, in both ledger profiles. It is a positive
 source explanation at the pin for every finite number of readers, ordinary
 nodes, Promise fields, keys, items, Blob leaves, windows, outcome Dates
 and calls. It reads committed source with `git show`. It uses no build,
@@ -9142,7 +9142,7 @@ IDs are not claimed. No new outcome shape and no ruling.
 ### B33: Footprint table of Date, symbol and Blob leaves across the proposed positions
 
 Prose-only. B33 is an index lemma for source correspondence under the
-All-order coverage coverage requirement. It indexes the source cases of B1–B32. For three leaf kinds and five positions it restates the
+All-order coverage requirement. It indexes the source cases of B1–B32. For three leaf kinds and five positions it restates the
 footprint that B1–B32 derive from the source at the pin, and it names
 the rule by which the steps of two owners meet at each shared location.
 Its scope is that of B1–B32: the pinned webpack Node main transport and
@@ -9152,7 +9152,7 @@ of LLP 0134 and in the pinned build with the flag on and no authored
 ledger use. It has no failure, abort, malformed input, alias, hint,
 development step or renderer lift. It uses no build, probe, model or
 gate. It gives no justified bound, no claim for all orders and no qualified
-pass. The all-order coverage coverage requirement is still unmet.
+pass. The all-order coverage requirement is still unmet.
 
 **Kinds.**
 
@@ -10089,7 +10089,7 @@ mutants.
 
 [R-105](0090-flight.explainer.md#r-105) records the fixed successful sequence profiles, including the two root-Blob cases. The wider Blob leaf compositions remain open.
 
-the surplus-read and late-pipe failures keep their counted FAILs
+The surplus-read and late-pipe failures keep their counted FAILs
 and allowances. All-order coverage remains open with no qualified pass. No proof reuse: B7
 applies the Blob observation of LLP 0128 B1 as it stands, and B12–B14
 use it for each leaf with no new observation. B15–B20 apply the
@@ -10112,7 +10112,7 @@ B22 applies and the Date observation of LLP 0133 B1 for a bare result,
 as they stand, and makes no ruling. B32 applies the observations that
 B22 applies and the symbol observation of LLP 0133 B4 for a bare
 result, as they stand, and makes no ruling. B33 and B34 make no
-ruling. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) names the next question and the
+ruling. The [failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 counted failures.
 
 ## Verification and completion

@@ -938,8 +938,8 @@ facts about one `X` controller and its readers, so they apply to the
    result object (B5 relation 1).
 5. **Guards.** `r` and each count of calls are finite (B1 item 5). The
    bounds of B4 apply to the combined demand of all `r` readers, with
-   `L` the largest cursor or the write index. Neither bound is a cutoff argument
-   cutoff.
+   `L` the largest cursor or the write index. Neither bound is
+   a cutoff argument.
 6. **Late service.** The B13 late-service cases explain the proposed extension to arbitrary finite reader counts; late service beyond the recorded profiles remains open. A new reader after the last `C` or EOF reads only the
    shared variables of the handle. A closed controller does not reach
    `createPendingChunk` (line 4208).
@@ -2894,7 +2894,9 @@ This tests the retained slot, not concurrent reader backpressure.
 
 The source explanation proposes correspondence for `MX` of B1 and `MX1` of B12, each in the
 pinned build with the ledger flag on and no authored ledger use, and in
-the ledger-off profile of LLP 0134. B13 proposes coverage for `MXD` in the
+the ledger-off profile of LLP 0134.
+
+B13 proposes coverage for `MXD` in the
 conditional development profile of LLP 0126 B5 and `MXD-P` in the
 unpatched default `NODE_DEV` bundle, under the premises that B13
 names. B14 proposes coverage for `MXR`, `MXR-P`, `MXR1` and `MXR1-P`, B15 proposes coverage for
@@ -2906,7 +2908,9 @@ the Date identity partition of B18 and no client Date for an `X`
 field with no reader. B19 proposes coverage for `MXSBT`, `MXSBQT`, `MXSDT` and their
 `-P` classes, the roots of B17 with the outcome Dates of B18, in the
 two development profiles, with the Date identity partition of B19 and
-no client Date for an `X` field with no reader. B20 proposes coverage for `MXET` and
+no client Date for an `X` field with no reader.
+
+B20 proposes coverage for `MXET` and
 `MXRET`, the production roots `MX` with `k ≥ 2` and no array return and those
 roots with the root Blob fields of LLP 0159 B1, with the outcome Dates
 of B18, in both ledger profiles, with the Date identity partition of
@@ -2923,7 +2927,9 @@ LLP 0159 B1, over `MX` with a nonempty ordinary part in the families
 of LLP 0156 B38, or over `MX1` of B12 with no other field, no Blob in
 an outcome and no array return, with the outcome Dates of B18, in both
 ledger profiles, with the Date identity partition of B22 for `r ≥ 1`
-and no client Date for `r = 0`. B22 does not read a Blob field as the
+and no client Date for `r = 0`.
+
+B22 does not read a Blob field as the
 other admitted field of B1 item 2. LLP 0130 B14 proposes coverage for
 `MX1` in development for `r ≥ 1`, and LLP 0130 B15 for `r = 0`, under DX and with no array return. The
 candidate observation is that of B5. These general correspondences
@@ -2967,11 +2973,11 @@ regressions, and B23 cites the dispatch-boundary ruling for its exact
 terminal and surplus fixtures. The general mixed-root and reader-count
 claims remain open.
 
-the surplus-read and late-pipe failures keep their counted FAILs
+The surplus-read and late-pipe failures keep their counted FAILs
 and allowances. All-order coverage remains open with no qualified pass. No proof reuse: B5
 applies the existing statement of LLP 0126 B1 on wrappers and states
 the exact dependency. B13–B22 make no ruling. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) names the next question and the
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 counted failures.
 
 ## Verification and completion

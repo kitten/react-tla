@@ -6593,7 +6593,9 @@ The proposed source domain starts with B1, and the proposed composition concerns
 `M` of the first item of B10. The proposed composition concerns the
 ledger-off profile of LLP 0134 and, by B12, for the pinned build with
 no authored ledger use. LLP 0157 widens it to successful repeatable
-`X` fields, and LLP 0158 to Blob leaves in iterator outcomes. B13
+`X` fields, and LLP 0158 to Blob leaves in iterator outcomes.
+
+B13
 describes a proposed extension for the class `KH`: the class of B1 with admitted hint calls before
 the first suspension of each generator, under KH1–KH5. Its priority
 claim also needs the accepting writable or the byte bound of
@@ -6603,7 +6605,9 @@ and EH, in the pinned flag-on build. Its priority claim needs the
 accepting writable or the byte bound of B14 step 5, which counts the
 import rows. B15 describes a proposed extension for `MX1H`, `MB1H` and `MB1+H`, the same calls in
 `MX1`, `MB1` and `MB1+`, and `MBH`, `MB1H` and `MB1+H` with several
-Blob leaves in one return (W13), under the same premises. B16 describes a proposed extension for
+Blob leaves in one return (W13), under the same premises.
+
+B16 describes a proposed extension for
 `MRFH`, the same calls in the inputs of `MRF` of LLP 0159 B19, under
 the premises of that section, KH1–KH5, KR and EH. B17 describes a proposed extension for `MRLH`,
 the same calls in the inputs of `MRL` of LLP 0159 B20, under the same
@@ -6639,8 +6643,9 @@ the premises that B32 names. B33 describes a proposed extension for `MDSB`, `MDS
 `MDSBQ-P`, the roots of B28 and B29, with or without the Dates of B31,
 with the symbols of B32, under the premises that B33 names. B34 describes a proposed extension for
 `MDSD` and `MDSD-P`, the roots of B27 with the symbols of B32 and the
-Dates of B30 and no Blob field, under the premises that B34 names. B35
-describes a proposed extension for `MT`, the production subclass `MO` of `M` with valid singly held
+Dates of B30 and no Blob field, under the premises that B34 names.
+
+B35 describes a proposed extension for `MT`, the production subclass `MO` of `M` with valid singly held
 Dates in the item trees and record returns of its handles, in both
 ledger profiles, and `MDT` and `MDT-P`, the roots of B27 with those
 Dates, under the premises that B35 names. B36 describes a proposed extension for `MDBT`, `MDBQT`,
@@ -6791,9 +6796,9 @@ property scopes. [R-129](0004-conformance-and-verification.explainer.md#r-129) g
 trace rule at the words and projected steps supplied by the individual
 replay runners.
 
-The pin, Earlier assumptions, R-087 and R-088 are unchanged. the surplus-read and late-pipe failures keep their counted FAILs
+The pin, earlier assumptions, R-087 and R-088 are unchanged. The surplus-read and late-pipe failures keep their counted FAILs
 and allowances. All-order coverage remains unmet, with no qualified pass. No cutoff and no proof reuse. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) names the next question and the
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 counted failures.
 
 ## Verification and completion

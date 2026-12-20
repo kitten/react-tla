@@ -6727,13 +6727,19 @@ the obligations for further nesting. The list is not complete.
 ## Invariants
 
 The proposed source invariant requires the holder row of each new Blob to precede its input block. The proposed list order puts each new list before its holder row: the root row, the row at `q` or
-the row of an outer list. The proposed Promise order puts its holder row before `q`. The proposed progress correspondence uses one pending unit per Blob or Promise task until its retry to rule out closing while either task is pending. The proposed root-group relation counts the base
+the row of an outer list. The proposed Promise order puts its holder row before `q`. The proposed progress correspondence uses one pending unit per Blob or Promise task until its retry to rule out closing while either task is pending.
+
+The proposed root-group relation counts the base
 dependencies of the root parse, each Blob use of the root row whose
 model is missing at the parse, and each collection use of the root row
 whose list waits at the parse. It is one group for all fields of `R`,
-and it counts no Promise result. The proposed Promise-group relation counts only the
+and it counts no Promise result.
+
+The proposed Promise-group relation counts only the
 missing Blob uses and the waiting list uses of its own row, or the one
-waiting use of its whole result. The proposed list-group relation counts the missing Blob
+waiting use of its whole result.
+
+The proposed list-group relation counts the missing Blob
 uses and the waiting inner list uses of its own row. The intended list wait is exactly when a Blob of its subtree is missing at the parse of the
 list, where the subtree does not pass through a Promise. Short
 scalars and empty containers add no dependency. The proposed release condition completes a zero-count group in its
@@ -6757,7 +6763,9 @@ proposed observations use R-087 for `undefined` plain-record fields,
 retain `undefined` at array, collection and result slots, and compare
 special numbers and BigInts by SameValue at admitted slots. The
 proposed collection comparison requires the authored keys and members
-in the same order, including special-number and BigInt positions. The proposed alias transfer for a later position of a shared
+in the same order, including special-number and BigInt positions.
+
+The proposed alias transfer for a later position of a shared
 record or array requires no new reservation or dependency. The proposed `MRAX` transfer
 requires a cross-holder node’s first home to be in the root row and chunk 0 to be
 `INITIALIZED` when a referring Promise row is parsed. The proposed `MRM` accounting
@@ -6800,7 +6808,7 @@ per-handle comparison would use the base classes. No model run checks the full c
 
 ## Rulings
 
-the surplus-read and late-pipe failures keep their counted FAILs
+The surplus-read and late-pipe failures keep their counted FAILs
 and allowances. All-order coverage remains unmet, with no qualified pass. No proof reuse: B7
 applies the Blob observation of LLP 0128 B1 to each new Blob, and the
 Promise result observation of LLP 0134 B1 item 5 to each
@@ -6864,7 +6872,7 @@ and the Promise handle identity of LLP 0107 B1. It adds no ruling and
 no observation.
 B15,
 B16 and B18 add no observation. The
-[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) names the next question and the
+[failure summary](0003-sources-and-rulings.explainer.md#verification-on-the-pin) records the
 counted failures.
 
 ## Verification and completion

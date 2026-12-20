@@ -31,7 +31,9 @@ their exact boundaries. B8 covers reentry by callbacks that return.
 B9 lists the only order facts that hold. B10 separates
 schedule-dependent order from observation equality. B11 admits the
 same-row aliases of LLPs 0107 and 0117 in the base input and proves
-their parser-local patches. B12 gives the limits. B13 reads B1–B11
+their parser-local patches. B12 gives the limits.
+
+B13 reads B1–B11
 for the long-text leaves of `MRL` of LLP 0159 B20, B14 for the
 `undefined` slots of `MRU` of LLP 0159 B21, B15 for the special
 numbers of `MRS` of LLP 0159 B22, B16 for the special-number keys
@@ -40,7 +42,9 @@ and members of `MRK` of LLP 0159 B23, B17 for the BigInt values of
 `MRG` of LLP 0159 B25, B19 for the valid Date values of `MRD`
 of LLP 0159 B26, B20 for the invalid Date values of `MRDN` of
 LLP 0159 B27, and B21 for the shared valid Dates of `MRDS` of LLP
-0159 B28. B22 admits the same-row aliases of the shared records and
+0159 B28.
+
+B22 admits the same-row aliases of the shared records and
 arrays of `MRA` of LLP 0159 B29. B23 admits the cross-holder
 references of `MRAX` of LLP 0159 B30, from Promise rows into the root
 chunk. B24 admits the same-row aliases of the shared Maps and Sets of
@@ -760,7 +764,7 @@ Prose-only. This LLP does not cover:
   and lazy values, elements, server references, client modules and
   readable streams;
 - iterator cells and stream chunks, which are the domain of LLP 0160;
-- a time bound, concrete reachability of a schedule, a cutoff or a
+- a time bound, concrete reachability of a schedule, a cutoff or
   a pass for all arrival orders.
 
 ### B13: Long-text leaves of `MRL`
@@ -2364,7 +2368,7 @@ the chunks of this LLP.
 
 ## Rulings
 
-the surplus-read and late-pipe failures each remain one exact
+The surplus-read and late-pipe failures each remain one exact
 counted FAIL. All-order coverage is closed with no qualified pass, and its coverage
 requirement is not met. No cutoff and no proof reuse.
 

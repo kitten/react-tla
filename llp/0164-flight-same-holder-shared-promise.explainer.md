@@ -37,8 +37,8 @@ cases (`MRQX`, `MRQXD` and `MRQXDE`).
 and the leaves of its `MRAMXD` (`MRAMQXD`).
 
 This is a source explanation of a proposed extension to arbitrary finite input of `MRQ`,
-`MRQD`, `MRQX`, `MRQXD` and `MRQXDE`. It advances all-order coverage coverage for
-`MRQ`, `MRQD`, `MRQX`, `MRQXD` and `MRQXDE` only. The all-order coverage coverage requirement is
+`MRQD`, `MRQX`, `MRQXD` and `MRQXDE`. It advances all-order coverage for
+`MRQ`, `MRQD`, `MRQX`, `MRQXD` and `MRQXDE` only. The all-order coverage requirement is
 still unmet. This LLP gives no qualified pass, no cutoff and no
 final-tree lift (decoded convergence).
 
@@ -92,7 +92,7 @@ Prose-only. Take a shared Promise `P` with the holder `H`.
 **First home.** Each node other than `P` has one position, so the walk
 of `H` (W1 for 0, W2 for `q′`, W3 for `L`) visits each slot of each
 inline node once. It visits each position of `P` once, in its walk
-order. The first of these positions is the **first home** of `P`. The
+order. The first of these positions is the **first home** of `P`.
 The proposed first-home correspondence takes it from the input and would preserve it across schedules. All visits of
 `P` are in one synchronous walk.
 
@@ -738,7 +738,7 @@ liveness, and liveness does not give reachability.
 
 **Open obligations.** The proposed B2–B9 transfer to `MRQD` uses the
 `MRD` observation, the pinned flag-on build without authored ledger
-use and the ledger-off profile of LLP 0134. All-order coverage coverage remains open.
+use and the ledger-off profile of LLP 0134. All-order coverage remains open.
 
 **First missing obligations.** Each case is outside `MRQD`.
 
@@ -1013,7 +1013,7 @@ agreement does not give liveness.
 
 **Open obligations.** The proposed B2–B8 transfer to `MRQX` concerns
 the pinned flag-on build without authored ledger use and the
-ledger-off profile of LLP 0134. All-order coverage coverage remains open.
+ledger-off profile of LLP 0134. All-order coverage remains open.
 
 **First missing obligations.** Each case is outside `MRQX`.
 
@@ -1308,7 +1308,7 @@ liveness.
 
 **Open obligations.** The proposed B2–B11 transfer to `MRQXD` uses
 the `MRD` observation and concerns the pinned flag-on build without
-authored ledger use and the ledger-off profile of LLP 0134. All-order coverage
+authored ledger use and the ledger-off profile of LLP 0134. All-order
 coverage remains open.
 
 **First missing obligations.** Each case is outside `MRQXD`.
@@ -1652,6 +1652,7 @@ A1–A7 of LLP 0161 B1 read for `MRQ` (B6) or for `MRQX` (B11).
 **Proposed correspondence.** The first-visit rule assigns one task,
 ID, pending unit, status reaction and value reaction to each shared
 Promise.
+
 Each later visit returns the same `$@q`. With the flag on, it records
 `q` once in the buffered dirty references of the unit of its holder,
 and no ledger row is sent. Each position decodes to the same chunk, and
@@ -1659,23 +1660,30 @@ the delivery obligation calls each registration with a resolve
 function once, with that chunk's value. The proposed completed-pair
 comparison uses the LLP 0159 B19 observation and the Promise handle
 alias partition of LLP 0107 B1.
+
 For an input of `MRQD` (B10), with the premises of LLP 0159 B20–B26,
 each leaf slot is visited once, each long-text pair precedes the one
 row that names it, the leaves add no wait and no ledger reference, and the proposed completed-pair comparison uses `MRD` with the same
-alias partition. For an input of `MRQX` (B11), the first visit of each
+alias partition.
+
+For an input of `MRQX` (B11), the first visit of each
 shared Promise is in the root job. Each later visit, in row 0 or in
 the row of another Promise, returns the same `$@q` and, with the flag
 on, records `q` in the buffered dirty references of the unit of its
 own row. Each position decodes to the one chunk for `q`, whatever the
 order of the rows at `q` and at the other Promises. The candidate completed-pair comparison uses the LLP 0159 B19
-observation with the same alias partition. For an input of `MRQXD` (B12), each first visit is fixed:
+observation with the same alias partition.
+
+For an input of `MRQXD` (B12), each first visit is fixed:
 in the walk of the holder for a kind S Promise and in the root job for
 a kind X Promise. With the flag on, the buffered dirty references of
 the unit of each row are the union of the IDs of the kind S Promises of
 that row and of the kind X Promises with a later position in it. Each
 leaf slot is visited once, each long-text pair precedes the one row
 that names it, and the proposed completed-pair comparison uses `MRD` with the same
-alias partition. LLP 0159 B36 explains the proposed combination of `MRQXD` in one input with `MRAMXD` (`MRAMQXD`). For an input of
+alias partition. LLP 0159 B36 explains the proposed combination of `MRQXD` in one input with `MRAMXD` (`MRAMQXD`).
+
+For an input of
 `MRQXDE` (B13), the first visit of each kind XE Promise is at its root
 first home in the root job, with the creator `u0`. Each later visit in
 a list returns the same `$@q` and, with the flag on, records `q` in
@@ -1759,7 +1767,7 @@ TraceSharedPromise checks B14. No model checks the general class.
 
 The same-holder composition is a source explanation. General producer-to-observation correspondence for these shared-Promise programs remains open.
 
-the surplus-read and late-pipe failures each remain one
+The surplus-read and late-pipe failures each remain one
 exact counted FAIL. All-order coverage is closed with no qualified pass, and its
 coverage requirement is not met. No cutoff and no proof reuse. B7 applies
 the Promise handle identity of LLP 0107 B1 and the observation of
