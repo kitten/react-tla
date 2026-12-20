@@ -1,20 +1,18 @@
 # react-tla
 
-Bounded TLA+ models, public consumer contracts, and a conformance harness for
-React behaviour. For a quickstart, read
-[skills/react-tla/SKILL.md](skills/react-tla/SKILL.md) (exported as `react-tla/SKILL.md`).
+**Find bugs in your React libraries, apps, or state logic with bounded TLA+ models, public consumer contracts, and a conformance harness of
+React behaviour.**
+
+For a quickstart, let your agent read [skills/react-tla/SKILL.md](skills/react-tla/SKILL.md)
+or tell it to use `react-tla` from npm.
+
 For public contracts, environments and joint profiles, see the
 [contract catalogue](llp/0331-contract-catalogue.guide.md). For a worked library
 example, follow [two subscribers to a settings store](llp/0329-library-selector-store.explainer.md).
 
-`react-tla` is an independent third-party model of React behaviour. Under
-[LLP 0486 B1](llp/0486-ruling-catalogue.explainer.md#b1-grade-by-source),
-`COMMENTED`, `OBSERVED`, and `DERIVED` mismatches are not automatically React bugs;
-minimize and triage discrepancies by hand rather than auto-filing upstream.
-
 ## Install as a package dependency
 
-Use Node 22+ and install `react-tla` from npm. Omit any peers your project
+Install `react-tla` from npm. Omit any peers your project
 already supplies at compatible versions. Use a separate project if your
 application needs different versions.
 
