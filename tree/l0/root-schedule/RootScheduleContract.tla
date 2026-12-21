@@ -28,7 +28,7 @@ SingleLanes == {"sync", "gesture", "concurrent", "ordinary"}
 \* 3738). This contract does not model the queue. A commit takes the
 \* re-queued lanes as an input, as it takes same for values.
 Requeues == {"none", "sync", "ordinary", "both"}
-Outcomes == {"same", "fresh", "sync", "gesture", "idle"}
+Outcomes == {"same", "fresh", "ordinary-left", "sync", "gesture", "idle"}
 TurnKinds == {"tracked", "detached", "passive"}
 
 GestureTransitions == ExperimentalCutoff
@@ -296,7 +296,16 @@ FinishCallback(root, outcome) ==
        /\ UNCHANGED <<microtasks, mint, schedule, eventClaimed, wip>>
      ELSE
        /\ continued' = FALSE /\ UNCHANGED continuedRoot /\ wip' = "none"
-       /\ CASE outcome = "fresh" ->
+       /\ CASE outcome = "ordinary-left" ->
+                 \* A resumed transition can finish ahead of pending default
+                 \* work. Leave that work on a fresh callback (LLP 0013 B9).
+                 /\ schedule[root].ordinary /\ schedule[root].lane = "concurrent"
+                 /\ ~schedule[root].gesture /\ ~schedule[root].later
+                 /\ mint' = mint + 1 /\ UNCHANGED <<microtasks, eventClaimed>>
+                 /\ schedule' = [Merged(schedule, wip) EXCEPT ![root].lane = "none",
+                        ![root].node = mint, ![root].count = 1,
+                        ![root].scheduled = TRUE, ![root].flushed = FALSE]
+            [] outcome = "fresh" ->
                  /\ mint' = mint + 1 /\ UNCHANGED <<microtasks, eventClaimed>>
                  /\ schedule' = [Merged(schedule, wip) EXCEPT ![root].lane = "concurrent", ![root].ordinary = FALSE,
                         ![root].node = mint, ![root].count = 1,

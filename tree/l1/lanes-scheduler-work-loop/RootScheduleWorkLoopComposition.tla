@@ -14,7 +14,9 @@ ASSUME MaxOffers \in Nat \ {0} /\ ExperimentalCutoff \in BOOLEAN
 Sync == "sync"
 Ordinary == "ordinary"
 Transition == "transition"
-Deferred == {Ordinary, Transition}
+Continuous == "continuous"
+OrdinaryLanes == {Ordinary, Continuous}
+Deferred == OrdinaryLanes \cup {Transition}
 Classes == {Sync} \cup Deferred
 
 VARIABLES microtasks, mint, schedule, order, callback, seen, continued,
@@ -23,7 +25,7 @@ VARIABLES pending, selected
 VARIABLES task, now, hostYield, checking, rememberedId, rememberedExpiration
 VARIABLES submitted, receipts, acknowledged
 VARIABLES requests, visible, attached, phase, callbacks, painted, retired
-VARIABLES yielded, installedNode
+VARIABLES yielded, installedNode, installedClass
 
 UnusedSteps == 0
 RS == INSTANCE RootScheduleContract WITH
@@ -41,7 +43,7 @@ lv == <<pending, selected>>
 sv == <<task, now, hostYield, checking, rememberedId, rememberedExpiration>>
 uv == <<submitted, receipts, acknowledged>>
 rcv == <<requests, visible, attached, phase, callbacks, painted, retired>>
-vars == <<rsv, lv, sv, uv, rcv, yielded, installedNode>>
+vars == <<rsv, lv, sv, uv, rcv, yielded, installedNode, installedClass>>
 
 LaneOf(l) == IF l = "concurrent" THEN Transition ELSE l
 
@@ -58,25 +60,33 @@ Init ==
   /\ RC!Init
   /\ yielded = FALSE
   /\ installedNode = 0
+  /\ installedClass = "none"
 
 Update(lane, claimsTransition) ==
   /\ Len(submitted) < MaxOffers
   /\ phase = "settled"
-  /\ lane \in {"sync", "ordinary", "concurrent"}
+  /\ lane \in {"sync", "ordinary", "concurrent", "continuous"}
   /\ claimsTransition \in (IF ExperimentalCutoff THEN BOOLEAN ELSE {FALSE})
-  /\ RS!Update(Root, lane, claimsTransition)
+  /\ RS!Update(Root, IF lane = Continuous THEN Ordinary ELSE lane, claimsTransition)
   /\ L!Request(LaneOf(lane))
   /\ U!Dispatch(LaneOf(lane))
   /\ RC!Request([context |-> Len(submitted) + 1, children |-> <<>>])
-  /\ UNCHANGED <<sv, yielded, installedNode>>
+  /\ UNCHANGED <<sv, yielded, installedNode, installedClass>>
+
+\* ReactFiberLane.js:339-350 keeps an active transition ahead of
+\* DefaultLane but allows InputContinuousLane to interrupt it.
+CallbackClass ==
+  IF Continuous \in pending THEN Continuous
+  ELSE IF yielded \/ Ordinary \notin pending THEN Transition
+  ELSE Ordinary
 
 Microtask ==
   /\ microtasks # 0 /\ callback = "none" /\ ~slicing /\ phase = "settled"
   /\ RS!RunMicrotask
   /\ LET r == schedule[Root]
          flushes == r.scheduled /\ RS!Flushes(r)
-         flushed == (IF RS!HasSync(r) THEN {Sync} ELSE {}) \cup (IF r.ordinary THEN {Ordinary} ELSE {})
-         rootChoice == IF Sync \in flushed THEN {Sync} ELSE flushed
+         flushed == (IF RS!HasSync(r) THEN {Sync} ELSE {}) \cup (pending \cap OrdinaryLanes)
+         rootChoice == IF Sync \in flushed THEN {Sync} ELSE IF Continuous \in flushed THEN {Continuous} ELSE {Ordinary}
          entangled == flushed \ rootChoice
          newReceipts == receipts \cup {i \in DOMAIN submitted : submitted[i].lane \in flushed}
      IN IF flushes THEN
@@ -86,14 +96,20 @@ Microtask ==
           /\ yielded' = FALSE
           /\ IF S!Live(RootTask) THEN S!Cancel(RootTask) /\ installedNode' = 0
              ELSE UNCHANGED <<sv, installedNode>>
+          /\ installedClass' = "none"
         ELSE
-          /\ UNCHANGED <<lv, sv, uv, rcv, yielded, installedNode>>
+          /\ UNCHANGED <<lv, uv, rcv>>
+          /\ IF S!Live(RootTask) /\ installedClass # CallbackClass
+             THEN /\ S!Cancel(RootTask) /\ installedNode' = 0
+                  /\ installedClass' = "none" /\ yielded' = FALSE
+             ELSE UNCHANGED <<sv, yielded, installedNode, installedClass>>
 
 InstallTask ==
   /\ microtasks = 0 /\ callback = "none" /\ ~slicing /\ phase = "settled"
   /\ schedule[Root].node # 0
   /\ task[RootTask].place = "free"
-  /\ S!Schedule(RootTask, "normal", 0)
+  /\ S!Schedule(RootTask, IF CallbackClass = Continuous THEN "user-blocking" ELSE "normal", 0)
+  /\ installedClass' = CallbackClass
   /\ installedNode' = schedule[Root].node
   /\ UNCHANGED <<rsv, lv, uv, rcv, yielded>>
 
@@ -103,7 +119,7 @@ BeginCallback ==
   /\ S!Live(RootTask) /\ installedNode = schedule[Root].node
   /\ RS!BeginCallback(Root)
   /\ S!Start
-  /\ UNCHANGED <<lv, uv, rcv, yielded, installedNode>>
+  /\ UNCHANGED <<lv, uv, rcv, yielded, installedNode, installedClass>>
 
 YieldCallback ==
   /\ callback = Root /\ task[RootTask].place = "running" /\ phase = "settled"
@@ -112,34 +128,38 @@ YieldCallback ==
   /\ RS!FinishCallback(Root, "same")
   /\ S!Continue
   /\ yielded' = TRUE
-  /\ UNCHANGED <<lv, uv, rcv, installedNode>>
+  /\ UNCHANGED <<lv, uv, rcv, installedNode, installedClass>>
 
 CommitCallback ==
   /\ callback = Root /\ task[RootTask].place = "running" /\ phase = "settled"
   /\ LET r == schedule[Root]
-         cls == IF r.ordinary THEN Ordinary ELSE Transition
+         cls == CallbackClass
+         included == IF cls = Transition THEN {Transition} ELSE pending \cap OrdinaryLanes
          hasMore == r.ordinary /\ r.lane = "concurrent"
-         newReceipts == receipts \cup {i \in DOMAIN submitted : submitted[i].lane = cls}
-     IN /\ RS!FinishCallback(Root, IF hasMore THEN "fresh" ELSE "idle")
+         outcome == IF ~hasMore THEN "idle"
+                    ELSE IF cls = Transition THEN "ordinary-left" ELSE "fresh"
+         newReceipts == receipts \cup {i \in DOMAIN submitted : submitted[i].lane \in included}
+     IN /\ RS!FinishCallback(Root, outcome)
         /\ S!Finish
-        /\ L!Select({cls}, {})
-        /\ U!Publication(Len(submitted) + 1, {cls})
+        /\ L!Select({cls}, included \ {cls})
+        /\ U!Publication(Len(submitted) + 1, included)
         /\ RC!Publication(FrameFor(newReceipts), <<>>)
         /\ yielded' = FALSE
         /\ installedNode' = 0
+        /\ installedClass' = "none"
 
 FinishLayout ==
   /\ phase = "layout"
   /\ RC!Layout(<<>>, FALSE)
-  /\ UNCHANGED <<rsv, lv, sv, uv, yielded, installedNode>>
+  /\ UNCHANGED <<rsv, lv, sv, uv, yielded, installedNode, installedClass>>
 
 Tick ==
   /\ S!Live(RootTask) /\ now < task[RootTask].expiration
   /\ S!Tick
-  /\ UNCHANGED <<rsv, lv, uv, rcv, yielded, installedNode>>
+  /\ UNCHANGED <<rsv, lv, uv, rcv, yielded, installedNode, installedClass>>
 
 Next ==
-  \/ \E l \in {"sync", "ordinary", "concurrent"}, c \in BOOLEAN : Update(l, c)
+  \/ \E l \in {"sync", "ordinary", "concurrent", "continuous"}, c \in BOOLEAN : Update(l, c)
   \/ Microtask \/ InstallTask \/ BeginCallback \/ YieldCallback \/ CommitCallback
   \/ FinishLayout \/ Tick
 
@@ -163,7 +183,7 @@ PublicationEnabled ==
   /\ (phase = "settled" /\ microtasks = 0 /\ callback = "none" /\ ~slicing /\ schedule[Root].node # 0 =>
        IF task[RootTask].place = "free" THEN ENABLED (InstallTask /\ Next /\ task'[RootTask].place = "ready" /\ installedNode' = schedule[Root].node) ELSE ENABLED (BeginCallback /\ Next /\ callback' = Root /\ task'[RootTask].place = "running"))
   /\ (Len(submitted) < MaxOffers /\ phase = "settled" /\ callback = "none" /\ ~slicing =>
-       \A lane \in {"sync", "ordinary", "concurrent"},
+       \A lane \in {"sync", "ordinary", "concurrent", "continuous"},
           claim \in (IF ExperimentalCutoff THEN BOOLEAN ELSE {FALSE}) : ENABLED (Update(lane, claim) /\ Next /\ Len(submitted') = Len(submitted) + 1 /\ submitted'[Len(submitted')].lane = LaneOf(lane)))
   /\ (callback = Root =>
         ENABLED (Next /\ phase' = "layout" /\ visible'.id = visible.id + 1))
@@ -176,10 +196,31 @@ PublicationEnabled ==
 TaskAlignedWithSchedule ==
   /\ (task[RootTask].place = "running") = (callback = Root)
   /\ (S!Live(RootTask) => schedule[Root].node # 0 /\ installedNode = schedule[Root].node)
+  /\ (microtasks = 0 /\ (S!Live(RootTask) \/ callback = Root) =>
+       /\ installedClass = CallbackClass
+       /\ task[RootTask].priority = (IF Continuous \in pending THEN "user-blocking" ELSE "normal"))
+  /\ schedule[Root].ordinary = (pending \cap OrdinaryLanes # {})
+  /\ (schedule[Root].lane \in {"concurrent", "both"}) = (Transition \in pending)
   /\ pending = {submitted[i].lane : i \in DOMAIN submitted \ receipts}
   /\ (continued => schedule[Root].node = seen /\ S!Live(RootTask) /\
                    rememberedExpiration = task[RootTask].expiration)
   /\ (checking => S!Live(RootTask) /\ rememberedExpiration = task[RootTask].expiration)
+
+\* @ref LLP 0013#b9
+CallbackPriority ==
+  [][ /\ (Len(submitted') > Len(submitted) => yielded' = yielded)
+      /\ (microtasks # 0 /\ microtasks' = 0 /\ ~RS!Flushes(schedule[Root]) /\ yielded =>
+           IF Continuous \in pending
+           THEN ~yielded' /\ task'[RootTask].place = "free"
+           ELSE yielded' /\ task' = task)
+      /\ (callback = Root /\ phase' = "layout" =>
+           LET takeTransition == Continuous \notin pending /\ (yielded \/ Ordinary \notin pending)
+           IN /\ receipts' = receipts \cup
+                    {i \in DOMAIN submitted : (submitted[i].lane = Transition) = takeTransition}
+              /\ (pending \cap OrdinaryLanes # {} /\ Transition \in pending =>
+                     /\ schedule'[Root].node # 0
+                     /\ schedule'[Root].node # schedule[Root].node))
+      ]_vars
 
 \* @ref LLP 0013#b9
 RefinesRootScheduleAndWorkLoop ==

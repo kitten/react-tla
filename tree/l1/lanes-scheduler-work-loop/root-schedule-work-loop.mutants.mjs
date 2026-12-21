@@ -1,4 +1,12 @@
 export default [
+  ...[
+    ['default preempts a yielded transition', 'IF Ordinary \\in pending THEN Ordinary ELSE CallbackClass'],
+    ['transition outruns continuous work', 'IF Continuous \\in pending /\\ Transition \\in pending THEN Transition ELSE CallbackClass'],
+    ['unbegun transition outruns default work', 'IF Ordinary \\in pending /\\ Transition \\in pending THEN Transition ELSE CallbackClass'],
+  ].map(([name, selection]) => ({
+    name, file: 'RootScheduleWorkLoopComposition.tla', property: 'CallbackPriority',
+    find: 'cls == CallbackClass', replace: 'cls == ' + selection,
+  })),
   ...['Update(lane, claimsTransition)', 'InstallTask', 'YieldCallback'].map(action => ({
     name: `RootScheduleWorkLoopComposition stalls ${action}`,
     file: 'RootScheduleWorkLoopComposition.tla', property: 'PublicationEnabled',
@@ -37,8 +45,8 @@ export default [
   {
     name: 'callback commits transition without updating ReconcilerContract publication',
     file: 'RootScheduleWorkLoopComposition.tla',
-    find: '        /\\ U!Publication(Len(submitted) + 1, {cls})\n        /\\ RC!Publication(FrameFor(newReceipts), <<>>)',
-    replace: '        /\\ U!Publication(Len(submitted) + 1, {cls})\n        /\\ visible\' = FrameFor(newReceipts) /\\ UNCHANGED <<requests, attached, phase, callbacks, painted, retired>>',
+    find: '        /\\ U!Publication(Len(submitted) + 1, included)\n        /\\ RC!Publication(FrameFor(newReceipts), <<>>)',
+    replace: '        /\\ U!Publication(Len(submitted) + 1, included)\n        /\\ visible\' = FrameFor(newReceipts) /\\ UNCHANGED <<requests, attached, phase, callbacks, painted, retired>>',
     property: 'RefinesRootScheduleAndWorkLoop',
   },
 ];

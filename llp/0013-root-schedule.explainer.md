@@ -294,6 +294,35 @@ in-flight yielded transition render before scheduling a fresh task for remaining
 deferred work; a yielded callback preserves both its root task node and its
 `SchedulerContract` expiration.
 
+The composition distinguishes default (`"ordinary"`) and continuous
+(`"continuous"`) inputs in the lane and receipt ledgers. Both map to
+the root schedule's ordinary bit. Before a transition starts, either
+input takes precedence. Once a transition yields, default work waits
+for that transition to commit. Continuous work still interrupts it.
+When a callback selects both ordinary classes, it publishes both.
+These choices apply after the microtask's sync and claimed flushes.
+`Source packages/react-reconciler/src/ReactFiberLane.js:344@f732f2ad70f3`
+`Source packages/react-reconciler/src/ReactFiberLane.js:177@f732f2ad70f3`
+
+The L0 callback interface takes the outcome as an input. With ordinary
+and concurrent work together, no gesture and no later transition, the
+`ordinary-left` outcome keeps ordinary work on a fresh node. L1 supplies
+this outcome only for a yielded transition with pending default work.
+The opposite ordering leaves the transition on a fresh node. The B8
+host windows separately exercise `c+1 d+F`, `c d+1` and `c+1 b+1`.
+
+A priority change cancels the live Scheduler task and requires another
+installation. Continuous work uses user-blocking priority. Default and
+transition tasks use normal priority, but changing the selected lane
+still replaces the task. The root node in this projection identifies
+the scheduled slot across a non-flushing walk. It can keep its number
+while the Scheduler task changes. The cancellation, installation and
+`installedClass` distinguish these tasks. The full host queue and
+physical callback identities are outside this composition.
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:433@f732f2ad70f3`
+
+TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#CallbackPriority
+
 Two `RootScheduleContract` features remain in `RootScheduleContract` alone
 because linking them upward would require changing the checked behaviour of
 existing contracts: gesture suspended commits (`"gesture"` has no lane or
@@ -302,8 +331,8 @@ suspended-commit state in `LaneSelection`, `ConcurrentUpdatesContract`,
 ordering (`LanesSchedulerWorkLoop` and `ReconcilerContract` are single-root).
 
 Checked profiles:
-- `RootScheduleWorkLoopComposition.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = FALSE`): 1,551 generated, 1,214 distinct states.
-- `RootScheduleWorkLoopComposition.alt.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = TRUE`): 3,174 generated, 1,797 distinct states.
+- `RootScheduleWorkLoopComposition.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = FALSE`): 2,378 generated, 1,894 distinct states.
+- `RootScheduleWorkLoopComposition.alt.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = TRUE`): 5,156 generated, 3,000 distinct states.
 
 TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#SyncPreemptsBeforeCallback
 

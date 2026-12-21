@@ -46,7 +46,7 @@ const omissions = {
     ['change', 'd \\in Changes : Submit(m, d)', 'd \\in Changes \\ {1} : Submit(m, d)'],
   ],
   RootScheduleWorkLoopComposition: [
-    ['concurrent', 'l \\in {"sync", "ordinary", "concurrent"}, c', 'l \\in {"sync", "ordinary"}, c'],
+    ['concurrent', 'l \\in {"sync", "ordinary", "concurrent", "continuous"}, c', 'l \\in {"sync", "ordinary", "continuous"}, c'],
     ['yield', 'YieldCallback \\/ CommitCallback', 'CommitCallback'],
   ],
   ErrorBoundariesReconcilerComposition: [
