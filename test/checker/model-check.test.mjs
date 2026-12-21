@@ -36,6 +36,20 @@ test('a violation reports its name, counts and last state', async () => {
   expect(state.log.range.map((entry) => entry.range)).toEqual([['t', 0], ['t', 1]]);
 });
 
+test('worker replay follows only active module imports, including transitive ones', async () => {
+  const requested = [];
+  const source = options.source.replace(', Bound', ', (* INSTANCE Ghost *) Bound\nLabel == "INSTANCE Ghost"');
+  const result = await check({ ...options, source, loadModule(name) {
+    requested.push(name);
+    if (name === 'Bound') return '---- MODULE Bound ----\nEXTENDS (* bound *) Count\n====\nINSTANCE Ghost';
+    if (name === 'Count') return '---- MODULE Count ----\nLimit == 2\n====';
+  } });
+  expect(requested).not.toContain('Ghost');
+  expect(result.status).toBe('invariant-violation');
+  expect(result.violation.name).toBe('Small');
+  expect(result.distinctStates).toBe(3);
+});
+
 test('rejects a request to switch checkers', async () => {
   await expect(check({ ...options, legacy: 'test' })).rejects.toThrow(/legacy checker/);
 });

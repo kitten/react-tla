@@ -426,7 +426,10 @@ row nor an allowed FAIL supplies passing positive evidence.
 
 The installed checker uses everystate 0.4.13. The finite TypeScript
 frontend and tla-ts 0.0.22 generate the model and configuration.
-Missing or ambiguous imports stop the check. See the [installed
+Missing or ambiguous imports stop the check. In-process replay and the
+WebAssembly CLI use the same import scanner for each dependency. A
+comment between an import and its module name cannot hide a dependency.
+Strings, comments and epilogues cannot add one. See the [installed
 requirements](0483-library-verification.guide.md#installed-dependencies).
 
 The consumer command prefers a native executable. The packaged binaries

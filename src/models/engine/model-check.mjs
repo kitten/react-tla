@@ -1,5 +1,5 @@
 import { Worker } from 'node:worker_threads';
-import '../../checker/specs.mjs'; // Reject obsolete engine requests at the same boundary as the CLI.
+import { moduleImports } from '../../checker/specs.mjs';
 
 // A single everystate worker exposes the status, counts and lazy trace
 // values expected by tree callers. Its exhaustive breadth-first search
@@ -15,26 +15,22 @@ const statuses = {
   assumption: 'assumption-violation',
 };
 
-const referenced = (text) => [
-  ...[...text.matchAll(/\bEXTENDS\s+(\w+(?:\s*,\s*\w+)*)/g)].flatMap((match) => match[1].split(/\s*,\s*/)),
-  ...[...text.matchAll(/\bINSTANCE\s+(\w+)/g)].map((match) => match[1]),
-];
-
 // everystate takes every module up front. Collect those the root reaches
 // through EXTENDS and INSTANCE that loadModule supplies; the rest are its
 // standard modules.
 function collectModules(source, loadModule) {
   const root = source.match(/-{4,}\s*MODULE\s+(\w+)/)?.[1];
   if (!root) throw new Error('Model source has no MODULE header');
-  const modules = { [root]: source };
-  const pending = referenced(source);
+  const modules = Object.create(null);
+  modules[root] = source;
+  const pending = moduleImports(source);
   while (pending.length) {
     const name = pending.pop();
     if (Object.hasOwn(modules, name)) continue;
     const text = loadModule?.(name);
     if (typeof text !== 'string') continue;
     modules[name] = text;
-    pending.push(...referenced(text));
+    pending.push(...moduleImports(text));
   }
   return { root, modules };
 }
