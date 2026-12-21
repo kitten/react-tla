@@ -617,7 +617,7 @@ export function mutantVerdict(result, property, section) {
       (invariant || section === 'PROPERTY') && status === (invariant ? 12 : 13) && !completed.test(output)) {
     // The tree runner selects one property per Mutant.cfg. Only the legacy
     // single-run interface accepts the checker's unnamed temporal diagnostic.
-    const errors = [...output.matchAll(/^[ \t]*Error: (.*)$/gm)];
+    const errors = [...output.matchAll(/^[ \t]*Error:[ \t]*(.*)$/gm)];
     const first = errors[0]?.[1] ?? '';
     const named = first.match(/^(Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated(?:\.| by the initial state:)?$/);
     const { generated, distinct } = stateCounts(output);

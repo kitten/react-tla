@@ -66,6 +66,10 @@ describe('verdicts', () => {
     expect(check(target)).toBe(false);
     expect(check(target + '\n0 states generated, 0 distinct states found')).toBe(false);
     expect(check(' Error: evaluation failed\n' + target + counts)).toBe(false);
+    for (const error of ['Error:\tparse error', 'Error:prior failure', 'Error:']) {
+      expect(check(error + '\n' + target + counts)).toBe(false);
+      expect(check(target + '\n' + error + counts)).toBe(false);
+    }
     expect(check(target + ' ignored' + counts)).toBe(false);
     expect(check(target + counts)).toBe(true);
     const initial = 'Error: Invariant Ready is violated by the initial state:';
