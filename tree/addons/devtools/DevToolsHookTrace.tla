@@ -26,6 +26,16 @@ Replay ==
 
 \* The expected priority word comes from the scheduled updates. Each entry
 \* gives callback kind, payload identity, scheduler priority and mount flag.
+OriginalPlan ==
+  << <<"inject", "", 0, FALSE>>, <<"inject", "", 0, TRUE>>,
+     <<"commit", "a", 3, TRUE>>, <<"commit", "b", 3, TRUE>>,
+     <<"post", "b", 0, FALSE>>, <<"commit", "c", 3, TRUE>>,
+     <<"unmount", "fiber1", 0, FALSE>>, <<"unmount", "fiber2", 0, FALSE>>,
+     <<"commit", "b", 3, FALSE>>, <<"post", "b", 0, FALSE>>,
+     <<"unmount", "fiber3", 0, FALSE>>, <<"commit", "a", 3, FALSE>>,
+     <<"post", "a", 0, FALSE>>, <<"unmount", "fiber4", 0, FALSE>>,
+     <<"commit", "c", 3, FALSE>>, <<"post", "c", 0, FALSE>> >>
+
 PriorityPlan ==
   << <<"inject", "", 0, FALSE>>, <<"inject", "", 0, TRUE>>,
      <<"commit", "c", 1, TRUE>>, <<"commit", "d", 3, TRUE>>,
@@ -38,18 +48,17 @@ PriorityPlan ==
 
 \* @ref LLP 0328#b6
 CommitMetadata ==
-  /\ Len(Word) = (IF Word[1].priorityProfile THEN Len(PriorityPlan) ELSE 16)
-  /\ IF cursor = 0 THEN TRUE
-     ELSE LET row == Word[cursor]
-              m == row.metadata
-              extended == Word[1].priorityProfile
-              captured == extended /\ cursor = 7
-              level == IF extended THEN PriorityPlan[cursor][3] ELSE 3
-           IN /\ (extended =>
-                   LET e == PriorityPlan[cursor]
-                   IN input = Event(e[1], IF cursor = 1 THEN 1 ELSE 2, e[2], e[4]))
-              /\ (input.kind = "commit" =>
-                    /\ m.didError = captured /\ m.captured = captured
-                    /\ m.priority = (IF Word[1].dev THEN level ELSE 0)
-                    /\ m.forwarded = (IF input.id \in state.attached THEN m.priority ELSE 0))
+  LET extended == Word[1].priorityProfile
+      plan == IF extended THEN PriorityPlan ELSE OriginalPlan
+  IN /\ Len(Word) = Len(plan)
+     /\ IF cursor = 0 THEN TRUE
+        ELSE LET row == Word[cursor]
+                 e == plan[cursor]
+                 captured == extended /\ cursor = 7
+                 level == IF Word[1].dev THEN e[3] ELSE 0
+                 renderer == IF cursor = 1 \/ (~extended /\ cursor \in {3,11,12,13}) THEN 1 ELSE 2
+             IN /\ row.dev = Word[1].dev /\ row.priorityProfile = extended
+                /\ input = [kind |-> e[1], id |-> renderer, item |-> e[2], flag |-> e[4]]
+                /\ row.metadata = [priority |-> level, forwarded |-> IF renderer = 2 THEN level ELSE 0,
+                                   didError |-> captured, captured |-> captured]
 ====

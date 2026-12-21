@@ -82,6 +82,21 @@ withScratch('react-tla-devtools-', scratch => {
     }
   }
 
+  for (const [name, mutate] of [
+    ['reused unsupported fiber', rows => rows[10].input.item = 'fiber4'],
+    ['misrouted supported post', rows => {
+      rows[4].input.item = 'c';
+      rows[4].dispatch.item = 'c';
+    }],
+    ['capture on post', rows => rows[4].metadata = { priority: 0, forwarded: 0, didError: false, captured: true }],
+  ]) {
+    const rows = structuredClone(control.rows);
+    mutate(rows);
+    const result = check(rows, control.roots, scratch, 'development', 'original');
+    assert.ok(mutantVerdict(result, 'CommitMetadata', 'INVARIANT').pass, result.output);
+    console.log('PASS original trace control: ' + name + ' rejected');
+  }
+
   const missingDispatch = structuredClone(control.rows);
   delete missingDispatch.find(row => row.dispatch).dispatch;
   const invalidInput = structuredClone(control.rows);

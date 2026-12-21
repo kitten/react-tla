@@ -113,8 +113,13 @@ represented by zero after the fixture checks the raw argument. Check
 both the received error bit and the root's DidCapture flag against the
 one failed update. The backend receives only the root and priority.
 It must receive the same priority the hook got. The four original
-16-notification runs retain their independent callback checks. All
-their commits are default priority without error capture.
+16-notification runs retain their independent callback checks. Check
+both plans against the complete callback word. Renderer 1 owns root
+`a` and the third unmounted Fiber in the original plan. Both remaining
+roots and the other three unmounted Fibers belong to renderer 2.
+All original commits are default priority without error capture.
+Non-commit rows carry zero priorities and neither capture bit.
+The profile and development flag are fixed throughout each word.
 
 <a id="b7"></a>
 ### B7: Attach the real interfaces and connect after mounting
@@ -603,7 +608,10 @@ profile. Each of the four mode and host pairs runs both profiles in
 fresh processes. The additional controls change priority at both ends,
 change forwarding only, remove the capture bit, retain a stale flag,
 skip a post-commit, change the renderer or add a stale root. The first
-five fail CommitMetadata. The last two fail Replay. R-129 covers these
+five fail CommitMetadata. The last two fail Replay. In the original
+profile, reusing a Fiber ID on the unsupported path, changing a post
+payload together with its dispatch or setting a capture bit on a post
+must fail CommitMetadata even if the root index still agrees. R-129 covers these
 eight concrete words only.
 
 The B7 checkout suite `pnpm check devtools-backend` uses a browser
