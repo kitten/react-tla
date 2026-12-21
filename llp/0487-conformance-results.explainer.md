@@ -429,7 +429,9 @@ work queued if the checker identifies the current partial graph and
 finishes the temporal check that produced the counterexample. With
 multiple temporal branches, everystate counts the partial graph once
 per branch. Divide the reported total by the branch count and check
-that the quotient is integral and fits the discovered graph. In an
+that the quotient equals distinct states minus queued states. A binding must
+belong to one state, with no second block after a blank line or a loop
+marker. In an
 unfair four-slot Flight render run the two branches reported 131,072
 states for 65,536 explored states, with 72,432 still queued.
 

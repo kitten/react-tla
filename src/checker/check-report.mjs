@@ -313,7 +313,9 @@ function traceStateCount(output, banner, temporal, summaryIndex) {
   let count = 0;
   let closed = false;
   let variables;
-  for (const [index, line] of lines.entries()) {
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
+    if (stateBinding.test(line)) return 0;
     if (line.startsWith('Back to state ')) {
       const loop = /^Back to state ([1-9]\d*): <.+>$/.exec(line);
       if (!temporal || closed || !loop || Number(loop[1]) > count) return 0;
@@ -330,13 +332,18 @@ function traceStateCount(output, banner, temporal, summaryIndex) {
     }
     if (!/^<.+>$/.test(state[2]) || (state[2] === '<Initial predicate>') !== (count === 0)) return 0;
     const names = new Set();
-    for (let i = index + 1; i < lines.length; i++) {
+    while (index + 1 < lines.length) {
+      const i = index + 1;
       const binding = /^(?:\/\\ )?(\w+) = \S/.exec(lines[i]);
       // Everystate indents continuation lines of long tuples and records.
-      if (names.size && /^[ \t]+\S/.test(lines[i])) continue;
+      if (names.size && /^[ \t]+\S/.test(lines[i])) {
+        index++;
+        continue;
+      }
       if (!binding) break;
       if (names.has(binding[1])) return 0;
       names.add(binding[1]);
+      index++;
     }
     if (!names.size || (variables && (variables.size !== names.size ||
         [...names].some(name => !variables.has(name))))) return 0;
@@ -356,8 +363,17 @@ export function parseViolation(run) {
   if (errors.length === 1 && run.status === 12) {
     const initial = errors[0].match(/^Error: Invariant (\w+(?:!\w+)*) is violated by the initial state:$/);
     if (!initial || /^(?:State |Back to state |[\d,]+ states generated, |The depth of )/m.test(run.output)) return null;
-    const firstLine = run.output.slice(run.output.indexOf(errors[0]) + errors[0].length).split(/\r?\n/)[1];
-    return stateBinding.test(firstLine ?? '')
+    const start = run.output.indexOf(errors[0]);
+    if (start > ends[0].index || /^(?:\/\\ )?\w+ = /m.test(run.output.slice(0, start))) return null;
+    const names = new Set();
+    const lines = run.output.slice(start + errors[0].length, ends[0].index).trimEnd().split(/\r?\n/);
+    for (const line of lines.slice(1)) {
+      if (names.size && /^[ \t]+\S/.test(line)) continue;
+      const binding = /^(?:\/\\ )?(\w+) = \S/.exec(line);
+      if (!binding || names.has(binding[1])) return null;
+      names.add(binding[1]);
+    }
+    return names.size
       ? { kind: 'Invariant', property: initial[1], section: 'INVARIANT', status: 12, states: 1 }
       : null;
   }
@@ -378,21 +394,24 @@ export function parseViolation(run) {
   const [generated, distinct, queued] = summary.slice(1).map(number);
   if (!summary.slice(1).every(text => /^(?:0|[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)$/.test(text)) ||
       ![generated, distinct, queued].every(Number.isSafeInteger) || distinct < 1 ||
-      generated < distinct || queued > distinct) return null;
-  if (temporal && queued !== 0) {
+      generated < distinct || queued >= distinct) return null;
+  if (temporal) {
     // Everystate periodically checks a partial graph. A completed lasso
     // found there is sufficient to refute liveness even with work queued.
     const before = run.output.slice(0, run.output.indexOf(errors[0])).trimEnd();
-    const partial = /(?:^|\n)Checking (?:([2-9]|[1-9]\d+) branches of )?temporal properties for the current state space with ([1-9]\d*) total distinct states at \([^)]+\)$/.exec(before);
+    const phase = /(?:^|\n)Checking (?:([2-9]|[1-9]\d+) branches of )?temporal properties for the (current|complete) state space with ([1-9]\d*) total distinct states at \([^)]+\)$/.exec(before);
     const after = run.output.slice(run.output.lastIndexOf('\nState '), summary.index);
-    // Everystate counts the same partial graph once per temporal branch.
-    const branches = Number(partial?.[1] ?? 1);
-    const total = Number(partial?.[2]);
-    const announced = before.match(/^Implied-temporal checking--satisfiability problem has (\d+) branches\.$/m);
-    if ((announced && Number(announced[1]) !== branches) ||
-        !Number.isSafeInteger(branches) || !Number.isSafeInteger(total) ||
-        total % branches !== 0 || total / branches > distinct ||
-        !/^Finished checking temporal properties in .+$/m.test(after)) return null;
+    if (queued !== 0 || phase || /^Checking .*temporal properties for the /m.test(before)) {
+      if (!phase || (queued !== 0 && phase[2] !== 'current')) return null;
+      // Everystate counts the same graph once per temporal branch.
+      const branches = Number(phase[1] ?? 1);
+      const total = Number(phase[3]);
+      const announced = before.match(/^Implied-temporal checking--satisfiability problem has (\d+) branches\.$/m);
+      if ((announced && Number(announced[1]) !== branches) ||
+          !Number.isSafeInteger(branches) || !Number.isSafeInteger(total) ||
+          total % branches !== 0 || total / branches !== distinct - queued ||
+          !/^Finished checking temporal properties in .+$/m.test(after)) return null;
+    }
   }
   const states = traceStateCount(run.output, banner, temporal, summary.index);
   if (states < (temporal ? 1 : 2) || generated < states) return null;
