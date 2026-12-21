@@ -149,7 +149,7 @@ CommittedPassiveKinds ==
 \* @ref LLP 0022#b7
 PublicationEnabled ==
   /\ (window = "idle" /\ phase = "settled" /\ ~hasPending /\ commits < MaxCommits =>
-       \A m \in Paths, d \in Changes : ENABLED (Submit(m, d) /\ Next))
+       \A m \in Paths, d \in Changes : ENABLED (Submit(m, d) /\ Next /\ hasPending' /\ pendingModes' = m /\ pendingChanges' = <<d>> /\ Len(requests') = Len(requests) + 1))
   /\ (window = "idle" /\ hasPending => ENABLED (Next /\ window' = "mutation"))
   /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
   /\ (window = "layout" => ENABLED (Next /\ window' \in {"idle", "passive"}))

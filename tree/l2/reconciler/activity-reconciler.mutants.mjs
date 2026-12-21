@@ -1,4 +1,10 @@
 export default [
+  ...['Submit(nextModes, delta)'].map(action => ({
+    name: `ActivityReconcilerComposition stalls ${action}`,
+    file: 'ActivityReconcilerComposition.tla', property: 'PublicationEnabled',
+    find: `\n${action} ==`,
+    replace: `\n${action} == UNCHANGED vars\nDisabled${action} ==`,
+  })),
   {
     name: 'reveal exposes outer Activity without checking nested hidden child',
     file: 'ActivityReconcilerComposition.tla',

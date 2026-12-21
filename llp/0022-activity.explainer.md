@@ -118,6 +118,9 @@ The check establishes enabledness. Eventual service requires a
 scheduling premise.
 
 TLA tree/l2/reconciler/ActivityReconcilerComposition.tla#ActivityContractAgrees
+Submission must append a root request and retain its chosen modes and
+change. An unchanged idle state cannot witness admission.
+
 TLA tree/l2/reconciler/ActivityReconcilerComposition.tla#PublicationEnabled
 TLA tree/l2/reconciler/ActivityReconcilerComposition.tla#IdentityRetainedAcrossVisibility
 TLA tree/l2/reconciler/ActivityReconcilerComposition.tla#RefinesRenderCommitAndReconciler
