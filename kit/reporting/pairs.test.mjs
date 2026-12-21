@@ -7,7 +7,10 @@ test('queue execution consumes every submitted word and position in order', () =
   const inputs = [null, 0, 3].map(position => ({ position, sequence: position === null ? [] : ['transition-a'] }));
   const results = inputs.map(input => ({ ...input, observedCalculations: 2, publications: [''], accepted: true }));
   checkQueueCases(inputs, structuredClone(results));
+  const sparse = ['', '1'];
+  delete sparse[1];
   for (const altered of [
+    results.with(1, { ...results[1], publications: structuredClone(sparse) }),
     results.slice(1), results.toReversed(), results.with(2, results[1]),
     results.with(1, { ...results[1], sequence: ['transition-b'] }),
     results.with(1, { ...results[1], observedCalculations: -1 }),

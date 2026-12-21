@@ -113,8 +113,9 @@ queue uses a different population, so only that row omits the
 four-operation digest comparison. Its inventory, witness and ruling
 checks still apply. Match every worker result in order to its submitted
 word and transition position before summing calculation counts. Require
-a boolean verdict and the initial empty publication followed by string
-values. A passing result cannot carry a failure diagnostic. A
+a boolean verdict and a dense publication list. Its initial value is the
+empty string. Every subsequent index must contain a string, including
+after worker transfer. A passing result cannot carry a failure diagnostic. A
 complete scheduled grade requires the original worker result. Compare
 that result with the row before accepting the totals, excluding only
 the subsequent cross-build replays that receive separate checks.

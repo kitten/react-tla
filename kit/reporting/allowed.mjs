@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { loadLLPs } from '../../src/reference/verification/llps.mjs';
 import { isDeepStrictEqual } from 'node:util';
-import { alphabet, bound, positionsFor, queueCoverage, repeatedPublicationFinding, scheduledExamples, seed, wordKey } from '../replay/explore.mjs';
+import { alphabet, bound, positionsFor, queueCoverage, queuePublications, repeatedPublicationFinding, scheduledExamples, seed, wordKey } from '../replay/explore.mjs';
 import { transitionPositions } from '../../harness/adapter/transition-counter.mjs';
 import {
   flightCitations, isCollectionAliasId, matchesCollectionAliasFailure,
@@ -29,10 +29,8 @@ const validVariant = /^(main|release)\/(development|production)\/(mutation|persi
 const fixtureId = /^[a-z0-9-]+\/[a-z0-9-]+\/((?:main|release)\/(?:development|production)\/(?:mutation|persistence))$/;
 
 const count = value => Number.isSafeInteger(value) && value >= 0;
-const publications = values => Array.isArray(values) && values.length > 0 &&
-  values.every(value => typeof value === 'string');
 const observation = result => typeof result.accepted === 'boolean' &&
-  publications(result.publications) && count(result.observedCalculations);
+  queuePublications(result.publications) && count(result.observedCalculations);
 
 // LLP 0010 R-158 records the four-operation observations. The allow-list
 // checks the exact word, position and variant separately. These projections
@@ -151,11 +149,11 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
           const { replays } = witness;
           if (!observation(witness) || witness.accepted || witness.sequence.length > row.bound ||
               ![...positionsFor(witness.sequence)].some(input => input.position === witness.position) ||
-              ((witness.ruling === 'R-158' || witness.pinned !== undefined) && !publications(witness.pinned))) {
+              ((witness.ruling === 'R-158' || witness.pinned !== undefined) && !queuePublications(witness.pinned))) {
             throw new Error(`Invalid generated witness: ${row.id}`);
           }
           const keys = replays.map(variantKey);
-          if (keys.length !== 8 || new Set(keys).size !== 8 || !keys.every(k => validVariant.test(k)) ||
+          if (keys.length !== 8 || new Set(keys).size !== 8 || ![...keys].every(k => validVariant.test(k)) ||
               !replays.every(observation)) {
             throw new Error(`Incomplete generated replay: ${row.id}`);
           }
@@ -238,7 +236,7 @@ function witnessKey(witness) {
   const { position, sequence } = witness ?? {};
   const validPosition = position === null || (Number.isInteger(position) && position >= 0 && position < transitionPositions);
   if (!validPosition ||
-      !Array.isArray(sequence) || !sequence.every((operation) => alphabet.includes(operation))) {
+      !Array.isArray(sequence) || ![...sequence].every((operation) => alphabet.includes(operation))) {
     throw new Error('Invalid minimized generated witness');
   }
   return wordKey(witness);

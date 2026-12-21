@@ -233,6 +233,15 @@ async function gradeCases(variant, inputs, checker, width, options) {
   return cases;
 }
 
+export function queuePublications(values) {
+  if (!Array.isArray(values) || values[0] !== '') return false;
+  // Structured cloning keeps sparse arrays. Array.every skips their holes.
+  for (let i = 0; i < values.length; i++) {
+    if (!Object.hasOwn(values, i) || typeof values[i] !== 'string') return false;
+  }
+  return true;
+}
+
 export function checkQueueCases(inputs, results) {
   if (inputs.length !== results.length) throw new Error('Incomplete generated queue execution');
   for (const [i, { sequence, position }] of inputs.entries()) {
@@ -240,8 +249,7 @@ export function checkQueueCases(inputs, results) {
     if (result?.position !== position || !Array.isArray(result.sequence) ||
         result.sequence.length !== sequence.length || sequence.some((op, j) => result.sequence[j] !== op) ||
         typeof result.accepted !== 'boolean' || (result.accepted && result.finding !== undefined) ||
-        !Array.isArray(result.publications) || result.publications[0] !== '' ||
-        !result.publications.every(value => typeof value === 'string') ||
+        !queuePublications(result.publications) ||
         !Number.isSafeInteger(result.observedCalculations) || result.observedCalculations < 0) {
       throw new Error('Invalid generated queue execution at index ' + i);
     }
