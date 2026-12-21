@@ -171,7 +171,9 @@ Prose-only.
 1. `ClientConsts` gives `SNP!SurplusConsts`.
 2. The historical derivation used `SafetyAlways` from LLP 0155 B13 for `SNP!Spec => []SNP!ProvedLaws`.
 3. `ClientRefines` of B2 gives `CSpec => SN!Spec`.
-4. `SN!Spec = SNP!Spec` by the definitions of both instances.
+4. The two instances have equivalent specifications by definition.
+   In the current source, `SN!Spec <=> SNP!Spec` expresses the equivalence
+   at temporal level. Value equality does not admit temporal arguments.
 
 An earlier record said that the prover port does not import a theorem
 through an `INSTANCE` with substitution. The cause was the missing

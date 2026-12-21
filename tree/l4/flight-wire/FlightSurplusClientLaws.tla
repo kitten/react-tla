@@ -13,7 +13,7 @@ THEOREM ClientLaws == ASSUME ClientConsts PROVE CSpec => []SNP!ProvedLaws
 <1>2 SNP!Spec => []SNP!ProvedLaws BY <1>1, SNP!SafetyAlways
 <1>3 CSpec => SN!Spec BY ClientRefines
 \* SN and SNP name the same module text under the same substitution.
-<1>4 SN!Spec = SNP!Spec
+<1>4 SN!Spec <=> SNP!Spec
   BY DEF SN!vars, SNP!vars, SN!None, SNP!None, SN!Term, SNP!Term, SN!Undef, SNP!Undef,
          SN!Item, SNP!Item, SN!UChunk, SNP!UChunk, SN!Min, SNP!Min, SN!Max, SNP!Max,
          SN!Expected, SNP!Expected, SN!Reads, SNP!Reads, SN!IsText, SNP!IsText,
