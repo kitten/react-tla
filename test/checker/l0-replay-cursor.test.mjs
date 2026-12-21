@@ -51,3 +51,25 @@ test('strict window cannot finish before checking its pending store update', () 
   expect(run.status).toBe(1);
   expect(run.stderr).toContain('Accepted is violated');
 });
+
+test.each([
+  ['fragment', 'observeFragment', 'stable', 'transparent'],
+  ['memoization', 'observeMemoization', 'empty', 'same'],
+])('%s checks which case produced an otherwise identical result', (area, observer, expected, substitute) => {
+  const run = runAltered(area + '/conformance', 'Probe(${JSON.stringify(name)})',
+    'Probe(${JSON.stringify(name === "' + expected + '" ? "' + substitute + '" : name)})',
+    'await ' + observer + '(' + host + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Invalid one-step replay for ' + expected);
+});
+
+test.each([
+  ['children-traversal', 'observeChildren', 'selected'],
+  ['children-traversal', 'observeChildren', 'chosen'],
+  ['element-record', 'observeElementRecord', 'observed'],
+])('%s %s cannot accept before selecting a case via %s', (area, observer, field) => {
+  const run = runAltered(area + '/conformance', 'NeverAccepted == ' + field + ' = "none"',
+    'NeverAccepted == ' + field + ' # "none"', 'await ' + observer + '(' + host + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Invalid one-step replay');
+});

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {namedProbeAccepted} from '../../../kit/replay-validation.mjs';
 import {readFileSync} from 'node:fs';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
 import {check} from '../../../src/models/engine/model-check.mjs';
@@ -36,9 +37,7 @@ NeverAccepted == selected = "none"
     config: 'SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 Inputs = {}\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
     loadModule: module => modules[module],
   });
-  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') return true;
-  assert.equal(result.status, 'success', result.failure?.message);
-  return false;
+  return namedProbeAccepted(result, 'selected', name);
 }
 
 export async function observeChildren(variant) {
@@ -111,9 +110,7 @@ NeverAccepted == chosen = "none"
     config: 'SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 Cases = {}\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
     loadModule: name => name === 'ChildrenMapping' ? read(name) : modules[name],
   });
-  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') return true;
-  assert.equal(result.status, 'success', result.failure?.message);
-  return false;
+  return namedProbeAccepted(result, 'chosen', name);
 }
 
 async function observeMapping(react) {

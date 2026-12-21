@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {namedProbeAccepted} from '../../../kit/replay-validation.mjs';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
@@ -25,9 +26,7 @@ NeverAccepted == observed = "none"
     config: 'SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 Cases = {}\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
     loadModule: name => name === 'ElementRecord' ? tla : undefined,
   });
-  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') return true;
-  assert.equal(result.status, 'success', result.failure?.message);
-  return false;
+  return namedProbeAccepted(result, 'observed', name);
 }
 
 export async function observeElementRecord({source, mode}) {

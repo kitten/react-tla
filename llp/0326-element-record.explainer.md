@@ -123,6 +123,8 @@ It checks the singleton array directly and the spread-key warning
 in development, and requires that warning to be absent in production.
 Flipping any brand, enumerable-key or array-shape observation
 disables the replay transition.
+The witness must also move from the unselected state to the requested
+record name in one step.
 
 R-147's historical main run uses the evidence revision in
 [LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion).

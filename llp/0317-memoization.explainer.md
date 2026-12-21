@@ -135,6 +135,8 @@ identity, computation count, and the memoized component render count
 in a separate root. Each inverted model decision disables the replay
 transition. The work case observes the render over the combined
 dispatch and root update window, with no separate work-lane trace.
+The witness must select the requested profile in one step. For example,
+equal dependencies and empty dependencies can give identical decisions.
 
 R-136's historical main run uses the archive and matching React
 build named in [LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion).

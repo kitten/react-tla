@@ -113,6 +113,8 @@ and return identity. Visit paths and non-element output paths are
 model fields without runtime observations. `toArray` uses the same
 source traversal as identity mapping. A dropped nested element path
 segment disables the replay transition.
+Both traversal and mapping must move in one step from the unselected
+state to the requested input name.
 
 <!-- Ruling records -->
 

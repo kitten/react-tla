@@ -73,6 +73,8 @@ premise because each has one entry. The equal descriptions in
 in `nested`, `keyed` and `refed` receive a fresh token. These are
 outer lifetime checks. The runtime replay separately observes the
 descendant's state token.
+Its one-step witness must select the requested pair. The token alone
+cannot distinguish stable keyed children from a transparent wrapper.
 
 ## Rulings
 

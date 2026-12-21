@@ -29,6 +29,19 @@ export function checkTraceCursor(result, { rows, start = 1, cursor = 'cursor', h
   }
 }
 
+// Different probes can make the same observation. The one-step witness must
+// select the requested case from the unselected initial state.
+export function namedProbeAccepted(result, field, name) {
+  if (result.status === 'success') return false;
+  const trace = result.violation?.trace;
+  if (result.status !== 'invariant-violation' || result.violation?.name !== 'NeverAccepted' ||
+      !Array.isArray(trace) || trace.length !== 2 || trace[0]?.state?.[field] !== 'none' ||
+      name === 'none' || trace[1]?.state?.[field] !== name) {
+    throw new Error(result.failure?.message ?? 'Invalid one-step replay for ' + name);
+  }
+  return true;
+}
+
 export function finalReplayCounts(output) {
   const last = [...output.matchAll(replayCountsPattern)].at(-1);
   if (!last || last[3] !== '0') return null;
