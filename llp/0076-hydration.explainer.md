@@ -103,7 +103,9 @@ window and boundary completion follows reset. A successful reset records
 the traversed boundary as committed and no longer dehydrated. Later resets,
 including empty commits, preserve that commitment. The marker cannot be
 entered again, even while its separate completion callback is pending.
-Recovery clears the failing range during mutation. Clearing a boundary preserves
+Recovery clears the failing range during mutation. The clear operation
+must match the marker kind and use the container variant for a boundary
+directly inside the fixture container. Clearing a boundary preserves
 identities outside it. The observed call result, binding presence and retained identities must match the model.
 TLA tree/l3/dom/TraceDOMHydration.tla#NeverAccepted
 
@@ -229,8 +231,9 @@ inventing a delivery when settling without a selection. The replay self-test rej
 and `hydration-replay-publishes-stale-frame`. In both modes it also rejects
 deleting a section, text, footer or head binding from the container
 attempt, omitting the blocked attempt or delaying its reset until after
-the checkpoint, deleting the second
-boundary's child traversal, deleting container or
+the checkpoint, clearing a Suspense boundary as Activity or using an
+element clear for a container child, deleting the second boundary's
+child traversal, deleting container or
 boundary completion, re-entering the first selective boundary immediately
 after reset and before completion, replaying its full attempt after an
 intervening empty commit, moving boundary completion after delivery, and

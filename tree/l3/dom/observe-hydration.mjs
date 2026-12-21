@@ -77,7 +77,8 @@ const bound = node => Object.getOwnPropertyNames(node).some(key => key.startsWit
 if (main) globalThis.__rtlaObserveDOMHydration = (op, [a,b,c,d], result) => {
   const query = op.startsWith('get') || op.startsWith('can');
   const binding = op.startsWith('hydrate');
-  const clear = op.startsWith('clear') && op.endsWith('BoundaryFromContainer');
+  const clear = op.startsWith('clear') && op.includes('Boundary');
+  if (clear && op.endsWith('FromContainer')) assert.equal(a,container);
   calls.push({
     op, a: clear ? identify(b) : identify(typeof a === 'string' ? (op.startsWith('getFirst') ? b : null) : a),
     arg: typeof a === 'string' ? a : typeof b === 'string' ? b : '',

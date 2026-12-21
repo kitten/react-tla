@@ -45,6 +45,12 @@ async function rejectHost(name, fixture, observation) {
 for (const mode of ['development','production']) {
   const variant = {...development,mode};
   const observed = mode === 'development' ? selective : await observeHydration(variant,'selective');
+  const recovered = mode === 'development' ? recovery : await observeHydration(variant,'boundary');
+  for (const op of ['clearActivityBoundaryFromContainer','clearSuspenseBoundary']) {
+    const wrongClear = structuredClone(recovered);
+    wrongClear.calls.find(a => a.op === 'clearSuspenseBoundaryFromContainer').op = op;
+    await rejectHost('hydration-invalid-clear ' + op + ' ' + mode,'boundary',wrongClear);
+  }
   const blocked = observed.calls.findIndex(a => a.op === 'snapshot' && a.arg === 'blocked');
   const interrupted = observed.calls.findLastIndex((a,i) =>
     i < blocked && a.op === 'getFirstHydratableChildWithinSuspenseInstance' && a.a === 'n2');

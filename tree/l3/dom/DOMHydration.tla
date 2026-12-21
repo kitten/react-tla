@@ -173,6 +173,8 @@ Step(tree,s,a,t) ==
           /\ t = [s EXCEPT !.live = {"root"}, !.claims = {}, !.bound = {}, !.cleared = @ \cup {"root"}]
        [] a.op \in ClearOps ->
           writing /\ s.mismatch /\ exists /\ k = s.attempt.target /\ ending > 0
+          /\ (n.text = "&") = (a.op \in {"clearActivityBoundary","clearActivityBoundaryFromContainer"})
+          /\ (n.parent = "root") = (a.op \in {"clearActivityBoundaryFromContainer","clearSuspenseBoundaryFromContainer"})
           /\ LET removed == {tree[i].id : i \in Index(tree,k)..ending}
              IN t = [s EXCEPT !.live = @ \ removed, !.claims = @ \ removed, !.bound = @ \ removed,
                               !.cleared = @ \cup {k}]
