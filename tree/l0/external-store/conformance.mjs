@@ -1,4 +1,4 @@
-import { checkStoreInputs, storeViews } from './observations.mjs';
+import { checkStoreInputs, checkStoreReview, storeViews } from './observations.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -124,7 +124,11 @@ function project(fixture, trace, grey) {
   if (grey) {
     same({ checks, reviews, samples, sync }, internal, 'Pinned internal store checks or sync requests differed');
     // Review can stop at the first mismatch. Every comparison it did make is reported.
-    if (reviews > 0) review(samples, fixture.id === 'validate-new-readers');
+    if (reviews > 0) {
+      const retry = fixture.id === 'validate-new-readers';
+      checkStoreReview(trace, views, retry);
+      review(samples, retry);
+    }
   } else {
     assert.ok(!trace.some(v => v.event.startsWith('react:')), 'Release must use only public observations');
   }

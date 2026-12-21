@@ -9,11 +9,27 @@ export function storeViews(trace) {
   });
 }
 
+// Each reviewed fixture has one yielding candidate. A failed first mount
+// retries both readers, while a passing review admits the final publication.
+export function checkStoreReview(trace, views, retry) {
+  const reads = views.filter(e => e.op === 'read');
+  const candidate = retry ? reads[1] : reads.at(-1);
+  const next = views[views.indexOf(candidate) + 1];
+  const evidence = trace.filter(e => e.event === 'react:store-consistency' ||
+    e.event === 'react:store-consistency-sample');
+  assert.equal(evidence[0]?.event, 'react:store-consistency', 'Missing store review before comparisons');
+  assert.ok(candidate?.reader === 1 && candidate.step === 'flush' && next?.step === 'flush' &&
+    (retry ? next.op === 'read' && next.reader === 0 : next.op === 'publish') &&
+    candidate.seq < evidence[0].seq && evidence.at(-1).seq < next.seq,
+    'Store review must follow the candidate and precede retry or publication');
+}
+
 export function checkStoreInputs(inputs, views) {
   const writeInputs = ['notify', 'bump', 'silent', 'mount-gap'];
   let cursor = 0, version = 0;
   let reads = [];
   let mounted = false;
+  const listeners = new Map();
   const subscribe = ['subscribe', 'subscribe'];
   const unsubscribe = ['unsubscribe', 'unsubscribe'];
   for (const input of inputs) {
@@ -26,7 +42,7 @@ export function checkStoreInputs(inputs, views) {
       if (wrote && event.op === 'write') break;
       cursor++;
       if (handoff.length) assert.equal(event.op, handoff.shift(), 'Incorrect store subscription handoff');
-      else if (event.op === 'subscribe' || event.op === 'unsubscribe') {
+      else if (event.op === 'subscribe' || event.op === 'unsubscribe' || event.op === 'notify') {
         throw new Error('Store subscription outside a publication handoff');
       }
       switch (event.op) {
@@ -34,6 +50,7 @@ export function checkStoreInputs(inputs, views) {
           assert.ok(writeInputs.includes(input));
           if (input !== 'notify') version++;
           assert.equal(event.notify, Number(input !== 'silent'));
+          if (event.notify) handoff.push(...Array(listeners.size).fill('notify'));
           wrote = true;
           break;
         case 'read':
@@ -59,10 +76,17 @@ export function checkStoreInputs(inputs, views) {
           reads = [];
           break;
         case 'notify':
-          assert.ok(wrote, 'Store listener notified before the write');
+          assert.ok(wrote && listeners.has(event.reader) && listeners.get(event.reader) === event.key,
+            'Store notification must target a live listener');
           break;
         case 'subscribe':
+          assert.ok(!listeners.has(event.reader), 'Duplicate store subscription');
+          listeners.set(event.reader, event.key);
+          continue;
         case 'unsubscribe':
+          assert.ok(listeners.has(event.reader) && listeners.get(event.reader) === event.key,
+            'Missing store subscription');
+          listeners.delete(event.reader);
           continue;
         default: throw new Error(`Unknown store observation: ${event.op}`);
       }

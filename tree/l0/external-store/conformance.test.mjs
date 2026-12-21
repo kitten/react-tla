@@ -1,7 +1,39 @@
 import { expect, test } from 'vitest';
 import { run } from '../../../kit/replay/run.mjs';
-import { checkStoreInputs, storeViews } from './observations.mjs';
+import { checkStoreInputs, checkStoreReview, storeViews } from './observations.mjs';
 import { checkObservations } from './conformance.mjs';
+
+for (const hostMode of ['mutation', 'persistence']) {
+  test(`store delivery precedes the work it triggered on ${hostMode}`, async () => {
+    const inputs = ['mount', 'bump', 'replace', 'bump', 'unmount', 'bump'];
+    const { trace } = await run({ source: 'release', mode: 'production', hostMode,
+      leaf: 'external-store', fixture: { steps: inputs.map(op => ({ op })) } });
+    const views = storeViews(trace);
+    checkStoreInputs(inputs, views);
+    const index = views.findIndex(e => e.op === 'notify');
+    const late = views.toSpliced(index, 2);
+    late.splice(index + 3, 0, ...views.slice(index, index + 2));
+    expect(() => checkStoreInputs(inputs, late)).toThrow('subscription');
+  });
+
+  test(`store review precedes retry or publication on ${hostMode}`, async () => {
+    for (const inputs of [['slice', 'silent', 'flush'], ['mount', 'slice', 'silent', 'flush'],
+      ['mount', 'slice', 'bump', 'flush']]) {
+      const { trace } = await run({ source: 'main', mode: 'production', hostMode,
+        leaf: 'external-store', fixture: { steps: inputs.map(op => ({ op })) } });
+      const check = events => checkStoreReview(events, storeViews(events), inputs[0] === 'slice');
+      check(trace);
+      const index = trace.findIndex(e => e.event === 'react:store-consistency');
+      const length = inputs.includes('silent') ? 2 : 1;
+      const review = trace.slice(index, index + length);
+      const rest = trace.toSpliced(index, length);
+      for (const wrong of [[...review, ...rest], [...rest, ...review],
+        ...(length === 2 ? [trace.toSpliced(index, length, ...review.toReversed())] : [])]) {
+        expect(() => check(wrong.map((event, seq) => ({ ...event, seq })))).toThrow(/review/);
+      }
+    }
+  });
+}
 
 test('imported review accepts a caller-sized sample set outside the standalone alphabet', () => {
   const samples = [

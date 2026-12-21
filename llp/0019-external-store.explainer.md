@@ -303,7 +303,10 @@ records review entry, compared samples, listener and refresh inputs, and sync
 requests. Release evidence uses only reader, subscription and host
 observations. The kit checks the input labels in order. A bump or
 silent write increments the version, unchanged notification preserves
-it, and a layout gap writes before subscription. Both readers install
+it, and a layout gap writes before subscription. A notifying write
+delivers to the installed listeners in order before the next reader
+or publication. A pinned review and its comparisons follow the second
+candidate read and precede the retry or the admitted publication. Both readers install
 their listeners after the first publication. The replacement and unmount
 publications each precede cleanup of both old listeners, with replacement
 installing the new pair after both cleanups. A slice stops at reader

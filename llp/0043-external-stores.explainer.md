@@ -98,7 +98,8 @@ the composition. Check listener observations in order. Use the same
 including one observed write for each consecutive bump. Unobserved
 work-loop steps are witnesses, not release observations. The pinned
 runs also check render and commit lanes, sync scheduling, root pending
-lanes and the first-mount mismatch before the retry. The sentinel must
+lanes and the review between the candidate's second read and the
+first-mount retry or the accepted publication. The sentinel must
 be reached after consuming the entire trace with zero explorer budgets.
 
 TLA tree/l1/external-stores/TraceExternalStores.tla#NeverAccepted

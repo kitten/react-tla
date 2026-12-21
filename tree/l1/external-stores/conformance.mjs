@@ -1,4 +1,4 @@
-import { checkStoreInputs, storeViews } from '../../l0/external-store/observations.mjs';
+import { checkStoreInputs, checkStoreReview, storeViews } from '../../l0/external-store/observations.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -117,11 +117,7 @@ function greyEvidence(fixture, trace, views) {
   assert.equal(syncRequests, fixture.scheduled);
   assert.equal(reviews.length, fixture.reviews);
   assert.deepEqual(samples.map(e => [e.before, e.current]), fixture.samples);
-  if (samples.length) {
-    const [, resumed, retried] = views.filter(e => e.op === 'read');
-    assert.ok(resumed.seq < reviews[0].seq && reviews[0].seq < samples[0].seq &&
-      samples[0].seq < retried.seq, 'failed review must precede the retry');
-  }
+  if (reviews.length) checkStoreReview(trace, views, fixture.id === 'first-mount-review');
   return { work, syncRequests, reviews: reviews.length, samples: fixture.samples };
 }
 
