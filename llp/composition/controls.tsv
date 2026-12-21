@@ -19,6 +19,7 @@ l2/composition-attempt/composition-attempt.mutants.mjs:attempt-skips-equal-dispa
 l2/composition-attempt/composition-attempt.mutants.mjs:attempt-start-erases-unwound-visits	l2/composition-attempt/CompositionAttempt.alt.cfg	JournalKeepsVisits
 l2/composition-attempt/composition-attempt.mutants.mjs:attempt-unwind-erases-discarded-visits	l2/composition-attempt/CompositionAttempt.cfg	JournalKeepsVisits
 l2/composition-attempt/composition-attempt.mutants.mjs:attempt-unwind-writes-host	l2/composition-attempt/CompositionAttempt.cfg	OnlyCompletedTicket
+l2/composition-attempt/composition-replay.mutants.mjs:replay-copies-a-single-sample	l2/composition-attempt/CompositionReplay.cfg	ReplayFramesRoot
 l2/composition-attempt/composition-replay.mutants.mjs:replay-drops-gap-write	l2/composition-attempt/CompositionReplay.cfg	MountWindow
 l2/composition-attempt/composition-replay.mutants.mjs:replay-forgets-seen-service	l2/composition-attempt/CompositionReplay.alt.cfg	SeenPublishes
 l2/composition-attempt/composition-replay.mutants.mjs:replay-hides-passive-window	l2/composition-attempt/CompositionReplay.alt.cfg	MountWindow
@@ -26,10 +27,14 @@ l2/composition-attempt/composition-replay.mutants.mjs:replay-incoherent-mount-st
 l2/composition-attempt/composition-replay.mutants.mjs:replay-inserts-ordinary-passive-cleanup	l2/composition-attempt/CompositionReplay.alt.cfg	OrdinaryCallbacks
 l2/composition-attempt/composition-replay.mutants.mjs:replay-layout-cleanup-follows-ref-cleanup	l2/composition-attempt/CompositionReplay.cfg	RefEffectOrder
 l2/composition-attempt/composition-replay.mutants.mjs:replay-logs-effects-as-root-callbacks	l2/composition-attempt/CompositionReplay.cfg	ReplayFramesRoot
+l2/composition-attempt/composition-replay.mutants.mjs:replay-misses-initial-subscription	l2/composition-attempt/CompositionReplay.cfg	ReplayFramesRoot
+l2/composition-attempt/composition-replay.mutants.mjs:replay-misses-passive-reader-paint	l2/composition-attempt/CompositionReplay.alt.cfg	ReplayFramesRoot
 l2/composition-attempt/composition-replay.mutants.mjs:replay-omits-ordinary-layout-setup	l2/composition-attempt/CompositionReplay.cfg	OrdinaryCallbacks
 l2/composition-attempt/composition-replay.mutants.mjs:replay-passive-reader-invents-refresh	l2/composition-attempt/CompositionReplay.alt.cfg	StrictRoot
 l2/composition-attempt/composition-replay.mutants.mjs:replay-publishes-stale-pair	l2/composition-attempt/CompositionReplay.cfg	StrictRoot
+l2/composition-attempt/composition-replay.mutants.mjs:replay-queues-during-reconnect	l2/composition-attempt/CompositionReplay.cfg	ReplayFramesRoot
 l2/composition-attempt/composition-replay.mutants.mjs:replay-ref-stays-attached	l2/composition-attempt/CompositionReplay.cfg	RefReplay
+l2/composition-attempt/composition-replay.mutants.mjs:replay-replaces-a-recorded-slot	l2/composition-attempt/CompositionReplay.cfg	ReplayFramesRoot
 l2/composition-boundary/boundary-action-route.mutants.mjs:Action rejection enters search with a fabricated render read	l2/composition-boundary/BoundaryActionRoute.cfg	ReadBeforeSearch
 l2/composition-boundary/boundary-action-route.mutants.mjs:a canceled successor throws its own id instead of the shared rejection	l2/composition-boundary/BoundaryActionRoute.cfg	ReadBeforeSearch
 l2/composition-boundary/boundary-action-route.mutants.mjs:a render reads a fulfilled predecessor as if it had rejected	l2/composition-boundary/BoundaryActionRoute.cfg	ReadBeforeSearch
@@ -218,16 +223,25 @@ l2/composition-queue/queueComposition.mutants.mjs:admit a sync call after seal	l
 l2/composition-queue/queueComposition.mutants.mjs:begin with an unrelated fold	l2/composition-queue/QueueComposition.cfg	BatchPayload
 l2/composition-queue/queueComposition.mutants.mjs:block layout	l2/composition-queue/QueueComposition.cfg	CanFinish
 l2/composition-queue/queueComposition.mutants.mjs:drop the prior receipt from the rebase word	l2/composition-queue/QueueComposition.alt.cfg	MutationReceipt
+l2/composition-queue/queueComposition.mutants.mjs:erase the requested passive debt	l2/composition-queue/QueueComposition.cfg	MutationReceipt
 l2/composition-queue/queueComposition.mutants.mjs:force host yield before the first unit	l2/composition-queue/QueueComposition.alt.cfg	CanFinish
 l2/composition-queue/queueComposition.mutants.mjs:give the second Action the wrong predecessor	l2/composition-queue/QueueComposition.alt.cfg	SearchBinding
+l2/composition-queue/queueComposition.mutants.mjs:identify each batch by the word length	l2/composition-queue/QueueComposition.alt.cfg	BatchPayload
 l2/composition-queue/queueComposition.mutants.mjs:leak a rejected result into the preview frame	l2/composition-queue/QueueComposition.cfg	SearchBinding
 l2/composition-queue/queueComposition.mutants.mjs:leave clock service unfair	l2/composition-queue/QueueComposition.cfg	PilotProgress
 l2/composition-queue/queueComposition.mutants.mjs:leave host service unfair	l2/composition-queue/QueueComposition.cfg	PilotProgress
 l2/composition-queue/queueComposition.mutants.mjs:leave network service unfair	l2/composition-queue/QueueComposition.cfg	PilotProgress
+l2/composition-queue/queueComposition.mutants.mjs:leave the batch layout ledger empty	l2/composition-queue/QueueComposition.cfg	BatchPayload
 l2/composition-queue/queueComposition.mutants.mjs:link deferred work to sync	l2/composition-queue/QueueComposition.alt.cfg	QueueProjection
+l2/composition-queue/queueComposition.mutants.mjs:log both ledgers at the wrong slot	l2/composition-queue/QueueComposition.alt.cfg	BatchPayload
+l2/composition-queue/queueComposition.mutants.mjs:lose the second mutation cleanup	l2/composition-queue/QueueComposition.cfg	BatchPayload
+l2/composition-queue/queueComposition.mutants.mjs:omit passive cleanup on the retained chain	l2/composition-queue/QueueComposition.alt.cfg	BatchPayload
 l2/composition-queue/queueComposition.mutants.mjs:publish the previous root receipt	l2/composition-queue/QueueComposition.cfg	RootReceipts
+l2/composition-queue/queueComposition.mutants.mjs:replace the queue fold in every batch frame	l2/composition-queue/QueueComposition.cfg	BatchPayload
+l2/composition-queue/queueComposition.mutants.mjs:replace the request context and its producer oracle	l2/composition-queue/QueueComposition.cfg	RootReceipts
 l2/composition-queue/queueComposition.mutants.mjs:reverse the reducer fold	l2/composition-queue/QueueComposition.alt.cfg	ReducerValue
 l2/composition-queue/queueComposition.mutants.mjs:shrink the captured cut	l2/composition-queue/QueueComposition.cfg	ReservationCut
+l2/composition-queue/queueComposition.mutants.mjs:substitute a coherent but unrelated store pair	l2/composition-queue/QueueComposition.cfg	RootReceipts
 l2/composition-queue/queueComposition.mutants.mjs:use the canceled ticket at mutation	l2/composition-queue/QueueComposition.cfg	MutationReceipt
 l2/composition-queue/queueComposition.mutants.mjs:walk in a different class	l2/composition-queue/QueueComposition.cfg	RenderBinding
 l2/composition-queue/queueComposition.mutants.mjs:withhold host yield until after the first unit	l2/composition-queue/QueueComposition.cfg	CanFinish
