@@ -103,7 +103,8 @@ function clientCapture() {
   const fruit = { kind: 'escaped', slot: 0, value: '$🍐', ref: 0 };
   const item = { kind: 'model', slot: 1, value: 'child', ref: 0 };
   const error = { kind: 'error', slot: 1, value: 'fixture-error', ref: 0 };
-  const observe = (kind, row, slot = 0) => ({ kind, slot, row, results: [{}, {}] });
+  const waiting = () => ({ kind: 'waiting', value: '', ref: 0 });
+  const observe = (kind, row, slot = 0) => ({ kind, slot, row, results: [waiting(), waiting()] });
   const split = row => ['prefix', 'continue', 'continue', 'last'].map(kind =>
     observe(kind, kind === 'continue' ? undefined : row));
   const read = observe('read');
@@ -125,6 +126,10 @@ test('client replay requires each named read program before erasing binary prefi
   const check = fixtures => checkClientCapture(fixtures, 'release', 'production');
   check(clientCapture());
   for (const change of [
+    rows => { rows[0].word[1].results[0] = { kind: 'fulfilled', value: '$🍐', ref: 0 }; },
+    rows => { rows[2].word[3].results[0] = { kind: 'fulfilled', value: '', ref: 1 }; },
+    rows => { rows[0].word[4].results[0].value = 'ESCAPED'; },
+    rows => { rows[0].word[4].results[0].ref = '0'; },
     rows => rows[6].word.pop(),
     rows => { rows[4].word = rows[3].word; },
     rows => rows[2].word.splice(2, 1),

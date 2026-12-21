@@ -102,8 +102,16 @@ export function checkClientCapture(fixtures, target, mode) {
     assert.equal(fixture.mode, mode);
     assert.deepEqual(word.map(s => [s.kind, s.slot, s.row]), clientPrograms.get(name), name);
     if (target === 'pin') assert.equal(initialStages.length, 2, name);
-    for (const checkpoint of word) {
+    for (const [index, checkpoint] of word.entries()) {
       assert.equal(checkpoint.results.length, 2, name);
+      for (const result of checkpoint.results) {
+        assert(result.ref === 0 || result.ref === 1, name);
+        assert(['', '$🍐', 'child', 'fixture-error'].includes(result.value), name);
+      }
+      // The public replay drops these steps, including in both release builds.
+      if (checkpoint.kind === 'prefix' || checkpoint.kind === 'continue') {
+        assert.deepEqual(checkpoint.results, word[index - 1].results, name);
+      }
       if (target === 'pin') assert.equal(checkpoint.stages.length, 2, name);
     }
   }

@@ -97,6 +97,10 @@ fragments for public replay, the launcher checks all seven fixture
 programs, including row identities, rejection and missing-child cases,
 each binary split, each read before or after end, and both observation
 slots. A late read cannot disappear consistently across all builds.
+Before removing binary fragments the launcher requires both results
+to stay unchanged at each prefix and continuation, including on release.
+It checks numeric references and raw result strings before encoding so
+the literal text `ESCAPED` cannot impersonate the escaped Unicode value.
 
 TLA tree/l4/flight-client/TraceFlightClient.tla#Replay
 
