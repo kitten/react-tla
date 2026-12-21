@@ -301,6 +301,41 @@ describe('library replay helper', () => {
     });
   });
 
+  test('the cursor witness cannot switch imported modules or drop a replay check', () => {
+    const dir = makeTempDir('rtla-profile-');
+    const config = join(dir, 'Counter.cfg');
+    writeFileSync(config, 'SPECIFICATION TraceSpec\nCONSTANT Word <- Witness\nINVARIANT Bound\nCHECK_DEADLOCK FALSE\n');
+    const setCursor = expression => writeFileSync(join(dir, 'Counter.tla'), [
+      '---- MODULE Counter ----',
+      'EXTENDS Naturals, Sequences',
+      'CONSTANT Word',
+      'VARIABLES cursor, position',
+      'Init == cursor = 0 /\\ position = 0',
+      "Next == position < Len(Word) /\\ position' = position + 1 /\\ cursor' = " + expression,
+      'TraceSpec == Init /\\ [][Next]_<<cursor, position>>',
+      'Bound == cursor <= Len(Word)',
+      '====',
+    ].join('\n'));
+    const options = {model: 'Counter', config, rows: [{kind: 'frame'}, {kind: 'drained'}], libraries: [dir]};
+    setCursor('cursor + 1');
+    expect(replaySelector(options).accepted).toBe(true);
+    for (const change of ['dependency', 'config']) {
+      setCursor(change === 'dependency' ? '0' : 'cursor + 1');
+      const statuses = [];
+      const replay = replaySelector({...options, checkModule(...args) {
+        if (statuses.length) {
+          if (change === 'dependency') setCursor('cursor + 1');
+          else writeFileSync(args[1], readFileSync(args[1], 'utf8').replace('INVARIANT Bound', ''));
+        }
+        const run = checkModule(...args);
+        statuses.push(run.status);
+        return run;
+      }});
+      expect(statuses).toEqual([0, 12]);
+      expect(replay).toMatchObject({accepted: false, reason: expect.stringContaining('staged replay profile')});
+    }
+  });
+
   test('the router fixture must reach its drain and retain the configured replay check', () => {
     const screen = {view: 'content', route: 1, value: 11, pending: false};
     const rows = [{kind: 'frame', screen}, {kind: 'drained', screen}];

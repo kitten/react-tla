@@ -117,6 +117,14 @@ export function checkedSelection(run) {
   return files && new Map(Object.entries(files.properties));
 }
 
+// A library or word replay knows exactly which wrapper and config it
+// staged. An original checker invocation must have run those bytes.
+export function checkedReplayStage(run, model, source, config) {
+  const files = runs.get(run);
+  return !invalidEvidence(run) && (!files || (files.model === model &&
+    files.sources[model + '.tla'] === hash(source) && files.config === hash(config)));
+}
+
 export function pristineWitness(pristine, witness, property) {
   const base = runs.get(pristine);
   const other = runs.get(witness);

@@ -679,7 +679,11 @@ remain open.
    `ReplayRouter` respectively. The helper checks that the model receives
    the supplied word. A second run under the same configuration must
    refute `LibraryReplayPending` with a path from `cursor = 0` through
-   every row to the terminal drain. Keep this `acceptance` diagnostic
+   every row to the terminal drain. For recorded invocations the helper
+   verifies both staged wrappers and configurations, including the added
+   cursor invariant, and requires identical imported sources. Changing a
+   helper between runs cannot establish consumption in the first model.
+   Keep this `acceptance` diagnostic
    with the result. An exploration budget or unrelated state count does
    not show that any observation was consumed.
 

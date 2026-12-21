@@ -1,5 +1,5 @@
 import {readConfig} from '../src/checker/parse-config.mjs';
-import {invalidEvidence, rememberReplay} from '../src/checker/evidence.mjs';
+import {checkedReplayStage, invalidEvidence, pristineWitness, rememberReplay} from '../src/checker/evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -506,7 +506,7 @@ export function replayLibraryTrace({
   return withScratch(prefix, scratch => {
     const file = join(scratch, 'LibraryReplay.tla');
     const cfg = join(scratch, 'LibraryReplay.cfg');
-    writeFileSync(file, [
+    const source = [
       '---- MODULE LibraryReplay ----',
       `EXTENDS ${model}`,
       `${witnessName} == ${witnessSource}`,
@@ -514,7 +514,8 @@ export function replayLibraryTrace({
       'LibraryReplayPending == cursor # ' + rows.length,
       '====',
       '',
-    ].join('\n'));
+    ].join('\n');
+    writeFileSync(file, source);
     const checkedConfig = configText + '\nINVARIANT LibraryReplayBound\n';
     writeFileSync(cfg, checkedConfig);
     const resolvedLibraries = typeof libraries === 'function' ? libraries(file) : libraries;
@@ -543,8 +544,14 @@ export function replayLibraryTrace({
     // A large search need not consume the supplied word. Ask for a
     // concrete path to its end under the same profile and bindings.
     const witnessConfig = join(scratch, 'LibraryReplayEnd.cfg');
-    writeFileSync(witnessConfig, checkedConfig + 'INVARIANT LibraryReplayPending\n');
+    const pendingConfig = checkedConfig + 'INVARIANT LibraryReplayPending\n';
+    writeFileSync(witnessConfig, pendingConfig);
     const acceptance = checkModule(file, witnessConfig, scratch, workers, resolvedLibraries);
+    if (!checkedReplayStage(run, 'LibraryReplay', source, checkedConfig) ||
+        !checkedReplayStage(acceptance, 'LibraryReplay', source, pendingConfig) ||
+        pristineWitness(run, acceptance, 'LibraryReplayPending') === false) {
+      return fail('Library cursor witness must use the staged replay profile', {...base, states});
+    }
     if (!loadCheckReport().completeLibraryAcceptance(acceptance, rows.length)) {
       return fail('Incomplete library replay cursor path', {...base, states});
     }
