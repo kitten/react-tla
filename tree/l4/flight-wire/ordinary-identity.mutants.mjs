@@ -1,5 +1,11 @@
 const file = 'FlightOrdinaryIdentity.tla';
 export default [
+  { name: 'ordinary-identity-hides-second-handle', file,
+    find: 'THEN RootSites ELSE {}', replace: 'THEN RootSites \\ {"p2"} ELSE {}',
+    property: 'RoleBinding' },
+  { name: 'ordinary-identity-erases-second-occurrence', file,
+    find: 'RootSites == {"p1", "p2",', replace: 'RootSites == {"p1",',
+    property: 'RoleBinding' },
   { name: 'ordinary-identity-ancillary-attaches-task', file,
     find: 'UNCHANGED <<task, attached, home, published, refs, content>>',
     replace: 'attached\' = IF Root \\in published /\\ "p" \\notin published THEN attached \\cup {"p"} ELSE attached\n  /\\ UNCHANGED <<task, home, published, refs, content>>',

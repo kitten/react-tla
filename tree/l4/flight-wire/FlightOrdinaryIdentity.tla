@@ -113,8 +113,20 @@ StableHomes ==
   /\ published \subseteq published'
   /\ attached \subseteq attached'
 
+\* The occurrence table is fixed by the author, independent of the
+\* decoder's root projection and its classification of visible roles.
+Authored == [p1 |-> "p", p2 |-> "p", q1 |-> "q", q2 |-> "q",
+             local1 |-> "local", local2 |-> "local", p |-> "shared", q |-> "shared"]
+
 \* @ref LLP 0112#b6 @invariant INV-ORDINARY-OPAQUE-BINDING
 RoleBinding ==
+  /\ Tasks = {"p", "q"} /\ published \subseteq Owners /\ attached \subseteq Tasks
+  /\ DOMAIN refs = DOMAIN Authored
+  /\ DOMAIN content = {"local1", "local2", "p", "q"} /\ PayloadSites = DOMAIN content
+  /\ \A s \in DOMAIN Authored:
+       /\ Role(s) = Authored[s]
+       /\ (s \in Visible) = (IF s \in Tasks THEN s \in published ELSE Root \in published)
+       /\ (refs[s] # Missing) = (s \in Visible)
   /\ Allocated \cap private = {}
   /\ Allocated \cup private = 1..(nextID - 1)
   /\ Cardinality(Allocated) = Cardinality({p \in Tasks : task[p] # 0})

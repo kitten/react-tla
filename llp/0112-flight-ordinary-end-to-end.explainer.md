@@ -267,7 +267,12 @@ TLA tree/l4/flight-wire/FlightOrdinaryIdentity.tla#OrdinaryEnabled
 
 Check equal contents independently of references, the two directions
 of the authored equality partition, and references at their declared
-roles. Splitting the shared result or merging it with a distinct
+roles. The authored table fixes both occurrences of each handle,
+both local occurrences and each task result independently of the
+decoder's visibility set. Every root site appears at root publication
+and each result site at its own publication. Omitting a repeated
+occurrence would otherwise reduce the partition being tested.
+Splitting the shared result or merging it with a distinct
 equal-content root child leaves the payload oracle satisfied but
 breaks the partition. Swapping two distinct handles at all their
 root sites preserves both contents and the partition but breaks
