@@ -4,6 +4,16 @@ const fault = (model, name, property, find, replace, alternate = false) => ({
 });
 
 export default [
+  fault('StoreCut', 'cut-stop-after-submit', 'StoreCutEnabled',
+    'step = "request" /\\ step\' = "read"', 'step = "request" /\\ step\' = "done"'),
+  fault('StoreCut', 'cut-stop-after-one', 'StoreCutEnabled',
+    'screen.id >= MaxCommits', 'TRUE'),
+  fault('StoreCut', 'cut-optional-early-exit', 'SampledAndReviewed',
+    'Service == Submit', 'Service == (step = "request" /\\ step\' = "done" /\\ UNCHANGED <<version, samples, review, requests, commit>>) \\/ Submit'),
+  fault('StoreCut', 'cut-drop-layout', 'RootSteps',
+    'LayoutLog == <<W!Event(2, 1, "layout-setup"), W!Event(1, 1, "layout-setup")>>', 'LayoutLog == <<>>'),
+  fault('StoreCut', 'cut-drop-passive', 'RootSteps',
+    'PassiveLog == <<W!Event(1, 1, "passive-setup")>>', 'PassiveLog == <<>>'),
   {
     name: "StoreReplay omits setup service",
     file: "StoreReplay.tla",

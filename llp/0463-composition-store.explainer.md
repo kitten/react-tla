@@ -295,8 +295,9 @@ The checked chain has two positions with no deletion, an empty
 mutation log, layout setup at position 2 then position 1, and passive
 setup at position 1, using one slot per position and a fixed passive
 debt. The caller supplies the complete log for that chain and
-schedule. W checks the callback order for the supplied log. The
-StoreCut property establishes the additional O rule on W's actual
+schedule. The root projection checks the two layout setups and the
+passive setup independently of the supplied logs. W checks the callback
+order for the supplied log. The StoreCut property establishes the additional O rule on W's actual
 screen transitions.
 
 TLA tree/l2/composition-store/StoreCut.tla#BatchOnMutation
@@ -336,9 +337,11 @@ no obligation to initiate a root publication. The finite StoreCut
 caller provides that service and its layout, passive and final paint
 turns under the premises above.
 
-Before the terminal step, the driver must offer an advancing service
-turn. Writes remain possible during sampling, review and sealing until
-the version bound. An unpainted screen in an idle or passive window
+StoreCut checks the successor of each prescribed service turn through
+both the fair action and the driver. Every actual step must also match
+that progression, a write or a paint. Completion requires exactly
+`MaxCommits` publications and a final matching paint. Writes remain
+possible during sampling, review and sealing until the version bound. An unpainted screen in an idle or passive window
 admits paint. Each check requires one successor that also satisfies
 `Next`. A fairness assumption on detached service previously allowed
 a one-state search after service was removed from the driver.

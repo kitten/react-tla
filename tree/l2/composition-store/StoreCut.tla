@@ -94,8 +94,21 @@ Service == Submit \/ Read \/ Review \/ Seal \/ Publish \/ Layout \/ Passive
 Next == Service \/ Write \/ Paint
 Spec == Init /\ [][Next]_vars /\ WF_vars(Service) /\ WF_vars(Paint)
 
+CutTurn ==
+  CASE step = "request" -> step' = "read" /\ requests' = <<RequestRow>>
+    [] step = "read" -> Len(samples') = Len(samples) + 1 /\
+                         step' = (IF samples = <<>> THEN "read" ELSE "review")
+    [] step = "review" -> step' = "seal"
+    [] step = "seal" -> step' = "mutation" /\ window' = "mutation"
+    [] step = "mutation" -> step' = "layout" /\ screen'.id = screen.id + 1
+    [] step = "layout" -> step' = "passive" /\ window' = "passive"
+    [] step = "passive" -> step' = (IF screen.id = MaxCommits THEN "done" ELSE "read")
+                           /\ window' = "idle" /\ samples' = <<>>
+    [] OTHER -> FALSE
+
 \* @ref LLP 0463#b3
 SampledAndReviewed == [][
+  /\ (Write \/ Paint \/ CutTurn)
   /\ (Len(samples') = Len(samples) + 1 =>
       /\ samples'[Len(samples')].registered
       /\ N!Reads(Token, samples'[Len(samples')].value))
@@ -114,8 +127,9 @@ PublicationFresh == [][
 RootSteps == [][
   CASE requests' # requests -> R!Request(RequestRow)
     [] screen' # screen -> R!Publication(Frame(screen'), <<>>)
-    [] window = "layout" /\ window' = "passive" -> R!Layout(LayoutLog, TRUE)
-    [] window = "passive" /\ window' = "idle" -> R!Passive(PassiveLog)
+    [] window = "layout" /\ window' = "passive" -> R!Layout(<<W!Event(2, 1, "layout-setup"),
+                      W!Event(1, 1, "layout-setup")>>, TRUE)
+    [] window = "passive" /\ window' = "idle" -> R!Passive(<<W!Event(1, 1, "passive-setup")>>)
     [] painted' # painted -> R!Paint
     [] OTHER -> UNCHANGED <<requests, Frame(screen), RootPhase, events, painted>>
 ]_vars
@@ -124,10 +138,10 @@ RootSteps == [][
 BatchOnMutation == [][O!Publish(screen') \/ UNCHANGED screen]_vars
 
 \* @ref LLP 0463#b6
-CutServiced == <>(step = "done" /\ painted = screen.id)
+CutServiced == <>(step = "done" /\ screen.id = MaxCommits /\ painted = screen.id)
 \* @ref LLP 0463#b6
 StoreCutEnabled ==
-  /\ (step # "done" => ENABLED (Service /\ Next /\ vars' # vars))
+  /\ (step # "done" => ENABLED (Service /\ Next /\ CutTurn))
   /\ (version < LastVersion /\ step \in {"seal", "read", "review"} =>
        ENABLED (Write /\ Next /\ version' = version + 1))
   /\ (window \in {"idle", "passive"} /\ painted < screen.id =>
