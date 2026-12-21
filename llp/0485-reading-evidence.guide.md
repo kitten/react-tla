@@ -59,6 +59,14 @@ inconsistent initial predicate can produce a no-error message with no
 states. Even a nonempty search needs independent witnesses for the
 behaviours claimed by each rule.
 
+For each selected baseline, `react-tla check` compares both generated
+and distinct state counts to the latest passing receipt for that exact
+configuration in ledger order. This detects a disconnected driver even
+when named actions remain enabled in isolation. A count change requires
+review of the affected inputs and transitions before recording new
+evidence. Equal counts alone cannot establish equal behaviours.
+Mutants use a separate verdict because they intentionally change the graph.
+
 Each tree mutant runs with just its target property selected. The first
 checker error must identify a violation of the expected kind, with exit
 12 for an invariant or 13 for an action or temporal property. The

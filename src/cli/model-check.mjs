@@ -12,12 +12,12 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { checkModuleAsync } from '../checker/checker.mjs';
+import { recordedSearches, searchVerdict } from '../reference/lookup/receipt.mjs';
 import { deep } from '../models/run/check-deep.mjs';
 import { compile, TypeScriptPeerError } from '../models/run/generate.mjs';
 import {
   detail,
   failureReport,
-  modelVerdict,
   mutantVerdict,
   pool,
   stateCounts,
@@ -279,6 +279,7 @@ try {
     // finishes; a failure is reported in full and the other checks go on.
     const models = prepared.filter(({ run }) => run);
     const running = mutants.filter(({ run }) => run);
+    const searches = recordedSearches(repoRoot);
     const cases = [
       ...models.map(model => ({
         kind: 'model',
@@ -293,7 +294,7 @@ try {
             model.libraries,
           ),
         ),
-        verdict: modelVerdict,
+        verdict: result => searchVerdict(result, searches.get(relative(repoRoot, model.cfg).replaceAll('\\', '/'))),
         pass: result => `PASS ${model.name}${took(result)}`,
       })),
       ...running.map(mutant => {
