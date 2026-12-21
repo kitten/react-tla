@@ -437,7 +437,7 @@ export async function runReport(args, { gate = false, repoRoot = root } = {}) {
   const nonReactAdapter = Boolean(adapter && expectedVersion !== undefined && expectedVersion !== release.react);
   const ignoreUnused = Boolean(adapter && (nonReactAdapter || projection === 'drained'));
   const { unexpected, unused } = await evaluateGate(checks, {
-    reports, variants, complete: gate ? scope === null : writeReports, ignoreUnused,
+    reports, variants, scheduled, complete: gate ? scope === null : writeReports, ignoreUnused,
   });
   const clean = unexpected.length === 0 && unused.length === 0;
   const drift = gate && !scheduled && !writeReports ? await reportDrift(reports, variants, scope) : null;

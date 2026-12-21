@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { loadLLPs } from '../../src/reference/verification/llps.mjs';
 import { isDeepStrictEqual } from 'node:util';
-import { alphabet, wordKey } from '../replay/explore.mjs';
+import { alphabet, bound, positionsFor, queueCoverage, repeatedPublicationFinding, seed, wordKey } from '../replay/explore.mjs';
 import { transitionPositions } from '../../harness/adapter/transition-counter.mjs';
 import {
   flightCitations, isCollectionAliasId, matchesCollectionAliasFailure,
@@ -26,7 +26,9 @@ const publications = values => Array.isArray(values) && values.length > 0 &&
 const observation = result => typeof result.accepted === 'boolean' &&
   publications(result.publications) && count(result.observedCalculations);
 
-function checkInventory(checks, { reports, variants, complete }, expected) {
+function checkInventory(checks, { reports, variants, complete, scheduled }, expected) {
+  const limit = scheduled ? 5 : bound;
+  const coverage = queueCoverage(limit);
   const active = new Set(variants.map(variantKey));
   if (!active.size || active.size !== variants.length || [...active].some(key => !validVariant.test(key)) ||
       typeof complete !== 'boolean' || !Array.isArray(expected) || reports.length !== expected.length) {
@@ -64,7 +66,9 @@ function checkInventory(checks, { reports, variants, complete }, expected) {
         const words = row.counterexamples.map(witnessKey);
         const { differential } = row;
         const differingWitnesses = row.counterexamples.filter(w => w.pinned !== undefined).length;
-        if (!count(row.matched) || !count(row.mismatches) || !count(row.observedCalculations) ||
+        if ((complete && (row.bound !== limit || row.seed !== seed || row.sourceTag !== 'DERIVED' ||
+              row.level !== 'MUST' || row.words !== coverage.words || row.runs !== coverage.runs)) ||
+            !count(row.matched) || !count(row.mismatches) || !count(row.observedCalculations) ||
             row.mismatches < words.length ||
             (row.source === 'release' && (!differential || differential.compared !== row.runs ||
               !count(differential.different) || differential.different < differingWitnesses ||
@@ -76,7 +80,8 @@ function checkInventory(checks, { reports, variants, complete }, expected) {
         }
         for (const witness of row.counterexamples) {
           const { replays } = witness;
-          if (!observation(witness) || witness.accepted ||
+          if (!observation(witness) || witness.accepted || witness.sequence.length > row.bound ||
+              ![...positionsFor(witness.sequence)].some(input => input.position === witness.position) ||
               ((witness.ruling === 'R-158' || witness.pinned !== undefined) && !publications(witness.pinned))) {
             throw new Error(`Invalid generated witness: ${row.id}`);
           }
@@ -84,6 +89,14 @@ function checkInventory(checks, { reports, variants, complete }, expected) {
           if (keys.length !== 8 || new Set(keys).size !== 8 || !keys.every(k => validVariant.test(k)) ||
               !replays.every(observation)) {
             throw new Error(`Incomplete generated replay: ${row.id}`);
+          }
+          if (witness.ruling === 'R-158' && (row.source !== 'release' ||
+              witness.finding !== repeatedPublicationFinding ||
+              !isDeepStrictEqual(witness.publications, [...witness.pinned, witness.pinned.at(-1)]) ||
+              replays.some(replay => !replay.accepted ||
+                !isDeepStrictEqual(replay.publications, replay.source === 'main' ? witness.pinned : witness.publications) ||
+                (variantKey(replay) === key && replay.observedCalculations !== witness.observedCalculations)))) {
+            throw new Error(`Inconsistent generated R-158 replay: ${row.id}`);
           }
         }
       }
@@ -165,7 +178,7 @@ export function failAdjudicationFor(unexpected, checks) {
   };
 }
 
-export function evaluateAllowList(checks, allowed, citations, { variants, complete = false, hasEntry, reports, ignoreUnused = false } = {}) {
+export function evaluateAllowList(checks, allowed, citations, { variants, complete = false, scheduled, hasEntry, reports, ignoreUnused = false } = {}) {
   const exceptions = new Map();
   const used = new Set();
   const active = variants && new Set(variants.map(variantKey));
@@ -209,7 +222,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
     // Check their own structure and generated witness arithmetic as well.
     if (!scheduleErrors.length) {
       try {
-        checkInventory(checks, { reports, variants, complete }, reports);
+        checkInventory(checks, { reports, variants, complete, scheduled }, reports);
       } catch (error) {
         unexpected.push('invalid-report/' + error.message);
       }

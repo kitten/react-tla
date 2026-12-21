@@ -36,6 +36,7 @@ export interface AllowListEntry {
 export interface GateEvaluationOptions {
   variants?: readonly Variant[];
   complete?: boolean;
+  scheduled?: boolean;
   hasEntry?: (capability: string) => boolean;
   reports?: readonly Record<string, unknown>[];
   ignoreUnused?: boolean;

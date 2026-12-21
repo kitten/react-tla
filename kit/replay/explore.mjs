@@ -12,6 +12,20 @@ export const alphabet = [
 ];
 const deferred = new Set(['transition-a', 'transition-b', 'adjust', 'deferred-identity', 'deferred-value', 'repeat-adjust']);
 
+export const repeatedPublicationFinding = 'React 19.3.1 repeats the final publication after a finished identity no-op';
+
+export function queueCoverage(limit) {
+  let words = 0;
+  let runs = 0;
+  for (let length = 0; length <= limit; length++) {
+    const total = alphabet.length ** length;
+    const ordinary = (alphabet.length - deferred.size) ** length;
+    words += total;
+    runs += ordinary + (total - ordinary) * transitionPositions;
+  }
+  return { words, runs };
+}
+
 function* wordsOfLength(symbols, length, prefix = []) {
   if (length === 0) {
     yield prefix;
@@ -259,7 +273,7 @@ export async function explore(variant, checker, limit = bound, baseline, options
           pubs.slice(0, -1).every((value, index) => value === pinned[index]) &&
           pubs.at(-1) === pinned.at(-1)) {
         result.ruling = 'R-158';
-        result.finding = 'React 19.3.1 repeats the final publication after a finished identity no-op';
+        result.finding = repeatedPublicationFinding;
       }
     }
     if (!result.accepted) failures.set(wordKey({ sequence, position }), { sequence, position, ...result });

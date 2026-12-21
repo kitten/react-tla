@@ -55,7 +55,13 @@ selected build, mode and host. This includes ordinary inputs on the
 gesture host and applies even when no saved report is compared.
 Scheduled runs and report writes also validate the selected variants,
 unique row IDs, check status, empty-root coverage, each declared queue
-fixture and the generated queue totals and witness replays. A saved
+fixture and the generated queue totals and witness replays. The queue
+totals follow the requested depth (four, or five for scheduled runs).
+Each word with a deferred operation visits every transition position,
+and each other word runs once. An R-158 witness must repeat the last
+pinned publication exactly once. Each replay must accept its source's
+publication sequence, and the originating replay must agree on the
+observed calculation count. A saved
 report is unnecessary for these structural checks.
 A full run reports malformed
 fixture exception IDs even if no check used them.

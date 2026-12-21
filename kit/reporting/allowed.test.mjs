@@ -374,6 +374,12 @@ test('saved queue grades need consistent counts and observations behind every re
     (_, w) => { w.replays = w.replays.map(({ source, mode, hostMode }) => ({ source, mode, hostMode })); },
     (_, w) => { w.replays[0].publications = [false]; },
     (_, w) => { delete w.replays[0].accepted; },
+    (_, w) => { w.replays[0].accepted = false; },
+    (_, w) => { w.replays[0].publications = ['wrong']; },
+    (_, w) => { w.pinned = ['forged']; },
+    (_, w) => { w.publications = w.pinned; },
+    (_, w) => { w.finding = 'unrelated failure'; },
+    (_, w) => { w.observedCalculations++; },
   ]) {
     const copy = structuredClone(row);
     change(copy, copy.counterexamples[0]);
@@ -464,6 +470,9 @@ test('complete reports validate their own inventory and generated counts without
     rows.with(index, empty),
     rows.with(index, { ...rows[index], status: 'succeeded' }),
     rows.with(generated, { ...rows[generated], runs: 1 }),
+    rows.with(generated, { ...rows[generated], bound: 0, words: 0 }),
+    rows.with(generated, { ...rows[generated], runs: rows[generated].runs - 1, matched: rows[generated].matched - 1,
+      differential: { ...rows[generated].differential, compared: rows[generated].runs - 1 } }),
   ]) {
     expect(await assess(changed)).toContainEqual(expect.stringMatching(/^invalid-report\//));
   }
