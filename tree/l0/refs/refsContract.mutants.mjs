@@ -1,5 +1,20 @@
 export default [
   {
+    name: 'mount with a replacement handle',
+    file: 'RefsContract.tla',
+    find: 'THEN InitialHandle',
+    replace: 'THEN (CHOOSE h \\in Handles : h # InitialHandle)',
+    property: 'MountCoversConfiguredInstances',
+  },
+  {
+    name: 'switch attached instances without detaching',
+    file: 'RefsContract.tla',
+    config: 'RefsContract.alt.cfg',
+    find: ': ReplaceHandle(next)',
+    replace: ': ReplaceHandle(next)\n  \\/ (attached /\\ mode = "none" /\\ currentInstance\' \\in Instances /\\ UNCHANGED <<held, mode, owed>>)',
+    property: 'MountCoversConfiguredInstances',
+  },
+  {
     name: 'skip mounting callback refs',
     file: 'RefsContract.tla',
     find: ': Attach(instance, next)',

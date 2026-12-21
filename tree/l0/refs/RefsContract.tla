@@ -69,8 +69,10 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0017#b8 @source DERIVED
 MountCoversConfiguredInstances ==
-  ~attached => \A id \in Instances, m \in Modes :
-    ENABLED (Next /\ currentInstance' = id /\ mode' = m)
+  /\ (~attached => \A id \in Instances, m \in Modes :
+       ENABLED (Next /\ currentInstance' = id /\ mode' = m))
+  /\ (~attached => ~ENABLED (Next /\ mode' = "imperative" /\ held' # InitialHandle))
+  /\ (attached => ~ENABLED (Next /\ currentInstance' # "clear" /\ currentInstance' # currentInstance))
 
 \* @ref LLP 0017#b1 @source DERIVED
 AttachesWhileMounted ==
