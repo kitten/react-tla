@@ -84,8 +84,9 @@ The rule has two parts:
   dependency counts, cell states and calls. Their values differ only at
   Date sites. TLA tree/l4/flight-wire/FlightInlineDateCompose.tla#Couple
 - **EnabledAgree.** Each schedule choice is enabled in `t` exactly when
-  it is enabled in `b`. So every schedule of the Date run has the same
-  schedule in the base run, and the converse also holds.
+  it is enabled in `b`. The product must admit each shared choice through
+  `Next`. Both guards can still agree if the product omits opening a
+  frame, leaving completed-value checks with no completed run.
   TLA tree/l4/flight-wire/FlightInlineDateCompose.tla#EnabledAgree
 
 The rule is reusable for a leaf with this interface: its walk step
@@ -106,7 +107,8 @@ the action reads or writes, with the input kinds of all sites for
 `Walk`. One lockstep step follows. The check covers:
 
 - Couple after the step. TLA tree/l4/flight-wire/FlightInlineDateStep.tla#StepCouple
-- EnabledAgree at each universe state and after the step.
+- Guard agreement at each universe state and after the step. If the
+  chosen action is enabled initially, `StepNext` must admit it.
   TLA tree/l4/flight-wire/FlightInlineDateStep.tla#StepEnabledAgree
 - FrameJob after the step. TLA tree/l4/flight-wire/FlightInlineDateStep.tla#StepFrameJob
 
@@ -475,7 +477,7 @@ runtime, failure, security or malformed-input case.
 
 | Reproduce | Result |
 |---|---|
-| `node src/cli/model-check.mjs --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --only FlightInlineDateObserve --timings` | Four models and 20 mutants in this partial check. B7 has 5,250 distinct and 13,489 generated states, and its three controls violate CellObservation |
+| `node src/cli/model-check.mjs --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --only FlightInlineDateObserve --timings` | Four models and 24 mutants in this partial check. B7 has 5,250 distinct and 13,489 generated states. Its controls include a driver that omits opening frames |
 | `pnpm flight inline-date-source -- <local-react-checkout>` | 384 local cases at the pin. Six source controls caught: Date takes an ID, scratch leaks, Blob uses the wrong ID, Date does a lookup, Date allocates twice, and Blob wake clobbers an adjacent Date |
 | LLP references and property pairing | 1,013 references and 828 properties across 129 LLPs |
 

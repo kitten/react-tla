@@ -45,9 +45,14 @@ Erase(s) ==
 \* @ref LLP 0166#b2
 Couple == b = Erase(st)
 
-\* The same schedule choices are enabled in both runs.
+SameGuards == \A p \in Params : (ENABLED T!Step(p)) = (ENABLED Base!Step(p))
+
+\* Each shared schedule choice must have a matching product transition.
 \* @ref LLP 0166#b2
-EnabledAgree == \A p \in Params : (ENABLED T!Step(p)) = (ENABLED Base!Step(p))
+EnabledAgree ==
+  /\ SameGuards
+  /\ \A p \in Params :
+       ENABLED T!Step(p) => ENABLED (T!Step(p) /\ Base!Step(p) /\ Next)
 
 \* A frame belongs to an item job.
 \* @ref LLP 0166#b3

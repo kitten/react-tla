@@ -6,6 +6,16 @@ const dateId = { find: '!.ss = @ + 1 + DText,', replace: '!.ss = @ + 1 + DText, 
 const sizeLimit = { find: '/\\ st.cur = S + 1', replace: '/\\ st.cur = S + 1 /\\ st.ss <= S + 1' };
 const openLate = { find: '/\\ st.job \\in Items', replace: '/\\ st.job \\in Items \\cup {N + 1}' };
 export default [
+  ...['', '.alt'].map(suffix => ({
+    file: module, name: 'inline-date-product-omits-open' + suffix,
+    config: 'FlightInlineDateCompose' + suffix + '.cfg', property: 'EnabledAgree',
+    find: 'p \\in Params : T!Step', replace: 'p \\in Params : p.a # "open" /\\ T!Step',
+  })),
+  { name: 'inline-date-step-omits-open', file: step, property: 'StepEnabledAgree',
+    find: 'steps = 0\n  /\\ T!Step(act)', replace: 'steps = 0 /\\ act.a # "open"\n  /\\ T!Step(act)' },
+  { name: 'inline-date-observe-omits-open', file: module, module: 'FlightInlineDateObserve.tla',
+    property: 'CellObservation',
+    find: 'p \\in Params : T!Step', replace: 'p \\in Params : p.a # "open" /\\ T!Step' },
   { name: 'inline-date-reserves-id', file, module, ...dateId, property: 'Couple' },
   { name: 'inline-date-adds-unit', file, module, config: alt,
     find: 'Mk("D", 0), !.cur = @ + 1]', replace: 'Mk("D", 0), !.pend = @ + 1, !.cur = @ + 1]', property: 'Couple' },

@@ -103,7 +103,9 @@ StepCouple == Couple
 
 \* Guard agreement at any universe state and after one step.
 \* @ref LLP 0166#b3
-StepEnabledAgree == EnabledAgree
+StepEnabledAgree ==
+  /\ SameGuards
+  /\ (steps = 0 /\ ENABLED T!Step(act) => ENABLED StepNext)
 
 \* FrameJob after one step from any universe state.
 \* @ref LLP 0166#b3
