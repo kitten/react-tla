@@ -1,5 +1,6 @@
 import { fixtures as queueFixtures } from '../../tree/l0/update-queue/drive.mjs';
 import { fixtures, claimedOrdinaryFixtures } from '../../tree/l0/root-schedule/drive.mjs';
+import { generatedCoverage } from '../replay/leaves.mjs';
 import { missingGesture, permitsSkip } from '../replay/capabilities.mjs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +26,23 @@ const publications = values => Array.isArray(values) && values.length > 0 &&
   values.every(value => typeof value === 'string');
 const observation = result => typeof result.accepted === 'boolean' &&
   publications(result.publications) && count(result.observedCalculations);
+
+function checkGeneratedLeaf(row) {
+  const leaf = row.id.split('/')[0];
+  const coverage = generatedCoverage(leaf);
+  const { ran, invalid, outside, stutter = 0, unwindSuffix = 0, counterexamples } = row;
+  if (Object.entries(coverage).some(([field, value]) => row[field] !== value) ||
+      row.level !== 'MUST' || row.sourceTag !== 'DERIVED' ||
+      ![ran, invalid, outside, stutter, unwindSuffix].every(count) || ran === 0 ||
+      (leaf !== 'render-phase' && unwindSuffix !== 0) ||
+      (!['lanes', 'effects', 'commit-phase', 'render-phase'].includes(leaf) && stutter !== 0) ||
+      (outside && (!row.outsideBound?.constant || !count(row.outsideBound.value))) ||
+      ran + invalid + outside + stutter + unwindSuffix !== coverage.words ||
+      !Array.isArray(counterexamples) || row.mismatches !== counterexamples.length ||
+      row.status !== (row.mismatches === 0 ? 'PASS' : 'FAIL')) {
+    throw new Error(`Invalid generated coverage: ${row.id}`);
+  }
+}
 
 function checkInventory(checks, { reports, variants, complete, scheduled }, expected) {
   const limit = scheduled ? 5 : bound;
@@ -100,6 +118,7 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
           }
         }
       }
+      if (complete && row.id.includes('/generated/') && !row.id.startsWith('update-queue/')) checkGeneratedLeaf(row);
       seen.add(row.id);
     }
   }

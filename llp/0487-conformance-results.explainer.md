@@ -61,8 +61,14 @@ Each word with a deferred operation visits every transition position,
 and each other word runs once. An R-158 witness must repeat the last
 pinned publication exactly once. Each replay must accept its source's
 publication sequence, and the originating replay must agree on the
-observed calculation count. A saved
-report is unnecessary for these structural checks.
+observed calculation count.
+
+For every other generated leaf the categories of executed, invalid,
+outside-bound, stuttering and unwind-suffix words must partition its
+declared word space. Check invalid and inactive counts against the
+input grammars and require the corresponding disabled-word checks.
+A pass has no mismatches or counterexamples. These checks also apply
+without a saved report.
 A full run reports malformed
 fixture exception IDs even if no check used them.
 

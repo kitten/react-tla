@@ -38,7 +38,7 @@ import { project as projectSchedule } from '../../tree/l0/root-schedule/checks.m
 import { checkScheduleTrace, onGestureHost } from '../../tree/l0/root-schedule/host-trace.mjs';
 import { fixtures as contextFixtures } from '../../tree/l0/context/drive.mjs';
 import { fixtures as schedulerFixtures, replay as replayScheduler } from '../../tree/l0/scheduler/drive.mjs';
-import { gradeSchedulerWords, schedulerAlphabet, schedulerBound } from '../../tree/l0/scheduler/generated.mjs';
+import { gradeSchedulerWords, schedulerGrammar, schedulerAlphabet, schedulerBound } from '../../tree/l0/scheduler/generated.mjs';
 import { checkRenderTrace, renderViews } from '../../tree/l0/render-phase/host-trace.mjs';
 import { commitAlphabet, commitWord, commitWordBound } from '../../tree/l0/commit-phase/generated.mjs';
 import { checkCommitScript } from '../../tree/l0/commit-phase/host-trace.mjs';
@@ -162,7 +162,7 @@ export async function gradeLeaves(variant, leaves = null, options) {
   }
   if (want('render-phase')) {
     for (const fixture of renderFixtures) checks.push(await gradeHost(variant, 'render-phase', fixture, target));
-    checks.push(await gradeWordGenerator(variant, 'render-phase', renderAlphabet, 4, renderWord, target));
+    checks.push(await gradeWordGenerator(variant, 'render-phase', renderAlphabet, renderBound, renderWord, target));
   }
   if (want('commit-phase')) {
     for (const fixture of commitFixtures) checks.push(await gradeHost(variant, 'commit-phase', fixture, target));
@@ -216,6 +216,7 @@ export const renderFixtures = [
   { id: 'pause-after-last-component', steps: [{ op: 'yield' }, { op: 'yield' }, { op: 'yield' }, { op: 'complete' }] },
   { id: 'unwind-drops-the-commit', steps: [{ op: 'unwind' }] },
 ];
+const renderBound = 4;
 const renderAlphabet = ['begin', 'complete', 'yield', 'unwind', 'restart'];
 export const commitFixtures = [
   { id: 'sync-layout-before-passive', steps: [{ op: 'begin', lane: 'sync' }] },
@@ -480,6 +481,40 @@ async function leafTraces(variant, leaf, cases, mutatedBundle, target = {}) {
     traces.push(...split);
   }
   return traces;
+}
+
+// Derive coverage from the input grammars, independently of the saved counters.
+// Some categories (lane stutters and host bounds) depend on the observed trace.
+const coverageByLeaf = new Map();
+export function generatedCoverage(leaf) {
+  if (coverageByLeaf.has(leaf)) return coverageByLeaf.get(leaf);
+  const plan = new Map([
+    ['lanes', [laneBound, laneAlphabet, true]],
+    ['scheduler', [schedulerBound, schedulerAlphabet, true, schedulerGrammar]],
+    ['root-schedule', [scheduleBound, scheduleAlphabet, true, scheduleGrammar]],
+    ['render-phase', [renderBound, renderAlphabet]],
+    ['commit-phase', [commitWordBound, commitAlphabet]],
+    ['effects', [effectBound, effectsAlphabet]],
+    ['refs', [refWordBound, refAlphabet]],
+  ]).get(leaf);
+  if (!plan) throw new Error(`Unknown generated leaf: ${leaf}`);
+  const [bound, alphabet, empty, grammar] = plan;
+  const words = [...sequences(bound, alphabet)].filter(word => empty || word.length);
+  const coverage = { bound, words: words.length, invalid: 0, outside: 0 };
+  if (grammar) coverage.invalid = words.filter(word => !grammar(word)).length;
+  if (leaf === 'refs') {
+    const states = words.map(word => refWordCase(word).status);
+    coverage.invalid = states.filter(status => status === 'invalid').length;
+    coverage.outside = states.filter(status => status === 'outside').length;
+  }
+  if (grammar || leaf === 'refs' || leaf === 'lanes') coverage.invalidChecked = coverage.invalid;
+  if (leaf === 'effects') {
+    coverage.stutter = words.filter(word => !word.includes('mount') && !word.includes('update')).length;
+    coverage.inactiveChecked = coverage.stutter;
+  }
+  if (leaf === 'lanes' || leaf === 'render-phase' || leaf === 'commit-phase') delete coverage.outside;
+  coverageByLeaf.set(leaf, Object.freeze(coverage));
+  return coverage;
 }
 
 function generatedCheck(id, variant, bound, words, ran, failures, finding, counts = {}) {
