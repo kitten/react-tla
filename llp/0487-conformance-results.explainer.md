@@ -153,7 +153,9 @@ Review the changed groups before updating the reference. Ordinary
 report grading and catalogue generation never rewrite the reference.
 
 A summary of a live gate result uses the rows, unexpected failures and
-unused entries that were graded. Regrade after changing that evidence.
+unused entries that were graded. Reference drift fails the gate even
+when all allowances match. Both the `clean` field returned by `runReport` and the summary
+reflect that result. Regrade after changing that evidence.
 The CLI appends proof links after grading.
 
 Generated queue rulings belong to individual counterexamples only.

@@ -442,7 +442,6 @@ export async function runReport(args, { gate = false, repoRoot = root } = {}) {
   const { unexpected, unused } = await evaluateGate(checks, {
     reports, variants, scheduled, complete: gate ? scope === null : writeReports, ignoreUnused,
   });
-  const clean = unexpected.length === 0 && unused.length === 0;
   const drift = gate && !scheduled && !writeReports ? await reportDrift(reports, variants, scope) : null;
   const summary = summarizeReport({ checks, unexpected, unused, drift, projection });
   // Annotate only after grading and drift comparison. IDs can repeat across rows.
@@ -457,12 +456,12 @@ export async function runReport(args, { gate = false, repoRoot = root } = {}) {
       }
     }
   }
-  if (writeReports && clean) await writeCommittedReports(reports);
+  if (writeReports && summary.clean) await writeCommittedReports(reports);
   if (reportPath) {
     mkdirSync(dirname(reportPath), { recursive: true });
     writeFileSync(reportPath, JSON.stringify({ reports, unexpected, unused, summary }, null, 2) + '\n');
   }
-  return { reports, checks, unexpected, unused, clean, drift, reportPath, summary };
+  return { reports, checks, unexpected, unused, clean: summary.clean, drift, reportPath, summary };
 }
 
 export async function gradeFixture(variant, fixture, strict = true, adapter, expectedVersion, projection) {

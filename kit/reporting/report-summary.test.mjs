@@ -3,11 +3,14 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { evaluateAllowList, evaluateGate, failAdjudicationFor } from './allowed.mjs';
 import { loadLLPs } from '../../src/reference/verification/llps.mjs';
 import { checkProofIndex, conformanceHints } from './proof.mjs';
-import { adapterAreas, formatReportSummary, summarizeReport } from './report.mjs';
+import { adapterAreas, formatReportSummary, runReport, summarizeReport } from './report.mjs';
+
+import * as pairs from './pairs.mjs';
+import * as files from './report-files.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const cliPath = fileURLToPath(new URL('./cli.mjs', import.meta.url));
@@ -456,4 +459,22 @@ describe('exported result summaries and model-check markers', () => {
     expect(listed.stdout).not.toContain('PARTIAL');
     expect(listed.stdout).not.toContain('checked at bounds');
   }, 40000);
+});
+
+test('a gate with reference drift reports the same failure to API and summary callers', async () => {
+  const pin = readFileSync(join(root, 'react.sha'), 'utf8').trim().slice(0, 12);
+  const saved = JSON.parse(readFileSync(join(root, 'conformance/reports', 'grey-box-' + pin + '-production.json')));
+  const rows = saved.checks.filter(row => row.hostMode === 'mutation');
+  const pair = vi.spyOn(pairs, 'runPair').mockResolvedValue([rows]);
+  const drift = vi.spyOn(files, 'reportDrift').mockResolvedValue(['changed-reference.json']);
+  try {
+    const result = await runReport(['--source', 'main', '--mode', 'production', '--host', 'mutation'], { gate: true });
+    expect(result.unexpected).toEqual([]);
+    expect(result.unused).toEqual([]);
+    expect(result.summary.verdict).toBe('FAIL');
+    expect(result.clean).toBe(false);
+  } finally {
+    drift.mockRestore();
+    pair.mockRestore();
+  }
 });
