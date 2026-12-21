@@ -58,6 +58,8 @@ substitution with the configuration. When comparing model sources,
 retain every dependency digest and the caller's full observation suffix.
 Follow imports through the outer module's closing delimiter, including
 imports after a nested module and module names beginning with digits.
+Everystate starts at the first module header in the raw source. A
+nested header can follow a declaration on the same line.
 Changing such a dependency between a target and its complement
 invalidates the isolation check.
 Only the recognized generated prefix can vary by bound. This comparison

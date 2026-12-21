@@ -78,7 +78,10 @@ const standardModules = new Set([
 ]);
 
 export function moduleImports(text) {
-  const code = moduleCode(text);
+  // Everystate starts at the first raw module header, even in preamble
+  // prose with unmatched quotes. Only the module body obeys TLA comments.
+  const header = text.search(/-{4,}\s*MODULE\b/);
+  const code = moduleCode(header < 0 ? text : text.slice(header));
   const names = [];
   for (const [, list] of code.matchAll(/\bEXTENDS\s+(\w+(?:\s*,\s*\w+)*)/g)) {
     names.push(...list.split(/\s*,\s*/));

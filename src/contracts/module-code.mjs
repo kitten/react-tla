@@ -37,7 +37,9 @@ export function moduleCode(source) {
   // A nested module's footer leaves the containing module in scope.
   // Callers also pass fragments that omit the opening header.
   let modules = start < 0 ? 1 : 0;
-  for (const marker of body.matchAll(/^[ \t]*(-{4,}\s*MODULE\b|={4,}[ \t]*$)/gm)) {
+  // Module delimiters are tokens, including after another declaration
+  // on the same line. Strings and comments have already been removed.
+  for (const marker of body.matchAll(/(-{4,}\s*MODULE\b|={4,})/g)) {
     if (marker[1].startsWith('-')) modules++;
     else if (--modules === 0) return body.slice(0, marker.index);
   }

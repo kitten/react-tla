@@ -264,30 +264,30 @@ Safe == TRUE
   });
 });
 
-test('preambles, nested modules and numeric prefixes cannot hide different mutant dependencies', () =>
-  withScratch('imported-predicate-', dir => {
-    for (const [prefix, name, nested] of [
-      ['"', 'Dependency'], ['(*', 'Dependency'], ['====', 'Dependency'],
-      ['', '2Dep'], ['', 'Dependency', true], ['', '2Dep', true],
-    ]) {
-      const imports = nested
-        ? '---- MODULE Inner ----\nI == TRUE\n====\nD == INSTANCE ' + name
-        : 'EXTENDS ' + name;
-      const predicate = nested ? 'D!Prop(x)' : 'Prop(x)';
-      const model = prefix + '\n---- MODULE Probe ----\n' + imports + '\nVARIABLE x\n' +
-        "Init == x = TRUE\nNext == x' = ~x\nSafe == " + predicate + '\nOther == ' + predicate + '\n====';
-      const run = (body, properties) => {
-        writeFileSync(join(dir, 'Probe.tla'), model);
-        writeFileSync(join(dir, 'Probe.cfg'), 'INIT Init NEXT Next INVARIANTS ' + properties + '\n');
-        writeFileSync(join(dir, name + '.tla'), '---- MODULE ' + name + ' ----\nProp(x) == ' + body + '\n====');
-        return checkModule('Probe.tla', 'Probe.cfg', dir);
-      };
-      const pristine = run('TRUE', 'Safe Other');
-      const target = run('x', 'Safe');
-      const unrelated = run('TRUE', 'Other');
-      expect([pristine.status, target.status, unrelated.status, run('x', 'Other').status]).toEqual([0, 12, 0, 12]);
-      expect(mutantVerdict([pristine, target, unrelated], 'Safe', 'INVARIANT').pass).toBe(false);
-    }
+test.each([
+  ['"', 'Dependency'], ['(*', 'Dependency'], ['====', 'Dependency'],
+  ['', '2Dep'], ['', 'Dependency', true], ['', '2Dep', true],
+  ['', 'Dependency', true, 'K == TRUE '], ['', 'Dependency', true, '\f'],
+  ['"', 'Dependency', true, '\\* "\n'], ['(*', 'Dependency', true, '\\* *)\n'],
+])('preambles, nested modules and numeric prefixes cannot hide different mutant dependencies %#',
+  (prefix, name, nested, before = '') => withScratch('imported-predicate-', dir => {
+    const imports = nested
+      ? before + '---- MODULE Inner ----\nI == TRUE\n====\nD == INSTANCE ' + name
+      : 'EXTENDS ' + name;
+    const predicate = nested ? 'D!Prop(x)' : 'Prop(x)';
+    const model = prefix + '\n---- MODULE Probe ----\n' + imports + '\nVARIABLE x\n' +
+      "Init == x = TRUE\nNext == x' = ~x\nSafe == " + predicate + '\nOther == ' + predicate + '\n====';
+    const run = (body, properties) => {
+      writeFileSync(join(dir, 'Probe.tla'), model);
+      writeFileSync(join(dir, 'Probe.cfg'), 'INIT Init NEXT Next INVARIANTS ' + properties + '\n');
+      writeFileSync(join(dir, name + '.tla'), '---- MODULE ' + name + ' ----\nProp(x) == ' + body + '\n====');
+      return checkModule('Probe.tla', 'Probe.cfg', dir);
+    };
+    const pristine = run('TRUE', 'Safe Other');
+    const target = run('x', 'Safe');
+    const unrelated = run('TRUE', 'Other');
+    expect([pristine.status, target.status, unrelated.status, run('x', 'Other').status]).toEqual([0, 12, 0, 12]);
+    expect(mutantVerdict([pristine, target, unrelated], 'Safe', 'INVARIANT').pass).toBe(false);
   }));
 
 test('a qualified invariant beginning with a directive remains in the checked selection', () =>
