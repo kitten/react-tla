@@ -188,7 +188,9 @@ The alternate uses the ordinary and portal routes. The caller
 runs the portal route with an empty explorer alphabet. It checks progress,
 the enabled wrapper or handler action, phase order, root isolation, event
 lifetime and the final listener sequence. The checks rejected twelve
-primary, one alternate and three caller mutants.
+primary, one alternate and four caller mutants. The caller must start
+before the outer capture wrapper, even though skipping that empty
+wrapper leaves the final handler sequence unchanged.
 
 Fifteen per-build dispatch traces in pinned and release development
 and production identify handler order, synthetic identity,

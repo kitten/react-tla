@@ -1,6 +1,8 @@
 const file = 'DOMDispatch.tla';
 const contract = 'DOMDispatchContract.tla';
 export default [
+  {name: 'dom-dispatch-caller-skips-outer-capture', file: 'DOMDispatchCaller.tla', property: 'CallerProgress',
+    find: 'stop = "none" /\\ Start', replace: 'stop = "none" /\\ index = 1 /\\ queue = <<>> /\\ log = <<>> /\\ live = FALSE /\\ currentTarget = "" /\\ retained = <<>> /\\ nativeStop = 0 /\\ syntheticStop = FALSE'},
   {name: 'dom-dispatch-no-native-stop', file, property: 'PhaseOrder',
     find: 'stop \\in {"none", "native", "synthetic"}', replace: 'stop \\in {"none", "synthetic"}'},
   {name: 'dom-dispatch-caller-can-stall', file: 'DOMDispatchCaller.tla', property: 'CallerProgress',

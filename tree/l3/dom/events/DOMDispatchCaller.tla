@@ -6,6 +6,8 @@ CallerSpec == CallerInit /\ [][CallerNext]_vars
 
 \* @ref LLP 0308#b1
 CallerProgress ==
+  /\ (CallerInit => index = 0 /\ queue = <<>> /\ log = <<>> /\ ~live
+                    /\ currentTarget = "" /\ retained = <<>>)
   /\ topology = "portal" /\ stop = "none"
   /\ index \in 0..4 /\ nativeStop = 0 /\ ~syntheticStop
   /\ (ENABLED CallerNext) = (index < 4 \/ live)
