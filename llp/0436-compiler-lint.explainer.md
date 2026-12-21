@@ -45,6 +45,9 @@ TLA tree/l3/compiler-lint/CompilerLint.tla#HookDiagnostics
 
 ## Invariants
 
+From `start`, `Next` must offer `react-compiler` and `react-hooks`. Each
+check pairs the availability of its cases with their result assertions.
+
 Compare ordered rule ID, numeric severity and column triples for App.jsx.
 The adapter checks every server-rendered result at x equal to 7.
 

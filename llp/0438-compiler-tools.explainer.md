@@ -49,6 +49,9 @@ TLA tree/l3/compiler-tools/CompilerTools.tla#CompileTransport
 
 ## Invariants
 
+From `start`, `Next` must offer `lenses`, `locked`, and `aligned`. Each
+check pairs the availability of its cases with their result assertions.
+
 Compare the lens range, command, reset and rendered markup. Distinguish
 a transport error, compiled code, a diagnostic and a syntax failure.
 

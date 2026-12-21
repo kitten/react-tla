@@ -14,16 +14,18 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0436#b1
 CompilerDiagnostic ==
-  phase = "react-compiler" =>
-    /\ result.clock = << <<"react-compiler/purity", 2, 48>> >>
-    /\ result.clean = <<>> /\ result.deps = <<>> /\ result.branch = <<>>
-    /\ result.html = "<span>7</span>"
+  /\ (phase = "start" => ENABLED (Next /\ phase' = "react-compiler"))
+  /\ phase = "react-compiler" =>
+       /\ result.clock = << <<"react-compiler/purity", 2, 48>> >>
+       /\ result.clean = <<>> /\ result.deps = <<>> /\ result.branch = <<>>
+       /\ result.html = "<span>7</span>"
 
 \* @ref LLP 0436#b2
 HookDiagnostics ==
-  phase = "react-hooks" =>
-    /\ result.branch = << <<"react-hooks/rules-of-hooks", 2, 43>> >>
-    /\ result.deps = << <<"react-hooks/exhaustive-deps", 1, 74>> >>
-    /\ result.clock = << <<"react-hooks/purity", 2, 48>> >>
-    /\ result.clean = <<>> /\ result.html = "<span>7</span>"
+  /\ (phase = "start" => ENABLED (Next /\ phase' = "react-hooks"))
+  /\ phase = "react-hooks" =>
+       /\ result.branch = << <<"react-hooks/rules-of-hooks", 2, 43>> >>
+       /\ result.deps = << <<"react-hooks/exhaustive-deps", 1, 74>> >>
+       /\ result.clock = << <<"react-hooks/purity", 2, 48>> >>
+       /\ result.clean = <<>> /\ result.html = "<span>7</span>"
 ====

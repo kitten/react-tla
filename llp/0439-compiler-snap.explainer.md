@@ -44,6 +44,9 @@ TLA tree/l3/compiler-snap/CompilerSnap.tla#FixtureStatus
 
 ## Invariants
 
+From `start`, `Next` must offer `snapshot` and `controls`. Each check
+pairs the availability of its cases with their result assertions.
+
 Compare reporter results, emitted section kinds and the rendered output.
 The adapter checks the reporter's pass and fail totals and the worker's
 unexpected error marker.

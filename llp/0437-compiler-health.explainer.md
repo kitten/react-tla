@@ -36,6 +36,10 @@ TLA tree/l3/compiler-health/CompilerHealth.tla#HealthScan
 
 ## Invariants
 
+From `start`, `Next` must offer `project`, `selected`, and
+`conditional`. Each check pairs the availability of its cases with their
+result assertions.
+
 Compare success and total counts, strict-mode presence, incompatible
 dependency names and the App markup. Verify the Other component's
 diagnostic directly with the built compiler.

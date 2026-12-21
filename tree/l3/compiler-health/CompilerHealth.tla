@@ -15,9 +15,10 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0437#b1
 HealthScan ==
-  phase # "start" =>
-    /\ result.ok = result.total /\ result.total = (IF phase = "conditional" THEN 0 ELSE 1)
-    /\ result.strict = (phase = "project")
-    /\ result.found = IF phase = "project" THEN <<"mobx-react">> ELSE <<>>
-    /\ result.html = "<span>7</span>"
+  /\ (phase = "start" => \A tag \in {"project", "selected", "conditional"} : ENABLED (Next /\ phase' = tag))
+  /\ phase # "start" =>
+       /\ result.ok = result.total /\ result.total = (IF phase = "conditional" THEN 0 ELSE 1)
+       /\ result.strict = (phase = "project")
+       /\ result.found = IF phase = "project" THEN <<"mobx-react">> ELSE <<>>
+       /\ result.html = "<span>7</span>"
 ====

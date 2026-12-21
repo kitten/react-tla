@@ -11,10 +11,12 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0439#b1
 SnapshotMatch ==
-  phase = "snapshot" =>
-    result.html = "<span>7</span>" /\ ~result.missing /\ result.equal /\ ~result.changed
+  /\ (phase = "start" => ENABLED (Next /\ phase' = "snapshot"))
+  /\ phase = "snapshot" =>
+       result.html = "<span>7</span>" /\ ~result.missing /\ result.equal /\ ~result.changed
 
 \* @ref LLP 0439#b2
 FixtureStatus ==
-  phase = "controls" => ~result.wrong /\ ~result.stale /\ result.expected
+  /\ (phase = "start" => ENABLED (Next /\ phase' = "controls"))
+  /\ phase = "controls" => ~result.wrong /\ ~result.stale /\ result.expected
 ====

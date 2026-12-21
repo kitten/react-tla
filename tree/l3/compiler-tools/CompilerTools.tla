@@ -14,13 +14,15 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0438#b1
 EditorLens ==
-  phase = "lenses" =>
-    /\ result.point /\ result.start.line = 0 /\ result.start.character = 15
-    /\ result.title = "Optimized by React Compiler" /\ result.command = "todo"
-    /\ result.cleared /\ result.html = "<span>7</span>"
+  /\ (phase = "start" => ENABLED (Next /\ phase' = "lenses"))
+  /\ phase = "lenses" =>
+       /\ result.point /\ result.start.line = 0 /\ result.start.character = 15
+       /\ result.title = "Optimized by React Compiler" /\ result.command = "todo"
+       /\ result.cleared /\ result.html = "<span>7</span>"
 
 \* @ref LLP 0438#b2
 CompileTransport ==
+  /\ (phase = "start" => \A tag \in {"locked", "aligned"} : ENABLED (Next /\ phase' = tag))
   /\ phase = "locked" => result.listed /\ result.code = "-32603"
   /\ phase = "aligned" => result.bailout /\ result.syntaxError /\ result.html = "<span>7</span>"
 ====
