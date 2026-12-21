@@ -1010,7 +1010,7 @@ ending in `Proof` and `FlightSurplusClientLaws` together discharge
 6,749 obligations. The same sources also discharged 6,749 with the
 historical tla-ts 0.0.20 prover.
 
-The [proof runner](../scripts/check/acceptance/flight-proofs.mjs)
+In the checkout, `scripts/check/acceptance/flight-proofs.mjs`
 lists the expected discharge count for each module. These counts
 apply to the in-process proof manager. Native TLAPM 1.4.5 uses a
 different backend configuration.
