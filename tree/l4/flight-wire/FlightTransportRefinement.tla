@@ -22,5 +22,6 @@ TransportRefinement ==
   /\ Alphabet = T!Alphabet
   /\ \A e \in Alphabet :
        /\ Enabled(wire,e) = T!Enabled(p,e)
+       /\ (T!Enabled(p,e) /\ events < ExplorerBudget => ENABLED (Offer(wire,e,wire') /\ Next))
        /\ (Enabled(wire,e) => T!Offer(p,e,Project(Apply(wire,e))))
 ====

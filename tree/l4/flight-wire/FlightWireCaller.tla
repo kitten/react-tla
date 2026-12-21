@@ -14,7 +14,11 @@ Next == UNCHANGED unused /\ \E e \in W!Alphabet : W!Offer(response,e,response')
 Spec == Init /\ [][Next]_<<response,unused>>
 
 \* @ref LLP 0093#b4
-Caller == unused = 0 /\ IF W!Complete(response) /\ response.replayed
-  THEN W!Ready(response) /\ W!Tree(response) = Input /\ response.first = Input
-  ELSE ENABLED Next
+Caller ==
+  /\ unused = 0
+  /\ \A e \in W!Alphabet :
+       W!Enabled(response,e) => ENABLED (W!Offer(response,e,response') /\ Next)
+  /\ IF W!Complete(response) /\ response.replayed
+       THEN W!Ready(response) /\ W!Tree(response) = Input /\ response.first = Input
+       ELSE ENABLED Next
 ====

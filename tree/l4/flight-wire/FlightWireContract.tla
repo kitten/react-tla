@@ -144,8 +144,10 @@ LeafRefinement == \A e \in Alphabet :
   Enabled(wire,e) => LeafStep(wire,e,Apply(wire,e))
 
 \* @ref LLP 0093#b4
-Progress == ~(Complete(wire) /\ wire.replayed) =>
-  \E e \in Alphabet : Enabled(wire,e)
+Progress ==
+  /\ (~(Complete(wire) /\ wire.replayed) => \E e \in Alphabet : Enabled(wire,e))
+  /\ (events < ExplorerBudget =>
+       \A e \in Alphabet : Enabled(wire,e) => ENABLED (Offer(wire,e,wire') /\ Next))
 \* @ref LLP 0093#b4
 Exhaustive == events = ExplorerBudget => Complete(wire) /\ wire.replayed
 ====

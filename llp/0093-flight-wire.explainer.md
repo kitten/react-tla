@@ -73,8 +73,13 @@ Before the second session completes, an offer is enabled. For a width of
 `n + 1` rows, reads the root, demands `n` children and ends. One `Again`
 separates the clients. The shipped budgets of 20 and 14 are reached at
 completion for widths two and one respectively.
-The zero-budget caller explores the same relation for its own fixture
-without invoking the explorer counter. Enabledness is not fairness.
+While budget remains, each enabled event must have a successor shared
+by the wire offer and the explorer. The transport refinement checks
+this against the public event guard as well. The zero-budget wire
+caller and the panel caller each require every permitted event in
+their own driver. This catches a dropped replay or a driver that
+allows a root read only after end, even if other steps remain possible.
+Enabledness is not fairness.
 Actual completion assumes settlement, delivery, end and demand, and for
 the DOM fixture a renderer that gets to run.
 
