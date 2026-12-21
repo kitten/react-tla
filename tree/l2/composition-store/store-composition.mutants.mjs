@@ -7,6 +7,8 @@ const update = `Update == K!Event(TRUE, TRUE, "update", batch.values[1], <<>>,
                    <<Cleanup(Left), Setup(Replacement)>>, trace, K!NoWindow)`;
 
 export default [
+  fault('StoreReplay', 'replay-log-replaced-listener-as-new-setup', 'ReplayObservations',
+    'Setup(id) == <<"setup", id>>', 'Setup(id) == <<"setup", Left>>', true),
   fault('StoreReplay', 'replay-report-one-nonstrict-render', 'ReplayBatch', update,
     update.replace('TRUE, TRUE', 'TRUE, FALSE').replace(', trace,', ', Tail(trace),')),
   fault('StoreCut', 'cut-rewind-source-during-review', 'SampledAndReviewed',

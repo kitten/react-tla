@@ -133,6 +133,17 @@ ReplayTurn == \E i \in 1..(Len(Script)-1) : step = Script[i] /\ step' = Script[i
 \* @ref LLP 0463#b2
 ReplayObservations == [][
   /\ ReplayTurn
+  /\ CASE step \in {"mount-read", "update-read"} ->
+            trace' = <<<<"render", version>>, <<"render", version>>>>
+       [] step \in {"mount-publish", "update-publish"} ->
+            trace' = Append(trace, <<"publish", batch'.values[1]>>)
+       [] step \in {"mount-listen", "setup"} ->
+            trace' = Append(trace, <<"setup", LeftOwner(active')>>)
+       [] step = "cleanup" ->
+            trace' = Append(trace, <<"cleanup", LeftOwner(active)>>)
+       [] step = "replace" ->
+            trace' = trace \o <<<<"cleanup", LeftOwner(active)>>, <<"setup", LeftOwner(active')>>>>
+       [] OTHER -> UNCHANGED trace
   /\ IF step = "gap" THEN version' \in Written /\ version' # version
                      ELSE UNCHANGED version
   /\ (step # "mount-publish" => UNCHANGED installed)

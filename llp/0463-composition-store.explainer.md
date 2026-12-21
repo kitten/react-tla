@@ -111,9 +111,13 @@ mount row is constructed after refresh from the trace accumulated by
 the mount read, publication, setup, cleanup and replay setup. K's
 expected ordinary list has one passive callback and no layout callbacks.
 The mount must report a seen store write with the installed value and
-the actual mount log. A hand-written effect reporting the same result
-cannot substitute for the store reader. The recorded mount and refresh
-remain unchanged through the update.
+the actual mount log. At each turn, compare the trace extension with
+the source at render, the published batch or the actual listener identities
+before cleanup and after setup. The replacement setup must name the new
+listener even if the expected callback list also names the old listener.
+A hand-written effect reporting the same result cannot substitute for
+the store reader. The recorded mount and refresh remain unchanged
+through the update.
 
 The next read collects both source results. The next publication
 uses those actual render results and forms the update's publication
@@ -472,7 +476,7 @@ publication. R-397 continues to rule on acceptance by literal R.
 
 The focused test ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/composition-store.test.mjs`) checks both
 configurations of each model, including the existing hydration witness.
-It checks 37 negative controls. Suppressing submission service or the
+It checks 38 negative controls. Suppressing submission service or the
 mount publication fails at the initial state. The two wrong-width root
 offers and both stale pairs still satisfy O. For the replay pair the test
 isolates the direct O rule and separately confirms that the stronger
