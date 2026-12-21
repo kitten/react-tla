@@ -2,6 +2,12 @@ const change = (name, property, find, replace) =>
   ({ file: 'CompositionResource.tla', name, property, find, replace });
 
 const mutants = [
+  change("resource also starts in a terminal phase", 'WakeOwnership',
+    "job' = NewJob(1, kind, action, path)",
+    "job' \\in {NewJob(1, kind, action, path), [NewJob(1, kind, action, path) EXCEPT !.phase = \"done\"]}"),
+  change("resource also settles with an unoffered payload", 'WakeOwnership',
+    "job' = [job EXCEPT !.status = status, !.payload = payload]",
+    "job' \\in {[job EXCEPT !.status = status, !.payload = payload], [job EXCEPT !.status = status, !.payload = \"extra\"]}"),
   {
     name: "resource Write silently stutters",
     property: "CompositionResourceEnabled",

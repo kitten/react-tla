@@ -163,7 +163,10 @@ and rejection processing under their respective guards. Witnesses must
 reach the chosen job, version, ticket generation and settlement payload.
 A wake consumes its own blocker, a read adds one sample, retry clears
 the pair, and waiting, commit and fault update the corresponding phase
-or display marker. An unchanged job cannot discharge service. Dropping the
+or display marker. Every start must create an active pending first ticket.
+A settlement of the current ticket requires all blockers to have cleared
+and must supply one of the two allowed values or the rejection reason.
+An unchanged job cannot discharge service. Dropping the
 resolve branch previously left 1,639 passing primary states.
 
 TLA tree/l2/composition-resource/CompositionResource.tla#CompositionResourceEnabled

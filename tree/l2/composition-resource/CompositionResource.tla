@@ -143,7 +143,17 @@ Rejection == job.phase = "active" /\ job'.phase = "failed"
 
 \* @ref LLP 0464#b1
 WakeOwnership ==
-  [][ /\ (job.phase = "active" /\ ~SameTicket =>
+  [][ /\ (job.phase = "idle" =>
+            /\ job'.phase = "active" /\ job'.ticket = Ticket(1)
+            /\ job'.origin \in {"urgent", "transition"} /\ job'.path \in Paths
+            /\ job'.action \in BOOLEAN /\ (job'.action => job'.origin = "transition")
+            /\ job'.waiting = Blockers /\ job'.waitedAs = "none"
+            /\ job'.status = "pending" /\ job'.payload = "absent")
+      /\ (SameTicket /\ (job'.status # job.status \/ job'.payload # job.payload) =>
+            /\ job.phase = "active" /\ job.status = "pending" /\ job.waiting = {}
+            /\ <<job'.status, job'.payload>> \in
+                 {<<"fulfilled", "0">>, <<"fulfilled", "ready">>, <<"rejected", "reason">>})
+      /\ (job.phase = "active" /\ ~SameTicket =>
          R!Replaces(job.ticket, job'.ticket, {}) /\ oldWake' = job.waiting /\ job'.waiting = Blockers)
       /\ (SameTicket /\ oldWake' # oldWake =>
          /\ job' = job /\ UNCHANGED <<visible, fault, storeVars, notified, retried, published>>
