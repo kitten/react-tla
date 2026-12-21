@@ -191,6 +191,7 @@ ContextQueueFrame ==
              /\ ticket'.cut = used + 1
              /\ S!AdmissibleSelection(Pending, {ticket'.root}, ticket'.links)
              /\ ticket'.classes = {ticket'.root} \cup ticket'.links
+             /\ ticket'.served.parent = (IF Sync \in ticket'.classes THEN offered.parent ELSE served.parent)
              /\ ticket'.provider = CapturedProvider(ticket'.classes)
              /\ ticket'.served.provider = (IF ProviderClass \in ticket'.classes
                                           THEN offered.provider ELSE served.provider)
@@ -201,6 +202,7 @@ ContextQueueFrame ==
                /\ value' = [i \in DOMAIN expected |-> expected[i].id]
                /\ revised'[2] = (ticket.provider # shown[1])
                /\ reading'[2] = ticket.provider
+               /\ served'.parent = ticket.served.parent
                /\ served'.provider = ticket.served.provider)
     ]_vars
 

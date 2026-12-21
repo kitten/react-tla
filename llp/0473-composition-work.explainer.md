@@ -108,7 +108,11 @@ intersection. A selected provider revision requires the body even if the
 hook receipt set is empty. Context and queue publish together. A call
 or provider offer arriving after reserve leaves the sealed ticket
 unchanged and waits for another cut even if it belongs to the selected
-class. B6 covers eventual service of that outstanding work.
+class. The parent marker obeys the same boundary. A sync cut records
+the offered parent generation, and a publication serves exactly the
+recorded generation. Dropping the selected parent or serving a newer
+parent that arrived during the cut violates this check. B6 covers
+eventual service of that outstanding work.
 
 TLA tree/l2/composition-work/CompositionWork.tla#ContextQueueFrame
 

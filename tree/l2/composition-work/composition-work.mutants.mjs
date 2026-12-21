@@ -15,6 +15,12 @@ const lateProvider = (name, property) => fault(name, property,
   '  /\\ UNCHANGED <<live, served, visibleStore, commits, queue, context, observation>>');
 
 export default [
+  fault('composition-serve-parent-beyond-cut', 'ContextQueueFrame',
+    "                /\\ served' = ticket.served",
+    "                /\\ served' = [ticket.served EXCEPT !.parent = offered.parent]"),
+  fault('composition-drop-selected-parent', 'ContextQueueFrame',
+    'parent |-> IF takeParent THEN offered.parent ELSE served.parent',
+    'parent |-> served.parent'),
   fault('composition-stale-store-frame', 'ContextStoreFrame',
     "                /\\ visibleStore' = ticket.sample",
     "                /\\ visibleStore' = IF {\"context\", \"store\"} \\subseteq ticket.work\n" +
