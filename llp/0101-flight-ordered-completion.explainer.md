@@ -249,10 +249,14 @@ NODE_ENV=development pnpm exec node harness/flight/flight-ordered-completion.mjs
 NODE_ENV=production pnpm exec node harness/flight/flight-ordered-completion.mjs release
 ```
 
-The model checker runs main and alt and the mutant in
-`tree/l4/flight-wire/ordered-completion.mutants.mjs`. It drops weak
+The model checker runs main and alt and the controls in
+`tree/l4/flight-wire/ordered-completion.mutants.mjs`. One drops weak
 fairness in alt and violates `Drains`. The standalone checker has no
-fairness control.
+fairness control. The writer check derives prerequisites independently
+of the graph used for installation. It requires each eligible installation
+to remain available, including the direct value while the first item is
+blocked. Controls remove the item or return Blob dependency or impose a
+spurious wait on the direct writer.
 
 The harness captures complete native Writable output at two capacities,
 including a drain at the low capacity. It compares the native item,

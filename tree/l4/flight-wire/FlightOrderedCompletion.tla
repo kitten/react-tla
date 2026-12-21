@@ -108,9 +108,23 @@ ProducerOrder ==
   /\ "returnInput" \in complete => "returnBytes" \in complete
   /\ Iterator /\ "close" \in complete => "returnBody" \in complete
 
+\* Test readiness from the producer roles, independently of the graph
+\* passed to CanCommit. Each lookup needs its own immediate writers.
+WritersReady(r) ==
+  /\ r \in complete
+  /\ (r \in {"handle", "itemBody", "following", "close"} => "start" \in view.ready)
+  /\ (r = "itemBody" => {"inlineBytes", "blobInput"} \subseteq view.ready)
+  /\ (r = "blobInput" => "blobBytes" \in view.ready)
+  /\ (r = "close" /\ Iterator => "returnBody" \in view.ready)
+  /\ (r = "returnBody" => "returnInput" \in view.ready)
+  /\ (r = "returnInput" => "returnBytes" \in view.ready)
+
 (* @ref LLP 0101#b1 @invariant INV-ORDEREDWRITER *)
-Writers == \A r \in view.ready:
-  r \in complete /\ Graph[r] \subseteq view.ready /\ view.value[r] = r
+Writers ==
+  /\ \A r \in view.ready: WritersReady(r) /\ view.value[r] = r
+  /\ \A r \in complete \ view.ready:
+       (ENABLED (Next /\ r \in view'.ready)) = WritersReady(r)
+  /\ ~ENABLED (Next /\ ~(view.ready \subseteq view'.ready))
 
 (* @ref LLP 0101#b2 @invariant INV-ORDEREDPUBLICATION *)
 StreamPrefix == effects = SubSeq(Expected, 1, Len(effects))
