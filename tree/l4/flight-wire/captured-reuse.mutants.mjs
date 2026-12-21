@@ -1,6 +1,12 @@
 const file = 'FlightCapturedReuse.tla';
 
 export default [
+  { name: 'captured-reuse-delay-root', file: 'FlightCapturedReuse.tla', property: 'Ready',
+    find: 'Flush \\/ ReadRoot', replace: 'Flush \\/ (eof /\\ ReadRoot)' },
+  { name: 'captured-reuse-delay-service', file: 'FlightCapturedReuse.tla', property: 'Ready',
+    find: 'Positions: Serve(i)', replace: 'Positions: eof /\\ Serve(i)' },
+  { name: 'captured-reuse-delay-demand', file: 'FlightCapturedReuse.tla', property: 'Ready',
+    find: 'Handlers: Demand(i)', replace: 'Handlers: eof /\\ Demand(i)' },
   {
     name: 'captured-reuse-ledger-paid',
     file,

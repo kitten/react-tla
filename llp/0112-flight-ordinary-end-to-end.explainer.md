@@ -901,7 +901,8 @@ The graph has one total record and only the declared units plus the
 root reference to the Promise unit. The reduction is specialized to
 this graph: the bit is reachable from capture 3 only through creator
 edge 3→4. It does not traverse the unrelated root reference. Promise
-readiness is independent of EOF. Fair progress includes successful
+readiness is independent of EOF. The driver must admit each legal demand,
+root read and ready result at the current prefix. Fair progress includes successful
 settlement, pipe, receipt, dispatch, normal EOF and demand for each
 site. Without the normal EOF premise the total remains pending.
 
@@ -1483,7 +1484,8 @@ cross-run allocations. Each of the first two positions can independently
 demand and observe `'$🍐'`. The total observes `false` in B9 and
 `true` in B10. Readout of a demanded root or result is enabled by its
 row, not by EOF. A demanded total cannot be served before EOF and is
-enabled once EOF runs, including for demand made after EOF.
+enabled once EOF runs, including for demand made after EOF. Each legal
+demand, root read and ready result must be available through the driver.
 
 TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Graph
 TLA tree/l4/flight-wire/FlightCapturedReuse.tla#Roles

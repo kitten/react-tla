@@ -185,10 +185,12 @@ Roles ==
 
 \* @ref LLP 0112#b11 @invariant INV-CAPFIRST-READY
 Ready ==
-  /\ Seen(9) /\ 0 \in demanded /\ handles = <<>> => ENABLED ReadRoot
+  /\ \A i \in Handlers:
+       (i \notin demanded /\ (i = 0 \/ handles # <<>>)) => ENABLED (Demand(i) /\ Next)
+  /\ Seen(9) /\ 0 \in demanded /\ handles = <<>> => ENABLED (ReadRoot /\ Next)
   /\ \A i \in Positions:
        i \in demanded /\ observed[i] = "" =>
-         (ENABLED Serve(i)) <=> (IF i = 3 THEN eof ELSE Seen(10))
+         (ENABLED (Serve(i) /\ Next)) <=> (IF i = 3 THEN eof ELSE Seen(10))
 
 \* @ref LLP 0112#b11
 Service == <>Done
