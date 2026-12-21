@@ -99,6 +99,7 @@ describe('caller-owned mutants', () => {
       'Error: Invariant NotifyOK is violated.',
       'Error: The behavior up to this point is:',
       'State 1: <Initial predicate>', 'x = 0',
+      'State 2: <Advance>', 'x = 1',
       '3 states generated, 3 distinct states found, 1 states left on queue.',
       'Finished in 00s',
     ].join('\n'),

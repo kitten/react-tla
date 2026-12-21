@@ -25,6 +25,10 @@ test('standalone Flight controls need the configured property, diagnostic and ex
   const check = (log, status = 12, cfg = 'INVARIANT Ready', expected = 'Ready') =>
     assertFlightProfile({status}, log, cfg, expected, 'control');
   check(violation);
+  for (const bad of [violation.replace('State 2', 'State 4'), violation.replace('x = 1', ''),
+    violation.replace('State 2: <Advance>\nx = 1\n', ''), 'Finished in 00s\n' + violation.split('Finished')[0]]) {
+    expect(() => check(bad)).toThrow();
+  }
   expect(() => check(violation, 13)).toThrow();
   expect(() => check(violation, 12, 'PROPERTY Ready')).toThrow();
   for (const bad of [violation.replace('Ready', 'NotReady'), 'Error: unrelated\n' + violation,
@@ -39,6 +43,9 @@ test('standalone Flight controls need the configured property, diagnostic and ex
   const multiple = violation.replace('Invariant Ready is', 'Temporal properties Start and Ready were')
     .replace('The behavior up to this point is', 'The following behavior constitutes a counter-example');
   check(multiple, 13, 'PROPERTIES Start Ready');
+  expect(() => check(action.replace('line 1, col 2', 'line foo'), 13, 'PROPERTY Refines', 'action Guard')).toThrow();
+  expect(() => check(multiple, 13, 'PROPERTY Ready')).toThrow();
+  expect(() => check(multiple.replace('0 states left', '1 states left'), 13, 'PROPERTIES Start Ready')).toThrow();
   const stale = multiple.replace('Temporal properties Start and Ready were', 'Temporal property Other was');
   expect(() => check(stale, 13, 'PROPERTY Complete', 'Complete')).toThrow();
   expect(() => check(multiple, 13, 'PROPERTIES Start Other', 'Other')).toThrow();

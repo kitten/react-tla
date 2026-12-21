@@ -34,14 +34,16 @@ export function captureReplay(report, name, args, { mode, timeout, format, saveO
 export function checkReplayLog(report, name, result, reject, lengths) {
   const { output } = result;
   writeFileSync(join(report, name + '.log'), output);
+  assert(lengths.length && lengths.every(n => Number.isSafeInteger(n) && n > 0), 'Expected nonempty Flight words');
   if (reject) {
-    assert.equal(parseViolation(result)?.property, 'Replay', output);
+    const violation = parseViolation(result);
+    assert.equal(violation?.property, 'Replay', output);
+    assert(violation.states <= Math.max(...lengths) + 1, output);
     assert.match(headline(output), /^Error: Invariant Replay is violated(?:\.| by the initial state:)$/);
   } else {
     assert.ok(modelVerdict(result).pass, output);
     // Each fixture has its own initial state and one deterministic successor
     // per step, distinguished by its cursor even if every payload is equal.
-    assert(lengths.length && lengths.every(n => Number.isSafeInteger(n) && n > 0), 'Expected nonempty Flight words');
     const states = lengths.reduce((sum, n) => sum + n + 1, 0);
     assert.deepEqual(stateCounts(output), { generated: states, distinct: states }, name + ' incomplete Flight replay');
   }
@@ -318,10 +320,12 @@ function traceStateCount(output, banner, temporal) {
   return count;
 }
 
-function parseViolation(run) {
+export function parseViolation(run) {
   if (changedEvidence(run)) return null;
   if (typeof run?.output !== 'string' || run.error || run.signal || !/^Finished in /m.test(run.output) ||
       completed.test(run.output)) return null;
+  const ends = [...run.output.matchAll(/^Finished in /gm)];
+  if (ends.length !== 1 || /^(?:Error:|State |(?:\/\\ )?\w+ = )/m.test(run.output.slice(ends[0].index))) return null;
   const errors = run.output.match(/^[ \t]*Error:.*$/gm) ?? [];
   if (errors.length === 1 && run.status === 12) {
     const initial = errors[0].match(/^Error: Invariant (\w+(?:!\w+)*) is violated by the initial state:$/);
@@ -339,7 +343,7 @@ function parseViolation(run) {
     : 'Error: The behavior up to this point is:';
   if (run.status !== (invariant ? 12 : 13) || errors.length !== 2 || errors[1] !== banner) return null;
   const states = traceStateCount(run.output, banner, kind === 'Temporal property');
-  if (states < 1) return null;
+  if (states < (kind === 'Temporal property' ? 1 : 2)) return null;
   return { kind, property, section: invariant ? 'INVARIANT' : 'PROPERTY', status: run.status, states };
 }
 

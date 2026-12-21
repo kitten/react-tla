@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readConfig} from '../../checker/parse-config.mjs';
-import {assertListedViolation, headline, modelVerdict, mutantVerdict, stateCounts} from '../../checker/check-report.mjs';
+import {drained, headline, modelVerdict, parseViolation} from '../../checker/check-report.mjs';
 
 // Flight runners also check action coverage, liveness and specific initial
 // counts. Those checks supplement the verdict on the whole invocation.
@@ -14,36 +14,24 @@ export function assertFlightProfile(result, output, config, expected, label) {
   }
   const properties = readConfig(config).properties;
   const first = headline(output);
-  if (!first.endsWith(' by the initial state:')) {
-    const banner = first.startsWith('Error: Temporal ')
-      ? 'Error: The following behavior constitutes a counter-example:'
-      : 'Error: The behavior up to this point is:';
-    const errors = output.match(/^[ \t]*Error:.*$/gm);
-    assert.deepEqual(errors, [first, banner], label);
-    const trace = output.slice(output.indexOf(banner) + banner.length);
-    assert(/^Finished in /m.test(trace) && /^State 1: .+\r?\n(?:\/\\ )?\w+ = \S/m.test(trace), label);
-  }
+  // Normalize the two native diagnostics that do not name one configured
+  // property, after checking attribution against this invocation's config.
+  let property = expected;
   if (expected.startsWith('action ')) {
-    // Record-yield selects one action refinement. Everystate reports the
-    // source location of its expansion in the certificate module.
-    const origin = first.match(/^Error: Action property line .+ of module (\w+) is violated\.$/);
+    const origin = first.match(/^Error: Action property line [1-9]\d*, col [1-9]\d* to line [1-9]\d*, col [1-9]\d* of module (\w+) is violated\.$/);
     assert.equal(properties.size, 1, label);
     assert.equal(origin?.[1], expected.slice(7), label);
-    const [[property, section]] = properties;
-    assert(mutantVerdict(run, property, section).pass, label);
-    return;
+    [property] = properties.keys();
+    run.output = output.replace(first, 'Error: Action property ' + property + ' is violated.');
+  } else if (first.startsWith('Error: Temporal properties ')) {
+    const plural = first.match(/^Error: Temporal properties (.+) were violated\.$/);
+    const names = plural?.[1].split(/,? and |, /);
+    assert(names?.length > 1 && new Set(names).size === names.length && names.includes(property) &&
+      names.every(name => properties.get(name) === 'PROPERTY'), label);
+    run.output = output.replace(first, 'Error: Temporal property ' + property + ' was violated.');
   }
-  const section = properties.get(expected);
-  assert(section, label + ' did not check ' + expected);
-  assert.equal(result.status, section === 'INVARIANT' ? 12 : 13, label);
-  if (first.startsWith('Error: Temporal properties ')) {
-    assertListedViolation(result.status, output, expected, label);
-    const counts = stateCounts(output);
-    assert(Number.isSafeInteger(counts.generated) && Number.isSafeInteger(counts.distinct) &&
-      counts.distinct > 0 && counts.generated >= counts.distinct, label);
-    return;
-  }
-  assert(first.startsWith('Error: Invariant ') || first.startsWith('Error: Temporal property ') ||
-    first.startsWith('Error: Action property ' + expected + ' '), label);
-  assert(mutantVerdict(run, expected, section).pass, label);
+  const violation = parseViolation(run);
+  assert.equal(violation?.property, property, label);
+  assert.equal(violation.section, properties.get(property), label);
+  if (violation.kind === 'Temporal property') assert.match(output, drained, label);
 }
