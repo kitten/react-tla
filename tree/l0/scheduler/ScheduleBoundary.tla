@@ -108,6 +108,10 @@ Next ==
 
 (* @ref LLP 0005#b5 @source DERIVED *)
 SyncBlocksStart ==
+  /\ ~ENABLED (Next /\ syncPending /\ running = {} /\ running' # {})
+  /\ ~ENABLED (Next /\ syncPending /\ ~syncPending' /\ running # {})
+  /\ ~ENABLED (Next /\ syncPending' # syncPending /\
+               ~UNCHANGED <<queued, running, now, hostYield>>)
   /\ (syncPending => ~ENABLED Start)
   /\ (~syncPending => ENABLED (Next /\ syncPending'))
   /\ (running = {} /\ syncPending => ENABLED (Next /\ FlushSync /\ ~syncPending'
@@ -120,6 +124,10 @@ SyncBlocksStart ==
 
 (* @ref LLP 0005#b5 @source DERIVED *)
 ExpiredDoesNotYield ==
+  /\ ~ENABLED (Next /\ now' # now /\
+               ~(now' = now + 1 /\ now < 3 /\ UNCHANGED <<queued, running, syncPending, hostYield>>))
+  /\ ~ENABLED (Next /\ hostYield' # hostYield /\
+               ~UNCHANGED <<queued, running, now, syncPending>>)
   /\ (now < 3 => ENABLED (Next /\ Tick /\ now' = now + 1))
   /\ ENABLED (Next /\ hostYield' = ~hostYield)
   /\ (running # {} =>
@@ -129,6 +137,9 @@ ExpiredDoesNotYield ==
 
 (* @ref LLP 0005#b5 @source DERIVED *)
 EarliestRuns ==
+  /\ ~ENABLED (Next /\ running' = running /\ ~(queued \subseteq queued'))
+  /\ ~ENABLED (Next /\ running = {} /\ running' # {} /\
+               ~(\E t \in queued : running' = {t} /\ queued' = queued \ {t}))
   /\ (running = {} \/ \A task \in queued : Expiration(running) <= task.expiration)
   /\ (running = {} /\ ~syncPending /\ queued # {} =>
        ENABLED (Next /\ Start /\ UNCHANGED <<now, syncPending, hostYield>>
@@ -138,6 +149,12 @@ EarliestRuns ==
 
 (* @ref LLP 0005#b5 @source DERIVED *)
 ContinuationKeepsExpiration ==
+  /\ ~ENABLED (Next /\ running # {} /\
+       ~(\/ UNCHANGED <<queued, running>>
+         \/ /\ running' = {}
+            /\ \/ queued' = queued
+               \/ /\ queued' = queued \cup running
+                  /\ checkingContinue' \/ (hostYield /\ now < Expiration(running))))
   /\ (checkingContinue =>
        \E task \in queued : task.id = rememberedId /\ task.expiration = rememberedExpiration)
   /\ (running # {} =>

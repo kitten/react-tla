@@ -88,7 +88,9 @@ TLA tree/l0/lanes/LaneSelection.tla#PendingRootCanBeSelected
 At the modeled boundary, a pending sync flush blocks task start. Otherwise
 the scheduler chooses a queued task of minimum expiration. Dispatch moves
 exactly that record into the running slot and removes only that record
-from the queue. A sync flush leaves scheduler tasks unchanged. When the host
+from the queue. Clock ticks, changes to the yield request and marking or
+flushing sync work all preserve queued and running tasks. Every successor
+must preserve unselected tasks, even if another successor is correct. When the host
 requests a yield, the boundary permits the modeled `Yield` before
 expiration. A callback can return a continuation even after expiration.
 React then yields back to the host with the same task expiration, which

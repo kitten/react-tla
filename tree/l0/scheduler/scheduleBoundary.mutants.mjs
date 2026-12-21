@@ -1,4 +1,17 @@
 export default [
+  ...[
+    ['MarkSync', 'running, now, hostYield', 'SyncBlocksStart'],
+    ['Tick', 'running, syncPending, hostYield', 'ExpiredDoesNotYield'],
+    ['SetYield', 'running, now, syncPending', 'ExpiredDoesNotYield'],
+  ].map(([action, fields, property]) => ({
+    name: 'drop the queue during ' + action,
+    file: 'ScheduleBoundary.tla',
+    find: (action === 'MarkSync' ? "syncPending' = TRUE\n  /\\ checkingContinue' = FALSE\n  /\\ " : '') +
+      'UNCHANGED <<queued, ' + fields + ', rememberedId, rememberedExpiration>>',
+    replace: (action === 'MarkSync' ? "syncPending' = TRUE\n  /\\ checkingContinue' = FALSE\n  /\\ " : '') +
+      "queued' = {} /\\ UNCHANGED <<" + fields + ', rememberedId, rememberedExpiration>>',
+    property,
+  })),
   {
     name: 'lose the rest of the queue on dispatch',
     file: 'ScheduleBoundary.tla',
