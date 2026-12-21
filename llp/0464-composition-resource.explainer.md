@@ -34,7 +34,10 @@ under the bindings and service premises below.
 
 A superseding attempt retains the owner and replaces the cache generation.
 Save its predecessor's outstanding registrations, clear the old sample
-slots and open the new blocker set. A current wake removes one registered
+slots and open the new blocker set. Every replacement starts pending with
+no payload or waiting view. The origin, Action flag and supplied handler
+path stay fixed through supersession, settlement and disposition. A
+settlement changes only source status and payload. A current wake removes one registered
 blocker. An old wake consumes only its own registration, including when a
 live blocker has the same name. Neither wake publishes or supplies a
 terminal source outcome.

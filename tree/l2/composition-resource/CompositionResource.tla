@@ -141,26 +141,40 @@ WaitStep == SameTicket /\ job'.waitedAs # job.waitedAs
 Completion == job.phase = "active" /\ job'.phase = "done"
 Rejection == job.phase = "active" /\ job'.phase = "failed"
 
+FreshAttempt(generation) ==
+  /\ job'.phase = "active" /\ job'.ticket = Ticket(generation)
+  /\ job'.waiting = Blockers /\ job'.waitedAs = "none"
+  /\ job'.status = "pending" /\ job'.payload = "absent"
+  /\ listening' /\ samples' = <<>>
+  /\ UNCHANGED <<version, visible, fault, notified, retried, published>>
+
 \* @ref LLP 0464#b1
 WakeOwnership ==
   [][ /\ (job.phase = "idle" =>
-            /\ job'.phase = "active" /\ job'.ticket = Ticket(1)
+            /\ FreshAttempt(1) /\ oldWake' = {}
             /\ job'.origin \in {"urgent", "transition"} /\ job'.path \in Paths
-            /\ job'.action \in BOOLEAN /\ (job'.action => job'.origin = "transition")
-            /\ job'.waiting = Blockers /\ job'.waitedAs = "none"
-            /\ job'.status = "pending" /\ job'.payload = "absent")
+            /\ job'.action \in BOOLEAN /\ (job'.action => job'.origin = "transition"))
+      /\ (job.phase # "idle" =>
+            /\ job.phase = "active"
+            /\ UNCHANGED <<job.origin, job.action, job.path, listening>>)
       /\ (SameTicket /\ (job'.status # job.status \/ job'.payload # job.payload) =>
             /\ job.phase = "active" /\ job.status = "pending" /\ job.waiting = {}
             /\ <<job'.status, job'.payload>> \in
-                 {<<"fulfilled", "0">>, <<"fulfilled", "ready">>, <<"rejected", "reason">>})
+                 {<<"fulfilled", "0">>, <<"fulfilled", "ready">>, <<"rejected", "reason">>}
+            /\ UNCHANGED <<job.phase, job.waiting, job.waitedAs, oldWake, visible,
+                           fault, storeVars, notified, retried, published>>)
       /\ (job.phase = "active" /\ ~SameTicket =>
-         R!Replaces(job.ticket, job'.ticket, {}) /\ oldWake' = job.waiting /\ job'.waiting = Blockers)
+            /\ job.ticket.generation = 1 /\ ~job.action /\ job.waiting # {}
+            /\ R!Replaces(job.ticket, job'.ticket, {}) /\ oldWake' = job.waiting
+            /\ FreshAttempt(2))
       /\ (SameTicket /\ oldWake' # oldWake =>
          /\ job' = job /\ UNCHANGED <<visible, fault, storeVars, notified, retried, published>>
          /\ \E b \in oldWake : oldWake' = oldWake \ {b} /\
               R!Wake(job.ticket, job.waiting, Ticket(1), b, job'.waiting))
       /\ (SameTicket /\ job'.waiting # job.waiting =>
-         \E b \in job.waiting : R!Wake(job.ticket, job.waiting, job.ticket, b, job'.waiting))
+         /\ UNCHANGED <<job.phase, job.waitedAs, oldWake, visible, fault,
+                        storeVars, notified, retried, published>>
+         /\ \E b \in job.waiting : R!Wake(job.ticket, job.waiting, job.ticket, b, job'.waiting))
     ]_vars
 
 \* @ref LLP 0464#b2
