@@ -332,11 +332,11 @@ ordinary checker registry also tests removal of service fairness against
 pnpm flight stream-successor -- "$stream_report_dir"
 ```
 
-Replay the public Node cases with the historical Flight build for `pin`
-and the workspace's 19.3.1 dependency for `release`. For `pin`, the
-harness requires `.react/flight.sha` to contain
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Use the corresponding
-webpack Node artifacts from before the pin refresh.
+The historical Flight run used `f732f2ad70f3`. For the current
+`pin` replay the harness verifies both build stamps against `react.sha`
+and reports that revision in its capture. The `bd1b10d8245d` run and
+the workspace's 19.3.1 release replay both reproduced the B8 observations
+in development and production.
 
 ```sh
 for target in pin release; do
