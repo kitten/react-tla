@@ -1,4 +1,11 @@
 export default [
+  {name: 'truncate only the direct caller tree', file: 'CommitPhaseContract.tla',
+    module: 'CommitPhaseContractCaller.tla', property: 'CallerTreeAccepted',
+    find: "tree' = nodes", replace: "tree' = IF Len(nodes) > MaxTreeSize THEN <<>> ELSE nodes"},
+  {name: 'omit passive work above the tree cap', file: 'CommitPhaseContract.tla',
+    module: 'CommitPhaseContractCaller.tla', property: 'CallerTreeAccepted',
+    find: "passive' = hasPassive", replace: "passive' = (hasPassive /\\ Len(nodes) <= MaxTreeSize)"},
+
   {
     name: 'reject a caller tree above the enumeration cap',
     file: 'CommitPhaseContract.tla',

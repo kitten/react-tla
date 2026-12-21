@@ -71,6 +71,12 @@ unused slots with `none`. Refinement drops the padding and maps the
 fixture labels to model values in order.
 
 TLA tree/l0/commit-phase/CommitPhase.tla#SameTree
+The direct call must keep the four IDs in order for both choices of
+passive effects. Every accepted result opens the before-mutation phase,
+records the commit and preserves the supplied passive obligation.
+A call that returns an empty tree at size four is enabled but does not
+accept the supplied tree.
+
 TLA tree/l0/commit-phase/CommitPhaseContractCaller.tla#CallerTreeAccepted
 TLA tree/l0/commit-phase/CommitPhaseContractCaller.tla#EnumeratedTreeWithinBound
 
