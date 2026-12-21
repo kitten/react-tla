@@ -94,8 +94,21 @@ test('direct queue allowances reject contradictions in supplied R-158 observatio
   const { checks } = JSON.parse(readFileSync(
     new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url)));
   const queue = checks.find(r => r.id.startsWith('update-queue/generated/'));
+  const { id, source, mode, hostMode, status } = queue;
+  const { sequence, position, ruling } = queue.counterexamples[0];
+  const query = { id, source, mode, hostMode, status, counterexamples: [{ sequence, position, ruling }] };
+  expect((await evaluateGate([query])).unexpected).toEqual([]);
+  expect((await evaluateGate([{ ...query, bound: 3 }])).unexpected).toEqual([id]);
   const malformed = [
     row => { row.mismatches = 0; },
+    row => { row.bound = 3; },
+    row => { row.matched--; row.mismatches++; row.differential.different++; },
+    row => { row.matched--; delete row.mismatches; },
+    row => { row.matched = -1; },
+    row => { row.runs--; },
+    row => { row.differential.compared++; },
+    row => { row.differential.different = 0; },
+    row => { row.observedCalculations++; },
     row => { row.observedCalculations = -1; },
     (_, w) => { w.accepted = true; },
     (_, w) => { w.finding = 'Another failure'; },

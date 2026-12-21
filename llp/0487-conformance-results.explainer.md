@@ -163,7 +163,12 @@ apply to live allowances and partial grades too. A direct allowance
 query may name only the ruling, word and position for each generated
 witness. Once the row supplies its mismatch count or the R-158 witness
 offers observations, require the complete repeated publication and its
-eight agreeing replays.
+eight agreeing replays. The run and matched counts together also
+determine the mismatch count. Any supplied bound must cover the words.
+Apply the [maximum-length rule](0010-update-queue.explainer.md#b5)
+even without an inventory. At bound four, 382 length-four witnesses
+cannot account for 383 mismatches. Check supplied differential counts
+and the recorded calculation count for a full release matrix as well.
 
 A fixture exception ID names the leaf, fixture, build source, build mode,
 and host mode. Even without a report plan, check the generated row's

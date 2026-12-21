@@ -73,11 +73,27 @@ function repeatedWitness(row, witness) {
 // A direct allowance query can supply only the scoped word, position and
 // ruling. If it offers R-158 observations, check the entire witness.
 function directQueueEvidence(row) {
-  if (row.observedCalculations !== undefined && !count(row.observedCalculations)) return false;
-  if (row.mismatches !== undefined && (!count(row.mismatches) || row.mismatches < row.counterexamples.length)) return false;
-  for (const witness of row.counterexamples) {
+  const { bound: limit, counterexamples, runs, matched, mismatches, differential, observedCalculations } = row;
+  if ([limit, runs, matched, mismatches, observedCalculations].some(value => value !== undefined && !count(value))) return false;
+  if (limit !== undefined && counterexamples.some(w => !Array.isArray(w.sequence) || w.sequence.length > limit)) return false;
+  const failures = mismatches ?? (runs !== undefined && matched !== undefined ? runs - matched : undefined);
+  if (runs !== undefined && runs < counterexamples.length) return false;
+  if (failures !== undefined) {
+    if (failures < counterexamples.length || (runs !== undefined && failures > runs)) return false;
+    if (runs !== undefined && matched !== undefined && matched + failures !== runs) return false;
+    if (limit !== undefined && failures !== counterexamples.length && counterexamples.every(w => w.sequence.length === limit)) {
+      return false;
+    }
+  }
+  if (differential !== undefined && (row.source !== 'release' || !count(differential?.compared) ||
+      !count(differential.different) || (runs !== undefined && differential.compared !== runs) ||
+      differential.different < counterexamples.filter(w => w.pinned !== undefined || w.ruling === 'R-158').length ||
+      differential.different > differential.compared || (failures !== undefined && differential.different > failures))) return false;
+  if (row.source === 'release' && limit === bound && runs === queueCoverage(bound).runs &&
+      observedCalculations !== undefined && observedCalculations !== releaseCalculations) return false;
+  for (const witness of counterexamples) {
     if (witness.ruling !== 'R-158') continue;
-    if (row.mismatches === undefined && !['accepted', 'publications', 'pinned', 'finding', 'replays', 'observedCalculations']
+    if (failures === undefined && !['accepted', 'publications', 'pinned', 'finding', 'replays', 'observedCalculations']
       .some(field => field in witness)) continue;
     if (!observation(witness) || witness.accepted || !queuePublications(witness.pinned) ||
         !Array.isArray(witness.sequence) || !completeReplays(witness.replays) || !repeatedWitness(row, witness)) return false;
@@ -88,6 +104,7 @@ function directQueueEvidence(row) {
 // Measured on the four-operation matrix in LLP 0010. Scheduled runs
 // include this prefix and additional adjustment-producing words.
 const historicalPin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
+const releaseCalculations = 468_135;
 function mainBuild(mode, sha) {
   return { source: 'main', mode, observation: 'grey-box', sha, releaseChannel: 'experimental',
     patches: ['0001-enable-scheduling-profiler.patch'] };
@@ -99,7 +116,7 @@ function queueCalculations(row, build, complete) {
     return !complete && isDeepStrictEqual(build, mainBuild(row.mode, historicalPin)) &&
       row.bound === bound && row.runs === queueCoverage(bound).runs && row.observedCalculations === 1_260_180;
   }
-  const recorded = row.source === 'main' ? 1_259_416 : 468_135;
+  const recorded = row.source === 'main' ? 1_259_416 : releaseCalculations;
   if (row.bound === bound && row.runs === queueCoverage(bound).runs) return row.observedCalculations === recorded;
   if (row.bound <= bound) return true;
   const main = row.source === 'main';
