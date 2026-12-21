@@ -9,16 +9,16 @@ CallerNext ==
        [] OTHER -> FALSE
 CallerSpec == Init /\ [][CallerNext]_vars
 
+ExpectedCall ==
+  IF input.kind = "start" THEN [kind |-> "inject", id |-> 1, item |-> "", flag |-> TRUE]
+  ELSE [kind |-> "commit", id |-> 1, item |-> "a", flag |-> TRUE]
+
 \* @ref LLP 0328#b4 @invariant INV-DEVTOOLSCALLER
 CallerAvailability ==
   /\ left = 0 /\ Registration /\ Membership /\ Routing
-  /\ CASE input.kind = "start" ->
-            ENABLED (CallerNext /\ left' = 0 /\ prior' = state /\
-                     input' = [kind |-> "inject", id |-> 1, item |-> "", flag |-> TRUE] /\
-                     state'.attached = {1} /\ state'.roots[1] = {})
-       [] input.kind = "inject" ->
-            ENABLED (CallerNext /\ left' = 0 /\ prior' = state /\
-                     input' = [kind |-> "commit", id |-> 1, item |-> "a", flag |-> TRUE] /\
-                     state'.roots[1] = {"a"} /\ dispatch'.members = {"a"})
-       [] OTHER -> input.kind = "commit" /\ dispatch.kind = "commit" /\ dispatch.members = {"a"}
+  /\ IF input.kind \in {"start", "inject"}
+     THEN /\ ENABLED CallerNext
+          /\ ~ENABLED (CallerNext /\ (left' # 0 \/ prior' # state \/ input' # ExpectedCall))
+     ELSE /\ ~ENABLED CallerNext
+          /\ input.kind = "commit" /\ dispatch.kind = "commit" /\ dispatch.members = {"a"}
 ====

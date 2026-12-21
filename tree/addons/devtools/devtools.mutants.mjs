@@ -1,5 +1,11 @@
 const file = 'DevToolsHook.tla';
 export default [
+  { name: 'devtools-caller-offers-a-forged-mount-prior', file, module: 'DevToolsHookCaller.tla', property: 'CallerAvailability',
+    find: "prior' = state\n", replace: "prior' \\in {state, IF e.kind = \"commit\" THEN [state EXCEPT !.roots[e.id] = {e.item}] ELSE state}\n" },
+  { name: 'devtools-caller-allows-extra-injection-outcome', file: 'DevToolsHookCaller.tla', property: 'CallerAvailability',
+    find: 'Receive(RegisterFirst)', replace: '(Receive(RegisterFirst) \\/ Receive(Event("inject", 1, "", FALSE)))' },
+  { name: 'devtools-caller-repeats-a-completed-mount', file: 'DevToolsHookCaller.tla', property: 'CallerAvailability',
+    find: '[] OTHER -> FALSE', replace: '[] OTHER -> Receive(Mount)' },
   { name: 'devtools-arm-an-already-mounted-prior', file, property: 'Registration',
     find: "prior' = state\n", replace: "prior' \\in {state, IF e.kind = \"commit\" /\\ e.flag THEN [state EXCEPT !.roots[e.id] = @ \\cup {e.item}] ELSE state}\n" },
   { name: 'devtools-spend-all-remaining-budget', file, property: 'Registration', config: 'DevToolsHook.alt.cfg',

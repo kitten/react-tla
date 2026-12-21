@@ -74,7 +74,9 @@ root `a`. The registration leaves the root set empty. The mount must add
 exactly `a`, and the resulting commit dispatch must carry that token,
 membership and renderer ID. Each step must use the actual preceding
 state and preserve the zero exploration budget. A stuttering step
-cannot substitute for registration or mounting.
+cannot substitute for registration or mounting. Every successor must match
+the next call in the fixed word. The driver stops after the mount, even
+though the underlying hook could accept another notification.
 
 TLA tree/addons/devtools/DevToolsHookCaller.tla#CallerAvailability
 
