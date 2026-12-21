@@ -205,12 +205,36 @@ function launcherIndex() {
   return { manifest, controls };
 }
 
+export async function gradeStoredReports(reports) {
+  const variants = ['main', 'release'].flatMap(source =>
+    ['development', 'production'].flatMap(mode =>
+      ['mutation', 'persistence'].map(hostMode => ({ source, mode, hostMode }))));
+  const checks = reports.flatMap(report => report.checks);
+  const grades = await evaluateGate(checks, { reports, variants, complete: true });
+  assert.deepEqual(grades.unexpected, [], 'Unexpected strict evidence: ' + grades.unexpected[0]);
+  assert.deepEqual(grades.unused, [], 'Unused strict allowance: ' + grades.unused[0]);
+  return { checks, summary: summarizeReport({ checks, ...grades }) };
+}
+
 async function derive(write) {
   const update = (path, result) => {
     if (existsSync(new URL(path, root)) && read(path) === result) return;
     if (!write) throw Error('Generated data drift in ' + path + '. Review inputs and run pnpm exec node scripts/check/acceptance/derive.mjs --write');
     writeFileSync(new URL(path, root), result);
   };
+  const pin = read('react.sha').trim();
+  const release = json('package.json').peerDependencies.react;
+  const reports = ['black-box-' + release, 'grey-box-' + pin.slice(0, 12)].flatMap(build =>
+    ['development', 'production'].map(mode => {
+      const report = json('conformance/reports/' + build + '-' + mode + '.json');
+      assert.equal(report.grading, 'strict');
+      assert.equal(report.build.mode, mode);
+      const main = build.startsWith('grey-box');
+      assert.equal(report.build.source, main ? 'main' : 'release');
+      assert.equal(main ? report.build.sha : report.build.release.react, main ? pin : release);
+      return report;
+    }));
+  const { checks, summary } = await gradeStoredReports(reports);
   checkBounds({ write });
   const { manifest, controls } = launcherIndex();
   update('src/flight/cases.json', JSON.stringify(manifest, null, 2) + '\n');
@@ -239,21 +263,6 @@ async function derive(write) {
     const [id, anchor] = key.split('#');
     destinations.set(key, relative(fileURLToPath(new URL('llp/', root)), docs.get(id).file) + '#' + anchor);
   }
-  const pin = read('react.sha').trim();
-  const release = json('package.json').peerDependencies.react;
-  const reports = ['black-box-' + release, 'grey-box-' + pin.slice(0, 12)].flatMap(build =>
-    ['development', 'production'].map(mode => {
-      const report = json('conformance/reports/' + build + '-' + mode + '.json');
-      assert.equal(report.grading, 'strict');
-      assert.equal(report.build.mode, mode);
-      const main = build.startsWith('grey-box');
-      assert.equal(report.build.source, main ? 'main' : 'release');
-      assert.equal(main ? report.build.sha : report.build.release.react, main ? pin : release);
-      return report;
-    }));
-  const checks = reports.flatMap(report => report.checks);
-  const grades = await evaluateGate(checks, { reports });
-  const summary = summarizeReport({ checks, ...grades });
   const block = /\| Ruling \| Class \| Witnesses per configuration [\s\S]+?(?=\n\n)/;
   assert.match(read(path), block);
   const counts = [summary.checks, summary.passed, summary.skipped, summary.allowedFails].map(n => n.toLocaleString('en-US'));

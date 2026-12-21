@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
 import { join } from 'node:path';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { withScratch } from '../../kit/host-replay.mjs';
 import { commandChanges, discoveryReferences } from '../../scripts/check/acceptance/compatibility.mjs';
 import { checkLinks } from '../../src/reference/verification/links.mjs';
 import { artifacts, procedures, packedSurface } from '../../scripts/check/acceptance/surface.mjs';
-import { allowanceMirror, incidentFingerprints, indexLLPs, queueDigest } from '../../scripts/check/acceptance/derive.mjs';
+import { allowanceMirror, gradeStoredReports, incidentFingerprints, indexLLPs, queueDigest } from '../../scripts/check/acceptance/derive.mjs';
 
 test('check names and all tracked contents including reports, tests and drafts', () => {
   for (const text of ['pnpm check scripts/'+'run-flight.mjs','Run scripts/'+'check-flight-a.sh',
@@ -127,4 +127,16 @@ test('compatibility checks command handlers, suite registration and parser optio
   expect(commandChanges(before, {
     ...before, bin: '', dispatch: '// --source', model: '', report: '',
   })).toEqual(['Removed command find', 'Removed suite pairing', 'Removed option --only', 'Removed option --source']);
+});
+
+
+test('stored catalogue grading requires all eight variants and every mandatory fixture before writing', { timeout: 60_000 }, async () => {
+  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').slice(0, 12);
+  const reports = ['grey-box-' + pin, 'black-box-19.3.1'].flatMap(build =>
+    ['development', 'production'].map(mode =>
+      JSON.parse(readFileSync(new URL(`../../conformance/reports/${build}-${mode}.json`, import.meta.url)))));
+  expect((await gradeStoredReports(reports)).summary.clean).toBe(true);
+  await expect(gradeStoredReports(reports.slice(1))).rejects.toThrow('Unexpected strict evidence');
+  reports[0].checks = reports[0].checks.filter(row => !row.id.startsWith('strict-mode/'));
+  await expect(gradeStoredReports(reports)).rejects.toThrow('Incomplete strict report');
 });
