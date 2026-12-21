@@ -52,6 +52,7 @@ Labels ==
 
 \* @ref LLP 0400#b3
 InspectedState ==
+  /\ (Init => value = 1 /\ route = "render" /\ count = 0)
   /\ \A d \in BOOLEAN :
        ENABLED (states' = <<>> /\ dev' = d /\ value' = 1 /\ route' = "render" /\ count' = 0
                 /\ calls' = <<>> /\ labels' = <<>> /\ Init')

@@ -601,7 +601,7 @@ post-commit callback (`ReactFiberWorkLoop.js:4874`). The attached root
 With the [pinned React build](0485-reading-evidence.guide.md#build-provenance),
 the source suite `pnpm check devtools` runs three hook profiles and
 24 hook controls, plus the [debug labels](0400-debug-values.explainer.md#b3)
-profile and 13 controls before replay. The [DevTools evidence archive](../conformance/devtools-bound-evidence.ndjson)
+profile and 14 controls before replay. The [DevTools evidence archive](../conformance/devtools-bound-evidence.ndjson)
 records the three hook passes under R-159 and the label pass under R-200.
 
 | Profile | Bound and distinct states | Reachable cases |

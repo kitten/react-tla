@@ -1,5 +1,7 @@
 const file = 'DebugLabels.tla';
 export default [
+  {name: 'debug-start-after-update', file: 'DebugLabels.tla', property: 'InspectedState',
+    find: '/\\ v = 1', replace: '/\\ v \\in {1,5}'},
   {file, name: 'debug-fourth-inspection', property: 'InspectedState',
     find: '/\\ count < 3', replace: '/\\ count < 4'},
   {file, name: 'debug-offer-wrong-mode-alongside-update', property: 'InspectedState',
