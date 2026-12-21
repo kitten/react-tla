@@ -1,3 +1,4 @@
+import {watchWindowErrors} from '../../../../kit/window-errors.mjs';
 import { checkTraceCursor } from '../../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -17,6 +18,7 @@ if (!source) {
   const {published, require} = domHostRequires(source);
   assert.equal(process.env.NODE_ENV, mode);
   const window = installHostDOM(published, '<main></main>');
+  const checkWindowErrors = watchWindowErrors(window);
   const {createElement: h, useState} = require('react');
   const {flushSync} = require('react-dom');
   const lanes = [];
@@ -116,5 +118,6 @@ NeverAccepted == cursor < 2
   }
   assert.deepEqual(accepted.sort(), Object.keys(classes).sort(), 'Wrong priority cases');
   assert.equal(await accepts({...observations[1], immediate: true, checkpoint: true}), false);
+  checkWindowErrors();
   console.log(`PASS ${source}/${mode}: four priority and flush traces and early-flush control`);
 }

@@ -1,3 +1,4 @@
+import {watchWindowErrors} from '../../../../kit/window-errors.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {check, parseValue} from '../../../../src/models/engine/model-check.mjs';
@@ -15,6 +16,7 @@ if (!source) {
   if (source === 'main') assertDOMStamps();
   assert.equal(process.env.NODE_ENV, mode);
   const window = installHostDOM(published);
+  const checkWindowErrors = watchWindowErrors(window);
   const {createElement: h} = require('react');
   const {createPortal, flushSync} = require('react-dom');
   const {createRoot} = require('react-dom/client');
@@ -130,5 +132,6 @@ NeverAccepted == ~(Done /\\ Observed)
   assert.equal(remaining.size, 0, 'Missing dispatch case');
   const control = observe('portal', 'none');
   assert.equal(await accepts({...control, log: [...control.log].reverse()}), false);
+  checkWindowErrors();
   console.log(`PASS ${source}/${mode}: 15 dispatch traces and reversed portal control`);
 }

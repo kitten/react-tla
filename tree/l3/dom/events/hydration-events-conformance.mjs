@@ -1,3 +1,4 @@
+import {watchWindowErrors} from '../../../../kit/window-errors.mjs';
 import { checkTraceCursor } from '../../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -17,6 +18,7 @@ if (!source) {
   if (source === 'main') assertDOMStamps();
   assert.equal(process.env.NODE_ENV, mode);
   const window = installHostDOM(published);
+  const checkWindowErrors = watchWindowErrors(window);
   const {createElement: h, Suspense, useLayoutEffect} = require('react');
   const {hydrateRoot} = require('react-dom/client');
   const {flushSync} = require('react-dom');
@@ -168,5 +170,6 @@ NeverAccepted == ~(cursor = ${operations.length} /\\ log = ${tla(log)})
   });
   await assert.rejects(accepts({...replay, operations: early}), /Wrong hydration delivery checkpoint/);
   assert.equal(await accepts({...replay, log: [{...first, id: 1}, ...rest]}), false);
+  checkWindowErrors();
   console.log(`PASS ${source}/${mode}: four hydration traces and stale replay control`);
 }

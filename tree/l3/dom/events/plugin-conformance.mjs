@@ -1,3 +1,4 @@
+import {watchWindowErrors} from '../../../../kit/window-errors.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {check, parseValue} from '../../../../src/models/engine/model-check.mjs';
@@ -16,6 +17,7 @@ if (source === undefined) {
   const {published, require} = domHostRequires(source);
   if (source === 'main') assertDOMStamps();
   const window = installHostDOM(published, '<main></main>');
+  const checkWindowErrors = watchWindowErrors(window);
   const {createElement: h} = require('react');
   const {flushSync} = require('react-dom');
   const {createRoot} = require('react-dom/client');
@@ -102,5 +104,6 @@ NeverAccepted == ~done
   const change = traces.find(trace => trace.output.includes('change'));
   assert.ok(change, 'Missing change extraction');
   assert.equal(await accepts({...change, output: [...change.output].reverse()}), false);
+  checkWindowErrors();
   console.log(`PASS ${source}/${mode}: ${traces.length} plugin deliveries and reversed extraction control`);
 }

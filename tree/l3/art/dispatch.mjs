@@ -1,15 +1,10 @@
-// jsdom reports listener exceptions on Window without throwing from dispatchEvent.
+import {watchWindowErrors} from '../../../kit/window-errors.mjs';
+
 export function pressPath(window, path) {
-  const failures = [];
-  function capture(event) {
-    failures.push(event.error ?? new Error(event.message));
-    event.preventDefault();
-  }
-  window.addEventListener('error', capture);
+  const checkWindowErrors = watchWindowErrors(window);
   try {
     path.dispatchEvent(new window.MouseEvent('click', {bubbles: true}));
   } finally {
-    window.removeEventListener('error', capture);
+    checkWindowErrors();
   }
-  if (failures.length) throw failures[0];
 }
