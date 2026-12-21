@@ -29,14 +29,14 @@ for (const mode of ['development', 'production']) {
       roots: [1, 2].map((id) => members(hook, id)),
     };
   }
-  function replay(word) {
+  function replay(word, override) {
     const hook = install({}, [], settings);
     const roots = { a: { current: {} }, b: { current: {} } };
     items = new Map([
       [roots.a, 'a'],
       [roots.b, 'b'],
     ]);
-    for (const { kind, id, item, flag } of word) {
+    for (const [index, { kind, id, item, flag }] of word.entries()) {
       outputs = [];
       const root = roots[item];
       if (kind === 'inject')
@@ -45,7 +45,8 @@ for (const mode of ['development', 'production']) {
           id
         );
       else if (kind === 'commit') {
-        root.current.memoizedState = { element: flag ? {} : null };
+        root.current.memoizedState = index === word.length - 1 && override
+          ? override.memoizedState : { element: flag ? {} : null };
         hook.onCommitFiberRoot(id, root, 3);
       } else if (kind === 'post') hook.onPostCommitFiberRoot(id, root);
       else hook.onCommitFiberUnmount(id, root);
@@ -90,9 +91,22 @@ for (const mode of ['development', 'production']) {
   assert.equal(result.status, 'success', JSON.stringify(result).slice(0, 470));
   assert.equal(result.distinctStates, 73);
   // Retain the incoming edge as history and compare every legal continuation.
-  let pairs = 0;
+  let pairs = 0, variants = 0;
   for (const [index, node] of states.entries())
     for (const edge of node.steps) {
+      // B2 distinguishes nullish values from falsy React children. Exercise
+      // both an absent state and an absent element for each prior root set.
+      if (edge.event.kind === 'commit') {
+        const alternatives = edge.event.flag
+          ? [{ element: false }, { element: 0 }, { element: '' }]
+          : [null, undefined, { element: undefined }];
+        for (const memoizedState of alternatives) {
+          const reached = replay(words[index].concat(edge.event), { memoizedState });
+          assert.deepEqual(reached, states[edge.target - 1].state);
+          assert.deepEqual(outputs, edge.outputs);
+          variants++;
+        }
+      }
       for (const step of states[edge.target - 1].steps) {
         const reached = replay(words[index].concat(edge.event, step.event));
         assert.deepEqual(reached, states[step.target - 1].state);
@@ -122,6 +136,7 @@ for (const mode of ['development', 'production']) {
     assert.equal(failure.status, 'invariant-violation', name);
     assert.equal(failure.violation.name, name);
   }
+  assert.equal(variants, 1632);
   assert.equal(pairs, 17300);
   assert.equal(Math.max(...words.map((w) => w.length)), 6);
   console.log(

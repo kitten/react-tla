@@ -438,6 +438,12 @@ must index a retained projection. Budget is
 unused by these three operators. B19 does not use the budgeted Next
 relation to prune the input words.
 
+For each of the 544 commit edges also vary the final committed state.
+Mounted cases use `false`, `0` and the empty string as elements. Removal
+cases use a null or undefined state or an undefined element. All 1,632
+variants must produce the same index and in-handler dispatch as the
+corresponding edge. These are direct hook inputs under B2.
+
 For each of these transitions append every legal second call.
 Compare the reached state and second dispatch with the result of
 that call from the retained representative of the intermediate
