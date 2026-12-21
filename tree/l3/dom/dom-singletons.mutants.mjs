@@ -3,6 +3,8 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'DOMSingletonsCaller.tla' };
 
 export default [
+  {name: 'dom-singletons-caller-forwards-unchanged-for-release', file: 'DOMSingletonsCaller.tla', property: 'CallerIndependent',
+    find: "Offer(host,action,host')", replace: "Offer(host,IF pos = 19 THEN E(\"unchanged\") ELSE action,host')"},
   model('singleton-keeps-seeded-attribute', 'Use',
     "!.nodes[k].before = FALSE", "!.nodes[k].before = @", caller),
   model('singleton-skips-reacquired-settle', 'Use',

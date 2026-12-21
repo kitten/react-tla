@@ -105,9 +105,11 @@ publish the disconnected node.
 Each nonterminal position must admit the next call. Every driver step
 must apply that call, advance once and preserve the zero explorer budget.
 
-The caller records the argument it supplies to the imported relation.
-Compare this argument to the script as well as comparing the resulting
-surface. Two operations can have the same result on a disconnected node.
+The caller uses `ReceivingStart` to enable a receipt. At each call
+`Step` records the argument it receives in `host.received`. Compare that
+record with the script, including the second release. Recording the
+intended argument before dispatch would miss a substitution in transit.
+The receipt stays outside the published surface and the ordinary explorer.
 
 TLA tree/l3/dom/DOMSingletonsCaller.tla#CallerIndependent
 

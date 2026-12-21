@@ -1,6 +1,6 @@
 ---- MODULE DOMSingletonsCaller ----
 EXTENDS DOMSingletonsContract, Sequences
-VARIABLES pos, offered
+VARIABLE pos
 K == "body"
 E(op) == Edit(op,K)
 C(op) == Control(op)
@@ -11,12 +11,12 @@ Word == <<
   C("prepare"), E("unchanged"), V("update","while disconnected"), C("reset"),
   V("acquire","third"), C("settle"),
   C("prepare"), E("release"), E("release"), C("reset"), C("settle")>>
-Begin == Init /\ pos = 0 /\ offered = C("start")
-Submit(action) == offered' = action /\ Offer(host,action,host')
+Begin == host = ReceivingStart /\ calls = 0 /\ pos = 0
+Submit(action) == Offer(host,action,host')
 Advance == pos < Len(Word)
            /\ Submit(Word[pos+1])
            /\ pos' = pos+1 /\ UNCHANGED calls
-CallerSpec == Begin /\ [][Advance]_<<host,calls,pos,offered>>
+CallerSpec == Begin /\ [][Advance]_<<host,calls,pos>>
 
 \* @ref LLP 0075#b1 @invariant INV-HOST
 Classification ==
@@ -63,7 +63,7 @@ Window ==
 
 \* @ref LLP 0075#b4
 CallerIndependent ==
-  /\ (pos > 0 => offered = Word[pos])
+  /\ (pos > 0 => host.received = Word[pos])
   /\ Len(Word) = 22 /\ pos \in 0..22 /\ calls = 0
   /\ [i \in DOMAIN Word |-> Word[i].op] =
        <<"resolve", "prepare", "reset", "acquire", "outside", "settle",

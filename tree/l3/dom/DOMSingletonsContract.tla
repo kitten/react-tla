@@ -31,8 +31,12 @@ Allows(s,a) ==
        [] a.op = "outside" -> s.phase \in {"idle", "layout"} /\ k \in s.acquired
        [] OTHER -> FALSE
 
-Step(s,a) ==
-  LET k == a.kind IN
+ReceivingStart ==
+  [key \in DOMAIN Start \cup {"received"} |-> IF key = "received" THEN Control("start") ELSE Start[key]]
+
+Step(state,a) ==
+  LET s == IF "received" \in DOMAIN state THEN [state EXCEPT !.received = a] ELSE state
+      k == a.kind IN
   CASE a.op = "prepare" -> [s EXCEPT !.phase = "mutation"]
     [] a.op = "reset" -> [s EXCEPT !.phase = "layout"]
     [] a.op = "settle" -> [s EXCEPT !.phase = "idle", !.published = Snapshot(s)]
