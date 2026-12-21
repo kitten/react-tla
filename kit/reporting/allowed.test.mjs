@@ -717,6 +717,28 @@ test('complete grades bind each fixed observation to its program even with an in
   }
 });
 
+test('the five-operation pin requires its measured calculations and full position coverage', async () => {
+  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim().slice(0, 12);
+  const { build, grading, checks } = JSON.parse(readFileSync(
+    new URL(`../../conformance/reports/grey-box-${pin}-production.json`, import.meta.url)));
+  const row = checks.find(check => check.id.startsWith('update-queue/generated/'));
+  const { source, mode, hostMode } = row;
+  Object.assign(row, queueCoverage(5), { bound: 5, observedCalculations: 23_437_575 });
+  row.matched = row.runs;
+  row.samples = scheduledExamples.map(([key, publications, , observedCalculations]) =>
+    ({ key, publications, observedCalculations, accepted: true }));
+  const assess = changes => {
+    const selected = [{ ...row, ...changes }];
+    const reports = [{ build, grading, checks: selected }];
+    return evaluateGate(selected, { reports, variants: [{ source, mode, hostMode }], scheduled: true, complete: false }, reports);
+  };
+  expect(await assess({})).toEqual({ unexpected: [], unused: [] });
+  for (const change of [{ observedCalculations: 23_437_574 }, { observedCalculations: 23_437_576 },
+    { words: row.words - 1 }, { runs: row.runs - 1, matched: row.runs - 1 }]) {
+    await expect(assess(change)).rejects.toThrow('Invalid generated result');
+  }
+});
+
 test('scheduled reports cannot relabel four-operation runs or omit the longer differences', async () => {
   const { build, grading, checks } = JSON.parse(readFileSync(
     new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url)));
@@ -725,7 +747,7 @@ test('scheduled reports cannot relabel four-operation runs or omit the longer di
   Object.assign(row, queueCoverage(5), { bound: 5 });
   row.matched = row.runs - row.mismatches;
   row.differential.compared = row.runs;
-  row.observedCalculations *= 15;
+  row.observedCalculations = 8_804_705;
   const assess = () => {
     const reports = [{ build, grading, checks: [row] }];
     return evaluateGate([row], { reports, variants: [{ source, mode, hostMode }], scheduled: true, complete: false }, reports);

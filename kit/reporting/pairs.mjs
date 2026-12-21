@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
 import { runWorker } from '../replay/run.mjs';
 
-// Scheduled exploration has no committed five-operation reference. Keep
-// the worker's measured result separate from the mutable reporting rows.
+// Recorded totals cannot identify every history. Preserve the worker's
+// original scheduled observations separately from the mutable report.
 const scheduled = new WeakMap();
 
 export async function runPair(options) {

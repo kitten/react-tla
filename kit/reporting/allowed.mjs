@@ -72,8 +72,10 @@ function queueCalculations(row, build, complete) {
   const samples = scheduledExamples.map(([key, pin, release, pinCalls, releaseCalls]) => ({
     key, accepted: true, publications: main ? pin : release, observedCalculations: main ? pinCalls : releaseCalls,
   }));
-  if (!isDeepStrictEqual(row.samples, samples) ||
-      row.observedCalculations < recorded + samples.reduce((sum, sample) => sum + sample.observedCalculations, 0)) return false;
+  const coverage = queueCoverage(5);
+  if (row.bound !== 5 || row.words !== coverage.words || row.runs !== coverage.runs ||
+      row.observedCalculations !== (main ? 23_437_575 : 8_804_705) ||
+      !isDeepStrictEqual(row.samples, samples)) return false;
   // All shorter differences are trailing duplicates. None has the same
   // finding as these three longer words, so minimization preserves them.
   return main || scheduledExamples.every(([key, pin, release, pinCalls, calls]) =>
