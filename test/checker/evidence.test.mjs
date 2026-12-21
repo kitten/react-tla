@@ -289,3 +289,27 @@ test('preambles, nested modules and numeric prefixes cannot hide different mutan
       expect(mutantVerdict([pristine, target, unrelated], 'Safe', 'INVARIANT').pass).toBe(false);
     }
   }));
+
+test('a qualified invariant beginning with a directive remains in the checked selection', () =>
+  withScratch('qualified-selection-', dir => {
+    const run = (safe, prop, names) => {
+      writeFileSync(join(dir, 'Other.tla'), '---- MODULE Other ----\nProp == ' + prop + '\n====');
+      writeFileSync(join(dir, 'Probe.tla'), `---- MODULE Probe ----
+VIEW == INSTANCE Other
+VARIABLE x
+Init == x = TRUE
+Next == x' = ~x
+Safe == ${safe}
+Reach == x
+====`);
+      writeFileSync(join(dir, 'Probe.cfg'), 'INIT Init NEXT Next INVARIANTS ' + names);
+      return checkModule('Probe.tla', 'Probe.cfg', dir);
+    };
+    const pristine = run('TRUE', 'TRUE', 'Safe');
+    const witness = run('TRUE', 'TRUE', 'Reach');
+    const grade = fault => consumerVerdict({pristine, properties: ['Safe'], faults: [fault],
+      witnesses: [witness], skipBoundaryAudit: true});
+    expect(grade(run('x', 'TRUE', 'Safe')).pass).toBe(true);
+    expect(run('TRUE', 'FALSE', 'Safe VIEW!Prop').output).toContain('Invariant VIEW!Prop is violated');
+    expect(grade(run('x', 'TRUE', 'Safe VIEW!Prop')).expected).toContain('only Safe');
+  }));

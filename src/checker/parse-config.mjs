@@ -4,7 +4,7 @@ const propertySections = {
   PROPERTY: 'PROPERTY',
   PROPERTIES: 'PROPERTY',
 };
-const directives = /^(?:INIT|NEXT|SPECIFICATION|CONSTANTS?|CONSTRAINTS?|ACTION_CONSTRAINTS?|SYMMETRY|VIEW|ALIAS|POSTCONDITION|CHECK_DEADLOCK)\b/;
+const directives = /^(?:INIT|NEXT|SPECIFICATION|CONSTANTS?|CONSTRAINTS?|ACTION_CONSTRAINTS?|SYMMETRY|VIEW|ALIAS|POSTCONDITION|CHECK_DEADLOCK)$/;
 
 // everystate accepts several directives per line and nested block comments.
 // Preserve strings verbatim when removing comments and property selections.

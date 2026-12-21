@@ -45,7 +45,8 @@ bounds, encoded word digest, observed properties, projection, React version,
 package revision, input labels and declared artifact where available.
 The bounds comparison ignores property selection, line comments, nested
 block comments and whitespace between tokens. A directive can share a
-line with another directive. For example, `N={1,2}` and `N = { 1, 2 }`
+line with another directive. A qualified name such as `VIEW!Prop` is one
+property even when the instance name is also a directive. For example, `N={1,2}` and `N = { 1, 2 }`
 describe one bound. A closing brace separates tokens even with no
 following space. In `N={1,2}INVARIANT Safe`, the invariant is a selection
 and does not contribute to the bound. Quoted strings retain their contents. Everystate
