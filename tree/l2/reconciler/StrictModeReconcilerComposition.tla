@@ -216,14 +216,18 @@ CompletedObservation ==
   SM!Event(dev, strict, op, val, LayoutList(op, prevVal, val, hasLayout),
            PassiveList(op, prevVal, val, hasPassive), trace, SM!NoWindow)
 
+ExpectedCleanup(entries) ==
+  [i \in DOMAIN entries |-> <<"cleanup", entries[i][2]>>]
+
 TraceDelta ==
   LET event == CompletedObservation
   IN CASE pc \in {"render-1", "render-2"} -> <<<<"render", val>>>>
-       [] pc = "publish" -> SM!LayoutClean(event) \o SM!Publication(event)
-       [] pc = "layout" -> SM!LayoutSetup(event)
+       [] pc = "publish" -> SelectSeq(event.layout, LAMBDA item : item[1] = "cleanup")
+                              \o <<<<"publish", event.value>>>>
+       [] pc = "layout" -> SelectSeq(event.layout, LAMBDA item : item[1] = "setup")
        [] pc = "passive" -> event.passive
-       [] pc = "replay-layout-clean" -> SM!Cleanup(event.layout)
-       [] pc = "replay-passive-clean" -> SM!Cleanup(event.passive)
+       [] pc = "replay-layout-clean" -> ExpectedCleanup(event.layout)
+       [] pc = "replay-passive-clean" -> ExpectedCleanup(event.passive)
        [] pc = "replay-layout-setup" -> event.layout
        [] pc = "replay-passive-setup" -> event.passive
        [] OTHER -> <<>>
