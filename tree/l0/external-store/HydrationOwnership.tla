@@ -9,8 +9,9 @@ A == INSTANCE StoreAttemptEnvironment
 Live == IF scenario = "equal" THEN "one" ELSE "three"
 FirstText == IF scenario = "transfer" THEN "one" ELSE Live
 
+Start(c, p) == c \in Cases /\ p = "start"
 Init ==
-  /\ scenario \in Cases /\ phase = "start"
+  /\ Start(scenario, phase)
   /\ shell = "" /\ initial = "" /\ first = ""
   /\ serverVersion = 0 /\ localVersion = 0
   /\ retained = FALSE /\ recovered = 0
@@ -53,8 +54,25 @@ Unmount ==
                  retained, recovered, attempts, provisional, commits, notified>>
 Next == Emit \/ Read \/ Recover \/ Subscribe \/ Refresh \/ Dispatch \/ Unmount
 
+\* Every case supplies exactly one finite observation sequence. Losing the
+\* retry or disposal would otherwise remove the state checked at that point.
+Following ==
+  CASE phase = "start" -> "shell"
+    [] phase = "shell" -> "read"
+    [] phase = "read" -> IF scenario = "split" THEN "retry" ELSE "subscribed"
+    [] phase = "retry" -> "subscribed"
+    [] phase = "subscribed" -> "ready"
+    [] phase = "ready" -> "updated"
+    [] OTHER -> "removed"
+
 \* @ref LLP 0447#b3
 MarkupAgreement ==
+  /\ \A c \in Cases : Start(c, "start")
+  /\ scenario \in Cases
+  /\ phase \in {"start","shell","read","retry","subscribed","ready","updated","removed"}
+  /\ (phase = "retry" => scenario = "split")
+  /\ (ENABLED Next) = (phase # "removed")
+  /\ ~ENABLED (Next /\ (scenario' # scenario \/ phase' # Following))
   /\ serverVersion = 0 /\ localVersion = 0
   /\ shell = (IF phase = "start" THEN "" ELSE "one")
   /\ initial = (IF phase = "start" THEN "" ELSE IF scenario = "equal" THEN "one" ELSE "three")

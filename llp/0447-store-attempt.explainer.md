@@ -166,7 +166,10 @@ CALLER-CONTRACT-BREACH of the fixture's disposal premise in the planted
 adapter. Its recovered client has two registrations and retains one
 after unmount. The control has one then zero. Both render the later
 update. The one-region model reaches 22 and 15 distinct states and
-rejects twelve mutants, including falsely retaining a node on counter equality.
+rejects fifteen mutants, including falsely retaining a node on counter equality.
+From each configured scenario the complete sequence through removal must
+remain available. Only the split path retries. Each transition keeps the
+scenario and advances exactly one observation, and removal is terminal.
 The version fields record the initial readings. Dispatch updates the live
 store without changing those readings. The model checks both initial
 labels and the complete commit history through removal. A different
