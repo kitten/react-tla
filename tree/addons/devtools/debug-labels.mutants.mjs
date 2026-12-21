@@ -1,5 +1,7 @@
 const file = 'DebugLabels.tla';
 export default [
+  {file, name: 'debug-change-build-on-update', property: 'InspectedState',
+    find: 'UNCHANGED dev', replace: "dev' = ~dev"},
   {file, name: 'debug-drop-fiber-route', property: 'InspectedState',
     find: 'r \\in {"fiber", "function"} : Inspect(r)', replace: 'r \\in {"function"} : Inspect(r)'},
   {file, name: 'debug-stop-after-first-inspection', property: 'InspectedState',

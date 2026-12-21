@@ -46,7 +46,8 @@ checks the original dispatcher is restored after each inspection.
 
 The bounded driver offers both inspection routes at each of the three
 inspection positions per render. From the first render it can update to
-5 and reset the inspection count and observed child states.
+5 and reset the inspection count and observed child states. Both routes
+and the update preserve the selected development or production build.
 
 TLA tree/addons/devtools/DebugLabels.tla#InspectedState
 
