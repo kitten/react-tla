@@ -94,6 +94,13 @@ The alphabet and budget constants only limit the finite explorer, not an
 imported call. The caller configuration uses empty alphabets and budget
 zero while running the same public relation.
 
+Both final release calls belong to the 22-call word. Leaving the
+disconnected node unchanged at the second release gives the same surface
+but does not exercise release during deletion. The final settlement must
+publish the disconnected node.
+Each nonterminal position must admit the next call. Every driver step
+must apply that call, advance once and preserve the zero explorer budget.
+
 TLA tree/l3/dom/DOMSingletonsCaller.tla#CallerIndependent
 
 ### B5: Replay calls against independently observed frames

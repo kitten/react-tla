@@ -3,6 +3,10 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'DOMSingletonsCaller.tla' };
 
 export default [
+  {name: 'dom-singletons-caller-substitutes-call', file: 'DOMSingletonsCaller.tla', property: 'CallerIndependent',
+    find: "E(\"release\"), E(\"release\")", replace: "E(\"release\"), E(\"unchanged\")"},
+  {name: 'dom-singletons-caller-charges-budget', file: 'DOMSingletonsCaller.tla', property: 'CallerIndependent',
+    find: "UNCHANGED calls", replace: "calls' = calls + 1"},
   model('singleton-release-removes-document-node', 'Lifetime',
     '!.acquired = @ \\ {k}, !.nodes[k].value = ""',
     '!.acquired = @ \\ {k}, !.nodes[k].value = "", !.nodes[k].attached = FALSE'),

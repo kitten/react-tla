@@ -47,5 +47,14 @@ Window ==
   /\ (pos \in 12..16 => host.published.nodes[K].value = "" /\ host.published.acquired = {})
 
 \* @ref LLP 0075#b4
-CallerIndependent == pos < Len(Word) => ENABLED Advance
+CallerIndependent ==
+  /\ Len(Word) = 22 /\ pos \in 0..22 /\ calls = 0
+  /\ [i \in DOMAIN Word |-> Word[i].op] =
+       <<"resolve", "prepare", "reset", "acquire", "outside", "settle",
+        "prepare", "update", "release", "reset", "settle", "prepare", "unchanged",
+        "update", "reset", "acquire", "settle", "prepare", "release", "release",
+        "reset", "settle">>
+  /\ (ENABLED Advance) = (pos < 22)
+  /\ ~ENABLED (Advance /\ ~(pos' = 1 + pos /\ Offer(host, Word[pos+1], host')))
+  /\ (pos = 22 => host.phase = "idle" /\ host.published = Snapshot(host))
 ====
