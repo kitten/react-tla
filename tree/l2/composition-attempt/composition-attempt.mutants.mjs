@@ -61,4 +61,10 @@ export default [
   fault("attempt-omits-deferred-start", "OnlyCompletedTicket",
     "\\E class \\in P!Classes : Start(class)",
     "\\E class \\in {\"sync\"} : Start(class)"),
+  fault("attempt-omits-host-tail", "OnlyCompletedTicket",
+    "THEN 1 ELSE HostUnits + 1",
+    "THEN 1 ELSE 1"),
+  fault("attempt-changes-state-after-memo", "OnlyCompletedTicket",
+    "state |-> state, frames |-> frames",
+    "state |-> IF Site = \"none\" THEN 7 ELSE state, frames |-> frames"),
 ];

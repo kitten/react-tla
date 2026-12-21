@@ -171,6 +171,8 @@ AttemptChoices ==
 OnlyCompletedTicket ==
   /\ AttemptChoices /\ attempt <= MaxAttempts
   /\ Len(visits) = attempt
+  /\ (attempt > 0 =>
+       span = IF input \in {"skip", "eventSame", "eventRestore"} THEN 1 ELSE 1 + HostUnits)
   /\ \A id \in DOMAIN visits : \A unit \in DOMAIN visits[id] :
        LET word == visits[id][unit]
        IN \A entry \in DOMAIN word : word[entry][4] = id
@@ -182,6 +184,7 @@ OnlyCompletedTicket ==
           /\ Len(visits[attempt]) = span
           /\ result.consumed.origin = recorded
           /\ result.consumed.word = visits[recorded][1]
+          /\ result.state = IF Target(recorded) = <<>> THEN 0 ELSE Last(Target(recorded))[2]
           /\ result.frames = (IF input \in {"skip", "eventSame", "eventRestore"} THEN 0 ELSE 1)
      ELSE /\ result.state = 0 /\ result.props = Previous
           /\ result.ticket = 0 /\ result.consumed = [origin |-> 0, word |-> <<>>] /\ result.frames = 0
