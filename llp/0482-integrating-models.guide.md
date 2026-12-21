@@ -227,7 +227,9 @@ The check follows comparisons and negation through caller assignments
 in both directions. For example, when a step assigns
 `flags' = [ok |-> A_pending' # B_pending']`, filtering on `~flags'.ok`
 assumes equality of the two pending sets. Filtering on equality of the
-sets also assumes the state claim `~flags.ok`. Negated membership likewise
+sets also assumes the state claim `~flags.ok`. Equality and inequality
+are symmetric, so filtering on `~(a' = b')` assumes `b' # a'` even when
+caller assignments supply the operands. Negated membership likewise
 matches nonmembership. Equality also suffices for membership in a
 singleton and for a subset claim. Comparing two predicate results alone
 does not assert either predicate. A subset premise cannot force equal inputs.

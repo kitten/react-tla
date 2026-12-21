@@ -83,7 +83,13 @@ function overlap(premises, assertion, variables, section) {
       }
       const seen = new Map();
       for (const { value, kind, parts } of constructors) {
-        const key = JSON.stringify([kind, parts.map(([k, v]) => [k, root(v).id])]);
+        // Equality has one truth value in either direction, including when
+        // it is false and the operands cannot themselves be merged.
+        const fields =
+          kind[0] === 'Apply' && kind[1] === '='
+            ? parts.map(([, v]) => root(v).id).sort((a, b) => a - b)
+            : parts.map(([k, v]) => [k, root(v).id]);
+        const key = JSON.stringify([kind, fields]);
         if (!seen.has(key)) seen.set(key, value);
         else merge(value, seen.get(key));
       }

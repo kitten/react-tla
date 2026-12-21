@@ -762,6 +762,30 @@ test.each([
   });
 });
 
+test.each(["A_pending' # B_pending'", "~(A_pending' = B_pending')", "left' /= right'"])(
+  'an inequality filter also assumes its reverse (%s)',
+  async where => {
+    const x = paired();
+    delete x.invariants;
+    Object.assign(x.state, { left: '{}', right: '{}' });
+    Object.assign(x.steps.Pair.set, { left: "A_pending'", right: "B_pending'" });
+    x.steps.Pair.where = where;
+    x.steps.Pair.bindings = { Different: "B_pending' # A_pending'" };
+    expect(await checkIntegration(x)).toMatchObject({
+      pass: false,
+      missing: [],
+      result: { status: 'ok' },
+      claims: [{ assumedBy: ['Pair.where'] }],
+    });
+    delete x.steps.Pair.where;
+    expect(await checkIntegration(x)).toMatchObject({
+      pass: false,
+      result: { status: 'invariant', name: 'Binding_Pair_Different' },
+      claims: [{ assumedBy: [] }],
+    });
+  },
+);
+
 test('an output filter does not assume the same relation on the input', async () => {
   const x = paired();
   delete x.invariants;
