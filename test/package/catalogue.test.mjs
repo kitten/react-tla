@@ -196,6 +196,7 @@ test.each(['TraceLanes.trace.cfg', 'Spec.cfg', 'Fits.cfg', 'FlightR088.swap.cfg'
       output.replace('Finished in ', 'Error: checker failed\nFinished in '),
       output.replace('Finished in ', '1 states generated, 1 distinct states found, 0 states left on queue.\nFinished in '),
       output.replace('State 1:', 'State 19:'),
+      output.replace('Error:', 'Progress(1): 999999 states generated, 999999 distinct states found, 0 states left on queue.\nError:'),
       output + '\nProgress(1): 42 states generated, 33 distinct states found, 9 states left on queue.\n',
     ];
     for (const altered of edits) {

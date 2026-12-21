@@ -3,7 +3,7 @@ import { copyFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { reachedTraceAcceptance, tlaTraceValue, withScratch } from '../../kit/host-replay.mjs';
 import { deriveTraceTypes } from '../../harness/trace/trace-types.mjs';
-import { checkerFinishes, searchResumed } from '../../kit/replay-validation.mjs';
+import { checkerFinishes, searchCountsAgree, searchResumed } from '../../kit/replay-validation.mjs';
 import { checkedSelection, invalidEvidence } from '../checker/evidence.mjs';
 import { completed, headline, modelVerdict, parseViolation, stateCounts } from '../checker/check-report.mjs';
 import { checkModuleAsync } from '../checker/checker.mjs';
@@ -133,7 +133,7 @@ function engineDiagnostic(output, first) {
   const finish = checkerFinishes(output);
   if (headers.length !== 1 || headers[0].index >= start || headers[0][0].startsWith('everystate ') !== wasm ||
       finish?.length !== 1 || searchResumed(output, start) || output.indexOf(errors.at(-1)) >= frames[0].index ||
-      frames[0].index >= summaries[0].index) return false;
+      frames[0].index >= summaries[0].index || !searchCountsAgree(output, 1, 1)) return false;
   if (!wasm && !output.slice(start, output.indexOf(errors[1])).split(/\r?\n/).includes(': ' + diagnostic)) return false;
 
   // InstancePrime.Init fixes all four variables. Neither engine emits a

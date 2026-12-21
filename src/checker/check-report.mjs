@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { completedModelCheck, reactTlaRevision as readRevision, recordedTraceOrigin } from '../../kit/host-replay.mjs';
-import { checkerFinishes, completeWordCursor, finalReplayCounts, rejectedTamperedWord, releaseReactVersion, searchResumed, temporalPhaseMatches } from '../../kit/replay-validation.mjs';
+import { checkerFinishes, completeWordCursor, finalReplayCounts, rejectedTamperedWord, releaseReactVersion, searchCountsAgree, searchResumed, temporalPhaseMatches } from '../../kit/replay-validation.mjs';
 import { normalizeDeclaredPremises } from '../contracts/declared-premises.mjs';
 
 const requireModule = createRequire(import.meta.url);
@@ -375,7 +375,7 @@ export function parseViolation(run) {
   const wasm = headers[0]?.[0].startsWith('everystate ');
   if (errors.length === 1 && run.status === 12) {
     const initial = errors[0].match(/^Error: Invariant (\w+(?:!\w+)*) is violated by the initial state:$/);
-    if (!initial || /^(?:Stuttering\b(?! = )|Back to state\b|The depth of )/m.test(run.output)) return null;
+    if (!initial || /^(?:Progress\(|Finished computing initial states:|Stuttering\b(?! = )|Back to state\b|The depth of )/m.test(run.output)) return null;
     const start = run.output.indexOf(errors[0]);
     if (wasm) {
       // The bridge includes the initial frame and the unexpanded initial
@@ -418,7 +418,7 @@ export function parseViolation(run) {
   const [generated, distinct, queued] = summary.slice(1).map(number);
   if (!summary.slice(1).every(text => /^(?:0|[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)$/.test(text)) ||
       ![generated, distinct, queued].every(Number.isSafeInteger) || distinct < 1 ||
-      generated < distinct || queued >= distinct) return null;
+      generated < distinct || queued >= distinct || !searchCountsAgree(run.output, generated, distinct)) return null;
   if (temporal) {
     // Everystate periodically checks a partial graph. A completed lasso
     // found there is sufficient to refute liveness even with work queued.

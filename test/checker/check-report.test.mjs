@@ -34,10 +34,31 @@ describe('verdicts', () => {
       pass.split('\n')[1],
       pass.replace('1151088 states generated, 534408', '0 states generated, 0'),
       pass.replace('1151088 states generated, 534408', '1 states generated, 2'),
+      pass.replace('1151088 states generated, 534408', '1 states generated, 1'),
+      pass.replace('1,151,088', '1,151,089'),
+      pass.replace('534,408', '534,409'),
       pass + '\n3 states generated, 2 distinct states found, 1 states left on queue.',
       pass + '\nError: Another checker failed',
     ]) expect(modelVerdict({ status: 0, output }).pass).toBe(false);
     expect(modelVerdict({ status: 0, output: pass, signal: 'SIGTERM' }).pass).toBe(false);
+  });
+
+  test('initial and progress counts distinguish filtered states and a shrinking queue', () => {
+    const output = [
+      'Finished computing initial states: 6 states generated, with 3 of them distinct at time.',
+      'Progress(1): 7 states generated (7 s/min), 3 distinct states found (3 ds/min), 2 states left on queue.',
+      'Progress(2): 8 states generated, 3 distinct states found, 1 states left on queue.',
+      'Model checking completed. No error has been found.',
+      '9 states generated, 3 distinct states found, 0 states left on queue.',
+    ].join('\n');
+    expect(modelVerdict({status: 0, output}).pass).toBe(true);
+    for (const bad of [
+      output.replace('with 3', 'with 4'),
+      output.replace('6 states generated, with 3 of them distinct', '4 distinct states generated'),
+      output.replace('6 states', '10 states'),
+      output.replace('8 states', '6 states'),
+      output.replace('2 states left', '4 states left'),
+    ]) expect(modelVerdict({status: 0, output: bad}).pass).toBe(false);
   });
 
   test('a mutant passes only on a nonzero exit naming its property', () => {

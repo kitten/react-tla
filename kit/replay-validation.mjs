@@ -94,7 +94,34 @@ export function checkerFinishes(output) {
 // Progress is legal during the search. Once the checker has issued a
 // verdict, a second phase or count cannot supersede its final summary.
 export function searchResumed(output, verdict) {
-  return /^(?:Progress\(|Checking .*temporal properties|Implied-temporal |Starting\.\.\.|Computing initial states)/m.test(output.slice(verdict));
+  return /^(?:Progress\(|Checking .*temporal properties|Implied-temporal |Starting\.\.\.|(?:Finished computing|Computing) initial states)/m.test(output.slice(verdict));
+}
+
+// Init can generate duplicates and states filtered out by a constraint.
+// The two cumulative counters bound their respective final totals. The
+// frontier, in contrast, can both grow and shrink during the search.
+export function searchCountsAgree(output, generated, distinct) {
+  const reports = /^(?:Finished computing initial states:|Progress\()[^\r\n]*/gm;
+  let previousGenerated = 0;
+  let previousDistinct = 0;
+  let started = false;
+  for (const [line] of output.matchAll(reports)) {
+    const init = line.startsWith('Finished');
+    if (init && started) return false;
+    const counts = init
+      ? /^Finished computing initial states: ([\d,]+) (?:distinct states? generated|states? generated, with ([\d,]+) of them distinct)\b/.exec(line)
+      : /^Progress\(\d+\)(?: at .+)?: ([\d,]+) states generated(?: \([^)]*\))?, ([\d,]+) distinct states found(?: \([^)]*\))?(?:, ([\d,]+) states left on queue\.)?$/.exec(line);
+    if (!counts || !canonicalCount.test(counts[1]) || !canonicalCount.test(counts[2] ?? counts[1])) return false;
+    const seen = Number(counts[1].replaceAll(',', ''));
+    const unique = Number((counts[2] ?? counts[1]).replaceAll(',', ''));
+    if (counts[3] !== undefined && (!canonicalCount.test(counts[3]) || Number(counts[3].replaceAll(',', '')) > unique)) return false;
+    if (seen < previousGenerated || unique < previousDistinct || unique > seen ||
+        seen > generated || unique > distinct) return false;
+    previousGenerated = seen;
+    previousDistinct = unique;
+    started = true;
+  }
+  return true;
 }
 
 export function finalReplayCounts(output) {
@@ -117,6 +144,7 @@ export function finalReplayCounts(output) {
   const generated = Number(last[1].replaceAll(',', ''));
   const distinct = Number(last[2].replaceAll(',', ''));
   if (!Number.isSafeInteger(generated) || !Number.isSafeInteger(distinct)) return null;
+  if (!searchCountsAgree(output, generated, distinct)) return null;
   if (/^(?:State\b|Back to state\b|Stuttering\b|(?:\/\\ )?\w+ = )/m.test(output)) return null;
   const native = /^TLC2 Version .*everystate /m.test(output);
   const depths = [...output.matchAll(/^The depth of the complete state graph search is (.+)$/gm)];
