@@ -1064,11 +1064,24 @@ on the exact text of imported definitions.
 At `4096a65c` the archived runner rejected a changed comment in
 `FlightPublicationBlocks` before proving anything. The executable block
 definitions were unchanged. Replaying the current proofs checks their
-own hypotheses. For the live record writer, the positive-width argument
-requires `RetP >= 1` and uses `RefHasDefs = TRUE`. The live substitution
-now uses `RetP > 0` for this flag. The zero-width case uses the separate
-scalar proof with `RefHasDefs = FALSE`. Neither case extends the proof to
-arbitrary changes of the live substitution or to the production renderer.
+own hypotheses. The two record products have different state transitions.
+
+- `FlightSurplusRecordReturn` now assumes only `~RetText` locally and
+  sets `RefHasDefs` to `RetP > 0`. The comment above `RecordJoined` in
+  `FlightSurplusRecordJoinProof` describes the former positive-width
+  assumptions. Applying that argument still requires `RetP >= 1`.
+- `FlightSurplusScalarRecordProof` uses the `ScalarSpec` product of
+  `FlightSurplusScalarRecordReturn`, with `RetP = 0` and
+  `RefHasDefs = FALSE`. Its `DNext` updates the auxiliary demand client
+  even when `Want = 0`. For instance, decoding definition 2 adds 2 to
+  `chk` in the manual scalar profile. At the same width and inputs,
+  `FlightSurplusRecordReturn` freezes `chk` with the other demand
+  variables in `CLift(JobNext)`. The two products therefore differ on
+  the full state. The scalar theorem supplies no projection between
+  them. The inline record case of [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-checked-bound-for-a-completed-program-across-the-return-writers)
+  has separate finite evidence for the owed program.
+
+Neither proof establishes transfer to the production renderer.
 
 The 26 registrations at `1c5e5190` define 199 proof controls. For the
 current-source cross-check, each named edit matched once in its target
