@@ -442,7 +442,13 @@ counts. For native and WebAssembly logs with a checker header, the
 finish line must follow that summary. A second summary can otherwise
 make an incomplete Flight replay appear to have consumed a whole word.
 
-An initial invariant failure shows the offending bindings directly.
+A native initial invariant failure shows the offending bindings directly.
+The WebAssembly bridge prints those bindings in a single numbered frame
+and reports the initial queue, with every distinct state still waiting.
+The failing initial state can follow earlier initial states that passed.
+In temporal counterexamples the bridge uses a standalone `Stuttering`
+or `Back to state N` marker. Check that N refers to a frame in the
+reported trace. Neither marker adds a state.
 A later safety failure reports numbered states, then the generated,
 distinct and queued counts. Its search may stop with work queued.
 A failed action can close an edge to a visited state. For example,

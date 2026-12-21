@@ -306,12 +306,12 @@ const consumerPristineClean = run => finishedRun(run) && modelVerdict(run).pass 
 
 const stateBinding = /^(?:\/\\ )?\w+ = \S/;
 
-function traceStateCount(output, banner, temporal, summaryIndex) {
+function traceStateCount(output, banner, temporal, summaryIndex, wasm) {
   const start = output.indexOf(banner) + banner.length;
   const finish = output.indexOf('\nFinished checking temporal properties in ', start);
   const end = finish < 0 ? summaryIndex : Math.min(finish, summaryIndex);
   // Frames and loop markers must belong to this specific diagnostic.
-  const outside = /^(?:State |Back to state |(?:\/\\ )?\w+ = )/m;
+  const outside = /^(?:State |Back to state |Stuttering$|(?:\/\\ )?\w+ = )/m;
   if (outside.test(output.slice(0, start)) || outside.test(output.slice(end))) return 0;
   const lines = output.slice(start, end).split(/\r?\n/);
   let count = 0;
@@ -320,8 +320,13 @@ function traceStateCount(output, banner, temporal, summaryIndex) {
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
     if (stateBinding.test(line)) return 0;
+    if (line === 'Stuttering') {
+      if (!wasm || !temporal || !count || closed) return 0;
+      closed = true;
+      continue;
+    }
     if (line.startsWith('Back to state ')) {
-      const loop = /^Back to state ([1-9]\d*): <.+>$/.exec(line);
+      const loop = (wasm ? /^Back to state ([1-9]\d*)$/ : /^Back to state ([1-9]\d*): <.+>$/).exec(line);
       if (!temporal || closed || !loop || Number(loop[1]) > count) return 0;
       closed = true;
       continue;
@@ -364,10 +369,24 @@ export function parseViolation(run) {
   const ends = [...run.output.matchAll(/^Finished in /gm)];
   if (ends.length !== 1 || /^(?:Error:|State |(?:\/\\ )?\w+ = )/m.test(run.output.slice(ends[0].index))) return null;
   const errors = run.output.match(/^[ \t]*Error:.*$/gm) ?? [];
+  const headers = [...run.output.matchAll(/^(?:TLC2 Version .*everystate |everystate \S+ \(WebAssembly,)/gm)];
+  if (headers.length > 1 || (headers.length && headers[0].index > run.output.indexOf(errors[0]))) return null;
+  const wasm = headers[0]?.[0].startsWith('everystate ');
   if (errors.length === 1 && run.status === 12) {
     const initial = errors[0].match(/^Error: Invariant (\w+(?:!\w+)*) is violated by the initial state:$/);
-    if (!initial || /^(?:State |Back to state |[\d,]+ states generated, |The depth of )/m.test(run.output)) return null;
+    if (!initial || /^(?:Stuttering$|Back to state |The depth of )/m.test(run.output)) return null;
     const start = run.output.indexOf(errors[0]);
+    if (wasm) {
+      // The bridge includes the initial frame and the unexpanded initial
+      // queue. A later initial state can fail after earlier ones passed.
+      const summary = /^([1-9]\d*) states generated, ([1-9]\d*) distinct states found, ([1-9]\d*) states left on queue\.$/m.exec(run.output);
+      if (!summary || summary.index <= start || summary.index >= ends[0].index ||
+          (run.output.match(/^[\d,]+ states generated, /gm) ?? []).length !== 1 ||
+          !Number.isSafeInteger(Number(summary[1])) || Number(summary[1]) < Number(summary[2]) ||
+          summary[2] !== summary[3] || traceStateCount(run.output, initial[0], false, summary.index, true) !== 1) return null;
+      return { kind: 'Invariant', property: initial[1], section: 'INVARIANT', status: 12, states: 1 };
+    }
+    if (/^(?:State |[\d,]+ states generated, )/m.test(run.output)) return null;
     if (start > ends[0].index || /^(?:\/\\ )?\w+ = /m.test(run.output.slice(0, start))) return null;
     const names = new Set();
     const lines = run.output.slice(start + errors[0].length, ends[0].index).trimEnd().split(/\r?\n/);
@@ -406,7 +425,7 @@ export function parseViolation(run) {
     const after = run.output.slice(run.output.lastIndexOf('\nState '), summary.index);
     if (!temporalPhaseMatches(before, after, distinct, queued, /^TLC2 Version .*everystate /m.test(before))) return null;
   }
-  const states = traceStateCount(run.output, banner, temporal, summary.index);
+  const states = traceStateCount(run.output, banner, temporal, summary.index, wasm);
   if (states < (temporal ? 1 : 2) || generated < states) return null;
   // A failing action may return to an already visited state. That final edge
   // adds a trace frame without increasing the distinct count or search depth.

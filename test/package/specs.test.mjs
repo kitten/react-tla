@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { modelVerdict, mutantVerdict } from '../../src/checker/check-report.mjs';
+import { reachedTraceAcceptance } from '../../kit/host-replay.mjs';
+import { modelVerdict, mutantVerdict, parseViolation } from '../../src/checker/check-report.mjs';
 import { checkerCommand, checkModule, checkModuleAsync } from '../../src/checker/checker.mjs';
 import { headRevision, writeRevisionStamp } from '../../scripts/package/pack-stamp.mjs';
 import { engine, everystatePackage, filesUnder, legacyPackage, moduleImports, moduleIndex, moduleLibraries, read } from '../../src/checker/specs.mjs';
@@ -362,6 +363,40 @@ test('reports checker success and an undefined invariant separately', async () =
   const bad = await checkModuleAsync(file, cfg, root);
   expect(bad.status).toBe(151);
   expect(bad.output).toMatch(/invariant Absent[\s\S]*not defined/);
+});
+
+test.each(['default', 'wasm'])('grades initial, stuttering and cyclic counterexamples with %s', backend => {
+  const driver = realpathSync(new URL('../../src/models/engine/wasm-cli.mjs', import.meta.url));
+  vi.stubEnv('TLA_CHECKER', backend === 'wasm' ? '"' + driver + '"' : undefined);
+  module('Probe.tla', String.raw`VARIABLES cursor, x
+Init == cursor = 0 /\ x = FALSE
+Both == cursor = 0 /\ x \in {FALSE, TRUE}
+Step == x' = ~x /\ UNCHANGED cursor
+Idle == UNCHANGED <<cursor, x>>
+NeverAccepted == cursor # 0
+Second == ~x
+Live == <>x
+Stay == <>[]x \/ <>[]~x`);
+  const check = (init, next, selection) => {
+    writeFileSync(join(tree(), 'Probe.cfg'), 'INIT ' + init + ' NEXT ' + next + ' CHECK_DEADLOCK FALSE ' + selection);
+    return checkModule('Probe.tla', 'Probe.cfg', tree());
+  };
+  const initial = check('Init', 'Step', 'INVARIANT NeverAccepted');
+  expect(reachedTraceAcceptance(initial, { rows: 0 }), initial.output).toBe(true);
+  const second = check('Both', 'Step', 'INVARIANT Second');
+  const stutter = check('Init', 'Idle', 'PROPERTY Live');
+  const loop = check('Init', 'Step', 'PROPERTY Stay');
+  for (const [run, property, states] of [[second, 'Second', 1], [stutter, 'Live', 1], [loop, 'Stay', 2]]) {
+    expect(parseViolation(run), run.output).toMatchObject({property, states});
+  }
+  const altered = (run, from, to) => parseViolation({...run, output: run.output.replace(from, to)});
+  expect(altered(loop, 'Back to state 1', 'Back to state 3')).toBeNull();
+  expect(altered(stutter, 'Stuttering', 'Incomplete')).toBeNull();
+  if (backend === 'wasm') {
+    expect(parseViolation({...second, output: 'TLC2 Version (everystate 0.4.13)\n' + second.output})).toBeNull();
+    expect(altered(second, 'State 1:', 'State 2:')).toBeNull();
+    expect(altered(second, '2 states left', '0 states left')).toBeNull();
+  }
 });
 
 test.each(['default', 'wasm'])('binds shorthand model and config arguments with %s', async backend => {

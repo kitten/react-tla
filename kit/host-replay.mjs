@@ -215,7 +215,7 @@ export function reachedTraceAcceptance(run, word) {
   const errors = run.output.match(/^[ \t]*Error:.*$/gm) ?? [];
   if (errors.length !== (rows === 0 ? 1 : 2) || /^Back to state /m.test(run.output)) return false;
   if (rows === 0) {
-    if (/^State /m.test(run.output)) return false;
+    if (!headers && /^State /m.test(run.output)) return false;
     if (first !== 'Error: Invariant NeverAccepted is violated by the initial state:') return false;
     const bindings = [...run.output.matchAll(/^(?:\/\\ )?(\w+) = (.*)$/gm)]
       .filter(match => match[1] === cursor);
