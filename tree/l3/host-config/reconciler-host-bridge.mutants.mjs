@@ -1,4 +1,17 @@
+const stutter = (action, persistence = false) => ({
+  name: 'host bridge stutters instead of ' + action + (persistence ? ' in persistence' : ' in mutation'),
+  file: 'ReconcilerHostBridge.tla',
+  ...(persistence && { config: 'ReconcilerHostBridge.alt.cfg' }),
+  property: 'PublicationEnabled',
+  find: '\n' + action + ' ==',
+  replace: '\n' + action + ' == UNCHANGED vars\nDisabled' + action + ' ==',
+});
+
 export default [
+  ...['Submit(req)', 'AllocateHost', 'Paint'].flatMap(action => [stutter(action), stutter(action, true)]),
+  stutter('FinalizeDomHost'),
+  ...['StartPersistenceSet', 'AppendPersistenceChild', 'SealPersistenceCandidate', 'DiscardPersistenceCandidate']
+    .map(action => stutter(action, true)),
   {
     name: 'reconciler begins commit without opening host commit window',
     file: 'ReconcilerHostBridge.tla',

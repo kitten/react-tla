@@ -256,16 +256,23 @@ Spec == Init /\ [][Next]_vars
 \* @ref LLP 0070#b5
 PublicationEnabled ==
   /\ (Mode = "persistence" /\ ReadyToCommit /\ ~discarded =>
-       ENABLED (DiscardPersistenceCandidate /\ Next))
+       ENABLED (Next /\ discarded' /\ appendPos' = 1 /\ host'.stage = "none" /\ noopHost'.stage = "none"))
   /\ (hasPending /\ window = "idle" /\ ~ReadyToCommit =>
-       IF Unallocated # {} THEN ENABLED (AllocateHost /\ Next)
-       ELSE IF Mode = "mutation" THEN ENABLED (FinalizeDomHost /\ Next)
-       ELSE IF noopHost.stage = "none" THEN ENABLED (StartPersistenceSet /\ Next)
-       ELSE IF appendPos <= Len(TargetTokens) THEN ENABLED (AppendPersistenceChild /\ Next)
-       ELSE ENABLED (SealPersistenceCandidate /\ Next))
+       IF Unallocated # {} THEN ENABLED (Next /\ Cardinality(Unallocated') + 1 = Cardinality(Unallocated))
+       ELSE IF Mode = "mutation" THEN ENABLED (Next /\ Cardinality(UnfinishedDom') + 1 = Cardinality(UnfinishedDom))
+       ELSE IF noopHost.stage = "none" THEN ENABLED (Next /\ noopHost'.stage = "building" /\ appendPos' = 1)
+       ELSE IF appendPos <= Len(TargetTokens)
+            THEN ENABLED (Next /\ appendPos' = appendPos + 1 /\
+                          noopHost'.pending = Append(noopHost.pending, TargetTokens[appendPos]))
+       ELSE ENABLED (Next /\ host'.stage = "sealed" /\ noopHost'.stage = "sealed" /\
+                     host'.pending = TargetTokens /\ noopHost'.pending = TargetTokens))
   /\ (~hasPending /\ window = "idle" /\ phase = "settled" /\ commits < MaxCommits =>
-       \A req \in Inputs : ENABLED (Submit(req) /\ Next))
-  /\ (ReadyToCommit => ENABLED (Next /\ window' = "mutation"))
+       \A req \in Inputs :
+         ENABLED (Next /\ requests' = Append(requests, req) /\ hasPending' /\
+                  targetCtx' = req.context /\ RC!Descriptions(targetChildren') = req.children))
+  /\ (ReadyToCommit => ENABLED (Next /\ window' = "mutation" /\ ticket'.values = <<TargetTokens>>))
+  /\ (window = "idle" /\ painted < screen.id =>
+       ENABLED (Next /\ painted' = screen.id /\ UNCHANGED <<hv, bv, screen, window>>))
   /\ (window = "mutation" =>
         IF HostCommitDone THEN ENABLED (Next /\ window' = "layout" /\ screen' = ticket)
         ELSE IF Mode = "persistence" THEN ENABLED (Next /\ host'.stage = "none")

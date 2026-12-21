@@ -144,7 +144,12 @@ can also be discarded once before publication.
 
 An open host commit can remove or insert the next child, replace the
 persistence set, or publish the completed ticket. Layout can then
-finish. The check establishes enabledness. Eventual service requires a
+finish. Every request must append the selected input and set its target.
+Allocation and DOM finalization each reduce their own remaining work by
+one. Persistence checks the builder stage, each appended token, both sealed
+sets and the discard reset. An idle, unpainted publication can paint even
+when another request has started preparation. A stutter cannot discharge
+any of these steps. The check establishes enabledness. Eventual service requires a
 scheduling premise.
 
 TLA tree/l3/host-config/ReconcilerHostBridge.tla#WindowAligned
