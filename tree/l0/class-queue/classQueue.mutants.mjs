@@ -1,6 +1,10 @@
 const file = 'ClassQueue.tla';
 const caller = 'ClassQueueCaller.tla';
 export default [
+  {name: 'classQueue-caller-replaces-functional-append', file: 'ClassQueueCaller.tla', property: 'CallerObservesRebase',
+    find: "\"append\", \"x\", 0, \"defer\", TRUE", replace: "\"merge\", \"x\", Props, \"defer\", TRUE"},
+  {name: 'classQueue-caller-can-skip-a-turn', file: 'ClassQueueCaller.tla', property: 'CallerProgress',
+    find: "position' = position + 1", replace: "position' \\in {position+1, position+2}"},
   {name: 'class-queue-merge-loses-untouched-fields', file: 'ClassPayload.tla', module: file,
     property: 'PayloadSemantics', find: 'partial @@ state', replace: 'partial'},
   {name: 'class-queue-replacement-function-merges', file: 'ClassPayload.tla', config: 'ClassQueue.alt.cfg',

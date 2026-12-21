@@ -91,6 +91,12 @@ budget at zero. `CallerProgress` checks `ENABLED Advance` at every
 nonterminal position. The word can complete, and the specification
 also admits indefinite stuttering.
 
+The driver advances exactly one position per call. Both submissions,
+the discarded sync selection, its replacement and the final combined
+selection are checked before and after publication. A fixed merge of the
+current props produces the same final value as the functional append,
+so the caller also checks the request records themselves.
+
 TLA tree/l0/class-queue/ClassQueueCaller.tla#CallerProgress
 TLA tree/l0/class-queue/ClassQueueCaller.tla#CallerObservesRebase
 
@@ -206,7 +212,7 @@ two eligibility classes, an optional callback on each request, and
 discard or publication. Everystate exhausted 313,237 primary states,
 24,685 alternate states and 11 fixed-caller states. The fixed caller
 uses a zero explorer budget and checks the intermediate synchronous
-result before rebase. Eleven isolated model mutants were rejected.
+result before rebase. The named model mutants were rejected.
 
 Pinned and release class traces check the merge, functional append,
 nullish result, internal replacement, force and interruption programs
