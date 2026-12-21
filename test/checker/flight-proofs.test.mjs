@@ -1,5 +1,4 @@
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +38,16 @@ test('a different theorem or imported definition cannot inherit the same proof c
         binary.replace('BinaryAppend', 'CloseAppend'));
     });
     reject('FlightEmptyItemCore.tla', source => source.replace('Rw("close", s)', 'Rw("item", s)'));
+
+    const data = 'scripts/data/flight-proof-controls.json';
+    const registry = JSON.parse(readFileSync(join(root, data), 'utf8'));
+    const {edits} = registry['FlightEmptyItemProof.tla'];
+    edits[0] = {...edits[1], name: edits[0].name};
+    mkdirSync(dirname(join(dir, data)), {recursive: true});
+    writeFileSync(join(dir, data), JSON.stringify(registry));
+    const result = spawnSync(process.execPath, [cli, '--controls'], {cwd: dir, encoding: 'utf8'});
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('Review changed Flight proof controls');
   });
 });
 
@@ -100,9 +109,6 @@ test('a native TLAPS library cannot supply an extra axiom to the pinned proof ma
 });
 
 test('all Flight control edits still stage once and only a final target failure qualifies', () => {
-  const registry = JSON.parse(readFileSync(join(root, 'scripts/data/flight-proof-controls.json'), 'utf8'));
-  expect(createHash('sha256').update(JSON.stringify(registry)).digest('hex'))
-    .toBe('d0fdd5a9e5cb2f03f9d43f37a65e6dffc884a3d8f25fe4cfafda6a602a05d961');
   const folder = join(root, wire);
   const sources = readdirSync(folder).filter(file => file.endsWith('.tla'))
     .map(file => [file, readFileSync(join(folder, file), 'utf8').replaceAll('\r\n', '\n')]);

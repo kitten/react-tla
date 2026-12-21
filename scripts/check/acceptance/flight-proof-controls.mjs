@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 
 // LLP 0176, Verification and completion. Use the theorem span in the edited source.
 export function proofControls(sources, modules) {
   const registry = JSON.parse(readFileSync(new URL('../../data/flight-proof-controls.json', import.meta.url)));
+  assert.equal(createHash('sha256').update(JSON.stringify(registry)).digest('hex'),
+    'd0fdd5a9e5cb2f03f9d43f37a65e6dffc884a3d8f25fe4cfafda6a602a05d961',
+    'Review changed Flight proof controls and dependency lists against the archived registrations');
   assert.deepEqual(Object.keys(registry).sort(), modules.map(name => name + '.tla').sort());
   const originals = new Map(sources);
   const controls = [];

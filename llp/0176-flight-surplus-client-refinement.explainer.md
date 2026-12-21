@@ -1116,7 +1116,11 @@ names, target files, theorem names and literal replacements come from
 the 26 `tree/l4/flight-wire/*.proofs.mjs` registrations at
 `1c5e5190a1803536e91f525b0ebb96a86a0916fa`. The replay reads current
 proofs and dependencies from the same reviewed snapshot as the positive
-checks. It needs neither the old Git objects nor the old proof manager.
+checks. Before staging edits it checks a digest of the parsed registry.
+Counting 199 distinct names alone would allow one edit to be replaced
+with another under its original name. Compare any change to the edits
+and dependency lists against the archived registrations before updating
+the digest. Replay needs neither the old Git objects nor the old proof manager.
 
 Each edit must match exactly once. The runner stages that edit in a
 separate directory with its registered dependencies. It recomputes the
