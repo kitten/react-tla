@@ -750,7 +750,10 @@ test('a release gesture without its entry cannot become a saved pass or conceal 
   const { build, grading, checks } = JSON.parse(readFileSync(file));
   const skipped = checks.find(row => row.status === 'SKIP');
   const { source, mode, hostMode, capability, reason, ...identity } = skipped;
-  const pass = { ...identity, source, mode, hostMode, status: 'PASS' };
+  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
+  const main = new URL(`../../conformance/reports/grey-box-${pin.slice(0, 12)}-${mode}.json`, import.meta.url);
+  const { walks } = JSON.parse(readFileSync(main)).checks.find(r => r.id === skipped.id.replace('/release/', '/main/'));
+  const pass = { ...identity, source, mode, hostMode, status: 'PASS', walks };
   const assess = async (row, available) => {
     const options = { reports: [{ build, grading, checks: [row] }], variants: [{ source, mode, hostMode }],
       complete: false, hasEntry: () => available };
@@ -763,6 +766,7 @@ test('a release gesture without its entry cannot become a saved pass or conceal 
     expect(await assess(pass, invalid)).toEqual([pass.id]);
   }
   expect(await assess(pass, true)).toEqual([]);
+  await expect(assess({ ...pass, walks: undefined }, true)).rejects.toThrow('Invalid strict evidence');
   for (const row of [pass, { ...pass, capability, reason }, { ...skipped, walks: [] },
     { ...skipped, finding: 'adapter failed' }, { ...skipped, ruling: 'R-002' }]) {
     expect(await assess(row, false)).toEqual([skipped.id]);
@@ -976,4 +980,22 @@ test('scheduled reports cannot relabel four-operation runs or omit the longer di
   row.samples = scheduledExamples.map(([key, , publications, , observedCalculations]) =>
     ({ key, publications, observedCalculations, accepted: true }));
   await expect(assess()).rejects.toThrow('Invalid generated result');
+});
+
+test('selected fixed drivers must supply evidence even with a verdict-free plan', async () => {
+  const file = new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url);
+  const { build, checks } = JSON.parse(readFileSync(file));
+  for (const area of ['scheduler', 'root-schedule', 'class-components', 'strict-mode', 'hydration']) {
+    const row = checks.find(r => r.id.startsWith(area + '/') && r.status === 'PASS' && (area === 'scheduler' || r.observed) && !r.id.includes('/generated/'));
+    const { id, source, mode, hostMode, level, sourceTag } = row;
+    for (const grading of ['standard', 'strict']) {
+      const expected = [{ build, grading, checks: [{ id, source, mode, hostMode, level, sourceTag }] }];
+      const assess = selected => evaluateGate(selected, {
+        variants: [{ source, mode, hostMode }], complete: false, reports: [{ build, grading, checks: selected }],
+      }, expected);
+      expect(await assess([row])).toEqual({ unexpected: [], unused: [] });
+      const change = area === 'scheduler' ? { log: ['nonexistent'] } : { observed: undefined };
+      await expect(assess([{ ...row, ...change }])).rejects.toThrow('Invalid strict evidence');
+    }
+  }
 });

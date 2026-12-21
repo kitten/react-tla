@@ -306,9 +306,14 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
       } else if (row.id.includes('/generated/')) {
         checkGeneratedLeaf(row);
       }
-      if (!complete && row.id.startsWith('dom-events/')) checkStrictEvidence([row]);
       if (!complete && row.status === 'PASS' && !validPassDiagnostics(row)) {
         throw new Error('Invalid pass diagnostics: ' + row.id);
+      }
+      // Queue comparisons have their own projection and count rules above.
+      // Empty roots take the version from the plan, including custom adapters.
+      if (!complete && (row.id.startsWith('dom-events/') || (row.status === 'PASS' &&
+          !row.id.startsWith('update-queue/') && !row.id.startsWith('empty-root/')))) {
+        checkStrictEvidence([row]);
       }
       seen.add(row.id);
     }

@@ -572,7 +572,9 @@ React, check API coverage or compare all report fields for drift.
 
 For a partial job, supply only its independently selected variants and
 ordered checks and set `complete: false`. An omitted check then gives no
-credit and does not consume an allowance. Each selected generated leaf
+credit and does not consume an allowance. Selected fixed passes still
+require the driver’s evidence, including the Scheduler task order, class
+callbacks and Strict Mode steps. Each selected generated leaf
 still needs its full word coverage and consistent verdict. At length four,
 the kit counts lane stutters and simultaneous claims, render attempts
 and unwind suffixes, and commits from the requested scripts. Moving a
