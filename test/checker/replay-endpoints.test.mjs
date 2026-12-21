@@ -51,6 +51,14 @@ test.each([
   expect(run.stderr).toContain(message);
 });
 
+test('an Effect Event update wrapper cannot freeze its own callback', () => {
+  const run = alterReplay('l1/effect-event/conformance', 'latest = event;',
+    'latest = value === 2 ? () => {event(); return value;} : event;',
+    'await observeEffectEvent(' + variant + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('The retained update wrapper must follow the next publication');
+});
+
 test('Effect Event rejects duplicate update insertions', () => {
   const call = 'insertions.push([value, original()]);';
   const run = alterReplay('l1/effect-event/conformance', call, call + ' if (value === 2) ' + call,

@@ -60,7 +60,7 @@ export async function observeEffectEvent(variant) {
   function Subject({value}) {
     const event = useEffectEvent(() => value);
     if (original) {
-      for (const invoke of [original, event]) {
+      for (const invoke of new Set([original, latest, event])) {
         try {
           invoke();
           renderCalls.push(null);
@@ -93,9 +93,6 @@ export async function observeEffectEvent(variant) {
   release();
   await new Promise(resolve => setImmediate(resolve));
   flush();
-  for (const error of renderCalls) {
-    assert.match(error?.message ?? '', /useEffectEvent can't be called during rendering|Minified React error #440\b/);
-  }
   assert.deepEqual(insertions, [[1, 1], [2, 2]], 'Expected one Effect Event insertion per commit');
   assert.equal(typeof latest, 'function', 'Expected a callable updated Effect Event');
   assert.equal(latest(), 2, 'Updated Effect Event must call the published body');
@@ -103,6 +100,18 @@ export async function observeEffectEvent(variant) {
   const afterCommit = original();
   assert.equal(afterCommit, 2, 'Expected the retained wrapper to call the published body');
   observed.push({duringRender: 'throw', beforeCommit, insertion, afterCommit, freshWrapper: latest !== original});
+  // An update wrapper closed over its own callback only diverges on the next commit.
+  const previous = latest;
+  render(3);
+  flush();
+  for (const error of renderCalls) {
+    assert.match(error?.message ?? '', /useEffectEvent can't be called during rendering|Minified React error #440\b/);
+  }
+  assert.deepEqual(insertions, [[1, 1], [2, 2], [3, 3]]);
+  assert.equal(new Set([original, previous, latest]).size, 3);
+  assert.equal(original(), 3);
+  assert.equal(previous(), 3, 'The retained update wrapper must follow the next publication');
+  assert.equal(latest(), 3);
   for (const entry of observed) {
     assert.ok(await accepts(entry), `EffectEvent trace rejected ${JSON.stringify(entry)}`);
     assert.equal(await accepts({...entry, beforeCommit: 2}), false);

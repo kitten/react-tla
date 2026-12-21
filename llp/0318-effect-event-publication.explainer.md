@@ -44,7 +44,7 @@ the rejection sentinel 0. `Invoke(FALSE)` records the installed body.
 an ordinary call to return and record the implementation installed
 before the call. The last result must agree with the sampled body
 or the render rejection sentinel.
-The replay invokes both the retained and the current wrapper during
+The replay invokes the retained wrappers and the current wrapper during
 each update render. It checks every diagnostic, including retries, and normalizes
 development text and production error 440.
 
@@ -57,7 +57,10 @@ published wrapper token. `WrapperPublication` bounds that token by the
 publication and attempt numbers and equates it to the attempt at layout.
 The replay checks one insertion per commit and calls both the retained
 and the newly published wrapper after the update. Both distinct functions
-must dispatch to body 2. The token has no identity for a returned
+must dispatch to body 2. A further live update publishes body 3.
+All three distinct wrappers must then dispatch to body 3. This catches
+an update wrapper that closes over its own callback while retaining the
+render guard. The token has no identity for a returned
 wrapper from an abandoned attempt.
 
 TLA tree/l1/effect-event/EffectEvent.tla#WrapperPublication
