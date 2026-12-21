@@ -37,7 +37,7 @@ three reverse links. Follow the file to its substitutions and checked
 property. Only an explicit simulation or common invariant licenses
 transporting a result. The lines above are separate proof entry points.
 
-The inventory over tree and public has 665 unique modules, 693 directed
+The inventory over tree and public has 666 unique modules, 694 directed
 local import edges and 212 components ignoring direction, including 179 singletons.
 The 29 contracts and 16 environments occupy 2 static components.
 The generated ordinary click caller (LLP 0458) connects DOM dispatch to
