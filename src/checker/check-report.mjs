@@ -311,7 +311,7 @@ function traceStateCount(output, banner, temporal, summaryIndex, wasm) {
   const finish = output.indexOf('\nFinished checking temporal properties in ', start);
   const end = finish < 0 ? summaryIndex : Math.min(finish, summaryIndex);
   // Frames and loop markers must belong to this specific diagnostic.
-  const outside = /^(?:State |Back to state |Stuttering$|(?:\/\\ )?\w+ = )/m;
+  const outside = /^(?:State\b|Back to state\b|Stuttering\b|(?:\/\\ )?\w+ = )/m;
   if (outside.test(output.slice(0, start)) || outside.test(output.slice(end))) return 0;
   const lines = output.slice(start, end).split(/\r?\n/);
   let count = 0;
@@ -325,13 +325,14 @@ function traceStateCount(output, banner, temporal, summaryIndex, wasm) {
       closed = true;
       continue;
     }
-    if (line.startsWith('Back to state ')) {
+    if (/^Back to state\b/.test(line)) {
       const loop = (wasm ? /^Back to state ([1-9]\d*)$/ : /^Back to state ([1-9]\d*): <.+>$/).exec(line);
       if (!temporal || closed || !loop || Number(loop[1]) > count) return 0;
       closed = true;
       continue;
     }
-    if (!line.startsWith('State ')) continue;
+    if (/^Stuttering\b/.test(line)) return 0;
+    if (!/^State\b/.test(line)) continue;
     const state = /^State ([1-9]\d*): (.+)$/.exec(line);
     if (!state || Number(state[1]) !== count + 1 || closed) return 0;
     if (state[2] === 'Stuttering') {
@@ -366,14 +367,14 @@ export function parseViolation(run) {
   if (invalidEvidence(run)) return null;
   if (typeof run?.output !== 'string' || run.error || run.signal || completed.test(run.output)) return null;
   const ends = checkerFinishes(run.output);
-  if (ends?.length !== 1 || /^(?:Error:|State |(?:\/\\ )?\w+ = )/m.test(run.output.slice(ends[0].index))) return null;
+  if (ends?.length !== 1 || /^(?:Error:|State\b|Back to state\b|Stuttering\b|(?:\/\\ )?\w+ = )/m.test(run.output.slice(ends[0].index))) return null;
   const errors = run.output.match(/^[ \t]*Error:.*$/gm) ?? [];
   const headers = [...run.output.matchAll(/^(?:TLC2 Version .*everystate |everystate \S+ \(WebAssembly,)/gm)];
   if (headers.length > 1 || (headers.length && headers[0].index > run.output.indexOf(errors[0]))) return null;
   const wasm = headers[0]?.[0].startsWith('everystate ');
   if (errors.length === 1 && run.status === 12) {
     const initial = errors[0].match(/^Error: Invariant (\w+(?:!\w+)*) is violated by the initial state:$/);
-    if (!initial || /^(?:Stuttering$|Back to state |The depth of )/m.test(run.output)) return null;
+    if (!initial || /^(?:Stuttering\b(?! = )|Back to state\b|The depth of )/m.test(run.output)) return null;
     const start = run.output.indexOf(errors[0]);
     if (wasm) {
       // The bridge includes the initial frame and the unexpanded initial
@@ -385,7 +386,7 @@ export function parseViolation(run) {
           summary[2] !== summary[3] || traceStateCount(run.output, initial[0], false, summary.index, true) !== 1) return null;
       return { kind: 'Invariant', property: initial[1], section: 'INVARIANT', status: 12, states: 1 };
     }
-    if (/^(?:State |[\d,]+ states generated, )/m.test(run.output)) return null;
+    if (/^(?:State\b(?! = )|[\d,]+ states generated, )/m.test(run.output)) return null;
     if (start > ends[0].index || /^(?:\/\\ )?\w+ = /m.test(run.output.slice(0, start))) return null;
     const names = new Set();
     const lines = run.output.slice(start + errors[0].length, ends[0].index).trimEnd().split(/\r?\n/);

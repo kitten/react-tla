@@ -390,10 +390,17 @@ Stay == <>[]x \/ <>[]~x`);
   const initial = check('Init', 'Step', 'INVARIANT NeverAccepted');
   expect(reachedTraceAcceptance(initial, { rows: 0 }), initial.output).toBe(true);
   const second = check('Both', 'Step', 'INVARIANT Second');
+  const safety = check('Init', 'Step', 'INVARIANT Second');
   const stutter = check('Init', 'Idle', 'PROPERTY Live');
   const loop = check('Init', 'Step', 'PROPERTY Stay');
-  for (const [run, property, states] of [[second, 'Second', 1], [stutter, 'Live', 1], [loop, 'Stay', 2]]) {
+  for (const [run, property, states] of [[second, 'Second', 1], [safety, 'Second', 2], [stutter, 'Live', 1], [loop, 'Stay', 2]]) {
     expect(parseViolation(run), run.output).toMatchObject({property, states});
+    for (const marker of ['State', 'Back to state', 'Stuttering at 5']) {
+      for (const output of [run.output + '\n' + marker, marker + '\n' + run.output,
+        run.output.replace(/^State 1:/m, marker + '\nState 1:')]) {
+        if (output !== run.output) expect(parseViolation({ ...run, output })).toBeNull();
+      }
+    }
   }
   for (const finish of ['Finished in', 'Finished in ', 'Finished in 12', 'Finished in 00s at ']) {
     const truncate = run => ({...run, output: run.output.replace(/^Finished in .+$/m, finish)});

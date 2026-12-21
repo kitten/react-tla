@@ -466,7 +466,8 @@ A failed action can close an edge to a visited state. For example,
 the trace 0 → 1 → 0 has three frames at depth two with two distinct
 states. A first failing invariant instead ends at a fresh state.
 Numbered states and loop markers must fall between the diagnostic
-banner and the end of that trace. A temporal counterexample closes
+banner and the end of that trace. Reject incomplete markers such as a
+bare `State` or `Back to state` even after a valid trace. A temporal counterexample closes
 with a loop or a stuttering marker. The final queue must be empty
 for a completed graph. An incremental temporal check may still have
 work queued if the checker identifies the current partial graph and
