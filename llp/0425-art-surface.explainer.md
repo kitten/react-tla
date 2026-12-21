@@ -18,7 +18,9 @@ An 80 by 60 Surface contains a Group with two Shapes. Updating its width
 to 120 keeps the surface and first shape ref, moves the first path behind
 the second, changes its line endpoint from (2,2) to (5,5) and changes
 its horizontal translation from 2 to 6. Unmount clears the shape ref
-and removes the surface. Each phase admits only its immediate successor.
+and removes the surface. The initial state precedes mount and carries
+no result. Starting with a cleared surface used to pass in one state,
+skipping every click. Each phase admits only its immediate successor.
 The adapter checks both path identities, the path count and the second
 path’s unchanged geometry before accepting a move.
 
@@ -76,8 +78,8 @@ The driver records [R-289](#r-289).
 
 Run `react-tla check --only ARTSurface` and
 `pnpm exec vitest run tree/l3/art/art.test.mjs`.
-Five controls leave the shape first, retain the gradient, retain the
-listener, bypass the update or omit unmount. Each violates its named
+Six controls start at unmount, leave the shape first, retain the
+gradient, retain the listener, bypass the update or omit unmount. Each violates its named
 property. One trace passes and four
 alterations are rejected per mode and source.
 

@@ -24,6 +24,8 @@ Drawing == phase \in {"mounted", "updated", "removed"}
 
 \* @ref LLP 0425#b1
 SurfaceDrawing ==
+  /\ (Init => phase = "start" /\ result = <<>>)
+  /\ ENABLED (phase' = "start" /\ result' = <<>> /\ Init')
   /\ phase \in {"start","mounted","updated","removed","unmounted"}
   /\ (phase = "start" => result = <<>>)
   /\ (ENABLED Next) = (phase # "unmounted")

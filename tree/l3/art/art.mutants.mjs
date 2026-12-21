@@ -1,5 +1,8 @@
 const file = 'ARTSurface.tla';
 export default [
+  {file, name: 'art-start-at-unmount', property: 'SurfaceDrawing',
+    find: 'Init == phase = "start" /\\ result = <<>>',
+    replace: 'Init == phase = "unmounted" /\\ result = [cleared |-> TRUE, calls |-> <<>>]'},
   {file, name: 'skip-art-update', property: 'SurfaceDrawing',
     find: 'Next ==', replace: 'Next ==\n  \\/ Step("mounted", "removed", Draw(TRUE, "none"))'},
   {file, name: 'omit-art-unmount', property: 'SurfaceDrawing',

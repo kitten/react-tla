@@ -531,7 +531,7 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | [R-276](0422-request-storage.explainer.md#r-276) | Request storage across asynchronous retry and the private FB streaming destination. | 96 and 30 distinct states with two callback contexts and buffered handoff. | BOUNDED |
 | [R-279](0423-markup.explainer.md#r-279) | HTML-only host props and completion through the two markup entries. | 18 distinct states with rejection and successful output. | BOUNDED |
 | [R-287](0424-fabric-compat.explainer.md#r-287) | Fabric public identity over a clone, command dispatch and surface restart. | 12 distinct states, three mutants and four runtime profiles. | BOUNDED |
-| [R-289](0425-art-surface.explainer.md#r-289) | ART SVG rendering, fill resources and click delivery. | Five states, three mutants and matching observations in both modes. | BOUNDED |
+| [R-289](0425-art-surface.explainer.md#r-289) | ART SVG rendering, fill resources and click delivery. | Five states, six mutants and matching observations in both modes. | BOUNDED |
 | [R-290](0426-test-output.explainer.md#r-290) | Noop output inspection, test instance traversal and matcher results. | Five distinct states. Seven mutants. | BOUNDED |
 | [R-293](0427-test-utils.explainer.md#r-293) | Test dispatch, task assertions and waitForSuspense. | Six states and eight mutants and five traces per build and mode. | BOUNDED |
 | [R-301](0428-resources-and-types.explainer.md#r-301) | Resource read gating, shared pending work and global cache eviction. | 16 states and two resource traces per mode. | BOUNDED |
