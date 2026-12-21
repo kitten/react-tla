@@ -1,6 +1,11 @@
 const file = 'FragmentListeners.tla';
 const caller = 'FragmentListenersCaller.tla';
 export default [
+  ...[[5, 'Click'], [8, 'Insert'], [11, 'Click']].map(([pos, action]) => ({
+    name: 'fragment-caller-skips-step-' + pos, file: caller, property: 'CallerProgress',
+    find: 'pos = ' + pos + ' -> ' + action + '("a")',
+    replace: 'pos = ' + pos + ' -> UNCHANGED vars',
+  })),
   {name: 'fragment-listener-misses-added-child', file, property: 'LiveAttachment',
     find: "bound' = IF registered THEN bound \\cup {child} ELSE bound", replace: "bound' = bound"},
   {name: 'fragment-listener-alt-keeps-removed-child', file, config: 'FragmentListeners.alt.cfg', property: 'LiveAttachment',

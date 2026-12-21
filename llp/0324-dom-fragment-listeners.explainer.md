@@ -38,7 +38,9 @@ TLA tree/l3/fragment-refs/FragmentListeners.tla#ClickAccounting
 The fixed caller exercises registration, insertion, deletion, explicit
 removal, once delivery and unmount at zero exploration budget with
 empty child and option alphabets. `CallerProgress` checks that the
-next word step is enabled while `pos < 13`. `CallerOutcome` checks
+next word step can advance while `pos < 13`. It checks that the removed
+child returns before both children receive the once registration and
+that detached and post-once clicks record a missed delivery. `CallerOutcome` checks
 cumulative counts at positions 4, 6, 7, 11 and 12, checks registration
 is cleared at position 11, and checks the ref is cleared at position 13.
 

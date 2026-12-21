@@ -20,7 +20,12 @@ Advance == /\ pos < 13 /\ Word /\ UNCHANGED left /\ pos' = pos + 1
 CallerSpec == CallerInit /\ [][Advance]_<<vars,pos>>
 
 \* @ref LLP 0324#b3
-CallerProgress == pos < 13 => ENABLED Advance
+CallerProgress ==
+  pos < 13 => ENABLED (Advance /\ pos' = pos + 1 /\
+    CASE pos \in {5, 11} -> ~called' /\ prior' = delivered /\ delivered' = delivered
+      [] pos = 8 -> live' = {"a", "b"} /\ bound' = {}
+      [] pos = 9 -> bound' = {"a", "b"} /\ once'
+      [] OTHER -> TRUE)
 
 \* @ref LLP 0324#b3
 CallerOutcome ==
