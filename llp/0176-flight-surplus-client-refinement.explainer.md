@@ -1044,8 +1044,11 @@ invalidates the entire staged check, as does a nonzero solver exit.
 The stage retains a failure marker across later successful calls.
 Otherwise a broken solver can leave an unedited obligation unproved
 and give a negative control false credit. A wall-clock timeout disqualifies the stage.
-The external runs use a fixed Z3 work limit of 1,000,000 units on
-both original and edited inputs. An `unknown` still permits fallback.
+Each external query and its diagnostic repeat have a 30-second
+wall-clock ceiling. A four-second ceiling interrupted the diagnostic
+repeat for the unmodified no-writer blocks proof during concurrent
+checks. The Z3 work limit remains 1,000,000 units on both original
+and edited inputs. An `unknown` still permits fallback.
 Repeat that query with Z3 statistics. The repeat must return
 `unknown` with one of the observed reasons `canceled`, `push canceled`
 or `max. resource limit exceeded` and exactly one integer `rlimit-count`

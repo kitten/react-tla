@@ -34,7 +34,7 @@ export function checkBackend(cwd) {
 export const z3Command = `(
   raw="solver-$$.out"
   trap 'if [ $? -ne 0 ]; then : >solver-failed; fi; command -p rm -f "$raw"' EXIT
-  "$REACT_TLA_Z3" rlimit=1000000 -T:4 "$file" >"$raw" 2>&1 || exit 1
+  "$REACT_TLA_Z3" rlimit=1000000 -T:30 "$file" >"$raw" 2>&1 || exit 1
   answer=$(command -p cat "$raw") || exit 1
   case "$answer" in
     unsat|sat|unknown)
@@ -43,7 +43,7 @@ export const z3Command = `(
       if [ "$answer" = unknown ]; then
         reason=$(command -p mktemp ./solver-reason.XXXXXXXX) || exit 1
         command -p sed 's/^(exit)$/(get-info :reason-unknown) (get-info :all-statistics)/' "$file" |
-          "$REACT_TLA_Z3" -in rlimit=1000000 -T:4 >"$reason" 2>&1 || exit 1
+          "$REACT_TLA_Z3" -in rlimit=1000000 -T:30 >"$reason" 2>&1 || exit 1
       fi
       printf '%s\\n' "$answer" ;;
     *) exit 1 ;;
