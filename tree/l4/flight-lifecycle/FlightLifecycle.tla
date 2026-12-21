@@ -152,13 +152,44 @@ Delivered ==
   /\ closed => /\ recv = pub
                /\ \A c \in Channels: Len(For(recv, c)) = Last(c)
 
+\* Each stage advances alone. Only service can change the answers and
+\* reads, and a request turn adds or removes exactly one channel.
+SingleTurn ==
+  /\ UNCHANGED cert
+  /\ IF waiting' # waiting
+     THEN /\ UNCHANGED <<made, pub, recv, grant, closed, effect, cut>>
+          /\ \E c \in Channels :
+               IF c \in waiting
+               THEN waiting' = waiting \ {c}
+               ELSE waiting' = waiting \cup {c} /\ answer[c] \in {"none", "item"}
+     ELSE IF made' # made
+     THEN /\ UNCHANGED <<pub, recv, grant, closed, effect, cut>>
+          /\ \E c \in Channels : made[c] < Last(c) /\ made' = [made EXCEPT ![c] = @ + 1]
+     ELSE IF pub' # pub
+     THEN /\ UNCHANGED <<recv, grant, closed, effect, cut>>
+          /\ Len(pub') = Len(pub) + 1 /\ SubSeq(pub', 1, Len(pub)) = pub
+     ELSE IF recv' # recv
+     THEN /\ UNCHANGED <<grant, closed, effect, cut>>
+          /\ Len(recv') = Len(recv) + 1
+     ELSE IF grant' # grant
+     THEN /\ UNCHANGED <<closed, effect, cut>>
+          /\ \E c \in Channels : grant' = [grant EXCEPT ![c] = @ + 1]
+     ELSE IF effect' # effect
+     THEN /\ UNCHANGED <<closed, cut>>
+          /\ \E c \in Streams : effect' = [effect EXCEPT ![c] = @ + 1]
+     ELSE IF cut' # cut
+     THEN /\ UNCHANGED closed
+          /\ \E c \in Streams : cut' = cut \cup {c}
+     ELSE ~closed /\ closed'
+
 \* Service consumes one pending request. The retained answer alone cannot
 \* distinguish successive item reads, so check the prefix change as well.
 Settlement(c) ==
   IF c \in waiting \ waiting'
     THEN /\ Owed(c)
          /\ IF c \in Tasks
-              THEN answer'[c] = (IF cert[c] = "ok" THEN "value" ELSE "reject")
+              THEN /\ answer'[c] = (IF cert[c] = "ok" THEN "value" ELSE "reject")
+                   /\ reads'[c] = reads[c]
               ELSE IF answer'[c] = "item"
                 THEN /\ Available(c)
                      /\ reads'[c] = Append(reads[c], Event(c, Len(reads[c]) + 1, cert[c]))
@@ -167,16 +198,18 @@ Settlement(c) ==
     ELSE /\ answer'[c] = answer[c]
          /\ reads'[c] = reads[c]
 
-(* @ref LLP 0108#b3
+(* @ref LLP 0108#b3 @ref LLP 0108#b4
    @invariant INV-OBSERVATION *)
 Observed ==
-  /\ ~ENABLED (Next /\ ~(cut \subseteq cut'))
-  /\ ~ENABLED (Next /\ \E c \in Channels: ~Settlement(c))
+  /\ ~ENABLED (Next /\ (~SingleTurn \/ \E c \in Channels: ~Settlement(c)))
   /\ \A c \in Channels:
-       (ENABLED (Next /\ c \in waiting' \ waiting)) =
-         (c \notin waiting /\ answer[c] \in {"none", "item"})
+       /\ (ENABLED (Demand(c) /\ Next /\ c \in waiting' \ waiting)) =
+            (c \notin waiting /\ answer[c] \in {"none", "item"})
+       /\ Owed(c) = (c \in waiting /\
+            IF c \in Tasks THEN grant[c] = 1
+            ELSE Len(reads[c]) < effect[c] \/ effect[c] = Last(c))
+       /\ (Owed(c) => ENABLED (Serve(c) /\ Next /\ c \notin waiting'))
   /\ \A c \in Streams:
-       /\ ~ENABLED (Next /\ effect'[c] < effect[c])
        /\ (effect[c] < grant[c] =>
              ENABLED (Next /\ effect'[c] = effect[c] + 1))
        /\ (ENABLED (Next /\ c \in cut' \ cut)) =

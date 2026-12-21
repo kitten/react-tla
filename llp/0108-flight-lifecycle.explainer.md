@@ -68,6 +68,10 @@ Cancellation remains in the discard set on every later step, including
 a fresh demand that would otherwise revive the unread queue. The
 projection stops at the first observed terminal, and covers one
 outstanding stream read and a single task subscription per site.
+Each driver step advances one stage on one channel or closes the
+transport. Publication cannot subscribe a reader. Demand adds just one
+channel and changes no other state. Service removes just one pending
+channel and preserves the other channels' reads and answers.
 At every cut the next demand must be possible exactly when no request
 is pending and no terminal answer has been observed on that channel.
 Removing a pending request requires an owed result. Item service extends
@@ -79,12 +83,17 @@ cancel after local success.
 
 ### B4: Owed reads need service
 
+TLA tree/l4/flight-lifecycle/FlightLifecycle.tla#Observed
 TLA tree/l4/flight-lifecycle/FlightLifecycle.tla#OwedService
 TLA tree/l4/flight-lifecycle/FlightLifecycle.tla#PostCloseService
 
 An owed read is a pending request with an available result, next item
 or applied terminal. It is not any outstanding producer task or an
 unissued read. Once owed, a request is serviceable until settled.
+Check this at every cut through both Serve and the driver. An unapplied
+later grant cannot delay an already available item, even when fair
+application would eventually unblock the read.
+
 Complete transport close plus a pending demand also implies eventual
 settlement **if** received effects and service progress. A request
 issued after close owes the same work as one already pending there.
@@ -827,7 +836,10 @@ then apply its successful terminal without reading to enable cancel.
 The registry rejects suppressing demand after close and consuming
 a pending request without recording its answer. For the former, deliver
 all sites and close before first demand. For the latter, demand a task,
-deliver it, grant it and serve it.
+deliver it, grant it and serve it. Additional controls subscribe during
+publication and withhold an owed read until the next effect. For the
+second control, demand the first item, apply its grant and grant the
+second occurrence before serving the first.
 The registry enables foreign ownership, LIFO delivery and error-as-done
 unconditionally to check `Owned`, `Delivered` and `Observed`.
 Unconditional draining of discarded data checks `DiscardFreezes`.

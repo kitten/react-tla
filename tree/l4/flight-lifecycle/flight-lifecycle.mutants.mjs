@@ -1,6 +1,14 @@
 const file = 'FlightLifecycle.tla';
 const alt = 'FlightLifecycle.alt.cfg';
 export default [
+  { name: 'flight-lifecycle-wait-for-next-effect', file, config: alt,
+    find: '/\\ result # "wait"', replace: '/\\ result # "wait" /\\ (c \\in Streams => grant[c] = effect[c])',
+    property: 'Observed' },
+  { name: 'flight-lifecycle-auto-subscribe-on-publication', file,
+    find: 'UNCHANGED <<cert, made, recv, grant, closed, effect, cut, reads, waiting, answer>>',
+    replace: 'UNCHANGED <<cert, made, recv, grant, closed, effect, cut, reads, answer>>' +
+      ' /\\ waiting\' = IF answer[c] = "none" THEN waiting \\cup {c} ELSE waiting',
+    property: 'Observed' },
   { name: 'flight-lifecycle-produce-on-demand', file,
     find: 'Produce(c) ==', replace: 'Produce(c) == /\\ c \\in waiting', property: 'Owned' },
   { name: 'flight-lifecycle-no-close', file,
