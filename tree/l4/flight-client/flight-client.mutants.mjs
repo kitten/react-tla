@@ -5,6 +5,15 @@ const loseClose = {
   property: 'ReadResults',
 };
 export default [
+  { name: 'Flight client loses delivery before demand', file: 'FlightClientContract.tla', property: 'OfferAvailability',
+    find: '!.rows[r.slot] = r,',
+    replace: '!.rows[r.slot] = IF r.slot \\in s.reads THEN r ELSE @,' },
+  { name: 'Flight client sometimes spends a read without registering it', file: 'FlightClientContract.tla', property: 'RetainedRows',
+    find: 't = [s EXCEPT !.reads = @ \\cup {i}, !.results[i] = PendingResult(s,i)]',
+    replace: 't \\in {s, [s EXCEPT !.reads = @ \\cup {i}, !.results[i] = PendingResult(s,i)]}' },
+  { name: 'Flight client skips to the end of its budget', file: 'FlightClientContract.tla', property: 'RetainedRows',
+    find: "events' = events + 1",
+    replace: "events' \\in {events + 1, MaxEvents}" },
   ...['', '.alt'].flatMap(suffix => [
     { file: contract, name: 'Flight client hides the reference handle' + suffix,
       config: 'FlightClientContract' + suffix + '.cfg', property: 'OfferAvailability',

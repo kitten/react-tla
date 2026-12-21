@@ -78,9 +78,14 @@ ReadResults ==
 
 Offered(e) == ENABLED Offer(client, e, client')
 
+OfferEffect(s, e, t) ==
+  /\ t.closed = (s.closed \/ e = End)
+  /\ t.reads = (IF e.kind = "read" THEN s.reads \cup {e.slot} ELSE s.reads)
+  /\ t.rows = (IF e.kind = "row" THEN [s.rows EXCEPT ![e.row.slot] = e.row] ELSE s.rows)
+
 MatchesOffer(e, legal) ==
   /\ Offered(e) = legal
-  /\ (legal /\ events < MaxEvents => ENABLED (Offer(client, e, client') /\ Next))
+  /\ (legal /\ events < MaxEvents => ENABLED (Offer(client, e, client') /\ Next /\ OfferEffect(client, e, client')))
 
 \* @ref LLP 0092#b1
 OfferAvailability ==
@@ -90,5 +95,9 @@ OfferAvailability ==
 
 \* @ref LLP 0092#b1
 RetainedRows ==
-  [][\A i \in Slots : client.rows[i] # Empty => client'.rows[i] = client.rows[i]]_client
+  [][ /\ events' = 1 + events
+      /\ client' # client
+      /\ \A i \in Slots : client.rows[i] # Empty => client'.rows[i] = client.rows[i]
+      /\ \E event \in Alphabet : OfferEffect(client, event, client') /\ Offer(client, event, client')
+    ]_<<client, events>>
 ====

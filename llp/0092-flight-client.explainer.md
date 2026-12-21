@@ -26,7 +26,10 @@ The explorer must admit each legal row, read and end through its own
 of the event count. The checks derive child visibility directly
 from the read root's reference row. Expected results come from the
 raw slot row, demand and end state independently of the helpers that
-construct the returned value.
+construct the returned value. Every event must spend one turn and
+change the response. A delivery installs its row even without a reader,
+a read registers its slot, and end sets the closed flag. The temporal
+check rejects an extra successor that consumes a turn without doing so.
 
 TLA tree/l4/flight-client/FlightClientContract.tla#ReadResults
 TLA tree/l4/flight-client/FlightClientContract.tla#OfferAvailability
