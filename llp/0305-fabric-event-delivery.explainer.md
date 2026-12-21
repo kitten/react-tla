@@ -73,6 +73,7 @@ replace the detached entries. Delivery must preserve that fresh queue.
 Taking the next batch keeps the completed delivery prefix. Neither
 operation changes the admission count or last admitted event.
 
+Admission starts at zero with no queued, detached or delivered events.
 Each input receives the next consecutive ID and keeps its offered
 target, kind and uniqueness bit. Permuting the two possible uniqueness
 bits can leave every reachable queue in the graph while changing the
@@ -81,7 +82,7 @@ configured input must remain available within the bound. A waiting
 queue with no detached batch admits a take, and every nonempty batch
 admits a delivery, even when no further inputs fit.
 
-The fixed caller accepts three unique inputs, `a/move`, `b/up`,
+The fixed caller starts at position zero. It accepts three unique inputs, `a/move`, `b/up`,
 and `a/move`, with successive IDs 1–3. It detaches, delivers ID 3,
 accepts a new `a/move` with ID 4, and delivers ID 2. The caller
 checks the first and final delivery prefixes and requires ID 4 to

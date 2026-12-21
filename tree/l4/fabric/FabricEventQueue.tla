@@ -67,6 +67,7 @@ DrainDetachedBatch == [][
 
 \* @ref LLP 0305#b4
 QueueAvailability ==
+  /\ (Init => admitted = 0)
   /\ admitted \in 0..MaxInputs
   /\ (admitted = 0 =>
        /\ queue = <<>> /\ batch = <<>> /\ delivered = <<>>

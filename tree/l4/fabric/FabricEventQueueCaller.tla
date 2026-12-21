@@ -15,6 +15,7 @@ CallerSpec == CallerInit /\ [][Advance]_CallerVars
 
 \* @ref LLP 0305#b4
 CallerIndependent ==
+  /\ (CallerInit => position = 0 /\ Init)
   /\ position \in 0..7
   /\ (ENABLED Advance) = (position < 7)
   /\ ~ENABLED (Advance /\ position' # 1 + position)

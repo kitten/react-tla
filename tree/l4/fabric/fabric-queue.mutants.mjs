@@ -1,6 +1,12 @@
 const file = 'FabricEventQueue.tla';
 
 export default [
+  {name: 'fabric-queue-caller-skips-first-input', file: 'FabricEventQueueCaller.tla', property: 'CallerIndependent',
+    find: 'CallerInit == Init /\\ position = 0',
+    replace: 'CallerInit == position = 1 /\\ admitted = 1 /\\ delivered = <<>> /\\ batch = <<>> /\\ lastInput = [id |-> 1, target |-> "a", kind |-> "move", unique |-> TRUE] /\\ queue = <<lastInput>>'},
+  {name: 'fabric-starts-with-charged-input', file, property: 'QueueAvailability',
+    find: 'admitted = 0\n  /\\ delivered = <<>>',
+    replace: 'admitted = 1\n  /\\ delivered = <<>>'},
   {name: 'fabric-queue-invert-uniqueness', file, property: 'QueueAvailability',
     find: 'unique |-> input.unique', replace: 'unique |-> ~input.unique'},
   {name: 'fabric-queue-reuse-id', file, property: 'QueueAvailability',
