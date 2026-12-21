@@ -17,7 +17,7 @@ export function traceVerifier(model, probe, constants) {
     if (!Array.isArray(rows) || !rows.length) throw new Error('A nonempty joint observation is required');
     const config = 'Trace.cfg';
     writeFileSync(join(dir, module), source.replace(
-      'CONSTANTS Observations, Inspect',
+      'CONSTANTS Observations, Inspect', () =>
       `Observations == ${tlaTraceValue(rows)}\nInspect == ${inspect ? 'TRUE' : 'FALSE'}`,
     ));
     writeFileSync(join(dir, config), `INIT TraceInit

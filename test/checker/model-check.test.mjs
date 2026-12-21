@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { tlaHostValue, tlaHostTuple, tlaTraceValue } from '../../kit/host-replay.mjs';
 import { check, parseValue } from '../../src/models/engine/model-check.mjs';
 
 const tuple = (...range) => ({ kind: 'Function', domain: range.map((_, i) => i + 1), range, functionClass: 'tuple' });
@@ -62,4 +63,15 @@ test('a counterexample preserves control characters and literal escape sequences
   const result = await check({ ...options, source });
   expect(result.status).toBe('invariant-violation');
   expect(result.violation.trace[0].state.log.range).toEqual([value]);
+});
+
+test('observation strings round trip or reject unsupported TLA+ escapes before checking', async () => {
+  const values = ['\n\t\r\f', '\\b', '\\u0000', '\\', '"', '🍐'];
+  for (const render of [tlaTraceValue, tlaHostTuple, tlaHostValue]) {
+    for (const bad of ['\b', '\0', '\v', '\x1f', '\ud800', '\udfff'])
+      expect(() => render([bad])).toThrow('Unsupported character');
+    const source = model('Counter').replace('log = <<>>', () => 'log = ' + render(values));
+    const result = await check({ ...options, source });
+    expect(result.violation.trace[0].state.log.range).toEqual(values);
+  }
 });

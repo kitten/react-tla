@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { tlaTraceValue } from '../../../../kit/host-replay.mjs';
 import { captureReplay, checkReplayLog } from '../../../../src/checker/check-report.mjs';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -28,7 +29,7 @@ try {
   let witness;
   const errorByMode = new Map();
   function replay(name, words, reject = false) {
-    const literal = a => JSON.stringify(a === '$🍐' ? '$pear' : a);
+    const literal = a => tlaTraceValue(a === '$🍐' ? '$pear' : a);
     const view = ({ root, label, branches, closed }) =>
       `View(${literal(root)}, ${literal(label)}, ${seq(branches.map(({ kind, value }) =>
         `Result(${literal(kind)}, ${literal(value)})`))}, ${flag(closed)})`;
@@ -56,7 +57,7 @@ try {
         'Escapes == {' + values.filter(v => v.startsWith('$')).map(literal).join(', ') + '}',
         'InputTokens == ' + seq(values.map(literal)),
       ].join('\n'))
-      .replace('\nInit ==', '\nWords == {' + words.map(render).join(',\n') + '}\nInit ==');
+      .replace('\nInit ==', () => '\nWords == {' + words.map(render).join(',\n') + '}\nInit ==');
     writeFileSync(join(scratch, 'TraceFlightWire.tla'), source);
     writeFileSync(join(report, name + '.tla.txt'), source);
     const result = checkModule('TraceFlightWire.tla', 'TraceFlightWire.cfg', scratch);

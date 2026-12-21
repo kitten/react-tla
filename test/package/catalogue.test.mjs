@@ -111,3 +111,11 @@ test('requires actual evidence and the specified failing property', () => {
   expect(gradeModel({ status: 12, output: 'Error: Invariant Fits is violated.\nState 1: <Init>' }, 'Roles').matched).toBe(false);
   expect(gradeModel({ status: 12, output: 'Error: Invariant Fits is violated.' }, 'Fits').matched).toBe(false);
 });
+
+test.each(['TraceHookSteps', 'TraceDateKeys', 'TraceSyncDrains', 'TraceHostTargets', 'RootRuntimeTrace'])(
+  '%s cannot mistake a backspace for the observed letter b', async key => {
+    const json = JSON.stringify(modelFixture(key).observations);
+    expect(json).toContain('"b"');
+    const observations = JSON.parse(json.replace('"b"', '"\\b"'));
+    await expect(runModel(key, { observations })).rejects.toThrow('Unsupported character');
+  });

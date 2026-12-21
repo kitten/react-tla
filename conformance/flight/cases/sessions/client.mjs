@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { tlaTraceValue } from '../../../../kit/host-replay.mjs';
 import { captureReplay, checkReplayLog } from '../../../../src/checker/check-report.mjs';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,7 +14,7 @@ const names = ['binary-eager-escape', 'string-lazy-escape', 'binary-eager-child'
   'string-lazy-child', 'string-rejected-child', 'binary-missing-pending-child', 'string-missing-late-child'];
 const publicWord = word => word.filter(s => !['prefix', 'continue'].includes(s.kind))
   .map(({ stages, ...s }) => ['last', 'string'].includes(s.kind) ? { ...s, kind: 'row' } : s);
-const literal = s => JSON.stringify(s === '$🍐' ? 'ESCAPED' : s);
+const literal = s => tlaTraceValue(s === '$🍐' ? 'ESCAPED' : s);
 const seq = items => '<<' + items.join(', ') + '>>';
 function encode({ kind, slot, row, results, stages = [] }) {
   const event = row ? `Deliver(Row(${literal(row.kind)}, ${row.slot}, ${literal(row.value)}, ${row.ref}))`

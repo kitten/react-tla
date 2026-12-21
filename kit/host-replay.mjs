@@ -228,18 +228,26 @@ export function modelTraceAccepted(result) {
   return true;
 }
 
+// JSON escapes for backspace and UTF-16 code units lose their leading
+// backslash in everystate source literals. Never check a different string.
+function literal(value) {
+  if (typeof value === 'string' && /[\u0000-\u0008\u000b\u000e-\u001f\ud800-\udfff]/u.test(value))
+    throw new TypeError('Unsupported character in TLA+ string literal');
+  return JSON.stringify(value);
+}
+
 export const tlaHostValue = x => Array.isArray(x) ? '<<' + x.map(tlaHostValue).join(', ') + '>>'
   : typeof x === 'object' ? '[' + Object.entries(x).map(([k,v]) => k + ' |-> ' + tlaHostValue(v)).join(', ') + ']'
-  : typeof x === 'boolean' ? (x ? 'TRUE' : 'FALSE') : JSON.stringify(x);
+  : typeof x === 'boolean' ? (x ? 'TRUE' : 'FALSE') : literal(x);
 
 export const tlaHostTuple = value => Array.isArray(value) ? '<<' + value.map(tlaHostTuple).join(', ') + '>>'
-  : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
+  : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : literal(value);
 
 export function tlaTraceValue(value) {
   if (Array.isArray(value)) return `<<${value.map(tlaTraceValue).join(', ')}>>`;
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (typeof value === 'number' && Number.isSafeInteger(value)) return String(value);
-  if (typeof value === 'string') return JSON.stringify(value);
+  if (typeof value === 'string') return literal(value);
   return `[${Object.entries(value).map(([name, entry]) => `${name} |-> ${tlaTraceValue(entry)}`).join(', ')}]`;
 }
 

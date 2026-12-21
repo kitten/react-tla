@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { tlaTraceValue } from '../../../../kit/host-replay.mjs';
 import { captureReplay, checkReplayLog } from '../../../../src/checker/check-report.mjs';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,11 +13,11 @@ const scratch = mkdtempSync(join(tmpdir(), 'flight-server-'));
 const expectedNames = ['plain-late-pipe', 'retry-same-slot', 'out-of-order-settle', 'abort-pending'];
 const words = (observations) => '<<' + observations.map(word =>
   '<<' + word.map(({ kind, slot, value }) =>
-    `Event(${JSON.stringify(kind)}, ${slot}, ${JSON.stringify(value)})`).join(', ') + '>>').join(',\n  ') + '>>';
+    `Event(${tlaTraceValue(kind)}, ${slot}, ${tlaTraceValue(value)})`).join(', ') + '>>').join(',\n  ') + '>>';
 
 function replay(name, observed, { grey = false, reject = false } = {}) {
   const module = readFileSync(join(model, 'TraceFlightServer.tla'), 'utf8');
-  const instance = module.replace(/^====$/m,
+  const instance = module.replace(/^====$/m, () =>
     `Observations == ${words(observed)}\nInternal == ${grey ? 'TRUE' : 'FALSE'}\n====`);
   writeFileSync(join(scratch, 'TraceFlightServer.tla'), instance);
   copyFileSync(join(model, 'TraceFlightServer.trace.cfg'), join(scratch, 'TraceFlightServer.cfg'));
