@@ -262,3 +262,28 @@ test.each([
   expect(run.status, run.stderr).toBe(1);
   expect(run.stderr).toContain(message);
 }, 20000);
+
+test('mutation replay distinguishes replacing the child from deleting the owner', () => {
+  const run = alterReplay('l1/effects-refs/conformance', 'function project(input, log, hostMode)',
+    'export function project(input, log, hostMode)', `
+    for (const hostMode of ['mutation', 'persistence']) {
+      const fixture = fixtures.find(f => f.id === 'replace-callback');
+      const rows = await gradeEffectsRefs({source:'release', mode:'development', hostMode});
+      const row = rows.find(r => r.id.includes('/replace-callback/'));
+      assert.equal(row.status, 'PASS', row.finding);
+      for (const i of [1, 2]) {
+        const {log} = row.observed[i];
+        const check = events => project(fixture.steps[i], events, hostMode);
+        const wrongOrder = [...log];
+        [wrongOrder[1], wrongOrder[2]] = [wrongOrder[2], wrongOrder[1]];
+        assert.throws(() => check(wrongOrder), /Wrong ref detach order/);
+        for (const op of ['layout-clean', 'detach']) {
+          for (const field of ['live', 'held']) {
+            const changed = log.map(e => e.op === op ? {...e, [field]: 'stale'} : e);
+            assert.throws(() => check(changed), /Wrong .* snapshot/);
+          }
+        }
+      }
+    }`);
+  expect(run.status, run.stderr).toBe(0);
+});

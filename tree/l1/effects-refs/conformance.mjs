@@ -22,7 +22,7 @@ const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '
     : JSON.stringify(value);
 
 const codes = { 'layout-clean': 1, 'layout-setup': 3, 'passive-clean': 2, 'passive-setup': 4 };
-function project(input, log) {
+function project(input, log, hostMode) {
   const begin = log[0];
   const end = log.at(-1);
   if (log.length === 1) {
@@ -36,6 +36,20 @@ function project(input, log) {
   assert.ok(publish);
   const mutation = log.slice(1, log.indexOf(publish));
   const afterPublish = log.slice(log.indexOf(publish) + 1, -1);
+  // The two callback lists below lose their relative order. Check it
+  // before splitting the mutation interval into effects and refs.
+  const clean = mutation.find(e => e.op === 'layout-clean');
+  const detach = mutation.find(e => e.op === 'detach');
+  const replacing = input.id !== 'clear' && input.id !== begin.live;
+  if (clean && detach) {
+    assert.equal(mutation.indexOf(detach) < mutation.indexOf(clean), replacing, 'Wrong ref detach order');
+  }
+  if (detach) assert.deepEqual([detach.live, detach.held], [begin.live, 'clear'], 'Wrong detach snapshot');
+  if (clean) {
+    const live = replacing && hostMode === 'mutation' ? input.id : begin.live;
+    assert.deepEqual([clean.live, clean.held], [live, replacing ? 'clear' : begin.held],
+      'Wrong layout cleanup snapshot');
+  }
   const passive = afterPublish.filter(e => e.op.startsWith('passive-'));
   const layout = afterPublish.slice(0, afterPublish.length - passive.length);
   assert.deepEqual(afterPublish, [...layout, ...passive]);
@@ -106,7 +120,7 @@ export async function gradeEffectsRefs(variant, target = {}) {
         if (log.length === 1) assert.deepEqual(fixture.steps[i], fixture.steps[i - 1],
           'only an unchanged request may omit host publication');
       }
-      const projected = observed.flatMap(({ log }, i) => project(fixture.steps[i], log));
+      const projected = observed.flatMap(({ log }, i) => project(fixture.steps[i], log, hostMode));
       const steps = [{ ...projected[0], op: 'place' }, ...projected];
       const input = '---- MODULE RefObservation ----\nSteps == ' +
         tla(steps) + '\n====\n';

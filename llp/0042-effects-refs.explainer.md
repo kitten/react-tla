@@ -82,7 +82,14 @@ TLA tree/l1/effects-refs/EffectsRefs.tla#RefinesPublic
 Replay checks host identity and real ref identity at publication,
 ancestor layout setup and the drained endpoint. Callback attach/detach
 events and layout/passive callback lists must match the composed
-actions. A same-input render with no host publication consumes a
+actions. Before splitting the mutation callbacks into separate lists,
+check their order and reads in this fixture. Replacing a child detaches
+the old ref before the owner's layout cleanup. That cleanup sees a
+clear ref and the new host child in mutation mode or the old child
+in persistence mode. Deleting the owner runs its cleanup first, with
+the old host and ref still present. The callback detach itself records
+the old host and a clear ref. A dependency-only cleanup keeps both.
+A same-input render with no host publication consumes a
 stuttering observation only if the old identity, kind and dependency
 match. Grey-box probes additionally locate render and commit around
 host publication.
@@ -91,10 +98,12 @@ TLA tree/l1/effects-refs/TraceEffectsRefs.tla#NeverAccepted
 
 ## Sources
 
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1661@f732f2ad70f3` (owner layout cleanup before descending into deleted children).
+
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:680@f732f2ad70f3` (layout attach).
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2213@f732f2ad70f3` (mutation detach).
 - `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:902@f732f2ad70f3` (object ref clear).
-- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2049@f732f2ad70f3` (layout cleanup).
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2049@f732f2ad70f3` (retained owner layout cleanup after descending).
 - `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:264@f732f2ad70f3` (stored cleanup).
 - The original DERIVED replays used React main
   `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The committed reports
