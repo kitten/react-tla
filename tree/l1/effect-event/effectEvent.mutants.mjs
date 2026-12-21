@@ -1,6 +1,12 @@
 const file = 'EffectEvent.tla';
 const caller = 'EffectEventCaller.tla';
 export default [
+  ...['Cancel'].map(action => ({
+    name: `EffectEvent stalls ${action}`,
+    file: 'EffectEvent.tla', property: 'PublicationEnabled',
+    find: `\n${action} ==`,
+    replace: `\n${action} == UNCHANGED vars\nDisabled${action} ==`,
+  })),
   {name: 'EffectEvent-allow-render-call-without-proposal', file, property: 'Invocation',
     find: '~inRender \\/ (window = "idle" /\\ proposed # 0)',
     replace: '~inRender \\/ window = "idle"'},

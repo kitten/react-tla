@@ -54,7 +54,7 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0318#b1
 PublicationEnabled ==
-  /\ (window = "idle" /\ proposed # 0 => ENABLED (Cancel /\ Next))
+  /\ (window = "idle" /\ proposed # 0 => ENABLED (Cancel /\ Next /\ proposed' = 0))
   /\ (window = "idle" /\ proposed = 0 /\ remaining > 0 =>
        \A v \in Implementations : ENABLED (Next /\ proposed' = v))
   /\ (window = "idle" /\ proposed # 0 => ENABLED (Next /\ window' = "mutation"))

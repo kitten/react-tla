@@ -31,6 +31,9 @@ layout. Layout can then finish. The check establishes enabledness.
 Eventual service requires a scheduling premise.
 
 TLA tree/l1/effect-event/EffectEvent.tla#InstalledAtPublication
+Cancellation must clear the proposal. A turn that leaves the pending
+implementation in place cannot count as cancellation.
+
 TLA tree/l1/effect-event/EffectEvent.tla#PublicationEnabled
 
 ### B2: Reject invocation during render
