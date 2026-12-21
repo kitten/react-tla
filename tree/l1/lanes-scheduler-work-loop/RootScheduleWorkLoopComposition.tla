@@ -159,12 +159,12 @@ SyncPreemptsInFlightYield ==
 \* @ref LLP 0013#b9
 PublicationEnabled ==
   /\ (callback = Root /\ ~schedule[Root].ordinary /\ schedule[Root].lane = "concurrent" /\ ~yielded =>
-       ENABLED (YieldCallback /\ Next))
+       ENABLED (YieldCallback /\ Next /\ yielded' /\ task'[RootTask].place = "ready"))
   /\ (phase = "settled" /\ microtasks = 0 /\ callback = "none" /\ ~slicing /\ schedule[Root].node # 0 =>
-       IF task[RootTask].place = "free" THEN ENABLED (InstallTask /\ Next) ELSE ENABLED (BeginCallback /\ Next))
+       IF task[RootTask].place = "free" THEN ENABLED (InstallTask /\ Next /\ task'[RootTask].place = "ready" /\ installedNode' = schedule[Root].node) ELSE ENABLED (BeginCallback /\ Next /\ callback' = Root /\ task'[RootTask].place = "running"))
   /\ (Len(submitted) < MaxOffers /\ phase = "settled" /\ callback = "none" /\ ~slicing =>
        \A lane \in {"sync", "ordinary", "concurrent"},
-          claim \in (IF ExperimentalCutoff THEN BOOLEAN ELSE {FALSE}) : ENABLED (Update(lane, claim) /\ Next))
+          claim \in (IF ExperimentalCutoff THEN BOOLEAN ELSE {FALSE}) : ENABLED (Update(lane, claim) /\ Next /\ Len(submitted') = Len(submitted) + 1 /\ submitted'[Len(submitted')].lane = LaneOf(lane)))
   /\ (callback = Root =>
         ENABLED (Next /\ phase' = "layout" /\ visible'.id = visible.id + 1))
   /\ (microtasks # 0 /\ callback = "none" /\ ~slicing /\ phase = "settled" =>

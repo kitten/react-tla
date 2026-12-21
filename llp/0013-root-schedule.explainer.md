@@ -317,6 +317,10 @@ when a flush is due, and layout can settle. The check establishes
 enabledness. Eventual service requires a scheduling premise.
 
 TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#TaskAlignedWithSchedule
+Every admitted update must reach the submitted ledger with the
+requested class. Installation must create a ready task for the root
+node, callback start must run it and yield must return it to ready.
+
 TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#PublicationEnabled
 TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#SyncPreemptsInFlightYield
 TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#RefinesRootScheduleAndWorkLoop

@@ -1,4 +1,10 @@
 export default [
+  ...['Update(lane, claimsTransition)', 'InstallTask', 'YieldCallback'].map(action => ({
+    name: `RootScheduleWorkLoopComposition stalls ${action}`,
+    file: 'RootScheduleWorkLoopComposition.tla', property: 'PublicationEnabled',
+    find: `\n${action} ==`,
+    replace: `\n${action} == UNCHANGED vars\nDisabled${action} ==`,
+  })),
   {
     name: 'sync flush leaves yielded transition in progress without preemption',
     file: 'RootScheduleWorkLoopComposition.tla',
