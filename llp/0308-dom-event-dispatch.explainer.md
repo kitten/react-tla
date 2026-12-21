@@ -175,13 +175,15 @@ paths.
 
 ## R-117
 
-FINITE DOM WRAPPER DISPATCH. Everystate 0.4.7
+FINITE DOM WRAPPER DISPATCH. Everystate 0.4.13
 exhausted 127 primary, 54 alternate and 15 caller states for LLP
 0308. The primary checks five fixture routes for one event, at
 most four native wrappers and at most two handlers per wrapper.
 The alternate uses the ordinary and portal routes. The caller
-runs the portal route with an empty explorer alphabet and checks caller progress and the final listener sequence. Eight isolated
-mutants were rejected.
+runs the portal route with an empty explorer alphabet. It checks progress,
+the enabled wrapper or handler action, phase order, root isolation, event
+lifetime and the final listener sequence. The checks rejected eleven
+primary, one alternate and three caller mutants.
 
 Fifteen per-build dispatch traces in pinned and release development
 and production identify handler order, synthetic identity,
