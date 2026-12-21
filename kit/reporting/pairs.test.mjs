@@ -5,12 +5,16 @@ import { matchesScheduledPair, runPair } from './pairs.mjs';
 
 test('queue execution consumes every submitted word and position in order', () => {
   const inputs = [null, 0, 3].map(position => ({ position, sequence: position === null ? [] : ['transition-a'] }));
-  const results = inputs.map(input => ({ ...input, observedCalculations: 2 }));
+  const results = inputs.map(input => ({ ...input, observedCalculations: 2, publications: [''], accepted: true }));
   checkQueueCases(inputs, structuredClone(results));
   for (const altered of [
     results.slice(1), results.toReversed(), results.with(2, results[1]),
     results.with(1, { ...results[1], sequence: ['transition-b'] }),
     results.with(1, { ...results[1], observedCalculations: -1 }),
+    results.with(1, { ...results[1], accepted: 'false' }),
+    results.with(1, { ...results[1], publications: [] }),
+    results.with(1, { ...results[1], publications: ['wrong'] }),
+    results.with(1, { ...results[1], finding: 'checker failed' }),
   ]) expect(() => checkQueueCases(inputs, altered)).toThrow(/generated queue execution/);
 });
 

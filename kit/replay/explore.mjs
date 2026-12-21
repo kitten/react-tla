@@ -239,6 +239,9 @@ export function checkQueueCases(inputs, results) {
     const result = results[i];
     if (result?.position !== position || !Array.isArray(result.sequence) ||
         result.sequence.length !== sequence.length || sequence.some((op, j) => result.sequence[j] !== op) ||
+        typeof result.accepted !== 'boolean' || (result.accepted && result.finding !== undefined) ||
+        !Array.isArray(result.publications) || result.publications[0] !== '' ||
+        !result.publications.every(value => typeof value === 'string') ||
         !Number.isSafeInteger(result.observedCalculations) || result.observedCalculations < 0) {
       throw new Error('Invalid generated queue execution at index ' + i);
     }
