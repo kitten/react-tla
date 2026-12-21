@@ -1,8 +1,8 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { basename, delimiter, join, resolve } from 'node:path';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { basename, delimiter, isAbsolute, join, resolve, sep } from 'node:path';
 import {checkedFiles, libraryPaths, rememberRun} from './evidence.mjs';
 import { moduleImports, everystatePackage } from './specs.mjs';
 
@@ -84,12 +84,31 @@ function inputGuard(tla, config, cwd, libraries) {
   };
 }
 
+// Resolve through the last parent traversal before normalizing a path.
+// A directory link followed by ".." refers to the target's parent.
+function physicalParents(path, cwd) {
+  const parts = path.split(process.platform === 'win32' ? /[\\/]/ : '/');
+  const last = parts.lastIndexOf('..');
+  if (last < 0) return path;
+  const parent = parts.slice(0, last + 1).join(sep);
+  const absolute = isAbsolute(parent) ? parent : (cwd ?? process.cwd()) + sep + parent;
+  return join(realpathSync.native(absolute), ...parts.slice(last + 1));
+}
+
 // Resolve native everystate's shorthand once. The WASM driver and both
 // snapshots must receive exactly the paths passed to the checker.
 function prepare(tla, config, cwd, workers, libraries) {
+  if (cwd) cwd = physicalParents(cwd);
+  tla = physicalParents(tla, cwd);
+  config = physicalParents(config, cwd);
   if (!tla.endsWith('.tla')) tla += '.tla';
   if (!config.endsWith('.cfg') && !existsSync(resolve(cwd ?? '.', config))) config += '.cfg';
   const command = checkerCommand(tla, config, workers, libraries);
+  const prefix = '-DTLA-Library=';
+  command.args = command.args.map((arg, i) => {
+    if (i >= command.args.length - 2 || !arg.startsWith(prefix)) return arg;
+    return prefix + arg.slice(prefix.length).split(delimiter).map(dir => physicalParents(dir, cwd)).join(delimiter);
+  });
   // TLA_CHECKER may supply the library flags when the caller supplies none.
   const paths = libraryPaths(command.args.slice(0, -2));
   return {...command, record: inputGuard(tla, config, cwd, paths)};

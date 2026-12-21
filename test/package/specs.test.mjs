@@ -1192,3 +1192,24 @@ test('an unbundled architecture uses everystate WASM with libraries and fails cl
     if (status) expect(run.stdout).not.toContain('No error has been found');
   }
 });
+
+test.each(['default', 'wasm'])('binds parent traversal after a directory link with %s', async backend => {
+  const driver = realpathSync(new URL('../../src/models/engine/wasm-cli.mjs', import.meta.url));
+  vi.stubEnv('TLA_CHECKER', backend === 'wasm' ? '"' + driver + '"' : undefined);
+  const body = "VARIABLE x\nInit == x = TRUE\nNext == x' = ~x\nSafe == x\nOther == TRUE";
+  module('M.tla', body);
+  module('lib/M.tla', body.replace('Safe == x', 'Safe == TRUE'));
+  mkdirSync(join(tree(), 'lib/nest'));
+  symlinkSync(join(tree(), 'lib/nest'), join(tree(), 'alias'), 'junction');
+  const cfg = 'INIT Init NEXT Next INVARIANT ';
+  writeFileSync(join(tree(), 'M.cfg'), cfg + 'Safe');
+  writeFileSync(join(tree(), 'lib/M.cfg'), cfg + 'Other');
+  const {checkedSelection} = await import('../../src/checker/evidence.mjs');
+  const actual = await checkModuleAsync('M', 'alias/../M', tree());
+  expect(actual.status, actual.output).toBe(0);
+  expect([...checkedSelection(actual).keys()]).toEqual(['Other']);
+  expect(checkModule('alias/../M', 'M.cfg', tree()).status).toBe(0);
+  expect(checkModule('M', 'M', tree()).status).toBe(12);
+  module('entry/P.tla', 'EXTENDS M');
+  expect(checkModule('entry/P', 'M', tree(), 1, ['alias/..']).status).toBe(0);
+});

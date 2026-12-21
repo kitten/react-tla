@@ -67,7 +67,9 @@ the command prefix in their given order. Use only an everystate executable or co
 both streams in arrival order. Both drivers append `.tla` to a model
 argument without that suffix. They use an existing config path as given,
 otherwise appending `.cfg` if absent. The checker and evidence recorder
-use the same resolved names. Look up the entry and its dependencies in
+use the same resolved names. A parent segment after a directory link
+follows the target's parent for both checks and evidence, including
+library paths and shorthand names. Look up the entry and its dependencies in
 the given entry directory first, then in the supplied libraries in order.
 Finding the entry in a library leaves that order intact. If the recorder cannot read the inputs,
 the drivers still return diagnostics, but the original result cannot
