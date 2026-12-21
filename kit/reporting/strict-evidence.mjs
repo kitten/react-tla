@@ -153,6 +153,15 @@ function liveDiagnostics(row, area, id) {
     row.drainedMatched === (expected !== null && observed !== null && expected === observed);
 }
 
+export function matchesRetentionFailure(row) {
+  const fixture = queue.find(f => f.id === 'isolated-adjustment-retention');
+  return row.status === 'FAIL' && row.ruling === 'R-002' &&
+    row.finding === 'A published adjustment disappears in a later publication' &&
+    isDeepStrictEqual(row.publications, fixture.expected) &&
+    row.mismatches === undefined && row.counterexamples === undefined && row.counterexample === undefined &&
+    liveDiagnostics(row, 'update-queue', 'retain-render-adjustments');
+}
+
 export function checkQueuePass(row, projection) {
   const [, id] = row.id.split('/');
   const { publications } = row;
@@ -181,7 +190,7 @@ function validEvidence(row, versions) {
   if (row.level !== 'MUST' || row.status === 'INFO') return false;
   if (id !== 'generated' && (row.mismatches !== undefined || row.counterexamples !== undefined)) return false;
   if (area === 'update-queue' && id === 'retain-render-adjustments') {
-    return isDeepStrictEqual(row.publications, queue.find(f => f.id === 'isolated-adjustment-retention').expected);
+    return matchesRetentionFailure(row);
   }
   if (row.status !== 'PASS' || id === 'generated') return true;
   const expectedRuling = area === 'external-store' && id === 'silent-between-readers-r001' ? 'R-001' : undefined;

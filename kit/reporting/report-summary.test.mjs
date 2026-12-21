@@ -14,6 +14,11 @@ const cliPath = fileURLToPath(new URL('./cli.mjs', import.meta.url));
 const binPath = fileURLToPath(new URL('../../src/cli/react-tla.mjs', import.meta.url));
 const checkPath = fileURLToPath(new URL('../../src/cli/model-check.mjs', import.meta.url));
 
+const retentionFailure = {
+  status: 'FAIL', ruling: 'R-002', publications: ['', '1', '13', '12'],
+  finding: 'A published adjustment disappears in a later publication',
+};
+
 describe('exported result summaries and model-check markers', () => {
   test('summarizeReport and formatReportSummary report allowed FAIL counts, ruling IDs, and checked at bounds', async () => {
     const pin = readFileSync(join(root, 'react.sha'), 'utf8').trim();
@@ -180,7 +185,7 @@ describe('exported result summaries and model-check markers', () => {
 
   test('a live grade cannot be transferred to changed observations or mutated through its index sets', async () => {
     const id = 'update-queue/retain-render-adjustments/main/production/mutation';
-    const checks = [{ id, status: 'FAIL', ruling: 'R-002', publications: ['1'] }];
+    const checks = [{ id, ...structuredClone(retentionFailure) }];
     const result = await evaluateGate(checks);
     const summary = () => summarizeReport({ checks, ...result });
     const indices = failAdjudicationFor(result.unexpected, checks);
@@ -205,7 +210,7 @@ describe('exported result summaries and model-check markers', () => {
 
     // Exact duplicate-ID fixture from kit/reporting/allowed.test.mjs:14-23
     const allowedTestFixture = [
-      { id, status: 'FAIL', ruling: 'R-002' },
+      { id, ...retentionFailure },
       { id, status: 'FAIL', ruling: 'R-001' },
       { id, status: 'FAIL' },
       { id: 'update-queue/rebase/main/production/mutation', status: 'FAIL' },
@@ -238,8 +243,8 @@ describe('exported result summaries and model-check markers', () => {
 
     // Two ruled rows sharing an ID when only one is unexpected, in both orders
     for (const pair of [
-      [{ id, status: 'FAIL', ruling: 'R-002' }, { id, status: 'FAIL', ruling: 'R-001' }],
-      [{ id, status: 'FAIL', ruling: 'R-001' }, { id, status: 'FAIL', ruling: 'R-002' }],
+      [{ id, ...retentionFailure }, { id, status: 'FAIL', ruling: 'R-001' }],
+      [{ id, status: 'FAIL', ruling: 'R-001' }, { id, ...retentionFailure }],
     ]) {
       const result = await evaluateGate(pair);
       expect(result).toEqual({ unexpected: [id], unused: [] });
@@ -257,7 +262,7 @@ describe('exported result summaries and model-check markers', () => {
 
     // Custom allow-list allowing R-001 instead of R-002 proves adjudication drives attribution
     const customPair = [
-      { id, status: 'FAIL', ruling: 'R-002' },
+      { id, ...retentionFailure },
       { id, status: 'FAIL', ruling: 'R-001' },
     ];
     const customGate = evaluateAllowList(
@@ -319,7 +324,7 @@ describe('exported result summaries and model-check markers', () => {
     // Manually constructed unexpected array with ambiguous duplicate IDs does not guess or leak rulings
     const manualAmbiguous = summarizeReport({
       checks: [
-        { id, status: 'FAIL', ruling: 'R-002' },
+        { id, ...retentionFailure },
         { id, status: 'FAIL', ruling: 'R-001' },
       ],
       unexpected: [id],

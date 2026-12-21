@@ -512,7 +512,11 @@ the publication list must start with the empty string. A drained comparison
 requires the fixture's final value. An ordinary comparison requires the
 whole list, including intermediate publications. The separate retention
 check requires the adjustment in every publication from its first
-appearance onward and is absent from drained comparisons. A complete strict inventory
+appearance onward and is absent from drained comparisons. Even when only
+that check is selected, the R-002 allowance requires the recorded loss
+finding and exactly `["", "1", "13", "12"]`. The adjustment `3` must appear
+and then disappear when the deferred request `2` takes effect.
+A complete strict inventory
 requires every publication. Keep each check's `id`, `source`, `mode`,
 `hostMode`, `sourceTag`, `level` and, where present, `version`, `seed`,
 `bound`, `words` and `runs`. Never take the plan from the output being

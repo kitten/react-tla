@@ -1,7 +1,7 @@
 import { matchesScheduledPair } from './pairs.mjs';
 import { retainedDigests } from './retained.mjs';
-import { checkQueuePass, checkStrictEvidence } from './strict-evidence.mjs';
-import { completeCheckIds } from './proof.mjs';
+import { checkQueuePass, checkStrictEvidence, matchesRetentionFailure } from './strict-evidence.mjs';
+import { adjustmentCheck, completeCheckIds } from './proof.mjs';
 import { readFileSync } from 'node:fs';
 import { release } from '../../harness/adapter/load-react.mjs';
 import { fixtures, claimedOrdinaryFixtures } from '../../tree/l0/root-schedule/drive.mjs';
@@ -364,6 +364,8 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       const collectionAlias = isCollectionAliasId(id) || entry?.citation === 'R-093';
       const nativeConstructorAlias = id === nativeConstructorAliasId || entry?.citation === 'R-096' || ruling === 'R-096';
       if (counterexamples !== undefined || !entry || ((rulingId.test(entry.citation) || entry.finding !== undefined) && entry.citation !== ruling) ||
+          (entry.citation === 'R-002' && (!id.startsWith(adjustmentCheck + '/') || !matchesRetentionFailure(check) ||
+            reports?.some(report => report.projection && report.checks.some(row => row.id === id)))) ||
           (entry.finding !== undefined && entry.finding !== check.finding) ||
           (surplus && (entry.citation !== flightCitations.surplus || !matchesRejectingRepeatableFailure(check, reports))) ||
           (latePipe && (entry.citation !== flightCitations.latePipe || !matchesLatePipeOwedItemFailure(check, reports))) ||

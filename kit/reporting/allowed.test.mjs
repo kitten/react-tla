@@ -15,13 +15,35 @@ test('a run that did not include a check does not call its allow-list entry unus
 test('the known adjustment finding is the only allowed failure', async () => {
   const id = 'update-queue/retain-render-adjustments/main/production/mutation';
   const { unexpected } = await evaluateGate([
-    { id, status: 'FAIL', ruling: 'R-002' },
+    { id, status: 'FAIL', ruling: 'R-002', publications: ['', '1', '13', '12'],
+      finding: 'A published adjustment disappears in a later publication' },
     { id, status: 'FAIL', ruling: 'R-001' },
     { id, status: 'FAIL' },
     { id: 'update-queue/rebase/main/production/mutation', status: 'FAIL' },
     { id: 'report-only', status: 'INFO' },
   ]);
   expect(unexpected).toEqual([id, id, 'update-queue/rebase/main/production/mutation']);
+});
+
+test('R-002 requires the original adjustment loss even for one selected row', async () => {
+  const file = new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url);
+  const { build, grading, checks } = JSON.parse(readFileSync(file));
+  const row = checks.find(r => r.ruling === 'R-002');
+  const { id, source, mode, hostMode } = row;
+  const assess = (change, projection) => {
+    const selected = [{ ...row, ...change }];
+    const plan = { build, grading, projection, checks: [row] };
+    return evaluateGate(selected, {
+      reports: [{ ...plan, checks: selected }], variants: [{ source, mode, hostMode }], complete: false,
+    }, [plan]);
+  };
+  expect(await assess({})).toEqual({ unexpected: [], unused: [] });
+  for (const change of [{ publications: [] }, { publications: ['', '1', '13', '123'] },
+    { publications: ['', '3', ''] }, { finding: 'The fixture did not publish the adjustment' }]) {
+    expect(await assess(change)).toEqual({ unexpected: [id], unused: [id] });
+    expect((await evaluateGate([{ ...row, ...change }])).unexpected).toEqual([id]);
+  }
+  expect(await assess({}, 'drained')).toEqual({ unexpected: [id], unused: [id] });
 });
 
 test('generated failures require a class allow-list entry', async () => {
