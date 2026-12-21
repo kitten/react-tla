@@ -9,7 +9,17 @@ const canonicalCount = /^(?:0|[1-9]\d{0,2}(?:,\d{3})*|[1-9]\d*)$/;
 export function finalReplayCounts(output) {
   const last = [...output.matchAll(replayCountsPattern)].at(-1);
   if (!last || last[3] !== '0') return null;
-  if (output.lastIndexOf('\n', last.index) + 1 !== last.index) return null;
+  // Progress reports can precede the verdict. A second standalone summary
+  // may belong to a different search, even when both queues drained.
+  const summaries = [...output.matchAll(/^[ \t]*[\d,]+ states generated, /gm)];
+  const completed = [...output.matchAll(/^Model checking completed\./gm)];
+  const finished = [...output.matchAll(/^Finished in /gm)];
+  if (summaries.length !== 1 || summaries[0].index !== last.index ||
+      completed.length !== 1 || completed[0].index > last.index ||
+      finished.length > 1 || (finished.length && finished[0].index < last.index)) return null;
+  const headers = [...output.matchAll(/^(?:TLC2 Version .*everystate |everystate \S+ \(WebAssembly,)/gm)];
+  if (headers.length && (headers.length !== 1 || headers[0].index > completed[0].index ||
+      finished.length !== 1)) return null;
   const end = last.index + last[0].length;
   if (end < output.length && output[end] !== '\n' && output[end] !== '\r') return null;
   if (!canonicalCount.test(last[1]) || !canonicalCount.test(last[2])) return null;

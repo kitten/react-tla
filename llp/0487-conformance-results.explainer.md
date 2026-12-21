@@ -382,6 +382,12 @@ a second checker. The bridge reports the actual exit, property, trace
 and search counts. Check errors remain errors. Local shell recipes
 requiring native output are outside this package path.
 
+A passing search has one completion followed by one standalone summary
+with an empty queue. Earlier progress lines do not supply the final
+counts. For native and WebAssembly logs with a checker header, the
+finish line must follow that summary. A second summary can otherwise
+make an incomplete Flight replay appear to have consumed a whole word.
+
 An initial invariant failure shows the offending bindings directly.
 A later safety failure reports numbered states, then the generated,
 distinct and queued counts. Its search may stop with work queued.

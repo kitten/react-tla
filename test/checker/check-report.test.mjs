@@ -927,11 +927,24 @@ test('Flight replay rejects a truncated driver even with an enabled next step an
       writeFileSync(join(dir, 'TraceFlightServer.tla'), text);
       return checkModule('TraceFlightServer.tla', 'TraceFlightServer.trace.cfg', dir);
     };
-    checkReplayLog(dir, 'whole', run(source), false, [3]);
+    const whole = run(source);
+    checkReplayLog(dir, 'whole', whole, false, [3]);
     const duplicate = source.replace('Signal("end")', 'Event("emit",0,"root"),Signal("end")');
     checkReplayLog(dir, 'duplicate', run(duplicate), true, [4]);
     const prefix = run(duplicate.replace('[][TraceNext]', '[][cursor < 1 /\\ TraceNext]'));
     expect(modelVerdict(prefix).pass).toBe(true);
     expect(() => checkReplayLog(dir, 'prefix', prefix, false, [4])).toThrow('incomplete Flight replay');
+    const summary = whole.output.match(/^4 states generated, 4 distinct states found, 0 states left on queue\.$/m)[0];
+    for (const output of [
+      prefix.output + '\n' + summary,
+      prefix.output + '\n' + whole.output,
+      whole.output.split('Finished in ')[0],
+      whole.output.replace(summary, '').replace(/^Finished in .+$/m, '$&\n' + summary),
+      whole.output.replace(summary, '').replace('Model checking completed.', summary + '\nModel checking completed.'),
+    ]) {
+      const stale = { status: 0, output };
+      expect(modelVerdict(stale).pass).toBe(false);
+      expect(() => checkReplayLog(dir, 'stale', stale, false, [3])).toThrow();
+    }
   });
 });
