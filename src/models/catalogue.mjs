@@ -184,11 +184,14 @@ export async function runModel(key, options = {}) {
   if (options.collection && row.role !== 'collection') throw new TypeError('Select the collection boundary');
   let expected = row.expected;
   let properties = row.properties;
+  let jointWitness;
   const result = await withScratch('react-tla-model-', async dir => {
     if (row.role === 'joint') {
       const [base, constants] = joint[name];
       properties = ['WitnessAbsent'];
-      return traceVerifier(base, name, constants)(input.observations, true);
+      const checked = traceVerifier(base, name, constants)(input.observations, true);
+      jointWitness = checked.witness;
+      return checked.run;
     }
     for (const dep of row.dependencies) copyFileSync(join(root, dep), join(dir, basename(dep)));
     const raw = row.path.endsWith('.cfg') ? read(join(root, row.path)) : undefined;
@@ -209,12 +212,11 @@ export async function runModel(key, options = {}) {
   const replay = input && input.kind !== 'bounded' && expected === 'pass';
   if (replay && !input.search) throw new Error('Missing replay counts for ' + name);
   const grade = gradeModel(result, expected, replay ? input.search : undefined);
-  if (expected === 'NeverAccepted') {
-    if (!input?.word) throw new Error('Missing replay cursor for ' + name);
-    if (!reachedTraceAcceptance(result, input.word)) {
-      grade.matched = false;
-      grade.verdict = 'unexpected';
-    }
+  if (expected === 'NeverAccepted' && !input?.word) throw new Error('Missing replay cursor for ' + name);
+  if ((expected === 'NeverAccepted' && !reachedTraceAcceptance(result, input.word)) ||
+      (expected === 'WitnessAbsent' && !jointWitness)) {
+    grade.matched = false;
+    grade.verdict = 'unexpected';
   }
   return { ...grade, module: row.module, profile: row.path, properties,
     origin: supplied ? 'supplied' : input ? 'fixture' : 'model', fixture: input?.path };

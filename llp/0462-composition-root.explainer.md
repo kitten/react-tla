@@ -327,6 +327,14 @@ the test. Unobserved internal actions can stutter through the monitor.
 Cleanup and publication can emit two rows from one model action,
 as can passive cleanup and setup.
 
+The catalogue and conformance tests check the complete violation report
+and the `observed` binding in every queue and root frame. A two-row
+advance must consume one of those pairs. A prefix ends on first reaching
+its length. A full witness can include later internal actions to settle.
+The linked probe has no cursor. Its last frame must reproduce the
+publication IDs in `commits` and, when inspection is enabled, the
+recorded `turns`. Absence requires a completed, drained search.
+
 ## R-402
 
 INTENDED. The [queue probe](../src/models/replay/joint-runtime/QueueRuntimeTrace.tla)

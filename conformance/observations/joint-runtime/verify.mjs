@@ -1,13 +1,12 @@
 import { expect } from 'vitest';
+import { modelVerdict, parseViolation } from '../../../src/checker/check-report.mjs';
 export { traceVerifier } from '../../../src/models/replay/joint.mjs';
 
-export function expectWitness(run, invariant = 'WitnessAbsent') {
-  expect(run.status, run.output).toBe(12);
-  expect(run.output).toContain(`Invariant ${invariant} is violated`);
+export function expectWitness({ run, witness }, invariant = 'WitnessAbsent') {
+  expect(witness, run.output).toBe(true);
+  expect(parseViolation(run)?.property).toBe(invariant);
 }
 
-export function expectAbsent(run) {
-  expect(run.status, run.output).toBe(0);
-  expect(run.output).toContain('No error has been found');
-  expect(run.output).toContain('0 states left on queue');
+export function expectAbsent({ run }) {
+  expect(modelVerdict(run).pass, run.output).toBe(true);
 }

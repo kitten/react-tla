@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
+import { jointWitness } from '../../src/models/replay/joint.mjs';
 import { verifyModelCensus } from '../../scripts/check/package/census.mjs';
 import { findModels, gradeModel, modelCatalogue, modelFixture, resolveModel, runModel } from '../../src/models/catalogue.mjs';
 
@@ -233,4 +234,25 @@ test.each([
   } finally {
     vi.unstubAllEnvs();
   }
+});
+
+test.each(['RootRuntimeTrace', 'QueueRuntimeTrace'])('%s consumes cleanup pairs atomically', async key => {
+  const { observations } = modelFixture(key);
+  const { status, output } = await runModel(key);
+  const clean = observations.findIndex(([op]) => op === 'layout-clean');
+  expect(clean).toBeGreaterThan(0);
+  expect(jointWitness({ status, output }, key, observations, true)).toBe(true);
+  const split = output.replace('observed = ' + (clean + 2), 'observed = ' + (clean + 1));
+  expect(split).not.toBe(output);
+  expect(jointWitness({ status, output: split }, key, observations, true)).toBe(false);
+  expect(jointWitness({ status, output }, key, observations.slice(0, -1), true)).toBe(false);
+});
+
+test('linked replay checks both terminal projections without assuming an observation cursor', async () => {
+  const key = 'LinkedRuntimeTrace';
+  const { observations: [turns, words] } = modelFixture(key);
+  const run = await runModel(key);
+  expect(jointWitness(run, key, [turns, words], true)).toBe(true);
+  expect(jointWitness(run, key, [turns.slice(1), words], true)).toBe(false);
+  expect(jointWitness(run, key, [turns, words.slice(1)], true)).toBe(false);
 });
