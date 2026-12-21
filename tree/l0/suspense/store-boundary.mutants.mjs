@@ -16,5 +16,5 @@ export default [
   {name: 'store-window-no-request', file, property: 'RefreshAgrees',
     find: 'Update, i, TRUE', replace: 'Update, i, FALSE'},
   {name: 'store-window-text-stale', file, property: 'RefreshAgrees',
-    find: 'TRUE, payload, Project', replace: 'TRUE, Project(1), Project'},
+    find: 'Update, i, TRUE, payload, Project', replace: 'Update, i, TRUE, Project(1), Project'},
 ];

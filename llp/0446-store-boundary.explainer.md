@@ -36,7 +36,9 @@ with no remaining participants. Fulfilled content has to be the text
 projected from the current snapshot the hook returned. With a rejected
 read there is no successful hook projection to assert. `Replay` checks
 the same reader at a development Strict Mode mount and the next update.
-A changed snapshot seen during the cleanup gap must request work. The
+Both mode flags must stay set. An update with a single render under a
+different mode can pass the individual trace check and still fail this
+pair. A changed snapshot seen during the cleanup gap must request work. The
 next publication must use that version and its projected text.
 
 TLA tree/l0/suspense/StoreBoundary.tla#Drained

@@ -37,6 +37,7 @@ Publication(status, expected, view, payload, caught, pending, current, snapshot,
 Replay(mount, update, current, requested, text, project(_)) ==
   /\ M!Allows(mount) /\ M!Allows(update)
   /\ mount.replayWindow = M!Window("store", "seen", current)
+  /\ update.dev = mount.dev /\ update.strict = mount.strict
   /\ M!Follows(mount, update)
   \* Encode equality as two comparable strings beside the "throws" sentinel.
   /\ X!Request("old", IF current = mount.value THEN "old" ELSE "new", requested) /\ requested

@@ -36,5 +36,11 @@ Update == Strict!Event(TRUE, TRUE, "update", version, <<>>, <<>>,
 
 \* @ref LLP 0446#b2
 RefreshAgrees == step = 1 /\ ~Failure =>
-  Joint!Replay(Mount, Update, i, TRUE, payload, Project)
+  /\ Joint!Replay(Mount, Update, i, TRUE, payload, Project)
+  /\ \A dev, strict \in BOOLEAN :
+       LET changed == [Update EXCEPT !.dev = dev, !.strict = strict,
+                          !.trace = <<<<"render",version>>, <<"publish",version>>>>]
+       IN ~(dev /\ strict) =>
+            /\ Strict!Allows(changed)
+            /\ ~Joint!Replay(Mount, changed, i, TRUE, payload, Project)
 ====
