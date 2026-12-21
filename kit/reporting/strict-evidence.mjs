@@ -67,6 +67,50 @@ function driverEvidence(area, observed) {
   return record(observed) || (populated(observed) && observed.every(record));
 }
 
+// Recheck the fixed class programs at the report boundary. Only the pin
+// exposes committed lanes. The public updates and callbacks are identical.
+function classEvidence(row, id) {
+  if (id === 'pure-comparison') {
+    const profiles = ['equal', 'nan', 'zeros', 'shared', 'copied', 'missing', 'extra', 'changed'];
+    return isDeepStrictEqual(row.observed, profiles.map(profile => {
+      const changed = !['equal', 'nan', 'shared'].includes(profile);
+      return { profile, propsRendered: changed, stateRendered: changed };
+    }));
+  }
+  if (id === 'queue-and-composition') {
+    const programs = [
+      ['rebase', [{x: 0, y: 1}, {x: 1, y: 1}]], ['interrupt', [{x: 0, y: 0}, {x: 1, y: 0}]],
+      ['replace', [{x: 2}]], ['replace-function', [{x: 21}]],
+      ['same-scan-submission', [{x: 1, y: 1}]], ['nullish', [{x: 1, y: 0}]],
+    ];
+    return isDeepStrictEqual(row.observed, programs.map(([name, publications]) => ({
+      name, publications, callbacks: publications.length === 2 ? [2, 1] : [1, 2],
+      lanes: row.source === 'main' ? publications.length === 2 ? [2, 256] : [2] : [],
+    })));
+  }
+  const mount = (derived = 1) => [['constructor', [1]], ['render', [0, derived]],
+    ['publish', [0, derived]], ['did-mount', [0, derived]]];
+  const update = (snapshot, value, callback = true) => [
+    ['render', value], ['snapshot', snapshot], ['publish', value], ['did-update', [...snapshot, ...value]],
+    ...(callback ? [['callback', value]] : []),
+  ];
+  const first = [1, 0, 1, 0, 1];
+  const programs = [
+    ['derived-bailout-force-snapshot', [mount(), update(first, [2, 2]), [['callback', [1, 2]]],
+      update([2, 1, 2, 2, 2], [1, 2]), [['will-unmount', [1, 2]], ['publish', []]]]],
+    ['legacy-order', [
+      [['constructor', [1]], ['will-mount', []], ['render', [0, 0]], ['publish', [0, 0]], ['did-mount', [0, 0]]],
+      [['will-receive', [2]], ['will-update', [0, 0]], ['render', [0, 0]], ['publish', [0, 0]], ['did-update', [0, 0]]],
+    ]],
+    ['new-lifecycles-suppress-legacy', [mount()]],
+    ['context-despite-veto', [mount(), update(first, [0, 1], false)]],
+    ['callback-queues-later-publication', [mount(), update(first, [1, 1]), update([1, 1, 1, 1, 1], [4, 1])]],
+    ['render-queues-later-publication', [mount(0), update([1, 0, 0, 0, 0], [4, 0])]],
+  ];
+  return id === 'lifecycle' && isDeepStrictEqual(row.observed, programs.map(([name, observations]) =>
+    ({ name, observations })));
+}
+
 function validEvidence(row, versions) {
   const [area, id] = row.id.split('/');
   if (row.level !== 'MUST' || row.status === 'INFO') return false;
@@ -79,6 +123,7 @@ function validEvidence(row, versions) {
   if (row.finding !== undefined || row.ruling !== expectedRuling) return false;
   if (traceOnly.has(area)) return true;
   switch (area) {
+    case 'class-components': return classEvidence(row, id);
     case 'empty-root':
       return typeof row.version === 'string' && row.version.length > 0 &&
         (row.source !== 'release' || row.version === release.react);
