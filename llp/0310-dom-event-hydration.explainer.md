@@ -64,6 +64,10 @@ checks that each step can advance with its expected effect. The mouseover
 waits through commitment, becomes eligible at notification and produces
 one replay delivery that clears the slot.
 
+Every successor must realize the designated turn. Commitment and
+notification preserve the log. Replay alone delivers the queued input,
+without changing host state. No further turn is admitted at the end.
+
 TLA tree/l3/dom/events/DOMHydrationEventsCaller.tla#CallerAvailable
 
 ## Boundary contract

@@ -1,5 +1,11 @@
 const file = 'DOMHydrationEvents.tla';
 export default [
+  {name: 'dom-hydration-caller-can-also-skip-replay', file: 'DOMHydrationEventsCaller.tla', property: 'CallerAvailable',
+    find: "position = 3 -> Replay",
+    replace: "position = 3 -> (Replay \\/ UNCHANGED vars)"},
+  {name: 'dom-hydration-caller-logs-replay-during-notification', file: 'DOMHydrationEventsCaller.tla', property: 'CallerAvailable',
+    find: "position = 2 -> Notify\n       [] position = 3 -> Replay",
+    replace: "position = 2 -> Hydration!Step(Tree, host, Notice, host') /\\ slot' = [slot EXCEPT !.waiting = FALSE] /\\ UNCHANGED inputs /\\ log' = <<Result(1, \"mouseover\", \"replay\")>>\n       [] position = 3 -> slot' = Empty /\\ UNCHANGED <<host, inputs, log>>"},
   {name: 'dom-hydration-caller-skips-replay', file: 'DOMHydrationEventsCaller.tla', property: 'CallerAvailable',
     find: 'position = 3 -> Replay', replace: 'position = 3 -> UNCHANGED vars'},
   {name: 'dom-hydration-stopped-click-commits', file, property: 'BlockedDiscrete',
