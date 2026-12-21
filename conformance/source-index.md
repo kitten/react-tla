@@ -1313,6 +1313,8 @@ Sources read on 2026-12-01, with paths relative to each repository.
 
 ## Flight parser and empty payload routing
 
+- `Source packages/react-client/src/ReactFlightClient.js:3502@bd1b10d8245d` — [Mark the development response as I/O after a timer](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-client/src/ReactFlightClient.js#L3502)
+- `Source packages/react-client/src/ReactFlightClient.js:3707@bd1b10d8245d` — [Subscribe to a pending chunk to attach stream timing](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-client/src/ReactFlightClient.js#L3707)
 - `Source packages/react-client/src/ReactFlightClient.js:6570@bd1b10d8245d` — [Close the response](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-client/src/ReactFlightClient.js#L6570)
 - `Source packages/react-client/src/ReactFlightClient.js:1014@bd1b10d8245d` — [Resolve a pending model chunk](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-client/src/ReactFlightClient.js#L1014)
 - `Source packages/react-client/src/ReactFlightClient.js:6189@bd1b10d8245d` — [Binary chunk loop](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-client/src/ReactFlightClient.js#L6189)

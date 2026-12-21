@@ -145,7 +145,7 @@ export function checkRowSchedules({ rows, schedules }, size, withDemand = true) 
   return model;
 }
 
-export function checkDeferredSchedules(group, cyclic) {
+export function checkDeferredSchedules(group, cyclic, timing = false) {
   const { anchor, reader, writer, originalAlias, wireBase64, rows, schedules } = group;
   const model = checkRowSchedules(group, 4, false);
   assert.deepEqual([...model.keys()].sort(), ['0', anchor, reader, writer].sort());
@@ -156,11 +156,23 @@ export function checkDeferredSchedules(group, cyclic) {
   assert.deepEqual(model.get(writer), [['entry', { label: 'value', ...(cyclic ? { alias: path } : {}) }]]);
   assert.equal(Buffer.from(rows.join('')).toString('base64'), wireBase64);
   assert.equal(originalAlias, cyclic ? false : null);
-  for (const { order, anchorAt, readerAt, entryAlias } of schedules) {
+  const attached = rows.filter(row => /^[a-f0-9]+:D/.test(row)).map(row => row.split(':')[0]);
+  assert.deepEqual(attached.sort(), timing ? [anchor, reader].sort() : []);
+  function checkDelivery({ order, anchorAt, readerAt, entryAlias }, afterRows) {
     const demanded = Math.max(order.indexOf('0'), order.indexOf(anchor));
     const written = order.indexOf(writer);
     assert.equal(anchorAt, Math.max(demanded, written) + 1);
     assert.equal(readerAt, 4);
-    assert.equal(entryAlias, cyclic ? written > demanded : null);
+    // A timing attachment can subscribe to the anchor or its reader before
+    // root delivery. The public promise callbacks still wait for the root.
+    const subscribed = attached.map(id => order.indexOf(id)).filter(i => i >= afterRows);
+    const read = Math.min(demanded, ...subscribed);
+    assert.equal(entryAlias, cyclic ? written > Math.max(order.indexOf(anchor), read) : null);
+  }
+  for (const schedule of schedules) checkDelivery(schedule, 4);
+  assert.deepEqual(group.timerCuts.map(cut => cut.afterRows), cyclic ? [0, 1, 2, 3] : []);
+  for (const cut of group.timerCuts) {
+    checkRowSchedules({ rows, schedules: cut.schedules }, 4, false);
+    for (const schedule of cut.schedules) checkDelivery(schedule, cut.afterRows);
   }
 }

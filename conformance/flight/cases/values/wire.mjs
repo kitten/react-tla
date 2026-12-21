@@ -136,12 +136,13 @@ try {
         }
       }
       console.log(`PASS ${name} two-cycle SCC across 174 schedules, including the off-root early-observation control`);
-      checkDeferredSchedules(deferredPath, false);
+      const timing = target === 'release' && mode === 'development';
+      checkDeferredSchedules(deferredPath, false, timing);
       console.log(`PASS ${name} deferred Map path across 24 producer-row schedules`);
-      checkDeferredSchedules(deferredCut, true);
+      checkDeferredSchedules(deferredCut, true, timing);
       assert.equal(deferredCut.originalAlias, false);
       assert.equal(deferredCut.schedules.filter(s => s.entryAlias).length, 8);
-      console.log(`PASS ${name} eligible deferred cut: completed Map alias and null outcomes on identical producer bytes`);
+      console.log(`PASS ${name} eligible deferred cut: 24 orders before timers and 96 delayed deliveries on identical producer bytes`);
       const losses = { binary: scope.binary, recordAlias: scope.recordAlias,
         undefinedField: scope.undefinedField, constructors: scope.constructors, elements: scope.elements };
       witness ??= losses;

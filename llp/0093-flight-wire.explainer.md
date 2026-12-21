@@ -1807,7 +1807,8 @@ contract or finding closure changes.
 Flight deferred writer cut, evidence review. REACT-BUG. On identical valid webpack Node producer bytes, with all rows
 delivered and all demanded handlers drained, a Map entry's ordinary
 `alias` is either the authored Map or null depending on the legal
-logical-row order. The producer's original bytes also give null.
+logical-row order and, in development with timing rows, when the
+decoder starts tracking I/O. The producer's original bytes also give null.
 Both the pin and React 19.3.1 show this in development and production.
 The cut reads the own destination before its constructor writes there.
 The paid alias is never replayed. See [LLP 0093 B17](0093-flight-wire.explainer.md#b17-a-deferred-selection-needs-its-writer-and-migration-does-not-pay)
@@ -1819,7 +1820,9 @@ equivalence, arrival-order or final-tree qualification and no upstream action.
 The checker comparison replay of `checkDeferredPath` used the webpack Node bundles at
 bd1b10d8245d and 19.3.1 in development and production. In each of the four
 runs the original word lost the nested Map alias after drain. Eight of 24
-delivery orders preserved it. See the local reproduction.
+delivery orders preserved it before the development I/O timer. The
+[controlled timer sweep](#multi-cycle-controls) also varies when that
+timer fires while replaying the same bytes. See the local reproduction.
 
 ## R-095
 
@@ -1967,14 +1970,37 @@ reader across all 24 row orders. Keep same-ID attachments together.
 In the cyclic control, `deferredCut.wireBase64` retains the original
 bytes. The forwarded Map is always the anchor. With root first and
 forward last, entries before anchor leave a null alias, anchor before
-entries restores the cycle. Eight orders preserve the alias and 16
-lose it. Original bytes lose it too. Both outcomes are drained.
-The launcher requires all 24 distinct permutations for each deferred
-fixture. It checks the anchor at the last of root, anchor and writer
-delivery and the reader after all four rows. In the cyclic fixture
-the alias survives exactly when the writer follows both root and
-anchor in these captures. A count alone would miss swapped outcomes.
-This is the Map defect in R-092, independent of early visibility.
+entries restores the cycle. Original bytes lose the alias. Both outcomes
+are drained. The launcher requires all 24 distinct permutations for each
+deferred fixture. It checks the anchor at the last of root, anchor and
+writer delivery and the reader after all four rows.
+
+The first sweep drains promise reactions between rows using a Node
+next-tick checkpoint. This keeps all four rows ahead of the response's
+zero-delay I/O timer. The alias survives exactly when the writer follows
+both root and anchor. Eight orders preserve it and 16 lose it.
+
+A separate cyclic sweep yields to a zero-delay timer after zero, one,
+two or three rows. Each cut runs all 24 orders with the same bytes. In
+React 19.3.1 development the anchor and reader have timing attachments.
+After the timer, each such attachment can subscribe to a pending chunk
+before the root demands it. See the timer and listener paths in
+`Source packages/react-client/src/ReactFlightClient.js:3502@bd1b10d8245d`
+and `Source packages/react-client/src/ReactFlightClient.js:3707@bd1b10d8245d`.
+For each order, take the earliest of the root and the timed anchor or
+reader deliveries after the cut. The alias survives if the writer follows
+that first demand and the anchor. This gives 12, 10, 8 and 8 surviving
+aliases respectively. The other three build and mode pairs have no
+timing attachments on these rows and retain the original eight per cut.
+
+For example, delivery in reader, anchor, writer, root order can restore
+the alias when the timer fires before the anchor. Both public callbacks
+still run after row four. An uncontrolled immediate between deliveries
+once yielded nine aliases in the release development sweep. Its mix of
+timer positions cannot serve as a deterministic prediction. The launcher
+checks each order at each controlled cut so swapping two outcomes cannot
+preserve credit. This is the Map defect in R-092, independent of early
+visibility.
 
 ## Flight verification runs
 

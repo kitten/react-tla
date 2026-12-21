@@ -157,15 +157,36 @@ test('cyclic schedules cover every row permutation and demand exactly once', () 
 
 test('deferred capture binds the alias and observation cuts to each row order', () => {
   const rows = ['0:{"anchor":"$@1","reader":"$@2"}\n', '3:[["entry",{"label":"value","alias":"$1:map"}]]\n',
-    '1:D{}\n', '1:{"map":"$Q3"}\n', '2:"$1:map"\n'];
+    '1:{"map":"$Q3"}\n', '2:"$1:map"\n'];
   const wireBase64 = Buffer.from(rows.join('')).toString('base64');
   const orders = ['0123', '0132', '0213', '0231', '0312', '0321', '1023', '1032', '1203', '1230', '1302', '1320',
     '2013', '2031', '2103', '2130', '2301', '2310', '3012', '3021', '3102', '3120', '3201', '3210'];
   const aliases = ['0123', '0132', '0213', '1023', '1032', '1203', '2013', '2103'];
   const schedules = orders.map(key => ({ order: [...key], anchorAt: key.endsWith('2') ? 3 : 4,
     readerAt: 4, entryAlias: aliases.includes(key) }));
-  const group = { rows, schedules, wireBase64, anchor: '1', reader: '2', writer: '3', originalAlias: false };
+  const timerCuts = [0, 1, 2, 3].map(afterRows => ({afterRows, schedules: structuredClone(schedules)}));
+  const group = { rows, schedules, timerCuts, wireBase64, anchor: '1', reader: '2', writer: '3', originalAlias: false };
   checkDeferredSchedules(group, true);
+  const timed = structuredClone(group);
+  timed.rows.splice(2, 0, '1:D{"time":1}\n');
+  timed.rows.splice(4, 0, '2:D{"time":2}\n');
+  timed.wireBase64 = Buffer.from(timed.rows.join('')).toString('base64');
+  for (const {afterRows, schedules} of timed.timerCuts) {
+    const restored = [['1230', '1302', '1320', '2130'], ['1230', '2130'], [], []][afterRows];
+    for (const item of schedules) if (restored.includes(item.order.join(''))) item.entryAlias = true;
+  }
+  checkDeferredSchedules(timed, true, true);
+  expect(() => checkDeferredSchedules(timed, true, false)).toThrow();
+  for (const change of [
+    cuts => cuts.pop(),
+    cuts => cuts[2].schedules.pop(),
+    cuts => { cuts[1].schedules.find(s => s.order.join('') === '2130').entryAlias = false; },
+    cuts => { cuts[2].schedules.find(s => s.order.join('') === '2130').entryAlias = true; },
+  ]) {
+    const altered = structuredClone(timed);
+    change(altered.timerCuts);
+    expect(() => checkDeferredSchedules(altered, true, true)).toThrow();
+  }
   expect(() => checkDeferredSchedules({ ...group, writer: '1', anchor: '3' }, true)).toThrow();
   for (const change of [
     items => { items[0] = items[1]; },

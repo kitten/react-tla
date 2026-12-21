@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
-import { setImmediate } from 'node:timers/promises';
+import { setImmediate, setTimeout } from 'node:timers/promises';
 
 function* permutations(xs) {
   if (!xs.length) yield [];
@@ -193,8 +193,7 @@ export async function checkDeferredPath({ renderToPipeableStream, createFromNode
     .then(rootValue => Promise.all([rootValue.anchor, rootValue.reader]));
   original.end(bytes);
   const originalAlias = observe(await originalResult);
-  const schedules = [];
-  for (const order of permutations(ids)) {
+  async function replay(order, afterRows) {
     const input = new PassThrough();
     let anchorAt, readerAt, delivered = 0;
     const result = Promise.resolve(createFromNodeStream(input, manifest)).then(rootValue =>
@@ -206,9 +205,12 @@ export async function checkDeferredPath({ renderToPipeableStream, createFromNode
     result.catch(error => { failure = error; });
     for (const row of prelude) input.write(row);
     for (const id of order) {
+      // React arms markIOStarted when it creates the response. Keep promise
+      // continuations observable between rows without racing that timer.
+      if (delivered === afterRows) await setTimeout(0);
       delivered++;
       input.write(groups.get(id).row);
-      await setImmediate();
+      await new Promise(resolve => process.nextTick(resolve));
       if (failure) throw failure;
       if (readerAt !== undefined) {
         assert(ids.every(dep => order.indexOf(dep) < readerAt));
@@ -220,12 +222,20 @@ export async function checkDeferredPath({ renderToPipeableStream, createFromNode
     input.end();
     await finished(input);
     const entryAlias = observe(completed);
-    schedules.push({ order, anchorAt, readerAt, entryAlias });
+    return { order, anchorAt, readerAt, entryAlias };
   }
+  const schedules = [];
+  for (const order of permutations(ids)) schedules.push(await replay(order));
+  const timerCuts = [];
   if (cyclic) {
+    for (let afterRows = 0; afterRows < ids.length; afterRows++) {
+      const delayed = [];
+      for (const order of permutations(ids)) delayed.push(await replay(order, afterRows));
+      timerCuts.push({ afterRows, schedules: delayed });
+    }
     const aliasFor = order => schedules.find(s => s.order.join() === order.join()).entryAlias;
     assert.equal(aliasFor(['0', writer, anchor, reader]), false);
     assert.equal(aliasFor(['0', anchor, writer, reader]), true);
   }
-  return { rows, wireBase64: bytes.toString('base64'), anchor, reader, writer, originalAlias, schedules };
+  return { rows, wireBase64: bytes.toString('base64'), anchor, reader, writer, originalAlias, schedules, timerCuts };
 }
