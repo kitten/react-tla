@@ -84,4 +84,40 @@ export default [
                   ELSE Apply(screen.value, batch)`,
     property: 'OwnedDispatch',
   },
+  {
+    name: "fault-changes-boundary-key", file,
+    find: "Screen(\"fallback\", screen.key, screen.epoch",
+    replace: "Screen(\"fallback\", 1 - screen.key, screen.epoch",
+    property: "BoundaryOutcome",
+  },
+  {
+    name: "fault-omits-uncaught", file,
+    find: "caught \\in BOOLEAN : Fault(caught)",
+    replace: "caught \\in {TRUE} : Fault(caught)",
+    property: "BoundaryChoices",
+  },
+  {
+    name: "fault-omits-same-key", file,
+    find: "  \\/ SameKey",
+    replace: "",
+    property: "BoundaryChoices",
+  },
+  {
+    name: "fault-omits-lazy-mount", file,
+    find: "lazy \\in BOOLEAN : Mount(key, arg, lazy)",
+    replace: "lazy \\in {FALSE} : Mount(key, arg, lazy)",
+    property: "BoundaryChoices",
+  },
+  {
+    name: "fault-omits-stale-handle", file,
+    find: "\\E handle \\in handles, action",
+    replace: "\\E handle \\in (handles \\ retired), action",
+    property: "BoundaryChoices",
+  },
+  {
+    name: "fault-skips-stale-drain", file,
+    find: "/\\ drains' = drains + 1\n     /\\ Drain",
+    replace: "/\\ drains' = drains + 1\n     /\\ screen.view = \"child\" /\\ Drain",
+    property: "BoundaryChoices",
+  },
 ];

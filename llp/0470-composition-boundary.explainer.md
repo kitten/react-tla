@@ -35,6 +35,17 @@ For the arguments below, establish this ledger from the root/parent operations f
 
 `BoundaryEpochReducer` begins empty. `Fault` receives one of two fixed path cases for an installed primary. It publishes a fallback under the current epoch for a catch, or empties the root for an uncaught error. `SameKey` records the latched observation, while `Mount` can claim an empty root or replace a fallback with a different key. The fault and reset report rows are compared to `ErrorBoundariesContract!Allows` and to the pre- and post-cut screen. `BoundaryOutcome` compares the reset's freshness bit to the two keys. A cut from empty or a key change at a latched fallback triggers the mount obligations from the prior view and keys. `RetiresAtCut` requires that cut to take the next serial as both owner and epoch, register the new handle, and retire the old fallback owner if present. The check derives the expected retirement from the cut and the allocator. It also checks allocation for caught replacement and retirement at an uncaught cut. Fault, latch and remount all leave delivery receipts intact. The caught path in this module is a single working handler. B4 and B12 supply separate routing evidence.
 
+`BoundaryChoices` checks every eligible caller input against `Next` at
+the same successor. This includes each mount key, argument and initializer
+mode, the same-key latch, both fault outcomes and all saved handles and
+actions through the send bound. A nonempty mailbox must admit a complete
+drain even after retirement. `BoundaryOutcome` checks that a catch keeps
+the prior boundary key and an uncaught fault leaves the empty screen.
+The controls change the caught key, remove the uncaught branch, same-key
+cut, lazy mounts or stale sends, and disable drains outside a live child.
+
+TLA tree/l2/composition-boundary/BoundaryEpochReducer.tla#BoundaryChoices
+
 TLA tree/l2/composition-boundary/BoundaryEpochReducer.tla#BoundaryOutcome
 
 TLA tree/l2/composition-boundary/BoundaryEpochReducer.tla#RetiresAtCut
@@ -169,7 +180,7 @@ Everystate 0.4.7 exhausted all six runs. The BR profiles come from LLP 0023 B6.
 
 | Profile | Generated | Distinct | Discriminating controls |
 | --- | ---: | ---: | ---: |
-| `BoundaryEpochReducer` | 1,793 | 1,005 | 9 |
+| `BoundaryEpochReducer` | 1,793 | 1,005 | 15 |
 | `BoundaryEpochReducer.alt` | 60,365 | 20,781 | 1 |
 | `BoundaryActionRoute` | 257 | 257 | 14 |
 | `BoundaryActionRoute.alt` | 4,589 | 4,589 | 1 |

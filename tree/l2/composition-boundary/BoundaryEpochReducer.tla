@@ -97,16 +97,43 @@ MountCut ==
   /\ (screen.view = "empty" \/ (screen.view = "fallback" /\ screen'.key # screen.key))
 
 \* @ref LLP 0470#b2
+BoundaryChoices ==
+  /\ turns <= Turns /\ sent <= Calls /\ drains <= sent
+  /\ (turns < Turns =>
+       /\ IF screen.view = "child"
+          THEN \A caught \in BOOLEAN :
+                 ENABLED (Fault(caught) /\ Next /\ turns' = turns + 1
+                          /\ screen'.view = (IF caught THEN "fallback" ELSE "empty"))
+          ELSE \A key \in 0..1, arg \in Args, lazy \in BOOLEAN :
+                 (screen.view = "empty" \/ key # screen.key) =>
+                   ENABLED (Mount(key, arg, lazy) /\ Next /\ turns' = turns + 1
+                            /\ screen'.key = key /\ mountLog'.arg = arg /\ mountLog'.lazy = lazy)
+       /\ (screen.view = "fallback" =>
+            ENABLED (SameKey /\ Next /\ turns' = turns + 1 /\ screen' = screen)))
+  /\ (sent < Calls =>
+       \A handle \in handles, action \in Actions :
+         ENABLED (invocation' = Invocation(handle, action) /\ Send(handle, action)
+                  /\ Next /\ sent' = sent + 1))
+  /\ (mail # <<>> => ENABLED (drains' = drains + 1 /\ Drain /\ Next /\ mail' = <<>>))
+
+\* @ref LLP 0470#b2
 BoundaryOutcome ==
   [][turns' # turns =>
+       /\ turns' = turns + 1 /\ publications' = publications + 1
+       /\ UNCHANGED renders
        /\ EB!Allows(observation')
        /\ IF screen.view = "child"
-          THEN observation'.kind = "fault" /\ observation'.args[2] = <<Output(screen')>>
+          THEN /\ observation'.kind = "fault" /\ observation'.args[2] = <<Output(screen')>>
+               /\ IF screen'.view = "fallback"
+                  THEN /\ screen'.key = screen.key /\ screen'.value = 0
+                       /\ observation'.args[1] = <<"handles">>
+                  ELSE screen' = Empty /\ observation'.args[1] = <<"plain">>
           ELSE IF screen.view = "fallback"
           THEN /\ observation'.kind = "reset"
                /\ observation'.args[1] = (screen.key # screen'.key)
                /\ observation'.args[2] = Output(screen)
                /\ observation'.args[4] = Output(screen')
+               /\ (screen'.key = screen.key => screen' = screen)
           ELSE observation' = observation]_vars
 
 \* @ref LLP 0470#b2
@@ -125,7 +152,8 @@ RetiresAtCut ==
 \* @ref LLP 0470#b3
 FreshReducer ==
   [][MountCut =>
-       /\ screen'.view = "child"
+       /\ screen'.view = "child" /\ screen'.key \in 0..1
+       /\ mountLog'.arg \in Args /\ mountLog'.lazy \in BOOLEAN
        /\ U!Mount(mountLog'.arg, mountLog'.lazy, mountLog'.calls, screen'.value)]_vars
 
 \* @ref LLP 0470#b3
