@@ -196,9 +196,19 @@ Eligible(work, doneIds) ==
      /\ work.ids = SelectedIds(live, work.classes)
      /\ (work.root \in Deferred => work.classes = ClassesOf(live))
 
-\* @ref LLP 0475#b1 @invariant INV-COHORTCUT
+\* The arrival window is checked against the walk before the issue.
+UrgentWindow ==
+  /\ Len(queue) = Urgent - 1 /\ slot.root \in Deferred /\ slot.paused
+  /\ IF arrival = "paused" THEN phase = "paused" /\ slot.seal = NoSeal
+     ELSE phase = "finished" /\ slot.seal # NoSeal
+
+\* @ref LLP 0475#b1 @ref LLP 0475#b5 @invariant INV-COHORTCUT
 CaptureUsesSubmissionCut ==
-  [][ /\ (attempt' # attempt => slot'.cut = Len(queue) + 1)
+  [][ /\ (attempt' # attempt =>
+           /\ rootPhase = "settled" /\ painted = visible.id
+           /\ slot'.cut = Len(queue) + 1)
+      /\ (Len(queue) < Urgent /\ Len(queue') = Urgent =>
+           UrgentWindow /\ UNCHANGED <<walkVars, slot>>)
       /\ (slot'.owner = slot.owner => slot'.cut = slot.cut)
     ]_vars
 
@@ -258,12 +268,16 @@ ReplyStep ==
                /\ slot' = [slot EXCEPT !.reply = slot'.reply]
                /\ UNCHANGED <<walkVars, queueVars, rootVars, viewVars, staleDelivered, started, arrival>>)
 
-\* @ref LLP 0475#b2 @ref LLP 0475#b3 @ref LLP 0475#b4 @invariant INV-COHORTSEAL
+\* Only a first offer with new IDs after the mount may block.
+MaySeal == slot.reply # NoReply \/ (slot.ids # {1} /\ slot.ids \ acknowledged # {})
+
+\* @ref LLP 0475#b2 @ref LLP 0475#b3 @ref LLP 0475#b4 @ref LLP 0475#b5 @invariant INV-COHORTSEAL
 SealUsesReceivedReply ==
   [][ /\ HistoryStep /\ ReplyStep
       /\ IF recorded' # recorded
          THEN /\ slot'.owner = slot.owner /\ slot'.seal # NoSeal
               /\ slot'.seal.evidence = slot.reply
+              /\ MaySeal
          ELSE (slot'.seal # NoSeal => /\ slot'.owner = slot.owner /\ slot'.seal = slot.seal)
     ]_vars
 
@@ -329,11 +343,12 @@ CompositionCohortEnabled ==
   /\ Drained \/ ENABLED (Next /\ vars' # vars)
   /\ (Len(queue) = 0
       \/ (Len(queue) \in 1..(Urgent - 2) /\ Rest /\ 1 \in completed)
-      \/ (FirstDeferred /\ phase = ArrivalPhase)) => ENABLED (Issue /\ Arrivals /\ Next)
+      \/ UrgentWindow) => ENABLED (Issue /\ Arrivals /\ Next /\ Len(queue') = Len(queue) + 1)
   /\ ~yieldFlag /\ phase # "paused" /\ 1 \in completed =>
        ENABLED (PermitYield /\ Host /\ Next)
-  /\ Rest /\ slot = NoSlot /\ (Len(queue) = 1 \/ (yieldFlag /\ Len(queue) >= Urgent - 1)) =>
-       \A lane \in LanePick : ENABLED (Start /\ Host /\ Next /\ renderClass' = lane)
+  /\ rootPhase = "settled" /\ painted = visible.id /\ slot = NoSlot
+     /\ (Len(queue) = 1 \/ (yieldFlag /\ Len(queue) >= Urgent - 1)) =>
+       \A lane \in LanePick : ENABLED (Start /\ Host /\ Next /\ renderClass' = lane /\ attempt' = attempt + 1)
   /\ Preempt =>
        \A lane \in LanePick : ENABLED (Restart /\ Host /\ Next /\ renderClass' = lane)
   /\ phase = "open" /\ begun < span /\ (slot.paused \/ ~FirstDeferred \/ begun = 0) =>
@@ -342,8 +357,8 @@ CompositionCohortEnabled ==
        ENABLED (Pause /\ Host /\ Next)
   /\ phase = "paused" /\ arrival = "sealed" /\ ~Preempt =>
        ENABLED (Resume /\ Host /\ Next)
-  /\ phase = "open" /\ begun = span /\ (slot.reply # NoReply \/ ~NeedsReply) =>
-       ENABLED (Seal /\ Host /\ Next)
+  /\ phase = "open" /\ begun = span /\ MaySeal =>
+       ENABLED (Seal /\ Host /\ Next /\ slot'.seal # NoSeal)
   /\ ~FirstDeferred /\ slot.seal # NoSeal => ENABLED (Publish /\ Host /\ Next)
   /\ rootPhase = "layout" => ENABLED (CommitTail /\ Host /\ Next /\ rootPhase' # "layout")
   /\ rootPhase = "passive" => ENABLED (CommitTail /\ Host /\ Next /\ rootPhase' = "settled")

@@ -10,6 +10,13 @@ const publication = `view' = ViewFrame(kind, ready)
                   before |-> view, after |-> view'`;
 
 export default [
+  change('start the next walk before paint', 'CaptureUsesSubmissionCut',
+    'slot = NoSlot /\\ Rest', 'slot = NoSlot /\\ rootPhase = "settled"'),
+  change('allow urgent arrival after resume but before seal', 'CaptureUsesSubmissionCut',
+    'FirstDeferred /\\ phase = ArrivalPhase',
+    'FirstDeferred /\\ (phase = ArrivalPhase \\/ (arrival = "sealed" /\\ phase = "open" /\\ slot.paused))', true),
+  change('seal a blocked retry without a current reply', 'SealUsesReceivedReply',
+    '~NeedsReply \\/ slot.reply # NoReply', '~NeedsReply \\/ slot.reply # NoReply \\/ Len(history) = 2'),
   change('retag an abandoned packet as the live reply', 'SealUsesReceivedReply',
     'Receive(dropped)', 'Receive(IF slot.ids = dropped.ids THEN [dropped EXCEPT !.owner = slot.owner] ELSE dropped)', true),
   change('install a reply while advancing the walk', 'SealUsesReceivedReply',

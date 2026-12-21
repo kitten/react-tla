@@ -39,6 +39,9 @@ arrival here blocks resume and uses `RenderPhaseContract!Restart` to
 replace the walk and capture a fresh sync cut. The abandoned attempt
 loses publication rights and its submissions remain eligible later. In
 the other branch the walk resumes and seals before the urgent arrival.
+The capture check inspects every urgent submission against the preceding
+walk. It requires the chosen pause or completed seal and preserves that
+walk and ticket through the submission.
 The later submission extends the ledgers, while the sealed ticket still
 publishes its previously selected classes at its original cut.
 
@@ -120,6 +123,14 @@ the chosen window, and services the live owner and the old packet. A
 blocked publication leaves its work live. Its retry must receive the
 current reply before seal. Root layout, any passive phase, and paint are
 host turns, with the next attempt waiting for all of them.
+The capture check requires a settled root and paint of the visible frame
+before each new attempt. The seal check requires a live reply for the
+mount and for every selection whose IDs were already acknowledged.
+Both checks apply to every turn, including alternatives that would
+still permit eventual drain.
+
+TLA tree/l2/composition-cohort/CompositionCohort.tla#CaptureUsesSubmissionCut
+TLA tree/l2/composition-cohort/CompositionCohort.tla#SealUsesReceivedReply
 
 The finite inputs and one pause bound the host turns. Each group after
 the mount has at most one blocked publication because it acknowledges the
