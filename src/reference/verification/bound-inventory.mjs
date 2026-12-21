@@ -129,12 +129,14 @@ function printBoundTable() {
   addStandalone(identityProfile, boundaryModel, withIdentity);
   addStandalone(registeredProfile, boundaryModel, withIdentity);
   const trace = new Set(profiles.filter((profile) => profile.traceTemplate).map(({ cfg }) => cfg));
-  console.log('Property\tLLP rules\tConfigured profiles\tPassing profiles or fixture evidence\tControls and counterexamples\tDisposition');
+  console.log('Property\tLLP rules\tConfigured profiles\tPassing profiles or fixture evidence\tControls and counterexamples\tDisposition\tSection');
   // Preserve cited line numbers. Only the order comes from the previous table.
   const order = new Map(read(join(root, 'conformance/bound-table.tsv')).split('\n')
     .map((line, i) => [line.split('\t')[0], i]));
   const rank = property => order.get(property.id) ?? Infinity;
   for (const property of [...properties.values()].sort((a, b) => rank(a) - rank(b))) {
+    const sections = new Set(property.profiles.map(({ kind }) => kind));
+    if (sections.size !== 1) throw Error(`Conflicting sections for ${property.id}`);
     const all = property.profiles.map(({ cfg }) => cfg);
     const checked = all.filter((cfg) => evidence.get(cfg)?.verdict === 'pass' && cfg !== registeredProfile);
     const fixture = all.filter((cfg) => trace.has(cfg));
@@ -157,7 +159,7 @@ function printBoundTable() {
     const ruling = /^R-\d+/.exec(disposition)?.[0];
     if (ruling && !rulings.has(ruling)) throw Error(`Unknown disposition ruling: ${property.id} ${ruling}`);
     console.log([property.id, property.llps.join(', '), all.join(', '),
-      [...checked, ...fixture].join(', '), controls.join(', '), disposition].join('\t'));
+      [...checked, ...fixture].join(', '), controls.join(', '), disposition, ...sections].join('\t'));
   }
 }
 

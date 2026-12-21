@@ -43,11 +43,11 @@ export function checkedSearches(root, specs, addon) {
     !cfg.endsWith('.trace.cfg') && !isManualConfig(cfg);
   const declared = new Map();
   for (const line of read(join(root, 'conformance/bound-table.tsv')).trim().split('\n').slice(1)) {
-    const [property, , profiles] = line.split('\t');
+    const [property, , profiles, , , , section] = line.split('\t');
     for (const cfg of profiles.split(', ')) {
       if (!selected(cfg)) continue;
-      if (!declared.has(cfg)) declared.set(cfg, new Set());
-      declared.get(cfg).add(property);
+      if (!declared.has(cfg)) declared.set(cfg, new Map());
+      declared.get(cfg).set(property, section);
     }
   }
   const actual = new Map(specs.map(spec => [local(spec.cfg), spec]));
@@ -57,9 +57,9 @@ export function checkedSearches(root, specs, addon) {
     if (!spec || !searches.has(cfg) || !declared.has(cfg))
       throw new Error(cfg + ': missing configuration, recorded search or property inventory');
     const expected = declared.get(cfg);
-    const configured = new Set([...spec.properties.keys()].map(key => local(spec.tla) + '#' + key));
-    for (const property of new Set([...expected, ...configured])) {
-      if (expected.has(property) !== configured.has(property))
+    const configured = new Map([...spec.properties].map(([key, kind]) => [local(spec.tla) + '#' + key, kind]));
+    for (const property of new Set([...expected.keys(), ...configured.keys()])) {
+      if (expected.get(property) !== configured.get(property))
         throw new Error(cfg + ': configured property differs from bound-table.tsv: ' + property);
     }
   }

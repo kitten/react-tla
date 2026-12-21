@@ -41,6 +41,14 @@ test('recorded profiles and properties survive even when other profiles exercise
   expect(check(specs).size).toBe(searches.size);
   expect(() => check(specs.filter(spec => spec.name !== 'DebugLabels'))).toThrow(/DebugLabels.cfg: missing/);
   const alt = specs.find(spec => spec.name === 'DevToolsHook.alt');
+  for (const profile of specs) {
+    const original = profile.properties;
+    profile.properties = new Map(original);
+    const key = original.keys().next().value;
+    profile.properties.set(key, 'PROPERTY');
+    expect(() => check(specs)).toThrow(/configured property differs/);
+    profile.properties = original;
+  }
   alt.properties.delete('Registration');
   alt.properties.delete('Membership');
   expect(() => check(specs)).toThrow(/DevToolsHook.alt.cfg: configured property.*#Registration/);
