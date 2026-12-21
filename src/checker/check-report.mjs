@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { reactTlaRevision as readRevision, recordedTraceOrigin } from '../../kit/host-replay.mjs';
+import { completedModelCheck, reactTlaRevision as readRevision, recordedTraceOrigin } from '../../kit/host-replay.mjs';
 import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from '../../kit/replay-validation.mjs';
 import { normalizeDeclaredPremises } from '../contracts/declared-premises.mjs';
 
@@ -128,7 +128,8 @@ export const drained = /^\d+ states generated, \d+ distinct states found, 0 stat
 export const temporalCheck = /Checking temporal properties for the complete state space/;
 export const completed = /Model checking completed\. No error has been found/;
 export const namedViolation = (property, kinds = 'Invariant|Temporal property') =>
-  new RegExp('^Error: (' + kinds + ') ' + property + ' (is|was) violated', 'm');
+  new RegExp('^(?:(?![ \\t]*Error:)[^\\n]*\\n)*Error: (' + kinds + ') ' + property +
+    ' (?:is|was) violated(?:\\.| by the initial state:)?(?:\\r?\\n|$)');
 
 export function stageProfile(dir, name, source, config, helpers = {}) {
   mkdirSync(dir, { recursive: true });
@@ -158,10 +159,12 @@ export function reportProfile(dir, result, label, status, property, {
   assert.equal(result.status, status, dir);
   if (property) {
     assert.match(log, namedViolation(property, kinds));
+    assert(!completed.test(log) && !result.signal &&
+      result.status === (headline(log).startsWith('Error: Invariant ') ? 12 : 13), dir);
     console.log(rejection);
   } else {
     if (temporal) assert.match(log, temporal);
-    assert.match(log, completed);
+    assert(modelVerdict({ ...result, output: log }).pass, dir);
     for (const action of actions) assert.match(log, new RegExp('^<' + action + ' .*?>: [1-9][0-9]*:', 'm'));
     console.log(label + ' ' + log.match(drained)[0]);
   }
@@ -174,20 +177,20 @@ export function stageBound(dir, name, source, fault, property, witness, invarian
     ['CHECK_DEADLOCK FALSE', 'SPECIFICATION Spec', 'CONSTANT Fault = "' + fault + '"', ...checks, ''].join('\n'));
 }
 
-export function checkBound(dir, result, property, { initial, rejection, iterable = false }) {
+export function checkBound(dir, result, property, { initial, rejection }) {
   const log = checkedLog(dir, result);
   assert.match(log, /everystate 0\.4\.13\b/);
   assert.equal(result.status, property ? property === 'Completes' ? 13 : 12 : 0, log);
   if (property) {
     const message = property === 'Completes'
       ? 'Temporal property ' + property + ' was violated' : 'Invariant ' + property + ' is violated';
-    if (iterable) assert.match(log, new RegExp('^Error: ' + message, 'm'));
-    else assert(log.includes(message), log);
+    assert(!result.signal && !completed.test(log) &&
+      [`Error: ${message}`, `Error: ${message}.`, `Error: ${message} by the initial state:`].includes(headline(log)), dir);
     console.log(rejection);
   } else {
     assert.match(log, new RegExp('Finished computing initial states: ' + initial + ' distinct states'));
     assert.match(log, temporalCheck);
-    if (iterable) assert.match(log, completed);
+    assert(modelVerdict({ ...result, output: log }).pass, dir);
     console.log(log.match(drained)[0]);
   }
 }
@@ -209,14 +212,7 @@ export function headline(output) {
 }
 
 export function modelVerdict(run) {
-  const output = run?.output;
-  if (run?.status === 0 && !run.error && !run.signal && typeof output === 'string' &&
-      /^Model checking completed\. No error has been found\.?\r?$/m.test(output) &&
-      !/^\s*Error:/m.test(output) && finalCountsDrained(output)) {
-    const { generated, distinct } = stateCounts(output);
-    if (Number.isSafeInteger(generated) && Number.isSafeInteger(distinct) &&
-        distinct > 0 && generated >= distinct) return { pass: true };
-  }
+  if (completedModelCheck(run)) return { pass: true };
   return { pass: false, expected: 'exit 0, completion without errors and a nonempty, drained search' };
 }
 

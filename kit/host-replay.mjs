@@ -184,25 +184,34 @@ export function checkHostOfferReplay(prefix, base, files, replay, checkModule, f
     const { source, config } = replay();
     writeFileSync(join(scratch, 'Replay.tla'), source);
     writeFileSync(join(scratch, 'Replay.cfg'), config);
-    const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
-    assert.ok(completedModelCheck({ status, output }), failure + output);
+    const result = checkModule('Replay.tla', 'Replay.cfg', scratch);
+    assert.ok(completedModelCheck(result), failure + result.output);
   });
 }
 
-export function completedModelCheck({ status, output }) {
-  return status === 0 && output.includes('No error has been found');
+function cleanCompletion(run) {
+  return run?.status === 0 && !run.error && !run.signal && typeof run.output === 'string' &&
+    /^Model checking completed\. No error has been found\.?\r?$/m.test(run.output) && !firstCheckerError(run.output);
 }
 
-export function reachedTraceAcceptance({ status, output }) {
-  return status !== 0 && output.includes('Invariant NeverAccepted is violated');
+export function completedModelCheck(run) {
+  if (!cleanCompletion(run)) return false;
+  const counts = finalReplayCounts(run.output);
+  return Boolean(counts && counts.distinct > 0 && counts.generated >= counts.distinct);
+}
+
+export function reachedTraceAcceptance(run) {
+  return run?.status === 12 && !run.error && !run.signal && typeof run.output === 'string' &&
+    !/^Model checking completed\./m.test(run.output) &&
+    /^Error: Invariant NeverAccepted is violated(?:\.| by the initial state:)$/.test(firstCheckerError(run.output));
 }
 
 export function firstCheckerError(output) {
-  return output.split('\n').find(line => line.startsWith('Error:'));
+  return output.match(/^[ \t]*Error:.*$/m)?.[0].trim();
 }
 
 export function traceAccepted(result, { firstError = false } = {}) {
-  if (result.status === 12 && reachedTraceAcceptance(result)) return true;
+  if (reachedTraceAcceptance(result)) return true;
   if (completedModelCheck(result)) return false;
   throw new Error(firstError ? firstCheckerError(result.output) ?? result.output : result.output);
 }
@@ -279,10 +288,10 @@ export function fixtureTraceChecks(base, model, blank, checker) {
       writeFileSync(join(scratch, model + 'Observation.tla'), observation(steps));
       cpSync(new URL(trace + '.trace.cfg', base), join(scratch, 'Trace.cfg'));
       const result = checker.checkModule(trace + '.tla', 'Trace.cfg', scratch);
-      if (/Invariant WellTyped is violated/.test(result.output)) {
+      if (/^Error: Invariant WellTyped is violated\b/m.test(result.output)) {
         throw new Error(`Trace was not well typed:\n${result.output}`);
       }
-      return { accepted: reachedTraceAcceptance(result), output: result.output };
+      return { accepted: traceAccepted(result), output: result.output };
     });
   }
 
@@ -479,7 +488,7 @@ export function replayLibraryTrace({
     if (!run || typeof run !== 'object' || run.error || run.signal) {
       return fail('Checker did not complete normally', base);
     }
-    if (!output || !completedModelCheck(run) ||
+    if (!output || !cleanCompletion(run) ||
         !/Model checking completed\. No error has been found\./.test(output) ||
         /^\s*Error:/m.test(output) || !/^Finished in /m.test(output)) {
       const errorLine = output?.split('\n').map(line => line.trim()).find(line => line.startsWith('Error:'));
@@ -487,7 +496,7 @@ export function replayLibraryTrace({
       return fail(diagnostic, base);
     }
     const states = finalReplayCounts(output);
-    if (!states) {
+    if (!states || states.generated < states.distinct) {
       return fail('Checker output did not end with a drained queue (0 states left on queue)', base);
     }
     if (states.distinct < rows.length + 1) {

@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
-import { withScratch } from '../host-replay.mjs';
+import { completedModelCheck, reachedTraceAcceptance, withScratch } from '../host-replay.mjs';
 import * as checker from '../../src/checker/checker.mjs';
 import * as model from '../../src/models/engine/model-check.mjs';
 import { checkScheduleScript } from '../../tree/l0/root-schedule/host-trace.mjs';
@@ -48,7 +48,7 @@ test.each([
         return host.checkFixture(steps);
       }
       expect(replay(accepted)).toStrictEqual({ accepted: true, output: accepted });
-      expect(replay(accepted.replace('NeverAccepted', 'Other')).accepted).toBe(false);
+      expect(() => replay(accepted.replace('NeverAccepted', 'Other'))).toThrow('Other');
       expect(() => replay(accepted + 'Error: Invariant WellTyped is violated.')).toThrow('Trace was not well typed');
       expect(check.mock.calls).toHaveLength(3);
       for (const [, , dir] of check.mock.calls) expect(existsSync(dir)).toBe(false);
@@ -102,7 +102,7 @@ test('one-shot hosts preserve exit and diagnostic policies and clean up on failu
     check.mockResolvedValue({ status: 7, output });
     await expect(dom([])).rejects.toMatchObject({ message: output });
     await expect(renderer([])).rejects.toMatchObject({ message: output.split('\n')[1] });
-    await expect(noop('mutation', [])).resolves.toBeUndefined();
+    await expect(noop('mutation', [])).rejects.toMatchObject({ message: output.split('\n')[1] });
     check.mockRejectedValue(new Error('checker failed'));
     await expect(renderer([])).rejects.toThrow('checker failed');
     expect(check.mock.calls).toHaveLength(4);
@@ -170,4 +170,21 @@ test('the offline guide distinguishes changed bytes, requested choices and event
   expect(offlineGrade(() => {}, reorder).stderr).toContain('recording changed');
   expect(offlineGrade(reorder).stderr).toContain('observation order');
   expect(offlineGrade(runs => runs.reverse()).stderr).toContain('requested runs');
+});
+
+test('host acceptance requires the first invariant diagnostic and a successful negative search must drain', () => {
+  const output = 'Error: Invariant NeverAccepted is violated.';
+  expect(reachedTraceAcceptance({ status: 12, output })).toBe(true);
+  for (const run of [
+    { status: 7, output },
+    { status: 12, output: 'Error: unexpected failure\n' + output },
+    { status: 12, output: 'Error: Invariant Other is violated.\nx = "Invariant NeverAccepted is violated"' },
+    { status: 12, output, signal: 'SIGTERM' },
+  ]) expect(reachedTraceAcceptance(run)).toBe(false);
+  const clean = 'Model checking completed. No error has been found.\n';
+  const counts = '3 states generated, 2 distinct states found, 0 states left on queue.';
+  expect(completedModelCheck({ status: 0, output: clean + counts })).toBe(true);
+  for (const bad of [clean, clean + counts.replace('2 distinct', '0 distinct'),
+    clean + counts.replace('0 states', '1 states'), clean + counts + ' corrupt', 'Error: interrupted\n' + clean + counts])
+    expect(completedModelCheck({ status: 0, output: bad })).toBe(false);
 });
