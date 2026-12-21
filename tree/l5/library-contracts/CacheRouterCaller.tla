@@ -16,5 +16,12 @@ CallerSpec == CallerInit /\ [][CallerNext]_CallerVars
 
 \* @ref LLP 0330#b5
 CallerCanNavigate ==
-  IF stage < 5 THEN ENABLED CallerNext ELSE screen = Frame("content", 2, 12, FALSE)
+  IF stage < 5 THEN
+    ENABLED (CallerNext /\ stage' = stage + 1 /\ left' = 0 /\
+      CASE stage = 0 -> screen' = Frame("content", 1, 11, FALSE) /\ revealed'
+        [] stage = 1 -> wanted' = 2 /\ cache'[2] = Missing
+        [] stage = 2 -> screen' = Frame("content", 1, 11, TRUE) /\ waitingFrame'
+        [] stage = 3 -> cache'[2] = 12 /\ screen' = screen
+        [] OTHER -> screen' = Frame("content", 2, 12, FALSE) /\ revealed')
+  ELSE screen = Frame("content", 2, 12, FALSE)
 ====

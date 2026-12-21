@@ -5,6 +5,9 @@ function bothProfiles(fault) {
 }
 
 export default [
+  { name: 'router caller skips retained pending frame',
+    file: 'CacheRouterCaller.tla', property: 'CallerCanNavigate',
+    find: 'stage = 2 -> Present(Frame("content", 1, 11, TRUE))', replace: 'stage = 2 -> UNCHANGED vars' },
   { name: 'selector driver skips a two-reader write',
     file: store, property: 'ChangedReadersOwed',
     find: 'value \\in Values: Write(value)', replace: 'value \\in Values \\ {3}: Write(value)' },

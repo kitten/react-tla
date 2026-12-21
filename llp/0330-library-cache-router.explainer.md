@@ -74,8 +74,10 @@ TLA tree/l5/library-contracts/CacheRouter.tla#PendingUntilReveal
 
 The fixed caller publishes route 1, navigates to 2, publishes the retained
 route 1 with pending true, settles 2, and publishes route 2 with pending
-false. `CallerCanNavigate` checks that each action is enabled at its stage
-and that the final frame is content on route 2 with value 12 and pending
+false. `CallerCanNavigate` checks that each action can advance its stage
+with the required frame, destination or settled cache entry. In particular,
+advancing past the retained frame without showing pending fails even if
+the final route is correct. The check requires that the final frame is content on route 2 with value 12 and pending
 false. The caller invokes the actions directly and leaves `left = 0`.
 
 TLA tree/l5/library-contracts/CacheRouterCaller.tla#CallerCanNavigate
