@@ -36,9 +36,10 @@ export function readConfig(text) {
   const properties = new Map();
   const rest = [];
   let section;
+  let ambiguous = false;
   for (const line of configLines(text)) {
     let start = section ? null : 0;
-    for (const match of line.matchAll(/"(?:[^"\\]|\\.)*"|[^\s"]+/g)) {
+    for (const match of line.matchAll(/"(?:[^"\\]|\\.)*"|\w+(?:!\w+)*|\S/g)) {
       const word = match[0];
       if (Object.hasOwn(propertySections, word)) {
         if (start !== null && line.slice(start, match.index).trim()) rest.push(line.slice(start, match.index).trimEnd());
@@ -48,10 +49,14 @@ export function readConfig(text) {
         start = match.index;
         section = undefined;
       } else if (section) {
+        if (properties.has(word) && properties.get(word) !== section) ambiguous = true;
         properties.set(word, section);
       }
     }
     if (start !== null && line.slice(start).trim()) rest.push(line.slice(start));
   }
+  // The public map represents one section per name. Dropping just the
+  // conflicting name could turn a multi-property fault into a single one.
+  if (ambiguous) properties.clear();
   return { properties, rest };
 }

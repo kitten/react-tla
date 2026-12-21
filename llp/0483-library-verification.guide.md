@@ -538,6 +538,10 @@ remain open.
    diagnostics rely on the caller to preserve the original configs.
    For these results the grader checks fault selections when the caller
    provides `run.config`.
+   A name selected as both an invariant and a property cannot be
+   represented by the single section per name in `readConfig`. Such
+   configurations receive no selection credit. This also prevents a
+   conflicting entry from hiding a second check in a fault run.
    Supply at least one multi-state reachability witness (exit `12`, trace longer
    than one state) per model so vacuous or one-state models cannot pass.
    Name a separate invariant for the unreachable-state assertion on the

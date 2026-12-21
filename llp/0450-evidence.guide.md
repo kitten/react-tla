@@ -46,7 +46,9 @@ package revision, input labels and declared artifact where available.
 The bounds comparison ignores property selection, line comments, nested
 block comments and whitespace between tokens. A directive can share a
 line with another directive. For example, `N={1,2}` and `N = { 1, 2 }`
-describe one bound. Quoted strings retain their contents. Everystate
+describe one bound. A closing brace separates tokens even with no
+following space. In `N={1,2}INVARIANT Safe`, the invariant is a selection
+and does not contribute to the bound. Quoted strings retain their contents. Everystate
 ends a line comment at LF. A bare carriage return or Unicode line or
 paragraph separator inside the comment cannot reactivate a property.
 A [joint profile](0458-joint-profiles.guide.md)

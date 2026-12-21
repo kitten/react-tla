@@ -155,19 +155,22 @@ test('the checked config binds property selection even when callers supply diffe
     const run = (name, safe, selection) => {
       const home = join(dir, name);
       stageProfile(home, 'Selection', `---- MODULE Selection ----
+CONSTANT N
 VARIABLE x
 Init == x = TRUE
 Next == x' = ~x
 Safe == ${safe}
 Other == TRUE
 Reach == x
-====`, 'INIT Init NEXT Next CHECK_DEADLOCK FALSE ' + selection);
+====`, 'INIT Init NEXT Next CHECK_DEADLOCK FALSE CONSTANT N={1,2}' + selection);
       return checkModule('Selection.tla', 'Selection.cfg', home);
     };
     const pristine = run('pristine', 'TRUE', 'INVARIANT Safe');
     const unchecked = run('unchecked', 'x', '(*\nINVARIANT Safe\n*) INVARIANT Other');
     const fault = run('fault', 'x', 'INVARIANT Safe');
     const multi = run('multi', 'x', 'INVARIANT Safe Other');
+    const adjacent = run('adjacent', 'x', 'INVARIANT Other INVARIANT Safe');
+    const conflicting = run('conflicting', 'x', 'PROPERTY Safe INVARIANT Safe');
     const witness = run('witness', 'TRUE', 'INVARIANT Reach');
     const grade = extra => consumerVerdict({pristine, properties: ['Safe'], faults: [fault],
       witnesses: [witness], skipBoundaryAudit: true, ...extra});
@@ -183,6 +186,11 @@ Reach == x
     }
     expect(grade({alternates: [unchecked]}).expected).toContain('alternates[0] checked config');
     expect(multi.status).toBe(12);
+    for (const invalid of [adjacent, conflicting]) {
+      expect(invalid.status, invalid.output).toBe(12);
+      expect(grade({faults: [invalid]}).expected).toContain('only Safe');
+    }
+    expect(grade({faults: [{...fault, config: 'PROPERTY Other INVARIANTS Other Safe'}]}).pass).toBe(false);
     const copied = {...multi, config: 'INVARIANTS Safe Other'};
     expect(grade({faults: [copied]}).pass).toBe(false);
     expect(grade({faults: [{...fault, config: 'INVARIANT Safe'}]}).pass).toBe(true);
@@ -233,9 +241,9 @@ Third == TRUE
 
 test('spacing around constant assignments and sets cannot inflate the bound count', () => {
   withScratch('bounds-', dir => {
-    const run = (name, binding) => {
+    const run = (name, binding, space = ' ') => {
       const home = join(dir, name);
-      const config = 'INIT Init NEXT Next CONSTANT ' + binding + ' INVARIANT Safe';
+      const config = 'INIT Init NEXT Next CONSTANT ' + binding + space + 'INVARIANT Safe';
       stageProfile(home, 'Bound', `---- MODULE Bound ----
 CONSTANT N
 VARIABLE x
@@ -248,7 +256,7 @@ Safe == TRUE
       result.config = config;
       return result;
     };
-    const pristine = run('first', 'N={"a b","c"}');
+    const pristine = run('first', 'N={"a b","c"}', '');
     const alternates = [run('same', 'N = { "a b", "c" }'), run('different', 'N={"a  b","c"}')];
     const report = correspondence({pristine, alternates}, ['Safe'], null, null, pristine.config);
     expect(report.distinctBounds).toBe(2);
