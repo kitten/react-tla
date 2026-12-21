@@ -57,6 +57,31 @@ Next ==
 
 Spec == Init /\ [][Next]_vars
 
+\* @ref LLP 0303#b3
+InputChoices ==
+  /\ remaining \in 0..MaxWrites
+  /\ (remaining = MaxWrites =>
+        holder = [owned |-> FALSE, value |-> Initial] /\ committed = Initial
+        /\ candidate = NoCandidate /\ resolution = "none")
+  /\ \A v \in Values \cup {Reset} :
+       /\ (ENABLED Imperative(v)) = (remaining > 0)
+       /\ ~ENABLED (Imperative(v) /\
+             (committed' # v \/ remaining' + 1 # remaining \/ candidate' # candidate \/ resolution' # resolution))
+       /\ (remaining > 0 => ENABLED (Next /\ committed' = v /\ candidate' = candidate /\ remaining' + 1 = remaining))
+  /\ \A patch \in {Omit, NoCandidate.patch} \cup [kind : {"set"}, value : Values \cup {Reset}] :
+       /\ (ENABLED Prepare(patch)) = (remaining > 0 /\ ~candidate.ready)
+       /\ ~ENABLED (Prepare(patch) /\
+             (~candidate'.ready \/ candidate'.patch # patch \/ remaining' + 1 # remaining \/ resolution' # resolution))
+       /\ (remaining > 0 /\ ~candidate.ready =>
+             ENABLED (Next /\ candidate'.ready /\ candidate'.patch = patch /\ remaining' + 1 = remaining))
+  /\ (ENABLED Publish) = candidate.ready
+  /\ (ENABLED Discard) = candidate.ready
+  /\ ~ENABLED (Publish /\ resolution' # "publish")
+  /\ ~ENABLED (Discard /\ resolution' # "discard")
+  /\ (candidate.ready =>
+        \A decision \in {"publish","discard"} :
+          ENABLED (Next /\ resolution' = decision /\ candidate' = NoCandidate /\ remaining' = remaining))
+
 \* @ref LLP 0303#b1
 Ownership == [][
   /\ (holder.owned => holder'.owned)

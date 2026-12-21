@@ -48,6 +48,16 @@ and committed value while leaving the prepared value available to publish.
 
 TLA tree/l4/fabric/FabricProp.tla#PublishOrDiscard
 
+The explorer checks each imperative value and patch against the input
+that selected it. Swapping reset with the initial value or omission
+with an empty patch preserved all 437 states and every aggregate count.
+Check both the parameterized actions and the choices exposed by `Next`.
+A write or preparation consumes one unit. A pending candidate blocks
+another preparation but allows imperative writes. Both decisions must
+remain available even after the last unit has been consumed.
+
+TLA tree/l4/fabric/FabricProp.tla#InputChoices
+
 <a id="b4"></a>
 ### B4: A fixed caller supplies its own operations
 

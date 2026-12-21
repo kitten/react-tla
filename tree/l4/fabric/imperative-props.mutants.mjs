@@ -1,6 +1,20 @@
 const file = 'FabricProp.tla';
 
 export default [
+  {name: 'fabric-swap-imperative-values', file, property: 'InputChoices',
+    find: 'WriteProp(value) /\\ Charge',
+    replace: 'WriteProp(IF value = Reset THEN Initial ELSE IF value = Initial THEN Reset ELSE value) /\\ Charge'},
+  {name: 'fabric-swap-empty-and-omitted-patch', file, property: 'InputChoices',
+    find: 'PrepareProp(patch) /\\ Charge',
+    replace: 'PrepareProp(IF patch = Omit THEN NoCandidate.patch ELSE IF patch = NoCandidate.patch THEN Omit ELSE patch) /\\ Charge'},
+  {name: 'fabric-spend-all-writes', file, property: 'InputChoices',
+    find: "remaining' = remaining - 1", replace: "remaining' = 0"},
+  {name: 'fabric-block-last-write', file, config: 'FabricProp.alt.cfg', property: 'InputChoices',
+    find: 'Charge ==\n  /\\ remaining > 0', replace: 'Charge ==\n  /\\ remaining > 1'},
+  {name: 'fabric-no-omit-choice', file, property: 'InputChoices',
+    find: 'patch \\in Patches: Prepare(patch)', replace: 'patch \\in Patches \\ {Omit}: Prepare(patch)'},
+  {name: 'fabric-block-discard-at-budget', file, property: 'InputChoices',
+    find: '\n  \\/ Discard\n', replace: '\n  \\/ (remaining > 0 /\\ Discard)\n'},
   {name: 'fabric-prop-caller-repeats-reset', file: 'FabricPropCaller.tla', property: 'CallerObservations',
     find: "PrepareProp(Omit)", replace: "PrepareProp(ExplicitReset)"},
   {name: 'fabric-prop-caller-can-skip-a-turn', file: 'FabricPropCaller.tla', property: 'CallerIndependent',

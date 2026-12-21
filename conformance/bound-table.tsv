@@ -574,6 +574,7 @@ tree/l4/fabric/FabricEvents.tla#DispatchWindow	0305#b2	tree/l4/fabric/FabricEven
 tree/l4/fabric/FabricProp.tla#Ownership	0303#b1	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg		R-127	PROPERTY
 tree/l4/fabric/FabricProp.tla#CandidateValues	0303#b2	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg		R-127	PROPERTY
 tree/l4/fabric/FabricProp.tla#PublishOrDiscard	0303#b3	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg		R-127	PROPERTY
+tree/l4/fabric/FabricProp.tla#InputChoices	0303#b3	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg		R-127	INVARIANT
 tree/l4/fabric/FabricPropCaller.tla#CallerIndependent	0303#b4	tree/l4/fabric/FabricPropCaller.cfg	tree/l4/fabric/FabricPropCaller.cfg		R-127	INVARIANT
 tree/l4/fabric/FabricPropCaller.tla#CallerObservations	0303#b4	tree/l4/fabric/FabricPropCaller.cfg	tree/l4/fabric/FabricPropCaller.cfg		R-127	INVARIANT
 tree/l4/fabric/FabricSurface.tla#DraftWellFormed	0301#b1	tree/l4/fabric/FabricSurface.alt.cfg, tree/l4/fabric/FabricSurface.cfg	tree/l4/fabric/FabricSurface.alt.cfg, tree/l4/fabric/FabricSurface.cfg		R-127	INVARIANT
