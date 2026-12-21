@@ -156,7 +156,8 @@ Generated queue rulings belong to individual counterexamples only.
 Ordinary failure rulings belong to the check itself. Reject misplaced
 rulings or extra counterexamples and exclude them from the summary.
 A ruling must be an own field visible in that summary. The generated
-witness list must contain real entries at every index. Replays supply
+witness list must contain real entries at every index and count each
+word and position only once per failure row. Replays supply
 neither additional rulings nor nested counterexamples. These checks
 apply to live allowances and partial grades too.
 

@@ -66,6 +66,8 @@ test('generated class requires its configuration, word and position, and stays u
     status: 'FAIL', counterexamples: [{ ...witness, ruling: 'R-011' }] };
   const assess = (checks, allowed = [entry]) => evaluateAllowList(checks, allowed, citations, { variants: [variant] });
   expect(assess([failure]).unexpected).toEqual([]);
+  const duplicate = [...failure.counterexamples, structuredClone(failure.counterexamples[0])];
+  expect(assess([{ ...failure, counterexamples: duplicate }]).unexpected).toEqual([failure.id]);
   expect(assess([{ ...failure, hostMode: 'persistence' }]).unexpected).toContain(failure.id);
   expect(assess([{ ...failure, counterexamples: [{ ...witness, position: 0, ruling: 'R-011' }] }]).unexpected).toContain(failure.id);
   expect(assess([{ ...failure, status: 'PASS' }]).unused[0]).toMatch(/^R-011:/);

@@ -354,10 +354,12 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
     }
     if (id.startsWith('update-queue/generated/')) {
       const variant = variantKey(check);
+      const seen = new Set();
       const unmatched = counterexamples.filter((witness) => {
         const entry = exceptions.get(witness.ruling);
         const key = witnessKey(witness);
-        if (!entry?.scopes.get(variant)?.has(key)) return true;
+        if (seen.has(key) || !entry?.scopes.get(variant)?.has(key)) return true;
+        seen.add(key);
         used.add(`${witness.ruling}:${variant}:${key}`);
         return false;
       });
