@@ -99,6 +99,13 @@ ProtectedScreen ==
 
 \* @ref LLP 0448#b4
 ReviewCut ==
+  /\ (version = "v0" /\ phase \in {"read","suspended","review","sealed","refresh"} =>
+        ENABLED (Next /\ version' = "v1" /\ debt' = "queued" /\ UNCHANGED <<phase,samples>>))
+  /\ (debt = "queued" =>
+        ENABLED (Next /\ debt' = "sync" /\ UNCHANGED <<phase,store,meta,output>>))
+  /\ (phase = "review" =>
+        LET invalid == debt = "sync" \/ B!Values # <<version,version>>
+        IN ENABLED (Next /\ phase' = (IF invalid THEN "discard" ELSE "seal")))
   /\ (phase = "seal" => B!Values = <<version,version>>)
   /\ (phase \in {"sealed","refresh"} => sealed.values = B!Values)
   /\ (phase = "sealed" => sealed.id = published.id + 1)
@@ -120,8 +127,13 @@ TicketRefinement ==
           THEN sealed' = [ticket |-> Ticket, cut |-> cut, id |-> published.id + 1,
                           values |-> <<samples[1].value, samples[2].value>>]
           ELSE UNCHANGED sealed)
-      /\ (phase = "review" /\ phase' \in {"seal","discard"} =>
-           X!Review(B!ReviewSet, phase' = "discard" /\ Stale))
+      /\ (phase = "review" /\ phase' # phase =>
+           /\ phase' \in {"seal","discard"} /\ UNCHANGED store
+           /\ X!Review(B!ReviewSet, Stale)
+           /\ (phase' = "discard") = (Stale \/ debt = "sync"))
+      /\ (IF phase = "discard" /\ phase' = "retry"
+          THEN discarded' = discarded \cup {attempt}
+          ELSE UNCHANGED discarded)
       /\ (IF phase = "sealed" /\ phase' = "refresh"
           THEN P!Publish(Batch(sealed.id, sealed.values))
           ELSE UNCHANGED published)

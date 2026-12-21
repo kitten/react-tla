@@ -105,10 +105,18 @@ TLA tree/l0/suspense/ResourceAttempt.tla#FullPreview
 
 Start on visible content. Open urgent or transition work under a retained
 or replaced owner. Save both reader slots independently, suspend, and
-settle one or two blockers in either order. One store write may queue
-a notification. The queued and serviced states are distinct. A mismatch
-at review or pending sync invalidation discards the ticket. A blocking
-retry takes both readings at the current cut. The initial attempt and
+settle one or two blockers in either order. One store write can occur
+during reading, suspension or review, or after sealing through refresh.
+It queues a notification that can be serviced separately.
+
+Review decides whether to discard the ticket. A mismatch in either slot
+or a sync invalidation already serviced at review requires discard, even
+if the write preceded both reads. Fresh samples with only a queued
+notification pass. No further write can intervene between that decision
+and sealing. Servicing the earlier notification in this interval leaves
+the decision intact. Record each discarded attempt before retrying.
+
+A blocking retry takes both readings at the current cut. The initial attempt and
 cut are both 1. The single possible write allows at most one retry,
 with attempt and cut both 2 under the original owner. Sealing fixes
 that ticket, the two sampled values and the next commit ID. Publish
@@ -199,7 +207,7 @@ and an error publishes no successful row. Eight words per build and
 mode match the selected store tickets. Flipping the intermediate view,
 retaining v0, omitting removal or duplicating it fails replay.
 StoreTransitionTicket reaches 508 and 396 distinct states and catches
-eleven model faults. This evidence does not authorize a broader public
+fifteen model faults. This evidence does not authorize a broader public
 composition, deadlines or a waiver for combining arbitrary instances.
 
 ## Verification and completion
