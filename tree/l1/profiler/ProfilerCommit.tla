@@ -57,6 +57,8 @@ CallbackOrder ==
 
 \* @ref LLP 0321#b2
 PhaseAndTiming ==
-  \A i \in DOMAIN log :
-    /\ log[i][2] = Phase /\ log[i][3] <= log[i][4] /\ log[i][5] >= 0
+  /\ cost \in Nat /\ clock = start + cost
+  /\ \A i \in DOMAIN log :
+       /\ log[i][2] = (IF screen.id > 1 THEN "update" ELSE "mount")
+       /\ log[i][3] = start /\ log[i][4] = clock /\ log[i][5] = cost
 ====

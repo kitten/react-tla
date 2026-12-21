@@ -34,8 +34,9 @@ TLA tree/l1/profiler/ProfilerCommit.tla#PublicationEnabled
 
 The first publication uses the mount phase and subsequent publications
 use update. `Prepare` saves the starting clock and advances it by a
-natural-number duration. `PhaseAndTiming` checks each abstract log
-entry's phase, start at or before commit and nonnegative duration.
+natural-number duration. `PhaseAndTiming` derives the expected phase
+from the publication number, checks that the clock equals start plus
+nonnegative cost and compares all three timing fields with the log.
 The model uses that one render cost for every log entry. React passes
 different duration fields to `onRender`, `onCommit` and
 `onPostCommit`, including render, layout and passive timing respectively.
@@ -92,7 +93,7 @@ react-tla check --only ProfilerCommit --only ProfilerCommit.alt --only ProfilerC
 NODE_ENV=development node kit/replay/core-api.mjs profiler main development mutation
 ```
 
-The selectors include five model mutants for callback order, phase,
+The selectors include publication refusals and mutants for callback order, phase,
 timing and caller failures. With the
 [pinned build](0485-reading-evidence.guide.md#build-provenance), replay `main` and `release`,
 `development` and `production` (matching `NODE_ENV`), and

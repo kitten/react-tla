@@ -1,6 +1,18 @@
 const file = 'ProfilerCommit.tla';
 const caller = 'ProfilerCommitCaller.tla';
 export default [
+  {name: 'ProfilerCommit-mislabel-third-commit', file, config: 'ProfilerCommit.alt.cfg', property: 'PhaseAndTiming',
+    find: 'IF screen.id = 1 THEN',
+    replace: 'IF screen.id # 2 THEN'},
+  {name: 'ProfilerCommit-drop-duration', file, property: 'PhaseAndTiming',
+    find: '<<name, Phase, start, clock, cost>>',
+    replace: '<<name, Phase, start, clock, 0>>'},
+  {name: 'ProfilerCommit-reset-start', file, property: 'PhaseAndTiming',
+    find: 'start\' = clock',
+    replace: 'start\' = 0'},
+  {name: 'ProfilerCommit-freeze-clock', file, property: 'PhaseAndTiming',
+    find: 'clock\' = clock + duration',
+    replace: 'clock\' = clock'},
   {name: 'profiler-swaps-render-commit-callbacks', file, property: 'CallbackOrder',
     find: '<<Notification("render"), Notification("commit")>>',
     replace: '<<Notification("commit"), Notification("render")>>'},
