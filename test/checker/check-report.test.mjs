@@ -41,7 +41,15 @@ describe('verdicts', () => {
   });
 
   test('a mutant passes only on a nonzero exit naming its property', () => {
-    const output = 'Error: Invariant SafeWake is violated.\n9 states generated, 4 distinct states found';
+    const output = [
+      'Error: Invariant SafeWake is violated.', 'Error: The behavior up to this point is:',
+      'State 1: <Initial predicate>', 'x = 0', 'State 2: <Advance>', 'x = 1',
+      '9 states generated, 4 distinct states found, 0 states left on queue.', 'Finished in 00s',
+    ].join('\n');
+    for (const bad of [output.replace('State 2:', 'State 3:'), output.replace('x = 1', ''),
+      output.replace('Finished in 00s', ''), 'Error: Invariant SafeWake is violated.\n9 states generated, 4 distinct states found']) {
+      expect(mutantVerdict({ status: 12, output: bad }, 'SafeWake', 'INVARIANT').pass).toBe(false);
+    }
     expect(mutantVerdict({ status: 12, output }, 'SafeWake', 'INVARIANT').pass).toBe(true);
     expect(mutantVerdict({ status: 12, output }, 'Safe', 'INVARIANT').pass).toBe(false);
     expect(mutantVerdict({ status: 0, output }, 'SafeWake', 'INVARIANT').pass).toBe(false);
@@ -72,7 +80,7 @@ describe('verdicts', () => {
       expect(check(target + '\n' + error + counts)).toBe(false);
     }
     expect(check(target + ' ignored' + counts)).toBe(false);
-    expect(check(target + counts)).toBe(true);
+    expect(check(target + counts)).toBe(false);
     const initial = 'Error: Invariant Ready is violated by the initial state:';
     const grade = output => mutantVerdict({ status: 12, output }, 'Ready', 'INVARIANT').pass;
     expect(grade(initial)).toBe(false);
@@ -80,12 +88,15 @@ describe('verdicts', () => {
     expect(grade(initial + '\nx = ')).toBe(false);
     expect(grade(initial + '\nError: Invariant Other is violated by the initial state:\nx = 1')).toBe(false);
     expect(grade('Error: Invariant Ready is violated.\nError: checker failed' + counts)).toBe(false);
-    expect(grade(initial + '\nx = 1')).toBe(true);
-    expect(grade(initial + '\n/\\ x = 1\n/\\ y = 2')).toBe(true);
+    expect(grade(initial + '\nx = 1\nFinished in 00s')).toBe(true);
+    expect(grade(initial + '\n/\\ x = 1\n/\\ y = 2\nFinished in 00s')).toBe(true);
   });
 
   test('an unnamed property violation counts only for a PROPERTY section', () => {
-    const output = 'Error: Temporal properties were violated.\n2 states generated, 1 distinct states found';
+    const output = ['Error: Temporal properties were violated.',
+      'Error: The following behavior constitutes a counter-example:', 'State 1: <Initial predicate>', 'x = 1',
+      'State 2: Stuttering', '2 states generated, 1 distinct states found, 0 states left on queue.',
+      'Finished in 00s'].join('\n');
     expect(mutantVerdict({ status: 13, output }, 'Live', 'PROPERTY').pass).toBe(true);
     expect(mutantVerdict({ status: 13, output }, 'Live', 'INVARIANT').pass).toBe(false);
   });

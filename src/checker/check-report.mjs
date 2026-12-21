@@ -700,31 +700,19 @@ export function consumerVerdict(options = {}) {
 export function mutantVerdict(result, property, section) {
   if (Array.isArray(result)) return isolatedVerdict(result, property, section);
   if (changedEvidence(result)) return { pass: false, expected: 'unchanged checker result' };
-  const { status, output } = result;
   const invariant = section === 'INVARIANT';
-  if (!result.error && !result.signal && typeof output === 'string' &&
-      (invariant || section === 'PROPERTY') && status === (invariant ? 12 : 13) && !completed.test(output)) {
-    // The tree runner selects one property per Mutant.cfg. Only the legacy
-    // single-run interface accepts the checker's unnamed temporal diagnostic.
-    const errors = [...output.matchAll(/^[ \t]*Error:[ \t]*(.*)$/gm)];
-    const first = errors[0]?.[1] ?? '';
-    const named = first.match(/^(Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated(?:\.| by the initial state:)?$/);
-    const { generated, distinct } = stateCounts(output);
-    // Native initial failures print the binding directly, before counting
-    // the state. Ordinary violations must report a nonempty search.
-    const initial = first.endsWith(' by the initial state:');
-    const binding = initial && invariant && errors.length === 1 &&
-      /^[^\n]*\r?\n(?:State 1: [^\n]*\n)?(?:\/\\ )?\w+ = [^\s]/.test(output.slice(errors[0].index));
-    const banner = first.startsWith('Temporal ')
-      ? 'The following behavior constitutes a counter-example:' : 'The behavior up to this point is:';
-    const searched = Number.isSafeInteger(distinct) && distinct > 0 &&
-      Number.isSafeInteger(generated) && generated >= distinct &&
-      (errors.length === 1 || (errors.length === 2 && errors[1][1] === banner));
-    const unnamed = !invariant &&
-      /^(?:Action property line .+ is violated|Temporal properties were violated)\.?$/.test(first);
-    if ((initial ? binding : searched) &&
-        (unnamed || (named && named[2] === property && invariant === (named[1] === 'Invariant')))) return { pass: true };
+  let run = result;
+  // A single-property workspace cfg can produce these two unnamed forms.
+  // Normalize only the headline. The entire diagnostic still has to parse.
+  if (section === 'PROPERTY' && typeof result.output === 'string') {
+    const first = headline(result.output);
+    const kind = first === 'Error: Temporal properties were violated.' ? 'Temporal property'
+      : /^Error: Action property line [1-9]\d*, col [1-9]\d* to line [1-9]\d*, col [1-9]\d* of module \w+ is violated\.$/.test(first)
+        ? 'Action property' : null;
+    if (kind) run = { ...result, output: result.output.replace(first, 'Error: ' + kind + ' ' + property + ' is violated.') };
   }
+  const violation = parseViolation(run);
+  if (violation && violation.property === property && violation.section === section) return { pass: true };
   return { pass: false, expected: `exit ${invariant ? 12 : 13} and a violation of ${property}` };
 }
 
