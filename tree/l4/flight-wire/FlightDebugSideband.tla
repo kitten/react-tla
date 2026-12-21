@@ -98,9 +98,9 @@ Spec == Init /\ [][Next]_vars
 EndpointClose ==
   /\ sideEnd => Paired
   /\ closeCalled => EndThreshold
-  /\ (~mainEnd /\ main = 2 /\ (profile # "inline" \/ received = Input) => ENABLED (EndMain /\ Next))
-  /\ (Paired /\ ~sideEnd /\ received = Input => ENABLED (EndSide /\ Next))
-  /\ (EndThreshold /\ ~closeCalled) => ENABLED (CallClose /\ Next)
+  /\ (~mainEnd /\ main = 2 /\ (profile # "inline" \/ received = Input) => ENABLED (EndMain /\ Next /\ mainEnd'))
+  /\ (Paired /\ ~sideEnd /\ received = Input => ENABLED (EndSide /\ Next /\ sideEnd'))
+  /\ (EndThreshold /\ ~closeCalled) => ENABLED (CallClose /\ Next /\ closeCalled')
 
 \* @ref LLP 0095#b2 @invariant INV-SIDEBAND
 Publication ==
@@ -112,12 +112,13 @@ Publication ==
 
 \* @ref LLP 0095#b2
 Independent ==
-  /\ (main < 2 => ENABLED (MainRow /\ Next))
+  /\ ~ENABLED (Next /\ main' # main /\ main' # 1 + main)
+  /\ (main < 2 => ENABLED (MainRow /\ Next /\ main' = 1 + main))
   /\ \A row \in Input \ received : ENABLED (Next /\ received' = received \cup {row})
   /\ \A row \in (received \cap (ValueGraph \cup NoticeGraph)) \ ready :
        Parents(row) \subseteq ready => ENABLED (Next /\ ready' = ready \cup {row})
-  /\ (~value /\ ValueReady) => ENABLED (PublishValue /\ Next)
-  /\ (~notice /\ NoticeReady) => ENABLED (PublishNotice /\ Next)
+  /\ (~value /\ ValueReady) => ENABLED (PublishValue /\ Next /\ value')
+  /\ (~notice /\ NoticeReady) => ENABLED (PublishNotice /\ Next /\ notice')
 
 \* Negated witnesses, checked separately by expecting a counterexample.
 \* @ref LLP 0095#b2
@@ -135,5 +136,5 @@ NoMutedCompletion ==
   ~(profile = "paired-muted" /\ Depth > 0 /\ value /\ ~notice /\ closeCalled)
 
 \* @ref LLP 0095#b3 @invariant INV-DRAIN
-CanDrain == (closeCalled /\ value /\ (~Replay \/ notice)) \/ ENABLED Next
+CanDrain == (closeCalled /\ value /\ (~Replay \/ notice)) \/ ENABLED (Next /\ vars' # vars)
 =============================================================================

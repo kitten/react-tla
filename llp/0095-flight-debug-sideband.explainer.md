@@ -51,7 +51,9 @@ off replay suppresses the diagnostic effect and does not drop the value's
 debug wait.
 Neither publication requires transport end. The driver must admit each
 pending main row, each remaining debug row and each dependency resolution
-whose parents are ready, alongside any eligible publication. Dropping an eligible diagnostic
+whose parents are ready, alongside any eligible publication. Every
+operation must advance its own field, and the main row counter cannot
+skip an intermediate position. Dropping an eligible diagnostic
 dependency preserves the application projection in this scope, not the
 metadata, timing, or console history.
 

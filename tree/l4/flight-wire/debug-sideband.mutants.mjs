@@ -1,4 +1,12 @@
 export default [
+  { name: 'debug-sideband-stutter-close', file: 'FlightDebugSideband.tla', property: 'EndpointClose',
+    find: "closeCalled' = TRUE", replace: "closeCalled' = FALSE" },
+  { name: 'debug-sideband-stutter-value', file: 'FlightDebugSideband.tla', property: 'Independent',
+    find: "value' = TRUE", replace: "value' = FALSE" },
+  { name: 'debug-sideband-stutter-notice', file: 'FlightDebugSideband.tla', property: 'Independent',
+    find: "notice' = TRUE", replace: "notice' = FALSE" },
+  { name: 'debug-sideband-skip-main-option', file: 'FlightDebugSideband.tla', property: 'Independent',
+    find: "main' = main + 1", replace: "main' \\in {main + 1, 2}" },
   ...['', '.alt'].flatMap(suffix => [
     ['close-needs-value', 'EndpointClose', '\\/ CallClose', '\\/ (value /\\ CallClose)'],
     ['main-end-needs-side', 'EndpointClose', 'EndMain \\/ EndSide', '((~Paired \\/ sideEnd) /\\ EndMain) \\/ EndSide'],
