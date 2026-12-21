@@ -71,7 +71,10 @@ TLA tree/l3/act-continuations/ActContinuations.tla#SuspendedQueue
 B1 checks saved depth, completion order and warning multiplicity.
 B2 checks error identity and publication on recovery. B3 checks
 entry availability and warning suppression. B4 checks the pending
-prefix, warning timing and completed continuation.
+prefix, warning timing and completed continuation. A pending snapshot
+contains only the event list and diagnostics. Exactly one callback
+result appears on completion. The public export snapshot contains
+only the availability flag.
 
 ## Model
 
@@ -101,7 +104,7 @@ The runs use development and production at
 ## R-325
 
 Checked bound. The primary exhausts 23 states and the
-alternate two. All seven mutants fail. Sixteen traces pass and sixteen
+alternate two. All ten mutants fail. Sixteen traces pass and sixteen
 changes to availability, warnings, error identity or continuation
 delivery fail. Two scopes distinguish both exit orders. Two missed
 awaits expose suppression. One pending read distinguishes yielding

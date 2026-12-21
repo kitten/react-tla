@@ -54,14 +54,13 @@ RejectionDrain ==
 
 \* @ref LLP 0435#b3
 AwaitDiagnostic ==
-  /\ (scenario = "public" /\ step = 1 => output[1] = Development)
+  /\ (scenario = "public" /\ step = 1 => output = <<Development>>)
   /\ (scenario = "warnings" /\ step > 0 =>
        output = (IF step = 1 THEN <<<<"async">>,"done">> ELSE <<<<>>,"done">>))
 
 \* @ref LLP 0435#b4
 SuspendedQueue ==
   scenario \in {"resume","late"} /\ step > 0 =>
-    /\ (step < 3 => output[1] = <<"read">>)
-    /\ (step = 3 => output[1] = <<"read","read","ready","effect">> /\ output[3] = "done")
-    /\ output[2] = (IF scenario = "late" /\ step = 2 THEN <<"suspend">> ELSE <<>>)
+    IF step = 3 THEN output = <<<<"read","read","ready","effect">>,<<>>,"done">>
+    ELSE output = <<<<"read">>,IF scenario = "late" /\ step = 2 THEN <<"suspend">> ELSE <<>>>>
 ====

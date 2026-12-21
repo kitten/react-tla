@@ -15,4 +15,12 @@ export default [
     find: 'THEN <<<<"read","read","ready","effect">>', replace: 'THEN <<<<"read","read","ready">>'},
   {file, name: 'warn-before-suspension-turn', property: 'SuspendedQueue',
     find: 'step = 1 /\\ scenario = "late"', replace: 'step = 0 /\\ scenario = "late"'},
+  {file, name: 'early-scope-result', property: 'SuspendedQueue',
+    find: 'step = 1 /\\ scenario = "late" THEN <<"suspend">> ELSE <<>>>>',
+    replace: 'step = 1 /\\ scenario = "late" THEN <<"suspend">> ELSE <<>>, "done">>'},
+  {file, name: 'extra-scope-result', property: 'SuspendedQueue',
+    find: 'THEN <<<<"read","read","ready","effect">>,<<>>,"done">>',
+    replace: 'THEN <<<<"read","read","ready","effect">>,<<>>,"done","done">>'},
+  {file, name: 'extra-act-export', property: 'AwaitDiagnostic',
+    find: "output' = <<Development>>", replace: "output' = <<Development,TRUE>>"},
 ];
