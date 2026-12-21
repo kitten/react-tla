@@ -1,5 +1,12 @@
 export default [
   {
+    name: 'retarget a host ref into imperative mode',
+    file: 'RefsContract.tla',
+    find: ': ReplaceHandle(next)',
+    replace: ': ReplaceHandle(next)\n  \\/ (attached /\\ mode = "object" /\\ mode\' = "imperative" /\\ held\' = InitialHandle /\\ owed\' = 1 /\\ UNCHANGED currentInstance)',
+    property: 'UpdateReplacesRef',
+  },
+  {
     name: 'mount with a replacement handle',
     file: 'RefsContract.tla',
     find: 'THEN InitialHandle',

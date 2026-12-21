@@ -86,6 +86,7 @@ UnmountDetaches ==
 
 \* @ref LLP 0017#b3 @source DERIVED
 UpdateReplacesRef ==
+  /\ (attached /\ mode # "imperative" => ~ENABLED (Next /\ mode' = "imperative"))
   /\ (attached => \A m \in HostModes : (m # mode \/ m = "callback") =>
        ENABLED (Next /\ currentInstance' = currentInstance /\ mode' = m))
   /\ (mode = "object") => (held = currentInstance /\ owed = 0)
