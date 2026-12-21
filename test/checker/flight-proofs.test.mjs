@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from 'vitest';
 import { failedTarget, proofControls } from '../../scripts/check/acceptance/flight-proof-controls.mjs';
-import { checkBackend, proofEnvironment, unresolvedLocations, z3Command } from '../../scripts/check/acceptance/proof-backend.mjs';
+import { checkBackend, proofEnvironment, z3Command } from '../../scripts/check/acceptance/proof-backend.mjs';
 import { withScratch } from '../../kit/host-replay.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -44,23 +44,29 @@ test('a different theorem or imported definition cannot inherit the same proof c
 
 test('the external prover forwards only an unambiguous answer from a successful solver', () => {
   withScratch('proof-solver-', dir => {
-    const location = '"./FlightEmptyItemProof.tla", line 13, characters 1-2';
-    writeFileSync(join(dir, 'input'), ';; Generated from file ' + location + '\n');
     const run = command => {
       writeFileSync(join(dir, 'z3'), '#!/bin/sh\n' + command + '\n', {mode: 0o755});
       return spawnSync('/bin/sh', ['-c', 'file=input; ' + z3Command + ' >result'], {
         cwd: dir, env: proofEnvironment({PATH: dir}), encoding: 'utf8',
       });
     };
-    expect(run(`echo unknown; if [ "$1" = -in ]; then echo '(:reason-unknown "max. resource limit exceeded")'; fi`).status).toBe(0);
-    expect(unresolvedLocations(dir)).toEqual(new Set());
-    for (const answer of ['sat', 'unsat', 'unknown']) {
+    for (const answer of ['sat', 'unsat']) {
       expect(run('echo ' + answer).status).toBe(0);
       expect(readFileSync(join(dir, 'result'), 'utf8')).toBe(answer + '\n');
     }
-    expect(readFileSync(join(dir, 'result'), 'utf8')).toBe('unknown\n');
+    const repeat = answer => {
+      expect(run(`if [ "$1" = -in ]; then ${answer}; else echo unknown; fi`).status).toBe(0);
+      expect(readFileSync(join(dir, 'result'), 'utf8')).toBe('unknown\n');
+    };
+    const budget = 'printf \'unknown\\n(:reason-unknown "canceled")\\n(:rlimit-count 1000000)\\n\'';
+    repeat(budget);
     expect(() => checkBackend(dir)).not.toThrow();
-    expect(unresolvedLocations(dir)).toEqual(new Set([location]));
+    for (const answer of ['echo timeout', 'echo unknown', 'echo sat', 'echo unsat', budget + '; echo error >&2',
+      budget.replace('1000000', '999999'), budget.replace('canceled', 'timeout')]) {
+      repeat(answer);
+      expect(() => checkBackend(dir)).toThrow(/resource limit/);
+      for (const file of readdirSync(dir).filter(name => name.startsWith('solver-reason.'))) unlinkSync(join(dir, file));
+    }
     for (const command of ['echo timeout', 'exit 1', 'echo unsat; exit 1', 'echo unsatisfactory', 'echo sat; echo unsat',
       'echo unsat; echo error >&2', 'echo unknown; echo unsat', "printf 'un\\000sat'", 'echo unsat; echo']) {
       expect(run(command).status).toBe(1);
@@ -105,9 +111,6 @@ test('all Flight control edits still stage once and only a final target failure 
   expect(control.staged.get('FlightEmptyItemCore.tla')).toContain('Append(w, ItemRow(s, FALSE))');
   const stderr = 'File "./FlightEmptyItemProof.tla", line 13, characters 1-2:\n[ERROR]: Could not prove or check:';
   expect(failedTarget({code: 10, stderr}, control)).toBe(true);
-  const timeout = new Set(['"./FlightEmptyItemProof.tla", line 13, characters 1-2']);
-  expect(failedTarget({code: 10, stderr}, control, timeout)).toBe(false);
-  expect(failedTarget({code: 10, stderr: stderr.replace('13', '12')}, control, timeout)).toBe(true);
   for (const error of [
     {code: 0, stderr}, {code: 11, stderr}, {code: 10, signal: 'SIGTERM', stderr},
     {code: 10, stderr: stderr.replace('13', '8')},
