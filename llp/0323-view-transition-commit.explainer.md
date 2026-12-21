@@ -77,6 +77,12 @@ steps through position 8. `CallerOutcome` checks enter and the
 deduplicated sequence at 7, rejection at 8 and no-op at 9, with the
 published content retained in both gesture cases.
 
+Check the type list after each addition. Adding the second type early
+and repeating it would yield the right final list while missing the
+repeated first type. The captured frame, callback and gesture verdicts
+must match their individual steps.
+Each driver call advances once. The last position has no further call.
+
 TLA tree/l3/view-transition/ViewTransitionCommitCaller.tla#CallerProgress
 TLA tree/l3/view-transition/ViewTransitionCommitCaller.tla#CallerOutcome
 
@@ -144,7 +150,7 @@ correspondence, finite verification. VIEW TRANSITION CAPTURE AND GESTURE ENTRY. 
 exhausted 417 primary, 26 alternate and 10 zero-budget caller states.
 The primary permits two commits, two types and two host contents with
 gesture support. The alternate permits one commit with a different
-host content and gesture support off. Six mutants were rejected.
+host content and gesture support off. The named mutants were rejected.
 A mock DOM host observes no capture on sync mount and two transitions
 with old/new host content, type deduplication and enter/exit delivery
 at the pin and release in both modes. A valid no-work gesture and

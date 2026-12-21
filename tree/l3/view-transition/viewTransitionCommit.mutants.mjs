@@ -1,6 +1,10 @@
 const file = 'ViewTransitionCommit.tla';
 const caller = 'ViewTransitionCommitCaller.tla';
 export default [
+  {name: 'viewTransitionCommit-caller-substitutes-input', file: 'ViewTransitionCommitCaller.tla', property: 'CallerOutcome',
+    find: "pos \\in {1, 2} -> Add(\"forward\")", replace: "pos = 1 -> Add(\"forward\")\n    [] pos = 2 -> Add(\"selected\")"},
+  {name: 'viewTransitionCommit-caller-can-skip-a-turn', file: 'ViewTransitionCommitCaller.tla', property: 'CallerProgress',
+    find: "pos' = pos + 1", replace: "pos' \\in {pos+1, pos+2}"},
   {name: 'view-swaps-supported-gesture-outcomes', file, property: 'GestureAdmission',
     find: 'IF valid THEN "noop" ELSE "reject"', replace: 'IF valid THEN "reject" ELSE "noop"'},
   {name: 'view-accepts-null-timeline-during-transition', file, property: 'GestureAdmission',
