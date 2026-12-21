@@ -108,6 +108,13 @@ updates and the props and state results of each pure comparison.
 Only the pinned class queue reports committed lanes. The silent store
 fixture retains its R-001 qualification even when its replay passes.
 
+For a partial grade with a plan, compare each built-in driver's
+`observed` field with its own retained reference. Even a single selected
+fixture must keep the last snapshot, end marker or case. The historical
+main pair has its own reference when the observation differs, including
+the earlier useId cases. External adapters use their own planned build
+and driver checks.
+
 The complete gate checks each recorded row against a reviewed reference
 for its area, source, mode and host. This includes source metadata,
 phase order, walks, slices, flushes and all other fields saved by the
@@ -148,7 +155,7 @@ The installed kit includes these SHA-256 digests in
 [retained.json](../kit/reporting/retained.json). To review a fixture
 change, compare the newly captured words with the model, its LLP and
 the previous observations. Generate candidate digests from the four
-reviewed reports with `pnpm exec node scripts/check/acceptance/retained.mjs`.
+reviewed reports and the archived main pair with `pnpm exec node scripts/check/acceptance/retained.mjs`.
 Review the changed groups before updating the reference. Ordinary
 report grading and catalogue generation never rewrite the reference.
 

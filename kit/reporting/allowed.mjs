@@ -1,5 +1,5 @@
 import { matchesScheduledPair } from './pairs.mjs';
-import { retainedDigests } from './retained.mjs';
+import { observationDigest, retainedDigests } from './retained.mjs';
 import { checkQueuePass, checkStrictEvidence, matchesRetentionFailure, validFailureDiagnostics, validPassDiagnostics } from './strict-evidence.mjs';
 import { adjustmentCheck, completeCheckIds } from './proof.mjs';
 import { readFileSync } from 'node:fs';
@@ -314,6 +314,11 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
       if (!complete && (row.id.startsWith('dom-events/') || (row.status === 'PASS' &&
           !row.id.startsWith('update-queue/') && !row.id.startsWith('empty-root/')))) {
         checkStrictEvidence([row]);
+      }
+      if (!complete && row.status === 'PASS' && row.observed !== undefined && !build.adapter) {
+        const historical = build.source === 'main' && build.sha === historicalPin;
+        const digest = (historical ? retained['historical/' + row.id] : undefined) ?? retained['observed/' + row.id];
+        if (digest !== observationDigest(row.observed)) throw new Error('Changed retained observations: ' + row.id);
       }
       seen.add(row.id);
     }

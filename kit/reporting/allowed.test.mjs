@@ -664,6 +664,12 @@ test('the historical main pair uses only its own measured queue calculation coun
   const assess = reports => evaluateGate(reports.flatMap(r => r.checks),
     { reports, variants, complete: false }, structuredClone(reports));
   expect(await assess(reports)).toEqual({ unexpected: [], unused: [] });
+  const relabelled = structuredClone(reports);
+  relabelled[0].build.sha = pin;
+  await expect(assess(relabelled)).rejects.toThrow('Changed retained observations: core-api/use-id');
+  // Isolate the queue check from the independent useId reference.
+  for (const report of reports) report.checks = report.checks.filter(r => r.id.startsWith('update-queue/'));
+  expect(await assess(reports)).toEqual({ unexpected: [], unused: [] });
   for (const change of [
     report => { report.build.sha = pin; },
     report => { report.build.sha = report.build.sha.slice(0, 12); },
@@ -999,5 +1005,23 @@ test('selected fixed drivers must supply evidence even with a verdict-free plan'
       const change = area === 'scheduler' ? { log: ['nonexistent'] } : { observed: undefined };
       await expect(assess([{ ...row, ...change }])).rejects.toThrow('Invalid strict evidence');
     }
+  }
+});
+
+test('a one-row inventory cannot trim an otherwise well-formed driver observation', async () => {
+  const file = new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url);
+  const { build, grading, checks } = JSON.parse(readFileSync(file));
+  for (const prefix of ['hydration/selective', 'dom-host/ordered-edits', 'fizz/inline', 'core-api/element-record']) {
+    const row = checks.find(r => r.id.startsWith(prefix + '/'));
+    const { id, source, mode, hostMode, level, sourceTag } = row;
+    const expected = [{ build, grading, checks: [{ id, source, mode, hostMode, level, sourceTag }] }];
+    const assess = selected => evaluateGate([selected], {
+      variants: [{ source, mode, hostMode }], complete: false, reports: [{ build, grading, checks: [selected] }],
+    }, expected);
+    expect(await assess(row)).toEqual({ unexpected: [], unused: [] });
+    const clipped = structuredClone(row);
+    const { observed } = clipped;
+    (observed.snapshots ?? observed.word ?? observed).pop();
+    await expect(assess(clipped)).rejects.toThrow('Changed retained observations');
   }
 });

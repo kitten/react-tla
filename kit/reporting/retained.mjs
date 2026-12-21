@@ -25,3 +25,22 @@ export function retainedDigests(checks, scheduled = false) {
     return [key, createHash('sha256').update(JSON.stringify(rows, ordered)).digest('hex')];
   }));
 }
+
+// A selected job may contain only one fixture of an area. Bind the
+// driver's whole observation without depending on unselected siblings.
+export function observationDigest(observed) {
+  return createHash('sha256').update(JSON.stringify(observed, ordered)).digest('hex');
+}
+
+export function observationReferences(current, historical) {
+  const refs = {};
+  for (const row of current) {
+    if (row.observed !== undefined) refs['observed/' + row.id] = observationDigest(row.observed);
+  }
+  for (const row of historical) {
+    if (row.observed === undefined) continue;
+    const digest = observationDigest(row.observed);
+    if (refs['observed/' + row.id] !== digest) refs['historical/' + row.id] = digest;
+  }
+  return Object.fromEntries(Object.entries(refs).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+}
