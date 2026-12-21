@@ -1,6 +1,7 @@
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { createRequire } from 'node:module';
+import { moduleCode } from '../contracts/module-code.mjs';
 import { modelEngine } from '../../kit/host-replay.mjs';
 
 export const engine = modelEngine(process.env.REACT_TLA_ENGINE?.trim(),
@@ -77,9 +78,7 @@ const standardModules = new Set([
 ]);
 
 export function moduleImports(text) {
-  const code = text.split(/^={4,}\s*$/m)[0]
-    .replace(/\(\*[\s\S]*?\*\)/g, ' ')
-    .replace(/\\\*[^\n]*/g, ' ');
+  const code = moduleCode(text);
   const names = [];
   for (const [, list] of code.matchAll(/\bEXTENDS\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)/g)) {
     names.push(...list.split(/\s*,\s*/));

@@ -35,6 +35,14 @@ test('reads EXTENDS and INSTANCE names outside comments', () => {
   ].join('\n'))).toEqual(['B', 'Integers', 'C', 'G']);
 });
 
+test('quoted delimiters, nested comments and preambles cannot change module dependencies', () => {
+  expect(moduleImports([
+    'INSTANCE Preamble', '---- MODULE A ----', 'Fake == "INSTANCE Missing"',
+    '(* nested (* x *) INSTANCE Bad', '====', '*)',
+    'X == "(*"', 'K == INSTANCE Actual', 'Y == "*)"', '====',
+  ].join('\n'))).toEqual(['Actual']);
+});
+
 test('adds the directory of a module found elsewhere, in the baseline and in a copy', () => {
   module('a/Ready.tla', 'EXTENDS Sequences');
   module('b/View.tla', 'EXTENDS Integers');
@@ -365,6 +373,24 @@ test('a result cannot retain attribution to files changed during a check', async
 
   override("import { writeFileSync } from 'node:fs'; writeFileSync(process.argv.at(-1), 'changed')");
   expect(() => checkModule(file, cfg, root)).toThrow(/Checker inputs changed/);
+});
+
+test('restoring a config after a checker substitution cannot restore attribution', async () => {
+  const file = module('M.tla', "VARIABLE x\nInit == x = TRUE\nNext == x' = ~x\nSafe == x\nOther == TRUE");
+  const cfg = join(root, 'M.cfg');
+  const source = 'INIT Init NEXT Next INVARIANT Safe';
+  writeFileSync(cfg, source);
+  override(`
+    import { readFileSync, writeFileSync } from 'node:fs';
+    import { spawnSync } from 'node:child_process';
+    const source = readFileSync('M.cfg', 'utf8');
+    writeFileSync('M.cfg', source.replace('Safe', 'Other'));
+    const result = spawnSync(process.execPath, ['-e', 'console.log("temporary config")'], {stdio: 'inherit'});
+    writeFileSync('M.cfg', source);
+    process.exit(result.status);
+  `);
+  await expect(checkModuleAsync(file, cfg, root)).rejects.toThrow(/Checker inputs changed[\s\S]*temporary config/);
+  expect(read(cfg)).toBe(source);
 });
 
 function override(source) {
