@@ -126,16 +126,43 @@ Writers ==
        (ENABLED (Next /\ r \in view'.ready)) = WritersReady(r)
   /\ ~ENABLED (Next /\ ~(view.ready \subseteq view'.ready))
 
+\* Authored ordinals are independent of the implementation's effect
+\* vector. Extra reads after close have no explicit return payload.
+Ordinal(i) ==
+  CASE i = 1 -> "itemBody"
+    [] i = 2 -> "following"
+    [] i = 3 -> "close"
+    [] OTHER -> "extra"
+
 (* @ref LLP 0101#b2 @invariant INV-ORDEREDPUBLICATION *)
-StreamPrefix == effects = SubSeq(Expected, 1, Len(effects))
+StreamPrefix ==
+  /\ Len(effects) <= 3
+  /\ \A i \in 1..Len(effects):
+       ~plan[1] /\ effects[i] = Ordinal(i) /\ effects[i] \in view.ready
+  /\ ~ENABLED (Next /\ effects' # effects /\
+               effects' # Append(effects, Ordinal(Len(effects) + 1)))
+  /\ (ENABLED (Next /\ effects' # effects)) =
+       (~plan[1] /\ Len(effects) < 3 /\ Ordinal(Len(effects) + 1) \in view.ready)
+
+Readable(i) ==
+  /\ i <= calls
+  /\ IF plan[1] THEN
+       IF i > 3 THEN "close" \in complete ELSE Ordinal(i) \in view.ready
+     ELSE Len(effects) >= (IF i < 3 THEN i ELSE 3)
 
 (* @ref LLP 0101#b3 @invariant INV-ORDEREDSLOT *)
-Slots == \A i \in 1..5:
-  observed[i] # "pending" =>
-    /\ i <= calls /\ observed[i] = Result(i)
-    /\ IF Iterator THEN
-          IF i <= 3 THEN Expected[i] \in view.ready ELSE "close" \in complete
-       ELSE Len(effects) >= Min3(i)
+Slots ==
+  /\ calls \in 0..5
+  /\ (calls > 0 => "handle" \in view.ready)
+  /\ (ENABLED (Next /\ calls' = calls + 1)) =
+       ("handle" \in view.ready /\ calls < 5 /\
+         (plan[1] \/ calls = 0 \/ observed[calls] # "pending"))
+  /\ ~ENABLED (Next /\ (calls' \notin calls..(calls + 1) \/
+               \E i \in 1..5: observed[i] # "pending" /\ observed'[i] # observed[i]))
+  /\ \A i \in 1..5:
+       IF observed[i] = "pending"
+       THEN (ENABLED (Next /\ observed'[i] # "pending")) = Readable(i)
+       ELSE Readable(i) /\ observed[i] = Ordinal(i)
 
 \* @ref LLP 0101#b4
 Drains == <>(ended /\ \A i \in 1..5: observed[i] # "pending")

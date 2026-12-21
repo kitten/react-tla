@@ -258,6 +258,14 @@ to remain available, including the direct value while the first item is
 blocked. Controls remove the item or return Blob dependency or impose a
 spurious wait on the direct writer.
 
+The publication and slot checks use the authored item, direct value,
+terminal and extra ordinals separately from the implementation's result
+table. Publication requires a ready writer. Calls and settlements must
+remain available at their own cuts. Serializing iterator calls or blocking
+an extra result on the return Blob can still drain eventually, so each
+has a separate control. Replacing both extra results with the explicit
+return previously preserved all 8,583 main states.
+
 The harness captures complete native Writable output at two capacities,
 including a drain at the low capacity. It compares the native item,
 Blob and terminal values from original-write, byte and row-cut partitions

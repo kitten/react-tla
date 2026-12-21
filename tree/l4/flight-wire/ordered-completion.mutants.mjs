@@ -1,5 +1,16 @@
 const file = 'FlightOrderedCompletion.tla';
 export default [
+  { name: 'ordered-completion-publishes-uncommitted-item', file,
+    find: 'Expected[i] \\in view.ready\n', replace: 'TRUE\n', property: 'StreamPrefix' },
+  { name: 'ordered-completion-reorders-both-items', file,
+    find: '<<"itemBody", "following", "close">>', replace: '<<"following", "itemBody", "close">>',
+    property: 'StreamPrefix' },
+  { name: 'ordered-completion-repeats-explicit-return', file,
+    find: 'THEN Expected[i] ELSE "extra"', replace: 'THEN Expected[i] ELSE "close"', property: 'Slots' },
+  { name: 'ordered-completion-serializes-next', file,
+    find: 'IF Iterator \\/ calls = 0 THEN', replace: 'IF calls = 0 THEN', property: 'Slots' },
+  { name: 'ordered-completion-blocks-extras-on-return', file, config: 'FlightOrderedCompletion.alt.cfg',
+    find: 'ELSE "close" \\in complete\n', replace: 'ELSE "close" \\in view.ready\n', property: 'Slots' },
   { name: 'ordered-completion-drops-blob-input', file,
     find: '{"start", "inlineBytes", "blobInput"}', replace: '{"start", "inlineBytes"}', property: 'Writers' },
   { name: 'ordered-completion-drops-return-input', file,
