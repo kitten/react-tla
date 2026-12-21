@@ -2,6 +2,15 @@ const change = (name, property, find, replace) =>
   ({ file: 'CompositionResource.tla', name, property, find, replace });
 
 const mutants = [
+  change('resource write rewrites earlier samples', 'StoreUrgency',
+    'Store!Write("v1")',
+    String.raw`version' = "v1" /\ UNCHANGED listening
+  /\ samples' = [i \in DOMAIN samples |-> [value |-> "v1", registered |-> TRUE]]`),
+  change('resource second read can also refresh the first sample', 'StoreUrgency',
+    'Store!Save(version, TRUE)',
+    String.raw`(Store!Save(version, TRUE) \/
+      (Len(samples) = 1 /\ UNCHANGED <<version, listening>> /\
+       samples' = [i \in 1..2 |-> [value |-> version, registered |-> TRUE]]))`),
   change("resource replacement permits early fulfillment", 'WakeOwnership',
     "job' = NewJob(2, job.origin, FALSE, job.path)",
     "job' \\in {NewJob(2, job.origin, FALSE, job.path), [NewJob(2, job.origin, FALSE, job.path) EXCEPT !.status = \"fulfilled\", !.payload = \"ready\"]}"),

@@ -204,9 +204,16 @@ FaultSeparate ==
 StoreUrgency ==
   [][ /\ (notified' # notified => listening /\ N!Request("v0", version, notified'))
       /\ (job.phase = "active" /\ ~SameTicket => samples' = <<>>)
+      /\ (version' # version =>
+           /\ version = "v0" /\ version' = "v1"
+           /\ UNCHANGED <<job, oldWake, visible, fault, listening, samples, notified, retried, published>>)
+      /\ (Len(samples') = Len(samples) => UNCHANGED samples)
       /\ (Len(samples') > Len(samples) =>
-           LET read == samples'[Len(samples')]
-           IN read.registered /\ N!Reads(version, read.value))
+           /\ Len(samples) < 2
+           /\ LET read == samples'[Len(samples')]
+              IN /\ samples' = Append(samples, read)
+                 /\ read.registered /\ N!Reads(version, read.value)
+           /\ UNCHANGED <<job, oldWake, visible, fault, version, listening, notified, retried, published>>)
       /\ (SameTicket /\ Len(samples') < Len(samples) =>
            retried' /\ N!Review(Store!ReviewSet, TRUE))
       /\ (WaitStep =>

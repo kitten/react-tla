@@ -70,7 +70,10 @@ TLA tree/l2/composition-resource/CompositionResource.tla#FaultSeparate
 <a id="b4"></a>
 ### B4: Classify store work from actual read and notification events
 
-Each reader samples the live source and registers its slot for review. The
+Each reader samples the live source and registers its slot for review.
+A read appends exactly one sample and preserves the earlier prefix.
+A write moves the source from `v0` to `v1` without changing the recorded
+samples. No same-length replacement of the samples is permitted. The
 subscription is active throughout the attempt, including after supersession.
 The replacement step must leave the samples empty even if the live token
 is unchanged. Together with the registered reads this gives each reviewed
