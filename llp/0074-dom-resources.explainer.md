@@ -99,6 +99,10 @@ legal during layout but cannot replace that settlement.
 Each nonterminal position must admit the next call. Every driver step
 must apply that call, advance once and preserve the zero explorer budget.
 
+The wait is pending after begin and stage. Only the staged prefix has the
+stylesheet key in the waiting set. Ending the wait clears both fields
+even though the resource remains prepared.
+
 TLA tree/l3/dom/DOMResourcesCaller.tla#CallerIndependent
 
 ### B5: Replay must consume every declared frame and end settled

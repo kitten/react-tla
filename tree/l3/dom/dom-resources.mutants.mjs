@@ -3,6 +3,10 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'DOMResourcesCaller.tla' };
 
 export default [
+  model('resource-caller-skips-staging', 'CallerIndependent',
+    '!.waiting = @ \\cup {k}', '!.waiting = @', caller),
+  model('resource-caller-keeps-waiting-after-end', 'CallerIndependent',
+    '!.waiting = {}, !.pending = FALSE', '!.waiting = @, !.pending = FALSE', caller),
   {name: 'dom-resources-caller-substitutes-call', file: 'DOMResourcesCaller.tla', property: 'CallerIndependent',
     find: "Edit(\"retire\",M), Control(\"reset\"), Control(\"settle\")>>", replace: "Edit(\"retire\",M), Control(\"reset\"), Call(\"lookup\",K,\"stylesheet\")>>"},
   {name: 'dom-resources-caller-charges-budget', file: 'DOMResourcesCaller.tla', property: 'CallerIndependent',

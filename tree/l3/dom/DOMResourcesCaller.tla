@@ -50,6 +50,8 @@ CallerIndependent ==
         "acquire", "acquire", "attach", "reset", "settle", "prepare",
         "release", "release", "detach", "reset", "attach", "settle",
         "prepare", "acquire", "detach", "retire", "reset", "settle">>
+  /\ host.pending = (position \in {2, 3})
+  /\ host.waiting = (IF position = 3 THEN {K} ELSE {})
   /\ (ENABLED Advance) = (position < 24)
   /\ ~ENABLED (Advance /\ ~(position' = 1 + position /\ Offer(host, Word[position+1], host')))
   /\ (position = 24 => host.phase = "idle" /\ host.published = Snapshot(host)
