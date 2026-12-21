@@ -30,6 +30,10 @@ layout. Layout can then finish. An owed passive step can return to idle.
 The check establishes enabledness. Eventual service requires a
 scheduling premise.
 
+The cycle itself must record the single passive setup on node 1, slot 1.
+It remains visible through the next preparation and clears at mutation.
+A cleanup or an empty passive batch cannot justify the effect notification.
+
 TLA tree/l1/profiler/ProfilerCommit.tla#CallbackOrder
 TLA tree/l1/profiler/ProfilerCommit.tla#PublicationEnabled
 
@@ -40,6 +44,7 @@ use update. `Prepare` saves the starting clock and advances it by a
 natural-number duration. `PhaseAndTiming` derives the expected phase
 from the publication number, checks that the clock equals start plus
 nonnegative cost and compares all three timing fields with the log.
+Each projected notification has exactly five fields.
 The model uses that one render cost for every log entry. React passes
 different duration fields to `onRender`, `onCommit` and
 `onPostCommit`, including render, layout and passive timing respectively.

@@ -52,6 +52,8 @@ PublicationEnabled ==
 
 \* @ref LLP 0321#b1
 CallbackOrder ==
+  /\ events = (IF screen.id > 0 /\ window \in {"idle", "mutation"}
+               THEN <<[node |-> 1, slot |-> 1, kind |-> "passive-setup"]>> ELSE <<>>)
   /\ (window \in {"mutation", "layout"} => log = <<>>)
   /\ (window = "passive" => [i \in DOMAIN log |-> log[i][1]] =
        (IF enabled THEN <<"render", "commit">> ELSE <<>>))
@@ -62,6 +64,7 @@ CallbackOrder ==
 PhaseAndTiming ==
   /\ cost \in Nat /\ clock = start + cost
   /\ \A i \in DOMAIN log :
+       /\ Len(log[i]) = 5
        /\ log[i][2] = (IF screen.id > 1 THEN "update" ELSE "mount")
        /\ log[i][3] = start /\ log[i][4] = clock /\ log[i][5] = cost
 ====

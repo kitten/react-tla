@@ -1,6 +1,12 @@
 const file = 'ProfilerCommit.tla';
 const caller = 'ProfilerCommitCaller.tla';
 export default [
+  {name: 'profiler-logs-effect-without-passive-work', file, property: 'CallbackOrder',
+    find: 'Cycle!Passive(<<Cycle!Event(1, 1, "passive-setup")>>)', replace: 'Cycle!Passive(<<>>)'},
+  {name: 'profiler-alt-cleans-instead-of-setup', file, config: 'ProfilerCommit.alt.cfg', property: 'CallbackOrder',
+    find: 'Cycle!Event(1, 1, "passive-setup")', replace: 'Cycle!Event(1, 1, "passive-clean")'},
+  {name: 'profiler-caller-extra-callback-field', file, module: caller, property: 'CallerPhases',
+    find: '<<name, Phase, start, clock, cost>>', replace: '<<name, Phase, start, clock, cost, "extra">>'},
   {name: 'profilerCommit-caller-substitutes-input', file: 'ProfilerCommitCaller.tla', property: 'CallerPhases',
     find: "Prepare(TRUE, pos + 1)", replace: "Prepare(TRUE, 1)"},
   {name: 'profilerCommit-caller-can-skip-a-turn', file: 'ProfilerCommitCaller.tla', property: 'CallerProgress',
