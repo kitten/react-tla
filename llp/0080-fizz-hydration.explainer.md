@@ -70,6 +70,12 @@ an active hydration attempt.
 Even with empty explorer regions and zero budgets it can consume
 multiple chunks, select, recover and deliver repeated interactions.
 
+The caller must take one offered step at a time through all 19 positions
+without charging the explorer. It receives two chunks, selects the right
+region, reuses the left and replaces the right. Deliveries must target
+left, right and left in order. Repeating the wrong region preserves the
+state count and still exercises repeated delivery, but loses this witness.
+
 TLA tree/l4/fizz-hydration/FizzHydrationCaller.tla#CallerProgress
 
 ### B7: The paired fixture must finish on both sides
@@ -191,7 +197,7 @@ steps project to this relation and that every required public action
 can reach a matching projected successor under the same premises,
 allowing internal steps.
 
-There are seven named model mutants. The replay additionally rejects
+There are nine named model mutants. The replay additionally rejects
 `pairing-drop-client-receipt` and `pairing-truncate-delivery`.
 The wire check rejects `pairing-extra-misaddress-continuation`, which
 prepends a publication naming an absent payload to the valid publication
