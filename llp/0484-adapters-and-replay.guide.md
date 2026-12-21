@@ -550,6 +550,10 @@ React, check API coverage or compare all report fields for drift.
 For a partial job, supply only its independently selected variants and
 ordered checks and set `complete: false`. An omitted check then gives no
 credit and does not consume an allowance. Each selected generated leaf
-still needs its full word coverage and consistent verdict. Keep standard grading separate
+still needs its full word coverage and consistent verdict. At length four,
+the kit counts lane stutters and simultaneous claims, render attempts
+and unwind suffixes, and commits from the requested scripts. Moving a
+checked word into an exclusion breaks that comparison even if the total
+word count stays fixed. Keep standard grading separate
 from strict grading. Use the historical main pair only with its own
 full SHA and selected variants, separately from the current four.

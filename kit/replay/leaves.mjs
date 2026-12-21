@@ -41,7 +41,7 @@ import { fixtures as schedulerFixtures, replay as replayScheduler } from '../../
 import { gradeSchedulerWords, schedulerGrammar, schedulerAlphabet, schedulerBound } from '../../tree/l0/scheduler/generated.mjs';
 import { checkRenderScript, renderOutsideBound } from '../../tree/l0/render-phase/host-trace.mjs';
 import { commitAlphabet, commitWord, commitWordBound } from '../../tree/l0/commit-phase/generated.mjs';
-import { checkCommitScript, commitOutsideBound } from '../../tree/l0/commit-phase/host-trace.mjs';
+import { checkCommitScript, commitOutsideBound, expectedCommits } from '../../tree/l0/commit-phase/host-trace.mjs';
 import { fixtures as effectFixtures } from '../../tree/l0/effects/drive.mjs';
 import { effectsAlphabet, matchesEffectFixture, prepareEffectsReplay, checkEffectsReplay } from '../../tree/l0/effects/generated.mjs';
 import { checkFixture as checkEffects } from '../../tree/l0/effects/checks.mjs';
@@ -489,7 +489,30 @@ async function leafTraces(variant, leaf, cases, mutatedBundle, target = {}) {
 }
 
 // Derive coverage from the input grammars, independently of the saved counters.
-// Some categories (lane stutters and host bounds) depend on the observed trace.
+function renderCategory(word) {
+  let attempts = 0;
+  for (const [index, op] of word.entries()) {
+    // Consecutive slices walk the three components and then the host leaf.
+    if (op === 'complete' || (op === 'yield' && word[index - 1] === 'yield')) continue;
+    if (++attempts > renderOutsideBound.value) return 'outside';
+    if (op === 'unwind' && index + 1 < word.length) return 'unwindSuffix';
+  }
+  return 'ran';
+}
+
+function exceedsLaneBound(word) {
+  let claims = 0, suspended = false;
+  for (const op of word) {
+    if (op === 'suspend') suspended = true;
+    if (op === 'mark' || op === 'suspend') claims++;
+    if (claims > deferredClassCount) return true;
+    // Within four operations, a select separating three claims drains
+    // the preceding claims unless a suspension keeps them pending.
+    if (op === 'select' && !suspended) claims = 0;
+  }
+  return false;
+}
+
 const coverageByLeaf = new Map();
 export function generatedCoverage(leaf) {
   if (coverageByLeaf.has(leaf)) return coverageByLeaf.get(leaf);
@@ -517,7 +540,20 @@ export function generatedCoverage(leaf) {
     coverage.stutter = words.filter(word => !word.includes('mount') && !word.includes('update')).length;
     coverage.inactiveChecked = coverage.stutter;
   }
-  if (leaf === 'lanes' || leaf === 'render-phase' || leaf === 'commit-phase') delete coverage.outside;
+  if (leaf === 'lanes') {
+    coverage.stutter = words.filter(word => !word.includes('mark') && !word.includes('suspend')).length;
+    coverage.outside = words.filter(exceedsLaneBound).length;
+  }
+  if (leaf === 'render-phase') {
+    const categories = words.map(renderCategory);
+    coverage.outside = categories.filter(category => category === 'outside').length;
+    coverage.unwindSuffix = categories.filter(category => category === 'unwindSuffix').length;
+  }
+  if (leaf === 'commit-phase') {
+    const commits = words.map(word => expectedCommits(commitWord(word).steps));
+    coverage.stutter = commits.filter(n => n === 0).length;
+    coverage.outside = commits.filter(n => n > commitOutsideBound.value).length;
+  }
   coverage.outsideBound = {
     lanes: { constant: 'DeferredClassCount', value: deferredClassCount },
     refs: { constant: 'Limit', value: refRegistrationBound },

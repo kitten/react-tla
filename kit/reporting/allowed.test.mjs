@@ -382,6 +382,23 @@ test('a selected generated leaf must account for its words in a partial inventor
   }
 });
 
+test.each([
+  ['commit-phase', 'stutter'], ['render-phase', 'unwindSuffix'], ['lanes', 'stutter'],
+])('a partial %s grade cannot reclassify checked words as exclusions', async (area, category) => {
+  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
+  const file = new URL(`../../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`, import.meta.url);
+  const { build, grading, checks } = JSON.parse(readFileSync(file));
+  const row = checks.find(r => r.id.startsWith(area + '/generated/'));
+  const { source, mode, hostMode } = row;
+  const assess = check => evaluateGate([check], {
+    reports: [{ build, grading, checks: [check] }], variants: [{ source, mode, hostMode }], complete: false,
+  }, [{ build, grading, checks: [row] }]);
+  expect(await assess(row)).toEqual({ unexpected: [], unused: [] });
+  for (const field of [category, 'outside']) {
+    await expect(assess({ ...row, ran: row.ran - 1, [field]: row[field] + 1 })).rejects.toThrow('Invalid generated coverage');
+  }
+});
+
 test('saved queue grades need consistent counts and observations behind every replay identity', async () => {
   const file = new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url);
   const { build, grading, checks } = JSON.parse(readFileSync(file));

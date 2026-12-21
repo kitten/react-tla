@@ -87,6 +87,10 @@ function expectedSteps(steps) {
   });
 }
 
+export function expectedCommits(steps) {
+  return expectedSteps(steps).flat().filter(phase => phase === 'prepare').length;
+}
+
 export async function checkCommitScript(steps, trace) {
   if (!steps.length) return { accepted: false };
   const expected = expectedSteps(steps);
