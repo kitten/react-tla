@@ -95,3 +95,17 @@ test.each([
   expect(run.status, run.stderr).toBe(1);
   expect(run.stderr).toContain('Wrong ' + message);
 }, 20000);
+
+test.each([
+  ['listener', 'Mount("root", "doc")', 'Mount("root", "other-doc")', 'listener document'],
+  ['listener', 'Mount("portal", "doc")', 'Mount("portal", "other-doc")', 'listener document'],
+  ['hydration-events', 'Receive(${tla(kind)},', 'Receive(${tla(kind === "mousemove" ? "mouseout" : kind)},', 'hydration input'],
+  ['hydration-events', 'Receive(${tla(kind)},',
+    'Receive(${tla(kind === "click" && !syncSucceeds && id === 1 ? "mousemove" : kind)},', 'hydration input'],
+  ['hydration-events', "operations.push('Hydrate', 'Notify')",
+    "operations.push('Hydrate', kinds[0] === 'click' ? 'UNCHANGED vars' : 'Notify')", 'hydration closed'],
+])('DOM %s checks inputs absent from the final observations: %s', (area, before, after, message) => {
+  const run = alterReplay('l3/dom/events/' + area + '-conformance', before, after, '');
+  expect(run.status, run.stderr).toBe(1);
+  expect(run.stderr).toContain('Wrong ' + message);
+}, 20000);

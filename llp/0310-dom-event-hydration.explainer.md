@@ -110,6 +110,13 @@ encounter a second blocker are outside the profile.
 
 ## Verification and completion
 
+The callback log omits blocked and dropped inputs. Match each input
+identifier, event kind and disposition to the requested run, including
+the post-hydration click. Check the queued replacement, clearing and
+notification states separately and require the final slot to be empty.
+Even when no callback is queued, the marker must enter the committed
+set on hydration and the closed set on notification.
+
 The accepted path must advance from zero through every recorded operation
 in order, even when the last operation leaves the callback log unchanged.
 

@@ -91,6 +91,12 @@ targets.
 
 ## Verification and completion
 
+The fixed setup assigns the root and portal to the same document and
+the other container to the second document. Check the model's container
+and document sets at each setup step. The final registrations alone
+cannot distinguish a portal assigned to the wrong document. The runtime
+comparison still ignores the order of individual registrations.
+
 Replay must advance from zero through all four setup actions. The
 registration set and its multiplicity are checked on the fourth action.
 

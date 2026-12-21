@@ -2,7 +2,7 @@ import { checkTraceCursor } from '../../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setTimeout} from 'node:timers/promises';
-import {check} from '../../../../src/models/engine/model-check.mjs';
+import {check, parseValue} from '../../../../src/models/engine/model-check.mjs';
 import {
   assertDOMStamps, domHostRequires, installHostDOM,
   modelTraceAccepted, replayDOMVariants, tlaHostValue as tla,
@@ -87,14 +87,14 @@ if (!source) {
     }
     assert.equal(document.querySelector('button'), button);
     flushSync(() => root.unmount());
-    return {operations, log};
+    return {operations, log, kinds, synchronous: canHydrateSynchronously};
   }
-  async function accepts({operations, log}) {
+  async function accepts({operations, log, kinds, synchronous}) {
     const config = read('DOMHydrationEvents.cfg').replace('SPECIFICATION Spec', 'SPECIFICATION TraceSpec')
       .replace(/^INVARIANTS .*$/m, 'INVARIANT NeverAccepted');
     const actions = operations.map((operation, index) => `[] cursor = ${index} -> ${operation}`);
     const first = actions.shift().replace('[]', 'CASE');
-    const trace = `---- MODULE DOMHydrationEventReplay ----
+    const replaySource = `---- MODULE DOMHydrationEventReplay ----
 EXTENDS DOMHydrationEvents
 VARIABLE cursor
 TraceInit == Init /\\ cursor = 0
@@ -105,11 +105,40 @@ TraceSpec == TraceInit /\\ [][TraceNext]_<<vars,cursor>>
 NeverAccepted == ~(cursor = ${operations.length} /\\ log = ${tla(log)})
 ====
 `;
-    const result = await check({source: trace, config, loadModule: name =>
+    const result = await check({source: replaySource, config, loadModule: name =>
       ['DOMHydrationEvents', 'DOMHydrationEventContract'].includes(name) ? read(name + '.tla')
         : name === 'DOMHydration' ? read('../DOMHydration.tla') : undefined});
     if (!modelTraceAccepted(result)) return false;
     checkTraceCursor(result, {rows: operations.length, start: 0});
+    const inputs = [];
+    const trace = result.violation.trace;
+    let cursor = 0;
+    const checkpoint = (id, waiting, committed = false, closed = false) => {
+      const {state} = trace[cursor++];
+      assert.deepEqual(state.inputs, parseValue(tla(inputs)), 'Wrong hydration input');
+      assert.deepEqual(state.slot, parseValue(tla({id, waiting})), 'Wrong hydration replay slot');
+      for (const [field, present] of Object.entries({committed, closed})) {
+        const markers = state.host.range[state.host.domain.indexOf(field)];
+        assert.deepEqual(markers.elements, present ? ['boundary'] : [], 'Wrong hydration ' + field);
+      }
+    };
+    checkpoint(0, false);
+    for (const kind of kinds) {
+      const id = inputs.length + 1;
+      const stage = kind === 'click' ? synchronous ? 'sync' : 'stop' : kind === 'mouseover' ? 'queue' : 'drop';
+      inputs.push({id, kind, stage});
+      checkpoint(stage === 'queue' ? id : 0, stage === 'queue', synchronous, synchronous);
+    }
+    if (!synchronous) {
+      const queued = kinds.at(-1) === 'mouseover' ? inputs.length : 0;
+      checkpoint(queued, queued !== 0, true); // Hydrate leaves the slot unchanged.
+      checkpoint(queued, false, true, true); // Notify removes the blocker.
+      if (queued) checkpoint(0, false, true, true);
+      inputs.push({id: inputs.length + 1, kind: 'click', stage: 'deliver'});
+      checkpoint(0, false, true, true);
+    }
+    assert.equal(cursor, trace.length, 'Wrong hydration program length');
+    assert.deepEqual(trace.at(-1).state.log, parseValue(tla(log)), 'Wrong hydration deliveries');
     return true;
   }
   const replay = await observe(['mouseover', 'mouseover']);

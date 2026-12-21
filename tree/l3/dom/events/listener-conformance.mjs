@@ -2,7 +2,7 @@ import { checkTraceCursor } from '../../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {check} from '../../../../src/models/engine/model-check.mjs';
+import {check, parseValue} from '../../../../src/models/engine/model-check.mjs';
 import { modelTraceAccepted, observeTextSync, tlaHostValue as tla } from '../../../../kit/host-replay.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -33,6 +33,15 @@ NeverAccepted == cursor < 4
     ['DOMListeners', 'DOMListenerContract'].includes(name) ? read(name + '.tla') : undefined});
   if (!modelTraceAccepted(result)) return false;
   checkTraceCursor(result, {rows: 4, start: 0});
+  const containers = ['root', 'portal', 'other'];
+  for (const [index, {state}] of result.violation.trace.entries()) {
+    const mounted = [0, 1, 1, 2, 3][index];
+    const docs = index === 4 ? ['doc', 'other-doc'] : index ? ['doc'] : [];
+    assert.deepEqual(new Set(state.containers.elements), new Set(containers.slice(0, mounted)), 'Wrong listener container');
+    assert.deepEqual(new Set(state.documents.elements), new Set(docs), 'Wrong listener document');
+    assert.deepEqual(state.targets.elements, index < 2 ? [] :
+      [parseValue(tla({target: 'child', kind: 'scroll', phase: 'bubble'}))], 'Wrong listener target');
+  }
   return true;
 }
 
