@@ -118,7 +118,12 @@ The hook-only fixture expects none. [LLP 0408](0408-dom-forms.explainer.md)
 checks the form operations separately.
 
 The every-frame property can fail on a stale display repaired by a
-later callback. The drained check observes the final result, stop or
+later callback. Derive the exact history independently from the script
+phase and policy. Require the urgent `b` frame, the replacement frame,
+then for nonempty queries the preview and the settlement frame. Compare
+the displayed ID, result, preview and query text in every slot. Bind
+the current values to the last frame, including across silent turns.
+The drained check observes the final result, stop or
 success of the cohort, stale reply position and reset count. The
 library owns debounce, cancellation, cache and error policy, network
 inputs and the correlation from request to result.
@@ -217,7 +222,7 @@ not discharge a scheduling premise.
 ## R-378
 
 INTENDED for the checked QueueSearch cuts. The one- and two-call bounds
-reach 1,036 and 1,084 distinct states. Thirteen mutants fail, including
+reach 1,036 and 1,084 distinct states. Seventeen mutants fail, including
 a lost class, a canceled publication, a continued failed Action, an
 incorrectly retained preview, a text-based stale reply and each missing service
 assumption. The pin and React 19.3.1 in production and development

@@ -225,8 +225,25 @@ LedgerRefinement ==
   /\ F!Behavior((\E lane \in Deferred \cup {Sync} : F!Offer(lane)) \/
                   F!Publish(receipts' \ receipts))
 
+\* The independent expected history uses the caller's input word. Reading
+\* frame fields back from Draw would hide an omitted publication or value.
+FrameCount ==
+  CASE app.phase = "idle" -> 0
+    [] app.phase = "typing" -> 1
+    [] app.phase \in {"timer","old","ready"} -> 2
+    [] app.phase \in {"preview","second"} -> 3
+    [] OTHER -> IF policy = "empty" THEN 2 ELSE 4
+ExpectedFrame(i) ==
+  LET label == CASE policy = "empty" -> "" [] policy = "return" -> "a" [] OTHER -> "c"
+      result == IF i = 4 /\ policy \in {"new","return"} THEN Final ELSE 0
+  IN IF i = 1 THEN <<Urgent,0,0,"b">>
+     ELSE <<Final,result,IF i = 3 THEN Final ELSE result,label>>
+
 \* @ref LLP 0449#b3
 EveryFrame ==
+  /\ app.frames = [i \in 1..FrameCount |-> ExpectedFrame(i)]
+  /\ (FrameCount > 0 => LET last == app.frames[FrameCount] IN
+        <<app.current,app.result,app.preview>> = <<last[1],last[2],last[3]>>)
   /\ \A i \in DOMAIN app.frames : LET row == app.frames[i] IN row[2] \in {0,row[1]}
   /\ (app.phase # "idle" => app.owner = ticket /\ Finished)
   /\ C!OptimisticView(app.result, IF Busy THEN <<Call(app.current)>> ELSE <<>>, app.preview)
