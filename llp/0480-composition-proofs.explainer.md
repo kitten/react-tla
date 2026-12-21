@@ -154,7 +154,9 @@ and paint. This kernel supplies neither caller's external progress.
 
 Check each private and staging choice before the publication premise
 can hold. A read can stage its cell value and a writer can choose either
-token. A ready open cohort must admit an actual closing step through
+token. Private service must record the selected value and advance the
+owner cursor. Staging must actually record the chosen intent. Otherwise
+unchanged intent could prevent readiness forever. A ready open cohort must admit an actual closing step through
 both `Publish` and `Next`. Removing publication from the driver used to
 pass at 576 states under weak fairness of the detached action.
 

@@ -5,6 +5,20 @@ const fault = (name, property, find, replace, wider = false) => ({
 
 export default [
   {
+    name: "stage a token without recording intent",
+    property: "ProjectionKernelEnabled",
+    find: "intent' = [intent EXCEPT ![i] = v]",
+    replace: "UNCHANGED intent",
+    file: "ProjectionKernel.tla",
+  },
+  {
+    name: "consume a private input without recording its value",
+    property: "ProjectionKernelEnabled",
+    find: "cell' = [cell EXCEPT ![i] = v]",
+    replace: "UNCHANGED cell",
+    file: "ProjectionKernel.tla",
+  },
+  {
     name: "ProjectionKernel omits closing publication",
     file: "ProjectionKernel.tla",
     property: "ProjectionKernelEnabled",

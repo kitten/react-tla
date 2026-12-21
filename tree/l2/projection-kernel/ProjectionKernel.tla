@@ -97,10 +97,10 @@ PublicationService == Ready ~> closed
 ProjectionKernelEnabled ==
   /\ \A i \in Ports :
        intent[i] = 0 =>
-         /\ \A v \in Tokens : ENABLED (Private(i, v) /\ Next)
+         /\ \A v \in Tokens : ENABLED (Private(i, v) /\ Next /\ cell'[i] = v /\ cursor'[i] # cursor[i])
          /\ i \in members =>
               \A v \in (IF i \in writers THEN Tokens ELSE {cell[i]}) :
-                ENABLED (Stage(i, v) /\ Next)
+                ENABLED (Stage(i, v) /\ Next /\ intent'[i] = v)
   /\ (Ready /\ ~closed => ENABLED (Publish /\ Next /\ closed'))
 
 ====
