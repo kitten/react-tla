@@ -3,6 +3,8 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'DOMSingletonsCaller.tla' };
 
 export default [
+  {name: 'dom-singletons-caller-substitutes-during-dispatch', file: 'DOMSingletonsCaller.tla', property: 'CallerIndependent',
+    find: "Submit(Word[pos+1])", replace: "Submit(IF pos = 19 THEN E(\"unchanged\") ELSE Word[pos+1])"},
   {name: 'dom-singletons-caller-substitutes-call', file: 'DOMSingletonsCaller.tla', property: 'CallerIndependent',
     find: "E(\"release\"), E(\"release\")", replace: "E(\"release\"), E(\"unchanged\")"},
   {name: 'dom-singletons-caller-charges-budget', file: 'DOMSingletonsCaller.tla', property: 'CallerIndependent',
