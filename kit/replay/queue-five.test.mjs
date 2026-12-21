@@ -135,3 +135,21 @@ test.each(['main', 'release'])('%s generated queue witness consumes the final dr
     expect(result.finding).toMatch(/cursor/i);
   }
 });
+
+test.each(['main', 'release'])('%s validates mount before projecting the queue trace', async source => {
+  const variant = { source, mode: 'production', hostMode: 'mutation' };
+  const [{ events }] = await Array.fromAsync(replay(variant, [{ sequence: ['urgent'], position: null }], 1));
+  const index = events.findIndex(e => e.event === 'host:queue-publication');
+  const check = makeTraceChecker();
+  expect((await check(events, variant)).accepted).toBe(true);
+  for (const replacement of [
+    [], [{ ...events[index], value: '9' }, events[index]],
+    [events.find(e => e.event === 'host:queue-request'), events[index]],
+    [events[index], events[index]],
+    [events[index], events.find(e => e.event === 'host:queue-run')],
+  ]) {
+    const bad = events.toSpliced(index, 1, ...replacement);
+    expect(await check(bad, variant)).toMatchObject({ accepted: false, finding: 'Invalid initial queue observation' });
+    expect(() => checkQueue(bad, variant)).toThrow('Invalid initial queue observation');
+  }
+});

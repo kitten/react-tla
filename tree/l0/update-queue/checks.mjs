@@ -50,7 +50,7 @@ function project(trace, greyBox, development) {
   const steps = [];
   const { laneClass, includedClasses, requests } = observedClasses(trace);
   const observations = { renders: 0, commits: 0, roots: 0, profilerCommits: 0 };
-  let mounted = false;
+  let mounted = false, initialPublication = false, initialRun = false;
   let renderLanes, commitLanes, rootState, publication, hookClasses, hookRootLanes;
   let renderedHook = false;
   let deferredSubmitted = false;
@@ -81,7 +81,15 @@ function project(trace, greyBox, development) {
     if (event === 'react:render-start') renderLanes = data.lanes;
 
     if (!mounted) {
-      mounted = event === 'host:queue-drain' && data.value === '';
+      if (event === 'host:queue-publication' && !initialPublication && data.value === '') {
+        initialPublication = true;
+      } else if (event === 'host:queue-drain' && initialPublication && data.value === '') {
+        mounted = true;
+      } else if (event === 'host:queue-run' && !initialRun && !initialPublication) {
+        initialRun = true;
+      } else if (event.startsWith('host:queue-')) {
+        throw new Error('Invalid initial queue observation');
+      }
       continue;
     }
     switch (event) {
