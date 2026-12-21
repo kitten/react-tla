@@ -1,6 +1,10 @@
 const file = 'UseId.tla';
 const caller = 'UseIdCaller.tla';
 export default [
+  {name: 'id-hydration-drop-production', file: 'UseIdHydration.tla', property: 'RetainedIds',
+    find: 'Inputs(server, client, development)', replace: 'Inputs(server, client, development) /\\ development'},
+  {name: 'id-hydration-drop-mismatch-warnings', file: 'UseIdHydration.tla', property: 'RetainedIds',
+    find: 'Inputs(server, client, development)', replace: 'Inputs(server, client, development) /\\ (server = client \\/ ~development)'},
   {name: 'id-caller-changes-path', file: 'UseIdCaller.tla', property: 'CallerUsesOwnPaths',
     find: "<<\"left\", 1>>", replace: "<<\"right\", 0>>"},
   {name: 'id-caller-can-ignore-observation', file: 'UseIdCaller.tla', property: 'CallerProgress',

@@ -162,7 +162,10 @@ done
 Read `encoded`, then each of `layout` and `update`. The `hooks`,
 `attributes`, `retained`, `warnings` and `recoveries` fields distinguish
 the ID source, node identities and cumulative diagnostics. The model has
-18 states. The six controls include falsely inferring agreement from
+18 states. Each of the three server and client pairs must admit the
+full server snapshot in both builds. Two controls drop the production
+starts or exclude the mismatches that warn in development.
+The six other controls include falsely inferring agreement from
 reuse, fabricating recovery, repeating the first ID, duplicating a
 supplied occurrence, reporting a warning before hydration and skipping
 layout. Deriving the expected ID from the same token constructor used

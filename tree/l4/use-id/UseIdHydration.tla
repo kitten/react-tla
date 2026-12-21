@@ -43,7 +43,11 @@ Observed(input, ids) ==
 
 \* @ref LLP 0319#b5
 RetainedIds ==
-  /\ \A pair \in Supplied, d \in BOOLEAN : Inputs(pair[1],pair[2],d)
+  /\ \A pair \in Supplied, d \in BOOLEAN :
+       ENABLED (server' = pair[1] /\ client' = pair[2] /\ development' = d /\ phase' = "server"
+                /\ attributes' = [i \in 1..2 |-> <<pair[1].prefix, pair[1].word[i]>>]
+                /\ hooks' = <<>> /\ retained' = <<>> /\ warnings' = 0 /\ recoveries' = 0
+                /\ Init')
   /\ <<server, client>> \in Supplied /\ development \in BOOLEAN
   /\ phase \in {"server","layout","update"}
   /\ (ENABLED Next) = (phase # "update")
