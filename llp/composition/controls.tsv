@@ -61,7 +61,11 @@ l2/composition-commit/composition-commit.mutants.mjs:FL detaches a surviving sam
 l2/composition-commit/composition-commit.mutants.mjs:FW keeps the stale ref target at replacement publication	l2/composition-commit/CompositionCommit.cfg	RefTicket
 l2/composition-commit/composition-commit.mutants.mjs:IW publishes during Begin before mutation	l2/composition-commit/CompositionCommit.cfg	TicketLifecycle
 l2/composition-commit/composition-commit.mutants.mjs:a pending ticket can stutter forever	l2/composition-commit/CompositionCommit.alt.cfg	TicketDrains
+l2/composition-commit/composition-commit.mutants.mjs:disable the deletion choice while updates remain possible	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:mutation omits opening the ref window	l2/composition-commit/CompositionCommit.cfg	RefProjection
+l2/composition-commit/composition-commit.mutants.mjs:omit all completed offers from the driver	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
+l2/composition-commit/composition-commit.mutants.mjs:omit fair service from the actual driver	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
+l2/composition-commit/composition-commit.mutants.mjs:omit only callback ref offers	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:paint can intervene before layout	l2/composition-commit/CompositionCommit.cfg	TicketProjection
 l2/composition-commit/composition-commit.mutants.mjs:service blocks layout after a mount	l2/composition-commit/CompositionCommit.alt.cfg	ServiceEnabled
 l2/composition-context/compositionContext.mutants.mjs:a late offer disarms the captured ticket	l2/composition-context/CompositionContext.alt.cfg	TicketPublication
@@ -70,6 +74,11 @@ l2/composition-context/compositionContext.mutants.mjs:bail out a retained reader
 l2/composition-context/compositionContext.mutants.mjs:classify any pending spine replacement as selected work	l2/composition-context/CompositionContext.alt.cfg	SelectedMemoWork
 l2/composition-context/compositionContext.mutants.mjs:label both shadow readers as outer-owned	l2/composition-context/CompositionContext.cfg	NearestProjection
 l2/composition-context/compositionContext.mutants.mjs:omit a root receipt when the context token is unchanged	l2/composition-context/CompositionContext.cfg	RootReads
+l2/composition-context/compositionContext.mutants.mjs:omit arm from the context pilot	l2/composition-context/CompositionContext.cfg	ArmedCanPublish
+l2/composition-context/compositionContext.mutants.mjs:omit deferred capture from the context pilot	l2/composition-context/CompositionContext.cfg	ArmedCanPublish
+l2/composition-context/compositionContext.mutants.mjs:omit layout from the context pilot	l2/composition-context/CompositionContext.cfg	ArmedCanPublish
+l2/composition-context/compositionContext.mutants.mjs:omit mutation from the context pilot	l2/composition-context/CompositionContext.cfg	ArmedCanPublish
+l2/composition-context/compositionContext.mutants.mjs:omit the second provider from the context pilot	l2/composition-context/CompositionContext.cfg	ArmedCanPublish
 l2/composition-context/compositionContext.mutants.mjs:publish a coherent stale root context with old receipts	l2/composition-context/CompositionContext.cfg	RootReads
 l2/composition-context/compositionContext.mutants.mjs:skip a render ticket generation	l2/composition-context/CompositionContext.cfg	TicketPublication
 l2/composition-context/compositionContext.mutants.mjs:strand an armed ticket after a late offer	l2/composition-context/CompositionContext.alt.cfg	ArmedCanPublish
@@ -103,6 +112,9 @@ l2/composition-hidden/hidden-view.mutants.mjs:hidden-view-reverse-two-action-bat
 l2/composition-hidden/hidden-view.mutants.mjs:hidden-view-seal-before-resource-delivery	l2/composition-hidden/HiddenView.cfg	PublicationHandoff
 l2/composition-hidden/hidden-view.mutants.mjs:hidden-view-seal-stale-reducer-value	l2/composition-hidden/HiddenView.cfg	ReducerHandoff
 l2/composition-hidden/hidden-view.mutants.mjs:hidden-view-substitute-admitted-batch-at-delivery	l2/composition-hidden/HiddenView.alt.cfg	ReducerHandoff
+l2/composition-identity/identity.mutants.mjs:CompositionIdentity drops passive service	l2/composition-identity/CompositionIdentity.cfg	ServiceEnabled
+l2/composition-identity/identity.mutants.mjs:CompositionIdentity omits the host	l2/composition-identity/CompositionIdentity.cfg	ServiceEnabled
+l2/composition-identity/identity.mutants.mjs:CompositionIdentity omits wake delivery	l2/composition-identity/CompositionIdentity.cfg	ServiceEnabled
 l2/composition-identity/identity.mutants.mjs:identity allow network delivery to starve	l2/composition-identity/CompositionIdentity.cfg	Drains
 l2/composition-identity/identity.mutants.mjs:identity block the first paint	l2/composition-identity/CompositionIdentity.cfg	ServiceEnabled
 l2/composition-identity/identity.mutants.mjs:identity carry the transition frame into a fresh owner	l2/composition-identity/CompositionIdentity.cfg	ChildrenTransitions
@@ -164,6 +176,16 @@ l2/composition-replay/replay-batch.mutants.mjs:replay-starts-with-passive-debt	l
 l2/composition-replay/replay-batch.mutants.mjs:seen-write-publishes-stale-value	l2/composition-replay/ReplayBatchComposition.alt.cfg	ReplayBatch
 l2/composition-replay/replay-batch.mutants.mjs:unfair-admission-stutters	l2/composition-replay/ReplayBatchComposition.cfg	Serviced
 l2/composition-replay/replay-batch.mutants.mjs:validation-counted-as-an-ordinary-entry	l2/composition-replay/ReplayBatchComposition.cfg	ReplayBatch
+l2/composition-resource/composition-resource.mutants.mjs:CompositionResource omits host work	l2/composition-resource/CompositionResource.cfg	CompositionResourceEnabled
+l2/composition-resource/composition-resource.mutants.mjs:CompositionResource omits host work at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CompositionResourceEnabled
+l2/composition-resource/composition-resource.mutants.mjs:CompositionResource omits one fulfillment payload	l2/composition-resource/CompositionResource.cfg	CompositionResourceEnabled
+l2/composition-resource/composition-resource.mutants.mjs:CompositionResource omits one fulfillment payload at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CompositionResourceEnabled
+l2/composition-resource/composition-resource.mutants.mjs:CompositionResource omits rejection	l2/composition-resource/CompositionResource.cfg	CompositionResourceEnabled
+l2/composition-resource/composition-resource.mutants.mjs:CompositionResource omits rejection at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CompositionResourceEnabled
+l2/composition-resource/composition-resource.mutants.mjs:CompositionResource omits settlement	l2/composition-resource/CompositionResource.cfg	CompositionResourceEnabled
+l2/composition-resource/composition-resource.mutants.mjs:CompositionResource omits settlement at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CompositionResourceEnabled
+l2/composition-resource/composition-resource.mutants.mjs:CompositionResource omits writes	l2/composition-resource/CompositionResource.cfg	CompositionResourceEnabled
+l2/composition-resource/composition-resource.mutants.mjs:CompositionResource omits writes at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CompositionResourceEnabled
 l2/composition-resource/composition-resource.mutants.mjs:resource appends an unregistered reader to a coherent batch	l2/composition-resource/CompositionResource.cfg	CommonSample
 l2/composition-resource/composition-resource.mutants.mjs:resource appends an unregistered reader to a coherent batch at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CommonSample
 l2/composition-resource/composition-resource.mutants.mjs:resource clears Action pending before its result	l2/composition-resource/CompositionResource.cfg	PendingFlags
@@ -210,10 +232,22 @@ l2/composition-root/RootComposition.mutants.mjs:lose the passive debt when claim
 l2/composition-root/RootComposition.mutants.mjs:lose the passive debt when claiming (alternate)	l2/composition-root/RootComposition.alt.cfg	SharedWindow
 l2/composition-root/RootComposition.mutants.mjs:offer a ticket before completion	l2/composition-root/RootComposition.cfg	CompletedTicket
 l2/composition-root/RootComposition.mutants.mjs:offer a ticket before completion (alternate)	l2/composition-root/RootComposition.alt.cfg	CompletedTicket
+l2/composition-root/RootComposition.mutants.mjs:omit claim from root Next	l2/composition-root/RootComposition.cfg	ServiceEnabled
+l2/composition-root/RootComposition.mutants.mjs:omit claim from root Next (alternate)	l2/composition-root/RootComposition.alt.cfg	ServiceEnabled
+l2/composition-root/RootComposition.mutants.mjs:omit commit service from root Next	l2/composition-root/RootComposition.cfg	ServiceEnabled
+l2/composition-root/RootComposition.mutants.mjs:omit commit service from root Next (alternate)	l2/composition-root/RootComposition.alt.cfg	ServiceEnabled
+l2/composition-root/RootComposition.mutants.mjs:omit completion from root Next	l2/composition-root/RootComposition.cfg	ServiceEnabled
+l2/composition-root/RootComposition.mutants.mjs:omit completion from root Next (alternate)	l2/composition-root/RootComposition.alt.cfg	ServiceEnabled
+l2/composition-root/RootComposition.mutants.mjs:omit paint from root Next	l2/composition-root/RootComposition.cfg	ServiceEnabled
+l2/composition-root/RootComposition.mutants.mjs:omit paint from root Next (alternate)	l2/composition-root/RootComposition.alt.cfg	ServiceEnabled
 l2/composition-root/RootComposition.mutants.mjs:omit paint service fairness	l2/composition-root/RootComposition.cfg	PaintCatchesUp
 l2/composition-root/RootComposition.mutants.mjs:omit paint service fairness (alternate)	l2/composition-root/RootComposition.alt.cfg	PaintCatchesUp
 l2/composition-root/RootComposition.mutants.mjs:omit required layout cleanup on publication	l2/composition-root/RootComposition.cfg	EffectLog
 l2/composition-root/RootComposition.mutants.mjs:omit required layout cleanup on publication (alternate)	l2/composition-root/RootComposition.alt.cfg	EffectLog
+l2/composition-root/RootComposition.mutants.mjs:omit shorter cuts from root Next	l2/composition-root/RootComposition.cfg	ServiceEnabled
+l2/composition-root/RootComposition.mutants.mjs:omit shorter cuts from root Next (alternate)	l2/composition-root/RootComposition.alt.cfg	ServiceEnabled
+l2/composition-root/RootComposition.mutants.mjs:omit yield from root Next	l2/composition-root/RootComposition.cfg	ServiceEnabled
+l2/composition-root/RootComposition.mutants.mjs:omit yield from root Next (alternate)	l2/composition-root/RootComposition.alt.cfg	ServiceEnabled
 l2/composition-root/RootComposition.mutants.mjs:paint the discarded proposal	l2/composition-root/RootComposition.cfg	PublicationOwners
 l2/composition-root/RootComposition.mutants.mjs:paint the discarded proposal (alternate)	l2/composition-root/RootComposition.alt.cfg	PublicationOwners
 l2/composition-root/RootComposition.mutants.mjs:project the previous screen as the next RenderCommit ticket	l2/composition-root/RootComposition.cfg	SharedCycle
@@ -222,6 +256,11 @@ l2/composition-root/RootComposition.mutants.mjs:recapture a later cut at finish 
 l2/composition-root/RootComposition.mutants.mjs:recapture a later cut at finish under the same IDs (alternate)	l2/composition-root/RootComposition.alt.cfg	FrozenProposal
 l2/composition-root/RootComposition.mutants.mjs:retire an unpublished name on discard	l2/composition-root/RootComposition.cfg	DiscardIsPrivate
 l2/composition-root/RootComposition.mutants.mjs:retire an unpublished name on discard (alternate)	l2/composition-root/RootComposition.alt.cfg	DiscardIsPrivate
+l2/composition-store/store-composition.mutants.mjs:StoreCut omits bounded writes	l2/composition-store/StoreCut.cfg	StoreCutEnabled
+l2/composition-store/store-composition.mutants.mjs:StoreCut omits paint turns	l2/composition-store/StoreCut.cfg	StoreCutEnabled
+l2/composition-store/store-composition.mutants.mjs:StoreCut omits review service	l2/composition-store/StoreCut.cfg	StoreCutEnabled
+l2/composition-store/store-composition.mutants.mjs:StoreReplay omits setup service	l2/composition-store/StoreReplay.cfg	StoreReplayEnabled
+l2/composition-store/store-composition.mutants.mjs:StoreReplay omits the gap write	l2/composition-store/StoreReplay.cfg	StoreReplayEnabled
 l2/composition-store/store-composition.mutants.mjs:drop-changed-refresh	l2/composition-store/StoreReplay.cfg	RefreshHandoff
 l2/composition-store/store-composition.mutants.mjs:ignore-changed-review	l2/composition-store/StoreCut.cfg	SampledAndReviewed
 l2/composition-store/store-composition.mutants.mjs:keep-replaced-listener	l2/composition-store/StoreReplay.alt.cfg	ListenerOwnership
@@ -257,6 +296,10 @@ l2/projection-kernel/first-publication.mutants.mjs:consume the queue without a s
 l2/projection-kernel/first-publication.mutants.mjs:exclude the only submitted class	l2/projection-kernel/FirstPublication.alt.cfg	PublishedQueue
 l2/projection-kernel/first-publication.mutants.mjs:omit commit preparation	l2/projection-kernel/FirstPublication.cfg	CanFinish
 l2/projection-kernel/first-publication.mutants.mjs:settle before hydration reuse	l2/projection-kernel/FirstPublication.alt.cfg	CanFinish
+l2/projection-kernel/projection-kernel.mutants.mjs:ProjectionKernel drops the second writer token	l2/projection-kernel/ProjectionKernel.cfg	ProjectionKernelEnabled
+l2/projection-kernel/projection-kernel.mutants.mjs:ProjectionKernel omits closing publication	l2/projection-kernel/ProjectionKernel.cfg	ProjectionKernelEnabled
+l2/projection-kernel/projection-kernel.mutants.mjs:ProjectionKernel omits private turns	l2/projection-kernel/ProjectionKernel.cfg	ProjectionKernelEnabled
+l2/projection-kernel/projection-kernel.mutants.mjs:ProjectionKernel omits staging	l2/projection-kernel/ProjectionKernel.cfg	ProjectionKernelEnabled
 l2/projection-kernel/projection-kernel.mutants.mjs:attach an old receipt	l2/projection-kernel/ProjectionKernel.cfg	CohortTicket
 l2/projection-kernel/projection-kernel.mutants.mjs:consume another private input	l2/projection-kernel/ProjectionKernel.cfg	PrivateFrame
 l2/projection-kernel/projection-kernel.mutants.mjs:expose a prefix of the publication	l2/projection-kernel/ProjectionKernel.alt.cfg	AtomicDelivery
@@ -273,3 +316,23 @@ l2/reconciler/error-boundaries-reconciler.mutants.mjs:error boundary skips eligi
 l2/reconciler/error-boundaries-reconciler.mutants.mjs:fault replacement skips retiring replaced subtree token	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	ReplacementRetiresFailedSubtree
 l2/reconciler/error-boundaries-reconciler.mutants.mjs:same-key reset clears latched fallback without fresh key at depth 3	l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg	ErrorBoundaryContractAgrees
 l2/reconciler/error-boundaries-reconciler.mutants.mjs:throwing fallback boundary recaptures itself instead of escaping outward	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	ErrorBoundaryContractAgrees
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition-block-begin-1	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition-block-begin-2	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition-block-host-1	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition-block-host-2	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition-block-request-1	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition-block-request-2	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition-block-root-1	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition-block-root-2	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition-omit-retry-success	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition-reach-publication-2	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition.alt-block-begin-1	l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition.alt-block-begin-2	l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition.alt-block-host-1	l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition.alt-block-host-2	l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition.alt-block-request-1	l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition.alt-block-request-2	l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition.alt-block-root-1	l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition.alt-block-root-2	l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition.alt-omit-retry-success	l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg	PublicationEnabled
+publication.mutants.mjs:ErrorBoundariesReconcilerComposition.alt-reach-publication-2	l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg	PublicationEnabled

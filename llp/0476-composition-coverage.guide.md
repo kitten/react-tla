@@ -75,8 +75,9 @@ and public exports. It checks the assignment, local property references,
 primary and alternate profiles and recorded state counts. It executes
 the composition models and their mutation controls afresh. Every joint
 row must match its own property set in the register. The [control inventory](composition/controls.tsv)
-binds each of the 274 required mutations to its identity, configuration
-and violated property, including seven for the reused caller and thirteen for the projection and publication checks. The runner
+binds each required mutation to its identity, configuration and violated
+property. It includes the reused callers, projection checks and
+publication controls for the selected profiles. The runner
 checks the violation before reporting the control as passed. The full
 suite additionally exercises the witness tests.
 
