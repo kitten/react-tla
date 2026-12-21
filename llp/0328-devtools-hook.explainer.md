@@ -569,9 +569,10 @@ post-commit callback (`ReactFiberWorkLoop.js:4874`). The attached root
 ## Verification and completion
 
 With the [pinned React build](0485-reading-evidence.guide.md#build-provenance),
-the source suite `pnpm check devtools` runs three model profiles and four model controls
-before replay. The [DevTools evidence archive](../conformance/devtools-bound-evidence.ndjson)
-records the three model passes with Everystate 0.4.7.
+the source suite `pnpm check devtools` runs three hook profiles and
+24 hook controls, plus the [debug labels](0400-debug-values.explainer.md#b3)
+profile and 13 controls before replay. The [DevTools evidence archive](../conformance/devtools-bound-evidence.ndjson)
+records the three hook passes under R-159 and the label pass under R-200.
 
 | Profile | Bound and distinct states | Reachable cases |
 | --- | --- | --- |
@@ -580,7 +581,7 @@ records the three model passes with Everystate 0.4.7.
 | `DevToolsHookCaller.cfg` | Zero exploration budget, one renderer ID, token `a`, three states | Initial, registered and mounted states witness both enabled checks and the final dispatch membership test. |
 | `DevToolsHookTrace.trace.cfg` | Zero exploration budget, two renderer IDs, two words per build/host pair | The original word has 16 rows and seven distinct payload tokens. The priority word has 15 rows and five distinct payload tokens. The trace reaches both attached and unattached notification paths, including a post-commit after removal. |
 
-The expected model counterexamples are clearing the unsupported flag
+The expected model counterexamples include clearing the unsupported flag
 on successful attachment (primary, B1), retaining a removed root
 (primary, B2), forwarding pre-update membership (alternate, B3), and
 requiring positive exploration budget in the caller (caller, B4).
@@ -659,12 +660,12 @@ The checkout suite is `pnpm check devtools-fusebox`.
 Three B15 observations under R-129 reject five controls changing
 the selected tab, renderer, label, shutdown count or late delivery.
 
-The checkout suite is `pnpm check devtools-shell`.
 For B16–B18 the paired observations must have exactly two entries.
 Controls truncate and extend the shell removal counts, launcher retry
 counts, socket operations and socket event histories. Each change must
 violate the corresponding named invariant, including a missing entry.
 
+The checkout suite is `pnpm check devtools-shell`.
 The two B16 selections under R-129 reject reversed setup, stale
 selection, retained elements, duplicate shutdown and a leaked
 frontend listener.
