@@ -176,6 +176,9 @@ discard. No conformance exception is needed here.
 
 ## Verification and completion
 
+Replay starts at position 1. Each projected cycle step advances the
+position once, including the final observation before acceptance.
+
 1. Run the existing RenderPhaseRefinement, CommitPhaseRefinement and
    EffectsRefinement configs without changing the leaves.
 2. Discharge render's guarantee first. Initially the offer is empty. Only

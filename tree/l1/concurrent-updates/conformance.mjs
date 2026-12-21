@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { check } from '../../../src/models/engine/model-check.mjs';
@@ -166,6 +167,7 @@ export async function gradeConcurrentUpdates(variant, target = {}) {
         loadModule: (name) => name === 'UpdateObservation' ? observation : modules[name] });
       assert(result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted',
         `trace did not reach its endpoint (${result.failure?.message ?? result.violation?.name ?? result.status})`);
+      checkTraceCursor(result, { rows: steps.length, cursor: 'position' });
       return { ...base, status: 'PASS', observed: windows };
     } catch (error) {
       return { ...base, status: 'FAIL', finding: error.message };

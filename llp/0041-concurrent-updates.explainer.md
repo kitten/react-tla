@@ -166,6 +166,9 @@ window and why it is separate from the WIP clear-to-bubble window.
 
 ## Verification and completion
 
+The accepted path starts at position 1 and visits each projected update
+step in order, ending one position past the last step.
+
 Use the configured L0 refinements, both L1 configs, the named mutants,
 and the strict conformance gate. The conformance scope is main at
 [the workspace pin](../react.sha) and React 19.3.1 with reconciler

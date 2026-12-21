@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { check } from '../../../src/models/engine/model-check.mjs';
@@ -105,15 +106,17 @@ export async function gradeEffectsRefs(variant, target = {}) {
         if (log.length === 1) assert.deepEqual(fixture.steps[i], fixture.steps[i - 1],
           'only an unchanged request may omit host publication');
       }
-      const steps = observed.flatMap(({ log }, i) => project(fixture.steps[i], log));
+      const projected = observed.flatMap(({ log }, i) => project(fixture.steps[i], log));
+      const steps = [{ ...projected[0], op: 'place' }, ...projected];
       const input = '---- MODULE RefObservation ----\nSteps == ' +
-        tla([{ ...steps[0], op: 'place' }, ...steps]) + '\n====\n';
+        tla(steps) + '\n====\n';
       const result = await check({
         source: model, config, workers: 1,
         loadModule: name => name === 'RefObservation' ? input : dependencies[name],
       });
       assert.ok(result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted',
         'effects+refs trace did not reach its endpoint: ' + (result.failure?.message ?? result.status));
+      checkTraceCursor(result, { rows: steps.length });
       rows.push({ ...row, status: 'PASS', observed });
     } catch (error) {
       rows.push({ ...row, status: 'FAIL', finding: error.message, observed });

@@ -142,6 +142,9 @@ None added.
 
 ## Verification and completion
 
+The replay includes the initial placement before the projected callbacks.
+The cursor starts at 1 and advances once per placement or projected step.
+
 Run
 `react-tla check --only EffectsRefs --only EffectsRefs.alt`
 for both profiles and their mutants. Strict conformance stages

@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { check } from '../../../src/models/engine/model-check.mjs';
@@ -234,6 +235,7 @@ export async function gradeCycle(variant, target = {}) {
       });
       assert(result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted',
         `cycle trace did not reach its endpoint (${result.status}: ${result.failure?.message ?? result.violation?.name ?? 'disabled step'})`);
+      checkTraceCursor(result, { rows: steps.length, cursor: 'position' });
       results.push({ ...base, status: 'PASS', observed: windows, ...(phases ? { phases } : {}) });
     } catch (error) {
       let mismatch;
