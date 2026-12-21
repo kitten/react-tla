@@ -1,3 +1,4 @@
+import {watchWindowErrors} from '../../../kit/window-errors.mjs';
 import assert from 'node:assert/strict';
 import {setImmediate} from 'node:timers/promises';
 import {assertDOMStamps, domHostRequires, installHostDOM} from '../../../kit/host-replay.mjs';
@@ -15,6 +16,7 @@ if (source === 'release') {
   for (const pkg of ['react', 'react-dom']) assert.equal(load(pkg + '/package.json').version, '19.3.1');
 }
 const window = installHostDOM(published);
+const checkWindowErrors = watchWindowErrors(window);
 const {createElement: h, createRef, Component, useState} = load('react');
 const {DiscreteEventPriority, IdleEventPriority} = load('react-reconciler/constants');
 
@@ -150,6 +152,7 @@ try {
     return bad;
   }));
   checkObservations('l3/fb-client/FBClient', traces, {rejects});
+  checkWindowErrors();
   console.log(JSON.stringify({source, mode, traces, flushes, rejected: rejects.length}));
 } finally {
   window.close();

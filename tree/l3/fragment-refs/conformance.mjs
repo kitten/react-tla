@@ -1,3 +1,4 @@
+import {watchWindowErrors} from '../../../kit/window-errors.mjs';
 import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -37,6 +38,7 @@ NeverAccepted == pos < 13
 export async function observeFragmentListeners({source}) {
   const {JSDOM} = published('jsdom');
   const {window} = new JSDOM('<div id="app"></div>');
+  const checkWindowErrors = watchWindowErrors(window);
   const {document, Event} = window;
   Object.assign(globalThis, {window, document});
   const req = source === 'main' ? pinned : published;
@@ -72,6 +74,7 @@ export async function observeFragmentListeners({source}) {
   const counts = [added, deleted, retained, once, afterOnce];
   assert.ok(await accepts(counts, detached), `Fragment listener trace rejected: ${JSON.stringify(counts)}`);
   assert.equal(await accepts([added, deleted + 1, retained, once, afterOnce], detached), false);
+  checkWindowErrors();
   window.close();
   return [{added, deleted, retained, once, afterOnce, detached}];
 }

@@ -1,3 +1,4 @@
+import {watchWindowErrors} from '../../../kit/window-errors.mjs';
 import { releasePins as dependencies } from '../../../harness/release-pins.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,6 +12,7 @@ const main = source === 'main';
 const published = createRequire(new URL('harness/package.json', root));
 const { JSDOM } = published('jsdom');
 const { window } = new JSDOM('<!doctype html><div id="root"></div>');
+const checkWindowErrors = watchWindowErrors(window);
 Object.assign(globalThis, { window, document: window.document,
   matchMedia: query => ({ matches: query !== 'not all' }) });
 const container = document.getElementById('root');
@@ -350,6 +352,7 @@ switch (fixture) {
   }
   default: assert.fail(fixture);
 }
+checkWindowErrors();
 console.log(JSON.stringify({ steps, queries, snapshots, reads }));
 window.close();
 // React's cancelled and settled resource timers may outlive this in-process DOM.

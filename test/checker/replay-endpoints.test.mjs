@@ -22,6 +22,13 @@ function alterReplay(file, before, after, entry) {
 }
 
 const variant = "{source:'release', mode:'development', hostMode:'mutation'}";
+test('a Fragment listener failure after the final count invalidates the replay', () => {
+  const run = alterReplay('l3/fragment-refs/conformance', 'calls++;', 'calls++; throw Error("after delivery");',
+    'await observeFragmentListeners(' + variant + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Error: after delivery');
+});
+
 test.each([
   ['l1/class-lifecycle', 'observeLifecycle'],
   ['l1/effect-event', 'observeEffectEvent'],

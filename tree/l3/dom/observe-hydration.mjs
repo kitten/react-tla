@@ -1,3 +1,4 @@
+import {watchWindowErrors} from '../../../kit/window-errors.mjs';
 import { releasePins as dependencies } from '../../../harness/release-pins.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,6 +25,7 @@ assert.ok(Object.hasOwn(markup, fixture));
 const { window } = new JSDOM(fixture === 'document' ? markup.document :
   '<!doctype html><div id="app">' + markup[fixture] + '</div>');
 const doc = window.document;
+const checkWindowErrors = watchWindowErrors(window);
 const container = fixture === 'document' ? doc : doc.getElementById('app');
 Object.assign(globalThis, { window, document: doc });
 const require = main ? createRequire(new URL('.react/source/build/node_modules/react/package.json', root)) : published;
@@ -195,7 +197,9 @@ if (fixture === 'document')
 if (fixture === 'root' || fixture === 'text') assert.match(container.textContent,/^client/);
 if (fixture === 'boundary') assert.equal(container.textContent,'clientkeep');
 snapshot('settled');
-console.log(JSON.stringify({initial, calls: main ? calls : [], snapshots}));
+const observation = JSON.stringify({initial, calls: main ? calls : [], snapshots});
 delete globalThis.__rtlaObserveDOMHydration;
 renderer.unmount();
+checkWindowErrors();
+console.log(observation);
 window.close();
