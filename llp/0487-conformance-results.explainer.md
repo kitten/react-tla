@@ -46,7 +46,11 @@ contain a gesture update. Merely using the gesture host does not qualify.
 Without that entry, a gesture observation cannot pass, including when
 grading saved results. A skip retains only the check identity, status,
 capability and reason. It cannot carry a finding or observed values,
-or consume an allow-list entry. A full run reports malformed
+or consume an allow-list entry. Each complete report must contain one
+root-schedule check per registered fixture and one generated check per
+selected build, mode and host. This includes ordinary inputs on the
+gesture host and applies even when no saved report is compared.
+A full run reports malformed
 fixture exception IDs even if no check used them.
 
 A fixture exception ID names the leaf, fixture, build source, build mode,

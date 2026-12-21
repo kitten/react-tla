@@ -1,3 +1,4 @@
+import { fixtures, claimedOrdinaryFixtures } from '../../tree/l0/root-schedule/drive.mjs';
 import { missingGesture, permitsSkip } from '../replay/capabilities.mjs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -98,6 +99,23 @@ function checkInventory(checks, { reports, variants, complete }, expected) {
   }
 }
 
+function scheduleInventoryErrors(checks, active) {
+  const ids = [...fixtures, ...claimedOrdinaryFixtures].map(fixture => fixture.id);
+  ids.push('generated');
+  if (new Set(ids).size !== ids.length) throw new Error('Duplicate root-schedule fixture');
+  const missing = new Set();
+  for (const variant of active) {
+    for (const id of ids) missing.add(`root-schedule/${id}/${variant}`);
+  }
+  const errors = [];
+  for (const row of checks) {
+    if (!row.id.startsWith('root-schedule/')) continue;
+    if (!missing.delete(row.id) || !row.id.endsWith('/' + variantKey(row)) || row.level !== 'MUST' ||
+        !['PASS', 'FAIL', 'SKIP'].includes(row.status)) errors.push('invalid/' + row.id);
+  }
+  return errors.concat([...missing].map(id => 'missing/' + id));
+}
+
 export async function evaluateGate(checks, options, expected) {
   if (arguments.length >= 3) checkInventory(checks, options, expected);
   const path = 'conformance/allowed.public.json';
@@ -182,6 +200,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
   }
 
   const unexpected = [...malformed];
+  if (complete && active && reports) unexpected.push(...scheduleInventoryErrors(checks, active));
   const unused = [];
   const allowedFailIndices = new Set();
   const unexpectedFailIndices = new Set();

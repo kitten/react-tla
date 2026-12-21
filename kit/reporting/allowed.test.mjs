@@ -423,3 +423,23 @@ test('a release gesture without its entry cannot become a saved pass or conceal 
     expect(await assess(row, false)).toEqual([skipped.id]);
   }
 });
+
+test('complete grading accounts for every root schedule fixture even without drift comparison', async () => {
+  const file = new URL('../../conformance/reports/black-box-19.3.1-development.json', import.meta.url);
+  const { build, grading, checks } = JSON.parse(readFileSync(file));
+  const rows = checks.filter(r => r.hostMode === 'mutation' && r.id.startsWith('root-schedule/'));
+  const index = rows.findIndex(r => r.status === 'SKIP');
+  const selected = rows[index];
+  const { source, mode, hostMode } = selected;
+  const assess = async (checks, complete = true) => {
+    const reports = [{ build, grading, checks }];
+    return (await evaluateGate(checks, { reports, variants: [{ source, mode, hostMode }], complete })).unexpected;
+  };
+  expect(await assess(rows)).toEqual([]);
+  const without = rows.filter(r => r !== selected);
+  expect(await assess(without)).toEqual(['missing/' + selected.id]);
+  expect(await assess(without, false)).toEqual([]);
+  expect(await assess([...without, rows[0]])).toEqual(['invalid/' + rows[0].id, 'missing/' + selected.id]);
+  expect(await assess([...without, { ...selected, status: 'PASS', source: 'main' }])).toEqual(['invalid/' + selected.id]);
+  expect(await assess(rows.slice(1))).toEqual(['missing/' + rows[0].id]);
+});
