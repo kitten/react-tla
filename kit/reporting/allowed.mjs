@@ -73,8 +73,31 @@ function repeatedWitness(row, witness) {
 // A direct allowance query can supply only the scoped word, position and
 // ruling. If it offers R-158 observations, check the entire witness.
 function directQueueEvidence(row) {
-  const { bound: limit, counterexamples, runs, matched, mismatches, differential, observedCalculations } = row;
-  if ([limit, runs, matched, mismatches, observedCalculations].some(value => value !== undefined && !count(value))) return false;
+  const { counterexamples, words, runs, matched, mismatches, differential, observedCalculations } = row;
+  if ([row.bound, words, runs, matched, mismatches, observedCalculations].some(value => value !== undefined && !count(value))) return false;
+  if (row.seed !== undefined && row.seed !== seed) return false;
+  if (words !== undefined && words < new Set(counterexamples.map(w => JSON.stringify(w.sequence))).size) return false;
+  // A scoped word query need not describe an exploration. Once supplied,
+  // the population identifies its bound even if the caller leaves it out.
+  const inferred = [bound, 5].find(depth => {
+    const coverage = queueCoverage(depth);
+    return words === coverage.words || runs === coverage.runs || differential?.compared === coverage.runs;
+  });
+  const limit = row.bound ?? inferred;
+  if (inferred !== undefined && limit !== inferred) return false;
+  if (limit === bound || limit === 5) {
+    const coverage = queueCoverage(limit);
+    if ((words !== undefined && words !== coverage.words) || (runs !== undefined && runs !== coverage.runs) ||
+        (differential !== undefined && differential?.compared !== coverage.runs)) return false;
+    if (limit === bound) {
+      if (row.samples !== undefined || (row.source === 'release' &&
+          observedCalculations !== undefined && observedCalculations !== releaseCalculations)) return false;
+    } else if (row.source === 'release' && (words !== undefined || runs !== undefined ||
+        observedCalculations !== undefined || differential !== undefined || row.samples !== undefined)) {
+      // The five-operation population also contains unallowlisted failures.
+      if (!scheduledObservations(row)) return false;
+    }
+  }
   if (limit !== undefined && counterexamples.some(w => !Array.isArray(w.sequence) || w.sequence.length > limit)) return false;
   const failures = mismatches ?? (runs !== undefined && matched !== undefined ? runs - matched : undefined);
   if (runs !== undefined && runs < counterexamples.length) return false;
@@ -89,8 +112,6 @@ function directQueueEvidence(row) {
       !count(differential.different) || (runs !== undefined && differential.compared !== runs) ||
       differential.different < counterexamples.filter(w => w.pinned !== undefined || w.ruling === 'R-158').length ||
       differential.different > differential.compared || (failures !== undefined && differential.different > failures))) return false;
-  if (row.source === 'release' && limit === bound && runs === queueCoverage(bound).runs &&
-      observedCalculations !== undefined && observedCalculations !== releaseCalculations) return false;
   for (const witness of counterexamples) {
     if (witness.ruling !== 'R-158') continue;
     if (failures === undefined && !['accepted', 'publications', 'pinned', 'finding', 'replays', 'observedCalculations']
@@ -119,6 +140,10 @@ function queueCalculations(row, build, complete) {
   const recorded = row.source === 'main' ? 1_259_416 : releaseCalculations;
   if (row.bound === bound && row.runs === queueCoverage(bound).runs) return row.observedCalculations === recorded;
   if (row.bound <= bound) return true;
+  return scheduledObservations(row);
+}
+
+function scheduledObservations(row) {
   const main = row.source === 'main';
   const samples = scheduledExamples.map(([key, pin, release, pinCalls, releaseCalls]) => ({
     key, accepted: true, publications: main ? pin : release, observedCalculations: main ? pinCalls : releaseCalls,

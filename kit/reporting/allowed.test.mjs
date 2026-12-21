@@ -102,6 +102,13 @@ test('direct queue allowances reject contradictions in supplied R-158 observatio
   const malformed = [
     row => { row.mismatches = 0; },
     row => { row.bound = 3; },
+    row => { row.words = 0; },
+    row => { row.words--; },
+    row => { row.seed++; },
+    row => { row.runs--; row.matched--; row.differential.compared--; },
+    row => { delete row.bound; row.words++; },
+    row => { delete row.bound; row.matched--; row.mismatches++; row.differential.different++; },
+    row => { row.samples = []; },
     row => { row.matched--; row.mismatches++; row.differential.different++; },
     row => { row.matched--; delete row.mismatches; },
     row => { row.matched = -1; },
@@ -123,6 +130,21 @@ test('direct queue allowances reject contradictions in supplied R-158 observatio
     return row;
   });
   expect((await evaluateGate(malformed)).unexpected).toEqual(malformed.map(r => r.id));
+});
+
+test('a direct five-operation comparison cannot substitute only the allowed four-operation differences', async () => {
+  const { checks } = JSON.parse(readFileSync(
+    new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url)));
+  const queue = checks.find(r => r.id.startsWith('update-queue/generated/'));
+  const { words, runs } = queueCoverage(5);
+  const row = { ...queue, bound: 5, words, runs, matched: runs - queue.mismatches,
+    differential: { ...queue.differential, compared: runs } };
+  const samples = scheduledExamples.map(([key, , publications, , observedCalculations]) =>
+    ({ key, accepted: true, publications, observedCalculations }));
+  for (const change of [{}, { observedCalculations: 8_804_705 }, { samples, observedCalculations: 8_804_705 },
+    { bound: undefined, samples, observedCalculations: 8_804_705 }]) {
+    expect((await evaluateGate([{ ...row, ...change }])).unexpected).toEqual([row.id]);
+  }
 });
 
 test('only a declared, actually absent source capability permits a skip', async () => {

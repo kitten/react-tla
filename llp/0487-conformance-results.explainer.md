@@ -169,6 +169,12 @@ Apply the [maximum-length rule](0010-update-queue.explainer.md#b5)
 even without an inventory. At bound four, 382 length-four witnesses
 cannot account for 383 mismatches. Check supplied differential counts
 and the recorded calculation count for a full release matrix as well.
+For a direct query, check any supplied seed, word and run totals
+against the declared population. An exact four- or five-operation
+population also identifies its bound when the field is absent.
+The scheduled release comparison requires its measured calculations,
+sample histories and longer failures. The four-operation witnesses
+alone cannot earn an allowance for that comparison.
 
 A fixture exception ID names the leaf, fixture, build source, build mode,
 and host mode. Even without a report plan, check the generated row's
