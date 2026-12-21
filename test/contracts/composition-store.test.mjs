@@ -69,17 +69,38 @@ const controls = [
 test.each(controls)('$name exposes $property', control => {
   const { result, section } = checkAltered(control.folder, control);
   expect(mutantVerdict(result, control.property, section).pass, result.output).toBe(true);
-  expect(stateCounts(result.output).distinct).toBeGreaterThan(1);
+  if (['replay-skip-mount-publication', 'cut-stop-after-submit'].includes(control.name)) {
+    expect(result.output).toContain(`Invariant ${control.property} is violated by the initial state:`);
+  } else {
+    expect(stateCounts(result.output).distinct).toBeGreaterThan(1);
+  }
 });
 
 const stillCoherent = [
   ['offer-singleton-to-root', 'BatchOnMutation'],
   ['offer-three-to-root', 'BatchOnMutation'],
   ['trust-review-at-seal', 'BatchOnMutation'],
-  ['replay-stale-coherent-pair', 'ReplayPublications'],
 ];
 
 test.each(stillCoherent)('%s still satisfies %s', (name, property) => {
   const { result } = checkAltered(store, storeMutants.find(control => control.name === name), property);
   expect(modelVerdict(result).pass, result.output).toBe(true);
+});
+
+test('a coherent stale replay passes the public batch rule but fails the sampled publication rule', () => {
+  const control = storeMutants.find(c => c.name === 'replay-stale-coherent-pair');
+  const { result, section } = checkAltered(store, control, 'ReplayPublications');
+  expect(mutantVerdict(result, 'ReplayPublications', section).pass, result.output).toBe(true);
+
+  const source = read(join(store, control.file)).replace(control.find, () => control.replace);
+  const weak = withScratch('store-coherence-', cwd => {
+    const tla = join(cwd, control.file);
+    const cfg = join(cwd, 'Coherence.cfg');
+    const { rest } = readConfig(read(join(store, control.config ?? 'StoreReplay.cfg')));
+    writeFileSync(tla, source.replace(/^=+$/m,
+      "CoherenceOnly == [][O!Publish(batch') \\/ UNCHANGED batch]_vars\n$&"));
+    writeFileSync(cfg, [...rest, 'PROPERTY CoherenceOnly', ''].join('\n'));
+    return check(tla, cfg, cwd);
+  });
+  expect(modelVerdict(weak).pass, weak.output).toBe(true);
 });

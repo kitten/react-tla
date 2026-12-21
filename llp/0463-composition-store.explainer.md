@@ -458,8 +458,11 @@ publication. R-397 continues to rule on acceptance by literal R.
 
 The focused test ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/composition-store.test.mjs`) checks both
 configurations of each model, including the existing hydration witness.
-It checks 22 negative controls and confirms that the two wrong-width
-root offers and the two stale pairs still satisfy O. The registered
+It checks 30 negative controls. Suppressing submission service or the
+mount publication fails at the initial state. The two wrong-width root
+offers and both stale pairs still satisfy O. For the replay pair the test
+isolates the direct O rule and separately confirms that the stronger
+sampled publication rule rejects the same stale values. The registered
 model runner additionally checks the existing hydration model's other
 two mutants when selecting its profiles.
 
