@@ -11,10 +11,13 @@ Records == RenderProfile \in {"one-record", "adjacent-records", "record-text"}
 Long == RenderProfile \in {"long-one", "long-distinct", "long-equal"}
 ASSUME Records \/ Long \/ RenderProfile \in ({"zero", "mixed", "hint"} \cup ReturnProfiles \cup RecordReturnProfiles)
 
-R == INSTANCE FlightIteratorCallbacks WITH Focus <- 1,
+\* Only record yields use this instance. Return profiles require a terminal focus.
+R == INSTANCE FlightIteratorCallbacks WITH
+  Profile <- IF Records THEN RenderProfile ELSE "mixed", Focus <- 1,
   front <- 0, issued <- 0, eof <- FALSE, phase <- "absent",
   regs <- <<>>, waiting <- <<>>, calls <- <<>>, grants <- <<>>,
   native <- "idle", jobEOF <- FALSE
+ASSUME R!ValidFocus
 
 H == INSTANCE FlightHintDemand WITH NReg <- 4, EmptyRows <- {3},
   NHint <- 1, RLen <- 2, HLen <- 1, Want <- 3, Fault <- "none",

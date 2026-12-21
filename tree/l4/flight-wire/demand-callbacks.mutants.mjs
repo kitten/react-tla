@@ -1,6 +1,6 @@
 export default [
   ['demand-callbacks-drop-app-fill', '', 'JointDelivery',
-    'THEN A!Fill',
+    'THEN A(i)!Fill',
     "THEN front' = front + 1 /\\ UNCHANGED <<phase, regs, waiting, calls, grants, native, jobEOF>>"],
   ['demand-callbacks-complete-calls-before-eof', '.alt', 'CaptureAndReads',
     'IF eof THEN TRUE ELSE rows = 2 /\\ issued < cut',

@@ -111,8 +111,11 @@ submission, and joint callback and primary completion.
 [FlightDemandCallbacks](../tree/l4/flight-wire/FlightDemandCallbacks.tla)
 uses the existing callback and renderer modules. It shares call,
 dispatch and EOF steps and checks that both modules select the same
-write boundary. `JointDelivery` checks the selected ordinal's writer and pending state
-across the two modules. `CaptureAndReads` checks the full capture and
+write boundary. The renderer chooses one slot at initialization and
+keeps it fixed. Each callback step binds that ordinal as the focus of
+a parameterized instance. `JointDelivery` checks the focus domain,
+writer and pending state across the two modules.
+`CaptureAndReads` checks the full capture and
 primary reads, with the shorter root cuts preserving their call count
 until EOF and submitting afterward. `StableCapture` preserves the
 submission once made. `ExcludeJointCompletionWitness` uses a cut of

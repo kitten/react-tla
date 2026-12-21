@@ -9,7 +9,9 @@ VARIABLES pair, slot, frame, rows, eof, issued, cells, submission,
           cut, front, phase, regs, waiting, calls, grants, native, jobEOF
 
 D == INSTANCE FlightDemandRender
-A == INSTANCE FlightIteratorCallbacks WITH Focus <- slot
+\* Focus occurs in a constant-level assumption. Bind the selected ordinal
+\* inside each step. The renderer preserves slot throughout the behavior.
+A(i) == INSTANCE FlightIteratorCallbacks WITH Focus <- i
 
 app == <<front, phase, regs, waiting, calls, grants, native, jobEOF>>
 render == <<pair, slot, frame, rows, eof, issued, cells, submission,
@@ -17,30 +19,30 @@ render == <<pair, slot, frame, rows, eof, issued, cells, submission,
 vars == <<render, app, cut>>
 
 Init ==
-  /\ D!Init /\ A!Init
+  /\ D!Init /\ (\E i \in {slot} : A(i)!Init)
   /\ cut \in {0, D!Want - 1, D!Want}
 
 Request ==
   /\ IF eof THEN TRUE ELSE rows = 2 /\ issued < cut
-  /\ D!Request /\ A!Issue
+  /\ D!Request /\ (\E i \in {slot} : A(i)!Issue)
 
 Slice ==
   /\ rows # 2 \/ (issued = cut /\ (cut # D!Want \/ D!Submitted))
   /\ D!Slice /\ rows' = rows + 1
-  /\ IF rows >= 2 THEN A!Fill
-     ELSE IF rows' = 2 THEN A!Root ELSE UNCHANGED app
+  /\ \E i \in {slot} : IF rows >= 2 THEN A(i)!Fill
+                       ELSE IF rows' = 2 THEN A(i)!Root ELSE UNCHANGED app
 
-End == D!EOF /\ A!End
+End == D!EOF /\ (\E i \in {slot} : A(i)!End)
 Submit ==
   /\ (cut = D!Want \/ eof)
   /\ D!Submit /\ UNCHANGED app
 
-First == A!First /\ UNCHANGED render
-Marker == A!Marker /\ UNCHANGED render
-Second == A!Second /\ UNCHANGED render
-Subscribe == A!Subscribe /\ UNCHANGED render
-Assimilate == A!Assimilate /\ UNCHANGED render
-AppReaction == A!Reaction /\ UNCHANGED render
+First == (\E i \in {slot} : A(i)!First) /\ UNCHANGED render
+Marker == (\E i \in {slot} : A(i)!Marker) /\ UNCHANGED render
+Second == (\E i \in {slot} : A(i)!Second) /\ UNCHANGED render
+Subscribe == (\E i \in {slot} : A(i)!Subscribe) /\ UNCHANGED render
+Assimilate == (\E i \in {slot} : A(i)!Assimilate) /\ UNCHANGED render
+AppReaction == (\E i \in {slot} : A(i)!Reaction) /\ UNCHANGED render
 
 Register == D!Register /\ UNCHANGED app
 ReactReaction == D!Reaction /\ UNCHANGED app
@@ -60,9 +62,12 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0289#b1
 JointDelivery ==
-  /\ A!Delivery /\ A!Order /\ D!RegistrationTransfer
+  /\ D!RegistrationTransfer
+  /\ \A i \in {slot} :
+       /\ A(i)!ValidFocus
+       /\ A(i)!Delivery /\ A(i)!Order
+       /\ A(i)!WriteAt + 2 = D!Writer(i)
   /\ front = (IF rows < 2 THEN -1 ELSE rows - 2)
-  /\ A!WriteAt + 2 = D!Writer(slot)
   /\ (phase = "pending") = (issued >= slot /\ cells[slot] = D!Pending)
   /\ grants # <<>> => cells[slot] = D!Due(slot)
 
@@ -75,13 +80,14 @@ CaptureAndReads ==
 \* @ref LLP 0289#b2
 StableCapture == [][D!Submitted => UNCHANGED submission]_vars
 
+\* Ids and OwedCallbacks observe only calls and native, independently of Focus.
 \* @ref LLP 0289#b2
-JointCompletion == A!OwedCallbacks /\ D!OwedCommit
+JointCompletion == A(1)!OwedCallbacks /\ D!OwedCommit
 
 WitnessCut == -1
 
 \* @ref LLP 0289#b2
 ExcludeJointCompletionWitness ==
   ~(cut = WitnessCut /\ eof /\ issued = D!Want /\ host # <<>>
-    /\ native = "done" /\ A!Ids = {0, 1, 2, 3, 5, 6})
+    /\ native = "done" /\ A(1)!Ids = {0, 1, 2, 3, 5, 6})
 ====

@@ -68,7 +68,8 @@ WriteAt == IF BlobWord THEN BlobWriteAt
            ELSE IF RecordYieldWord THEN RecordAt
            ELSE IF Focus < Terminal THEN Focus ELSE Terminal
 EndAt == IF BlobWord THEN Len(BlobRows) ELSE CloseAt
-ASSUME Focus \in 1..Want /\ (ReturnWord => Focus = Terminal)
+ValidFocus == Focus \in 1..Want /\ (ReturnWord => Focus = Terminal)
+ASSUME ValidFocus
 
 VARIABLES front, issued, eof, phase, regs, waiting, calls, grants, native, jobEOF
 vars == <<front, issued, eof, phase, regs, waiting, calls, grants, native, jobEOF>>
