@@ -47,8 +47,8 @@ const bridges = [
     name: 'RootScheduleWorkLoopComposition',
     tla: 'l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla',
     cfgs: [
-      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.cfg', 2378, 1894],
-      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.alt.cfg', 5156, 3000],
+      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.cfg', 2293, 1857],
+      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.alt.cfg', 4935, 2939],
     ],
     imports: [
       'RootScheduleContract',

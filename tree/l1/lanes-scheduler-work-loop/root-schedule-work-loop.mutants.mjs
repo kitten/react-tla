@@ -1,4 +1,10 @@
 export default [
+  {
+    name: 'expired transition callback yields at its deadline',
+    file: 'RootScheduleWorkLoopComposition.tla', property: 'PublicationEnabled',
+    find: '  /\\ now < task[RootTask].expiration',
+    replace: '  /\\ now <= task[RootTask].expiration',
+  },
   ...[
     ['default preempts a yielded transition', 'IF Ordinary \\in pending THEN Ordinary ELSE CallbackClass'],
     ['transition outruns continuous work', 'IF Continuous \\in pending /\\ Transition \\in pending THEN Transition ELSE CallbackClass'],

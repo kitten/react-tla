@@ -125,6 +125,7 @@ YieldCallback ==
   /\ callback = Root /\ task[RootTask].place = "running" /\ phase = "settled"
   /\ ~schedule[Root].ordinary /\ schedule[Root].lane = "concurrent"
   /\ ~yielded
+  /\ now < task[RootTask].expiration
   /\ RS!FinishCallback(Root, "same")
   /\ S!Continue
   /\ yielded' = TRUE
@@ -179,7 +180,8 @@ SyncPreemptsInFlightYield ==
 \* @ref LLP 0013#b9
 PublicationEnabled ==
   /\ (callback = Root /\ ~schedule[Root].ordinary /\ schedule[Root].lane = "concurrent" /\ ~yielded =>
-       ENABLED (YieldCallback /\ Next /\ yielded' /\ task'[RootTask].place = "ready"))
+       ((now < task[RootTask].expiration) <=>
+         ENABLED (YieldCallback /\ Next /\ yielded' /\ task'[RootTask].place = "ready")))
   /\ (phase = "settled" /\ microtasks = 0 /\ callback = "none" /\ ~slicing /\ schedule[Root].node # 0 =>
        IF task[RootTask].place = "free" THEN ENABLED (InstallTask /\ Next /\ task'[RootTask].place = "ready" /\ installedNode' = schedule[Root].node) ELSE ENABLED (BeginCallback /\ Next /\ callback' = Root /\ task'[RootTask].place = "running"))
   /\ (Len(submitted) < MaxOffers /\ phase = "settled" /\ callback = "none" /\ ~slicing =>

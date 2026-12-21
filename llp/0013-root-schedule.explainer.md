@@ -331,16 +331,24 @@ suspended-commit state in `LaneSelection`, `ConcurrentUpdatesContract`,
 ordering (`LanesSchedulerWorkLoop` and `ReconcilerContract` are single-root).
 
 Checked profiles:
-- `RootScheduleWorkLoopComposition.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = FALSE`): 2,378 generated, 1,894 distinct states.
-- `RootScheduleWorkLoopComposition.alt.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = TRUE`): 5,156 generated, 3,000 distinct states.
+- `RootScheduleWorkLoopComposition.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = FALSE`): 2,293 generated, 1,857 distinct states.
+- `RootScheduleWorkLoopComposition.alt.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = TRUE`): 4,935 generated, 2,939 distinct states.
 
 TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#SyncPreemptsBeforeCallback
 
 Each allowed lane and transition claim can submit an update while the
 root is available and below its offer limit. A scheduled node with no
 pending microtask can install its task or begin its callback. The driver
-also permits a running concurrent callback to yield once when no
-ordinary work is pending.
+permits a running concurrent callback to yield once before its task
+expires when no ordinary work is pending. At the deadline the root
+must render synchronously in this profile. The Scheduler still accepts
+continuations from other clients. The root passes the timeout to
+`performWorkOnRoot` as `forceSync`, which disables time slicing here.
+The separate lane progress proof in @ref LLP 0046#b2 deliberately
+omits this route to completion so it cannot rely on a task timeout.
+`Source packages/shared/ReactFeatureFlags.js:35@bd1b10d8245d`
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:559@bd1b10d8245d`
+`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1141@bd1b10d8245d`
 
 A running callback can commit, a ready microtask can run and publish
 when a flush is due, and layout can settle. The check establishes
