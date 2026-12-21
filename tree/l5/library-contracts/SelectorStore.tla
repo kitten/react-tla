@@ -38,9 +38,20 @@ Next ==
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0329#b1
-FreshSelection == screen = Select(publishedSource)
+FreshSelection ==
+  /\ screen = Select(publishedSource)
+  /\ screen[1] + 2 * screen[2] = publishedSource
+  /\ (left > 0 /\ owed # {} =>
+       ENABLED (Present(Select(source)) /\ Next /\ screen' = Select(source) /\
+                publishedSource' = source /\ owed' = {} /\ left' = left - 1))
 
 \* @ref LLP 0329#b2
 ChangedReadersOwed ==
-  \A reader \in Readers: screen[reader] # Select(source)[reader] => reader \in owed
+  /\ \A reader \in Readers: screen[reader] # Select(source)[reader] => reader \in owed
+  /\ (left > 0 =>
+       \A value \in Values :
+         LET due == owed \cup {r \in Readers : screen[r] # Select(value)[r]}
+         IN /\ ENABLED (Write(value) /\ Next /\ source' = value /\ owed' = due /\
+                        UNCHANGED <<screen, publishedSource>> /\ left' = left - 1)
+            /\ ~ENABLED (Write(value) /\ owed' # due))
 ====

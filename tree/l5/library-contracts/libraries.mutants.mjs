@@ -5,6 +5,22 @@ function bothProfiles(fault) {
 }
 
 export default [
+  { name: 'selector driver skips a two-reader write',
+    file: store, property: 'ChangedReadersOwed',
+    find: 'value \\in Values: Write(value)', replace: 'value \\in Values \\ {3}: Write(value)' },
+  { name: 'selector driver cannot present either reader',
+    file: store, config: 'SelectorStore.alt.cfg', property: 'FreshSelection',
+    find: 'a, b \\in Bits: Present(<<a,b>>)', replace: 'a, b \\in Bits: FALSE' },
+  { name: 'selector revert drops an earlier notification',
+    file: store, property: 'ChangedReadersOwed',
+    find: 'owed \\cup requests', replace: 'requests' },
+  { name: 'selector publication retains consumed requests',
+    file: store, property: 'FreshSelection',
+    find: "publishedSource' = source /\\ owed' = {}\n  /\\ UNCHANGED source",
+    replace: "publishedSource' = source /\\ owed' = owed\n  /\\ UNCHANGED source" },
+  { name: 'both readers project the low bit',
+    file: store, property: 'FreshSelection',
+    find: '(value \\div 2) % 2', replace: 'value % 2' },
   { name: 'selector read may return a cached unequal value',
     file: '../../../public/contracts/ExternalStoreContract.tla', module: store,
     config: 'SelectorStore.alt.cfg', property: 'FreshSelection',

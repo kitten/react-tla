@@ -19,6 +19,9 @@ represented here by scalar bits. React may coalesce the resulting work.
 `FreshSelection` compares the screen with the projection of
 `publishedSource`, the source at the last modeled publication. The two
 selections may differ. After a write, the screen may still show the old pair.
+The two bits must also decode back to the published settings number.
+With an outstanding request and a step remaining, `Next` must admit
+a publication of the current pair that clears every request.
 
 TLA tree/l5/library-contracts/SelectorStore.tla#FreshSelection
 
@@ -29,6 +32,10 @@ published selection differs from its selection of the current source. A
 notification requests synchronous-priority work for each changed reader.
 A later write can restore the published value while its earlier token
 remains owed. A publication consumes all outstanding tokens together.
+At every prefix with budget left, each configured write must be available
+through `Next`. Its request set must be exactly the previous tokens plus
+the readers that differ from the published pair. This catches a write
+that forgets a token on revert even though the screen is current again.
 
 TLA tree/l5/library-contracts/SelectorStore.tla#ChangedReadersOwed
 
