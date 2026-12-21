@@ -142,6 +142,12 @@ development replay only for strict mounts, the writer's zero-listener
 window and the store reader's recovery. Ordinary pinned fixtures also
 require the internal render, commit, pending lanes and development
 profile pass. Release and window samples expose only the host trace.
+
+Ordinary root-schedule fixtures that inspect tasks retain the full
+microtask view. Check both roots' lanes, callback presence, log and
+mock pending bit at each cut. A split sync cancellation can leave
+the mock pending after the callback node clears. Only the pinned
+build promotes ordinary work when an update claims a transition.
 The empty-root smoke check ensures one empty host commit and verifies the
 build-specific observation stream. Check model invariants on the corresponding model states.
 

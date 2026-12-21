@@ -33,3 +33,22 @@ test('saved Strict Mode samples bind the publication, effects, window and intern
     }
   }
 });
+
+test('ordinary task views distinguish cancellation, lane ownership and source-specific promotion', () => {
+  for (const rows of saved('root-schedule')) {
+    const tasks = rows.filter(row => row.observed);
+    expect(tasks).toHaveLength(18);
+    checkStrictEvidence(tasks);
+    for (const row of tasks) {
+      reject(row, copy => { copy.observed[0] = { op: 'microtask' }; });
+      reject(row, copy => { copy.observed[0].pending = -1; });
+      reject(row, copy => { copy.observed[0].root = 'r99'; });
+      reject(row, copy => { copy.observed.at(-1).task1 = !copy.observed.at(-1).task1; });
+      reject(row, copy => { copy.observed.at(-1).lanes2 ^= 256; });
+      if (row.observed.length > 1) reject(row, copy => { copy.observed.reverse(); });
+      if (row.id.includes('/claimed-')) reject(row, copy => {
+        copy.source = row.source === 'main' ? 'release' : 'main';
+      });
+    }
+  }
+});
