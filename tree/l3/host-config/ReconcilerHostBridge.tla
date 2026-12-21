@@ -249,6 +249,11 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0070#b5
 PublicationEnabled ==
+  /\ (requests = <<>> =>
+        /\ Cardinality(Inputs) = 4
+        /\ Cardinality({req.context : req \in Inputs}) = 4
+        /\ {req.children : req \in Inputs} =
+             {<<>>, <<<<"a","item">>>>, <<<<"a","alt">>>>, <<<<"b","item">>, <<"a","item">>>>})
   /\ ~ENABLED (Next /\ ~hasPending /\ hasPending' /\ discarded')
   /\ ~ENABLED (Next /\ hasPending /\ discarded' # discarded /\
                 ~(ReadyToCommit /\ Mode = "persistence" /\ ~discarded /\

@@ -153,7 +153,10 @@ counts the union of retired, visible and prepared names exactly once.
 A fixed pool of six names ran out on the fifth request when alternating
 the two-child tree and the alternate single child, starting with two.
 
-Each eligible request can start host preparation. Allocation, DOM
+The four inputs use distinct contexts. They cover the empty tree,
+a single item, a change of type at the same key and insertion before
+the retained item. The check verifies these shapes independently of
+the generator before testing that each can start host preparation. Allocation, DOM
 finalization and persistence set construction can advance to a ready
 candidate, which can open a commit. A ready persistence candidate
 can also be discarded once before publication. Each submission starts with

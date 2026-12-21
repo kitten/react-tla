@@ -9,6 +9,18 @@ const stutter = (action, persistence = false) => ({
 
 export default [
   {
+    name: 'bridge omits the same-key replacement input',
+    file: 'ReconcilerHostBridge.tla',
+    find: '  [context |-> 3, children |-> <<<<"a", "alt">>>>],', replace: '',
+    property: 'PublicationEnabled',
+  },
+  {
+    name: 'bridge aliases empty and replacement contexts',
+    file: 'ReconcilerHostBridge.tla', config: 'ReconcilerHostBridge.alt.cfg',
+    find: 'context |-> 4,', replace: 'context |-> 3,',
+    property: 'PublicationEnabled',
+  },
+  {
     name: 'bridge starts a request with its discard already spent',
     file: 'ReconcilerHostBridge.tla', config: 'ReconcilerHostBridge.alt.cfg',
     find: "discarded' = FALSE", replace: "discarded' = TRUE",
