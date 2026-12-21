@@ -1,4 +1,10 @@
 export default [
+  { name: 'byte-stream-omits-producer-error', file: 'FlightByteStream.tla',
+    find: 'ending \\in {"close", "error"}\n  /\\ terminal = "none"',
+    replace: 'ending = "close"\n  /\\ terminal = "none"', property: 'BytePrefix' },
+  { name: 'byte-stream-preclaims-view', file: 'FlightByteStream.tla', config: 'FlightByteStream.alt.cfg',
+    find: 'request = <<0, 0>>\n  /\\ ending',
+    replace: 'request \\in {<<0, 0>>, <<2,1>>}\n  /\\ ending', property: 'BytePrefix' },
   { name: 'byte-stream-fragment-invents-demand', file: 'FlightByteStream.tla',
     find: "UNCHANGED <<seen, request, ending,",
     replace: "request' = IF offset' = offset + 2 /\\ request = <<0,0>> THEN <<CHOOSE c \\in Capacities : c > 1, 1>> ELSE request\n  /\\ UNCHANGED <<seen, ending,", property: 'BytePrefix' },

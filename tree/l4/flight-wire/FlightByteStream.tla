@@ -119,8 +119,14 @@ TransportChoices ==
         (ending = "error" \/ request = Idle))
   /\ (ENABLED (Next /\ ended' # ended)) = (~ended /\ terminal # "none")
 
+InitialBytes(e) ==
+  /\ ending' = e /\ offset' = 0 /\ cuts' = {} /\ queued' = <<>> /\ seen' = <<>>
+  /\ request' = Idle /\ terminal' = "none" /\ result' = "none" /\ ended' = FALSE
+
 \* @ref LLP 0094#b5 @invariant INV-BYTEPREFIX
 BytePrefix ==
+  /\ (Init => ending \in {"close", "error"} /\ ENABLED (UNCHANGED vars /\ InitialBytes(ending)))
+  /\ \A e \in {"close", "error"} : ENABLED (InitialBytes(e) /\ Init')
   /\ ReadChoices /\ TransportChoices
   /\ seen = SubSeq(Payload, 1, Len(seen))
   /\ Len(seen) <= offset

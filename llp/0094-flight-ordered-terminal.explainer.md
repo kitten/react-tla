@@ -327,6 +327,11 @@ a BYOB read already pending at close will settle, nor does it cover
 wider typed arrays, a close with an unmet minimum, buffer identity,
 cancellation, or aliased transport storage.
 
+Both successful close and producer error must be possible from the
+empty byte prefix, with no request, terminal or result. The initial
+state check rejects both omission of the error path and admission
+of an extra starting state with a reader already waiting.
+
 The byte configs erase headers, test all partitions within the
 configured rows, and serialize fills when a pending request can meet its
 minimum. Only a call can install a descriptor. Receipt of a fragment or
