@@ -44,9 +44,9 @@ const leafDirectories = Object.fromEntries(Object.keys(leafParents).filter(leaf 
 const publicLeaves = {
   'public/contracts/ExternalStoreContract.tla': ['external-store', 'external-stores', 'suspense-transitions'],
   'public/contracts/SuspenseContract.tla': ['suspense', 'suspense-transitions', 'reconciler'],
-  'public/contracts/TransitionsContract.tla': ['transitions', 'suspense-transitions'],
+  'public/contracts/TransitionsContract.tla': ['transitions', 'suspense-transitions', 'concurrent-updates', 'scheduler'],
   'public/contracts/SuspenseTransitionsContract.tla': ['suspense-transitions', 'suspense', 'transitions', 'reconciler'],
-  'public/contracts/UpdateQueueContract.tla': ['update-queue', 'concurrent-updates', 'class-components'],
+  'public/contracts/UpdateQueueContract.tla': ['update-queue', 'concurrent-updates', 'class-components', 'transitions', 'scheduler'],
   'public/contracts/StrictModeContract.tla': ['strict-mode', 'reconciler', 'suspense'],
   'public/contracts/RenderCommitContract.tla': ['render-commit', 'context-propagation', 'external-stores', 'lanes-scheduler-work-loop', 'reconciler', 'suspense-transitions', 'class-components', 'core-api'],
   'public/contracts/ReconcilerContract.tla': ['reconciler', 'lanes-scheduler-work-loop', 'class-components'],
@@ -54,7 +54,7 @@ const publicLeaves = {
   'public/contracts/MemoContract.tla': ['core-api'],
   'public/contracts/UseReducerContract.tla': ['core-api'],
   'public/environments/UpdateQueueEnvironment.tla': ['update-queue'],
-  'public/environments/UpdateQueueClassSelection.tla': ['update-queue', 'concurrent-updates'],
+  'public/environments/UpdateQueueClassSelection.tla': ['update-queue', 'concurrent-updates', 'scheduler'],
   'public/environments/SuspenseEnvironment.tla': ['suspense'],
   'public/environments/SuspenseTransitionsEnvironment.tla': ['suspense-transitions'],
   'public/environments/RootEnvironment.tla': ['reconciler'],
@@ -62,7 +62,7 @@ const publicLeaves = {
   'public/environments/CommitObservationEnvironment.tla': ['reconciler'],
   'public/environments/LifetimeEnvironment.tla': ['reconciler'],
   'public/environments/ResourceAttemptEnvironment.tla': ['suspense', 'suspense-transitions'],
-  'public/environments/ActionQueueEnvironment.tla': ['concurrent-updates', 'transitions'],
+  'public/environments/ActionQueueEnvironment.tla': ['concurrent-updates', 'transitions', 'scheduler'],
   'public/environments/SchedulerEnvironment.tla': ['scheduler'],
   'public/environments/CacheObservationEnvironment.tla': ['core-api'],
   'public/environments/HookObservationEnvironment.tla': ['core-api'],
@@ -95,7 +95,7 @@ export function selectLeaves(paths) {
     if (['kit/replay/explore.mjs', 'kit/replay/explore-shard.mjs'].includes(path)) found.add('update-queue');
     if (sharedBuild || path.startsWith('harness/') || ['kit/replay/run.mjs', 'kit/replay/pair-worker.mjs',
       'kit/adapter-protocol.mjs', 'kit/reporting/pairs.mjs', 'kit/replay/leaves.mjs', 'kit/replay/word-guards.mjs', 'kit/replay/capabilities.mjs',
-      'kit/host-replay.mjs'].includes(path)) {
+      'kit/replay-validation.mjs', 'kit/host-replay.mjs'].includes(path)) {
       found.add('empty-root');
       for (const leaf of Object.keys(leafParents)) found.add(leaf);
     }
