@@ -1,6 +1,12 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  { name: 'fabric-reverse-prepared-input', file, property: 'DraftWellFormed',
+    find: 'children |-> children]', replace: 'children |-> IF Len(children) = 2 THEN <<children[2],children[1]>> ELSE children]' },
+  { name: 'fabric-disabled-publish', file, property: 'WholePublication',
+    find: 'Publish ==\n', replace: 'Publish ==\n  /\\ FALSE\n' },
+  { name: 'fabric-disabled-discard', file, property: 'WholePublication',
+    find: 'Discard ==\n', replace: 'Discard ==\n  /\\ FALSE\n' },
   {name: 'fabric-surface-caller-bypasses-host', file: 'FabricSurfaceCaller.tla', property: 'CallerIndependent',
     find: "position' = position + 1", replace: "position' = IF position = 4 THEN 6 ELSE position + 1"},
   {name: 'fabric-surface-caller-can-discard', file: 'FabricSurfaceCaller.tla', property: 'CallerSnapshot',

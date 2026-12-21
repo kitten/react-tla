@@ -19,7 +19,10 @@ A child set lists the root's direct children in order. For every active
 draft, each identity belongs to the configured tag set and occurs at most
 once. The same logical identity may appear again in a later revision,
 including at another position. Preparing a draft already requires this
-shape.
+shape. At every free slot the explorer must admit each valid ordered
+draft and preserve the supplied order. Swapping the two children at
+preparation reaches the same set of snapshots and the same 9,126 states.
+The independent input check rejects that permutation.
 
 TLA tree/l4/fabric/FabricSurface.tla#DraftWellFormed
 
@@ -30,7 +33,11 @@ TLA tree/l4/fabric/FabricSurface.tla#DraftWellFormed
 histories. `Publish` appends the selected draft to both in one step,
 including an empty child set. `Discard` clears the draft and leaves
 both histories unchanged. The model assigns the submission entry from
-the draft and checks the revision history against it.
+the draft and checks the revision history against it. Both choices
+must be enabled exactly while a draft is present. Each successor must
+clear the draft and either preserve both histories on discard or append
+the actual draft to each on publication. These obligations apply to the
+ordinary profiles. The zero-budget caller uses the direct relations.
 
 TLA tree/l4/fabric/FabricSurface.tla#WholePublication
 TLA tree/l4/fabric/FabricSurfaceLibrary.tla#DirectChildren

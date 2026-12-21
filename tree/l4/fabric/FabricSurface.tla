@@ -68,10 +68,24 @@ Next == Prepare \/ Discard \/ Publish \/ Offer \/ Pull \/ Mount
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0301#b1 @invariant INV-HOST
-DraftWellFormed == draft = NoDraft \/ Snapshot(draft.children)
+DraftWellFormed ==
+  /\ draft = NoDraft \/ (draft.active /\ Snapshot(draft.children))
+  /\ (draft # NoDraft => Len(revisions) < MaxRevisions)
+  /\ (ENABLED Prepare) = (draft = NoDraft /\ Len(revisions) < MaxRevisions)
+  /\ (draft = NoDraft /\ Len(revisions) < MaxRevisions =>
+       \A children \in Children :
+         /\ (ENABLED PrepareChildren(children)) = Snapshot(children)
+         /\ ~ENABLED (PrepareChildren(children) /\
+              (draft'.active # TRUE \/ draft'.children # children)))
 
 \* @ref LLP 0301#b2 @invariant INV-ATOMIC
-WholePublication == revisions = submitted
+WholePublication ==
+  /\ revisions = submitted
+  /\ (ENABLED Publish) = (draft # NoDraft)
+  /\ (ENABLED Discard) = (draft # NoDraft)
+  /\ ~ENABLED (Discard /\ (draft' # NoDraft \/ revisions' # revisions \/ submitted' # submitted))
+  /\ ~ENABLED (Publish /\ (draft' # NoDraft \/ revisions' # Append(revisions, draft.children)
+                         \/ submitted' # Append(submitted, draft.children)))
 
 \* @ref LLP 0302#b1
 OfferedRevision ==
