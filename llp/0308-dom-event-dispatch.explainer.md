@@ -33,6 +33,11 @@ extraction remains.
 
 TLA tree/l3/dom/events/DOMDispatch.tla#PhaseOrder
 TLA tree/l3/dom/events/DOMDispatch.tla#RootIsolation
+The independent route check fixes each fixture's wrapper count,
+phase, logical path and direct-delivery flag. Giving the outer wrapper
+of a nested pair the inner target, or reversing the inner path itself,
+previously preserved the phase-prefix check and all 127 states.
+
 The no-stop caller must traverse all four wrappers. While a listener
 is live it must invoke, return or leave in order. The final log has the
 two capture and two bubble calls on wrappers two and three and retains

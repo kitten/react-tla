@@ -104,8 +104,22 @@ EventLifetime ==
         /\ \A j \in 1..i-1: retained[j].identity < retained[i].identity
   /\ (currentTarget # "" => log[Len(log)].target = currentTarget)
 
+\* Derive the fixture paths independently of RouteAt and its bridge map.
+\* A nested outer container sees its outer handler, while an ancestor
+\* portal wrapper sees no local handlers at all.
+FixturePath(i) ==
+  CASE topology = "portal" /\ i \in {1,4} -> <<>>
+    [] topology = "nested" /\ i \in {1,4} -> <<"outer">>
+    [] topology = "sibling" -> <<"target">>
+    [] OTHER -> <<"target","parent">>
+
 \* @ref LLP 0308#b1
 RootIsolation ==
+  /\ LET count == IF topology \in {"portal","nested"} THEN 4 ELSE 2
+     IN /\ Len(Wrappers) = count
+        /\ \A i \in 1..count :
+             Wrappers[i] = [phase |-> IF i * 2 <= count THEN "capture" ELSE "bubble",
+                            path |-> FixturePath(i), direct |-> topology = "scroll" /\ i = 2]
   /\ (topology = "portal" => \A i \in DOMAIN log : log[i].wrapper \in {2, 3})
   /\ (topology = "sibling" => \A i \in DOMAIN log : log[i].target = "target")
 
