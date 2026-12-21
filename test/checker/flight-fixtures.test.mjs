@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { checkClientCapture, checkServerCapture, checkWireCapture } from '../../src/flight/shared/replay-fixtures.mjs';
+import {
+  checkClientCapture, checkDeferredSchedules, checkRowSchedules, checkServerCapture, checkWireCapture,
+} from '../../src/flight/shared/replay-fixtures.mjs';
 
 function wireCapture() {
   const step = (kind, slot) => ({ kind, slot, closed: kind === 'end', branches: [{}, {}], label: '' });
@@ -139,5 +141,40 @@ test('client replay requires each named read program before erasing binary prefi
     const fixtures = clientCapture();
     change(fixtures);
     expect(() => check(fixtures)).toThrow();
+  }
+});
+
+test('cyclic schedules cover every row permutation and demand exactly once', () => {
+  const rows = [':N1\n', '1:[]\n', '0:{}\n'];
+  const schedules = [['0', '1'], ['1', '0']].flatMap(order =>
+    [0, 1, 2, 3].map(demand => ({ order, demand })));
+  expect([...checkRowSchedules({ rows, schedules }, 2).keys()]).toEqual(['1', '0']);
+  for (const replacement of [schedules[1], { order: ['0', '0'], demand: 0 },
+    { order: ['0', '2'], demand: 0 }, { order: ['0', '1'], demand: 4 }]) {
+    expect(() => checkRowSchedules({ rows, schedules: [replacement, ...schedules.slice(1)] }, 2)).toThrow();
+  }
+});
+
+test('deferred capture binds the alias and observation cuts to each row order', () => {
+  const rows = ['0:{"anchor":"$@1","reader":"$@2"}\n', '3:[["entry",{"label":"value","alias":"$1:map"}]]\n',
+    '1:D{}\n', '1:{"map":"$Q3"}\n', '2:"$1:map"\n'];
+  const wireBase64 = Buffer.from(rows.join('')).toString('base64');
+  const orders = ['0123', '0132', '0213', '0231', '0312', '0321', '1023', '1032', '1203', '1230', '1302', '1320',
+    '2013', '2031', '2103', '2130', '2301', '2310', '3012', '3021', '3102', '3120', '3201', '3210'];
+  const aliases = ['0123', '0132', '0213', '1023', '1032', '1203', '2013', '2103'];
+  const schedules = orders.map(key => ({ order: [...key], anchorAt: key.endsWith('2') ? 3 : 4,
+    readerAt: 4, entryAlias: aliases.includes(key) }));
+  const group = { rows, schedules, wireBase64, anchor: '1', reader: '2', writer: '3', originalAlias: false };
+  checkDeferredSchedules(group, true);
+  expect(() => checkDeferredSchedules({ ...group, writer: '1', anchor: '3' }, true)).toThrow();
+  for (const change of [
+    items => { items[0] = items[1]; },
+    items => { items[0].entryAlias = false; items[3].entryAlias = true; },
+    items => { items[0].anchorAt = 3; },
+    items => { items[0].readerAt = 3; },
+  ]) {
+    const altered = structuredClone(group);
+    change(altered.schedules);
+    expect(() => checkDeferredSchedules(altered, true)).toThrow();
   }
 });

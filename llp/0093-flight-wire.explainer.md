@@ -1969,6 +1969,11 @@ bytes. The forwarded Map is always the anchor. With root first and
 forward last, entries before anchor leave a null alias, anchor before
 entries restores the cycle. Eight orders preserve the alias and 16
 lose it. Original bytes lose it too. Both outcomes are drained.
+The launcher requires all 24 distinct permutations for each deferred
+fixture. It checks the anchor at the last of root, anchor and writer
+delivery and the reader after all four rows. In the cyclic fixture
+the alias survives exactly when the writer follows both root and
+anchor in these captures. A count alone would miss swapped outcomes.
 This is the Map defect in R-092, independent of early visibility.
 
 ## Flight verification runs
@@ -2198,7 +2203,12 @@ sequence and every logical row permutation of two-, three-, and
 four-row rings. First demand runs before the first row, after every
 prefix, or after EOF. Each permuted model row is split before the
 terminator. The report stores the captured rows, orders, demand
-positions, runtime versions and bundle hashes. All 182 schedules per
+positions, runtime versions and bundle hashes. The launcher checks
+each ring, branched ring and two-cycle group against its producer
+row IDs. Every order must be a permutation, each demand position
+must be in range, and every pair must occur once. The off-root
+snapshot must distinguish the side-last early witness from retained
+demand after delivery. All 182 schedules per
 profile use fresh clients and compare own fields, Map contents, and
 closing identity against the authored graph. Prefix checks use a
 native Promise continuation, not an instrumented chunk callback.

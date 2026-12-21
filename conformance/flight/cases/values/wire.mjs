@@ -1,4 +1,4 @@
-import { checkWireCapture } from '../../../../src/flight/shared/replay-fixtures.mjs';
+import { checkDeferredSchedules, checkRowSchedules, checkWireCapture } from '../../../../src/flight/shared/replay-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { tlaTraceValue } from '../../../../kit/host-replay.mjs';
 import { captureReplay, checkReplayLog } from '../../../../src/checker/check-report.mjs';
@@ -94,10 +94,19 @@ try {
       console.log(`PASS ${name} paired producer placement, anchored/unanchored item controls, nested reservation and self-cycle smoke test`);
       assert.deepEqual(cycles.map(({ maps, schedules }) => [maps, schedules.length]),
         [[1, 8], [2, 30], [3, 144]]);
+      for (const group of cycles) {
+        const model = checkRowSchedules(group, group.maps + 1);
+        assert.deepEqual(Object.keys(model.get('0').home).sort(), ['label', 'link']);
+      }
       console.log(`PASS ${name} cyclic Map/record rings across 182 logical-row and demand schedules`);
       assert.deepEqual(branchingCycles.map(({ maps, schedules }) => [maps, schedules.length]),
         [[1, 30], [2, 144]]);
-      for (const { maps, side, producerOrder, schedules } of branchingCycles) {
+      for (const group of branchingCycles) {
+        const { maps, side, producerOrder, schedules } = group;
+        const model = checkRowSchedules(group, maps + 2);
+        assert.deepEqual([...model.keys()], producerOrder);
+        assert.equal(model.get('0').home.side, '$Q' + side);
+        assert.deepEqual(model.get(side), [['side', { label: 'leaf' }]]);
         assert(producerOrder.indexOf(side) < producerOrder.indexOf('0'));
         const late = schedules.filter(({ order, demand }) =>
           order.at(-1) === side && demand < order.length);
@@ -106,10 +115,30 @@ try {
       console.log(`PASS ${name} root-branched cycles across 174 schedules, 30 with demand before late side row`);
       assert.deepEqual(multicycles.map(({ offRoot, schedules }) => [offRoot, schedules.length]),
         [[false, 30], [true, 144]]);
+      for (const group of multicycles) {
+        const { offRoot, producer, schedules } = group;
+        const model = checkRowSchedules(group, offRoot ? 4 : 3);
+        const ids = [...model.keys()];
+        assert.deepEqual(ids.map(id => id === '0' ? 'root' : model.get(id)[0][0]), producer);
+        const walk = order === 'forward' ? ['left', 'right'] : ['right', 'left'];
+        if (offRoot) walk.splice(walk.indexOf('left'), 0, 'side');
+        assert.deepEqual(producer, [...walk, 'root']);
+        const id = key => ids[producer.indexOf(key)];
+        for (const { order: delivered, demand, snapshot } of schedules) {
+          const early = snapshot.delivered === 3 && offRoot;
+          if (early) {
+            assert.equal(delivered.at(-1), id('side'));
+            assert(demand <= 3);
+          }
+          assert.deepEqual(snapshot, { delivered: early ? 3 : ids.length, sideReady: offRoot ? !early : null });
+          if (offRoot && demand === 1 && delivered[0] === '0' && delivered[1] === id('left')
+            && delivered[2] === id('right')) assert(early);
+        }
+      }
       console.log(`PASS ${name} two-cycle SCC across 174 schedules, including the off-root early-observation control`);
-      assert.equal(deferredPath.schedules.length, 24);
+      checkDeferredSchedules(deferredPath, false);
       console.log(`PASS ${name} deferred Map path across 24 producer-row schedules`);
-      assert.equal(deferredCut.schedules.length, 24);
+      checkDeferredSchedules(deferredCut, true);
       assert.equal(deferredCut.originalAlias, false);
       assert.equal(deferredCut.schedules.filter(s => s.entryAlias).length, 8);
       console.log(`PASS ${name} eligible deferred cut: completed Map alias and null outcomes on identical producer bytes`);

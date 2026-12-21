@@ -116,3 +116,51 @@ export function checkClientCapture(fixtures, target, mode) {
     }
   }
 }
+
+// Count only permutations of the actual model row IDs. A timing attachment
+// travels with its row. The final demand position is after EOF.
+export function checkRowSchedules({ rows, schedules }, size, withDemand = true) {
+  const model = new Map();
+  for (const row of rows) {
+    if (row.startsWith(':N') || /^[a-f0-9]+:D/.test(row)) continue;
+    const [, id, payload] = /^([a-f0-9]+):(.+)\n$/.exec(row);
+    assert(!model.has(id));
+    model.set(id, JSON.parse(payload));
+  }
+  const ids = [...model.keys()];
+  assert.equal(ids.length, size);
+  assert(ids.includes('0'));
+  const sorted = [...ids].sort();
+  const seen = new Set();
+  for (const { order, demand } of schedules) {
+    assert(Array.isArray(order));
+    assert.deepEqual([...order].sort(), sorted);
+    if (withDemand) assert(Number.isInteger(demand) && demand >= 0 && demand <= size + 1);
+    else assert.equal(demand, undefined);
+    seen.add(JSON.stringify([order, demand]));
+  }
+  const permutations = ids.reduce((count, _, i) => count * (i + 1), 1);
+  assert.equal(seen.size, permutations * (withDemand ? size + 2 : 1));
+  assert.equal(schedules.length, seen.size);
+  return model;
+}
+
+export function checkDeferredSchedules(group, cyclic) {
+  const { anchor, reader, writer, originalAlias, wireBase64, rows, schedules } = group;
+  const model = checkRowSchedules(group, 4, false);
+  assert.deepEqual([...model.keys()].sort(), ['0', anchor, reader, writer].sort());
+  assert.deepEqual(model.get('0'), { anchor: '$@' + anchor, reader: '$@' + reader });
+  assert.equal(model.get(anchor).map, '$Q' + writer);
+  const path = '$' + anchor + ':map';
+  assert.deepEqual(model.get(reader), cyclic ? path : { alias: path });
+  assert.deepEqual(model.get(writer), [['entry', { label: 'value', ...(cyclic ? { alias: path } : {}) }]]);
+  assert.equal(Buffer.from(rows.join('')).toString('base64'), wireBase64);
+  assert.equal(originalAlias, cyclic ? false : null);
+  for (const { order, anchorAt, readerAt, entryAlias } of schedules) {
+    const demanded = Math.max(order.indexOf('0'), order.indexOf(anchor));
+    const written = order.indexOf(writer);
+    assert.equal(anchorAt, Math.max(demanded, written) + 1);
+    assert.equal(readerAt, 4);
+    assert.equal(entryAlias, cyclic ? written > demanded : null);
+  }
+}
