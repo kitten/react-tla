@@ -122,6 +122,33 @@ describe('verdicts', () => {
     expect(mutantVerdict({ status: 12, output }, 'Other', 'INVARIANT').expected).toMatch(/Other/);
   });
 
+  test('a recorded constraint can exclude the failing successor from the searched graph', () => {
+    withScratch('filtered-target-', dir => {
+      for (const [directive, target] of [['CONSTRAINT', 'x'], ['ACTION_CONSTRAINT', "x'"]]) {
+        for (const [section, guard, next] of [
+          ['INVARIANT', 'x < 5', "x' = (x+1)%6"],
+          ['PROPERTY', "[][x' # 5]_x", "x' = (x+1)%6"],
+          ['INVARIANT', 'x < 5', "x' \\in 0..6"],
+        ]) {
+          writeFileSync(join(dir, 'Filtered.tla'), [
+            '---- MODULE Filtered ----', 'EXTENDS Naturals', 'VARIABLE x',
+            'Init == x = 0', 'Next == ' + next, 'Spec == Init /\\ [][Next]_x',
+            'Bound == ' + target + ' \\in 0..4', 'Guard == ' + guard, '====', '',
+          ].join('\n'));
+          const config = 'SPECIFICATION Spec\n' + section + ' Guard\n' + directive + ' Bound\n';
+          writeFileSync(join(dir, 'Filtered.cfg'), config);
+          const run = checkModule('Filtered.tla', 'Filtered.cfg', dir);
+          expect(run.output).toContain('5 distinct states found');
+          expect(run.output).toContain('x = 5');
+          expect(mutantVerdict(run, 'Guard', section).pass, run.output).toBe(true);
+          // Neither a copied result nor its own config annotation can
+          // establish that the omitted successor was actually filtered.
+          expect(mutantVerdict({ ...run, config }, 'Guard', section).pass).toBe(false);
+        }
+      }
+    });
+  });
+
   test('native safety diagnostics distinguish a closing action edge from a fresh invariant failure', () => {
     withScratch('return-edge-', dir => {
       const run = (next, section, property) => {

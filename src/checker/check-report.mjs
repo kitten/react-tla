@@ -375,6 +375,19 @@ function traceStateCount(output, banner, temporal, summaryIndex, wasm, capacity 
 }
 
 export function parseViolation(run) {
+  return parseDiagnostic(run, run);
+}
+
+// A constrained successor can fail an invariant or action check even
+// though it never enters the graph. Only the config actually checked
+// can justify this exception. Its parsed directives already omit comments.
+function canFilterTarget(original) {
+  const [config] = checkedConfigs(original, []);
+  return config?.rest.some(line => /\b(?:ACTION_)?CONSTRAINTS?\b/.test(
+    line.replace(/"(?:[^"\\]|\\.)*"/g, '')));
+}
+
+function parseDiagnostic(run, original) {
   if (invalidEvidence(run)) return null;
   if (typeof run?.output !== 'string' || run.error || run.signal || completed.test(run.output)) return null;
   const ends = checkerFinishes(run.output);
@@ -439,13 +452,18 @@ export function parseViolation(run) {
   }
   // The temporal graph excludes pending work. An action can fail on an
   // edge to a previously discovered state that is still queued.
-  const states = traceStateCount(run.output, banner, temporal, summary.index, wasm, temporal ? distinct - queued : distinct);
+  // Reserve one generation for a filtered target. A duplicate or
+  // discarded generation already counted at Init cannot cover it.
+  const filtered = !temporal && generated > distinct && canFilterTarget(original) &&
+    searchCountsAgree(run.output, generated - 1, distinct, queued);
+  const capacity = temporal ? distinct - queued : distinct + (filtered ? 1 : 0);
+  const states = traceStateCount(run.output, banner, temporal, summary.index, wasm, capacity);
   // A temporal lasso can traverse the same prefix for several fairness
   // obligations. Its frame count can exceed the number of generations.
   if (states < (temporal ? 1 : 2) || (!temporal && generated < states)) return null;
   // A failing action may return to an already visited state. That final edge
   // adds a trace frame without increasing the distinct count or search depth.
-  const minimum = action ? states - 1 : states;
+  const minimum = action || filtered ? states - 1 : states;
   // Every step to a safety failure starts at a dequeued predecessor,
   // even if the final transition points back into the visited graph.
   // The fresh state that violates an invariant is checked before
@@ -889,7 +907,7 @@ export function mutantVerdict(result, property, section) {
       run = { ...result, output: result.output.replace(first, 'Error: ' + kind + ' ' + property + ' is violated.') };
     }
   }
-  const violation = parseViolation(run);
+  const violation = parseDiagnostic(run, result);
   if (violation && violation.property === property && violation.section === section) return { pass: true };
   return { pass: false, expected: `exit ${invariant ? 12 : 13} and a violation of ${property}` };
 }
