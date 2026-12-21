@@ -47,6 +47,11 @@ enabled at stages 0 and 1 and that the screen is `<<1,0>>` at stage 2.
 The caller applies the library actions directly and leaves `left = 0`
 throughout.
 
+The write owes a request for reader one while preserving the mounted
+view. The drain must record the new published source and consume that
+request. The driver cannot reach the expected screen by skipping an
+intermediate position or changing its budget.
+
 TLA tree/l5/library-contracts/SelectorStoreCaller.tla#CallerCanDrain
 
 ### B4: Apply every captured input and frame in order

@@ -5,6 +5,10 @@ function bothProfiles(fault) {
 }
 
 export default [
+  {name: 'selector caller changes budget', file: 'SelectorStoreCaller.tla', property: 'CallerCanDrain',
+    find: "UNCHANGED left", replace: "left' = 1"},
+  {name: 'selector caller leaves a notification', file: 'SelectorStoreCaller.tla', property: 'CallerCanDrain',
+    find: "Present(<<1,0>>)", replace: "screen' = <<1,0>> /\\ publishedSource' = source /\\ UNCHANGED <<source, owed>>"},
   {name: 'router caller can also skip its pending frame', file: 'CacheRouterCaller.tla', property: 'CallerCanNavigate',
     find: "stage = 2 -> Present(Frame(\"content\", 1, 11, TRUE))",
     replace: "stage = 2 -> (Present(Frame(\"content\", 1, 11, TRUE)) \\/ UNCHANGED vars)"},
