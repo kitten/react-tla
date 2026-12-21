@@ -55,6 +55,7 @@ The patch domain must contain exactly the two distinct empty and
 omission records plus the explicit values and reset. Defining both
 records by the same tag used to shrink the explorer silently.
 Check both the parameterized actions and the choices exposed by `Next`.
+The explorer starts with the full write budget and no prepared patch.
 A write or preparation consumes one unit. A pending candidate blocks
 another preparation but allows imperative writes. Both decisions must
 remain available even after the last unit has been consumed.
@@ -65,7 +66,7 @@ TLA tree/l4/fabric/FabricProp.tla#InputChoices
 ### B4: A fixed caller supplies its own operations
 
 The fixed caller operates with `MaxWrites = 0` and an empty explorer value
-set. It writes `local`, prepares a reset, discards it, prepares an
+set. It starts at position zero before any imperative write. It writes `local`, prepares a reset, discards it, prepares an
 unrelated patch and publishes the reset value carried by the holder.
 `CallerObservations` requires committed `local` at positions 1–4,
 owned reset at 2–5 and committed reset at 5. `CallerIndependent`

@@ -59,6 +59,7 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0303#b3
 InputChoices ==
+  /\ (Init => remaining = MaxWrites /\ ~candidate.ready)
   /\ remaining \in 0..MaxWrites
   /\ (remaining = MaxWrites =>
         holder = [owned |-> FALSE, value |-> Initial] /\ committed = Initial

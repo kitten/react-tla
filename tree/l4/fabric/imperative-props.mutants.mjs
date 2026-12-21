@@ -1,6 +1,12 @@
 const file = 'FabricProp.tla';
 
 export default [
+  {name: 'fabric-prop-caller-skips-first-input', file: 'FabricPropCaller.tla', property: 'CallerIndependent',
+    find: 'CallerInit == Init /\\ position = 0',
+    replace: 'CallerInit == position = 1 /\\ committed = "local" /\\ holder = Own("local") /\\ candidate = NoCandidate /\\ remaining = 0 /\\ resolution = "none"'},
+  {name: 'fabric-starts-with-spent-write', file, property: 'InputChoices',
+    find: 'remaining = MaxWrites\n  /\\ resolution = "none"',
+    replace: 'remaining = MaxWrites - 1\n  /\\ resolution = "none"'},
   {name: 'fabric-collapse-empty-patch-into-omission', file, property: 'InputChoices',
     find: 'patch |-> [kind |-> "empty"', replace: 'patch |-> [kind |-> "omit"'},
   {name: 'fabric-add-unknown-patch', file, property: 'InputChoices',
