@@ -52,7 +52,9 @@ Labels ==
 
 \* @ref LLP 0400#b3
 InspectedState ==
-  /\ \A d \in BOOLEAN : Start(d, 1, "render", 0, <<>>, <<>>, <<>>)
+  /\ \A d \in BOOLEAN :
+       ENABLED (states' = <<>> /\ dev' = d /\ value' = 1 /\ route' = "render" /\ count' = 0
+                /\ calls' = <<>> /\ labels' = <<>> /\ Init')
   /\ dev \in BOOLEAN /\ value \in {1, 5} /\ count \in 0..3
   /\ route \in {"render", "fiber", "function"}
   /\ (count = 0) = (route = "render")

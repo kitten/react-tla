@@ -44,7 +44,8 @@ props. Direct inspection initializes child state to 6 and 7. The mounted
 Fiber instead supplies 2 and 3 on both inspections. The runner also
 checks the original dispatcher is restored after each inspection.
 
-The bounded driver offers both inspection routes at each of the three
+Both builds must admit the complete first render with no inspection
+history. The bounded driver offers both inspection routes at each of the three
 inspection positions per render. From the first render it can update to
 5 and reset the inspection count and observed child states. Both routes
 and the update preserve the selected development or production build.
