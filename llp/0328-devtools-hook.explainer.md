@@ -117,6 +117,14 @@ It must receive the same priority the hook got. The four original
 both plans against the complete callback word. Renderer 1 owns root
 `a` and the third unmounted Fiber in the original plan. Both remaining
 roots and the other three unmounted Fibers belong to renderer 2.
+Before each scheduled deletion the live fixture names the actual Fibers
+from the committed tree. In the original schedule these are the effect
+component and its host child on `b`, then the host children on `a` and
+`c`. In the priority schedule they are the failed replacement's old
+child on `d`, the recovered child on `d` and the current child on `c`.
+The hook must receive these exact objects in order. Recording the
+incoming calls separately detects a callback that the reconciler catches
+before the fixture can finish writing its row.
 All original commits are default priority without error capture.
 Non-commit rows carry zero priorities and neither capture bit.
 The profile and development flag are fixed throughout each word.
@@ -630,7 +638,11 @@ five fail CommitMetadata. The last two fail Replay. In the original
 profile, reusing a Fiber ID on the unsupported path or changing a post
 payload together with its dispatch must fail CommitMetadata even if
 the root index still agrees. The adapter rejects a capture bit on a
-post before building the word. R-129 covers these eight concrete words
+post before building the word. Two controls change the production mutation
+reconciler in scratch. One swaps the deleted parent and child, which
+would preserve every token assigned in first-seen order. The other
+adds a callback with an unknown object after a legitimate deletion.
+Both fail in the live fixture. R-129 covers these eight concrete words
 only.
 
 The B7 checkout suite `pnpm check devtools-backend` uses a browser

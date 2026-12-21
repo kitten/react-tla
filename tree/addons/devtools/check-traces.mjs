@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -93,6 +94,30 @@ withScratch('react-tla-devtools-', scratch => {
         else control ??= { rows, roots };
       }
     }
+  }
+
+  // Stage changes to the actual callback before the hook sees the Fiber.
+  // Naming Fibers in first-seen order would give the reversal a pristine word.
+  const bundle = readFileSync(new URL(
+    '../../../.react/source/build/node_modules/react-reconciler/cjs/react-reconciler.production.js',
+    import.meta.url), 'utf8');
+  const call = 'injectedHook.onCommitFiberUnmount(rendererID, deletedFiber);';
+  assert.equal(bundle.split(call).length, 2);
+  const staged = join(scratch, 'unmount.js');
+  for (const [name, edit, reason] of [
+    ['swapped parent and child', call.replace('deletedFiber',
+      'deletedFiber.child || (deletedFiber.return.tag === 0 ? deletedFiber.return : deletedFiber)'),
+      /AssertionError .*wrong unmounted Fiber order/],
+    ['extra unknown Fiber', call + call.replace('deletedFiber', '{}'),
+      /AssertionError .*unrecorded hook callback/],
+  ]) {
+    writeFileSync(staged, bundle.replace(call, edit));
+    const run = spawnSync(process.execPath, [
+      fileURLToPath(new URL('replay.mjs', import.meta.url)), 'production', 'mutation', 'original',
+    ], { encoding: 'utf8', env: { ...process.env, RTLA_MUTATED_BUNDLE: staged } });
+    assert.equal(run.status, 1, name);
+    assert.match(run.stderr, reason, name);
+    console.log('PASS reconciler control: ' + name + ' rejected');
   }
 
   // Corrupt the staged driver, preserving the observed word. These faults can

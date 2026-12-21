@@ -13,6 +13,11 @@ process.env.NODE_ENV = mode;
 const rows = [];
 const ids = new Map();
 const fiberIds = new Map();
+const received = [];
+function expectUnmount(fiber, item) {
+  assert.ok(fiber && !fiberIds.has(fiber));
+  fiberIds.set(fiber, item);
+}
 const rendererEvents = [];
 let forwarded = [];
 let active;
@@ -118,10 +123,8 @@ hook.inject = function (renderer) {
 for (const [callback, kind] of Object.entries(names)) {
   const original = hook[callback];
   hook[callback] = function (id, payload, priority, didError) {
-    if (kind === 'unmount' && !fiberIds.has(payload)) {
-      fiberIds.set(payload, `fiber${fiberIds.size + 1}`);
-    }
     const item = (kind === 'unmount' ? fiberIds : ids).get(payload);
+    received.push([kind, id, item]);
     assert.ok(item, `unrecognized ${kind} payload`);
     const flag = kind === 'commit' && payload.current.memoizedState?.element != null;
     if (kind === 'commit') {
@@ -190,6 +193,12 @@ if (priorityProfile) {
 } else {
   originalSchedule(unsupported, supported);
 }
+// React can catch a thrown hook assertion. Check outside the callback that
+// every received call reached record, including unexpected extra callbacks.
+assert.deepEqual(received, rows.slice(2).map(({input}) => [input.kind, input.id, input.item]),
+  'unrecorded hook callback');
+assert.deepEqual(received.filter(([kind]) => kind === 'unmount').map(([, , item]) => item),
+  [...fiberIds.values()], 'wrong unmounted Fiber order');
 console.log(JSON.stringify(rows));
 
 function originalSchedule(unsupported, supported) {
@@ -204,6 +213,10 @@ function originalSchedule(unsupported, supported) {
   render(unsupported, a, unsupported.react.createElement('first'), ['commit']);
   render(supported, b, supported.react.createElement(WithPassiveEffect), ['commit', 'post']);
   render(supported, c, supported.react.createElement('second'), ['commit']);
+  expectUnmount(b.current.child, 'fiber1');
+  expectUnmount(b.current.child.child, 'fiber2');
+  expectUnmount(a.current.child, 'fiber3');
+  expectUnmount(c.current.child, 'fiber4');
   render(supported, b, null, ['unmount', 'unmount', 'commit', 'post']);
   render(unsupported, a, null, ['unmount', 'commit', 'post']);
   render(supported, c, null, ['unmount', 'commit', 'post']);
@@ -242,6 +255,7 @@ function prioritySchedule(runtime) {
   drain([['commit', 'c'], ['commit', 'd']]);
   schedule(c, react.createElement('one'), constants.ContinuousEventPriority);
   drain([['commit', 'c']]);
+  expectUnmount(d.current.child, 'fiber1');
   schedule(d, react.createElement(Fail), constants.DefaultEventPriority);
   drain([['unmount', 'fiber1'], ['commit', 'd'], ['post', 'd']]);
   assert.equal(uncaught.length, 1);
@@ -249,6 +263,7 @@ function prioritySchedule(runtime) {
   schedule(d, react.createElement('ok'), constants.DiscreteEventPriority);
   drain([['commit', 'd']]);
   for (const [root, name, fiber] of [[d, 'd', 'fiber2'], [c, 'c', 'fiber3']]) {
+    expectUnmount(root.current.child, fiber);
     schedule(root, null, constants.DefaultEventPriority);
     drain([['unmount', fiber], ['commit', name], ['post', name]]);
   }
