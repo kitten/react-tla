@@ -1,6 +1,10 @@
 const file = 'ChildrenMapping.tla';
 const caller = 'ChildrenMappingCaller.tla';
 export default [
+  {name: 'childrenMapping-caller-can-skip-a-turn', file: 'ChildrenMappingCaller.tla', property: 'CallerProgress',
+    find: "pos' = pos + 1", replace: "pos' \\in {pos+1, pos+2}"},
+  {name: 'childrenMapping-caller-changes-budget', file: 'ChildrenMappingCaller.tla', property: 'CallerProgress',
+    find: "UNCHANGED remaining", replace: "remaining' = 1"},
   {name: 'children-map-loses-replacement-key', file, property: 'ReplacementPaths',
     find: 'IF output.key = originalKey THEN "" ELSE output.key', replace: '""'},
   {name: 'children-map-alt-loses-source-path', file, config: 'ChildrenMapping.alt.cfg', property: 'ReplacementPaths',

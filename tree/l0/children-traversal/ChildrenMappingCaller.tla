@@ -9,10 +9,14 @@ Advance ==
 CallerSpec == CallerInit /\ [][Advance]_<<vars,pos>>
 
 \* @ref LLP 0325#b2
-CallerProgress == pos < 2 => ENABLED Advance
+CallerProgress ==
+  /\ pos \in 0..2
+  /\ (ENABLED Advance) = (pos < 2)
+  /\ ~ENABLED (Advance /\ pos' # 1 + pos)
+  /\ remaining = 0
 
 \* @ref LLP 0325#b2
 CallerPaths ==
-  /\ (pos = 1 => Len(observed) = 1 /\ observed[1].replacement = "new")
-  /\ (pos = 2 => Len(observed) = 2 /\ observed[2].source = <<0, "k">>)
+  /\ chosen = (IF pos = 0 THEN "none" ELSE IF pos = 1 THEN "changed" ELSE "group")
+  /\ ReplacementPaths
 ====

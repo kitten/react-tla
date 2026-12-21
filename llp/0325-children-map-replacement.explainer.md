@@ -29,6 +29,11 @@ returned array, with zero budget and an empty case alphabet.
 `CallerPaths` checks the length and replacement prefix at position 1
 and the length and second entry's source path at position 2.
 
+The two driver steps must advance one position at a time, preserve the
+zero budget and stop at position two. The selected examples must be
+`changed` then `group`. The caller checks the full observation for
+each example, so an equivalent decision on a different input cannot count.
+
 TLA tree/l0/children-traversal/ChildrenMappingCaller.tla#CallerProgress
 TLA tree/l0/children-traversal/ChildrenMappingCaller.tla#CallerPaths
 
@@ -92,7 +97,7 @@ correspondence, finite verification. CHILDREN MAPPED KEY PATHS. Everystate exhau
 9 primary, 3 alternate and 3 zero-budget caller states. The
 primary admits two observations over four mapper profiles and
 the alternate one observation over two profiles. The caller
-provides a changed-key case and the returned-array case. Four
+provides a changed-key case and the returned-array case. Six
 mutants were rejected. All four shapes replay on the pinned and
 published React exports in both modes. The scope is one source
 occurrence per callback word and the simple fixture key alphabet.
