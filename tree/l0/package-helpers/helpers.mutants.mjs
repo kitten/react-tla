@@ -4,6 +4,8 @@ const refresh = 'RefreshFamilies.tla';
 const store = 'StoreAdapters.tla';
 const shared = 'SharedHelpers.tla';
 export default [
+  {file: 'SharedHelpers.tla', name: 'shared-drops-negative-zero', property: 'OwnValues',
+    find: "\"negative\",\"shared\",\"shared\",\"copy\">>\nEqual", replace: "\"one\",\"shared\",\"shared\",\"copy\">>\nEqual"},
   {file: 'ResourceLRU.tla', name: 'lru-early-read', property: 'ResourceRead',
     find: "reads = <<>> /\\ fetches", replace: "reads = <<\"bad\">> /\\ fetches"},
   {file: 'StoreAdapters.tla', name: 'store-fabricates-target', property: 'ShimFallback',

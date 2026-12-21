@@ -18,6 +18,8 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0431#b4
 OwnValues ==
+  /\ experiment \in BOOLEAN /\ direct \in BOOLEAN /\ polyfill \in BOOLEAN
+  /\ <<"nan","nan","zero","negative","shared","shared","copy">> = Values
   /\ (ENABLED Next) = (step < 2)
   /\ ~ENABLED (Next /\ (step' # step + 1 \/ direct' # direct \/ experiment' # experiment
                           \/ polyfill' # polyfill))
