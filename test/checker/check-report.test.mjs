@@ -27,6 +27,17 @@ describe('verdicts', () => {
     expect(modelVerdict({ status: 12, output: pass }).pass).toBe(false);
   });
 
+  test('completion alone cannot certify an empty, incomplete or contradictory search', () => {
+    for (const output of [
+      pass.split('\n')[1],
+      pass.replace('1151088 states generated, 534408', '0 states generated, 0'),
+      pass.replace('1151088 states generated, 534408', '1 states generated, 2'),
+      pass + '\n3 states generated, 2 distinct states found, 1 states left on queue.',
+      pass + '\nError: Another checker failed',
+    ]) expect(modelVerdict({ status: 0, output }).pass).toBe(false);
+    expect(modelVerdict({ status: 0, output: pass, signal: 'SIGTERM' }).pass).toBe(false);
+  });
+
   test('a mutant passes only on a nonzero exit naming its property', () => {
     const output = 'Error: Invariant SafeWake is violated.\n9 states generated, 4 distinct states found';
     expect(mutantVerdict({ status: 12, output }, 'SafeWake', 'INVARIANT').pass).toBe(true);

@@ -86,6 +86,10 @@ export async function check({ source, config, loadModule, legacy }) {
     generatedStates: result.generated, distinctStates: result.distinct,
     queuedStates: result.queue, depth: result.depth,
   };
+  if (status === 'success' && (result.queue !== 0 || !Number.isSafeInteger(result.distinct) ||
+      result.distinct < 1 || !Number.isSafeInteger(result.generated) || result.generated < result.distinct)) {
+    return { ...failed('Expected a nonempty, drained search', result.code), ...counts };
+  }
   if (status === 'error') {
     return { ...failed([result.status, result.name, result.message].filter(Boolean).join(': '), result.code), ...counts };
   }

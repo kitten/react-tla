@@ -48,3 +48,10 @@ test('an evaluation error is a failure, not a throw', async () => {
   expect(result.status).toBe('error');
   expect(result.failure.message).toBeTruthy();
 });
+
+test('an inconsistent initial predicate cannot satisfy every invariant vacuously', async () => {
+  const result = await check({ ...options, source: options.source.replace('x = 0', 'x \\in {}') });
+  expect(result.distinctStates).toBe(0);
+  expect(result.status).toBe('error');
+  expect(result.failure.message).toContain('nonempty');
+});

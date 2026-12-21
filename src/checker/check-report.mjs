@@ -36,8 +36,7 @@ export function checkReplayLog(report, name, { status, output }, reject) {
     assert.notEqual(status, 0, output);
     assert.match(output, /Invariant Replay is violated/);
   } else {
-    assert.equal(status, 0, output);
-    assert.match(output, /No error has been found/);
+    assert.ok(modelVerdict({ status, output }).pass, output);
   }
 }
 
@@ -202,9 +201,16 @@ export function headline(output) {
   return lines.find((line) => /^Error:/.test(line)) ?? lines.at(-1) ?? '(no output)';
 }
 
-export function modelVerdict({ status, output }) {
-  if (status === 0 && output.includes('No error has been found')) return { pass: true };
-  return { pass: false, expected: 'exit 0 and "No error has been found"' };
+export function modelVerdict(run) {
+  const output = run?.output;
+  if (run?.status === 0 && !run.error && !run.signal && typeof output === 'string' &&
+      /^Model checking completed\. No error has been found\.?\r?$/m.test(output) &&
+      !/^\s*Error:/m.test(output) && finalCountsDrained(output)) {
+    const { generated, distinct } = stateCounts(output);
+    if (Number.isSafeInteger(generated) && Number.isSafeInteger(distinct) &&
+        distinct > 0 && generated >= distinct) return { pass: true };
+  }
+  return { pass: false, expected: 'exit 0, completion without errors and a nonempty, drained search' };
 }
 
 function isolatedVerdict(runs, property, section) {

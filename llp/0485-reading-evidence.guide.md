@@ -53,6 +53,12 @@ illustrates [pairing](0485-reading-evidence.guide.md#pairing) for a published se
 
 ## Verify
 
+A passing model run needs a successful exit, a completion report and a
+final count with at least one distinct state and an empty queue. An
+inconsistent initial predicate can produce a no-error message with no
+states. Even a nonempty search needs independent witnesses for the
+behaviours claimed by each rule.
+
 Match the reported configuration, bound, inputs and build to the claim.
 A model selector alone does not execute React. A guarded property needs a
 reachable trigger. Missing inputs give no evidence either way. See the
