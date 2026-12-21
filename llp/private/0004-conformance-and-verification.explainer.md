@@ -299,11 +299,11 @@ Distinct states are per search. Totals include repeated exploration.
 |---|---:|---:|---:|---:|---:|
 | gestureFlight | 1 | 480 | 480 | 700 | 700 |
 | preemption | 1 | 161 | 161 | 223 | 223 |
-| streamTasks | 1 | 1,554 | 1,038 | 2,670 | 1,812 |
-| fanout | 7 | 20,775 | 18,201 | 371,469 | 46,146 |
+| streamTasks | 1 | 1,896 | 1,302 | 3,330 | 2,262 |
+| fanout | 7 | 26,175 | 23,229 | 472,269 | 58,926 |
 
-The combined fallback folds the seven checks into one search. It visits 20,775 distinct states and
-generates 53,067. Most of the saving here comes from avoiding repeated
+The combined fallback folds the seven checks into one search. It visits 26,175 distinct states and
+generates 67,467. Most of the saving here comes from avoiding repeated
 searches. The view helps when multiple steps reach identical model and
 caller state. It cannot shrink the underlying product of independent
 model variables or eliminate required history distinctions.
