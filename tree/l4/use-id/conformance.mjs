@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PassThrough} from 'node:stream';
 import {fileURLToPath} from 'node:url';
-import {check} from '../../../src/models/engine/model-check.mjs';
+import {check, parseValue} from '../../../src/models/engine/model-check.mjs';
 import {assertDOMStamps, domHostRequires, modelTraceAccepted, tlaHostValue as tla} from '../../../kit/host-replay.mjs';
 import {releaseReactVersion} from '../../../kit/replay-validation.mjs';
 
@@ -21,7 +21,13 @@ function renderHTML(renderToPipeableStream, element, options) {
 }
 const bool = value => value ? 'TRUE' : 'FALSE';
 
-async function accepts(name, flags) {
+function checkFields(state, expected) {
+  for (const [key, value] of Object.entries(expected)) {
+    assert.deepEqual(state[key], parseValue(tla(value)), 'Wrong useId replay field: ' + key);
+  }
+}
+
+async function accepts(name, server, flags) {
   const paths = name === 'hook-positions' ? '<<<<"left", 0>>, <<"left", 1>>>>' :
     '<<<<"left", 0>>, <<"right", 0>>>>';
   const result = await check({
@@ -42,7 +48,13 @@ NeverAccepted == prefix = "none"
   });
   if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') {
     assert.deepEqual(result.violation.trace.map(({state}) => state.prefix), ['none', 'scope'],
-    'Incomplete acceptance trace: unexpected replay phases');
+      'Incomplete acceptance trace: unexpected replay phases');
+    // UseId names the single component's root path "left".
+    const ids = server.word.map(([path, hook]) =>
+      ['server', server.prefix, path === 'root' ? 'left' : path, hook]);
+    const clients = server.word.map((_, i) => ['client', server.prefix, i + 1, 0]);
+    checkFields(result.violation.trace[0].state, {ids: [], hydrated: [], updated: [], clients: []});
+    checkFields(result.violation.trace[1].state, {ids, hydrated: ids, updated: ids, clients});
     return true;
   }
   assert.equal(result.status, 'success', result.failure?.message);
@@ -92,6 +104,16 @@ NeverAccepted == phase # "update"
   if (!modelTraceAccepted(result)) return false;
   assert.deepEqual(result.violation.trace.map(({state}) => state.phase), ['server', 'layout', 'update'],
     'Incomplete acceptance trace: unexpected replay phases');
+  const tokens = input => input.word.map(pair => [input.prefix, pair]);
+  for (const [i, {state}] of result.violation.trace.entries()) {
+    const observation = [null, layout, update][i];
+    checkFields(state, {
+      server, client, development: mode === 'development',
+      attributes: tokens(server), hooks: observation ? tokens(client) : [],
+      retained: observation?.retained ?? [], warnings: observation?.warnings ?? 0,
+      recoveries: observation?.recoveries ?? 0,
+    });
+  }
   return true;
 }
 
@@ -198,8 +220,8 @@ export async function observeUseId({source, mode}) {
       prefix: [...encoded, ...clientIds].every(id => id.includes(options.identifierPrefix)),
       separate: encoded.every(id => !clientIds.includes(id)),
     };
-    assert.ok(await accepts(name, flags), `useId trace rejected: ${JSON.stringify({name, first, after, encoded, clientIds, ...flags})}`);
-    assert.equal(await accepts(name, {...flags, match: false}), false);
+    assert.ok(await accepts(name, server, flags), `useId trace rejected: ${JSON.stringify({name, first, after, encoded, clientIds, ...flags})}`);
+    assert.equal(await accepts(name, server, {...flags, match: false}), false);
     flushSync(() => {hydrationRoot.unmount(); clientRoot.unmount();});
     result.push({...record, ...flags});
   }

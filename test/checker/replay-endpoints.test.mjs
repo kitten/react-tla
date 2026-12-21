@@ -4,8 +4,8 @@ import {join} from 'node:path';
 import {expect, test} from 'vitest';
 import {withScratch} from '../../kit/host-replay.mjs';
 
-// Keep the host and model intact and move only the acceptance predicate.
-function earlierEndpoint(file, before, after, entry) {
+// Keep real host observations and vary one expression in the replay module.
+function alterReplay(file, before, after, entry) {
   const url = new URL('../../tree/' + file + '.mjs', import.meta.url);
   const source = readFileSync(url, 'utf8');
   expect(source.split(before)).toHaveLength(2);
@@ -30,7 +30,7 @@ test.each([
   ['l3/fragment-refs', 'observeFragmentListeners'],
   ['l3/view-transition', 'observeViewTransition'],
 ])('%s requires the last replay action', (area, method) => {
-  const run = earlierEndpoint(area + '/conformance', 'NeverAccepted == pos <', 'NeverAccepted == pos + 1 <',
+  const run = alterReplay(area + '/conformance', 'NeverAccepted == pos <', 'NeverAccepted == pos + 1 <',
     'await ' + method + '(' + variant + ');');
   expect(run.status, run.stderr).toBe(1);
   expect(run.stderr).toContain('Incomplete acceptance trace:');
@@ -41,7 +41,7 @@ test.each([
   ['l4/use-id', 'NeverAccepted == prefix = "none"', 'observeUseId'],
   ['l4/use-id', 'NeverAccepted == phase # "update"', 'observeUseId'],
 ])('%s cannot witness %s at initialization', (area, predicate, method) => {
-  const run = earlierEndpoint(area + '/conformance', predicate, 'NeverAccepted == ~(' + predicate.split(' == ')[1] + ')',
+  const run = alterReplay(area + '/conformance', predicate, 'NeverAccepted == ~(' + predicate.split(' == ')[1] + ')',
     'await ' + method + '(' + variant + ');');
   expect(run.status, run.stderr).toBe(1);
   expect(run.stderr).toContain('Incomplete acceptance trace: unexpected replay phases');
@@ -52,7 +52,7 @@ test.each([
     "await checkLifetimes({example:[{groups:[group('root', row('a'))],tokens:[1],duplicate:false,warned:false,dev:true}]});"],
   ['observe-history', 'NeverAccepted == ~(Len(Word) = End', 'NeverAccepted == step < End - 1 /\\ ~(Len(Word) = End', ''],
 ])('%s rejects a premature lifetime endpoint', (file, before, after, entry) => {
-  const run = earlierEndpoint('l2/reconciler/' + file, before, after, entry);
+  const run = alterReplay('l2/reconciler/' + file, before, after, entry);
   expect(run.status, run.stderr).toBe(1);
   expect(run.stderr).toContain('Incomplete acceptance trace:');
 }, 20000);
@@ -64,8 +64,19 @@ test.each([
   ['plugin', '~done', 'done'],
   ['dispatch', '~(Done', 'index # 1 /\\\\ ~(Done'],
 ])('DOM %s cannot stop at an earlier state', (area, before, after) => {
-  const run = earlierEndpoint('l3/dom/events/' + area + '-conformance', 'NeverAccepted == ' + before,
+  const run = alterReplay('l3/dom/events/' + area + '-conformance', 'NeverAccepted == ' + before,
     'NeverAccepted == ' + after, '');
   expect(run.status, run.stderr).toBe(1);
   expect(run.stderr).toContain('Incomplete acceptance trace:');
+}, 20000);
+
+test.each([
+  ['<<"left", 1>>', '<<"right", 0>>', 'ids'],
+  ['<<"right", 0>>', '<<"left", 1>>', 'ids'],
+  ['<<"left", 1>>', '<<"left", 2>>', 'ids'],
+  ['client = ${tla(client)}', "client = ${tla(client.prefix === 'other' ? input(siblings) : client)}", 'client'],
+])('useId rejects a different input with the same equality flags: %s', (before, after, field) => {
+  const run = alterReplay('l4/use-id/conformance', before, after, 'await observeUseId(' + variant + ');');
+  expect(run.status, run.stderr).toBe(1);
+  expect(run.stderr).toContain('Wrong useId replay field: ' + field);
 }, 20000);

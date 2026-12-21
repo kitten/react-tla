@@ -133,9 +133,18 @@ custom roots, Flight and inspection.
 
 ## Verification and completion
 
-Prefix comparison must move from `none` to `scope` in one step.
+Prefix comparison must move from `none` to `scope` in one step. Check
+the actual server, hydration, update and client token tuples against the
+fixture's ordered paths and hook occurrences. The single-component root
+is named `left` in `UseId`. Two hooks on that path and two siblings can
+give identical equality and distinctness results.
+
 Hydration replay must visit `server`, `layout` and `update` in order,
-so that the updated IDs cannot stand in for the first layout.
+so that the updated IDs cannot stand in for the first layout. Each state
+preserves the supplied server and client words, prefixes and build mode.
+Check the attribute and hook tokens, retained nodes and diagnostics at
+their own phase. Both prefix and path mismatches can give two differing
+hook IDs and one development warning.
 
 From an install run the bounded profile and both real 19.3.1 modes.
 
