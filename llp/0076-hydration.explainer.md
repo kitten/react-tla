@@ -138,7 +138,9 @@ settled identities without private completion evidence. The eight fixtures
 also check each recorded frame in traversal order, including node identity,
 parent, kind and text. The selective fixture checks both buttons at their
 own layout positions and the callback prefix at all four checkpoints.
-No settled fixture checkpoint splits an active host attempt.
+Layout requires a successful reset for the region. A settled fixture
+checkpoint cannot split an active attempt, a traversal waiting for
+commit or a committed boundary waiting for its completion callback.
 The pinned blocked checkpoint also requires evidence that the first
 button's innermost boundary was entered and its unfinished attempt
 reset without a mismatch since the shell checkpoint.

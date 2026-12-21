@@ -8,6 +8,9 @@ Completed(s,region) ==
   ELSE IF witness.target = "root" THEN s.rootDone
   ELSE witness.target \in s.closed
 
+LayoutReady(s,region) ==
+  Completed(s,region) \/ Witnesses[region].target \in s.committed
+
 Init == host = Initial(Tree) /\ pos = 0 /\ layouts = {} /\ paused = {}
 Advance ==
   /\ pos < Len(Calls)
@@ -18,11 +21,12 @@ Advance ==
                          paused \cup {host.attempt.target}
                     [] OTHER -> paused
      /\ CASE a.op = "layout" ->
-               a.arg \in DOMAIN Witnesses \ layouts /\ layouts' = layouts \cup {a.arg}
+               a.arg \in DOMAIN Witnesses \ layouts /\ LayoutReady(host,a.arg)
+               /\ layouts' = layouts \cup {a.arg}
           [] a.op = "click" ->
                a.arg \in layouts /\ Completed(host,a.arg) /\ UNCHANGED layouts
           [] a.op = "snapshot" ->
-               /\ host.attempt.target = ""
+               /\ host.attempt.target = "" /\ host.traversed = {} /\ host.committed = host.closed
                /\ \A r \in layouts : Completed(host,r)
                /\ (a.arg = "blocked" => Witnesses["first"].target \in paused)
                /\ UNCHANGED layouts

@@ -74,6 +74,12 @@ for (const mode of ['development','production']) {
   const [shell] = delayedShell.calls.splice(shellIndex,1);
   delayedShell.calls.splice(interrupted,0,shell);
   await rejectHost('hydration-enters-before-shell-checkpoint ' + mode,'selective',delayedShell);
+  const pendingCommit = structuredClone(observed);
+  pendingCommit.calls.splice(57,0,...pendingCommit.calls.splice(47,1));
+  await rejectHost('hydration-snapshot-before-commit ' + mode,'selective',pendingCommit);
+  const prematureLayout = structuredClone(observed);
+  prematureLayout.calls.splice(32,0,...prematureLayout.calls.splice(44,1));
+  await rejectHost('hydration-layout-before-entry ' + mode,'selective',prematureLayout);
   const missingAttempt = structuredClone(observed);
   missingAttempt.calls.splice(interrupted,1);
   await rejectHost('hydration-omits-blocked-attempt ' + mode,'selective',missingAttempt);
