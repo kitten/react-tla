@@ -110,6 +110,12 @@ test('per-change selects a changed leaf and its parent', () => {
     'flight/flight-server.mjs']) {
     expect(selectLeaves(['harness/' + file])).toEqual(selectLeaves(['harness/adapter.mjs']));
   }
+  for (const file of ['kit/replay/run.mjs', 'kit/replay/pair-worker.mjs', 'kit/reporting/pairs.mjs',
+    'kit/adapter-protocol.mjs', 'scripts/build/targets/react.sh', 'scripts/build/targets/helpers.sh']) {
+    expect(selectLeaves([file]), file).toEqual(selectLeaves(['harness/adapter.mjs']));
+    expect(selectLeaves([file]), file).toContain('empty-root');
+  }
+  expect(selectLeaves(['kit/replay/explore.mjs'])).toContain('update-queue');
   expect(selectLeaves(['kit/reporting/report.mjs'])).toEqual([]);
 });
 

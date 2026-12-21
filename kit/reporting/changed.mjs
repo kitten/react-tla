@@ -73,7 +73,8 @@ const publicLeaves = {
 export function selectLeaves(paths) {
   const found = new Set();
   for (const path of paths) {
-    const sharedBuild = path === 'scripts/build/run.sh' || path === 'scripts/build/java-bin/java';
+    const sharedBuild = ['scripts/build/run.sh', 'scripts/build/java-bin/java',
+      'scripts/build/targets/helpers.sh', 'scripts/build/targets/react.sh'].includes(path);
     for (const [prefix, leaf] of Object.entries(leafDirectories)) {
       if (path.startsWith(prefix)) found.add(leaf);
     }
@@ -82,17 +83,20 @@ export function selectLeaves(paths) {
         /^llp\/(?:031[5-9]|032[0-6]|033[2-6])-/.test(path) || path === 'kit/replay/core-api.mjs') found.add('core-api');
     if (/^tree\/(?:l0\/class-queue|l1\/class-lifecycle|l2\/class-reconciler)\//.test(path) ||
         /^llp\/031[1-4]-/.test(path)) found.add('class-components');
-    if (path.startsWith('tree/l3/dom/') || sharedBuild || path === 'scripts/build/targets/dom.sh') {
+    if (path.startsWith('tree/l3/dom/') || path === 'scripts/build/targets/dom.sh') {
       found.add('dom-host');
       found.add('dom-resources');
       found.add('dom-singletons');
       found.add('hydration');
     }
-    if (sharedBuild || path === 'scripts/build/targets/fizz.sh' || path.startsWith('llp/0077-')) found.add('fizz');
+    if (path === 'scripts/build/targets/fizz.sh' || path.startsWith('llp/0077-')) found.add('fizz');
     if (path.startsWith('llp/0076-') || path.startsWith('llp/0080-')) found.add('fizz-hydration');
-    if (sharedBuild || path === 'scripts/build/targets/test-renderer.sh') found.add('test-renderer');
-    if (path.startsWith('harness/') || ['kit/replay/leaves.mjs', 'kit/replay/word-guards.mjs', 'kit/replay/capabilities.mjs',
+    if (path === 'scripts/build/targets/test-renderer.sh') found.add('test-renderer');
+    if (['kit/replay/explore.mjs', 'kit/replay/explore-shard.mjs'].includes(path)) found.add('update-queue');
+    if (sharedBuild || path.startsWith('harness/') || ['kit/replay/run.mjs', 'kit/replay/pair-worker.mjs',
+      'kit/adapter-protocol.mjs', 'kit/reporting/pairs.mjs', 'kit/replay/leaves.mjs', 'kit/replay/word-guards.mjs', 'kit/replay/capabilities.mjs',
       'kit/host-replay.mjs'].includes(path)) {
+      found.add('empty-root');
       for (const leaf of Object.keys(leafParents)) found.add(leaf);
     }
   }
