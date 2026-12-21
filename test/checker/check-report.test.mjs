@@ -419,7 +419,11 @@ test('standalone Flight runners reject secondary violations and empty searches',
     const run = (status, message) => ({ status, stdout: 'everystate 0.4.13\n' + message });
     const mixed = run(12, 'Error: Invariant Other is violated.\nError: Invariant Reads is violated.');
     const value = run(12, 'Error: Invariant Other is violated.\nx = "Invariant Reads is violated"');
-    for (const result of [mixed, value]) {
+    const initial = 'Error: Invariant Reads is violated by the initial state:\nx = 0\nFinished in 00s';
+    reportProfile(dir, run(12, initial), 'case', 12, 'Reads');
+    checkBound(dir, run(12, initial), 'Reads', {});
+    for (const result of [mixed, value, run(12, 'Error: Invariant Reads is violated.'),
+      run(12, initial + '\nError: checker failed')]) {
       expect(() => reportProfile(dir, result, 'case', 12, 'Reads')).toThrow();
       expect(() => checkBound(dir, result, 'Reads', {})).toThrow();
     }
@@ -607,8 +611,11 @@ test('Flight replay requires the named violation and saves the log before gradin
   withScratch('replay-log-', dir => {
     const reject = (status, output) => checkReplayLog(dir, 'trial', { status, output }, true, [1]);
     const violation = 'Error: Invariant Replay is violated.';
-    reject(12, violation);
-    reject(12, 'Error: Invariant Replay is violated by the initial state:');
+    const initial = 'Error: Invariant Replay is violated by the initial state:';
+    reject(12, initial + '\nx = 0\nFinished in 00s');
+    expect(() => reject(12, violation)).toThrow();
+    expect(() => reject(12, initial)).toThrow();
+    expect(() => reject(12, initial + '\nx = 0\nError: other\nFinished in 00s')).toThrow();
     expect(() => reject(13, violation)).toThrow();
     expect(() => reject(12, 'Error: Invariant Other is violated by the initial state:\nx = "Invariant Replay is violated"')).toThrow();
     expect(() => reject(12, 'Error: unrelated\n' + violation)).toThrow();

@@ -35,7 +35,7 @@ export function checkReplayLog(report, name, result, reject, lengths) {
   const { output } = result;
   writeFileSync(join(report, name + '.log'), output);
   if (reject) {
-    assert.ok(!result.error && !result.signal && result.status === 12 && !completed.test(output), output);
+    assert.equal(parseViolation(result)?.property, 'Replay', output);
     assert.match(headline(output), /^Error: Invariant Replay is violated(?:\.| by the initial state:)$/);
   } else {
     assert.ok(modelVerdict(result).pass, output);
@@ -211,8 +211,7 @@ export function reportProfile(dir, result, label, status, property, {
   assert.equal(result.status, status, dir);
   if (property) {
     assert.match(log, namedViolation(property, kinds));
-    assert(!completed.test(log) && !result.signal &&
-      result.status === (headline(log).startsWith('Error: Invariant ') ? 12 : 13), dir);
+    assert.equal(parseViolation({ ...result, output: log })?.property, property, dir);
     console.log(rejection);
   } else {
     if (temporal) assert.match(log, temporal);
@@ -234,10 +233,9 @@ export function checkBound(dir, result, property, { initial, rejection }) {
   assert.match(log, /everystate 0\.4\.13\b/);
   assert.equal(result.status, property ? property === 'Completes' ? 13 : 12 : 0, log);
   if (property) {
-    const message = property === 'Completes'
-      ? 'Temporal property ' + property + ' was violated' : 'Invariant ' + property + ' is violated';
-    assert(!result.signal && !completed.test(log) &&
-      [`Error: ${message}`, `Error: ${message}.`, `Error: ${message} by the initial state:`].includes(headline(log)), dir);
+    const violation = parseViolation({ ...result, output: log });
+    assert.equal(violation?.property, property, dir);
+    assert.equal(violation.kind, property === 'Completes' ? 'Temporal property' : 'Invariant', dir);
     console.log(rejection);
   } else {
     assert.match(log, new RegExp('Finished computing initial states: ' + initial + ' distinct states'));
