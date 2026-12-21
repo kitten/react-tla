@@ -221,14 +221,14 @@ Spec == Init /\ [][Next]_vars
 \* @ref LLP 0023#b6
 PublicationEnabled ==
   /\ (stage = "idle" /\ window = "idle" /\ episodes < MaxEpisodes =>
-       \A p \in Paths, r \in BOOLEAN : ENABLED (BeginFault(p, r) /\ Next))
-  /\ (stage = "capturing" => ENABLED (Capture /\ Next))
-  /\ (stage = "captured" => ENABLED (FinishCapture /\ Next))
-  /\ (stage = "failed" /\ retry /\ ~retried => \A fails \in BOOLEAN : ENABLED (Retry(fails) /\ Next))
+       \A p \in Paths, r \in BOOLEAN : ENABLED (BeginFault(p, r) /\ Next /\ stage' = "capturing" /\ path' = p /\ retry' = r))
+  /\ (stage = "capturing" => ENABLED (Capture /\ Next /\ stage' = "captured"))
+  /\ (stage = "captured" => ENABLED (FinishCapture /\ Next /\ stage' \in {"capturing", "failed"}))
+  /\ (stage = "failed" /\ retry /\ ~retried => \A fails \in BOOLEAN : ENABLED (Retry(fails) /\ Next /\ retried' /\ stage' = (IF fails THEN "capturing" ELSE "recovered")))
   /\ (stage = "failed" /\ (~retry \/ retried) => ENABLED (Next /\ window' = "mutation"))
-  /\ (stage = "recovered" => \A v \in Values : ENABLED (BeginCommitRecovery(v) /\ Next))
+  /\ (stage = "recovered" => \A v \in Values : ENABLED (BeginCommitRecovery(v) /\ Next /\ window' = "mutation" /\ pendingVal' = v))
   /\ (stage = "idle" /\ window = "idle" /\ view[1] = "fallback" /\ episodes < MaxEpisodes =>
-       \A fresh \in BOOLEAN, v \in Values : ENABLED (BeginReset(fresh, v) /\ Next))
+       \A fresh \in BOOLEAN, v \in Values : ENABLED (BeginReset(fresh, v) /\ Next /\ window' = "mutation" /\ pendingFresh' = fresh /\ pendingVal' = v))
   /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
   /\ (window = "layout" => ENABLED (Next /\ window' \in {"idle", "passive"}))
   /\ (window = "passive" => ENABLED (Next /\ window' = "idle"))

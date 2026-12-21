@@ -1,4 +1,10 @@
 export default [
+  ...['BeginCommitRecovery(v)', 'BeginFault(p, canRetry)', 'BeginReset(fresh, v)', 'Capture', 'FinishCapture', 'Retry(fails)'].map(action => ({
+    name: `ErrorBoundariesReconcilerComposition stalls ${action}`,
+    file: 'ErrorBoundariesReconcilerComposition.tla', property: 'PublicationEnabled',
+    find: `\n${action} ==`,
+    replace: `\n${action} == UNCHANGED vars\nDisabled${action} ==`,
+  })),
   {
     name: 'error boundary skips eligible root retry before committing failure',
     file: 'ErrorBoundariesReconcilerComposition.tla',

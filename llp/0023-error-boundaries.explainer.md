@@ -123,6 +123,11 @@ The check establishes enabledness. Eventual service requires a
 scheduling premise.
 
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#ErrorBoundaryContractAgrees
+The fault must record the chosen path and retry policy. Both capture
+steps must advance the search. A retry enters capture or recovery
+according to its outcome. Recovery and reset must reach mutation
+with the selected value and reset choice.
+
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#PublicationEnabled
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#BoundaryPublicationAgrees
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#RetryBeforeFailureCommit
