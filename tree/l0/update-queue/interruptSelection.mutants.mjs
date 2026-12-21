@@ -4,6 +4,27 @@ const omission = (step, find, replace) => ({
   find, replace, property: 'Resumable',
 });
 export default [
+  {
+    name: "stall the interrupt reserve phase",
+    property: "Resumable",
+    find: "phase' = \"reserve\" /\\ UNCHANGED frames",
+    replace: "UNCHANGED <<phase, frames>>",
+    file: "InterruptSelection.tla",
+  },
+  {
+    name: "stall the interrupt yield phase",
+    property: "Resumable",
+    find: "phase' = \"yield\" /\\ UNCHANGED frames",
+    replace: "UNCHANGED <<phase, frames>>",
+    file: "InterruptSelection.tla",
+  },
+  {
+    name: "stall the interrupt service phase",
+    property: "Resumable",
+    find: "phase' = \"service\" /\\ UNCHANGED frames",
+    replace: "UNCHANGED <<phase, frames>>",
+    file: "InterruptSelection.tla",
+  },
   omission('sync arrival', 'Yield \\/ Interrupt \\/ Service', 'Yield \\/ Service'),
   omission('service', 'Interrupt \\/ Service', 'Interrupt'),
   omission('publication', '/\\ S!Publish(3, <<>>) /\\ frames', '/\\ FALSE /\\ S!Publish(3, <<>>) /\\ frames'),

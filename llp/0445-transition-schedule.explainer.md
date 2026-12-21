@@ -66,7 +66,9 @@ Publish all pending sync requests together, with the boundary after
 their IDs. Reserved classes must still have outstanding work.
 `Resumable` checks the submission, reservation, interrupt and each
 necessary service move through `Next`. The driver has to admit the same
-step as the required action. Removing the interrupt alone used to leave
+step as the required action and advance to the next phase. Each request
+must reach the ledger, reservation must change the held classes, and
+publication must append a frame. Removing the interrupt alone used to leave
 a passing three-state prefix. After arrival, abort cannot stand in for a
 required publication. An adversarial caller can still abort repeatedly.
 
