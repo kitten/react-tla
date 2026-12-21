@@ -121,9 +121,12 @@ DecoderStep ==
          /\ s'.completed = {i} \cup s.completed
          /\ s' = [s EXCEPT !.completed = s'.completed,
                           !.values[i] = s'.values[i], !.enqueued = s'.enqueued]
-  ELSE \/ ~s.ended /\ s' = [s EXCEPT !.ended = TRUE]
-       \/ \E i \in Ops \ s.received : s' = [s EXCEPT !.received = {i} \cup s.received]
-       \/ \E i \in (Models \ s.wanted) : Requested(i) /\ s' = [s EXCEPT !.wanted = {i} \cup s.wanted]
+  ELSE \* Check the control field before comparing heterogeneous payloads.
+       \/ ~s.ended /\ s'.ended /\ s' = [s EXCEPT !.ended = TRUE]
+       \/ \E i \in Ops \ s.received :
+            i \in s'.received /\ s' = [s EXCEPT !.received = {i} \cup s.received]
+       \/ \E i \in (Models \ s.wanted) :
+            Requested(i) /\ i \in s'.wanted /\ s' = [s EXCEPT !.wanted = {i} \cup s.wanted]
 
 \* @ref LLP 0093#b11
 NoStrandedWork ==

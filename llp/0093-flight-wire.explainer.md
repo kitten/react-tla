@@ -264,7 +264,8 @@ before the root, stream and transport are complete. For each fixture
 the check derives stream predecessors, requested dependencies and
 commit eligibility independently from its fixed graph. Every eligible
 receipt, demand, commit and end must advance its own field. Each model
-commit follows receipt and demand. Enqueued length reflects exactly
+commit follows receipt and demand. A payload write must also mark its
+occurrence complete in the same step. Enqueued length reflects exactly
 the committed stream items. The authored item values are independent of
 the decoder's local fruit and array constructors.
 

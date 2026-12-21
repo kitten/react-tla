@@ -8,6 +8,9 @@ const multi = 'FlightWireMultiCycle.tla';
 const deferred = 'FlightWireDeferred.tla';
 const writerCut = 'FlightWireWriterCut.tla';
 export default [
+  { name: 'decoder-writes-without-marking-complete', file: 'FlightWireDecoder.tla', property: 'NoStrandedWork',
+    find: "!.completed = @ \\cup {i}",
+    replace: "!.completed = @" },
   { name: 'producer-never-consumes-suspension', file: 'FlightWireProducer.tla', property: 'ProducerProgress',
     find: "!.remaining = @ - 1",
     replace: "!.remaining = @" },
