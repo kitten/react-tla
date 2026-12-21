@@ -303,7 +303,10 @@ records review entry, compared samples, listener and refresh inputs, and sync
 requests. Release evidence uses only reader, subscription and host
 observations. The kit checks the input labels in order. A bump or
 silent write increments the version, unchanged notification preserves
-it, and a layout gap writes before subscription. A slice stops at reader
+it, and a layout gap writes before subscription. Both readers install
+their listeners after the first publication. The replacement and unmount
+publications each precede cleanup of both old listeners, with replacement
+installing the new pair after both cleanups. A slice stops at reader
 zero. A flush can restart a discarded attempt. A nonempty publication
 must carry the ordered pair from its readers. Event payloads cannot
 replace the operation, step label or sequence number.

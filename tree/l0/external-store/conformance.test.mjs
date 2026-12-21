@@ -28,3 +28,16 @@ test('store payloads cannot replace step identity or hide missing writes and rea
     expect(() => checkStoreInputs(inputs, storeViews(wrong))).toThrow();
   }
 });
+
+test('installation, replacement and removal follow the corresponding publication', async () => {
+  const inputs = ['mount', 'replace', 'unmount'];
+  const { trace } = await run({ source: 'release', mode: 'production', hostMode: 'mutation',
+    leaf: 'external-store', fixture: { steps: inputs.map(op => ({ op })) } });
+  const views = storeViews(trace);
+  checkStoreInputs(inputs, views);
+  for (const step of inputs) {
+    const i = views.findIndex(event => event.step === step && event.op === 'publish');
+    const wrong = views.toSpliced(i, 2, views[i + 1], views[i]);
+    expect(() => checkStoreInputs(inputs, wrong)).toThrow('subscription');
+  }
+});

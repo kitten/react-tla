@@ -13,14 +13,22 @@ export function checkStoreInputs(inputs, views) {
   const writeInputs = ['notify', 'bump', 'silent', 'mount-gap'];
   let cursor = 0, version = 0;
   let reads = [];
+  let mounted = false;
+  const subscribe = ['subscribe', 'subscribe'];
+  const unsubscribe = ['unsubscribe', 'unsubscribe'];
   for (const input of inputs) {
     const start = cursor;
     let wrote = false, restarted = false;
+    const handoff = [];
     while (cursor < views.length && views[cursor].step === input) {
       const event = views[cursor];
       // Adjacent bumps share a step label. Each begins with its own write.
       if (wrote && event.op === 'write') break;
       cursor++;
+      if (handoff.length) assert.equal(event.op, handoff.shift(), 'Incorrect store subscription handoff');
+      else if (event.op === 'subscribe' || event.op === 'unsubscribe') {
+        throw new Error('Store subscription outside a publication handoff');
+      }
       switch (event.op) {
         case 'write':
           assert.ok(writeInputs.includes(input));
@@ -41,6 +49,13 @@ export function checkStoreInputs(inputs, views) {
         case 'publish':
           assert.equal(reads.length, input === 'unmount' ? 0 : 2, 'Missing store reader before publication');
           assert.deepEqual(JSON.parse(event.values), reads);
+          if (input === 'unmount') handoff.push(...unsubscribe);
+          else if (input === 'replace') handoff.push(...unsubscribe, ...subscribe);
+          else if (!mounted) {
+            if (input === 'mount-gap') handoff.push('write');
+            handoff.push(...subscribe);
+          }
+          mounted = input !== 'unmount';
           reads = [];
           break;
         case 'notify':
@@ -53,6 +68,7 @@ export function checkStoreInputs(inputs, views) {
       }
       assert.equal(event.version, version, 'Store observation differs from requested version');
     }
+    assert.equal(handoff.length, 0, 'Incomplete store subscription handoff');
     assert.ok(cursor > start, `Missing store input: ${input}`);
     assert.equal(wrote, writeInputs.includes(input));
     if (input === 'slice') {
