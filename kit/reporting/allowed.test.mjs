@@ -433,6 +433,29 @@ test.each([
   }
 });
 
+test('selected passes cannot carry failure diagnostics or unearned rulings', async () => {
+  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim().slice(0, 12);
+  const { build, grading, checks } = JSON.parse(readFileSync(
+    new URL(`../../conformance/reports/grey-box-${pin}-production.json`, import.meta.url)));
+  for (const prefix of ['scheduler/higher-priority-first/', 'update-queue/generated/', 'external-store/silent-between-readers-r001/']) {
+    const row = checks.find(r => r.id.startsWith(prefix));
+    const { id, source, mode, hostMode } = row;
+    const assess = changes => {
+      const selected = [{ ...row, ...changes }];
+      return evaluateGate(selected, {
+        reports: [{ build, grading, checks: selected }], variants: [{ source, mode, hostMode }], complete: false,
+      }, [{ build, grading, checks: [row] }]);
+    };
+    expect(await assess({})).toEqual({ unexpected: [], unused: [] });
+    for (const change of [{ ruling: 'R-158' }, { finding: 'adapter failed' }, { counterexample: {} }, { wallMs: -1 }]) {
+      await expect(assess(change)).rejects.toThrow('Invalid pass diagnostics');
+    }
+    if (!id.includes('/generated/')) {
+      await expect(assess({ mismatches: 1, counterexamples: [{}] })).rejects.toThrow('Invalid pass diagnostics');
+    }
+  }
+});
+
 test('partial queue passes require each pinned count and no private release observations', async () => {
   const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim().slice(0, 12);
   for (const key of ['black-box-19.3.1', 'grey-box-f732f2ad70f3', 'grey-box-' + pin]) {

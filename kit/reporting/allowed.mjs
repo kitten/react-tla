@@ -1,6 +1,6 @@
 import { matchesScheduledPair } from './pairs.mjs';
 import { retainedDigests } from './retained.mjs';
-import { checkQueuePass, checkStrictEvidence, matchesRetentionFailure } from './strict-evidence.mjs';
+import { checkQueuePass, checkStrictEvidence, matchesRetentionFailure, validPassDiagnostics } from './strict-evidence.mjs';
 import { adjustmentCheck, completeCheckIds } from './proof.mjs';
 import { readFileSync } from 'node:fs';
 import { release } from '../../harness/adapter/load-react.mjs';
@@ -185,6 +185,9 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
         checkGeneratedLeaf(row);
       }
       if (!complete && row.id.startsWith('dom-events/')) checkStrictEvidence([row]);
+      if (!complete && row.status === 'PASS' && !validPassDiagnostics(row)) {
+        throw new Error('Invalid pass diagnostics: ' + row.id);
+      }
       seen.add(row.id);
     }
   }

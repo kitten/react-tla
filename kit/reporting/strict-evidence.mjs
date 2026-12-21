@@ -162,15 +162,22 @@ export function matchesRetentionFailure(row) {
     liveDiagnostics(row, 'update-queue', 'retain-render-adjustments');
 }
 
+export function validPassDiagnostics(row) {
+  const [area, id] = row.id.split('/');
+  const expectedRuling = area === 'external-store' && id === 'silent-between-readers-r001' ? 'R-001' : undefined;
+  return row.finding === undefined && row.ruling === expectedRuling && row.counterexample === undefined &&
+    (id === 'generated' ? row.mismatches === 0 && Array.isArray(row.counterexamples) && !row.counterexamples.length
+      : row.mismatches === undefined && row.counterexamples === undefined) &&
+    liveDiagnostics(row, area, id);
+}
+
 export function checkQueuePass(row, projection) {
   const [, id] = row.id.split('/');
   const { publications } = row;
   const retained = id === 'retain-render-adjustments';
   const fixture = queue.find(f => f.id === (retained ? 'isolated-adjustment-retention' : id));
-  if (!fixture || !queuePublications(publications) || !liveDiagnostics(row, 'update-queue', id) ||
-      (retained ? row.observations !== undefined : !queueObservations(row, fixture)) ||
-      row.finding !== undefined || row.ruling !== undefined || row.mismatches !== undefined ||
-      row.counterexamples !== undefined || row.counterexample !== undefined) {
+  if (!fixture || !queuePublications(publications) || !validPassDiagnostics(row) ||
+      (retained ? row.observations !== undefined : !queueObservations(row, fixture))) {
     throw new Error('Invalid queue pass: ' + row.id);
   }
   if (retained) {
@@ -187,15 +194,13 @@ export function checkQueuePass(row, projection) {
 
 function validEvidence(row, versions) {
   const [area, id] = row.id.split('/');
-  if (!liveDiagnostics(row, area, id)) return false;
+  if (row.status === 'PASS' ? !validPassDiagnostics(row) : !liveDiagnostics(row, area, id)) return false;
   if (row.level !== 'MUST' || row.status === 'INFO') return false;
   if (id !== 'generated' && (row.mismatches !== undefined || row.counterexamples !== undefined)) return false;
   if (area === 'update-queue' && id === 'retain-render-adjustments') {
     return matchesRetentionFailure(row);
   }
   if (row.status !== 'PASS' || id === 'generated') return true;
-  const expectedRuling = area === 'external-store' && id === 'silent-between-readers-r001' ? 'R-001' : undefined;
-  if (row.finding !== undefined || row.ruling !== expectedRuling) return false;
   if (traceOnly.has(area)) return true;
   switch (area) {
     case 'class-components': return classEvidence(row, id);

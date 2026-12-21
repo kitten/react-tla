@@ -94,6 +94,9 @@ Require observations from the drivers that report them, including every
 Strict Mode step and each requested schedule walk, flush or slice.
 
 A fixed pass cannot carry a mismatch count or a generated witness.
+In a partial selection as in a full grade, a pass cannot carry a failure
+finding, a counterexample or an unrelated ruling. Check live diagnostic
+fields on these passes too.
 Check retained step fields and snapshot collections at each driver
 boundary. For class components the fixed programs distinguish callback
 order, snapshots before publication, later publications from queued
