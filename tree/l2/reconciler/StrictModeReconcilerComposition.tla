@@ -210,7 +210,24 @@ DoubleRenderAndReplayAddNoPublication ==
        UNCHANGED <<screen, visible, attached, retired>>]_vars
 
 AfterEffects == IF dev /\ strict /\ op = "mount" THEN "replay-layout-clean" ELSE "complete"
+CompletedObservation ==
+  SM!Event(dev, strict, op, val, LayoutList(op, prevVal, val, hasLayout),
+           PassiveList(op, prevVal, val, hasPassive), trace, SM!NoWindow)
+
 OperationTurn ==
+  /\ UNCHANGED <<dev, strict, hasLayout, hasPassive>>
+  /\ IF pc = "complete" THEN smObs' = CompletedObservation /\ UNCHANGED trace
+     ELSE UNCHANGED smObs
+  /\ IF pc = "idle"
+     THEN /\ prevVal' = val /\ trace' = <<>>
+          /\ requests' = Append(requests, [context |-> val', children |-> CompDesc(op')])
+     ELSE UNCHANGED <<op, val, prevVal, requests>>
+  /\ IF pc = "publish"
+     THEN /\ mounted' = (op \in {"mount", "update"})
+          /\ tokenGen' = tokenGen + (IF op = "mount" THEN 1 ELSE 0)
+          /\ visible'.context = val /\ visible'.applied = DOMAIN requests
+          /\ visible'.children = NextChildren(visible.children, op, tokenGen)
+     ELSE UNCHANGED <<mounted, tokenGen>>
   /\ ops' = (IF pc = "complete" THEN 1 + ops ELSE ops)
   /\ CASE pc = "idle" ->
             /\ ops < MaxOps
@@ -219,7 +236,12 @@ OperationTurn ==
             /\ pc' = (IF op' = "unmount" THEN "begin-commit" ELSE "render-1")
        [] pc = "render-1" -> pc' = (IF dev /\ strict THEN "render-2" ELSE "begin-commit")
        [] pc = "render-2" -> pc' = "begin-commit"
-       [] pc = "begin-commit" -> pc' = "publish"
+       [] pc = "begin-commit" ->
+            /\ pc' = "publish" /\ window' = "mutation"
+            /\ ticket'.values = <<[op |-> op, val |-> val,
+                                    mutClean |-> MutClean(op, hasLayout),
+                                    laySetup |-> LaySetup(op, hasLayout),
+                                    pasLog |-> PasLog(op, hasPassive)]>>
        [] pc = "publish" -> pc' = "layout"
        [] pc = "layout" -> pc' = (IF hasPassive THEN "passive" ELSE AfterEffects)
        [] pc = "passive" -> pc' = AfterEffects

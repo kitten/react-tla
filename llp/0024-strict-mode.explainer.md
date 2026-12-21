@@ -86,7 +86,11 @@ Each admitted operation records its kind and value and leaves idle.
 Each render adds a trace entry, replay advances its phase and completion
 returns to idle with one more operation counted. Each nonstuttering
 successor must follow the operation sequence or paint without changing
-the local operation. Exhausting the bound in idle permits stopping.
+the local operation. The selected input fixes the request, previous
+value, ticket and published frame. Only completion may replace the
+Strict Mode event. It must report that operation’s mode, value, effect
+lists and accumulated trace even if the previous event remains valid.
+Exhausting the bound in idle permits stopping.
 
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#PublicationEnabled
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#DoubleRenderAndReplayAddNoPublication

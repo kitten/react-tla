@@ -1,5 +1,35 @@
 export default [
   {
+    name: "Strict Mode permits reusing the previous event at completion",
+    file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
+    find: "smObs' = SM!Event(dev, strict, op, val,\n                       LayoutList(op, prevVal, val, hasLayout),\n                       PassiveList(op, prevVal, val, hasPassive),\n                       trace, SM!NoWindow)",
+    replace: "smObs' \\in {smObs, SM!Event(dev, strict, op, val,\n                       LayoutList(op, prevVal, val, hasLayout),\n                       PassiveList(op, prevVal, val, hasPassive),\n                       trace, SM!NoWindow)}",
+  },
+  {
+    name: "Strict Mode completion never reports the new trace",
+    file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
+    find: "smObs' = SM!Event(dev, strict, op, val,\n                       LayoutList(op, prevVal, val, hasLayout),\n                       PassiveList(op, prevVal, val, hasPassive),\n                       trace, SM!NoWindow)",
+    replace: "smObs' = smObs",
+  },
+  {
+    name: "Strict Mode records a different previous value",
+    file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
+    find: "prevVal' = val\n",
+    replace: "prevVal' \\in {val, 9}\n",
+  },
+  {
+    name: "Strict Mode queues another context",
+    file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
+    find: "RC!Request([context |-> nextVal",
+    replace: "RC!Request([context |-> 9",
+  },
+  {
+    name: "Strict Mode installs a ticket with another value",
+    file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
+    find: "[op |-> op, val |-> val,\n                  mutClean",
+    replace: "[op |-> op, val |-> 9,\n                  mutClean",
+  },
+  {
     name: "Strict Mode also allows abandonment after rendering",
     file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
     find: "pc' = IF Validate THEN \"render-2\" ELSE \"begin-commit\"",
