@@ -4,6 +4,8 @@ const refresh = 'RefreshFamilies.tla';
 const store = 'StoreAdapters.tla';
 const shared = 'SharedHelpers.tla';
 export default [
+  {file: 'ResourceLRU.tla', name: 'lru-early-read', property: 'ResourceRead',
+    find: "reads = <<>> /\\ fetches", replace: "reads = <<\"bad\">> /\\ fetches"},
   {file: 'StoreAdapters.tla', name: 'store-fabricates-target', property: 'ShimFallback',
     find: "\"client\",\"native\",\"modern\"", replace: "\"client\",\"legacy\",\"modern\""},
   {file: 'StoreAdapters.tla', name: 'store-subscribed-at-start', property: 'SubscriptionBridge',
