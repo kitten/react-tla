@@ -1,3 +1,4 @@
+import { checkCapture } from './observations.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -71,6 +72,7 @@ function run() {
           const orders = pattern === 'router' ? ['obsolete-first', 'latest-first'] : ['batched'];
           for (const order of orders) {
             const rows = replayJsonSync(join(library, 'replay.mjs'), [mode, host, pattern, order]);
+            checkCapture(pattern, order, rows);
             const result = check(base, rows, scratch);
             complete(result, rows);
             console.log(`PASS ${base} ${mode} ${host} ${order}: ${rows.length} observations`);

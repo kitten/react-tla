@@ -221,8 +221,9 @@ and pending false. The trace config uses routes `{1,2,3}` and zero
 explorer budget. Its cursor checks the supplied word, including rejection
 of a missing settlement and of navigation before mount. The pre-mount
 control is accepted by the scratch variant that removes the navigation
-guard. A valid prefix can pass. The fixture supplies the schedule and
-capture completeness.
+guard. The trace model alone admits a prefix. The source suite separately
+checks the entire pinned sequence of navigations, peeks, settlements,
+publications and drains for the requested order.
 
 <!-- Ruling records -->
 

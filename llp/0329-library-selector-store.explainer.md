@@ -158,8 +158,9 @@ Each of the four 17-row words includes the initial frame and the batches
 The trace config uses all four settings values and a zero budget.
 The cursor advances independently of the explorer and checks the supplied
 word, including rejection of an altered drain and an inserted stale frame.
-An admissible prefix can pass. Completeness of the capture and the choice
-of drain checkpoints come from the fixture.
+The trace model alone admits a prefix. The source suite separately checks
+the entire pinned sequence of writes, publications and drain checkpoints,
+including the unchanged write without a publication.
 
 ### Check a caller outside the workspace
 
