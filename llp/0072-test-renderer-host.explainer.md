@@ -60,6 +60,12 @@ and `MaxCalls` limit only the example explorer, not callers. The direct
 caller constructs, mounts, hides, updates, reveals and removes using
 empty explorer domains and zero call budget.
 
+The 16-call test renderer word updates text while it is still hidden.
+Removal retires the branch, then the last reset must publish an empty
+container. The retirement step alone cannot close this word.
+Each nonterminal position must admit the next call. Every driver step
+must apply that call, advance once and preserve the zero explorer budget.
+
 TLA tree/l3/test/TestHostCaller.tla#CallerIndependent
 
 ### B5: A replay must match the complete observed call sequence

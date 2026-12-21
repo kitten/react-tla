@@ -21,7 +21,15 @@ Advance ==
 CallerSpec == Begin /\ [][Advance]_<<vars,position>>
 
 \* @ref LLP 0072#b4
-CallerIndependent == position < Len(Word) => ENABLED Advance
+CallerIndependent ==
+  /\ Len(Word) = 16 /\ position \in 0..16 /\ calls = 0
+  /\ [i \in DOMAIN Word |-> Word[i].op] =
+       <<"create", "create", "initial", "prepare", "insert", "reset", "prepare", "hide",
+        "reset", "prepare", "update", "show", "reset", "prepare", "remove", "reset">>
+  /\ (ENABLED Advance) = (position < 16)
+  /\ ~ENABLED (Advance /\ ~(position' = 1 + position /\ Offer(host, Word[position+1], host')))
+  /\ (position = 11 => host.nodes["inner"].value = "changed" /\ host.nodes["inner"].hidden)
+  /\ (position = 16 => ~host.open /\ host.published.roots = <<>>)
 
 \* @ref LLP 0072#b2 @invariant INV-HOST
 RejectInvalid ==

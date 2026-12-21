@@ -3,6 +3,10 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'TestHostCaller.tla' };
 
 export default [
+  {name: 'test-host-caller-substitutes-call', file: 'TestHostCaller.tla', property: 'CallerIndependent',
+    find: "RemoveOuter, Control(\"reset\")>>", replace: "RemoveOuter>>"},
+  {name: 'test-host-caller-charges-budget', file: 'TestHostCaller.tla', property: 'CallerIndependent',
+    find: "UNCHANGED calls", replace: "calls' = calls + 1"},
   model('append-move-duplicates-child', 'WellFormed',
     'LET ys == Without(xs,x)', 'LET ys == xs', { config: 'TestHostContract.alt.cfg' }),
   model('remove-retires-only-subtree-root', 'Lifetime',
