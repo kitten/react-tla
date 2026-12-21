@@ -17,7 +17,14 @@ boundary of the pinned implementation.
 
 Start with zero renderers, no attachments or roots, and the unsupported
 flag clear. Every offered event must take its prior snapshot from the
-actual current state, including all other renderers’ roots.
+actual current state, including all other renderers’ roots. The initial
+input is the start marker with ID zero, empty item and false flag.
+Every explorer step must consume exactly one turn and preserve the
+offered event. At zero turns no explorer step is available. A second
+successor with a forged prior or different budget fails even when the
+correct successor is also available. Commits, unmounts and post-commits
+require an already registered ID and a configured token. Only commits
+and injections may carry a true flag.
 
 Each admitted injection advances the renderer count by one and uses
 that count as its ID. It preserves all earlier attachments and adds

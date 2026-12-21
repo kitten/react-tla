@@ -1,5 +1,15 @@
 const file = 'DevToolsHook.tla';
 export default [
+  { name: 'devtools-arm-an-already-mounted-prior', file, property: 'Registration',
+    find: "prior' = state\n", replace: "prior' \\in {state, IF e.kind = \"commit\" /\\ e.flag THEN [state EXCEPT !.roots[e.id] = @ \\cup {e.item}] ELSE state}\n" },
+  { name: 'devtools-spend-all-remaining-budget', file, property: 'Registration', config: 'DevToolsHook.alt.cfg',
+    find: "left' = left - 1 /\\ \\E e", replace: "left' \\in {left - 1, 0} /\\ \\E e" },
+  { name: 'devtools-admit-post-before-injection', file, property: 'Registration',
+    find: '(IF s.count < MaxRenderers', replace: '{Event("post", 1, "a", FALSE)} \\cup (IF s.count < MaxRenderers' },
+  { name: 'devtools-also-record-a-post-as-mounted', file, property: 'Registration',
+    find: "input' = e\n", replace: "input' \\in {e, IF e.kind = \"post\" THEN [e EXCEPT !.flag = TRUE] ELSE e}\n" },
+  { name: 'devtools-begin-with-an-unregistered-renderer', file, property: 'Registration',
+    find: 'NoInput == [kind |-> "start", id |-> 0', replace: 'NoInput == [kind |-> "start", id |-> 5' },
   { name: 'devtools-caller-skips-mount', file: 'DevToolsHookCaller.tla', property: 'CallerAvailability',
     find: 'Receive(Mount)', replace: 'UNCHANGED <<state, prior, input, dispatch>>' },
   { name: 'devtools-caller-charges-budget-at-mount', file: 'DevToolsHookCaller.tla', property: 'CallerAvailability',
