@@ -147,6 +147,34 @@ test('a direct five-operation comparison cannot substitute only the allowed four
   }
 });
 
+test('direct queue allowances reconcile supplied counts even when runs is omitted', async () => {
+  const { checks } = JSON.parse(readFileSync(
+    new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url)));
+  const row = checks.find(r => r.id.startsWith('update-queue/generated/'));
+  const { id, source, mode, hostMode, status, counterexamples, matched, mismatches, words, differential } = row;
+  const scoped = { id, source, mode, hostMode, status, counterexamples };
+  const scheduledMatched = queueCoverage(5).runs - mismatches;
+  for (const fields of [{ matched, mismatches }, { words, matched }, { matched, differential },
+    { bound: 4, matched }, { bound: 4, mismatches }, { differential }]) {
+    expect((await evaluateGate([{ ...scoped, ...fields }])).unexpected).toEqual([]);
+  }
+  const bad = [
+    { bound: 5, matched: scheduledMatched, mismatches },
+    { matched: scheduledMatched, mismatches },
+    { bound: 5, matched: 0, mismatches: 99_999_999_999 },
+    { matched: Number.MAX_SAFE_INTEGER, mismatches },
+    { words, matched: matched - 1 },
+    { bound: 4, matched: matched + 1 },
+    { matched: matched - 1, differential },
+    { matched: matched + 1, mismatches, differential },
+    { differential: { ...differential, different: mismatches + 1 } },
+    { words: 100, runs: 1001 },
+    { words: 500, runs: 499 },
+    { observedCalculations: 1 },
+  ].map(fields => ({ ...scoped, ...fields }));
+  expect((await evaluateGate(bad)).unexpected).toEqual(bad.map(() => id));
+});
+
 test('only a declared, actually absent source capability permits a skip', async () => {
   const { gestureEntry, gestureSkipReason } = await import('../replay/capabilities.mjs');
   const { evaluateAllowList } = await import('./allowed.mjs');

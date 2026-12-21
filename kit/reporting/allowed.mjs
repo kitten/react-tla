@@ -77,49 +77,56 @@ function directQueueEvidence(row) {
   if ([row.bound, words, runs, matched, mismatches, observedCalculations].some(value => value !== undefined && !count(value))) return false;
   if (row.seed !== undefined && row.seed !== seed) return false;
   if (words !== undefined && words < new Set(counterexamples.map(w => JSON.stringify(w.sequence))).size) return false;
+  // A release comparison counts the same positions as the exploration.
+  // Reconcile every available total, even when the runs field is absent.
+  const sum = matched !== undefined && mismatches !== undefined ? matched + mismatches : undefined;
+  const total = runs ?? differential?.compared ?? sum;
+  if (total !== undefined && (!count(total) || (sum !== undefined && sum !== total) ||
+      (words !== undefined && (total < words || total > words * transitionPositions)))) return false;
   // A scoped word query need not describe an exploration. Once supplied,
   // the population identifies its bound even if the caller leaves it out.
   const inferred = [bound, 5].find(depth => {
     const coverage = queueCoverage(depth);
-    return words === coverage.words || runs === coverage.runs || differential?.compared === coverage.runs;
+    return words === coverage.words || total === coverage.runs;
   });
   const limit = row.bound ?? inferred;
   if (inferred !== undefined && limit !== inferred) return false;
-  if (limit === bound || limit === 5) {
-    const coverage = queueCoverage(limit);
-    if ((words !== undefined && words !== coverage.words) || (runs !== undefined && runs !== coverage.runs) ||
-        (differential !== undefined && differential?.compared !== coverage.runs)) return false;
+  const coverage = limit === bound || limit === 5 ? queueCoverage(limit) : undefined;
+  if (coverage) {
+    if ((words !== undefined && words !== coverage.words) || (total !== undefined && total !== coverage.runs)) return false;
     if (limit === bound) {
       if (row.samples !== undefined || (row.source === 'release' &&
           observedCalculations !== undefined && observedCalculations !== releaseCalculations)) return false;
-    } else if (row.source === 'release' && (words !== undefined || runs !== undefined ||
-        observedCalculations !== undefined || differential !== undefined || row.samples !== undefined)) {
+    } else if (row.source === 'release' && [words, runs, matched, mismatches, observedCalculations, differential, row.samples]
+      .some(value => value !== undefined)) {
       // The five-operation population also contains unallowlisted failures.
       if (!scheduledObservations(row)) return false;
     }
   }
   if (limit !== undefined && counterexamples.some(w => !Array.isArray(w.sequence) || w.sequence.length > limit)) return false;
-  const failures = mismatches ?? (runs !== undefined && matched !== undefined ? runs - matched : undefined);
-  if (runs !== undefined && runs < counterexamples.length) return false;
+  const positions = total ?? coverage?.runs;
+  const failures = mismatches ?? (positions !== undefined && matched !== undefined ? positions - matched : undefined);
+  const maximal = limit !== undefined && counterexamples.every(w => w.sequence.length === limit);
+  if (positions !== undefined && positions < counterexamples.length) return false;
   if (failures !== undefined) {
-    if (failures < counterexamples.length || (runs !== undefined && failures > runs)) return false;
-    if (runs !== undefined && matched !== undefined && matched + failures !== runs) return false;
-    if (limit !== undefined && failures !== counterexamples.length && counterexamples.every(w => w.sequence.length === limit)) {
-      return false;
-    }
+    if (failures < counterexamples.length || (positions !== undefined && failures > positions)) return false;
+    if (maximal && failures !== counterexamples.length) return false;
   }
   if (differential !== undefined && (row.source !== 'release' || !count(differential?.compared) ||
-      !count(differential.different) || (runs !== undefined && differential.compared !== runs) ||
+      !count(differential.different) || differential.compared !== positions ||
       differential.different < counterexamples.filter(w => w.pinned !== undefined || w.ruling === 'R-158').length ||
+      (maximal && differential.different > counterexamples.length) ||
       differential.different > differential.compared || (failures !== undefined && differential.different > failures))) return false;
+  let witnessedCalculations = 0;
   for (const witness of counterexamples) {
     if (witness.ruling !== 'R-158') continue;
     if (failures === undefined && !['accepted', 'publications', 'pinned', 'finding', 'replays', 'observedCalculations']
       .some(field => field in witness)) continue;
     if (!observation(witness) || witness.accepted || !queuePublications(witness.pinned) ||
         !Array.isArray(witness.sequence) || !completeReplays(witness.replays) || !repeatedWitness(row, witness)) return false;
+    witnessedCalculations += witness.observedCalculations;
   }
-  return true;
+  return observedCalculations === undefined || observedCalculations >= witnessedCalculations;
 }
 
 // Measured on the four-operation matrix in LLP 0010. Scheduled runs

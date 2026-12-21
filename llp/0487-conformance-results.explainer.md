@@ -172,6 +172,13 @@ and the recorded calculation count for a full release matrix as well.
 For a direct query, check any supplied seed, word and run totals
 against the declared population. An exact four- or five-operation
 population also identifies its bound when the field is absent.
+The run count, number of compared positions and sum of matches and
+mismatches must agree wherever supplied. The same arithmetic applies
+when one of those totals or the declared word count identifies the
+population. A word contributes one to ten positions. A comparison
+cannot report more differing positions than maximal-length witnesses
+when all witnesses have that length. A calculation total must cover
+at least the calculations recorded on the distinct R-158 witnesses.
 The scheduled release comparison requires its measured calculations,
 sample histories and longer failures. The four-operation witnesses
 alone cannot earn an allowance for that comparison.
