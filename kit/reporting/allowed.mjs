@@ -46,20 +46,25 @@ const observation = result => typeof result.accepted === 'boolean' && (!result.a
 // LLP 0010 R-158 records the four-operation observations. The allow-list
 // checks the exact word, position and variant separately. These projections
 // are evidence for those words, not a prediction for an arbitrary queue.
-function matchesRepeatedPublication({ sequence, pinned, replays }) {
-  if (sequence.length !== bound) return false;
+function repeatedProjection(sequence) {
   const [first, second, third, last] = sequence;
-  const agrees = (values, main, release) => isDeepStrictEqual(pinned, values) &&
-    replays.every(r => r.observedCalculations === (r.source === 'main' ? main : release));
-  if (third === 'repeat-adjust') return agrees(['', '2', '23'], 4, 2);
+  const projection = (values, main, release) => ({ values, main, release });
+  if (third === 'repeat-adjust') return projection(['', '2', '23'], 4, 2);
   if (third !== 'yield') return false;
   if ([first, second].some(op => op === 'adjust' || op === 'repeat-adjust')) {
-    return agrees(['', '4'], 3, 3);
+    return projection(['', '4'], 3, 3);
   }
   const label = first === 'deferred-identity' ? '2' : '1';
-  if (['adjust', 'urgent-adjust', 'adjust-unless'].includes(last)) return agrees(['', label, '4'], 5, 4);
+  if (['adjust', 'urgent-adjust', 'adjust-unless'].includes(last)) return projection(['', label, '4'], 5, 4);
   const identity = last === 'eager' || last === 'deferred-identity';
-  return agrees(['', label, identity ? label : '4' + label], 6, 4);
+  return projection(['', label, identity ? label : '4' + label], 6, 4);
+}
+
+function matchesRepeatedPublication({ sequence, pinned, replays }) {
+  if (sequence.length !== bound) return false;
+  const projection = repeatedProjection(sequence);
+  return projection && isDeepStrictEqual(pinned, projection.values) &&
+    replays.every(r => r.observedCalculations === projection[r.source]);
 }
 
 function completeReplays(replays) {
@@ -138,12 +143,21 @@ function directQueueEvidence(row) {
   for (const witness of counterexamples) {
     if (witness.ruling !== 'R-158') continue;
     if (failures === undefined && !['accepted', 'publications', 'pinned', 'finding', 'replays', 'observedCalculations']
-      .some(field => field in witness)) continue;
+      .some(field => field in witness)) {
+      if (observedCalculations !== undefined) {
+        if (!Array.isArray(witness.sequence) || witness.sequence.length !== bound) return false;
+        const projection = repeatedProjection(witness.sequence);
+        if (!projection) return false;
+        witnessedCalculations += projection.release;
+      }
+      continue;
+    }
     if (!observation(witness) || witness.accepted || !queuePublications(witness.pinned) ||
         !Array.isArray(witness.sequence) || !completeReplays(witness.replays) || !repeatedWitness(row, witness)) return false;
     witnessedCalculations += witness.observedCalculations;
   }
-  return observedCalculations === undefined || observedCalculations >= witnessedCalculations;
+  return observedCalculations === undefined || (positions === counterexamples.length
+    ? observedCalculations === witnessedCalculations : observedCalculations >= witnessedCalculations);
 }
 
 // Measured on the four-operation matrix in LLP 0010. Scheduled runs

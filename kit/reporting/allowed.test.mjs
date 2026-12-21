@@ -129,6 +129,12 @@ test('direct queue allowances reject contradictions in supplied R-158 observatio
   const query = { id, source, mode, hostMode, status, counterexamples: [{ sequence, position, ruling }] };
   expect((await evaluateGate([query])).unexpected).toEqual([]);
   expect((await evaluateGate([{ ...query, bound: 3 }])).unexpected).toEqual([id]);
+  const measured = { ...query, observedCalculations: queue.counterexamples[0].observedCalculations };
+  expect((await evaluateGate([measured])).unexpected).toEqual([]);
+  for (const change of [{ observedCalculations: 0 }, { words: 1, runs: 1, observedCalculations: 0 },
+    { runs: 1, observedCalculations: measured.observedCalculations + 1 }]) {
+    expect((await evaluateGate([{ ...query, ...change }])).unexpected).toEqual([id]);
+  }
   const malformed = [
     row => { row.mismatches = 0; },
     row => { row.bound = 3; },
