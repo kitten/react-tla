@@ -21,6 +21,13 @@ producer/refinement configurations cover their own fixed profiles.
 The every-size live refinement, the general layout instantiation and
 the pinned-source transfer remain open.
 
+The live text checks described in B6–B12 belonged to the archived
+registration runner. They compared additional producer and composition
+files with the proof inputs before starting the prover. The current
+replay checks the 26 proof modules and eight dependencies listed by
+`scripts/check/acceptance/flight-proofs.mjs`. A change confined to a
+live file outside that snapshot does not invalidate its digest.
+
 ## Behaviour
 
 ### B1: The dispatched word premise
@@ -321,9 +328,9 @@ is `LayoutWordConsts` with `DefId(k) = ER!DefId(k)` for each natural
 The archived live-row registration pinned the constants of
 `FlightSurplusEntryRows`, `ER` and `LiveRowConsts`, and the statement of
 `LiveWord`. `LayoutWord` and `Layout` must be the goals of their own
-checked entries. The prover does not load `FlightRecordReturnDemand`,
-so the runner pins by text its instance `ER`, its tables and its
-definitions of the ten operators above. A changed pin stops the run
+checked entries. The prover did not load `FlightRecordReturnDemand`,
+so the archived runner pinned by text its instance `ER`, its tables and its
+definitions of the ten operators above. A changed pin stopped the archived run
 before any proof. The pins do not cover downstream consumers such as
 `CRows` or the live copies of the row-kind predicates. Their agreement
 with the shared operators was inspected and exercised by finite regressions,
@@ -448,7 +455,7 @@ body of its `Read` have the same text as in `FlightEntryTransport`.
 `Read` adds only `UNCHANGED` of the other variables.
 The archived entry-transport registration pinned the three texts in both modules, and
 also the framing predicates, the transport steps and the goal. A
-changed pin stops the run before any proof.
+changed pin stopped the archived run before any proof.
 
 The live module does not take these operators by `INSTANCE`, as
 `FlightRecordReturnDemand` does in B6. Switching to `INSTANCE` would
@@ -541,10 +548,10 @@ of a word that a row map defines.
 variables, the steps and `Spec` of `FlightIteratorHintsFlush`. It omits
 the `RECURSIVE` operators, the instance of `FlightOrdinaryHints`, the
 properties and the assumptions, so the pinned prover loads it. Each
-paragraph of the core after its `EXTENDS` line is pinned by text to the
-live module. Each pinned paragraph must start a live line, and the next
-live line must not be indented. The `EXTENDS` line and the first live
-assumption are also pinned. A changed pin stops the run before any
+paragraph of the core after its `EXTENDS` line was pinned by text to the
+live module. The archived check required each paragraph to start a
+live line and rejected indentation on the following live line. It also
+pinned the `EXTENDS` line and the first live assumption. A changed pin stopped the archived run before any
 proof. So `Init`, `Next` and `Spec` of the core have the text of the
 live module.
 
@@ -568,7 +575,7 @@ The proof uses `BoundAlways`, `SubmittedBound` and `Bridge`. `SameTOK`
 shows that the two instances of the transport give the same `TOK`.
 
 The archived dispatch-bridge registration pinned the statements of `LiveWord`,
-`Dispatched`, `SubmittedBound` and `Joined`. It also pins the premises
+`Dispatched`, `SubmittedBound` and `Joined`. It also pinned the premises
 and live texts of the entries of B6, B7 and the bound. `LiveRow`,
 `TransportStep` and `BoundAlways` must be the goals of their own
 checked entries. The historical run discharged 96 bridge obligations and 236 bound obligations. Neither has a `PICK` step.
@@ -666,8 +673,8 @@ the decoded IDs are the dispatched word. The historical join applied `Joined` of
 
 The archived transport-binding registration pinned `RIds` to `FlightIteratorHintsFlush`,
 and `NSub`, `Transport` and `TransportSteps` to
-`FlightEntryTransportLive`. It pins the core paragraphs and live texts
-of B8 and the premises of B7. It pins the statements of `LiveBinding`,
+`FlightEntryTransportLive`. It pinned the core paragraphs and live texts
+of B8 and the premises of B7. It pinned the statements of `LiveBinding`,
 `SubmittedIndex`, and of `TInit` and `LastUnique` of B7.
 `TransportStep` must be the goal of its own checked entry.
 The archived live-join registration pinned the statement of `LiveJoined` and
@@ -716,7 +723,7 @@ The archived `LiveDone` derivation took the live record/text assumption
 `NReg = QNReg /\ RPair = QRPair` as a hypothesis and targeted
 `NReg = ER!Done` using the actual layout instance. The archived `LiveUnits` case addressed
 the units premise for that instance because `Chunks(k)` has length one
-or two. The runner pins the complete copied declarations, the live
+or two. The archive pinned the complete copied declarations, the live
 inheritance chain, and the count assumption. The controls drop demand
 initialization, the job's `Next` conjunct, or a frame on demand consume,
 surplus-client steps or composition stuttering. Other controls remove
@@ -778,14 +785,14 @@ The archived derivation reused the approach of `FlightItemLayoutProof`.
 clamp. The historical run discharged all 154 obligations without a
 `PICK` step. The finite agreement below records the checked instances.
 
-The archived yield-jobs registration staged `FlightYieldJobs` as it is. The runner
-needs its three assumptions in order, with their exact text, and the
-definition `IsRec` after the last one. It pins the definitions of
-`RecItems` and `U` in the proof, and `JobsHold`. The prover does not
-load `FlightRecordReturnDemand`, so the runner pins by text its
+The archived yield-jobs registration staged `FlightYieldJobs` unchanged.
+It required its three assumptions in order, with their exact text, and the
+definition `IsRec` after the last one. It pinned the definitions of
+`RecItems` and `U` in the proof, and `JobsHold`. The prover did not
+load `FlightRecordReturnDemand`, so the archived runner pinned by text its
 `U == 2 + PTotal` and the `Recs`, `PW` and `U` parts of its instance
 `ER`. A changed pin, an extra assumption on its own line, or a
-continued pinned assumption stops the run before any proof.
+continued pinned assumption stopped the run before any proof.
 The text guard is not a general parser for module assumptions.
 
 **Historical controls.** In the archived TLAPS run, eleven one-edit mutants each failed
@@ -839,14 +846,14 @@ selection. Their models are checked above, and the agreement of
   excluded.
 - `FlightReturnDemand`, `FlightReturnCertificate` and
   `FlightRecordReturnCertificate` also define `U == 2 + PTotal`. Only
-  the definition in `FlightRecordReturnDemand` is pinned.
+  the definition in `FlightRecordReturnDemand` was pinned.
 - No source transfer, no pass for all arrival orders and no cutoff.
 
 ### B11: From the audited text prefix to the live surplus client
 
 Prose-only. The source explanation uses the projected `CSpec` of
 `FlightSurplusTextProjectionProof`, whose live definitions and transport
-core are pinned by B8–B10. The inherited job assumptions are `JobCount`,
+core were pinned by B8–B10. The inherited job assumptions are `JobCount`,
 `JobRecs` and `JobOnce`. `TextClientHyp` requires `RetText`, `RetP = 1`,
 natural `Calls`, `NReg = QNReg`, `RPair = QRPair` and `NRoot = 2`.
 The live text instance uses `WriterKind = "text"` and `CWitness = "off"`.
@@ -892,7 +899,7 @@ projects `CSpec` of `FlightSurplusReturn` onto the pinned flush core
 `Spec`. The lift of `JobNext` retains core `Next`. Client-only
 actions and product stutters leave all core variables unchanged.
 `PlainBinding` uses B9 to obtain the transport state and step with
-the live submitted count `NSub`. The slice pins the layout, rows,
+the live submitted count `NSub`. The archived registration pinned the layout, rows,
 initialization, job restriction, and exact product actions by text.
 
 **Historical join.** `PlainJoined` used the live job assumptions
