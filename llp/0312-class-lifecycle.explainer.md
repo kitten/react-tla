@@ -81,6 +81,10 @@ layout. Layout can then finish. The check establishes enabledness.
 Eventual service requires a scheduling premise.
 
 TLA tree/l1/class-lifecycle/ClassLifecycle.tla#AtomicHost
+Discard must return the machine to idle with an empty speculative
+trace. The budgeted follow-up must render its follow command. An
+unchanged state cannot witness either choice.
+
 TLA tree/l1/class-lifecycle/ClassLifecycle.tla#PublicationEnabled
 
 `AtomicHost` relates the host to the commit screen, equates the

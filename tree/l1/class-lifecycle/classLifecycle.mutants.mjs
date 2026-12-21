@@ -1,6 +1,12 @@
 const file = 'ClassLifecycle.tla';
 const caller = 'ClassLifecycleCaller.tla';
 export default [
+  ...['Discard', 'Follow'].map(action => ({
+    name: `ClassLifecycle stalls ${action}`,
+    file: 'ClassLifecycle.tla', property: action === 'Follow' ? 'FollowUp' : 'PublicationEnabled',
+    find: `\n${action} ==`,
+    replace: `\n${action} == UNCHANGED vars\nDisabled${action} ==`,
+  })),
   {name: 'ClassLifecycle-drop-did-mount', file, property: 'EffectOrder',
     find: '<<Event("did-mount", host)>>',
     replace: '<<>>'},
