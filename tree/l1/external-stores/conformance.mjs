@@ -1,3 +1,4 @@
+import { checkStoreInputs, storeViews } from '../../l0/external-store/observations.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,8 +30,8 @@ export const fixtures = [
 ];
 
 function project(fixture, trace) {
-  const views = trace.filter(e => e.event === 'host:external-store')
-    .map(({ seq, step, op, payload }) => ({ seq, step, op, ...JSON.parse(payload) }));
+  const views = storeViews(trace);
+  checkStoreInputs(fixture.input.split(' '), views);
   let cursor = 0;
   let version = 0;
   const take = op => {

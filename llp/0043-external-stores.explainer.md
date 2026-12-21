@@ -93,7 +93,9 @@ TLA tree/l1/external-stores/ExternalStores.tla#RefinesPublic
 ### B6: Replay runtime observations
 
 Replay the observed reads, notifying writes and host publications through
-the composition. Check listener observations in order. Unobserved
+the composition. Check listener observations in order. Use the same
+[input checks](0019-external-store.explainer.md) as the store leaf,
+including one observed write for each consecutive bump. Unobserved
 work-loop steps are witnesses, not release observations. The pinned
 runs also check render and commit lanes, sync scheduling, root pending
 lanes and the first-mount mismatch before the retry. The sentinel must

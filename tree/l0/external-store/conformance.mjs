@@ -1,3 +1,4 @@
+import { checkStoreInputs, storeViews } from './observations.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -36,8 +37,7 @@ export function checkObservations(observations) {
 }
 
 function project(fixture, trace, grey) {
-  const views = trace.filter(e => e.event === 'host:external-store')
-    .map(({ seq, step, op, payload }) => ({ seq, step, op, ...JSON.parse(payload) }));
+  const views = storeViews(trace);
   const of = op => views.filter(view => view.op === op);
   const reads = of('read');
   const publications = of('publish');
@@ -128,6 +128,7 @@ function project(fixture, trace, grey) {
   } else {
     assert.ok(!trace.some(v => v.event.startsWith('react:')), 'Release must use only public observations');
   }
+  checkStoreInputs(fixture.steps.map(step => step.op), views);
   checkObservations(observations);
   return {
     reads: reads.map(({ step, reader, value, revision }) => [step, reader, value, revision]),
