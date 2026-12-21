@@ -40,6 +40,9 @@ test('complete grades need the driver evidence and MUST level of each passing fi
     ['reconciler/', row => { delete row.observed; }],
     ['root-schedule/same-root-default-and-discrete/', row => { delete row.observed; }],
     ['update-queue/rebase/', row => { delete row.publications; }],
+    ['update-queue/rebase/', row => { delete row.observations; }],
+    ['update-queue/interrupt/', row => { row.observations.renders--; }],
+    ['update-queue/silent-sync-commit/', row => { row.observations.commits--; }],
     ['update-queue/retain-render-adjustments/', row => { row.publications = ['invented']; }],
   ]) {
     const index = checks.findIndex(row => row.id.startsWith(prefix));

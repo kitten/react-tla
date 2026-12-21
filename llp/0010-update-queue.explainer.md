@@ -158,7 +158,12 @@ preserve the prepared adjustment identities found in the calculated state
 after reading queued requests. A later deferred
 request can stay excluded when an earlier deferred class publishes.
 DevTools reports root lane sets after commit and the development build
-emits scheduling-profiler markers. On the release the matcher searches
+emits scheduling-profiler markers. The fixed main fixtures record queue
+renders, commits, DevTools roots and profiler commits. The mount commit
+has no queue render. Count discarded renders separately and include
+commits without publications. Each commit has a root observation and,
+in development, a profiler marker. Release rows have no private counts.
+On the release the matcher searches
 over hidden attempts and priorities within the scheduler windows opened by
 the driver, using the host publications and the fixture's inputs. Call IDs
 follow setter invocation order, even when a fixture label appears in

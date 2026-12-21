@@ -17,6 +17,26 @@ const domSummaries = new Map([
   ['hydration', 'four hydration traces and stale replay control'],
 ]);
 
+// These fixed main fixtures have one mount commit without a queue render.
+// Silent commits and discarded attempts change the two totals separately.
+const silentCommit = new Set([
+  'eager-after-discard', 'silent-sync-commit', 'silent-transition-commit',
+  'eager-without-yield', 'yield-after-silent-commit',
+]);
+const extraRender = new Set([
+  'interrupt', 'discard-render-adjustment', 'eager-after-yield',
+  'eager-after-unchanged-yield', 'eager-with-base-identity', 'separate-deferred-classes',
+]);
+
+function queueObservations(row, fixture) {
+  if (row.source === 'release') return row.observations === undefined;
+  const commits = fixture.expected.length + Number(silentCommit.has(fixture.id));
+  const renders = commits - 1 + Number(extraRender.has(fixture.id)) - Number(fixture.id === 'eager-without-yield');
+  return isDeepStrictEqual(row.observations, {
+    renders, commits, roots: commits, profilerCommits: row.mode === 'development' ? commits : 0,
+  });
+}
+
 function validEvidence(row, versions) {
   const [area, id] = row.id.split('/');
   if (row.level !== 'MUST' || row.status === 'INFO') return false;
@@ -32,7 +52,7 @@ function validEvidence(row, versions) {
         (row.source !== 'release' || row.version === release.react);
     case 'update-queue': {
       const fixture = queue.find(f => f.id === id);
-      return row.version === versions.get(row.id.split('/').slice(2).join('/')) &&
+      return queueObservations(row, fixture) && row.version === versions.get(row.id.split('/').slice(2).join('/')) &&
         row.sourceTag === fixture.sourceTag && isDeepStrictEqual(row.publications, fixture.expected);
     }
     case 'scheduler': return isDeepStrictEqual(row.log, scheduler.find(f => f.id === id).expected);
