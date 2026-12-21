@@ -34,6 +34,13 @@ export function reflectionTrace(R, source, mode) {
     raise, raise, raise, () => {}, null);
   const h = react.createElement;
   const remote = {children: []};
+  const mounted = new Set();
+  function indexBranch(first) {
+    for (let node = first; node !== null; node = node.sibling) {
+      mounted.add(node);
+      indexBranch(node.child);
+    }
+  }
   function publish(revision) {
     const child = revision && h('box', {revision},
       h('before'),
@@ -43,10 +50,14 @@ export function reflectionTrace(R, source, mode) {
     api.updateContainer(child, root, null, null);
     flushWithMicrotasks(host, scheduler);
     scheduler.unstable_clearLog();
+    mounted.clear();
+    indexBranch(root.current.child);
   }
   function label(fiber) {
     if (fiber === null) return 'none';
+    assert(mounted.has(fiber), 'Expected a Fiber on the committed branch');
     const node = R.getInstanceFromHostFiber(fiber);
+    assert(node === fiber.stateNode);
     assert(labels.has(node));
     return labels.get(node);
   }
@@ -61,6 +72,11 @@ export function reflectionTrace(R, source, mode) {
   function current() {
     const active = R.findCurrentFiberUsingSlowPath(local);
     const group = R.findCurrentFiberUsingSlowPath(fragment);
+    // Read the committed path independently. A detached copy retains
+    // the same props, nearest-mounted result and containment links.
+    const currentGroup = root.current.child.child.sibling;
+    assert(group === currentGroup, 'Expected the committed Fragment Fiber');
+    assert(active === currentGroup.child.sibling, 'Expected the committed local Fiber');
     return {mounted: R.getNearestMountedFiber(active) === active,
       original: active === local, revision: R.getInstanceFromHostFiber(active).props.revision,
       first: label(R.findCurrentHostFiber(group)), skip: label(R.findCurrentHostFiberWithNoPortals(group)),

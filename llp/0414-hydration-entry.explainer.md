@@ -63,6 +63,13 @@ TLA tree/l3/hydration-entry/ReflectionEntry.tla#Constants
 
 From the original local host handle, `findCurrentFiberUsingSlowPath`
 returns that handle at mount and a different handle at revision two.
+The adapter follows the mounted tree from the root independently at
+both revisions. Each resolved Fragment and local host must be the
+exact handle on this path. An earlier Fragment or a detached copy of
+the local handle can preserve every label and containment result.
+Before translating a host Fiber to a label, the adapter checks its
+membership in the committed branch and the identity of its host node.
+The index is rebuilt after each publication, including portal children.
 The resolved handle is its own nearest mounted Fiber. Its Fragment
 contains it and excludes the preceding sibling. The first host is
 portaled. Skipping portals selects the local child instead. After
@@ -154,7 +161,10 @@ Run `react-tla check --only HydrationEntry --only ReflectionEntry` and
 Each source and mode accepts 28 hydration traces and one reflection
 trace and rejects nine alterations. Fifteen mutants violate their named
 properties, including deferring the synchronous root and retaining
-the previous branch.
+the previous branch. The reflection controls in
+`test/checker/replay-endpoints.test.mjs` substitute a stale Fragment
+and a copied local host at the second revision. Four more copy the
+results of host, portal-skipping, parent and sibling lookups.
 
 ## R-248
 

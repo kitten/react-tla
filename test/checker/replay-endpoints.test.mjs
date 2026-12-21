@@ -22,6 +22,35 @@ function alterReplay(file, before, after, entry) {
 }
 
 const variant = "{source:'release', mode:'development', hostMode:'mutation'}";
+test.each([
+  ['copied local host', 'input === result || result.type !== "local" ? result : {...result}', 'local'],
+  ['stale Fragment', 'input.type === null ? input : result', 'Fragment'],
+])('reflection rejects a %s handle at revision two', (_, change, kind) => {
+  const run = alterReplay('l3/hydration-entry/observe', 'reflectionTrace(reflect, source, mode)',
+    `reflectionTrace({...reflect, findCurrentFiberUsingSlowPath(input) {
+      const result = reflect.findCurrentFiberUsingSlowPath(input);
+      return ${change};
+    }}, source, mode)`, '');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Expected the committed ' + kind + ' Fiber');
+});
+
+test.each([
+  'findCurrentHostFiber',
+  'findCurrentHostFiberWithNoPortals',
+  'getFragmentParentInstanceOrContainerFiber',
+  'getNextSiblingInstanceOrTextInstanceFiber',
+])('%s rejects a copied handle even when the host is correct', method => {
+  const run = alterReplay('l3/hydration-entry/observe', 'reflectionTrace(reflect, source, mode)',
+    `reflectionTrace({...reflect, ${method}(input) {
+      const result = reflect.${method}(input);
+      return result === null || ('${method}'.startsWith('findCurrent') && !input.alternate)
+        ? result : {...result};
+    }}, source, mode)`, '');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Expected a Fiber on the committed branch');
+});
+
 test('a Fragment listener failure after the final count invalidates the replay', () => {
   const run = alterReplay('l3/fragment-refs/conformance', 'calls++;', 'calls++; throw Error("after delivery");',
     'await observeFragmentListeners(' + variant + ');');
