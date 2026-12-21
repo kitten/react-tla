@@ -7,6 +7,18 @@ const fault = (name, property, find, replace, { file = model, linked = false } =
 });
 
 export default [
+  fault('erase the requested passive debt', 'MutationReceipt',
+    'Commit!Begin(Nodes, hasPassive)', 'Commit!Begin(Nodes, FALSE)'),
+  fault('omit passive cleanup on the retained chain', 'BatchPayload',
+    'Prior("passive-clean") \\o Log("passive-setup")', 'Log("passive-setup")', { linked: true }),
+  fault('lose the second mutation cleanup', 'BatchPayload',
+    'IF commits = <<>> THEN <<>> ELSE Log("layout-clean")', '<<>>'),
+  fault('leave the batch layout ledger empty', 'BatchPayload',
+    'Batch!Layout(Log("layout-setup"), passive)', 'Batch!Layout(<<>>, passive)'),
+  fault('log both ledgers at the wrong slot', 'BatchPayload',
+    'Batch!Event(Depth + 1 - i, 1, kind)', 'Batch!Event(Depth + 1 - i, 2, kind)', { linked: true }),
+  fault('replace the request context and its producer oracle', 'RootReceipts',
+    'Payload(i) == [children |-> <<>>, context |-> i]', 'Payload(i) == [children |-> <<>>, context |-> 0]'),
   fault('replace the queue fold in every batch frame', 'BatchPayload',
     'IF i = 1 THEN ids ELSE 0', 'IF i = 1 THEN <<>> ELSE 0'),
   fault('identify each batch by the word length', 'BatchPayload',

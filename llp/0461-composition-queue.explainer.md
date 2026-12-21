@@ -75,7 +75,8 @@ TLA tree/l2/composition-queue/QueueComposition.tla#ReservationCut
 ### B3: Consume the sealed receipt at mutation
 
 CommitPhase Begin supplies the completed chain of distinct node
-IDs and fixes the passive bit for this commit. It leaves the queue
+IDs and fixes the passive bit for this commit. Check the bit and
+initial debt against the caller's selected passive choice. It leaves the queue
 value and receipts alone. The snapshot made at seal carries the
 attempt ID, exclusive cut, classes, prior receipts and result word.
 For each receipt, the new IDs are exactly the IDs below the cut
@@ -111,7 +112,11 @@ follows it per deferred lane. The mutation that consumes the queue receipt also
 installs this batch. The caller supplies a retained chain, one
 slot per phase per node, ordered mutation/layout logs and the
 optional passive cleanup/setup log. There is no suffix deletion
-in this chain. Paint follows layout and any passive flush in
+in this chain. At each cut reconstruct the expected callback sequence
+from the count of publications, commit phase, debt and caller's
+passive choice. Both the batch and root ledgers must match it.
+Before a new mutation, Begin leaves the preceding logs intact.
+Paint follows layout and any passive flush in
 this caller. A paint receipt identifies the published batch
 even when its ID differs from the publication ordinal.
 
@@ -121,7 +126,8 @@ TLA tree/l2/composition-queue/QueueComposition.tla#BatchPayload
 ### B5: Bind root receipt IDs and the supported payload projection
 
 Each submission is also a root request with the same sequence
-position and its ID as context payload. The root frame is the
+position and its ID as context payload. Compare each request with
+the corresponding position independently of the payload constructor. The root frame is the
 same mutation and uses the next publication ordinal. Its
 `applied` set is compared with the cumulative queue receipts.
 For these particular request payloads the root contract selects
@@ -344,13 +350,15 @@ predicate at each of the three arrival positions in each profile.
 All six reach the intended counterexample, including the early
 rebase with a rejected Action, the sealed path with equal-text
 stale reply and successful Actions, and the in-commit path with
-no Action. The 21 source mutations cover illegal linking, a
+no Action. The 27 source mutations cover illegal linking, a
 different render class, a wrong capture cut, use of the canceled
 ticket, admission beyond seal, loss of the prior receipt on
 rebase, an unrelated batch fold, a constructor that drops every fold or uses word
 length as owner, a coherent unrelated store pair, stale root receipts, stale reply
 by text, a leaked preview result, wrong Action predecessor, reversed reducer order, blocked
-layout, either lost yield order and loss of each of the three service assumptions. Each
+layout, either lost yield order, lost passive debt, missing mutation,
+layout or passive events, wrong callback slot, substituted request
+context and loss of each of the three service assumptions. Each
 fails at its named property. The two passing profile rows and
 the named mutant verdicts are available in the timing output for
 the [bound ledger](../conformance/composition-bound-evidence.ndjson).

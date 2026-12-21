@@ -163,7 +163,8 @@ JointPinnedLaneTurns == [][LaneTurn]_jointVars
 \* @ref LLP 0461#b3
 MutationReceipt ==
   [][ /\ (opened' > opened => /\ committing' /\ work.stage = "sealed"
-                              /\ seal.owner = recorded /\ tree' = Nodes /\ UNCHANGED q)
+                              /\ seal.owner = recorded /\ tree' = Nodes /\ UNCHANGED q
+                              /\ passive' = hasPassive /\ owed' = (IF hasPassive THEN 1 ELSE 0))
       /\ ((commitPhase = "before-mutation" /\ commitPhase' = "mutation") <=> commits' # commits)
       /\ (commits' = commits => UNCHANGED <<receipts, screen>>)
       /\ (commits' # commits =>
@@ -182,17 +183,38 @@ Carries(batch, receipt) ==
   /\ batch.values[1] = receipt.ids
   /\ \A i \in 2..Len(batch.values) : batch.values[i] = 0
 
+\* Begin retains the previous logs until mutation replaces them.
+ExpectedPhase(kind) ==
+  [i \in 1..Depth |-> [node |-> Depth - i + 1, slot |-> 1, kind |-> kind]]
+ExpectedCallbacks ==
+  LET again == Len(commits) > 1
+      clean == IF again THEN ExpectedPhase("layout-clean") ELSE <<>>
+      layout == IF rootPhase = "layout" THEN <<>> ELSE ExpectedPhase("layout-setup")
+      prior == IF again THEN ExpectedPhase("passive-clean") ELSE <<>>
+      tail == IF hasPassive /\ rootPhase = "settled"
+              THEN prior \o ExpectedPhase("passive-setup") ELSE <<>>
+  IN IF commits = <<>> THEN <<>> ELSE clean \o layout \o tail
+
 \* @ref LLP 0461#b4
 BatchPayload ==
   /\ (committing => Carries(batchTicket, seal))
   /\ (Len(commits) = 0 => batchScreen = Batch!Empty)
   /\ (Len(commits) > 0 => Carries(batchScreen, commits[Len(commits)]))
+  /\ passive = (opened > 0 /\ hasPassive)
+  /\ rootPhase = (CASE commitPhase = "mutation" -> "layout"
+                        [] commitPhase = "idle" /\ owed = 1 -> "passive"
+                        [] OTHER -> "settled")
+  /\ window = (CASE commitPhase = "before-mutation" -> "mutation"
+                    [] rootPhase = "settled" -> "idle"
+                    [] OTHER -> rootPhase)
+  /\ events = ExpectedCallbacks /\ callbacks = events
+  /\ (rootPhase # "settled" => painted < Len(commits))
   /\ painted \in 0..Len(commits)
   /\ batchPaint = (IF painted = 0 THEN 0 ELSE commits[painted].owner)
 
 \* @ref LLP 0461#b5
 RootReceipts ==
-  /\ rootRequests = [i \in DOMAIN submitted |-> Payload(i)]
+  /\ rootRequests = [i \in DOMAIN submitted |-> [children |-> <<>>, context |-> i]]
   /\ visible.id = Len(commits)
   /\ visible.applied = receipts
   /\ visible.context = LastWrite!Fold(0, Calls(screen))
