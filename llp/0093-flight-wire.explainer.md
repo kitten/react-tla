@@ -241,7 +241,13 @@ but cannot let the array overtake the blocked item or let close bypass
 either item. The result is checked against an authored record whose
 defined field is retained and an authored array whose undefined position
 is retained. No sorting of decoded results is needed. All unfinished
-states have a next step. The model does not assert scheduler fairness.
+states have a state-changing next step. Publication and receipt prefixes
+are checked against the authored ordinal sequence and outline addresses
+independently of
+the wire metadata. Every enabled publication, receipt, demand, record
+initialization, root read, stream step and end must remain individually
+available, with only one operation per step. The model does not assert
+scheduler fairness.
 
 TLA tree/l4/flight-wire/FlightWireOps.tla#DecodedNormalForm
 TLA tree/l4/flight-wire/FlightWireOps.tla#CanFinish
