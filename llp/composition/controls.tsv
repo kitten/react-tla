@@ -499,8 +499,15 @@ l2/composition-work/composition-work.mutants.mjs:composition-submit-notice-as-ho
 l2/composition-work/composition-work.mutants.mjs:composition-write-during-sync	l2/composition-work/CompositionWork.cfg	EnabledTurns
 l2/projection-kernel/first-publication.mutants.mjs:consume the queue without a submission	l2/projection-kernel/FirstPublication.cfg	PublishedQueue
 l2/projection-kernel/first-publication.mutants.mjs:exclude the only submitted class	l2/projection-kernel/FirstPublication.alt.cfg	PublishedQueue
+l2/projection-kernel/first-publication.mutants.mjs:freeze the joint caller clock	l2/projection-kernel/FirstPublication.cfg	CanFinish
+l2/projection-kernel/first-publication.mutants.mjs:install context in preparation	l2/projection-kernel/FirstPublication.alt.cfg	EndpointCut
+l2/projection-kernel/first-publication.mutants.mjs:leave the host ref clear	l2/projection-kernel/FirstPublication.alt.cfg	EndpointCut
+l2/projection-kernel/first-publication.mutants.mjs:omit both store readings	l2/projection-kernel/FirstPublication.cfg	EndpointCut
 l2/projection-kernel/first-publication.mutants.mjs:omit commit preparation	l2/projection-kernel/FirstPublication.cfg	CanFinish
+l2/projection-kernel/first-publication.mutants.mjs:omit the reconciler paint	l2/projection-kernel/FirstPublication.cfg	EndpointCut
+l2/projection-kernel/first-publication.mutants.mjs:omit the render commit paint	l2/projection-kernel/FirstPublication.alt.cfg	EndpointCut
 l2/projection-kernel/first-publication.mutants.mjs:settle before hydration reuse	l2/projection-kernel/FirstPublication.alt.cfg	CanFinish
+l2/projection-kernel/first-publication.mutants.mjs:settle without the third hydration step	l2/projection-kernel/FirstPublication.cfg	EndpointCut
 l2/projection-kernel/projection-kernel.mutants.mjs:ProjectionKernel drops the second writer token	l2/projection-kernel/ProjectionKernel.cfg	ProjectionKernelEnabled
 l2/projection-kernel/projection-kernel.mutants.mjs:ProjectionKernel omits closing publication	l2/projection-kernel/ProjectionKernel.cfg	ProjectionKernelEnabled
 l2/projection-kernel/projection-kernel.mutants.mjs:ProjectionKernel omits private turns	l2/projection-kernel/ProjectionKernel.cfg	ProjectionKernelEnabled
@@ -508,9 +515,11 @@ l2/projection-kernel/projection-kernel.mutants.mjs:ProjectionKernel omits stagin
 l2/projection-kernel/projection-kernel.mutants.mjs:attach an old receipt	l2/projection-kernel/ProjectionKernel.cfg	CohortTicket
 l2/projection-kernel/projection-kernel.mutants.mjs:consume a private input without recording its value	l2/projection-kernel/ProjectionKernel.cfg	ProjectionKernelEnabled
 l2/projection-kernel/projection-kernel.mutants.mjs:consume another private input	l2/projection-kernel/ProjectionKernel.cfg	PrivateFrame
+l2/projection-kernel/projection-kernel.mutants.mjs:deliver to a nonbinary cursor	l2/projection-kernel/ProjectionKernel.alt.cfg	AtomicDelivery
 l2/projection-kernel/projection-kernel.mutants.mjs:expose a prefix of the publication	l2/projection-kernel/ProjectionKernel.alt.cfg	AtomicDelivery
 l2/projection-kernel/projection-kernel.mutants.mjs:give the third observer a different ticket	l2/projection-kernel/ProjectionKernel.alt.cfg	CohortTicket
 l2/projection-kernel/projection-kernel.mutants.mjs:permit a turn on a frozen owner	l2/projection-kernel/ProjectionKernel.cfg	PrivateFrame
+l2/projection-kernel/projection-kernel.mutants.mjs:private cursor leaves the bit domain	l2/projection-kernel/ProjectionKernel.cfg	PrivateFrame
 l2/projection-kernel/projection-kernel.mutants.mjs:publish while one owner is missing	l2/projection-kernel/ProjectionKernel.cfg	AtomicDelivery
 l2/projection-kernel/projection-kernel.mutants.mjs:reserve a different reader sample	l2/projection-kernel/ProjectionKernel.cfg	SealedInput
 l2/projection-kernel/projection-kernel.mutants.mjs:retain the prior value of a writer	l2/projection-kernel/ProjectionKernel.cfg	AtomicDelivery
