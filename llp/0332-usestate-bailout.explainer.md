@@ -97,11 +97,13 @@ return value.
 function action with the current state. The dispatch identity from mount
 is the same function after an update. Both builds store the first argument
 and leave the second callback uncalled. The replay requires exactly one
-second-argument warning in development and none in production. The pin and React 19.3.1 agree in each mode.
+second-argument warning in development and none in production.
+The pin and React 19.3.1 agree in each mode.
 
 An updater that calls a hook fails the following render in development
 and production, on the pin and on React 19.3.1. Development also warns.
-The stored state stays the previous value.
+The last published state stays zero. The replay records the value in layout
+and requires exactly one missing-queue error, minified as 311 in production.
 
 Development Strict Mode calls the component body twice and the lazy
 initializer once per body call. Production Strict Mode does not add a

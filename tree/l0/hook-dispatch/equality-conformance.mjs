@@ -192,6 +192,19 @@ function reducerEdges(variant) {
   }
 }
 
+export function checkNestedHook(edges, mode) {
+  assert.deepEqual(edges.nestedStates, [0], 'Unexpected publication from an invalid nested Hook');
+  assert.equal(edges.nestedErrors.length, 1, 'Expected one nested Hook failure');
+  if (mode === 'development') {
+    assert.match(edges.nestedErrors[0], /^Error: Should have a queue\./);
+    assert.ok(edges.nestedWarnings.some(message => /Do not call Hooks inside/.test(message)),
+      'Missing nested Hook warning');
+  } else {
+    assert.match(edges.nestedErrors[0], /^Error: Minified React error #311\b/);
+    assert.deepEqual(edges.nestedWarnings, []);
+  }
+}
+
 function measureEdges(box, warnings, errors) {
   const {react, render, sync} = box;
   const h = react.createElement;
@@ -270,11 +283,14 @@ function measureEdges(box, warnings, errors) {
   render(h(react.StrictMode, null, h(StrictLazy)));
   box.settle();
   assert.deepEqual(errors, []);
+  note.nestedStates = [];
+  const nestedFrom = warnings.length;
   function Nested() {
-    const [, dispatch] = react.useReducer((state, action) => {
+    const [state, dispatch] = react.useReducer((state, action) => {
       react.useState(1);
       return action;
     }, 0);
+    react.useLayoutEffect(() => {note.nestedStates.push(state);});
     react.useEffect(() => { dispatch(3); }, []);
     return null;
   }
@@ -284,6 +300,7 @@ function measureEdges(box, warnings, errors) {
   } catch (error) {
     errors.push(String(error).split('\n')[0]);
   }
+  note.nestedWarnings = warnings.slice(nestedFrom);
   note.nestedErrors = errors.splice(0);
   return note;
 }
@@ -333,7 +350,7 @@ export async function observeUseReducerBailout(variant) {
   if (variant.mode === 'development') assert.match(edges.secondWarnings[0], /second callback argument/);
   assert.equal(edges.strictState, 4);
   assert.deepEqual(edges.strict, variant.mode === 'development' ? ['body', 4, 4, 'body'] : ['body', 4]);
-  assert.ok(edges.nestedErrors.some(error => /311|Should have a queue/.test(error)), edges.nestedErrors.join('\n'));
+  checkNestedHook(edges, variant.mode);
   return {cells};
 }
 

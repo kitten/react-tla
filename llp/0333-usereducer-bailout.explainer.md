@@ -79,6 +79,8 @@ Dispatch uses the first argument as the action and never calls a second
 callback argument. Development warns once about the callback. Production
 does not warn. In the invalid nested-hook fixture, calling `useState`
 from the reducer fails the update with a missing queue on both builds.
+The replay checks that only the initial zero reaches layout and exactly
+one missing-queue error arrives. Development also warns about nesting.
 
 TLA tree/l0/hook-dispatch/UseReducerBailout.tla#MountEdges
 

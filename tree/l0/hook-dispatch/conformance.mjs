@@ -1,5 +1,6 @@
 import { isEntry } from '../../../kit/entry.mjs';
 import assert from 'node:assert/strict';
+import {checkNestedHook} from './equality-conformance.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {withScratch} from '../../../kit/host-replay.mjs';
 import {join} from 'node:path';
@@ -169,6 +170,8 @@ function measure(variant, site, name, spec, pending) {
     value: token(view.state),
     calls: view.calls,
   };
+  assert.deepEqual(box.errors, []);
+  assert.deepEqual(box.warnings, []);
   box.restore();
   return raw;
 }
@@ -280,8 +283,12 @@ function measureEdges(variant) {
   box.settle();
   note.strictBodies = bodies;
   note.strictInits = strictInits;
+  assert.deepEqual(box.errors, []);
+  note.nestedStates = [];
+  const nestedFrom = box.warnings.length;
   function Nested() {
-    const [, set] = react.useState(0);
+    const [state, set] = react.useState(0);
+    react.useLayoutEffect(() => {note.nestedStates.push(state);});
     react.useEffect(() => {
       set(() => { react.useState(1); return 3; });
     }, []);
@@ -293,6 +300,7 @@ function measureEdges(variant) {
   } catch (error) {
     box.errors.push(String(error).split('\n')[0]);
   }
+  note.nestedWarnings = box.warnings.slice(nestedFrom);
   note.nestedErrors = box.errors.splice(0);
   box.restore();
   return note;
@@ -376,7 +384,7 @@ function observeDispatch(variant) {
   if (variant.mode === 'development') assert.match(edges.secondWarnings[0], /second callback argument/);
   assert.equal(edges.strictInits, edges.strictBodies);
   assert.equal(edges.strictBodies, variant.mode === 'development' ? 2 : 1);
-  assert.ok(edges.nestedErrors.some(error => /311|Should have a queue/.test(error)), edges.nestedErrors.join('\n'));
+  checkNestedHook(edges, variant.mode);
   return {cells: cells.length, edges: {
     strictInits: edges.strictInits, secondWarnings: edges.secondWarnings.length, nested: edges.nestedErrors.length,
   }};

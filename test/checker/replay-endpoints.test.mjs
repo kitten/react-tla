@@ -70,6 +70,18 @@ test.each([
   expect(run.stderr).toContain(message);
 });
 
+test.each([
+  ['conformance', 'observeUseStateBailout', "edges.nestedErrors.push('Error: unrelated')", 'Expected one nested Hook failure'],
+  ['equality-conformance', 'observeUseReducerBailout', 'edges.nestedStates.push(3)', 'Unexpected publication'],
+  ['conformance', 'observeUseStateBailout', "edges.nestedErrors = ['Error: ticket 311']", 'Should have a queue'],
+])('%s rejects false evidence for a nested Hook failure (%s, %s)', (file, method, change, message) => {
+  const check = 'checkNestedHook(edges, variant.mode);';
+  const run = alterReplay('l0/hook-dispatch/' + file, check, change + ';' + check,
+    'await ' + method + '(' + variant + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain(message);
+});
+
 test('a failing useState probe cleans its instrumented bundle and restores the caller', () => {
   const run = alterReplay('l0/hook-dispatch/conformance', 'const errors = [];', `
     globalThis.probeFile = process.env.RTLA_MUTATED_BUNDLE;
