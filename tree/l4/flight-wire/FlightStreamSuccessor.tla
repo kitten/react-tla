@@ -22,10 +22,12 @@ Rank(e) == CHOOSE n \in 1..4 : order[n] = e
 
 \* Start after two model dispatches, with model 1 waiting and model 2
 \* queued behind it. Byte widths are abstract framing costs.
-Init ==
-  /\ order \in Words /\ cursor = 0 /\ received = 0
-  /\ view = EmptyView(Sites) /\ tail = TRUE
-  /\ listeners = <<>> /\ effects = <<>>
+Start(word, pos, count, initialView, blocked, waiting, emitted) ==
+  /\ word \in Words /\ pos = 0 /\ count = 0
+  /\ initialView = EmptyView(Sites) /\ blocked = TRUE
+  /\ waiting = <<>> /\ emitted = <<>>
+
+Init == Start(order, cursor, received, view, tail, listeners, effects)
 
 Payable(w, done, n) ==
   IF Fault = "ignore-writer" THEN n \notin w.ready
@@ -83,9 +85,17 @@ Bytes(k) ==
 Due == received < 4 /\ Bytes(received + 1) <= cursor
 MayAdvance(n) == ~Due /\ n > cursor /\ n <= Bytes(4) /\ (Budget = 0 \/ n <= cursor + Budget)
 
+\* The sole bypass order must remain available even if the generator
+\* or the admission predicate changes.
+Schedules == {<<"A","B","D","C">>, <<"A","D","B","C">>,
+              <<"B","A","D","C">>, <<"B","D","A","C">>,
+              <<"D","A","B","C">>, <<"D","B","A","C">>}
+
 \* @ref LLP 0102#b8
 Framed ==
-  /\ order \in Words
+  /\ order \in Schedules
+  /\ (cursor = 0 =>
+       \A word \in Schedules : Start(word, 0, 0, EmptyView(Sites), TRUE, <<>>, <<>>))
   /\ ~ENABLED (Next /\ order' # order)
   /\ received \in 0..4 /\ cursor \in Bytes(received)..Bytes(4)
   /\ (ENABLED (Next /\ received' # received)) = Due

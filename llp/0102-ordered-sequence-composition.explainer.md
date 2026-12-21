@@ -89,7 +89,12 @@ TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterDrains
 `FlightStreamSuccessor` starts after two model rows have been dispatched.
 The first waits for writer A, and the second waits for the first and
 writer B. The model enumerates the six permutations of A, B and a
-direct item D, each followed by terminal C. A run keeps its chosen
+direct item D, each followed by terminal C. The framing check lists
+all six schedules independently and requires the start predicate to
+admit each one with an empty view and no bytes consumed. Removing
+A–D–B–C from the generator previously eliminated the only bypass
+while every remaining run passed. Another control blocks both
+direct-first schedules at admission. A run keeps its chosen
 permutation through every byte advance and dispatch. A control swaps the
 first two events on the initial advance, which preserves the set of
 reachable snapshots but changes the effect order for a given input. A terminal arriving before
