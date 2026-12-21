@@ -1,5 +1,11 @@
 const file = 'DevToolsHook.tla';
 export default [
+  { name: 'devtools-caller-skips-mount', file: 'DevToolsHookCaller.tla', property: 'CallerAvailability',
+    find: 'Receive(Mount)', replace: 'UNCHANGED <<state, prior, input, dispatch>>' },
+  { name: 'devtools-caller-charges-budget-at-mount', file: 'DevToolsHookCaller.tla', property: 'CallerAvailability',
+    find: 'CallerNext ==\n  /\\ UNCHANGED left', replace: "CallerNext ==\n  /\\ left' = IF input.kind = \"inject\" THEN 1 ELSE 0" },
+  { name: 'devtools-caller-forwards-wrong-kind', file, module: 'DevToolsHookCaller.tla', property: 'CallerAvailability',
+    find: 'THEN [kind |-> e.kind, id |-> e.id', replace: 'THEN [kind |-> "post", id |-> e.id' },
   { name: 'devtools-fabricates-a-silent-commit', file, property: 'Routing',
     find: 'NoDispatch == [kind |-> "none", id |-> 0, item |-> "", members |-> {}]',
     replace: 'NoDispatch == [kind |-> "commit", id |-> 1, item |-> "a", members |-> {"a"}]' },

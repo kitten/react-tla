@@ -11,6 +11,14 @@ CallerSpec == Init /\ [][CallerNext]_vars
 
 \* @ref LLP 0328#b4 @invariant INV-DEVTOOLSCALLER
 CallerAvailability ==
-  CASE input.kind \in {"start", "inject"} -> ENABLED CallerNext
-    [] OTHER -> "a" \in dispatch.members
+  /\ left = 0 /\ Registration /\ Membership /\ Routing
+  /\ CASE input.kind = "start" ->
+            ENABLED (CallerNext /\ left' = 0 /\ prior' = state /\
+                     input' = [kind |-> "inject", id |-> 1, item |-> "", flag |-> TRUE] /\
+                     state'.attached = {1} /\ state'.roots[1] = {})
+       [] input.kind = "inject" ->
+            ENABLED (CallerNext /\ left' = 0 /\ prior' = state /\
+                     input' = [kind |-> "commit", id |-> 1, item |-> "a", flag |-> TRUE] /\
+                     state'.roots[1] = {"a"} /\ dispatch'.members = {"a"})
+       [] OTHER -> input.kind = "commit" /\ dispatch.kind = "commit" /\ dispatch.members = {"a"}
 ====

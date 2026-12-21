@@ -63,8 +63,11 @@ TLA tree/addons/devtools/DevToolsHook.tla#Routing
 
 In the caller profile, the initial state admits a successful
 registration under ID 1. The resulting state admits a mount commit for
-root `a`. The resulting dispatch shows `a` in its membership. These
-steps use `Receive` directly and leave the exploration budget at zero.
+root `a`. The registration leaves the root set empty. The mount must add
+exactly `a`, and the resulting commit dispatch must carry that token,
+membership and renderer ID. Each step must use the actual preceding
+state and preserve the zero exploration budget. A stuttering step
+cannot substitute for registration or mounting.
 
 TLA tree/addons/devtools/DevToolsHookCaller.tla#CallerAvailability
 
@@ -519,8 +522,8 @@ A repeated notification may still dispatch each time.
 B4 checks availability for one caller. `CallerNext` selects a fresh,
 in-capacity injection, then a commit with an admitted ID and token.
 The commit inserts `a` and the attached ID dispatches that membership.
-B3 gives the separate dispatch correspondence checked by the standalone
-profiles.
+The caller checks the registration, membership and dispatch rules from
+B1–B3 on both received records.
 
 From cursor zero, each enabled, non-stuttering `TraceNext` applies the
 fixed next input and advances one row. B5's proper-prefix enabledness
