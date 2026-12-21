@@ -15,7 +15,7 @@ export async function accept(steps) {
   return checkHostObservation(import.meta.url, checkModuleAsync, {
     prefix: 'rtla-test-host-', model: 'TestHost',
     definitions: () => 'Steps == ' + tla(steps),
-    verdict: result => traceAccepted(result, { firstError: true }),
+    verdict: result => traceAccepted(result, { firstError: true, rows: steps.length, cursor: 'index' }),
   });
 }
 

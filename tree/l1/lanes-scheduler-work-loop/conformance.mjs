@@ -110,8 +110,8 @@ export function replay(steps) {
       `[kind |-> ${JSON.stringify(kind)}, gained |-> {${gained}}, visible |-> {${visible}}]`);
     writeFileSync(join(scratch, 'StarvationObservation.tla'),
       '---- MODULE StarvationObservation ----\nSteps == <<' + rows.join(', ') + '>>\n====\n');
-    const { status, output } = checkModule('TraceStarvation.tla', 'TraceStarvation.trace.cfg', scratch);
-    assert.ok(reachedTraceAcceptance({ status, output }), output);
+    const result = checkModule('TraceStarvation.tla', 'TraceStarvation.trace.cfg', scratch);
+    assert.ok(reachedTraceAcceptance(result, { rows: steps.length, cursorStart: 1 }), result.output);
   });
 }
 

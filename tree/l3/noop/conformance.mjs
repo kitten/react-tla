@@ -15,7 +15,7 @@ export async function replay(hostMode, steps) {
     prefix: 'rtla-noop-', model: 'Noop',
     definitions: () => 'ObservedMode == ' + tla(hostMode) + '\nSteps == ' + tla(steps),
     verdict: result => {
-      if (!reachedTraceAcceptance(result)) {
+      if (!reachedTraceAcceptance(result, { rows: steps.length, cursor: 'index' })) {
         throw new Error(firstCheckerError(result.output) ??
           'Noop calls or observed tree do not match the contract');
       }

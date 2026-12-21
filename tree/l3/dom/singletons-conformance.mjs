@@ -14,7 +14,7 @@ export async function replaySingletons(steps) {
   return checkHostObservation(import.meta.url, checkModuleAsync, {
     prefix: 'rtla-dom-singletons-', model: 'DOMSingletons',
     definitions: () => 'Frames == ' + tla(steps),
-    verdict: traceAccepted,
+    verdict: result => traceAccepted(result, { rows: steps.length, cursor: 'pos' }),
   });
 }
 

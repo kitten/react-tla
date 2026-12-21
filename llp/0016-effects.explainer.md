@@ -192,7 +192,9 @@ range permits a mount with dependency 2 in the alternate config, violating
 `DependenciesWithinBound`. Run `node node_modules/@0no-co/react-tla/tree/l0/effects/checks.mjs`
 to stage the fixtures against `TraceEffects.trace.cfg`. A witness reaches
 the end of the supplied steps and violates `NeverAccepted` while preserving
-`WellTyped`. The effect call lists are host-visible on the
+`WellTyped`. The checker independently reads the witness cursor from zero through
+the number of supplied steps, advancing exactly once per state transition.
+The effect call lists are host-visible on the
 pinned build and on React 19.3.1, in both modes and on both hosts.
 The strict gate checks each fixture against the model before the host
 replay. A step that names an `e` field checks that list. The call is

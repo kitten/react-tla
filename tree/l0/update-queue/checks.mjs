@@ -165,10 +165,10 @@ function matches(trace, steps, greyBox, callLabels) {
     function accepts(goal) {
       writeFileSync(join(scratch, 'QueueObservation.tla'),
         queueObservation(trace, steps, greyBox, callLabels, goal) + '\n');
-      const { status, output } = checkModule('TraceUpdateQueue.tla', 'Trace.cfg', scratch);
-      if (reachedTraceAcceptance({ status, output })) return true;
-      if (completedModelCheck({ status, output })) return false;
-      throw new Error(`Trace checker failed: ${output}`);
+      const result = checkModule('TraceUpdateQueue.tla', 'Trace.cfg', scratch);
+      if (reachedTraceAcceptance(result, { rows: goal, hidden: true })) return true;
+      if (completedModelCheck(result)) return false;
+      throw new Error(`Trace checker failed: ${result.output}`);
     }
 
     if (accepts(steps.length)) return { accepted: true };

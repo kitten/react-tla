@@ -121,7 +121,8 @@ InitiallyOpenable == ${fixture.blocked ? 'FALSE' : 'TRUE'}
 Word == <<${word.map(({kind,regions}) => `[kind |-> ${JSON.stringify(kind)}, regions |-> ${set(regions)}]`).join(',\n')}>>
 ====
 `);
-    return traceAccepted(await checkModuleAsync('TraceFizzStream.tla','TraceFizzStream.trace.cfg',scratch));
+    return traceAccepted(await checkModuleAsync('TraceFizzStream.tla','TraceFizzStream.trace.cfg',scratch),
+      { rows: word.length, cursor: 'pos' });
   });
 }
 

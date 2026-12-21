@@ -35,7 +35,9 @@ test.each([
   '%s checks the staged trace and rejects ill-typed acceptance', (name, host, digest) => {
     const base = new URL('../../tree/l0/' + name.toLowerCase() + '/', import.meta.url);
     const [{ steps }] = JSON.parse(readFileSync(new URL('fixtures.json', base), 'utf8'));
-    const accepted = 'Error: Invariant NeverAccepted is violated.\n';
+    const accepted = host.checkFixture(steps).output;
+    expect(host.checkFixture([]).accepted).toBe(true);
+    const run = checker.checkModule;
     const check = vi.spyOn(checker, 'checkModule');
     try {
       function replay(output) {
@@ -50,7 +52,15 @@ test.each([
       expect(replay(accepted)).toStrictEqual({ accepted: true, output: accepted });
       expect(() => replay(accepted.replace('NeverAccepted', 'Other'))).toThrow('Other');
       expect(() => replay(accepted + 'Error: Invariant WellTyped is violated.')).toThrow('Trace was not well typed');
-      expect(check.mock.calls).toHaveLength(3);
+      expect(() => replay(accepted.split('State 2:')[0])).toThrow('NeverAccepted');
+      check.mockImplementationOnce((model, cfg, dir) => {
+        const file = join(dir, model);
+        const source = readFileSync(file, 'utf8');
+        writeFileSync(file, source.replace('cursor < Goal', 'cursor < ' + (steps.length - 1)));
+        return run(model, cfg, dir);
+      });
+      expect(() => host.checkFixture(steps)).toThrow('NeverAccepted');
+      expect(check.mock.calls).toHaveLength(5);
       for (const [, , dir] of check.mock.calls) expect(existsSync(dir)).toBe(false);
     } finally {
       check.mockRestore();
@@ -173,18 +183,39 @@ test('the offline guide distinguishes changed bytes, requested choices and event
 });
 
 test('host acceptance requires the first invariant diagnostic and a successful negative search must drain', () => {
-  const output = 'Error: Invariant NeverAccepted is violated.';
+  const output = effects.checkFixture([{ op: 'arrange' }]).output;
   expect(reachedTraceAcceptance({ status: 12, output })).toBe(true);
+  const accepts = run => reachedTraceAcceptance(run, { rows: 1 });
+  expect(accepts({ status: 12, output })).toBe(true);
   for (const run of [
     { status: 7, output },
     { status: 12, output: 'Error: unexpected failure\n' + output },
     { status: 12, output: 'Error: Invariant Other is violated.\nx = "Invariant NeverAccepted is violated"' },
     { status: 12, output, signal: 'SIGTERM' },
-  ]) expect(reachedTraceAcceptance(run)).toBe(false);
+  ]) expect(accepts(run)).toBe(false);
   const clean = 'Model checking completed. No error has been found.\n';
   const counts = '3 states generated, 2 distinct states found, 0 states left on queue.';
   expect(completedModelCheck({ status: 0, output: clean + counts })).toBe(true);
   for (const bad of [clean, clean + counts.replace('2 distinct', '0 distinct'),
     clean + counts.replace('0 states', '1 states'), clean + counts + ' corrupt', 'Error: interrupted\n' + clean + counts])
     expect(completedModelCheck({ status: 0, output: bad })).toBe(false);
+});
+
+test('acceptance follows the requested cursor, origin and every input, allowing queue hidden steps', () => {
+  const witness = values => ({
+    status: 12,
+    output: ['Error: Invariant NeverAccepted is violated.', 'Error: The behavior up to this point is:',
+      ...values.map((value, i) => `State ${i + 1}: <Step>\ncursor = ${value}`)].join('\n'),
+  });
+  const word = { rows: 2 };
+  const queue = { ...word, hidden: true };
+  expect(reachedTraceAcceptance(witness([1, 2, 3]), { ...word, cursorStart: 1 })).toBe(true);
+  expect(reachedTraceAcceptance(witness([0, 0, 1, 1, 2]), queue)).toBe(true);
+  expect(reachedTraceAcceptance(witness([0, 0, 1, 1, 2]), word)).toBe(false);
+  expect(reachedTraceAcceptance(witness([0, 1, 2]), { ...word, cursor: 'index' })).toBe(false);
+  for (const values of [[1, 2], [0, 2], [0, 1, 0, 1, 2], [0, 1], [0, 1, 2, 3]]) {
+    expect(reachedTraceAcceptance(witness(values), queue)).toBe(false);
+  }
+  const initial = effects.checkFixture([]);
+  expect(reachedTraceAcceptance({ status: 12, output: initial.output }, word)).toBe(false);
 });

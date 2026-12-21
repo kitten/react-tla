@@ -200,18 +200,33 @@ export function completedModelCheck(run) {
   return Boolean(counts && counts.distinct > 0 && counts.generated >= counts.distinct);
 }
 
-export function reachedTraceAcceptance(run) {
-  return run?.status === 12 && !run.error && !run.signal && typeof run.output === 'string' &&
-    !/^Model checking completed\./m.test(run.output) &&
-    /^Error: Invariant NeverAccepted is violated(?:\.| by the initial state:)$/.test(firstCheckerError(run.output));
+export function reachedTraceAcceptance(run, word) {
+  if (run?.status !== 12 || run.error || run.signal || typeof run.output !== 'string' ||
+      /^Model checking completed\./m.test(run.output)) return false;
+  const first = firstCheckerError(run.output);
+  // The public diagnostic-only form has no caller-supplied word to compare.
+  if (word === undefined) return /^Error: Invariant NeverAccepted is violated(?:\.| by the initial state:)$/.test(first);
+  const { rows, cursor = 'cursor', cursorStart = 0, hidden = false } = word;
+  if (!Number.isSafeInteger(rows) || rows < 0 || (cursorStart !== 0 && cursorStart !== 1)) return false;
+  if (rows === 0) {
+    if (first !== 'Error: Invariant NeverAccepted is violated by the initial state:') return false;
+    const bindings = [...run.output.matchAll(/^(?:\/\\ )?(\w+) = (.*)$/gm)]
+      .filter(match => match[1] === cursor);
+    return bindings.length === 1 && bindings[0][2] === String(cursorStart);
+  }
+  if (first !== 'Error: Invariant NeverAccepted is violated.') return false;
+  // A queue replay may run hidden work between two input rows.
+  const states = hidden ? [...run.output.matchAll(/^State \d+: .+$/gm)].length : rows + 1;
+  return completeWordCursor(run.output, states, rows, cursor, cursorStart);
 }
 
 export function firstCheckerError(output) {
   return output.match(/^[ \t]*Error:.*$/m)?.[0].trim();
 }
 
-export function traceAccepted(result, { firstError = false } = {}) {
-  if (reachedTraceAcceptance(result)) return true;
+export function traceAccepted(result, options = {}) {
+  const { firstError = false } = options;
+  if (reachedTraceAcceptance(result, 'rows' in options ? options : undefined)) return true;
   if (completedModelCheck(result)) return false;
   throw new Error(firstError ? firstCheckerError(result.output) ?? result.output : result.output);
 }
@@ -296,7 +311,7 @@ export function fixtureTraceChecks(base, model, blank, checker) {
       if (/^Error: Invariant WellTyped is violated\b/m.test(result.output)) {
         throw new Error(`Trace was not well typed:\n${result.output}`);
       }
-      return { accepted: traceAccepted(result), output: result.output };
+      return { accepted: traceAccepted(result, { rows: steps.length }), output: result.output };
     });
   }
 

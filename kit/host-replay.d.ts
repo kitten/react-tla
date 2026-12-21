@@ -199,9 +199,15 @@ export function checkHostOfferReplay(
   failure: string,
 ): void;
 export function completedModelCheck(result: CheckModuleResult): boolean;
-export function reachedTraceAcceptance(result: CheckModuleResult): boolean;
+interface ReplayWord {
+  rows: number;
+  cursor?: string;
+  cursorStart?: 0 | 1;
+  hidden?: boolean;
+}
+export function reachedTraceAcceptance(result: CheckModuleResult, word?: ReplayWord): boolean;
 export function firstCheckerError(output: string): string | undefined;
-export function traceAccepted(result: CheckModuleResult, options?: { firstError?: boolean }): boolean;
+export function traceAccepted(result: CheckModuleResult, options?: { firstError?: boolean } & (ReplayWord | { rows?: never })): boolean;
 export function hostTraceAccepted(result: Record<string, unknown>, label: string): boolean;
 export function modelTraceAccepted(result: Record<string, unknown>): boolean;
 export function tlaHostValue(value: unknown): string;

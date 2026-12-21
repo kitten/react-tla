@@ -33,7 +33,8 @@ Delivered == <<"early","late">>
 Word == <<${word.map(({side,kind,regions}) => `[side |-> ${JSON.stringify(side)}, kind |-> ${JSON.stringify(kind)}, regions |-> ${set(regions)}]`).join(',\n')}>>
 ====
 `);
-    return traceAccepted(await checkModuleAsync('TraceFizzHydration.tla','TraceFizzHydration.trace.cfg',scratch));
+    return traceAccepted(await checkModuleAsync('TraceFizzHydration.tla','TraceFizzHydration.trace.cfg',scratch),
+      { rows: word.length, cursor: 'pos' });
   });
 }
 

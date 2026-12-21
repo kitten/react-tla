@@ -25,7 +25,9 @@ async function replay(module, model, observation, definitions, mutate = s => s) 
       '---- MODULE ' + observation + ' ----\n' +
       Object.entries(definitions).map(([key, value]) => key + ' == ' + tla(value)).join('\n') + '\n====\n');
     const name = module.split('/').at(-1);
-    return traceAccepted(await checkModuleAsync(name + '.tla', name + '.trace.cfg', scratch));
+    return traceAccepted(await checkModuleAsync(name + '.tla', name + '.trace.cfg', scratch), {
+      rows: (definitions.Calls ?? definitions.Word).length, cursor: 'pos',
+    });
   });
 }
 

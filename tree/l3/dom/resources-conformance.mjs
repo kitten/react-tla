@@ -22,7 +22,7 @@ export async function replayResources(steps) {
   return checkHostObservation(import.meta.url, checkModuleAsync, {
     prefix: 'rtla-dom-resources-', model: 'DOMResources',
     definitions: () => 'EXTENDS Integers\nFrames == ' + tla(steps),
-    verdict: traceAccepted,
+    verdict: result => traceAccepted(result, { rows: steps.length, cursor: 'position' }),
   });
 }
 

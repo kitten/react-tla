@@ -218,7 +218,7 @@ NeverAccepted == cursor <= Len(Word)
 ====
 `);
     writeFileSync(join(scratch, 'Replay.cfg'), 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT NeverAccepted\n');
-    assert.ok(traceAccepted(checkModule('Replay.tla', 'Replay.cfg', scratch)),
+    assert.ok(traceAccepted(checkModule('Replay.tla', 'Replay.cfg', scratch), { rows: word.length, cursorStart: 1 }),
       'SuspenseTransitionsEnvironment rejected the observed word');
   });
 }
@@ -232,8 +232,8 @@ export function replay(steps, { environment = false } = {}) {
       'TraceSuspenseTransitions.tla', 'TraceSuspenseTransitions.trace.cfg']);
     writeFileSync(join(scratch, 'SuspenseTransitionObservation.tla'),
       '---- MODULE SuspenseTransitionObservation ----\nSteps == ' + tla(steps) + '\n====\n');
-    const { status, output } = checkModule('TraceSuspenseTransitions.tla', 'TraceSuspenseTransitions.trace.cfg', scratch);
-    assert.ok(reachedTraceAcceptance({ status, output }), output);
+    const result = checkModule('TraceSuspenseTransitions.tla', 'TraceSuspenseTransitions.trace.cfg', scratch);
+    assert.ok(reachedTraceAcceptance(result, { rows: steps.length, cursorStart: 1 }), result.output);
   });
 }
 

@@ -118,8 +118,8 @@ export function replay(steps) {
       'TraceContextPropagation.tla', 'TraceContextPropagation.trace.cfg']);
     writeFileSync(join(scratch, 'ContextPropagationObservation.tla'),
       '---- MODULE ContextPropagationObservation ----\nSteps == ' + tla(steps) + '\n====\n');
-    const { status, output } = checkModule('TraceContextPropagation.tla', 'TraceContextPropagation.trace.cfg', scratch);
-    assert.ok(reachedTraceAcceptance({ status, output }), output);
+    const result = checkModule('TraceContextPropagation.tla', 'TraceContextPropagation.trace.cfg', scratch);
+    assert.ok(reachedTraceAcceptance(result, { rows: steps.length, cursorStart: 1 }), result.output);
   });
 }
 

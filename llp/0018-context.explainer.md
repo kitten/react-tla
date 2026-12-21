@@ -86,7 +86,8 @@ TLA tree/l0/context/ContextContract.tla#OneCommitOneValue
 
 An arrange, offer, and commit trace is well typed. A behaviour that consumes
 the whole trace is witnessed by a counterexample to `NeverAccepted`. The
-committed observation is the happy path. The other fixtures are checked by
+checker verifies the cursor starts at zero and advances once per step
+through the supplied length. The committed observation is the happy path. The other fixtures are checked by
 the leaf's trace checker. The gate replays those fixtures on React and
 checks the steps with that checker.
 

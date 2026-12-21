@@ -172,7 +172,10 @@ Replay uses the number of observed setter calls to bound the hook
 actions and public submissions. [R-406](#r-406) explains the
 positive lower limit on the trace config. The trace checker validates the schema and requires one
 behavior to consume the trace in full. Reaching the endpoint violates
-`NeverAccepted` and counts as acceptance. The committed fixture grader
+`NeverAccepted` and counts as acceptance. The checker verifies the path
+starts at zero and reaches the requested goal one row at a time, allowing
+hidden work to keep the cursor unchanged. A diagnostic prefix search uses
+its own goal. The committed fixture grader
 also compares the observed publication sequence to the fixture's
 expected sequence.
 

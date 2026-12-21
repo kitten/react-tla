@@ -41,9 +41,9 @@ export async function replay(steps) {
     stageModelFiles(scratch, import.meta.url, files);
     writeFileSync(join(scratch, 'ReconcilerObservation.tla'),
       '---- MODULE ReconcilerObservation ----\nSteps == ' + tla(steps) + '\n====\n');
-    const { status, output } = await checkModuleAsync('TraceReconciler.tla', 'TraceReconciler.trace.cfg', scratch);
-    if (!reachedTraceAcceptance({ status, output })) {
-      throw new Error(firstCheckerError(output) ?? 'The observed composition trace did not reach acceptance');
+    const result = await checkModuleAsync('TraceReconciler.tla', 'TraceReconciler.trace.cfg', scratch);
+    if (!reachedTraceAcceptance(result, { rows: steps.length, cursorStart: 1 })) {
+      throw new Error(firstCheckerError(result.output) ?? 'The observed composition trace did not reach acceptance');
     }
   });
 }

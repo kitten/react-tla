@@ -144,8 +144,8 @@ export function replay(steps) {
     cpSync(new URL('TraceExternalStores.trace.cfg', import.meta.url), join(scratch, 'Trace.cfg'));
     writeFileSync(join(scratch, 'StoreObservation.tla'),
       '---- MODULE StoreObservation ----\nSteps == ' + tla(steps) + '\n====\n');
-    const { status, output } = checkModule('TraceExternalStores.tla', 'Trace.cfg', scratch);
-    assert.ok(reachedTraceAcceptance({ status, output }), output);
+    const result = checkModule('TraceExternalStores.tla', 'Trace.cfg', scratch);
+    assert.ok(reachedTraceAcceptance(result, { rows: steps.length, cursorStart: 1 }), result.output);
   });
 }
 
