@@ -350,7 +350,7 @@ test.each([
       '--offline', 'exec', 'everystate', '-workers', '1', join(report, label, model + '.tla')] }]);
     expect(read(report, label + '/check.log')).toBe(stdout + stderr);
     expect(run.status).toBe(1);
-    expect(run.stderr).toContain('TypeError');
+    expect(run.stderr).toContain('AssertionError');
     const failed = intercepted(script, [join(dir, 'timeout')],
       { status: null, error: { message: 'checker timeout', code: 'ETIMEDOUT' } });
     expect(failed.status).toBe(1);
@@ -386,6 +386,20 @@ test('Flight profiles retain partial output on failure and enforce positive acti
     expect(() => check({ stdout, status: null, signal: 'SIGKILL' })).toThrow(dir);
     expect(() => check({ stdout, stderr: 'partial', error: new Error('ENOBUFS') })).toThrow(/ENOBUFS/);
     expect(read(dir, 'check.log')).toBe(stdout + 'partial');
+  });
+});
+
+test('standalone Flight runners reject secondary violations and empty searches', () => {
+  withScratch('flight-diagnostics-', dir => {
+    const run = (status, message) => ({ status, stdout: 'everystate 0.4.13\n' + message });
+    const mixed = run(12, 'Error: Invariant Other is violated.\nError: Invariant Reads is violated.');
+    const value = run(12, 'Error: Invariant Other is violated.\nx = "Invariant Reads is violated"');
+    for (const result of [mixed, value]) {
+      expect(() => reportProfile(dir, result, 'case', 12, 'Reads')).toThrow();
+      expect(() => checkBound(dir, result, 'Reads', {})).toThrow();
+    }
+    expect(() => reportProfile(dir, run(13, 'Error: Invariant Reads is violated.'), 'case', 13, 'Reads')).toThrow();
+    expect(() => reportProfile(dir, run(0, pass.replace('534408 distinct', '0 distinct')), 'case', 0)).toThrow();
   });
 });
 
