@@ -9,6 +9,13 @@ const stutter = (action, persistence = false) => ({
 
 export default [
   {
+    name: 'bridge begins with an orphan Test node',
+    file: 'ReconcilerHostBridge.tla',
+    find: 'testHost = TH!Start\n',
+    replace: 'testHost = TH!Result(TH!Start,TH!Create("orphan","element","box","value"))\n',
+    property: 'WindowAligned',
+  },
+  {
     name: 'bridge omits the same-key replacement input',
     file: 'ReconcilerHostBridge.tla',
     find: '  [context |-> 3, children |-> <<<<"a", "alt">>>>],', replace: '',

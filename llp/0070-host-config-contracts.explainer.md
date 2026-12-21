@@ -142,6 +142,10 @@ Checked profiles:
 - `ReconcilerHostBridge.cfg` (`Mode = "mutation"`, `MaxCommits = 2`): 321 generated, 269 distinct states.
 - `ReconcilerHostBridge.alt.cfg` (`Mode = "persistence"`, `MaxCommits = 2`): 843 generated, 641 distinct states.
 
+The Test and DOM hosts also start pristine, with no Fabric history,
+pending request or spent discard. A detached Test node at initialization
+previously survived every check without changing either graph count.
+
 The bridge accepts one outstanding request. The ticket carries that
 request's tokens and the next publication number. At reset, the commit
 count and both frame numbers agree, the applied indices are exactly the

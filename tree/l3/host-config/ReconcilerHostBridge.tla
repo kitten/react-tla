@@ -287,6 +287,9 @@ PublicationEnabled ==
 
 \* @ref LLP 0070#b5 @invariant INV-ATOMIC
 WindowAligned ==
+  /\ (Init => testHost = TH!Start /\ domHost = DH!Start /\ fabricRevs = <<>> /\ fabricMounted = <<>>
+              /\ ~hasPending /\ targetChildren = <<>> /\ targetCtx = 0 /\ nextGen = 1
+              /\ insertPos = 1 /\ appendPos = 1 /\ ~discarded /\ commits = 0)
   /\ commits = screen.id /\ visible.id = commits
   /\ visible.applied = 1..commits
   /\ Len(requests) = commits + (IF hasPending THEN 1 ELSE 0)
