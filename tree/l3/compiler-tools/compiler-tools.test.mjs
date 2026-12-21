@@ -1,3 +1,4 @@
+import {compileText} from './responses.mjs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
@@ -15,3 +16,12 @@ for (const source of ['main', 'release']) {
     expect(rejected).toBe(3);
   }, 30000);
 }
+
+test('a renderable MCP payload cannot turn a tool error into a successful compile', () => {
+  const output = {type: 'text', text: 'export default function App() { return <span>7</span>; }'};
+  const good = {content: [output]};
+  expect(compileText(good, false)).toBe(output.text);
+  expect(() => compileText({...good, isError: true}, false)).toThrow();
+  expect(() => compileText(good, true)).toThrow();
+  expect(() => compileText({content: [output, output]}, false)).toThrow();
+});

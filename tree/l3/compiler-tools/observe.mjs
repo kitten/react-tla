@@ -1,3 +1,4 @@
+import {compileText} from './responses.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
@@ -77,11 +78,12 @@ async function compile(aligned) {
     const good = await call(app);
     const bad = await call('export default function App({x}) { if (x) React.useState(0); return <b>{x}</b>; }');
     const parse = await call('function Break(');
-    assert.match(good.content[0].text, /react\/compiler-runtime/);
-    assert.match(parse.content[0].text, /^Error: SyntaxError/);
-    observe('aligned', {html: render(good.content[0].text, {x: 7}),
-      bailout: bad.content[0].text.startsWith('React Compiler bailed out:') &&
-        bad.content[0].text.includes('Hooks must always') && !bad.isError,
+    const compiled = compileText(good, false);
+    const diagnostic = compileText(bad, false);
+    assert.match(compiled, /react\/compiler-runtime/);
+    assert.match(compileText(parse, true), /^Error: SyntaxError/);
+    observe('aligned', {html: render(compiled, {x: 7}),
+      bailout: diagnostic.startsWith('React Compiler bailed out:') && diagnostic.includes('Hooks must always'),
       syntaxError: parse.isError}, {bailout: false});
   } finally {
     await client.close();

@@ -28,8 +28,10 @@ TLA tree/l3/compiler-tools/CompilerTools.tla#EditorLens
 
 The locked MCP server lists compile. Passing the same valid App text
 fails with JSON-RPC error -32603. With the server's tool declarations
-using the SDK's validator, the result contains compiler-runtime code
-that renders the same span. A conditional Hook yields a textual bailout
+using the SDK's validator, the call succeeds without an error flag and
+returns compiler-runtime code that renders the same span. Each compatibility
+call returns one text item because these inputs request no intermediate
+passes and the diagnostic case has one finding. A conditional Hook yields a textual bailout
 without an error flag. An incomplete function returns an error flag
 and SyntaxError text.
 
