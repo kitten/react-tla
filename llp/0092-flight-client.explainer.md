@@ -23,7 +23,10 @@ received rows, including models not yet initialized. Absent strong
 references accessed after end reject too. Missing is not a server error.
 The explorer must admit each legal row, read and end through its own
 `Next` while budget remains. The public offer itself stays independent
-of the event count.
+of the event count. The checks derive child visibility directly
+from the read root's reference row. Expected results come from the
+raw slot row, demand and end state independently of the helpers that
+construct the returned value.
 
 TLA tree/l4/flight-client/FlightClientContract.tla#ReadResults
 TLA tree/l4/flight-client/FlightClientContract.tla#OfferAvailability

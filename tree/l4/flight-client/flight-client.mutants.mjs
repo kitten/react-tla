@@ -5,6 +5,15 @@ const loseClose = {
   property: 'ReadResults',
 };
 export default [
+  ...['', '.alt'].flatMap(suffix => [
+    { file: contract, name: 'Flight client hides the reference handle' + suffix,
+      config: 'FlightClientContract' + suffix + '.cfg', property: 'OfferAvailability',
+      find: 'i = 0 \\/ (s.results[0].kind = "fulfilled" /\\ s.results[0].ref = i)',
+      replace: 'i = 0' },
+    { file: contract, name: 'Flight client loses the decoded payload' + suffix,
+      config: 'FlightClientContract' + suffix + '.cfg', property: 'ReadResults',
+      find: 'OTHER -> Result("fulfilled", r.value, 0)', replace: 'OTHER -> Result("fulfilled", "", 0)' },
+  ]),
   { name: 'Flight client driver omits end while the contract still offers it', file: contract,
     find: 'e \\in Alphabet : Offer', replace: 'e \\in Alphabet \\ {End} : Offer',
     property: 'OfferAvailability' },

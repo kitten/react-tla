@@ -58,10 +58,23 @@ Next == /\ events < MaxEvents /\ events' = events + 1
         /\ \E e \in Alphabet : Offer(client,e,client')
 Spec == Init /\ [][Next]_<<client, events>>
 
+\* Derive slot visibility and results from raw rows, independently of
+\* Visible, Decoded and PendingResult used to construct an offer.
+Readable(i) ==
+  i = 0 \/ (0 \in client.reads /\ client.rows[0].kind = "reference" /\ client.rows[0].ref = i)
+ExpectedResult(i) ==
+  LET r == client.rows[i] IN
+    CASE i \notin client.reads \/ (r = Empty /\ ~client.closed) ->
+           [kind |-> "waiting", value |-> "", ref |-> 0]
+      [] r = Empty -> [kind |-> "missing", value |-> "", ref |-> 0]
+      [] r.kind = "error" -> [kind |-> "rejected", value |-> r.value, ref |-> 0]
+      [] OTHER -> [kind |-> "fulfilled", value |-> r.value, ref |-> r.ref]
+
 \* @ref LLP 0092#b1
 ReadResults ==
-  \A i \in Slots : client.results[i] =
-    IF i \in client.reads THEN PendingResult(client,i) ELSE Waiting
+  \A i \in Slots :
+    /\ (i \in client.reads => Readable(i))
+    /\ client.results[i] = ExpectedResult(i)
 
 Offered(e) == ENABLED Offer(client, e, client')
 
@@ -72,7 +85,7 @@ MatchesOffer(e, legal) ==
 \* @ref LLP 0092#b1
 OfferAvailability ==
   /\ MatchesOffer(End, ~client.closed)
-  /\ \A i \in Slots : MatchesOffer(Read(i), Visible(client,i) /\ i \notin client.reads)
+  /\ \A i \in Slots : MatchesOffer(Read(i), Readable(i) /\ i \notin client.reads)
   /\ \A r \in Rows : MatchesOffer(Deliver(r), ~client.closed /\ client.rows[r.slot] = Empty)
 
 \* @ref LLP 0092#b1
