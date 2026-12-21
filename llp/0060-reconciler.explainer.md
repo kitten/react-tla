@@ -183,6 +183,14 @@ exercise a pending idle receipt. Weak fairness applies to the union of
 service actions and strong fairness to the expiry step. R-075 excludes an
 unresolved wakeable. Readiness can change and a blocked render retains the
 previous publication.
+Each admitted store or readiness change and each eligible clock, walk,
+commit or paint turn must be possible in the driver. Serviced work must
+also be possible through the same transition in the fair group. This
+checks that fairness cannot exclude a stalled suffix solely because the
+missing turn remains enabled outside the driver.
+
+TLA tree/l2/reconciler/Reconciler.tla#ReconcilerEnabled
+
 
 TLA tree/l2/reconciler/Reconciler.tla#Starvation
 

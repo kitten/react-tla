@@ -299,4 +299,26 @@ Coherent ==
 LiveRefs ==
   /\ attached \subseteq T!Names(Visible.children)
   /\ (window # "layout" => attached = T!Names(Visible.children))
+\* @ref LLP 0060#b8
+ReconcilerEnabled ==
+  /\ changes < MaxChanges /\ window # "mutation" =>
+       /\ ENABLED (Readiness(~ready) /\ Next)
+       /\ \A v \in Versions \ {store} : ENABLED (Notify(v) /\ Next)
+  /\ ~expired /\ ExpiringWaiting # {} => ENABLED (Clock /\ Next)
+  /\ work = W!None /\ window = "idle" /\ Waiting # {} /\ ready =>
+       ENABLED (Start /\ Service /\ Next)
+  /\ work.stage = "running" =>
+       /\ Len(work.readings) < Readers => ENABLED (Read /\ Service /\ Next)
+       /\ ~expired /\ work.class \in Deferred /\ Len(work.readings) \in 1..(Readers - 1) =>
+            ENABLED (Yield /\ Next)
+       /\ Len(work.readings) = Readers /\ ~Preempted /\ ready /\ ~Stale =>
+            ENABLED (Seal /\ Service /\ Next)
+  /\ work.stage = "paused" => ENABLED (Resume /\ Service /\ Next)
+  /\ work.stage \in {"running", "paused"} /\ (Stale \/ ~ready \/ Preempted) =>
+       ENABLED (Discard /\ Service /\ Next)
+  /\ window = "mutation" => ENABLED (Publish /\ Service /\ Next)
+  /\ window = "layout" => ENABLED (Layout /\ Service /\ Next)
+  /\ window = "passive" => ENABLED (Passive /\ Service /\ Next)
+  /\ screen.id > painted /\ window \in {"idle", "passive"} => ENABLED (Paint /\ Next)
+
 ====

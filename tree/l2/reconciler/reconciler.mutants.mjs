@@ -7,6 +7,55 @@ const contract = (name, property, find, replace, config, module) =>
 const uniqueKeysGuard = '  /\\ Cardinality({request.children[i][1] : i \\in DOMAIN request.children}) = Len(request.children)\n';
 
 export default [
+  {
+    name: "Reconciler omits clock",
+    file: "Reconciler.tla",
+    property: "ReconcilerEnabled",
+    find: "\\/ Clock \\/ Start \\/ Read \\/ Yield \\/ Resume \\/ Discard",
+    replace: "\\/ FALSE \\/ Start \\/ Read \\/ Yield \\/ Resume \\/ Discard",
+  },
+  {
+    name: "Reconciler omits start",
+    file: "Reconciler.tla",
+    property: "ReconcilerEnabled",
+    find: "\\/ Clock \\/ Start \\/ Read \\/ Yield \\/ Resume \\/ Discard",
+    replace: "\\/ Clock \\/ FALSE \\/ Read \\/ Yield \\/ Resume \\/ Discard",
+  },
+  {
+    name: "Reconciler omits resume",
+    file: "Reconciler.tla",
+    property: "ReconcilerEnabled",
+    find: "\\/ Clock \\/ Start \\/ Read \\/ Yield \\/ Resume \\/ Discard",
+    replace: "\\/ Clock \\/ Start \\/ Read \\/ Yield \\/ FALSE \\/ Discard",
+  },
+  {
+    name: "Reconciler omits seal",
+    file: "Reconciler.tla",
+    property: "ReconcilerEnabled",
+    find: "\\/ Seal \\/ Publish \\/ Layout \\/ Passive \\/ Paint",
+    replace: "\\/ FALSE \\/ Publish \\/ Layout \\/ Passive \\/ Paint",
+  },
+  {
+    name: "Reconciler omits publish",
+    file: "Reconciler.tla",
+    property: "ReconcilerEnabled",
+    find: "\\/ Seal \\/ Publish \\/ Layout \\/ Passive \\/ Paint",
+    replace: "\\/ Seal \\/ FALSE \\/ Layout \\/ Passive \\/ Paint",
+  },
+  {
+    name: "Reconciler omits layout",
+    file: "Reconciler.tla",
+    property: "ReconcilerEnabled",
+    find: "\\/ Seal \\/ Publish \\/ Layout \\/ Passive \\/ Paint",
+    replace: "\\/ Seal \\/ Publish \\/ FALSE \\/ Passive \\/ Paint",
+  },
+  {
+    name: "Reconciler omits paint",
+    file: "Reconciler.tla",
+    property: "ReconcilerEnabled",
+    find: "\\/ Seal \\/ Publish \\/ Layout \\/ Passive \\/ Paint",
+    replace: "\\/ Seal \\/ Publish \\/ Layout \\/ Passive \\/ FALSE",
+  },
   contract('accept-duplicate-public-request-keys', 'RejectsDuplicateRequestKeys',
     uniqueKeysGuard, '', undefined, 'ReconcilerCaller.tla'),
   { name: 'accept-duplicate-root-input-keys', property: 'RejectsDuplicateRootKeys',
