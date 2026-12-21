@@ -9,6 +9,18 @@ const stutter = (action, persistence = false) => ({
 
 export default [
   {
+    name: 'bridge aliases all later tokens to the third',
+    file: 'ReconcilerHostBridge.tla',
+    find: 'TLCValues!ToString(n)', replace: 'TLCValues!ToString(IF n > 3 THEN 3 ELSE n)',
+    property: 'RetiredTokensAgree',
+  },
+  {
+    name: 'bridge skips a fresh token between requests',
+    file: 'ReconcilerHostBridge.tla',
+    find: "nextGen' = rec.nextGen", replace: "nextGen' = rec.nextGen + 1",
+    property: 'RetiredTokensAgree',
+  },
+  {
     name: 'bridge discards the rebuilt candidate again',
     file: 'ReconcilerHostBridge.tla', config: 'ReconcilerHostBridge.alt.cfg',
     find: '  /\\ ~discarded', replace: '  /\\ TRUE',

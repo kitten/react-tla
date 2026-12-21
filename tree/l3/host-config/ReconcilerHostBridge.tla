@@ -15,7 +15,9 @@ VARIABLES hasPending, targetChildren, targetCtx, nextGen, insertPos, appendPos,
           discarded, commits
 
 UnusedCalls == 0
-AllTokens == {"t1", "t2", "t3", "t4", "t5", "t6"}
+LOCAL TLCValues == INSTANCE TLC
+Tok(n) == TLCValues!ToString(n)
+AllTokens == {Tok(n) : n \in 1..(2 * MaxCommits)}
 
 RC == INSTANCE ReconcilerContract WITH Examples <- {}, MaxRequests <- 0
 C == INSTANCE RenderCommitContract
@@ -35,14 +37,6 @@ hv == <<host, noopHost, testHost, domHost, fabricRevs, fabricMounted>>
 bv == <<hasPending, targetChildren, targetCtx, nextGen, insertPos, appendPos, discarded, commits>>
 vars == <<requests, visible, attached, phase, callbacks, painted, retired,
           screen, ticket, window, events, hv, bv>>
-
-Tok(n) ==
-  CASE n = 1 -> "t1"
-    [] n = 2 -> "t2"
-    [] n = 3 -> "t3"
-    [] n = 4 -> "t4"
-    [] n = 5 -> "t5"
-    [] OTHER -> "t6"
 
 RECURSIVE ReconcileRec(_, _, _)
 ReconcileRec(cur, req, gen) ==
@@ -319,6 +313,9 @@ PublishedTreeMatchesReconciler ==
 
 \* @ref LLP 0070#b5 @invariant INV-HOST
 RetiredTokensAgree ==
+  /\ Cardinality(AllTokens) = 2 * MaxCommits
+  /\ TokenSet(targetChildren) \subseteq AllTokens
+  /\ nextGen = 1 + Cardinality(retired \cup TokenSet(visible.children) \cup TokenSet(targetChildren))
   /\ (~host.open => host.retired = retired /\ noopHost.retired = retired)
   /\ (Mode = "mutation" /\ ~host.open =>
         testHost.retired = retired /\ domHost.retired = retired)

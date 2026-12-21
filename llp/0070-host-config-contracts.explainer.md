@@ -147,6 +147,12 @@ request's tokens and the next publication number. At reset, the commit
 count and both frame numbers agree, the applied indices are exactly the
 completed prefix and the screen carries the visible token sequence.
 
+Each request introduces at most two new tokens. The pool therefore
+reserves two distinct names per allowed commit. The next generation
+counts the union of retired, visible and prepared names exactly once.
+A fixed pool of six names ran out on the fifth request when alternating
+the two-child tree and the alternate single child, starting with two.
+
 Each eligible request can start host preparation. Allocation, DOM
 finalization and persistence set construction can advance to a ready
 candidate, which can open a commit. A ready persistence candidate
