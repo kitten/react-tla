@@ -74,6 +74,8 @@ test('schedule observations follow the requested steps even with contiguous sequ
     }, 'schedule observation'],
     [events => events.splice(events.findLastIndex(e => e._e === 'host:schedule-view'), 1), 'schedule observation'],
     [events => events.at(-1).index++, 'case status'],
+    [events => events.unshift({ _e: 'host:commit-start' }), 'outside a leaf case'],
+    [events => events.push({ _e: 'host:ref-commit' }), 'outside a leaf case'],
   ]) {
     captureEvents.mockImplementationOnce(options => {
       const channel = capture(options);

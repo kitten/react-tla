@@ -42,6 +42,9 @@ function checkObservations(trace, leaf, fixture, leafCases, cases) {
     if (next !== views.length) throw new Error('Extra schedule observation');
   }
   for (const entry of trace) {
+    if (leafCases && !open && entry.event !== 'host:leaf-case') {
+      throw new Error('Observation outside a leaf case');
+    }
     switch (entry.event) {
       case 'host:queue-case':
         if (!cases || entry.index !== index || index >= cases.length) throw new Error('Invalid queue case index');
@@ -67,7 +70,7 @@ function checkObservations(trace, leaf, fixture, leafCases, cases) {
         views = [];
         break;
       case 'host:schedule-view':
-        if (leaf !== 'root-schedule' || (leafCases && !open)) throw new Error('Unexpected schedule observation');
+        if (leaf !== 'root-schedule') throw new Error('Unexpected schedule observation');
         views.push(entry);
         break;
       case 'host:leaf-case-status':

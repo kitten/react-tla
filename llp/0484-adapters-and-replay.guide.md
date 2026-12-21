@@ -62,7 +62,9 @@ start, prepare, reset and commit end with zero children, in order.
 
 Queue batches mark each zero-based index with `host:queue-case`. Match
 requests and drains to the chosen steps. Leaf batches bracket each index
-with `host:leaf-case` and `host:leaf-case-status`. A driver failure gives
+with `host:leaf-case` and `host:leaf-case-status`. Every batch observation must
+fall within one such pair. A late event after the status cannot supply
+evidence for that case. A driver failure gives
 `ok: 0` and the next case still runs. Success gives `ok: 1`. For example,
 [ordinary root schedules](../tree/l0/root-schedule/drive.mjs) emit one
 `host:schedule-view` per microtask, yield, resume or preempt. The kit checks
