@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { test, expect } from 'vitest';
 import { checkModule } from '../../src/checker/checker.mjs';
 import { modelVerdict, stageProfile } from '../../src/checker/check-report.mjs';
-import { recordedSearches, searchVerdict } from '../../src/reference/lookup/receipt.mjs';
+import { configuredSpecs } from '../../src/checker/specs.mjs';
+import { checkedSearches, recordedSearches, searchVerdict } from '../../src/reference/lookup/receipt.mjs';
 import { withScratch } from '../../kit/host-replay.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -31,4 +32,15 @@ test('check both counts independently and require evidence for the selected prof
   expect(searchVerdict(run, bound).pass).toBe(true);
   for (const bad of [undefined, { ...bound, generated: 4 }, { ...bound, distinct: 1 }, { ...bound, status: 12 }])
     expect(searchVerdict(run, bad).pass).toBe(false);
+});
+
+test('recorded profiles and properties survive even when other profiles exercise the same module', () => {
+  const specs = configuredSpecs(join(root, 'tree/addons/devtools')).filter(spec => !spec.trace);
+  const check = profiles => checkedSearches(root, profiles, 'devtools');
+  expect(check(specs).size).toBe(searches.size);
+  expect(() => check(specs.filter(spec => spec.name !== 'DebugLabels'))).toThrow(/DebugLabels.cfg: missing/);
+  const alt = specs.find(spec => spec.name === 'DevToolsHook.alt');
+  alt.properties.delete('Registration');
+  alt.properties.delete('Membership');
+  expect(() => check(specs)).toThrow(/DevToolsHook.alt.cfg: configured property.*#Registration/);
 });

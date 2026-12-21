@@ -59,6 +59,12 @@ inconsistent initial predicate can produce a no-error message with no
 states. Even a nonempty search needs independent witnesses for the
 behaviours claimed by each rule.
 
+Before accepting results, the checker compares the configuration inventory
+of the core tree or requested add-on against both the recorded searches
+and the [property table](../conformance/bound-table.tsv). Each primary or
+alternate profile must still configure its own recorded properties.
+Manual and trace configurations use their separate runners.
+
 For each selected baseline, `react-tla check` compares both generated
 and distinct state counts to the latest passing receipt for that exact
 configuration in ledger order. This detects a disconnected driver even

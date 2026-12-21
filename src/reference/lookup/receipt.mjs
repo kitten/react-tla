@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { join, relative } from 'node:path';
 import { modelVerdict, stateCounts } from '../../checker/check-report.mjs';
 import { ledgers } from '../verification/llps.mjs';
-import { moduleIndex, moduleLibraries, read } from '../../checker/specs.mjs';
+import { isManualConfig, moduleIndex, moduleLibraries, read } from '../../checker/specs.mjs';
 
 // Bind new model-check receipts to the effective configuration and transitive TLA inputs.
 // Older ledgers predate these fingerprints and remain attributed snapshots.
@@ -28,6 +28,39 @@ export function recordedSearches(root) {
     for (const line of read(join(root, 'conformance', ledger)).trim().split('\n')) {
       const row = JSON.parse(line);
       if (row.cfg.startsWith('tree/')) searches.set(row.cfg, row);
+    }
+  }
+  return searches;
+}
+
+// A receipt can certify counts only for a profile we actually still run.
+// The table also binds each property to every primary and alternate config.
+export function checkedSearches(root, specs, addon) {
+  const searches = recordedSearches(root);
+  const local = file => relative(root, file).replaceAll('\\', '/');
+  const selected = cfg => (addon ? cfg.startsWith('tree/addons/' + addon + '/')
+    : cfg.startsWith('tree/') && !cfg.startsWith('tree/addons/')) &&
+    !cfg.endsWith('.trace.cfg') && !isManualConfig(cfg);
+  const declared = new Map();
+  for (const line of read(join(root, 'conformance/bound-table.tsv')).trim().split('\n').slice(1)) {
+    const [property, , profiles] = line.split('\t');
+    for (const cfg of profiles.split(', ')) {
+      if (!selected(cfg)) continue;
+      if (!declared.has(cfg)) declared.set(cfg, new Set());
+      declared.get(cfg).add(property);
+    }
+  }
+  const actual = new Map(specs.map(spec => [local(spec.cfg), spec]));
+  for (const cfg of new Set([...searches.keys(), ...declared.keys(), ...actual.keys()])) {
+    if (!selected(cfg)) continue;
+    const spec = actual.get(cfg);
+    if (!spec || !searches.has(cfg) || !declared.has(cfg))
+      throw new Error(cfg + ': missing configuration, recorded search or property inventory');
+    const expected = declared.get(cfg);
+    const configured = new Set([...spec.properties.keys()].map(key => local(spec.tla) + '#' + key));
+    for (const property of new Set([...expected, ...configured])) {
+      if (expected.has(property) !== configured.has(property))
+        throw new Error(cfg + ': configured property differs from bound-table.tsv: ' + property);
     }
   }
   return searches;

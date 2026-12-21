@@ -12,7 +12,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { checkModuleAsync } from '../checker/checker.mjs';
-import { recordedSearches, searchVerdict } from '../reference/lookup/receipt.mjs';
+import { checkedSearches, searchVerdict } from '../reference/lookup/receipt.mjs';
 import { deep } from '../models/run/check-deep.mjs';
 import { compile, TypeScriptPeerError } from '../models/run/generate.mjs';
 import {
@@ -279,7 +279,7 @@ try {
     // finishes; a failure is reported in full and the other checks go on.
     const models = prepared.filter(({ run }) => run);
     const running = mutants.filter(({ run }) => run);
-    const searches = recordedSearches(repoRoot);
+    const searches = checkedSearches(repoRoot, specs, addon);
     const cases = [
       ...models.map(model => ({
         kind: 'model',
