@@ -164,13 +164,13 @@ function supportIndex(docs) {
     if (path.endsWith('.json')) return ['fixture or index','read data, preserve schema and provenance'];
     if (path.endsWith('.md')) return ['scope','read alongside the owning model'];
     if (path.endsWith('.ts')) return ['typed input','model generation or declaration, no standalone entry'];
-    if (path.endsWith('.gitkeep')) return ['compatibility marker','no entry'];
     if (/\/(?:addons|l5)\//.test(path) || /(?:\.react\/|fromBuild|fromSource|make\w*Mutants|builtReactStamp)/.test(read(path))) {
       return ['source driver or dependency','use the owning source suite or the installed model fixture'];
     }
     return ['implementation','use the owning model or conformance command'];
   };
-  return ['Path\tRole\tEntry',...paths.filter(path=>!/\.(?:cfg|tla|test\.mjs)$/.test(path) && path!=='tree/support.tsv')
+  return ['Path\tRole\tEntry',...paths.filter(path=>!/\.(?:cfg|tla|test\.mjs)$/.test(path) && !path.endsWith('self-test.mjs')
+    && path!=='tree/.gitkeep' && path!=='tree/support.tsv')
     .map(path=>[path,...role(path)].join('\t'))].join('\n')+'\n';
 }
 

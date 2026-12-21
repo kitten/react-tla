@@ -173,8 +173,7 @@ exercise wrong scope, repeated acquire, lost node or child,
 incorrect attribute release, stale or premature
 publication and a budget guard on an imported call. The replay self-test
 also rejects malformed frames and a pinned build that leaves a binding
-on release. Run it with
-`pnpm exec node tree/l3/dom/singletons-self-test.mjs`.
+on release.
 
 The strict reports cover four jsdom fixtures in each of development
 and production at the [workspace pin](../react.sha) and react-dom 19.3.1

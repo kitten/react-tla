@@ -107,6 +107,8 @@
     "conformance/flight/flight-collection-row-boundary/",
     "!conformance/flight/flight-collection-row-boundary/check.sh",
     "harness/",
+    "!harness/host.mjs",
+    "!harness/load-react.mjs",
     "!harness/node_modules",
     "!harness/node_modules/**",
     "!harness/generated",
@@ -123,6 +125,8 @@
     "conformance/runner-evaluation-everystate/*.tla",
     "conformance/runner-evaluation-everystate/*.cfg",
     "tree/",
+    "!tree/.gitkeep",
+    "!tree/**/*self-test.mjs",
     "!tree/**/*.test.mjs"
   ],
   "scripts": {

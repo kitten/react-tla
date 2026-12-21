@@ -1,5 +1,4 @@
 Path	Role	Entry
-tree/.gitkeep	compatibility marker	no entry
 tree/addons/devtools/attachments.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/addons/devtools/backend-fixture.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/addons/devtools/check-traces.mjs	source driver or dependency	use the owning source suite or the installed model fixture
@@ -331,17 +330,13 @@ tree/l3/dom/events/plugins.mutants.mjs	negative controls	react-tla check --only 
 tree/l3/dom/events/priority-conformance.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/l3/dom/events/priority.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l3/dom/hydration-conformance.mjs	implementation	use the owning model or conformance command
-tree/l3/dom/hydration-self-test.mjs	implementation	use the owning model or conformance command
 tree/l3/dom/instrument.mjs	implementation	use the owning model or conformance command
 tree/l3/dom/observe-hydration.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/l3/dom/observe-resources.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/l3/dom/observe-singletons.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/l3/dom/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/l3/dom/resources-conformance.mjs	implementation	use the owning model or conformance command
-tree/l3/dom/resources-self-test.mjs	implementation	use the owning model or conformance command
-tree/l3/dom/self-test.mjs	implementation	use the owning model or conformance command
 tree/l3/dom/singletons-conformance.mjs	implementation	use the owning model or conformance command
-tree/l3/dom/singletons-self-test.mjs	implementation	use the owning model or conformance command
 tree/l3/fb-client/client.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l3/fb-client/observe.mjs	implementation	use the owning model or conformance command
 tree/l3/fb-client/roots.mjs	implementation	use the owning model or conformance command
@@ -360,7 +355,6 @@ tree/l3/memo-attempts/observe.mjs	implementation	use the owning model or conform
 tree/l3/noop/conformance.mjs	implementation	use the owning model or conformance command
 tree/l3/noop/noop.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l3/noop/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
-tree/l3/noop/self-test.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/l3/private-entries/entries.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l3/private-entries/observe.mjs	implementation	use the owning model or conformance command
 tree/l3/reconciler-entry/entry.mutants.mjs	negative controls	react-tla check --only with the owning profile
@@ -377,7 +371,6 @@ tree/l3/test-utils/test-utils.mutants.mjs	negative controls	react-tla check --on
 tree/l3/test/conformance.mjs	implementation	use the owning model or conformance command
 tree/l3/test/instrument.mjs	implementation	use the owning model or conformance command
 tree/l3/test/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
-tree/l3/test/self-test.mjs	implementation	use the owning model or conformance command
 tree/l3/test/test-host.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l3/view-transition/conformance.mjs	implementation	use the owning model or conformance command
 tree/l3/view-transition/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
@@ -392,7 +385,6 @@ tree/l4/fizz-hydration/conformance.mjs	implementation	use the owning model or co
 tree/l4/fizz-hydration/fixtures.mjs	implementation	use the owning model or conformance command
 tree/l4/fizz-hydration/fizz-hydration.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/fizz-hydration/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
-tree/l4/fizz-hydration/self-test.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/l4/fizz-hydration/wire.mjs	implementation	use the owning model or conformance command
 tree/l4/fizz-platforms/markup.mjs	implementation	use the owning model or conformance command
 tree/l4/fizz-platforms/packages.mjs	source driver or dependency	use the owning source suite or the installed model fixture
@@ -405,7 +397,6 @@ tree/l4/fizz/fizz-stream.mutants.mjs	negative controls	react-tla check --only wi
 tree/l4/fizz/instructions.mjs	implementation	use the owning model or conformance command
 tree/l4/fizz/instrument.mjs	implementation	use the owning model or conformance command
 tree/l4/fizz/observe.mjs	source driver or dependency	use the owning source suite or the installed model fixture
-tree/l4/fizz/self-test.mjs	implementation	use the owning model or conformance command
 tree/l4/flight-action-result/action-result.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-client/flight-client.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l4/flight-client/flight-suspense-bridge.mutants.mjs	negative controls	react-tla check --only with the owning profile

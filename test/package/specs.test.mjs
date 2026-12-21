@@ -699,7 +699,11 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const sourceAllowList = read(join(repoRoot, 'conformance/allowed.json'));
   expect(read(join(repoRoot, 'conformance/allowed.public.json')))
     .toBe(sourceAllowList);
-  const checkoutOnly = new Set(['llp/dependency-audit.tsv', 'llp/composition/failures.tsv', 'llp/composition/tlc/run.sh']);
+  const checkoutOnly = new Set([
+    'llp/dependency-audit.tsv', 'llp/composition/failures.tsv', 'llp/composition/tlc/run.sh',
+    'tree/.gitkeep', 'harness/host.mjs', 'harness/load-react.mjs',
+  ]);
+  expect(tarEntries.filter(file => file.startsWith('package/tree/') && file.endsWith('self-test.mjs'))).toEqual([]);
   for (const file of checkoutOnly) expect(contents.has('package/' + file), file).toBe(false);
   for (const directory of ['llp', 'tree', 'public', 'conformance']) {
     for (const path of filesUnder(join(repoRoot, directory))) {

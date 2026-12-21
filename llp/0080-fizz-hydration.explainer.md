@@ -230,4 +230,3 @@ reject the extra node in both build modes.
 pinned bundle's browser runtime. It still publishes the same addressed
 content, but marks it client-only. The client wrongly replaces that
 node and both the paired word and settled snapshot checks reject it.
-Reproduce with `pnpm exec node tree/l4/fizz-hydration/self-test.mjs`.

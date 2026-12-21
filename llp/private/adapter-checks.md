@@ -34,8 +34,8 @@ import { createInterface } from 'node:readline'
 import { pathToFileURL } from 'node:url'
 
 const load = path => import(pathToFileURL(resolve(path)))
-const { loadReact } = await load('harness/load-react.mjs')
-const { makeHost } = await load('harness/host.mjs')
+const { loadReact } = await load('harness/adapter/load-react.mjs')
+const { makeHost } = await load('harness/adapter/host.mjs')
 const { makeQueueFixture } = await load('tree/l0/update-queue/drive.mjs')
 const require = createRequire(resolve('harness/package.json'))
 const { installEventLogger, events, flushEventLogger } = require('2g')
@@ -188,7 +188,7 @@ import { hash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
-import { release } from './harness/load-react.mjs'
+import { release } from './harness/adapter/load-react.mjs'
 import { evaluateGate, adjustmentCheck, gradeFixture } from '@0no-co/react-tla'
 import { fixtures } from './tree/l0/update-queue/drive.mjs'
 

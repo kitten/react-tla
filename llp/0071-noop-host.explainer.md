@@ -182,8 +182,7 @@ while hidden and rejects reuse of the source and both hidden copies.
 
 Run `react-tla check --only NoopContract --only NoopContract.alt --only NoopCaller`
 for the explorers, direct caller and the named model mutants in
-`noop.mutants.mjs`. Run `pnpm exec node tree/l3/noop/self-test.mjs`
-for the replay and planted-build checks.
+`noop.mutants.mjs`.
 The replay self-test rejects corrupted frames and truncated, extended and
 empty words. A planted pinned reconciler passes a partial instead of a whole
 child set in both builds and is rejected by the real-host observation.

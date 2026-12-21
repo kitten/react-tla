@@ -152,11 +152,13 @@ const checkoutOnly = new Map([
   ['harness/fabric/fabric-surface-itest.js', 'conformance/fabric/fabric-surface-itest.js'],
 ]);
 for (const file of ['llp/dependency-audit.tsv', 'llp/composition/failures.tsv',
+  'tree/.gitkeep', 'harness/host.mjs', 'harness/load-react.mjs',
   'kit/controls/self-test.mjs', 'kit/controls/leaf-self-test.mjs',
   'llp/composition/tlc/run.sh', 'conformance/flight/flight-collection-row-boundary/check.sh']) {
   checkoutOnly.set(file, file);
 }
 function checkoutDestination(file) {
+  if (/^tree\/.*self-test\.mjs$/.test(file)) return file;
   if (/^scripts\/flight\/shared\/[^/]+\.sh$/.test(file)) return file.replace('scripts/flight/shared/', 'conformance/flight/shell/');
   if (/^scripts\/flight\/[^/]+\/[^/]+\.sh$/.test(file)) return file.replace('scripts/flight/', 'conformance/flight/cases/');
   if (/^scripts\/model\/[^/]+\.sh$/.test(file)) return file.replace('scripts/model/', 'scripts/model/controls/');

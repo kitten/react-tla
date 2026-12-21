@@ -191,9 +191,7 @@ display at finish, then restores a nonempty display and managed text.
 The observed Activity trace also tests display projection on reveal.
 
 Run `react-tla check --only DOMHostContract --only DOMHostContract.alt --only DOMHostCaller`
-for those profiles and the named model mutants. Run
-`pnpm exec node tree/l3/dom/self-test.mjs` for malformed replay controls
-and the pinned React build mutant that leaves text empty on reveal.
+for those profiles and the named model mutants. The checkout replay controls reject malformed frames and a pinned React build that leaves text empty on reveal.
 
 Four fixtures run in dev and prod under jsdom 26.1.0 against the
 [React pin](../react.sha) and the published

@@ -21,7 +21,7 @@ console.log(version, trace)
 defines the two channels. By default the [kit](../kit/replay/run.mjs) starts the
 [adapter](../harness/adapter.mjs) with source (`main` or `release`), mode
 (`development` or `production`) and host mode (`mutation` or `persistence`),
-in that order. `NODE_ENV` must match the mode. The [loader](../harness/load-react.mjs)
+in that order. `NODE_ENV` must match the mode. The [loader](../harness/adapter/load-react.mjs)
 checks the main build stamp against `react.sha` or the three release
 package versions against the harness dependencies.
 

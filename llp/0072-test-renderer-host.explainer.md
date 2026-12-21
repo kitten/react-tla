@@ -166,10 +166,7 @@ operations, text visibility and caller independence. The Activity fixture
 also exercises element visibility.
 
 Run `react-tla check --only TestHostContract --only TestHostContract.alt --only TestHostCaller`
-for those profiles and the named model mutants. Run
-`pnpm exec node tree/l3/test/self-test.mjs` for malformed replay controls,
-and the pinned build mutant that
-leaves text hidden on reveal.
+for those profiles and the named model mutants. The checkout replay controls reject malformed frames and a pinned build that leaves text hidden on reveal.
 
 The reports contain three fixtures in dev and prod on the
 [React pin](../react.sha) and on the published
