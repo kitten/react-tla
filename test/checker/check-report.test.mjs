@@ -118,6 +118,14 @@ describe('caller-owned mutants', () => {
   const grade = runs => mutantVerdict(runs, 'NotifyOK', 'INVARIANT');
 
   test('requires a full pristine and complement pass around the named violation', () => {
+    const full = fault.output.replace('x = 0', '/\\ x = 0\n/\\ y = 0').replace('x = 1', '/\\ x = 1\n/\\ y = 1');
+    expect(grade([good, { ...fault, output: full }, { ...good }]).pass).toBe(true);
+    for (const output of [full.replace('y = 1', 'z = 1'), full.replace('/\\ y = 1', ''),
+      full.replace('y = 1', 'x = 1'), full.replace('<Initial predicate>', '<Next>'),
+      full.replace('3 states generated, 3 distinct', '1 states generated, 1 distinct'),
+      full.replace('Finished in', 'The depth of the complete state graph search is 3.\nFinished in')]) {
+      expect(grade([good, { ...fault, output }, { ...good }]).pass).toBe(false);
+    }
     expect(grade([good, fault, { ...good }]).pass).toBe(true);
     expect(grade([good, fault, good]).pass).toBe(false);
     for (const bad of [fault, { ...good, status: 1 }, { ...good, output: pass },
@@ -136,7 +144,8 @@ describe('caller-owned mutants', () => {
       expect(grade([good, bad, { ...good }]).pass).toBe(false);
     }
     const live = { status: 13, output: fault.output.replace('Invariant NotifyOK is', 'Temporal property Live was')
-      .replace('The behavior up to this point is', 'The following behavior constitutes a counter-example') };
+      .replace('The behavior up to this point is', 'The following behavior constitutes a counter-example')
+      .replace('1 states left', '0 states left') };
     expect(mutantVerdict([good, live, { ...good }], 'Live', 'PROPERTY').pass).toBe(true);
     const unnamed = { ...live, output: live.output.replace('property Live was', 'properties were') };
     expect(mutantVerdict(unnamed, 'Live', 'PROPERTY').pass).toBe(true);

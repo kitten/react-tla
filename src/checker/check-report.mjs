@@ -306,6 +306,7 @@ function traceStateCount(output, banner, temporal) {
   const lines = output.slice(output.indexOf(banner) + banner.length).split(/\r?\n/);
   let count = 0;
   let stuttering = false;
+  let variables;
   for (const [index, line] of lines.entries()) {
     if (!line.startsWith('State ')) continue;
     const state = /^State ([1-9]\d*): (.+)$/.exec(line);
@@ -314,7 +315,19 @@ function traceStateCount(output, banner, temporal) {
       stuttering = true;
       continue;
     }
-    if (!stateBinding.test(lines[index + 1] ?? '')) return 0;
+    if ((state[2] === '<Initial predicate>') !== (count === 0)) return 0;
+    const names = new Set();
+    for (let i = index + 1; i < lines.length; i++) {
+      const binding = /^(?:\/\\ )?(\w+) = \S/.exec(lines[i]);
+      // Everystate indents continuation lines of long tuples and records.
+      if (names.size && /^[ \t]+\S/.test(lines[i])) continue;
+      if (!binding) break;
+      if (names.has(binding[1])) return 0;
+      names.add(binding[1]);
+    }
+    if (!names.size || (variables && (variables.size !== names.size ||
+        [...names].some(name => !variables.has(name))))) return 0;
+    variables = names;
     count++;
   }
   return count;
@@ -343,7 +356,12 @@ export function parseViolation(run) {
     : 'Error: The behavior up to this point is:';
   if (run.status !== (invariant ? 12 : 13) || errors.length !== 2 || errors[1] !== banner) return null;
   const states = traceStateCount(run.output, banner, kind === 'Temporal property');
-  if (states < (kind === 'Temporal property' ? 1 : 2)) return null;
+  const temporal = kind === 'Temporal property';
+  if (states < (temporal ? 1 : 2) || generated < states) return null;
+  if (temporal && !finalCountsDrained(run.output)) return null;
+  if ((run.output.match(/^[\d,]+ states generated, /gm) ?? []).length !== 1) return null;
+  const depth = /^The depth of the complete state graph search is (\d+)\.$/m.exec(run.output);
+  if (!temporal && depth && Number(depth[1]) !== states) return null;
   return { kind, property, section: invariant ? 'INVARIANT' : 'PROPERTY', status: run.status, states };
 }
 
