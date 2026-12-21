@@ -262,7 +262,11 @@ These graphs meet both placement conditions without a self-row read.
 
 The model allocates symbolic identities with identical array bodies.
 Arrival and initialization are separate transitions and are independently
-scheduled where enabled. The definition step may represent inline
+scheduled where enabled. Every missing row can arrive before or after
+its prerequisites. Only an arrived row may initialize, and each eligible
+initialization must be selectable without waiting for unrelated rows.
+A step changes one arrival or one initialized slot and preserves the
+anchor origin. The definition step may represent inline
 work within an actual outline, not an extra wire row. The model
 compares the initialized Map, Set and separate paths to independent
 authored observation sequences. Fault runs make the Map snapshot early,

@@ -81,7 +81,12 @@ Next == \E row \in Rows : Arrive(row) \/ Initialize(row)
 Spec == Init /\ [][Next]_vars /\ WF_vars(Next)
 
 \* @ref LLP 0096#b2 @invariant INV-WIRE
-ReadyInputs == \A row \in ready : Dependencies(row) \subseteq ready
+ReadyInputs ==
+  /\ ready \subseteq arrived /\ arrived \subseteq Rows
+  /\ "map" \in ready => "entries" \in ready
+  /\ "set" \in ready => "members" \in ready
+  /\ ready \cap {"entries", "members", "path"} # {} => "definition" \in ready
+  /\ \A row \in ready : Dependencies(row) \subseteq ready
 
 (* Canonical observations do not read the modeled input rows or constructor
    result. They use the authored IDs, array content and iteration positions. *)
@@ -91,8 +96,27 @@ CollectionRoundTrip ==
   /\ "set" \in ready => slots["set"] = Members
   /\ "path" \in ready => slots["path"] = Path
 
+MayInitialize(r) ==
+  CASE r = "map" -> "entries" \in ready
+    [] r = "set" -> "members" \in ready
+    [] OTHER -> r = "definition" \/ "definition" \in ready
+
+SingleStep ==
+  /\ UNCHANGED origin
+  /\ \/ /\ UNCHANGED <<ready, slots>>
+        /\ \E r \in Rows \ arrived : arrived' = {r} \cup arrived
+     \/ /\ UNCHANGED arrived
+        /\ \E r \in Rows \ ready :
+             /\ ready' = {r} \cup ready
+             /\ slots' = [slots EXCEPT ![r] = slots'[r]]
+
 \* @ref LLP 0096#b2 @invariant INV-WIRE
-CanDrain == ready # Rows => ENABLED Next
+CanDrain ==
+  /\ ready # Rows => ENABLED (Next /\ vars' # vars)
+  /\ \A r \in Rows \ arrived : ENABLED (Arrive(r) /\ Next /\ r \in arrived')
+  /\ \A r \in arrived \ ready :
+       MayInitialize(r) => ENABLED (Initialize(r) /\ Next /\ r \in ready')
+  /\ ~ENABLED (Next /\ ~SingleStep)
 
 \* @ref LLP 0096#b2 @invariant INV-WIRE
 Completes == <>(ready = Rows)
