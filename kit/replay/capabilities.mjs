@@ -34,19 +34,26 @@ export function hasGestureEntry({ mode }) {
   return observed.get(mode);
 }
 
-export function missingGesture(check, hasEntry) {
+function releaseGesture(check) {
   const { id, source, mode, hostMode } = check;
   const [leaf, fixture] = id.split('/');
   return leaf === 'root-schedule' && gestureFixtures.has(fixture) &&
     id === `${leaf}/${fixture}/${source}/${mode}/${hostMode}` &&
     source === 'release' && ['development', 'production'].includes(mode) &&
-    ['mutation', 'persistence'].includes(hostMode) &&
-    (hasEntry === undefined ? hasGestureEntry(check) : hasEntry(gestureEntry)) === false;
+    ['mutation', 'persistence'].includes(hostMode);
+}
+
+function availability(check, hasEntry) {
+  return hasEntry === undefined ? hasGestureEntry(check) : hasEntry(gestureEntry);
+}
+
+export function missingGesture(check, hasEntry) {
+  return releaseGesture(check) && availability(check, hasEntry) !== true;
 }
 
 const skipFields = new Set(['id', 'sourceTag', 'level', 'source', 'mode', 'hostMode', 'status', 'capability', 'reason']);
 
 export function permitsSkip(check, hasEntry) {
   return check.capability === gestureEntry && check.reason === gestureSkipReason &&
-    Object.keys(check).every(key => skipFields.has(key)) && missingGesture(check, hasEntry);
+    Object.keys(check).every(key => skipFields.has(key)) && releaseGesture(check) && availability(check, hasEntry) === false;
 }

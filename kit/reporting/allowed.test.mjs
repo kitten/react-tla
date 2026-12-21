@@ -534,7 +534,10 @@ test('a release gesture without its entry cannot become a saved pass or conceal 
     return result.unexpected;
   };
   expect(await assess(skipped, false)).toEqual([]);
-  expect(await assess(skipped, undefined)).toEqual([skipped.id]);
+  for (const invalid of [undefined, null, 0, 'true', Promise.resolve(false)]) {
+    expect(await assess(skipped, invalid)).toEqual([skipped.id]);
+    expect(await assess(pass, invalid)).toEqual([pass.id]);
+  }
   expect(await assess(pass, true)).toEqual([]);
   for (const row of [pass, { ...pass, capability, reason }, { ...skipped, walks: [] },
     { ...skipped, finding: 'adapter failed' }, { ...skipped, ruling: 'R-002' }]) {
