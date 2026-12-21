@@ -31,4 +31,21 @@ export default [
     replace: '     \\/ /\\ Cardinality(rootChoice) = 1 /\\ rootChoice \\subseteq pending',
     property: 'ReservationMatchesPending',
   },
+  ...['SubmitUrgent', 'SubmitDeferred', 'ReserveStep', 'AbortStep', 'PublishStep'].map(action => {
+    const find = 'Next == SubmitUrgent \\/ SubmitDeferred \\/ ReserveStep \\/ AbortStep \\/ PublishStep';
+    return {
+      name: 'omit ' + action + ' in the class-selection driver',
+      file: 'UpdateQueueClassSelectionCheck.tla',
+      property: 'ReservedRespectsEntanglementPremise',
+      find, replace: find.replace(action, 'FALSE'),
+    };
+  }),
+  {
+    name: 'hide entanglement from the ReserveAny reference choices',
+    file: 'UpdateQueueClassSelectionCheck.tla',
+    config: 'UpdateQueueClassSelectionCheck.alt.cfg',
+    find: 'extra \\in SUBSET DeferredClasses',
+    replace: 'extra \\in {{}}',
+    property: 'ReservedRespectsEntanglementPremise',
+  },
 ];
