@@ -51,5 +51,9 @@ Labels ==
 
 \* @ref LLP 0400#b3
 InspectedState ==
-  route = "render" \/ states = (IF value = 5 /\ route = "function" THEN <<6, 7>> ELSE <<2, 3>>)
+  /\ states = (IF route = "render" THEN <<>>
+               ELSE IF value = 5 /\ route = "function" THEN <<6, 7>> ELSE <<2, 3>>)
+  /\ (count < 3 => \A r \in {"fiber", "function"} :
+       ENABLED (Next /\ route' = r /\ value' = value /\ count' = count + 1))
+  /\ (value = 1 => ENABLED (Next /\ route' = "render" /\ value' = 5 /\ count' = 0))
 ====
