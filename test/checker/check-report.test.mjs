@@ -291,6 +291,15 @@ describe('caller-owned mutants', () => {
   };
   const grade = runs => mutantVerdict(runs, 'NotifyOK', 'INVARIANT');
 
+  test('a failing safety path needs one dequeued predecessor per edge', () => {
+    const output = fault.output.replace('3 states generated', 'State 3: <Advance>\nx = 2\n3 states generated');
+    const check = text => grade([good, { ...fault, output: text }, { ...good }]).pass;
+    expect(check(output.replace('1 states left', '0 states left'))).toBe(true);
+    expect(check(output)).toBe(false);
+    expect(check(output.replace('1 states left', '2 states left'))).toBe(false);
+    expect(check('Finished computing initial states: 2 distinct states generated at time.\n' + output.replace('1 states left', '0 states left'))).toBe(false);
+  });
+
   test('requires a full pristine and complement pass around the named violation', () => {
     const full = fault.output.replace('x = 0', '/\\ x = 0\n/\\ y = 0').replace('x = 1', '/\\ x = 1\n/\\ y = 1');
     expect(grade([good, { ...fault, output: full }, { ...good }]).pass).toBe(true);

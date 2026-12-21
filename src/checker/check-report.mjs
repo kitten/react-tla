@@ -418,7 +418,7 @@ export function parseViolation(run) {
   const [generated, distinct, queued] = summary.slice(1).map(number);
   if (!summary.slice(1).every(text => /^(?:0|[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)$/.test(text)) ||
       ![generated, distinct, queued].every(Number.isSafeInteger) || distinct < 1 ||
-      generated < distinct || queued >= distinct || !searchCountsAgree(run.output, generated, distinct)) return null;
+      generated < distinct || queued >= distinct) return null;
   if (temporal) {
     // Everystate periodically checks a partial graph. A completed lasso
     // found there is sufficient to refute liveness even with work queued.
@@ -431,7 +431,12 @@ export function parseViolation(run) {
   // A failing action may return to an already visited state. That final edge
   // adds a trace frame without increasing the distinct count or search depth.
   const minimum = action ? states - 1 : states;
-  if (!temporal && distinct < minimum) return null;
+  // Every step to a safety failure starts at a dequeued predecessor,
+  // even if the final transition points back into the visited graph.
+  // The fresh state that violates an invariant is checked before
+  // enqueueing. An action can instead fail on a visited target.
+  if (!temporal && distinct - queued < minimum) return null;
+  if (!searchCountsAgree(run.output, generated, distinct, queued, temporal ? 1 : minimum)) return null;
   const depths = [...run.output.matchAll(/^The depth of the complete state graph search is (.+)$/gm)];
   // A native safety failure includes the graph depth. Keep accepting
   // abbreviated diagnostics supplied by callers without a checker header.

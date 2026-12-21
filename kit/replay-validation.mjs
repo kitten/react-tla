@@ -100,7 +100,7 @@ export function searchResumed(output, verdict) {
 // Init can generate duplicates and states filtered out by a constraint.
 // The two cumulative counters bound their respective final totals. The
 // frontier, in contrast, can both grow and shrink during the search.
-export function searchCountsAgree(output, generated, distinct) {
+export function searchCountsAgree(output, generated, distinct, finalQueued = 0, minimumDepth = 1) {
   const reports = /^(?:Finished computing initial states:|Progress\()[^\r\n]*/gm;
   let previousGenerated = 0;
   let previousDistinct = 0;
@@ -157,7 +157,9 @@ export function searchCountsAgree(output, generated, distinct) {
     previousDistinct = unique;
     started = true;
   }
-  return true;
+  const required = Math.max(minimumDepth, level ?? 1, previousLevel);
+  return required - 1 <= distinct - (initial ?? 1) &&
+    distinct - finalQueued >= Math.max(expanded, required - 1);
 }
 
 export function finalReplayCounts(output) {
