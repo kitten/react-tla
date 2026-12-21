@@ -1,5 +1,6 @@
 import {readConfig} from './parse-config.mjs';
 import {createHash} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {existsSync, readFileSync} from 'node:fs';
 import {basename, dirname, join, resolve} from 'node:path';
 import {jointBinding} from '../composition/joint-profiles.mjs';
@@ -48,7 +49,32 @@ export function checkedFiles(tla, config, cwd, libraries, imports) {
   }
 }
 
+// Config and timing annotations can be added after an invocation. The
+// diagnostic and replay evidence itself must still describe that invocation.
+const snapshots = new WeakMap();
+const diagnostic = run => [run?.status, run?.output, run?.error, run?.signal];
+
+function replaySnapshot(result) {
+  const checks = result.runs;
+  return [
+    result.accepted, result.rows, result.lastKind, result.drainedCount,
+    result.reactVersion, result.expectedReactVersion, result.loadedReactVersion,
+    result.reactTlaRevision, result.versionMatch, result.rejectedTampered,
+    result.states?.generated, result.states?.distinct, result.verdict?.pass,
+    diagnostic(result), diagnostic(checks?.pristine), diagnostic(checks?.accepted),
+    diagnostic(checks?.rejected),
+    Object.entries(checks?.faults ?? {}).map(([key, run]) => [key, diagnostic(run)]),
+  ];
+}
+
+export function changedEvidence(result) {
+  const saved = snapshots.get(result);
+  return saved !== undefined && !isDeepStrictEqual(saved, replays.has(result)
+    ? replaySnapshot(result) : diagnostic(result));
+}
+
 export function rememberRun(result, files) {
+  snapshots.set(result, diagnostic(result));
   if (files) runs.set(result, files);
   return result;
 }
@@ -59,6 +85,7 @@ export function rememberCapture(rows, artifact, inputs) {
 
 export function rememberReplay(result, {rows, model, word, projection, properties, run, tampered}) {
   const capture = captures.get(rows);
+  snapshots.set(result, replaySnapshot(result));
   replays.set(result, {
     model, projection: projection ?? 'not stated', properties: [...properties],
     artifact: capture?.artifact ?? null, inputs: capture?.inputs ?? [], word: hash(word),
@@ -73,7 +100,7 @@ export function correspondence({pristine, alternates, replay, replayMapping, mod
   const bounds = new Map();
   const outputs = new Map();
   const files = [pristine, ...alternates].map((run, i) => {
-    const recorded = runs.get(run);
+    const recorded = changedEvidence(run) ? undefined : runs.get(run);
     // Unattributed equal output is suspicious but cannot establish which bound ran.
     if (typeof run?.output === 'string' && run.output) {
       const fingerprint = hash(run.status + '\n' + run.output);
@@ -128,7 +155,7 @@ export function correspondence({pristine, alternates, replay, replayMapping, mod
         warnings.push('Different model sources in profile ' + (index + 1));
     }
   }
-  const trace = replays.get(replay);
+  const trace = changedEvidence(replay) ? undefined : replays.get(replay);
   const mappings = [];
   if (replay !== undefined) {
     if (!trace) warnings.push('Unverified replay manifest');

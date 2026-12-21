@@ -1,4 +1,4 @@
-import {correspondence} from './evidence.mjs';
+import {changedEvidence, correspondence} from './evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -264,6 +264,7 @@ export function headline(output) {
 }
 
 export function modelVerdict(run) {
+  if (changedEvidence(run)) return { pass: false, expected: 'unchanged checker result' };
   if (completedModelCheck(run)) return { pass: true };
   return { pass: false, expected: 'exit 0, completion without errors and a nonempty, drained search' };
 }
@@ -320,6 +321,7 @@ function traceStateCount(output, banner, temporal) {
 }
 
 function parseViolation(run) {
+  if (changedEvidence(run)) return null;
   if (typeof run?.output !== 'string' || run.error || run.signal || !/^Finished in /m.test(run.output) ||
       completed.test(run.output)) return null;
   const errors = run.output.match(/^[ \t]*Error:.*$/gm) ?? [];
@@ -419,6 +421,10 @@ function consumerBoundary(options, reasons, effectiveConfig) {
 
 function replayEvidence(replay, reasons) {
   if (replay === undefined) return 'model only';
+  if (changedEvidence(replay)) {
+    reasons.push('replay evidence changed after checking');
+    return 'model only';
+  }
   if (replay?.accepted === false) {
     reasons.push(`replay was not accepted: ${replay.reason ?? 'unknown reason'}`);
     return 'model only';
@@ -671,6 +677,7 @@ export function consumerVerdict(options = {}) {
 
 export function mutantVerdict(result, property, section) {
   if (Array.isArray(result)) return isolatedVerdict(result, property, section);
+  if (changedEvidence(result)) return { pass: false, expected: 'unchanged checker result' };
   const { status, output } = result;
   const invariant = section === 'INVARIANT';
   if (!result.error && !result.signal && typeof output === 'string' &&

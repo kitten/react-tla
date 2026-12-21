@@ -55,6 +55,26 @@ NeverRevealed == view # "content"
     const mislabeled = consumerVerdict({...options, pristine:other.result});
     expect(mislabeled.claim.correspondence.warnings).toContain('Unverified property Safe in profile 1');
     expect(mislabeled.claim.correspondence.files[0].properties).toEqual({NeverRevealed:'INVARIANT'});
+    const originalRows = replay.rows;
+    replay.rows = 1;
+    const truncated = consumerVerdict(options);
+    expect(truncated.pass).toBe(false);
+    expect(truncated.expected).toContain('evidence changed');
+    expect(truncated.claim.traceOrigin).toBe('none');
+    expect(truncated.claim.correspondence.replay).toBeNull();
+    replay.rows = originalRows;
+    expect(consumerVerdict(options).pass).toBe(true);
+
+    const original = pristine.result.output;
+    pristine.result.seconds = 1;
+    pristine.result.config = pristine.config;
+    expect(consumerVerdict(options).pass).toBe(true);
+    pristine.result.output = original + '\nCopied from another profile';
+    const overwritten = consumerVerdict(options);
+    expect(overwritten.pass).toBe(false);
+    expect(overwritten.claim.correspondence.files[0]).toBeNull();
+    pristine.result.output = original;
+    expect(consumerVerdict(options).pass).toBe(true);
     const notice = {id:'permissiveReplayEnvironment', declared:false, contracts:[], reason:'loose'};
     expect(consumerVerdict({...options,replay:{accepted:false,notices:[notice]}}).claim.notices).toContainEqual(notice);
   });

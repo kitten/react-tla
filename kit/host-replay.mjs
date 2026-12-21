@@ -1,5 +1,5 @@
 import {readConfig} from '../src/checker/parse-config.mjs';
-import {rememberReplay} from '../src/checker/evidence.mjs';
+import {changedEvidence, rememberReplay} from '../src/checker/evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -366,6 +366,7 @@ function recordReplay(result) {
 }
 
 export function recordedTraceOrigin(result) {
+  if (changedEvidence(result)) return 'supplied by caller';
   return replayOrigins.get(result) ?? 'supplied by caller';
 }
 

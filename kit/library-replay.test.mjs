@@ -637,6 +637,12 @@ describe('replayWordTrace consumer helper', () => {
     expect(supported.claim.traceOrigin).toBe('supplied by caller');
     expect(supported.claim.caveats).toContain('trace origin not verified');
 
+    replay.runs.rejected = pristine;
+    const replaced = consumerVerdict({ ...options, replay });
+    expect(replaced.pass).toBe(false);
+    expect(replaced.expected).toContain('evidence changed');
+    expect(replaced.claim.correspondence.replay).toBeNull();
+
     const rejected = runWord({ rows: goodRows.slice(0, 2) });
     const failed = consumerVerdict({ ...options, replay: rejected });
     expect(failed.verdict).toBe('failed');

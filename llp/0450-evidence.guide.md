@@ -51,7 +51,11 @@ retain every dependency digest and the caller's full observation suffix.
 Only the recognized generated prefix can vary by bound. This comparison
 does not decide semantic equivalence.
 
-Only original in-process results carry checked file metadata. An alternate
+Only original in-process results carry checked file metadata. Adding a
+configuration or timing does not change the checked result. Replacing
+the diagnostic or editing a recorded word's length, terminal summary,
+versions or checker results in place invalidates its grading and attribution.
+An alternate
 copied into a new object can still have its supplied configuration compared.
 If no configuration survives the copy, identical solver output gets a
 duplicate-output warning. Equal output alone cannot identify a bound.
