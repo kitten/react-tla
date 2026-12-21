@@ -21,7 +21,7 @@ Fixtures == <<
    steps |-> <<Flag(TRUE), Sched("t1", "immediate", 0), Sched("t2", "normal", 0), Act("start"), Act("finish"), Act("idle"), Flag(FALSE), Act("start"), Act("finish")>>],
   [name |-> "continuation-keeps-expiration",
    expected |-> <<"t1", "t1", "t2">>,
-   steps |-> <<Sched("t1", "low", 0), Act("start"), Act("continue"), Act("tick"), Act("tick"), Sched("t2", "normal", 0), Act("start"), Act("finish"), Act("start"), Act("finish")>>],
+   steps |-> <<Sched("t1", "low", 0), Act("tick"), Act("tick"), Act("start"), Act("continue"), Sched("t2", "normal", 0), Act("start"), Act("finish"), Act("start"), Act("finish")>>],
   [name |-> "cancel",
    expected |-> <<"t2">>,
    steps |-> <<Sched("t1", "normal", 0), Act("cancel"), Sched("t2", "normal", 0), Act("start"), Act("finish")>>],

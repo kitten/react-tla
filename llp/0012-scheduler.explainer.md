@@ -77,6 +77,13 @@ heap with the same expiration, and the turn ends before another task starts.
 The public queue also preserves expiration when returning a running task
 to ready on host yield.
 
+The continuation fixture waits 6,000 ms before starting the low-priority
+callback. Its original deadline is 10,000 ms. Normal work scheduled after
+the callback expires at 11,000 ms, so the continuation runs first. Giving
+the continuation a fresh timeout would move its deadline to 16,000 ms
+and reverse the order. The model waits two ticks before starting the
+callback, with corresponding deadlines of 4, 5 and 6.
+
 TLA tree/l0/scheduler/Scheduler.tla#ContinuationKeepsExpiration
 TLA tree/l0/scheduler/SchedulerContractChecked.tla#ContinuationPreservesExpiration
 

@@ -32,8 +32,8 @@
     "id": "continuation-keeps-expiration",
     "steps": [
       {"op": "schedule", "id": "t1", "priority": "low", "continuation": true},
-      {"op": "yield", "expect": ["t1"]},
       {"op": "advance", "by": 6000},
+      {"op": "yield", "expect": ["t1"]},
       {"op": "schedule", "id": "t2", "priority": "normal"},
       {"op": "flush", "expect": ["t1", "t2"]}
     ],

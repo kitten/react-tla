@@ -67,6 +67,14 @@ export default [
     property: 'ExpiredDoesNotYield',
   },
   {
+    name: 'restart the timeout when the first callback returns a continuation',
+    file: 'scheduler.ts',
+    find: 'const kept = item.expiration;',
+    replace: 'const kept = now + timeout(item.priority);',
+    module: 'TraceScheduler.tla',
+    property: 'LogPrefix',
+  },
+  {
     name: 'refresh expiration when a task continues',
     file: 'scheduler.ts',
     find: 'expiration: kept',
