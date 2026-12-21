@@ -562,3 +562,7 @@ checked word into an exclusion breaks that comparison even if the total
 word count stays fixed. Keep standard grading separate
 from strict grading. Use the historical main pair only with its own
 full SHA and selected variants, separately from the current four.
+The archived grey-box reports for `f732f2ad70f3334c7631b4cf7da413b0471521ea`
+record 1,260,180 queue calculations per variant at bound four. Only that
+experimental build with the scheduling-profiler patch uses this count.
+The current main reports record 1,259,416 per variant.

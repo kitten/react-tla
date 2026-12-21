@@ -409,6 +409,27 @@ test.each([
   }
 });
 
+test('the historical main pair uses only its own measured queue calculation count', async () => {
+  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
+  const reports = ['development', 'production'].map(mode => JSON.parse(readFileSync(
+    new URL(`../../conformance/reports/grey-box-f732f2ad70f3-${mode}.json`, import.meta.url))));
+  const variants = reports.flatMap(({ build: { source, mode } }) =>
+    ['mutation', 'persistence'].map(hostMode => ({ source, mode, hostMode })));
+  const assess = reports => evaluateGate(reports.flatMap(r => r.checks),
+    { reports, variants, complete: false }, structuredClone(reports));
+  expect(await assess(reports)).toEqual({ unexpected: [], unused: [] });
+  for (const change of [
+    report => { report.build.sha = pin; },
+    report => { report.build.sha = report.build.sha.slice(0, 12); },
+    report => { report.build.patches = []; },
+    report => { report.checks.find(r => r.id.startsWith('update-queue/generated/')).observedCalculations = 1_259_416; },
+  ]) {
+    const altered = structuredClone(reports);
+    change(altered[0]);
+    await expect(assess(altered)).rejects.toThrow('Invalid generated result');
+  }
+});
+
 test('saved queue grades need consistent counts and observations behind every replay identity', async () => {
   const file = new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url);
   const { build, grading, checks } = JSON.parse(readFileSync(file));

@@ -53,8 +53,18 @@ function matchesRepeatedPublication({ sequence, pinned, replays }) {
 
 // Measured on the four-operation matrix in LLP 0010. Scheduled runs
 // include this prefix and additional adjustment-producing words.
-function queueCalculations(row) {
+const historicalPin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
+function mainBuild(mode, sha) {
+  return { source: 'main', mode, observation: 'grey-box', sha, releaseChannel: 'experimental',
+    patches: ['0001-enable-scheduling-profiler.patch'] };
+}
+
+function queueCalculations(row, build, complete) {
   if (!count(row.observedCalculations)) return false;
+  if (row.source === 'main' && build.sha === historicalPin) {
+    return !complete && isDeepStrictEqual(build, mainBuild(row.mode, historicalPin)) &&
+      row.bound === bound && row.runs === queueCoverage(bound).runs && row.observedCalculations === 1_260_180;
+  }
   const recorded = row.source === 'main' ? 1_259_416 : 468_135;
   if (row.bound === bound && row.runs === queueCoverage(bound).runs) return row.observedCalculations === recorded;
   if (row.bound <= bound) return true;
@@ -135,7 +145,7 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
         if ((complete && scheduled && !matchesScheduledPair(row)) ||
             (complete && (row.bound !== limit || row.seed !== seed || row.sourceTag !== 'DERIVED' ||
               row.level !== 'MUST' || row.words !== coverage.words || row.runs !== coverage.runs)) ||
-            !count(row.matched) || !count(row.mismatches) || !queueCalculations(row) ||
+            !count(row.matched) || !count(row.mismatches) || !queueCalculations(row, build, complete) ||
             (row.source === 'main' && differential !== undefined) ||
             (row.counterexamples.every(w => w.sequence.length === row.bound) && row.mismatches !== words.length) ||
             row.mismatches < words.length ||
@@ -195,8 +205,7 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
   for (const { build } of reports) {
     const { source, mode } = build;
     const identity = source === 'main'
-      ? { source, mode, observation: 'grey-box', sha: pin, releaseChannel: 'experimental',
-        patches: ['0001-enable-scheduling-profiler.patch'] }
+      ? mainBuild(mode, pin)
       : { source, mode, observation: 'black-box', release };
     if (!isDeepStrictEqual(build, identity)) throw new Error(`Unexpected strict report build: ${source}/${mode}`);
   }
