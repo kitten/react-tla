@@ -379,6 +379,12 @@ close and error retention controls unconditional in alt. They violate
 `EndIsSilent` and `DiscardIsFinal`. Another ends before every needed
 terminal is ready and violates `OnlyLocalTerminal`.
 
+The initial states must cover all four pairs of handle kind and
+terminal. Each starts with no demand, receipt, publication or
+settlement. Only a successful iterator in the immediate profile
+starts with its return ready. The controls remove iterator error,
+grant the delayed return at startup and admit a preexisting call.
+
 The transport check admits the next occurrence, each outstanding
 readiness certificate and end at exactly the complete input cut. EOF
 can change only the end flag. Receipt, readiness, calls, cancellation,

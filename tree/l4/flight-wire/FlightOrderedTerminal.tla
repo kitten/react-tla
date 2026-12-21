@@ -212,9 +212,20 @@ ReceiptStep ==
   /\ (ended => ended')
   /\ (ended' # ended => received = Items + 1 /\ ready = Inputs)
 
+InitialTerminal(k, e) ==
+  /\ kind' = k /\ ending' = e
+  /\ ready' = (IF k = "iterator" /\ e = "close" /\ ~LateResult THEN {Items + 1} ELSE {})
+  /\ received' = 0 /\ ended' = FALSE /\ published' = {} /\ stopped' = "none"
+  /\ demand' = 0 /\ delivered' = 0 /\ readEnd' = "none" /\ cancelled' = FALSE
+  /\ observed' = [i \in 1..(Items + 3) |-> "pending"] /\ errorThrough' = 0
+
 \* Safety only: neither this invariant nor EndIsSilent requires eventual end.
 \* @ref LLP 0094#b3
 OnlyLocalTerminal ==
+  /\ (Init => kind \in {"stream", "iterator"} /\ ending \in {"close", "error"}
+                /\ ENABLED (UNCHANGED vars /\ InitialTerminal(kind, ending)))
+  /\ \A k \in {"stream", "iterator"}, e \in {"close", "error"} :
+       ENABLED (InitialTerminal(k, e) /\ Init')
   /\ received \in 0..(Items + 1)
   /\ ready \subseteq Inputs
   /\ (kind = "iterator" /\ ending = "close" /\ ~LateResult => Items + 1 \in ready)

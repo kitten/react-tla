@@ -1,6 +1,15 @@
 const file = 'FlightOrderedTerminal.tla';
 const alt = 'FlightOrderedTerminal.alt.cfg';
 export default [
+  { name: 'ordered-terminal-omits-iterator-error', file,
+    find: 'ending \\in {"close", "error"}\n  /\\ received = 0',
+    replace: 'ending \\in (IF kind = "stream" THEN {"close","error"} ELSE {"close"})\n  /\\ received = 0', property: 'OnlyLocalTerminal' },
+  { name: 'ordered-terminal-pregrants-delayed-return', file, config: 'FlightOrderedTerminal.alt.cfg',
+    find: 'IF LateResult THEN {} ELSE {Terminal}',
+    replace: 'IF LateResult THEN {Terminal} ELSE {Terminal}', property: 'OnlyLocalTerminal' },
+  { name: 'ordered-terminal-invents-initial-call', file,
+    find: '/\\ demand = 0\n',
+    replace: '/\\ demand \\in {0,1}\n', property: 'OnlyLocalTerminal' },
   { name: 'ordered-terminal-batches-settlements', file: 'FlightOrderedTerminal.tla',
     find: "ELSE IteratorValue(i)]",
     replace: "ELSE IteratorValue(i),\n              ![2] = IF i = 1 /\\ demand >= 2 /\\ received >= 2 /\\ 2 \\in ready THEN \"item\" ELSE IF i = 2 THEN \"item\" ELSE observed[2]]", property: 'OnlyLocalTerminal' },
