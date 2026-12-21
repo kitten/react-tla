@@ -34,9 +34,12 @@ TLA tree/l0/hydration/HydrationCaller.tla#Recovery
 
 Settling publishes the region's selected version together with its readiness
 and leaves other regions unchanged. Before settlement, a prepared replacement
-does not change the public view. This is a settled-view requirement, not a
-guarantee about raw DOM reads between host mutation operations or from every
-layout callback.
+does not change the public view. The explorer checks each change of
+readiness against the working region and its prepared result, including the
+identities of previously settled siblings. With a request left it must admit
+both match outcomes for a fresh attempt and settlement of a prepared one.
+This settled-view requirement gives no guarantee about raw DOM reads
+between host mutation operations or from every layout callback.
 TLA tree/l0/hydration/HydrationContract.tla#SettledView
 
 ### B4: Select and unblock independently
@@ -44,7 +47,11 @@ TLA tree/l0/hydration/HydrationContract.tla#SettledView
 Existing content can be visible without being interactive. A request can
 select a region without making it ready, and an attempt that waits can leave
 it unchanged while a sibling becomes interactive. Delivery requires the
-target region to be ready. Selection is not a latency or eventual-delivery
+target region to be ready before the delivery step. Settlement alone
+cannot append an event. While the explorer has a request left,
+each unready region can be selected and, when idle, begun independently of
+prior selections. A fresh attempt can pause, and every ready region can
+receive an event. These choices carry no latency or eventual-delivery
 guarantee. The click fixture shows a blocked click is not delivered, a
 different click hydrates its target synchronously, and the original region
 can resume later.
@@ -182,8 +189,13 @@ snapshot qualifications R-072, R-076 and R-077 are unchanged.
 
 Four jsdom build variants exercise eight fixtures each. The public replay
 runs on all 32 rows and the host-call replay runs on the 16 pinned rows.
-Reports name the pin or release dependencies. The seven standalone model
-mutants are in `hydration.mutants.mjs`. The replay self-test rejects
+Reports name the pin or release dependencies.
+Run `pnpm check --only HydrationContract --only HydrationContract.alt --only HydrationCaller`
+for the model controls in `hydration.mutants.mjs`. Begin, replace and settle
+one region, then begin, reuse and settle another within six steps. The
+controls reject resetting the replaced sibling on the second settlement
+and blocking the second begin without a selection. They also reject
+inventing a delivery when settling without a selection. The replay self-test rejects
 `hydration-skip-stops-at-inner-end`, `hydration-recovery-omits-boundary-clear`, `hydration-unblocks-before-mutation`
 and `hydration-replay-publishes-stale-frame`. In both modes it also rejects
 deleting the second boundary's child traversal, deleting container or

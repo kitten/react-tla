@@ -44,9 +44,40 @@ Next ==
   /\ steps' = steps + 1
 Spec == Init /\ [][Next]_<<view,steps>>
 
+\* Only settling the prepared region can change either public projection.
+RegionalPublication ==
+  IF view'.ready = view.ready
+    THEN view'.visible = view.visible
+    ELSE LET r == view.working
+         IN /\ r # "" /\ view.result # ""
+            /\ view'.ready = view.ready \cup {r}
+            /\ view'.visible = [view.visible EXCEPT ![r] = view.result]
+            /\ view'.working = "" /\ view'.result = ""
+
 \* @ref LLP 0076#b3 @invariant INV-ATOMIC
-SettledView == view.published = [visible |-> view.visible, ready |-> view.ready]
+SettledView ==
+  /\ view.published = [visible |-> view.visible, ready |-> view.ready]
+  /\ ~ENABLED (Next /\ ~RegionalPublication)
+  /\ (steps < MaxSteps /\ view.result # "" =>
+       ENABLED (Offer(view,Request("settle",view.working),view') /\ Next /\ view.working \in view'.ready))
+  /\ (steps < MaxSteps /\ view.working # "" /\ view.result = "" =>
+       \A op \in {"reuse","replace"} :
+         ENABLED (Offer(view,Request(op,view.working),view') /\ Next
+                  /\ view'.working = view.working
+                  /\ view'.result = (IF op = "reuse" THEN "server" ELSE "client")))
 
 \* @ref LLP 0076#b4
-Interactive == \A i \in 1..Len(view.delivered) : view.delivered[i] \in view.ready
+Interactive ==
+  /\ ~ENABLED (Next /\ view'.delivered # view.delivered
+               /\ ~\E r \in view.ready: view' = [view EXCEPT !.delivered = Append(@,r)])
+  /\ \A i \in 1..Len(view.delivered) : view.delivered[i] \in view.ready
+  /\ (steps < MaxSteps =>
+       /\ (view.working # "" /\ view.result = "" =>
+            ENABLED (Next /\ view' = [view EXCEPT !.working = ""]))
+       /\ \A r \in view.ready:
+            ENABLED (Next /\ view' = [view EXCEPT !.delivered = Append(@,r)])
+       /\ \A r \in Regions \ view.ready:
+            /\ ENABLED (Next /\ view' = [view EXCEPT !.wanted = view.wanted \cup {r}])
+            /\ (view.working = "" =>
+                 ENABLED (Next /\ view' = [view EXCEPT !.working = r])))
 ====

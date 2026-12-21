@@ -2,6 +2,14 @@ const model = (name, property, find, replace, target = {}) =>
   ({ name, file:'HydrationContract.tla', property, find, replace, ...target });
 const caller = {module:'HydrationCaller.tla'};
 export default [
+  model('hydration-invents-delivery-at-settlement','Interactive',
+    '!.ready = ready,', '!.ready = ready, !.delivered = IF s.wanted = {} THEN Append(@,r) ELSE @,'),
+  model('hydration-resets-a-replaced-sibling','SettledView',
+    '[s.visible EXCEPT ![r] = s.result]',
+    '[q \\in DOMAIN s.visible |-> IF q = r THEN s.result ELSE "server"]'),
+  model('hydration-blocks-unselected-sibling','Interactive',
+    'a.op = "begin" -> s.working',
+    'a.op = "begin" -> (s.ready = {} \\/ r \\in s.wanted) /\\ s.working'),
   {name: 'hydration-caller-drops-last-delivery', file: 'HydrationCaller.tla', property: 'CallerIndependent',
     find: ", W(\"deliver\",\"later\") >>", replace: " >>"},
   {name: 'hydration-caller-skips-pause', file: 'HydrationCaller.tla', property: 'CallerIndependent',
