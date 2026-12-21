@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { fixtures } from '../../tree/l0/update-queue/drive.mjs';
 import { makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
 import { selectLeaves } from '../reporting/changed.mjs';
-import { alphabet, bound, explore, positionsFor, replay, sequences, stepsFor } from './explore.mjs';
+import { alphabet, bound, explore, positionsFor, replay, replayWindows, sequences, stepsFor } from './explore.mjs';
 
 test('enumerates each word through the configured bound exactly once', () => {
   const words = [...sequences()];
@@ -150,4 +150,20 @@ test('replays the R-158 release witness including its duplicate final publicatio
   const input = witnesses.find(w => w.position === 0 && w.sequence.join('/') === 'adjust-unless/deferred-identity/yield/value');
   const results = await Array.fromAsync(replayWitness(build, [input]));
   expect(results.map(publications)).toEqual([['', '1', '41', '41']]);
+});
+
+test('scheduled queue windows preserve batch order without reading ahead', () => {
+  let consumed = 0;
+  function* inputs() {
+    while (consumed < 2 * 128 * 1536 + 1) yield consumed++;
+  }
+  const windows = replayWindows(inputs());
+  const first = windows.next().value;
+  expect(consumed).toBe(128 * 1536);
+  expect(first).toHaveLength(128);
+  expect(first.every((batch, i) => batch.length === 1536 &&
+    batch.every((v, j) => v === i * 1536 + j))).toBe(true);
+  expect(windows.next().value[0][0]).toBe(128 * 1536);
+  expect(windows.next().value).toEqual([[2 * 128 * 1536]]);
+  expect(windows.next().done).toBe(true);
 });

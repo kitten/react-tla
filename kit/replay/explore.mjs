@@ -256,35 +256,58 @@ export function checkQueueCases(inputs, results) {
   }
 }
 
+// Keep adapter batch boundaries and enumeration order stable without
+// cloning the entire scheduled population into workers at once.
+export function* replayWindows(inputs) {
+  const batches = replayBatches(inputs);
+  for (;;) {
+    const groups = [];
+    while (groups.length < 128) {
+      const next = batches.next();
+      if (next.done) break;
+      groups.push(next.value);
+    }
+    if (!groups.length) return;
+    yield groups;
+  }
+}
+
+async function* gradedInputs(variant, inputs, checker, { adapter, expectedVersion }) {
+  for (const groups of replayWindows(inputs)) {
+    const all = groups.flat();
+    let cases;
+    if (checker) {
+      cases = await gradeCases(variant, all, checker, 4, { adapter, expectedVersion });
+    } else {
+      const shardCount = Math.min(4, Math.max(1, groups.length));
+      const size = Math.ceil(groups.length / shardCount);
+      const slices = [];
+      for (let index = 0; index < shardCount; index += 1) {
+        const slice = groups.slice(index * size, (index + 1) * size).flat();
+        if (slice.length) slices.push(slice);
+      }
+      cases = (await Promise.all(slices.map(inputs =>
+        runWorker('./explore-shard.mjs', 'Explore shard', {
+          variant, inputs, checkSeed: seed,
+          ...(adapter ? { adapterHref: adapter.href } : {}),
+          ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+        })))).flat();
+    }
+    checkQueueCases(all, cases);
+    yield* cases;
+  }
+}
+
 export async function explore(variant, checker, limit = bound, baseline, options) {
   const { adapter, expectedVersion } = adapterTarget(options);
   const started = performance.now();
   let words = 0;
-  const all = [];
-  for (const word of sequences(limit)) {
-    words++;
-    for (const input of positionsFor(word)) all.push(input);
-  }
-  let cases;
-  if (checker) {
-    cases = await gradeCases(variant, all, checker, 4, { adapter, expectedVersion });
-  } else {
-    const groups = [...replayBatches(all)];
-    const shardCount = Math.min(4, Math.max(1, groups.length));
-    const size = Math.ceil(groups.length / shardCount);
-    const slices = [];
-    for (let index = 0; index < shardCount; index += 1) {
-      const slice = groups.slice(index * size, (index + 1) * size).flat();
-      if (slice.length) slices.push(slice);
+  function* inputs() {
+    for (const word of sequences(limit)) {
+      words++;
+      yield* positionsFor(word);
     }
-    cases = (await Promise.all(slices.map(inputs =>
-      runWorker('./explore-shard.mjs', 'Explore shard', {
-        variant, inputs, checkSeed: seed,
-        ...(adapter ? { adapterHref: adapter.href } : {}),
-        ...(expectedVersion !== undefined ? { expectedVersion } : {}),
-      })))).flat();
   }
-  checkQueueCases(all, cases);
   const failures = new Map();
   const publications = [];
   const outcomes = new Map();
@@ -292,7 +315,7 @@ export async function explore(variant, checker, limit = bound, baseline, options
   let different = 0;
   let observedCalculations = 0;
   let runs = 0;
-  for (const result of cases) {
+  for await (const result of gradedInputs(variant, inputs(), checker, { adapter, expectedVersion })) {
     const { sequence, position } = result;
     if (limit === 5) {
       const sample = scheduledSample(result);
