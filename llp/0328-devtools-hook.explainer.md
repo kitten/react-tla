@@ -88,7 +88,7 @@ attachment set, unsupported flag, indexed root sets and dispatch equal
 the row's observations. Each possible step advances the cursor once,
 preserves the zero exploration budget, records the actual pre-state
 and receives exactly the supplied input. The final row still checks
-input, state and dispatch and permits no further driver call.
+input, state and dispatch and disables the next replay step.
 
 TLA tree/addons/devtools/DevToolsHookTrace.tla#Replay
 
