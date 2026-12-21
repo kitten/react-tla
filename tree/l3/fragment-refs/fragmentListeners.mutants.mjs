@@ -1,6 +1,18 @@
 const file = 'FragmentListeners.tla';
 const caller = 'FragmentListenersCaller.tla';
 export default [
+  {file, name: 'fragment-remove-invents-click', property: 'LiveAttachment',
+    find: "registered' = FALSE /\\ bound' = {}\n  /\\ UNCHANGED <<live, once, delivered, prior, called, refVars>>", replace: "registered' = FALSE /\\ bound' = {}\n  /\\ UNCHANGED <<live, once, refVars>>\n  /\\ IF ~once /\\ live = {} /\\ ~called /\\ delivered = 1\n     THEN /\\ delivered' = delivered + 1 /\\ prior' = (delivered) /\\ called' = TRUE\n     ELSE UNCHANGED <<delivered, prior, called>>"},
+  {file, name: 'fragment-driver-no-mount', property: 'LiveAttachment',
+    find: "Mount(child) \\/ Insert(child)", replace: "Insert(child)"},
+  {file, name: 'fragment-driver-no-register', property: 'LiveAttachment',
+    find: "\\E runOnce \\in Options : Register(runOnce)", replace: "FALSE"},
+  {file, name: 'fragment-driver-no-unmount', property: 'LiveAttachment',
+    find: "Remove \\/ Unmount", replace: "Remove"},
+  {file, name: 'fragment-driver-remove-on-delete', property: 'LiveAttachment',
+    find: "live' = live \\ {child} /\\ bound' = bound \\ {child}\n  /\\ UNCHANGED <<registered, once, delivered", replace: "live' = live \\ {child} /\\ bound' = {} /\\ registered' = FALSE /\\ UNCHANGED <<once, delivered"},
+  {file, name: 'fragment-driver-unbound-delivery', property: 'LiveAttachment',
+    find: "\\/ Remove \\/ Unmount", replace: "\\/ Remove \\/ Unmount\n     \\/ (bound = {} /\\ prior' = delivered /\\ called' = TRUE /\\ delivered' = delivered + 1 /\\ UNCHANGED <<live, registered, once, bound, refVars>>)"},
   {file, name: 'fragment-click-silently-skipped', property: 'ClickAccounting',
     find: "called' = (child \\in bound)", replace: "called' \\in {FALSE, child \\in bound}"},
   {file, name: 'fragment-click-fabricated-count', property: 'ClickAccounting',

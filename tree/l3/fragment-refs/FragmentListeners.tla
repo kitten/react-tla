@@ -52,8 +52,40 @@ Next ==
      \/ Remove \/ Unmount
 Spec == Init /\ [][Next]_vars
 
+ListenerChange ==
+  /\ UNCHANGED <<delivered, prior, called>>
+  /\ \/ /\ ~Ref!attached /\ Ref!attached' /\ live' \in {{c} : c \in Children}
+        /\ UNCHANGED <<registered, once>>
+     \/ /\ Ref!attached /\ ~Ref!attached' /\ once' = once
+     \/ /\ Ref!attached /\ UNCHANGED refVars
+        /\ \/ /\ UNCHANGED <<once, registered>>
+              /\ \E c \in Children :
+                   live' = IF c \in live THEN live \ {c} ELSE live \cup {c}
+           \/ /\ live' = live /\ registered' # registered
+              /\ IF registered THEN once' = once ELSE once' \in Options
+
+NonClick ==
+  \/ \E c \in Children : Mount(c) \/ Insert(c) \/ Delete(c)
+  \/ \E flag \in Options : Register(flag)
+  \/ Unmount \/ Remove
+
+ListenerTurns ==
+  /\ ~ENABLED (NonClick /\ left' = (left - 1) /\ ~ListenerChange)
+  /\ \A c \in Children :
+       /\ (ENABLED (Mount(c) /\ Next /\ live' = {c})) = ~Ref!attached
+       /\ (ENABLED (Insert(c) /\ Next /\ live' = live \cup {c})) = (Ref!attached /\ c \notin live)
+       /\ (ENABLED (Delete(c) /\ Next /\ live' = live \ {c})) = (c \in live)
+  /\ \A flag \in Options :
+       (ENABLED (Register(flag) /\ Next /\ registered' /\ once' = flag)) = (Ref!attached /\ ~registered)
+  /\ (ENABLED (Remove /\ Next /\ ~registered')) = registered
+  /\ (ENABLED (Unmount /\ Next /\ ~Ref!attached')) = Ref!attached
+
 \* @ref LLP 0324#b1 @invariant INV-REFS
 LiveAttachment ==
+  /\ (left > 0 => ListenerTurns)
+  /\ IF Ref!attached THEN mode = "object" /\ currentInstance = "fragment" ELSE mode = "none"
+  /\ owed = 0
+  /\ ~ENABLED (Next /\ ~(ListenerChange \/ (\E c \in Children : Click(c))))
   /\ bound = (IF registered THEN live ELSE {})
   /\ (Ref!attached => held = "fragment")
   /\ (~Ref!attached => held = "clear" /\ live = {} /\ ~registered)

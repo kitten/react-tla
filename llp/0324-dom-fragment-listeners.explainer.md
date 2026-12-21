@@ -73,6 +73,9 @@ sets in parallel while registered. `Remove`, once delivery and
 `Next`. Every click records the actual previous count and delivers
 exactly when the child was bound. Once delivery consumes registration
 and clears the bindings before the next click. Each turn spends one unit.
+The check also requires each eligible mount, registration, insertion,
+deletion, removal and unmount through the driver. Deleting a child
+preserves registration. Only a click can change the delivery record.
 
 The primary reaches both delivery branches with
 `Mount(a), Register(FALSE), Click(a), Delete(a), Click(a)`. It can
