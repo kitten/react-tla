@@ -35,7 +35,9 @@ TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#Destinat
 ### B3: Only a stateful submission carries a reusable result
 
 The postback carries the settled result, form key, action identity and
-original bound arity. The model subtracts the state and appended user data from the
+original bound arity. Derive the expected key from the authored
+permalink or hook position, independently of the helper shared by the
+producer and destination. The model subtracts the state and appended user data from the
 invocation argument count. The pinned decoder computes the same arity
 for this fixture by subtracting the added state from the encoded bound
 arguments, which exclude the submitted user data. A plain action can settle successfully and
@@ -121,7 +123,9 @@ recorded data together with the invocation. Both changes used to pass
 the argument comparison alone. A separate control removes all three
 mismatches from the driver. Two further controls flip an authored flag and compute
 the URL from the flipped value. Each used to preserve all 3,600 states.
-All seventeen named faults produce their
+A shared key helper using hook position for every form used to pass
+because the receiver made the same mistake as the producer.
+All eighteen named faults produce their
 expected property violations.
 They cover argument and payload loss, submission and render URLs,
 result association, postback arity, plain-action postback, result loss,

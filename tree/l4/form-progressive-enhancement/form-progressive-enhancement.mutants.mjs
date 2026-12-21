@@ -22,6 +22,8 @@ export default [
     find: '!.url = Destination(f)', replace: '!.url = DefaultURL' },
   { name: 'form-renders-at-current-url', file, property: 'DestinationPreserved',
     find: '!.renderedAt = req.url', replace: '!.renderedAt = DefaultURL' },
+  { name: 'form-uses-hook-position-for-permalink', file, property: 'PostbackState',
+    find: 'Key(f) ==\n  IF authored[f].permalink', replace: 'Key(f) ==\n  IF FALSE' },
   { name: 'form-associates-other-result', file, property: 'PostbackState',
     find: 'value == Result(f, req.data)', replace: 'value == Result(Other(f), req.data)' },
   { name: 'form-keeps-added-state-in-arity', file, property: 'PostbackState',

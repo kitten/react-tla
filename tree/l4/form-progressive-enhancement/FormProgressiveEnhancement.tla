@@ -127,7 +127,9 @@ PostbackState ==
     LET req == requests[f] IN
       req.phase \in {"settled", "rendered"} =>
         req.postback = IF authored[f].stateful
-                       THEN [value |-> Result(f, req.data), key |-> Key(f),
+                       THEN [value |-> Result(f, req.data),
+                             key |-> IF authored[f].permalink THEN <<"permalink", Permalink(f)>>
+                                     ELSE <<"hook position", f>>,
                              reference |-> Reference, arity |-> Len(BoundArgs(f))]
                        ELSE NoState
 
