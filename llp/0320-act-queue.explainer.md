@@ -41,6 +41,12 @@ finishes. `CallerProgress` checks next-step enabledness through position
 11. `CallerQueue` checks no completed job through position 7, depth one
 and waiting at 6, and `<<1, 2, 3>>` with draining off at 12.
 
+The first drained job finishes before the third job arrives. Swapping
+those two calls preserves the final FIFO list. The caller checks depth,
+waiting, draining, the issued prefix and the published prefix on every
+step so the swap cannot pass.
+Each driver call advances once. The last position has no further call.
+
 TLA tree/l1/act-queue/ActQueueCaller.tla#CallerProgress
 TLA tree/l1/act-queue/ActQueueCaller.tla#CallerQueue
 
@@ -83,7 +89,7 @@ react-tla check --only ActQueue --only ActQueue.alt --only ActQueueCaller
 NODE_ENV=development node kit/replay/core-api.mjs act main development mutation
 ```
 
-The selectors include five model mutants. With the
+The selectors include seven model mutants. With the
 [pinned build](0485-reading-evidence.guide.md#build-provenance), repeat for `main` and
 `release` and `mutation` and `persistence`. In development the fixture
 runs an awaited asynchronous outer scope with a synchronous nested
@@ -101,7 +107,7 @@ correspondence, finite verification. NESTED AWAITED ACT. Everystate exhausted 54
 45 alternate and 13 zero-budget caller states. The scenario budgets
 are three jobs at depth two, then two jobs at depth three. The fixed
 caller opens two scopes, waits for the outer result and appends work
-during the drain. Five mutants were rejected. In both host modes the
+during the drain. Seven mutants were rejected. In both host modes the
 development pin and release produce no observed effects before the
 outer resolves, followed by effects 1, 2, 3. Production omits the
 entry. The earlier caller deadlocked because the depth check was
