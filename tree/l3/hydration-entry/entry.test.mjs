@@ -10,7 +10,13 @@ for (const source of ['main', 'release']) {
     });
     const {traces, reflection, rejected} = JSON.parse(output);
     expect(traces).toHaveLength(28);
+    const key = ({method, target, priority}) => [method, target, priority].join('/');
+    expect(new Set(traces.map(trace => key(trace[0].state))).size).toBe(28);
+    for (const trace of traces) {
+      expect(trace.map(row => row.state.phase)).toEqual(['ready', 'returned', 'microtask', 'drained']);
+      expect(new Set(trace.map(row => key(row.state))).size).toBe(1);
+    }
     expect(reflection).toHaveLength(7);
-    expect(rejected).toBe(7);
+    expect(rejected).toBe(8);
   });
 }

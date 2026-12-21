@@ -1,6 +1,12 @@
 const hydration = 'HydrationEntry.tla';
 const reflection = 'ReflectionEntry.tla';
 export default [
+  [hydration, 'swap-hydration-markers', 'ContinuousCall', 'UNCHANGED <<method, target, priority>>',
+    `UNCHANGED <<method, priority>> /\\ target' = IF target = "activity" THEN "suspense" ELSE IF target = "suspense" THEN "activity" ELSE target`],
+  [hydration, 'drop-hydration-idle', 'CurrentCall', 'THEN {"Discrete", "Continuous", "Default", "Idle"}',
+    'THEN {"Discrete", "Continuous", "Default"}'],
+  [hydration, 'sync-skip-microtask', 'SynchronousCall', 'phase = "returned" -> "microtask"\n                  [] OTHER',
+    'phase = "returned" -> IF method = Sync THEN "drained" ELSE "microtask"\n                  [] OTHER'],
   [hydration, 'leave-selective-idle', 'ContinuousCall', 'method = "baseline" -> 5', 'method \\in {"baseline", Continuous} -> 5'],
   [hydration, 'ignore-current-discrete', 'CurrentCall', '-> "microtask"\n    [] OTHER', '-> "drained"\n    [] OTHER'],
   [hydration, 'defer-root-hydration', 'SynchronousCall', 'method = Sync ->', 'method = Sync /\\ Boundary ->'],

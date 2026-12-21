@@ -80,9 +80,8 @@ function hydration(target, method, priority) {
   assert.equal(reflect.getActivityInstanceFromFiber(handle), target === 'activity' ? marker : null);
   assert.equal(reflect.isFiberSuspenseAndTimedOut(handle), false);
   const trace = [];
-  const record = phase => trace.push({state: {phase, events: events.splice(0)}});
+  const record = phase => trace.push({state: {phase, method, target, priority, events: events.splice(0)}});
   record('ready');
-  Object.assign(trace[0].state, {target, method, priority});
   withUpdatePriority(host, constants[priority + 'EventPriority'], () => {
     if (method !== 'baseline') assert.equal(api[method](handle), undefined);
   });
@@ -91,6 +90,7 @@ function hydration(target, method, priority) {
   record('microtask');
   flushWithMicrotasks(host, scheduler);
   record('drained');
+  assert.deepEqual(trace.map(row => row.state.phase), ['ready', 'returned', 'microtask', 'drained']);
   api.updateContainer(null, root, null, null);
   flushWithMicrotasks(host, scheduler);
   return trace;
@@ -111,7 +111,10 @@ function wrongCall(method, index, events) {
   bad[index].state.events = events;
   return bad;
 }
+const swapped = structuredClone(traces.find(([{state}]) => state.target === 'suspense'));
+swapped[1].state.target = 'activity';
 const calls = [
+  swapped,
   wrongCall('attemptContinuousHydration', 3, [5, 'boundary']),
   wrongCall('attemptHydrationAtCurrentPriority', 2, []),
   wrongCall('attemptSynchronousHydration', 1, []),
