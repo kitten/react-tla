@@ -250,20 +250,20 @@ CompositionResourceEnabled ==
   /\ (job.phase = "idle" =>
        \A path \in Paths, kind \in {"urgent", "transition"} :
          \A action \in (IF kind = "transition" THEN BOOLEAN ELSE {FALSE}) :
-           ENABLED (Start(kind, action, path) /\ Next))
+           ENABLED (Start(kind, action, path) /\ Next /\ job'.phase = "active" /\ job'.origin = kind /\ job'.action = action /\ job'.path = path /\ job'.waiting = Blockers))
   /\ (job.phase = "active" =>
-       /\ (version = "v0" => ENABLED (Write /\ Next))
-       /\ (listening /\ version = "v1" /\ ~notified => ENABLED (Notify /\ Next))
-       /\ (job.ticket.generation = 1 /\ ~job.action /\ job.waiting # {} => ENABLED (Supersede /\ Next))
-       /\ (\A b \in oldWake : ENABLED (WakeOld(b) /\ Next))
-       /\ (\A b \in job.waiting : ENABLED (WakeCurrent(b) /\ Resolve /\ Next))
+       /\ (version = "v0" => ENABLED (Write /\ Next /\ version' = "v1"))
+       /\ (listening /\ version = "v1" /\ ~notified => ENABLED (Notify /\ Next /\ notified'))
+       /\ (job.ticket.generation = 1 /\ ~job.action /\ job.waiting # {} => ENABLED (Supersede /\ Next /\ job'.ticket.generation = 2 /\ oldWake' = job.waiting))
+       /\ (\A b \in oldWake : ENABLED (WakeOld(b) /\ Next /\ b \notin oldWake'))
+       /\ (\A b \in job.waiting : ENABLED (WakeCurrent(b) /\ Resolve /\ Next /\ b \notin job'.waiting))
        /\ (job.waiting = {} /\ job.status = "pending" =>
-            /\ ENABLED (Settle("rejected", "reason") /\ Resolve /\ Next)
-            /\ \A value \in {"0", "ready"} : ENABLED (Settle("fulfilled", value) /\ Resolve /\ Next))
-       /\ (Len(samples) < 2 => ENABLED (Read /\ Host /\ Next))
-       /\ (job.status = "pending" /\ job.waitedAs # Kind => ENABLED (ShowWaiting /\ Host /\ Next))
-       /\ (job.status = "rejected" => ENABLED (Fault /\ Host /\ Next))
-       /\ (Ready /\ Paired => IF Fresh THEN ENABLED (Commit /\ Host /\ Next)
-                              ELSE ENABLED (Retry /\ Host /\ Next)))
+            /\ ENABLED (Settle("rejected", "reason") /\ Resolve /\ Next /\ job'.status = "rejected" /\ job'.payload = "reason")
+            /\ \A value \in {"0", "ready"} : ENABLED (Settle("fulfilled", value) /\ Resolve /\ Next /\ job'.status = "fulfilled" /\ job'.payload = value))
+       /\ (Len(samples) < 2 => ENABLED (Read /\ Host /\ Next /\ Len(samples') = Len(samples) + 1))
+       /\ (job.status = "pending" /\ job.waitedAs # Kind => ENABLED (ShowWaiting /\ Host /\ Next /\ job'.waitedAs = Kind))
+       /\ (job.status = "rejected" => ENABLED (Fault /\ Host /\ Next /\ job'.phase = "failed"))
+       /\ (Ready /\ Paired => IF Fresh THEN ENABLED (Commit /\ Host /\ Next /\ job'.phase = "done")
+                              ELSE ENABLED (Retry /\ Host /\ Next /\ retried' /\ samples' = <<>>)))
 
 ====

@@ -3,6 +3,41 @@ const change = (name, property, find, replace) =>
 
 const mutants = [
   {
+    name: "resource Write silently stutters",
+    property: "CompositionResourceEnabled",
+    find: "Write ==\n",
+    replace: "Write == UNCHANGED vars\nDisabledWrite ==\n",
+    file: "CompositionResource.tla",
+  },
+  {
+    name: "resource Notify silently stutters",
+    property: "CompositionResourceEnabled",
+    find: "Notify ==\n",
+    replace: "Notify == UNCHANGED vars\nDisabledNotify ==\n",
+    file: "CompositionResource.tla",
+  },
+  {
+    name: "resource Supersede silently stutters",
+    property: "CompositionResourceEnabled",
+    find: "Supersede ==\n",
+    replace: "Supersede == UNCHANGED vars\nDisabledSupersede ==\n",
+    file: "CompositionResource.tla",
+  },
+  {
+    name: "resource WakeOld(b) silently stutters",
+    property: "CompositionResourceEnabled",
+    find: "WakeOld(b) ==\n",
+    replace: "WakeOld(b) == UNCHANGED vars\nDisabledWakeOld(b) ==\n",
+    file: "CompositionResource.tla",
+  },
+  {
+    name: "resource ShowWaiting silently stutters",
+    property: "CompositionResourceEnabled",
+    find: "ShowWaiting ==\n",
+    replace: "ShowWaiting == UNCHANGED vars\nDisabledShowWaiting ==\n",
+    file: "CompositionResource.tla",
+  },
+  {
     name: "CompositionResource omits settlement",
     file: "CompositionResource.tla",
     property: "CompositionResourceEnabled",

@@ -159,7 +159,11 @@ idle it must admit each configured input. Active work permits each
 eligible write, notification, replacement, current wake and old wake.
 After the last blocker both fulfillment payloads and rejection must
 be possible. The host must admit reads, waiting views, retry, commit
-and rejection processing under their respective guards. Dropping the
+and rejection processing under their respective guards. Witnesses must
+reach the chosen job, version, ticket generation and settlement payload.
+A wake consumes its own blocker, a read adds one sample, retry clears
+the pair, and waiting, commit and fault update the corresponding phase
+or display marker. An unchanged job cannot discharge service. Dropping the
 resolve branch previously left 1,639 passing primary states.
 
 TLA tree/l2/composition-resource/CompositionResource.tla#CompositionResourceEnabled
