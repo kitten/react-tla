@@ -184,6 +184,23 @@ export function wordKey({ sequence, position }) {
   return `${position ?? '-'}:${sequence.join('/')}`;
 }
 
+// LLP 0010 R-407 and R-423. Keep the original observations before
+// differential grading marks them as failures or minimizes their words.
+export const scheduledExamples = [
+  ['0:transition-a/value/repeat-adjust/deferred-identity/transition-b', ['', '2', '253'], ['', '2', '23', '253'], 4, 2],
+  ['7:eager/transition-b/repeat-adjust/deferred-identity/transition-b', ['', '2', '25', '253'], ['', '2', '23', '253'], 4, 2],
+  ['9:urgent-adjust/deferred-identity/adjust/yield/deferred-identity', ['', '1', '1', '13'], ['', '1', '1', '3'], 7, 4],
+];
+
+export function scheduledSample(result) {
+  if (result.sequence.length !== 5 || ![0, 7, 9].includes(result.position)) return;
+  const key = wordKey(result);
+  if (scheduledExamples.some(([id]) => key === id)) {
+    const { publications, accepted, observedCalculations } = result;
+    return { key, publications, accepted, observedCalculations };
+  }
+}
+
 function minimize({ sequence, position }, failures) {
   let current = { sequence, position };
   for (let i = 0; i < current.sequence.length;) {
@@ -247,11 +264,16 @@ export async function explore(variant, checker, limit = bound, baseline, options
   const failures = new Map();
   const publications = [];
   const outcomes = new Map();
+  const samples = [];
   let different = 0;
   let observedCalculations = 0;
   let runs = 0;
   for (const result of cases) {
     const { sequence, position } = result;
+    if (limit === 5) {
+      const sample = scheduledSample(result);
+      if (sample) samples.push(sample);
+    }
     observedCalculations += result.observedCalculations ?? 0;
     const observed = JSON.stringify(result.publications);
     if (!baseline) {
@@ -290,6 +312,7 @@ export async function explore(variant, checker, limit = bound, baseline, options
       bound: limit, seed, words, runs, matched: runs - failures.size,
       observedCalculations, mismatches: failures.size, wallMs: Math.round(performance.now() - started),
       ...(baseline ? { differential: { compared: runs, different } } : {}),
+      ...(limit === 5 ? { samples } : {}),
       counterexamples: [...minimized.values()],
     },
   };

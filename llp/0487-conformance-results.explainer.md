@@ -109,7 +109,12 @@ recorded partitions too. Moving an execution to the outside count or
 erasing a stutter can preserve the total. The scheduled five-operation
 queue uses a different population, so only that row omits the
 four-operation digest comparison. Its inventory, witness and ruling
-checks still apply.
+checks still apply. Retain the actual pre-comparison results of the two
+R-407 examples and the R-423 word in LLP 0010. Across all four mode and
+host pairs those three runs add 15 calculations on main and eight on
+release. All three differ across builds. The release evidence must
+include the three differences after minimization. Each has a different
+finding from every shorter discrepancy. None is added to the allow-list.
 
 The installed kit includes these SHA-256 digests in
 [retained.json](../kit/reporting/retained.json). To review a fixture

@@ -4,7 +4,7 @@ import { run } from './run.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { checkQueue, makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
-import { replay, stepsFor, wordKey } from './explore.mjs';
+import { exploreShard, replay, scheduledExamples, scheduledSample, stepsFor, wordKey } from './explore.mjs';
 
 const cases = readFileSync(new URL('../../conformance/queue-five.tsv', import.meta.url), 'utf8')
   .trimEnd().split('\n').slice(1).flatMap(line => {
@@ -95,3 +95,19 @@ test('R-423 follows identity retirement independently of lane removal', () =>
       expect(words).toEqual(cases.map(c => c.position === position ? expected(retain) : ['', '1', '3']));
     }
   }));
+
+test('scheduled samples retain the actual calls and publications across all eight builds', async () => {
+  const inputs = scheduledExamples.map(([key]) => {
+    const [position, word] = key.split(':');
+    return { position: Number(position), sequence: word.split('/') };
+  });
+  for (const source of ['main', 'release']) for (const mode of ['development', 'production']) {
+    for (const hostMode of ['mutation', 'persistence']) {
+      const runs = await exploreShard({ variant: { source, mode, hostMode }, inputs, checkSeed: 0 });
+      expect(runs.map(scheduledSample)).toEqual(scheduledExamples.map(([key, main, release, mainCalls, releaseCalls]) => ({
+        key, publications: source === 'main' ? main : release, accepted: true,
+        observedCalculations: source === 'main' ? mainCalls : releaseCalls,
+      })));
+    }
+  }
+});

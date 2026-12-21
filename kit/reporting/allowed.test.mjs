@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { withScratch } from '../host-replay.mjs';
 import { writeCommittedReports } from './report-files.mjs';
 import { expect, test } from 'vitest';
+import { queueCoverage, scheduledExamples } from '../replay/explore.mjs';
 import { evaluateGate } from './allowed.mjs';
 
 test('a run that did not include a check does not call its allow-list entry unused', async () => {
@@ -558,4 +559,23 @@ test('complete grades bind each fixed observation to its program even with an in
     await expect(evaluateGate(updated, options(updated), plan)).rejects.toThrow(/retained observations|strict evidence/);
     expect((await evaluateGate(updated, options(updated))).unexpected).toContainEqual(expect.stringMatching(/^invalid-report\//));
   }
+});
+
+test('scheduled reports cannot relabel four-operation runs or omit the longer differences', async () => {
+  const { build, grading, checks } = JSON.parse(readFileSync(
+    new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url)));
+  const row = checks.find(check => check.id.startsWith('update-queue/generated/'));
+  const { source, mode, hostMode } = row;
+  Object.assign(row, queueCoverage(5), { bound: 5 });
+  row.matched = row.runs - row.mismatches;
+  row.differential.compared = row.runs;
+  row.observedCalculations *= 15;
+  const assess = () => {
+    const reports = [{ build, grading, checks: [row] }];
+    return evaluateGate([row], { reports, variants: [{ source, mode, hostMode }], scheduled: true, complete: false }, reports);
+  };
+  await expect(assess()).rejects.toThrow('Invalid generated result');
+  row.samples = scheduledExamples.map(([key, , publications, , observedCalculations]) =>
+    ({ key, publications, observedCalculations, accepted: true }));
+  await expect(assess()).rejects.toThrow('Invalid generated result');
 });

@@ -10,7 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { loadLLPs } from '../../src/reference/verification/llps.mjs';
 import { isDeepStrictEqual } from 'node:util';
-import { alphabet, bound, positionsFor, queueCoverage, repeatedPublicationFinding, seed, wordKey } from '../replay/explore.mjs';
+import { alphabet, bound, positionsFor, queueCoverage, repeatedPublicationFinding, scheduledExamples, seed, wordKey } from '../replay/explore.mjs';
 import { transitionPositions } from '../../harness/adapter/transition-counter.mjs';
 import {
   flightCitations, isCollectionAliasId, matchesCollectionAliasFailure,
@@ -58,7 +58,21 @@ function queueCalculations(row) {
   if (!count(row.observedCalculations)) return false;
   const recorded = row.source === 'main' ? 1_259_416 : 468_135;
   if (row.bound === bound && row.runs === queueCoverage(bound).runs) return row.observedCalculations === recorded;
-  return row.bound <= bound || row.observedCalculations > recorded;
+  if (row.bound <= bound) return true;
+  const main = row.source === 'main';
+  const samples = scheduledExamples.map(([key, pin, release, pinCalls, releaseCalls]) => ({
+    key, accepted: true, publications: main ? pin : release, observedCalculations: main ? pinCalls : releaseCalls,
+  }));
+  if (!isDeepStrictEqual(row.samples, samples) ||
+      row.observedCalculations < recorded + samples.reduce((sum, sample) => sum + sample.observedCalculations, 0)) return false;
+  // All shorter differences are trailing duplicates. None has the same
+  // finding as these three longer words, so minimization preserves them.
+  return main || scheduledExamples.every(([key, pin, release, pinCalls, calls]) =>
+    row.counterexamples.some(w => wordKey(w) === key && w.ruling === undefined &&
+      w.finding === 'Publications differ from pinned main' && w.observedCalculations === calls &&
+      isDeepStrictEqual(w.pinned, pin) && isDeepStrictEqual(w.publications, release) &&
+      w.replays?.every(r => r.accepted && r.observedCalculations === (r.source === 'main' ? pinCalls : calls) &&
+        isDeepStrictEqual(r.publications, r.source === 'main' ? pin : release))));
 }
 
 function checkGeneratedLeaf(row) {
@@ -144,7 +158,8 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
             throw new Error(`Incomplete generated replay: ${row.id}`);
           }
           if (witness.ruling === 'R-158' && (row.source !== 'release' ||
-              witness.finding !== repeatedPublicationFinding || !matchesRepeatedPublication(witness) ||
+              witness.finding !== repeatedPublicationFinding ||
+              (witness.sequence.length <= bound && !matchesRepeatedPublication(witness)) ||
               !isDeepStrictEqual(witness.publications, [...witness.pinned, witness.pinned.at(-1)]) ||
               replays.some(replay => !replay.accepted ||
                 !isDeepStrictEqual(replay.publications, replay.source === 'main' ? witness.pinned : witness.publications) ||
