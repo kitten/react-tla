@@ -166,7 +166,8 @@ CALLER-CONTRACT-BREACH of the fixture's disposal premise in the planted
 adapter. Its recovered client has two registrations and retains one
 after unmount. The control has one then zero. Both render the later
 update. The one-region model reaches 22 and 15 distinct states and
-rejects fifteen mutants, including falsely retaining a node on counter equality.
+rejects sixteen mutants, including falsely retaining a node on counter equality
+and offering a second start with the shell already emitted.
 Each configured scenario must satisfy the complete initial predicate
 with no prior attempts, registrations, publications or notifications.
 From each configured scenario the complete sequence through removal must

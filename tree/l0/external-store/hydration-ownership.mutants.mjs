@@ -2,6 +2,7 @@ const fault = (name, property, find, replace) => ({
   name, file: 'HydrationOwnership.tla', property, find, replace,
 });
 export default [
+  fault('ownership-start-with-shell', 'MarkupAgreement', 'Start(scenario, phase)\n  /\\ shell = "" /\\ initial = ""', 'scenario \\in Cases /\\ phase \\in {"start","shell"}\n  /\\ shell = (IF phase = "start" THEN "" ELSE "one") /\\ initial = (IF phase = "start" THEN "" ELSE Live)'),
   fault('ownership-relabel-local-version', 'MarkupAgreement', '/\\ localVersion = 0\n  /\\ retained = FALSE', '/\\ localVersion = 1\n  /\\ retained = FALSE'),
   fault('ownership-wrong-live-label', 'MarkupAgreement', 'ELSE "three"\nFirstText', 'ELSE "two"\nFirstText'),
   fault('ownership-overwrite-hydration', 'MarkupAgreement', 'Append(commits, "later")', '<<"later">>'),

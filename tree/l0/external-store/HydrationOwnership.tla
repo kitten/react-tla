@@ -67,6 +67,7 @@ Following ==
 
 \* @ref LLP 0447#b3
 MarkupAgreement ==
+  /\ (Init => phase = "start")
   /\ \A c \in Cases :
        ENABLED (scenario' = c /\ phase' = "start" /\ shell' = "" /\ initial' = "" /\ first' = ""
                 /\ serverVersion' = 0 /\ localVersion' = 0 /\ retained' = FALSE /\ recovered' = 0
