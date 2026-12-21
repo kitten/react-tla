@@ -1037,7 +1037,7 @@ no gate exception.
 
 The prefix `repeat-adjust/deferred-identity/yield` also distinguishes
 final values at **all ten positions** for each suffix below. The
-[executable cases](../kit/replay/queue-five.test.mjs) check every
+executable cases ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `kit/replay/queue-five.test.mjs`) check every
 publication and calculation count in development and production with
 both hosts. Both individual trace matchers accept these histories.
 
