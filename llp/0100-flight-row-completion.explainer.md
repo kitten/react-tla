@@ -295,10 +295,14 @@ the value. In either positive-width profile the plan with an early
 root frame reaches a complete root blocked on its entries. After the
 prerequisites arrive and commit, demand can observe the root before
 `End`. `Retained` checks that an observed root stays in the ready set
-across that transition. The readiness
+across that transition and rejects loss of any committed row. Each legal
+slice endpoint, available commit, end, demand and observation must be
+selectable. Every step advances one operation. End requires the final
+cursor, and only an actual demand permits observation. The readiness
 interface in FlightRowReady takes a caller graph and a set of completed
-sites. It uses neither cap nor cursor. Five mutants check prefix dispatch,
-early empty dispatch, ignored dependency, copied alias and erasure at EOF.
+sites. It uses neither cap nor cursor. Mutants check prefix dispatch,
+early empty dispatch, ignored dependency, copied alias, erasure at EOF,
+slice bounds and the ordering of end, demand and observation.
 The normal-form oracle is separate from the transition's selected inputs.
 
 ## Rulings

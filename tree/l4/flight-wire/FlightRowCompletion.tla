@@ -81,18 +81,44 @@ Next == Receive \/ Commit \/ End \/ Demand \/ Observe
 Spec == Init /\ [][Next]_vars /\ WF_vars(Next)
 
 \* @ref LLP 0100#b1 @invariant INV-WIRE
-Framed == complete = Closed(plan,cursor)
+Framed ==
+  /\ complete = Closed(plan,cursor)
+  /\ cursor \in 0..Total(plan)
+  /\ ended => cursor = Total(plan)
+  /\ \A n \in (cursor+1)..Total(plan) :
+       Budget = 0 \/ n <= cursor + Budget => ENABLED (Receive /\ Next /\ cursor' = n)
+  /\ ~ENABLED (Next /\ (plan' # plan \/ cursor' < cursor \/
+                        (Budget > 0 /\ cursor' > cursor + Budget)))
 \* @ref LLP 0100#b2 @invariant INV-WIRE
 Ready ==
+  /\ "root" \in view.ready => {"entries", "bytes"} \subseteq view.ready
+  /\ "entries" \in view.ready => {"text", "bytes"} \subseteq view.ready
   /\ view.ready \subseteq complete
   /\ \A r \in view.ready : Deps[r] \subseteq view.ready
 \* @ref LLP 0100#b2 @invariant INV-WIRE
 Identity == \A r \in view.ready : view.value[r] = Normal(r)
+OneOperation ==
+  \/ cursor' > cursor /\ UNCHANGED <<view,ended,demanded,seen>>
+  \/ /\ UNCHANGED <<cursor,complete,ended,demanded,seen>>
+     /\ \E r \in complete \ view.ready : view'.ready = {r} \cup view.ready
+  \/ /\ ~ended /\ ended' /\ UNCHANGED <<cursor,complete,demanded,seen>>
+     /\ view'.ready \subseteq view.ready
+  \/ ~demanded /\ demanded' /\ UNCHANGED <<cursor,complete,view,ended,seen>>
+  \/ demanded /\ ~seen /\ seen' /\ UNCHANGED <<cursor,complete,view,ended,demanded>>
+
 \* @ref LLP 0100#b3 @invariant INV-WIRE
 Progress ==
-  (ended /\ seen /\ view.ready = Rows) \/ ENABLED Next
+  /\ ~demanded => ENABLED (Demand /\ Next /\ demanded')
+  /\ ~ended /\ Total(plan) = cursor => ENABLED (End /\ Next /\ ended')
+  /\ demanded /\ "root" \in view.ready /\ ~seen => ENABLED (Observe /\ Next /\ seen')
+  /\ \A r \in complete \ view.ready :
+       Deps[r] \subseteq view.ready => ENABLED (Commit /\ Next /\ r \in view'.ready)
+  /\ (ended /\ seen /\ view.ready = Rows) \/ ENABLED (Next /\ vars' # vars)
+  /\ ~ENABLED (Next /\ ~OneOperation)
 \* @ref LLP 0100#b3
 Completes == <>(ended /\ seen /\ view.ready = Rows)
 \* @ref LLP 0100#b3 @invariant INV-WIRE
-Retained == seen => "root" \in view.ready
+Retained ==
+  /\ seen => demanded /\ "root" \in view.ready
+  /\ ~ENABLED (Next /\ ~(view.ready \subseteq view'.ready))
 ====
