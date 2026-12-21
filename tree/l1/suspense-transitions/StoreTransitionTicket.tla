@@ -125,6 +125,9 @@ ServiceAvailable ==
 \* @ref LLP 0448#b4
 ReviewCut ==
   /\ ServiceAvailable
+  /\ (phase = "new" => version = "v0" /\ samples = <<>> /\ debt = "none"
+                        /\ waiting = {} /\ ~failure)
+  /\ listening = (phase # "new")
   /\ (version = "v0" /\ phase \in {"read","suspended","review","sealed","refresh"} =>
         ENABLED (Next /\ version' = "v1" /\ debt' = "queued" /\ UNCHANGED <<phase,samples>>))
   /\ (debt = "queued" =>
@@ -139,14 +142,45 @@ ReviewCut ==
         /\ waiting = {} /\ P!Coherent(sealed.values))
   /\ (phase = "done" => published.values = <<version,version>> /\ debt = "none")
 
+\* Keep the original reads until discard or refresh, even when a wake
+\* and a write have made the same final pair reachable on another path.
+StoreStep ==
+  IF version' # version
+  THEN /\ phase \in {"read","suspended","review","sealed","refresh"}
+       /\ version = "v0" /\ version' = "v1" /\ debt' = "queued"
+       /\ UNCHANGED <<phase, listening, samples, resource, output>>
+  ELSE IF debt' = "sync" /\ debt # "sync"
+  THEN debt = "queued" /\ UNCHANGED <<phase, store, resource, output>>
+  ELSE CASE phase = "new" /\ phase' = "read" ->
+              listening' /\ UNCHANGED <<samples, debt>>
+         [] phase = "read" /\ phase' = "read" /\ samples' # samples ->
+              /\ Len(samples) < 2
+              /\ samples' = Append(samples, [value |-> version, registered |-> TRUE])
+              /\ UNCHANGED <<debt, resource, output>>
+         [] phase = "discard" /\ phase' = "retry" -> samples' = <<>> /\ UNCHANGED debt
+         [] phase = "retry" /\ phase' = "seal" ->
+              /\ samples' = [i \in 1..2 |-> [value |-> version, registered |-> FALSE]]
+              /\ debt' = "none"
+         [] phase = "refresh" /\ phase' \in {"done","retry"} ->
+              samples' = <<>> /\ debt' = "none"
+         [] OTHER -> UNCHANGED <<store, debt>>
+
+\* A write or delivery can intervene between wakes but cannot settle a blocker.
+SettlementStep ==
+  IF phase = "new" /\ phase' = "read"
+  THEN waiting' = Tokens /\ UNCHANGED failure
+  ELSE IF phase = "suspended" /\ waiting' # waiting
+  THEN /\ \E b \in waiting : waiting' = waiting \ {b}
+       /\ phase' = (IF waiting' = {} THEN "review" ELSE "suspended")
+       /\ (failure => failure')
+  ELSE /\ UNCHANGED <<waiting, failure>>
+       /\ (phase = "suspended" => phase' = "suspended")
+
 \* @ref LLP 0448#b4
 TicketRefinement ==
   [][ /\ UNCHANGED <<kind, owner>>
-      /\ (failure' # failure => phase = "suspended" /\ waiting' # waiting /\ failure')
-      /\ (debt' # debt =>
-           CASE debt' = "queued" -> version = "v0" /\ version' = "v1"
-             [] debt' = "sync" -> debt = "queued" /\ UNCHANGED <<phase,store>>
-             [] OTHER -> debt' = "none" /\ phase \in {"retry","refresh"})
+      /\ StoreStep
+      /\ SettlementStep
       /\ (IF phase = "new" /\ phase' = "read" THEN attempt' = 1 /\ cut' = 1
           ELSE IF phase = "retry" /\ phase' = "seal"
                THEN attempt' = 2 /\ cut' = 2

@@ -108,6 +108,11 @@ or replaced owner. Save both reader slots independently, suspend, and
 settle one or two blockers in either order. One store write can occur
 during reading, suspension or review, or after sealing through refresh.
 It queues a notification that can be serviced separately.
+Only that write advances the source from v0 to v1. The subscription
+stays active from the start of work. Each read appends the current
+version and its registration without changing the earlier read.
+Suspension, settlement, writes and notification delivery preserve
+both the values and the registrations already saved.
 
 Review decides whether to discard the ticket. A mismatch in either slot
 or a sync invalidation already serviced at review requires discard, even
@@ -116,8 +121,10 @@ notification pass. No further write can intervene between that decision
 and sealing. Servicing the earlier notification in this interval leaves
 the decision intact. Record each discarded attempt before retrying.
 
-A blocking retry takes both readings at the current cut. The initial attempt and
-cut are both 1. The single possible write allows at most one retry,
+Discard and refresh clear the saved readings. A blocking retry takes
+both readings at the current cut without registering them for review.
+The initial attempt and cut are both 1. The single possible write
+allows at most one retry,
 with attempt and cut both 2 under the original owner. Sealing fixes
 that ticket, the two sampled values and the next commit ID. Publish
 once and refresh. A write after sealing can require a further retry.
@@ -126,7 +133,9 @@ a rejected request shows the error view, including one that needs a
 further retry. Its store pair serves only as internal evidence.
 Each phase admits its next service turn, including seal after late
 notification delivery and blocking retry after discard. Each remaining
-blocker can fulfill or reject. A rejection survives later wakes and
+blocker can fulfill or reject. The full blocker set survives suspension.
+Only a settlement removes a blocker, exactly one per turn, with review
+following the last settlement. A rejection survives later wakes and
 retry. The fixture supplies a finite service schedule. There is no
 claim that every interrupted render reaches its last action.
 
@@ -210,7 +219,7 @@ and an error publishes no successful row. Eight words per build and
 mode match the selected store tickets. Flipping the intermediate view,
 retaining v0, omitting removal or duplicating it fails replay.
 StoreTransitionTicket reaches 508 and 396 distinct states and catches
-twenty model faults. This evidence does not authorize a broader public
+27 model faults. This evidence does not authorize a broader public
 composition, deadlines or a waiver for combining arbitrary instances.
 
 ## Verification and completion
