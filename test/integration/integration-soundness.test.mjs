@@ -526,6 +526,18 @@ test.each([
   String.raw`A_pending \subseteq B_pending`,
   String.raw`LET Has(s) == A_Sync \in s IN Has(A_pending) = Has(B_pending)`,
   String.raw`LET Pick(s) == <<s>>[1] IN (A_Sync \in Pick(A_pending)) = (A_Sync \in Pick(B_pending))`,
+  '[key : A_pending, n : {1}] = [n : {1}, key : B_pending]',
+  '[{1} -> A_pending] = [{1} -> B_pending]',
+  'A_pending \\X {1} = B_pending \\X {1}',
+  '{x \\in A_pending : TRUE} = {y \\in B_pending : TRUE}',
+  '{x : <<x,y>> \\in A_pending \\X {1}} = {z : <<z,t>> \\in B_pending \\X {1}}',
+  '(\\E x \\in A_pending : x = A_Sync) = (\\E y \\in B_pending : y = A_Sync)',
+  '(\\A x \\in A_pending : x = A_Sync) = (\\A y \\in B_pending : y = A_Sync)',
+  '(CASE done -> A_pending [] OTHER -> {}) = (CASE done -> B_pending [] OTHER -> {})',
+  '[<<{}>> EXCEPT ![1] = @ \\cup A_pending] = [<<{}>> EXCEPT ![1] = @ \\cup B_pending]',
+  '[i \\in A_pending |-> 1] = [j \\in B_pending |-> 1]',
+  '[i \\in A_pending, j \\in {1} |-> i] = [s \\in B_pending, t \\in {1} |-> s]',
+  '[i \\in A_pending |-> [j \\in A_pending |-> i]] = [s \\in B_pending |-> [t \\in B_pending |-> s]]',
 ])('equal arguments assume the corresponding claim %s', async claim => {
   const x = paired();
   x.steps.Pair.where = "A_pending' = B_pending'";
@@ -540,6 +552,15 @@ test.each([
     pass: false,
     result: { status: 'invariant', name: 'Agree' },
   });
+});
+
+test('a nested function returning its outer index differs from one returning its inner index', async () => {
+  const x = paired();
+  x.steps.Pair.where = "A_pending' = B_pending'";
+  x.invariants.Agree =
+    'LET Constant(v, D) == [j \\in D |-> v] IN [i \\in A_pending |-> Constant(i, A_pending)] = [s \\in B_pending |-> [t \\in B_pending |-> t]]';
+  // The request produces singleton domains, so these different bodies agree here.
+  expect(await checkIntegration(x)).toMatchObject({ pass: true, claims: [{ assumedBy: [] }] });
 });
 
 test.each([
@@ -557,6 +578,9 @@ test.each([
   String.raw`DOMAIN [i \in {1} |-> A_pending'] = DOMAIN [j \in {1} |-> B_pending']`,
   String.raw`DOMAIN [x \in A_pending', y \in {} |-> y] = DOMAIN [x \in B_pending', y \in {} |-> y]`,
   String.raw`A_pending' \subseteq B_pending'`,
+  "[x : A_pending', y : {}] = [x : B_pending', y : {}]",
+  "[{} -> A_pending'] = [{} -> B_pending']",
+  "{x \\in A_pending' : FALSE} = {x \\in B_pending' : FALSE}",
 ])('a weaker premise does not assume argument equality (%s)', async where => {
   const x = paired();
   x.steps.Pair.where = where;

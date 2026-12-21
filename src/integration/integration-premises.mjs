@@ -160,6 +160,26 @@ function overlap(premises, assertion, variables, section) {
     if (value.classKey === undefined) value.classKey = key;
     return value;
   }
+  // Compare bound expressions up to renaming. Slot numbers must also
+  // distinguish an outer variable from an inner one after LET expansion.
+  let depth = 0;
+  function abstraction(kind, patterns, domains, body, env, next) {
+    const scope = new Map(env);
+    const shape = patterns.map(({ name, names }, i) => {
+      (names ?? [name]).forEach((id, j) => {
+        const slot = term('Bound', [depth, i, j]);
+        scope.set(id, { value: () => slot });
+      });
+      return names?.length ?? 'Name';
+    });
+    depth++;
+    try {
+      return application(kind, shape, [...domains, visit(body, scope, next)]);
+    } finally {
+      depth--;
+    }
+  }
+  const at = Symbol('ExceptAt');
   function visit(node, env = new Map(), next = false, asserted = false, domainOnly = false) {
     if (!node || typeof node !== 'object') return fresh();
     const child = x => visit(x, env, next);
@@ -173,12 +193,13 @@ function overlap(premises, assertion, variables, section) {
       const args = [child(node.expression), visit(node.expression, env, true)];
       return predicate(comparison('=', args));
     }
-    if (node.kind === 'If')
-      return application(
-        node.kind,
-        null,
-        [node.condition, node.consequent, node.alternative].map(child),
-      );
+    if (node.kind === 'If' || node.kind === 'Case') {
+      const parts =
+        node.kind === 'If'
+          ? [node.condition, node.consequent, node.alternative]
+          : node.arms.flatMap(arm => [arm.condition, arm.body]).concat(node.other ?? []);
+      return predicate(application(node.kind, null, parts.map(child)));
+    }
     if (node.kind === 'And' || node.kind === 'Or') {
       const parts = node.operands.map(x => visit(x, env, next, asserted && node.kind === 'And'));
       const result = application(node.kind, null, parts);
@@ -238,6 +259,53 @@ function overlap(premises, assertion, variables, section) {
       return predicate(result);
     }
     if (node.kind === 'Number' || node.kind === 'String') return literal(node.kind, node.value);
+    if (node.kind === 'Product') return application(node.kind, null, node.factors.map(child));
+    if (node.kind === 'FunctionSet')
+      return application(node.kind, null, [child(node.domain), child(node.range)]);
+    if (node.kind === 'RecordSet') {
+      const fields = [...node.fields].sort((a, b) =>
+        a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+      );
+      return application(
+        node.kind,
+        fields.map(f => f.name),
+        fields.map(f => child(f.value)),
+      );
+    }
+    if (node.kind === 'ExceptAt') return env.get(at) ?? fresh();
+    if (node.kind === 'Except') {
+      const base = child(node.function);
+      const updates = node.updates.map(({ path, value }) => {
+        const keys = path.map(step =>
+          step.kind === 'Field'
+            ? literal('String', step.name)
+            : application('Index', null, step.args.map(child)),
+        );
+        const scope = new Map(env).set(at, application('OldValue', null, [base, ...keys]));
+        return application('Update', null, [...keys, visit(value, scope, next)]);
+      });
+      return application(node.kind, null, [base, ...updates]);
+    }
+    if (
+      node.kind === 'SetFilter' ||
+      node.kind === 'SetMap' ||
+      node.kind === 'Exists' ||
+      node.kind === 'Forall' ||
+      (node.kind === 'FunctionConstruction' &&
+        (node.bounds.length !== 1 || node.bounds[0].pattern.kind !== 'Name'))
+    ) {
+      const bounds = node.bounds ?? [node.bound];
+      return predicate(
+        abstraction(
+          node.kind,
+          bounds.map(b => b.pattern),
+          bounds.map(b => child(b.set)),
+          node.body ?? node.predicate ?? node.expression,
+          env,
+          next,
+        ),
+      );
+    }
     if (node.kind === 'SetEnumeration') {
       const value = fresh();
       value.elements = node.elements.map(child);
@@ -262,11 +330,7 @@ function overlap(premises, assertion, variables, section) {
       for (const field of node.fields) value.fields.set(field.name, child(field.value));
     } else if (node.kind === 'Tuple') {
       node.elements.forEach((element, i) => value.fields.set(i + 1, child(element)));
-    } else if (
-      node.kind === 'FunctionConstruction' &&
-      node.bounds.length === 1 &&
-      node.bounds[0].pattern.kind === 'Name'
-    ) {
+    } else if (node.kind === 'FunctionConstruction') {
       // Evaluate the syntax at each explicit key. Empty domains impose
       // no equality on their bodies, and a bound key can index a tuple.
       const { pattern, set } = node.bounds[0];
@@ -280,7 +344,7 @@ function overlap(premises, assertion, variables, section) {
       if (domainOnly) return value;
       const keys = domain.elements;
       if (!keys || keys.some(k => k.key === undefined)) {
-        child(node.body);
+        unify(value, abstraction(node.kind, [pattern], [domain], node.body, env, next));
         return value;
       }
       for (const key of keys) {

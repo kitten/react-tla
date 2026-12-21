@@ -214,8 +214,23 @@ For explicit sets, order and repeated members do not matter. An equality
 with a singleton fixes each enumerated member to its sole value. A filter
 such as `x \in {y}` also assumes `x = y`. Two larger equal sets imply
 no correspondence by position.
-Equal inputs assume equal results of the same operator, including
-membership tests. A membership or subset filter assumes the matching
+Equal inputs assume equal results of the same operator. The check follows
+applications, membership tests, `IF`, `CASE`, products, sets of records
+or functions, and matching `EXCEPT` updates. For example, filtering on
+`A_pending' = B_pending'` assumes the binding
+`[lane : A_pending'] = [lane : B_pending']`. The converse need not hold
+for a record set with another field ranging over the empty set.
+
+The same comparison applies to set filters and maps, bounded quantifiers
+and functions over state-dependent domains. It matches corresponding
+domains and bodies with bound names identified by position and nesting.
+For example, `[i \in A_pending |-> i]` and `[j \in B_pending |-> j]`
+agree under equality of the pending sets. A nested function returning
+the outer index has a different body from one returning its own index.
+Matching binder syntax does not enumerate state-dependent inputs or
+infer equality of function bodies from equality of function values.
+
+A membership or subset filter assumes the matching
 predicate, including when a record, tuple or literal function projects
 it. For example, `[ok |-> lane \notin pending'].ok` selects exactly the
 same outputs as `lane \notin pending'`. Only the selected predicate must
