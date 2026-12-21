@@ -68,6 +68,8 @@ The root exposes distinct byte and object handles. The head owes a
 Blob/view record until the Blob writer resolves. The text and object
 close queue behind it if necessary. An object read advances the prefix
 of ordered effects. Byte close permits done after its queue empties.
+The driver admits exposure once the root arrives and each eligible
+object read, byte prefix length and terminal byte read before or after EOF.
 EOF follows a sealed, completely received word and supplies neither a
 writer input nor a terminal effect. B1 lets the model retain ordinary
 values across byte receipts. The native check supplies Blob bytes,

@@ -189,8 +189,11 @@ ObjectPrefix ==
 
 \* @ref LLP 0259#b2 @invariant INV-PAIRED-STREAM-LOCAL-SERVICE
 LocalService ==
-  /\ (exposed /\ ~byteDone /\ (byteQueue # <<>> \/ byteClosed)) => ENABLED ReadByte
-  /\ (exposed /\ Len(objectRead) < Len(effects)) => ENABLED ReadObject
+  /\ (~exposed /\ "root" \in Seen) => ENABLED (Expose /\ Next)
+  /\ exposed => \A n \in 1..Len(byteQueue):
+       ENABLED (ReadByte /\ Next /\ Len(byteRead') = Len(byteRead) + n)
+  /\ (exposed /\ ~byteDone /\ (byteQueue # <<>> \/ byteClosed)) => ENABLED (ReadByte /\ Next)
+  /\ (exposed /\ Len(objectRead) < Len(effects)) => ENABLED (ReadObject /\ Next)
 
 \* @ref LLP 0259#b2
 Completes == <>(eof /\ exposed /\ byteDone /\ objectRead = ObjectWord)

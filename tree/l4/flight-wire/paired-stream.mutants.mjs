@@ -1,6 +1,10 @@
 const file = 'FlightPairedStream.tla';
 
 const faults = [
+  ['delay-byte', 'LocalService', '\\/ ReadByte', '\\/ (eof /\\ ReadByte)'],
+  ['delay-object', 'LocalService', '\\/ ReadObject', '\\/ (eof /\\ ReadObject)'],
+  ['delay-root', 'LocalService', '\\/ Expose', '\\/ (eof /\\ Expose)'],
+  ['only-single-byte', 'LocalService', '\\E n \\in 1..Len(byteQueue):', '\\E n \\in {1}:'],
   ['split-root', 'FIFO', 'THEN Publish(Starts)', 'THEN Publish(<<"root">>)'],
   ['merge-handles', 'Handles', 'Bind("object", "2")', 'Bind("object", "1")'],
   ['swap-byte-window', 'BytePrefix', 'ELSE <<0, 255>>', 'ELSE <<255, 0>>'],
