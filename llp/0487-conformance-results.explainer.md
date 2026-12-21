@@ -92,6 +92,21 @@ updates and the props and state results of each pure comparison.
 Only the pinned class queue reports committed lanes. The silent store
 fixture retains its R-001 qualification even when its replay passes.
 
+The complete gate also checks the retained `observed`, `walks`, `slices`
+and `flushes` for fixed fixtures against a reviewed reference for each
+area, source, mode and host. The reference preserves the check ID,
+array order and empty steps. It ignores object key order. It detects
+lost steps, including those which leave the final result unchanged.
+Generated rows have separate grammar and witness checks.
+
+The installed kit includes these SHA-256 digests in
+[retained.json](../kit/reporting/retained.json). To review a fixture
+change, compare the newly captured words with the model, its LLP and
+the previous observations. Generate candidate digests from the four
+reviewed reports with `pnpm exec node scripts/check/acceptance/retained.mjs`.
+Review the changed groups before updating the reference. Ordinary
+report grading and catalogue generation never rewrite the reference.
+
 A summary of a live gate result uses the rows, unexpected failures and
 unused entries that were graded. Regrade after changing that evidence.
 The CLI appends proof links after grading.

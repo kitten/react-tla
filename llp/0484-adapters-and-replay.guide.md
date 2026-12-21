@@ -539,8 +539,9 @@ JS
 The [allowances and skip prerequisites](0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report)
 still apply. Inspect the retained `FAIL` rows alongside
 `summary.allowedFailureClasses` and `summary.allowedWitnesses`. This checks reported
-verdicts and coverage. It does not rerun the observations, check API
-coverage or measure drift.
+verdicts and coverage, including the retained fixed observations
+against the reference shipped with this revision. It does not rerun
+React, check API coverage or compare all report fields for drift.
 
 For a partial job, supply only its independently selected variants and
 ordered checks and set `complete: false`. An omitted check then gives no

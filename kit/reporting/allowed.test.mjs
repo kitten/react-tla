@@ -527,3 +527,30 @@ test('ordinary and generated failures cannot inject a second ruling into the sum
   ];
   expect((await evaluateGate(forged)).unexpected).toEqual(forged.map(r => r.id));
 });
+
+test('complete grades bind each fixed observation to its program even with an inventory-only plan', async () => {
+  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').slice(0, 12);
+  const file = new URL('../../conformance/reports/grey-box-' + pin + '-development.json', import.meta.url);
+  const {build, grading, checks} = JSON.parse(readFileSync(file));
+  const rows = checks.filter(row => row.hostMode === 'mutation');
+  const {source, mode, hostMode} = rows[0];
+  const plan = [{build, grading, checks: rows.map(row => {
+    const {id, source, mode, hostMode, sourceTag, level, version, seed, bound, words, runs} = row;
+    return {id, source, mode, hostMode, sourceTag, level, version, seed, bound, words, runs};
+  })}];
+  const options = checks => ({
+    reports: [{build, grading, checks}], variants: [{source, mode, hostMode}], complete: true,
+  });
+  expect((await evaluateGate(rows, options(rows), plan)).unexpected).toEqual([]);
+  for (const [prefix, alter] of [
+    ['effects-refs/object-lifetime/', r => { r.observed.reverse(); }],
+    ['dom-host/ordered-edits/', r => { r.observed.snapshots.splice(1); }],
+    ['fizz/', r => { r.observed.word.pop(); }],
+    ['root-schedule/gesture-default-walk/', r => { r.walks.at(-1).at(-1).r1.lanes = 0; }],
+  ]) {
+    const updated = structuredClone(rows);
+    alter(updated.find(row => row.id.startsWith(prefix)));
+    await expect(evaluateGate(updated, options(updated), plan)).rejects.toThrow(/retained observations|strict evidence/);
+    expect((await evaluateGate(updated, options(updated))).unexpected).toContainEqual(expect.stringMatching(/^invalid-report\//));
+  }
+});

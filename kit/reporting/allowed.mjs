@@ -1,3 +1,4 @@
+import { retainedDigests } from './retained.mjs';
 import { checkStrictEvidence } from './strict-evidence.mjs';
 import { completeCheckIds } from './proof.mjs';
 import { readFileSync } from 'node:fs';
@@ -19,6 +20,7 @@ import {
 
 const root = new URL('../../', import.meta.url);
 const pin = readFileSync(new URL('react.sha', root), 'utf8').trim();
+const retained = JSON.parse(readFileSync(new URL('./retained.json', import.meta.url), 'utf8'));
 const failAdjudications = new WeakMap();
 const variantKey = ({ source, mode, hostMode }) => `${source}/${mode}/${hostMode}`;
 const rulingId = /^R-\d+$/;
@@ -166,6 +168,9 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
   }
   if (seen.size) throw new Error(`Unknown strict check: ${seen.values().next().value}`);
   checkStrictEvidence(checks);
+  for (const [key, digest] of Object.entries(retainedDigests(checks))) {
+    if (retained[key] !== digest) throw new Error('Changed retained observations: ' + key);
+  }
   for (const { build } of reports) {
     const { source, mode } = build;
     const identity = source === 'main'
