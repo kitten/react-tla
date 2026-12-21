@@ -73,6 +73,27 @@ FinalTree == \A i \in Sides: committed[i] =>
 \* @ref LLP 0111#b3 @invariant INV-QUIESCENTCONGRUENCE
 SameTree == (\A i \in Sides: committed[i]) => host[1] = host[2]
 
+\* Compare the actual driver with one independent choice on either side.
+\* FinalTree determines the host of each commit from the fixed inputs.
+Progress == <<input, context, reveal, received, committed>>
+Options(i) ==
+  LET unseen == Positions \ {reveal[i][k] : k \in DOMAIN reveal[i]}
+  IN CASE unseen # {} ->
+            {<<input, context, [reveal EXCEPT ![i] = Append(@, j)], received, committed>> :
+              j \in unseen}
+       [] ~received[i] ->
+            {<<input, context, reveal, [received EXCEPT ![i] = TRUE], committed>>}
+       [] ~committed[i] ->
+            {<<input, context, reveal, received, [committed EXCEPT ![i] = TRUE]>>}
+       [] OTHER -> {}
+
+\* @ref LLP 0111#b4
+IndependentService ==
+  /\ \A i \in Sides: ~committed[i] => host[i] = None
+  /\ LET choices == UNION {Options(i) : i \in Sides}
+     IN /\ \A target \in choices: ENABLED (Next /\ Progress' = target)
+        /\ ~ENABLED (Next /\ Progress' \notin choices)
+
 \* @ref LLP 0111#b4
 OwedRender == \A i \in Sides: received[i] ~> committed[i]
 ====

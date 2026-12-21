@@ -10,4 +10,22 @@ export default [
     find: 'diagnostic |-> i', replace: 'diagnostic |-> 1', property: 'Observations' },
   { name: 'quiescent-render-forgets-both-labels', file: 'FlightQuiescentRender.tla',
     find: '<<d.label, d.slots>>', replace: '<<0, d.slots>>', property: 'Observations' },
+  { name: 'quiescent-render-serializes-commits', file: 'FlightQuiescentRender.tla',
+    find: 'Complete(i) \\/ Render(i)',
+    replace: 'Complete(i) \\/ IF i = 2 /\\ received[1] /\\ ~committed[1] /\\ received[2] /\\ ~committed[2] THEN UNCHANGED vars ELSE Render(i)',
+    property: 'IndependentService' },
+  { name: 'quiescent-render-serializes-receipts', file: 'FlightQuiescentRender.tla',
+    find: 'Complete(i) ==', replace: 'Complete(i) == /\\ (i = 1 \\/ Len(reveal[1]) < Slots \\/ received[1])',
+    property: 'IndependentService' },
+  { name: 'quiescent-render-blocks-sibling-reveal', file: 'FlightQuiescentRender.tla',
+    find: 'Publish(i) ==', replace: 'Publish(i) == /\\ (i = 1 \\/ Len(reveal[1]) = 0 \\/ received[1])',
+    property: 'IndependentService' },
+  { name: 'quiescent-render-adds-joint-commit', file: 'FlightQuiescentRender.tla',
+    find: 'Complete(i) \\/ Render(i)',
+    replace: 'Complete(i) \\/ Render(i) \\/ (/\\ received[1] /\\ received[2] /\\ ~committed[1] /\\ ~committed[2] ' +
+      '/\\ committed\' = [j \\in Sides |-> TRUE] /\\ host\' = [j \\in Sides |-> View(context, Allowed(Decoded(j)))] ' +
+      '/\\ UNCHANGED <<input, context, reveal, received>>)',
+    property: 'IndependentService' },
+  { name: 'quiescent-render-shows-uncommitted-host', file: 'FlightQuiescentRender.tla',
+    find: 'host = [i \\in Sides |-> None]', replace: 'host = [i \\in Sides |-> <<0>>]', property: 'IndependentService' },
 ];

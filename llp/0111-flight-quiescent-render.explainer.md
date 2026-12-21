@@ -105,6 +105,7 @@ quiescent host observation.
 
 ### B4: Quiescence needs completion and render service
 
+TLA tree/l4/flight-wire/FlightQuiescentRender.tla#IndependentService
 TLA tree/l4/flight-wire/FlightQuiescentRender.tla#OwedRender
 
 Assume successful completed decoded observations, all required render
@@ -314,6 +315,17 @@ The standalone zero profile checks the empty child list. The observation
 comparison is enabled once both runs have completed receipt. Each run can
 commit independently after its own receipt. Weak fairness applies to
 render, so the liveness implication starts at receipt.
+
+`IndependentService` compares the successors of `Next` with the union of
+each side's permitted moves. A move reveals any one unseen position,
+marks receipt after the last reveal, or commits after receipt. It
+preserves the input, context and sibling state. The empty list starts
+with receipt available on both sides. Before a side commits its host is
+empty. Afterward `FinalTree` fixes its host. A coupled choice can preserve
+every reachable state and still remove one permitted order. The controls
+block individual choices when both sides have work, couple two commits
+or expose a host before commit. Stuttering in the temporal specification
+does not count as a driver move.
 
 The fixed-arity control omits an authored child in the alternate profile. The history, token
 and diagnostic controls violate final equality while the allowed
