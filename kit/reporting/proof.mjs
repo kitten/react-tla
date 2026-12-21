@@ -20,7 +20,20 @@ import { cases as propagation } from '../../tree/l1/context-propagation/conforma
 import { cases as workLoop } from '../../tree/l1/lanes-scheduler-work-loop/conformance.mjs';
 import { fixtures as suspenseTransitions } from '../../tree/l1/suspense-transitions/conformance.mjs';
 import { cases as reconciler } from '../../tree/l2/reconciler/conformance.mjs';
-import { isCollectionAliasId, latePipeOwedItemId, nativeConstructorAliasId, rejectingRepeatableId } from './flight-wire-findings.mjs';
+import { fixtures as lanes } from '../../tree/l0/lanes/drive.mjs';
+import { fixtures as scheduler } from '../../tree/l0/scheduler/drive.mjs';
+import { fixtures as classes } from '../../tree/l2/class-reconciler/conformance.mjs';
+import { noopFixtures } from '../../tree/l3/noop/conformance.mjs';
+import { fixtures as test } from '../../tree/l3/test/conformance.mjs';
+import { fixtures as events } from '../../tree/l3/dom/events/conformance.mjs';
+import { fixtures as host } from '../../tree/l3/dom/conformance.mjs';
+import { fixtures as hydration } from '../../tree/l3/dom/hydration-conformance.mjs';
+import { fixtures as singletons } from '../../tree/l3/dom/singletons-conformance.mjs';
+import { fixtures as resources } from '../../tree/l3/dom/resources-conformance.mjs';
+import { fixtures as fizz } from '../../tree/l4/fizz/fixtures.mjs';
+import { fixtures as pairing } from '../../tree/l4/fizz-hydration/fixtures.mjs';
+import { coreApiFixtures } from '../replay/core-api.mjs';
+import { pinnedFlightFindings, isCollectionAliasId, latePipeOwedItemId, nativeConstructorAliasId, rejectingRepeatableId } from './flight-wire-findings.mjs';
 
 export const adjustmentCheck = 'update-queue/retain-render-adjustments';
 
@@ -51,6 +64,31 @@ const fixtureIds = new Map(Object.entries(fixtures).map(([area, list]) =>
 fixtureIds.set('empty-root', new Set([undefined]));
 for (const area of ['update-queue', 'root-schedule', 'render-phase', 'commit-phase', 'effects', 'refs']) {
   fixtureIds.get(area).add('generated');
+}
+
+export function* completeCheckIds(variant, pin) {
+  const { source, mode, hostMode } = variant;
+  const key = [source, mode, hostMode].join('/');
+  const groups = new Map(fixtureIds);
+  groups.set('scheduler', [...scheduler.map(f => f.id), 'generated']);
+  if (source === 'main') groups.set('lanes', [...lanes.map(f => f.id), 'generated']);
+  groups.set('class-components', classes);
+  groups.set('noop', noopFixtures(hostMode));
+  groups.set('core-api', coreApiFixtures(hostMode));
+  if (hostMode === 'mutation') {
+    groups.set('test-renderer', test);
+    groups.set('dom-events', events);
+    groups.set('dom-host', host);
+    groups.set('hydration', hydration);
+    groups.set('dom-singletons', singletons);
+    groups.set('dom-resources', Object.keys(resources));
+    groups.set('fizz', Object.keys(fizz));
+    groups.set('fizz-hydration', Object.keys(pairing));
+  }
+  for (const [area, ids] of groups) {
+    for (const id of ids) yield id === undefined ? `${area}/${key}` : `${area}/${id}/${key}`;
+  }
+  for (const { id } of pinnedFlightFindings(variant, pin)) yield id;
 }
 
 // Most areas share an LLP filename stem. Resolve grouped leaves and exceptions here.

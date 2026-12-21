@@ -9,6 +9,8 @@ const suites = [
   ['hydration', 'hydration-events-conformance.mjs'],
 ];
 
+export const fixtures = Object.freeze(suites.map(([name]) => name));
+
 export async function gradeDOMEvents(variant) {
   const {source, mode, hostMode} = variant;
   if (hostMode !== 'mutation') return [];

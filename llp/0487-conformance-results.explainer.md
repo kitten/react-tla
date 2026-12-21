@@ -54,8 +54,11 @@ root-schedule check per registered fixture and one generated check per
 selected build, mode and host. This includes ordinary inputs on the
 gesture host and applies even when no saved report is compared.
 Scheduled runs and report writes also validate the selected variants,
-unique row IDs, check status, empty-root coverage, each declared queue
-fixture and the generated queue totals and witness replays. The queue
+unique row IDs, check status, pinned build identity, all registered
+inputs and the generated queue totals and witness replays. Require
+exactly the fixtures for the selected source, mode and host, including
+the main-only lane checks, mutation-only DOM checks, host-specific
+core API and no-op inputs, and audited Flight cases. The queue
 totals follow the requested depth (four, or five for scheduled runs).
 Each word with a deferred operation visits every transition position,
 and each other word runs once. An R-158 witness must repeat the last

@@ -483,3 +483,23 @@ test('complete reports validate their own inventory and generated counts without
     expect(await assess(changed)).toContainEqual(expect.stringMatching(/^invalid-report\//));
   }
 });
+
+
+test('complete grading derives each variant from registered inputs and build pins', async () => {
+  const file = new URL('../../conformance/reports/grey-box-' +
+    readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').slice(0, 12) + '-production.json', import.meta.url);
+  const { build, grading, checks } = JSON.parse(readFileSync(file));
+  const variants = ['mutation', 'persistence'].map(hostMode => ({ source: build.source, mode: build.mode, hostMode }));
+  const assess = async (checks, selected = build) => (await evaluateGate(checks, {
+    reports: [{ build: selected, grading, checks }], variants, complete: true,
+  })).unexpected;
+  expect(await assess(checks)).toEqual([]);
+  for (const area of ['scheduler', 'strict-mode', 'reconciler', 'noop', 'core-api', 'dom-host', 'flight-wire']) {
+    const missing = checks.filter(row => !row.id.startsWith(area + '/'));
+    expect(await assess(missing)).toContainEqual(expect.stringMatching(/^invalid-report\/Incomplete strict/));
+  }
+  const extra = { ...checks[0], id: checks[0].id.replace('empty-root/', 'update-queue/unknown/') };
+  expect(await assess([...checks, extra])).toContainEqual(expect.stringMatching(/^invalid-report\/Unknown strict/));
+  expect(await assess(checks, { ...build, sha: 'a'.repeat(40) }))
+    .toContainEqual(expect.stringMatching(/^invalid-report\/Unexpected strict/));
+});

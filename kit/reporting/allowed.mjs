@@ -1,4 +1,6 @@
-import { fixtures as queueFixtures } from '../../tree/l0/update-queue/drive.mjs';
+import { completeCheckIds } from './proof.mjs';
+import { readFileSync } from 'node:fs';
+import { release } from '../../harness/adapter/load-react.mjs';
 import { fixtures, claimedOrdinaryFixtures } from '../../tree/l0/root-schedule/drive.mjs';
 import { generatedCoverage } from '../replay/leaves.mjs';
 import { missingGesture, permitsSkip } from '../replay/capabilities.mjs';
@@ -15,6 +17,7 @@ import {
 } from './flight-wire-findings.mjs';
 
 const root = new URL('../../', import.meta.url);
+const pin = readFileSync(new URL('react.sha', root), 'utf8').trim();
 const failAdjudications = new WeakMap();
 const variantKey = ({ source, mode, hostMode }) => `${source}/${mode}/${hostMode}`;
 const rulingId = /^R-\d+$/;
@@ -125,11 +128,20 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
   if (index !== checks.length || !isDeepStrictEqual(active, new Set(checks.map(variantKey)))) {
     throw new Error('Report coverage does not match selection');
   }
-  for (const key of active) {
-    if (complete && (!seen.has('empty-root/' + key) || !seen.has('update-queue/generated/' + key) ||
-        queueFixtures.some(({ id }) => !seen.has(`update-queue/${id}/${key}`)))) {
-      throw new Error(`Incomplete strict report: ${key}`);
+  if (!complete) return;
+  for (const variant of variants) {
+    for (const id of completeCheckIds(variant, pin)) {
+      if (!seen.delete(id)) throw new Error(`Incomplete strict report: ${id}`);
     }
+  }
+  if (seen.size) throw new Error(`Unknown strict check: ${seen.values().next().value}`);
+  for (const { build } of reports) {
+    const { source, mode } = build;
+    const identity = source === 'main'
+      ? { source, mode, observation: 'grey-box', sha: pin, releaseChannel: 'experimental',
+        patches: ['0001-enable-scheduling-profiler.patch'] }
+      : { source, mode, observation: 'black-box', release };
+    if (!isDeepStrictEqual(build, identity)) throw new Error(`Unexpected strict report build: ${source}/${mode}`);
   }
 }
 

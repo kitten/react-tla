@@ -22,11 +22,14 @@ const cases = {
 };
 export const coreApiDirectories = Object.values(cases).map(([dir]) => `tree/${dir}/`);
 
+export const coreApiFixtures = hostMode => Object.entries(cases)
+  .filter(([, [, , host]]) => host !== 'dom' || hostMode === 'mutation')
+  .map(([name]) => name);
+
 export async function gradeCoreApi(variant) {
   const {source, mode, hostMode} = variant;
-  return Promise.all(Object.entries(cases)
-    .filter(([, [, , host]]) => host !== 'dom' || hostMode === 'mutation')
-    .map(async ([name]) => {
+  return Promise.all(coreApiFixtures(hostMode)
+    .map(async name => {
       const row = {id: `core-api/${name}/${source}/${mode}/${hostMode}`,
         sourceTag: 'DERIVED', level: 'MUST', ...variant};
       try {

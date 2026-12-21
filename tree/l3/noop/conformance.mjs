@@ -6,6 +6,7 @@ import { release } from '../../../harness/adapter/load-react.mjs';
 import { checkHostObservation, firstCheckerError, observeJson, reachedTraceAcceptance, tlaHostValue as tla } from '../../../kit/host-replay.mjs';
 
 const fixtures = ['mount-move-replace-remove', 'top-level-and-text', 'mutation-window-and-discard'];
+export const noopFixtures = hostMode => hostMode === 'persistence' ? [...fixtures, 'activity-hide-reveal'] : [...fixtures];
 const observe = fileURLToPath(new URL('./observe.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
 
@@ -25,7 +26,7 @@ export async function replay(hostMode, steps) {
 export async function gradeNoop(variant, mutatedBundle = '') {
   const { source, mode, hostMode } = variant;
   const rows = [];
-  for (const fixture of hostMode === 'persistence' ? [...fixtures, 'activity-hide-reveal'] : fixtures) {
+  for (const fixture of noopFixtures(hostMode)) {
     const row = { id: ['noop', fixture, source, mode, hostMode].join('/'),
       sourceTag: 'OBSERVED', level: 'MUST', ...variant, noopSource: pin,
       ...(source === 'release' ? { hostArtifact: 'Pinned source. react-noop-renderer is private and has no published release artifact.' } : {}) };

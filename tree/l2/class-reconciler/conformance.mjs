@@ -10,6 +10,8 @@ const suites = {
   'pure-comparison': observePure,
 };
 
+export const fixtures = Object.freeze(Object.keys(suites));
+
 export async function gradeClassComponents(variant) {
   const {source, mode, hostMode} = variant;
   return Promise.all(Object.keys(suites).map(async name => {

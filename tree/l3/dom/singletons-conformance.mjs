@@ -8,7 +8,7 @@ import { checkHostObservation, observeJson, tlaHostValue as tla, traceAccepted }
 
 const observe = fileURLToPath(new URL('./observe-singletons.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
-const fixtures = ['lifetime', 'owner-document', 'activity', 'layout-write'];
+export const fixtures = ['lifetime', 'owner-document', 'activity', 'layout-write'];
 
 export async function replaySingletons(steps) {
   return checkHostObservation(import.meta.url, checkModuleAsync, {
