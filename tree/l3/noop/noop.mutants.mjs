@@ -1,5 +1,11 @@
 export default [
   {
+    name: 'skip-hidden-clone-allocation',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'RejectInvalid',
+    find: 'New(s,x,a.value,a.children,p)',
+    replace: 's',
+  },
+  {
     name: 'leave-empty-replacement-sealed',
     file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'CallerIndependent',
     find: '!.roots = s.pending, !.pending = <<>>, !.stage = "none"',

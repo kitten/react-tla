@@ -45,8 +45,8 @@ In mutation, value, text and visibility writes require a live target.
 Removing an edge retires every object that leaves the live tree. Retired
 identities cannot be recreated, removed again, inserted, or used for
 writes. A no-op deletion notification is not a write to, or a reuse of,
-the object. From creation until replacement each hidden copy must retain
-its source identity. The original and the current hidden copy remain
+the object. Each hide must allocate a copy, which must retain its source
+identity until replacement. The original and the current hidden copy remain
 available while building and sealing the next candidate. Only the first
 copy retires on reveal, and the original retires with the second copy
 when the empty candidate replaces the live tree.

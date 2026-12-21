@@ -80,6 +80,7 @@ CallerIndependent ==
                   ELSE position \in {5,6,12,13,18,19,25,26,30,31})
 
 HiddenCopy(x) ==
+  /\ x \in DOMAIN host.nodes
   /\ host.nodes[x].hiddenSource = "first"
   /\ Available(host) = {"first",x}
   /\ ~Allows(mode,host,Create("first"))
