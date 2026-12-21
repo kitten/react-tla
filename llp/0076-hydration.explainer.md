@@ -125,6 +125,9 @@ settled identities without private completion evidence. The eight fixtures
 also check each recorded frame in traversal order, including node identity,
 parent, kind and text. The selective fixture checks both buttons at their
 own layout positions and the callback prefix at all four checkpoints.
+The pinned blocked checkpoint also requires evidence that the first
+button's innermost boundary was entered and its unfinished attempt
+reset without a mismatch since the shell checkpoint.
 Each other fixture records exactly one layout callback at settlement and
 dispatches no clicks. A ready region alone cannot justify a click in these traces.
 Recovery replaces the affected subtree with fresh identities and preserves
@@ -225,7 +228,9 @@ inventing a delivery when settling without a selection. The replay self-test rej
 `hydration-skip-stops-at-inner-end`, `hydration-recovery-omits-boundary-clear`, `hydration-unblocks-before-mutation`
 and `hydration-replay-publishes-stale-frame`. In both modes it also rejects
 deleting a section, text, footer or head binding from the container
-attempt, deleting the second boundary's child traversal, deleting container or
+attempt, omitting the blocked attempt or delaying its reset until after
+the checkpoint, deleting the second
+boundary's child traversal, deleting container or
 boundary completion, re-entering the first selective boundary immediately
 after reset and before completion, replaying its full attempt after an
 intervening empty commit, moving boundary completion after delivery, and

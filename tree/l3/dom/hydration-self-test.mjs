@@ -45,6 +45,19 @@ async function rejectHost(name, fixture, observation) {
 for (const mode of ['development','production']) {
   const variant = {...development,mode};
   const observed = mode === 'development' ? selective : await observeHydration(variant,'selective');
+  const blocked = observed.calls.findIndex(a => a.op === 'snapshot' && a.arg === 'blocked');
+  const interrupted = observed.calls.findLastIndex((a,i) =>
+    i < blocked && a.op === 'getFirstHydratableChildWithinSuspenseInstance' && a.a === 'n2');
+  assert.ok(interrupted >= 0);
+  const missingAttempt = structuredClone(observed);
+  missingAttempt.calls.splice(interrupted,1);
+  await rejectHost('hydration-omits-blocked-attempt ' + mode,'selective',missingAttempt);
+  const unfinished = structuredClone(observed);
+  assert.deepEqual(observed.calls.slice(interrupted+1,blocked).map(a => a.op),
+    ['prepareForCommit','resetAfterCommit']);
+  const [checkpoint] = unfinished.calls.splice(blocked,1);
+  unfinished.calls.splice(interrupted+1,0,checkpoint);
+  await rejectHost('hydration-defers-blocked-reset ' + mode,'selective',unfinished);
   const firstEntry = observed.calls.findLastIndex(a => a.op === 'getFirstHydratableChildWithinSuspenseInstance'
     && a.a === 'n2');
   assert.ok(firstEntry >= 0);
