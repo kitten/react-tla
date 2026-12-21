@@ -22,7 +22,9 @@ click for replay.
 
 `BlockedDiscrete` checks that every logged click is native and its input
 disposition was `deliver` or `sync`. This rules out logging a stopped
-click. The check abstracts the synchronous attempt's result as an input.
+click. For each available input, both synchronous outcomes must be
+admissible through `Next`, including the native log append on success
+and no append on a blocked attempt. The check abstracts the synchronous attempt's result as an input.
 The source rechecks the blocker after attempting hydration and can handle
 another blocker outside this profile.
 
@@ -39,8 +41,11 @@ occupy the slot.
 
 `ReplayAfterNotice` requires every replay log entry to refer to a queued
 input with no earlier delivery of its ID and a closed boundary. `LatestMouse`
-checks that an occupied slot refers to `mouseover` with no later `mouseover`
-or `mouseout` input. `Replay` takes the ID from that slot and clears it.
+checks both directions of slot ownership. A queued mouseover must
+occupy the slot until a later mouseover, mouseout or replay supersedes
+it, and no other input may occupy it. The slot waits until notification.
+Each eligible mouse input, commitment, notification and replay must be
+possible through `Next`. Replay must append the slot ID and clear it.
 Clone identity is observed in the runtime replay.
 
 TLA tree/l3/dom/events/DOMHydrationEvents.tla#ReplayAfterNotice

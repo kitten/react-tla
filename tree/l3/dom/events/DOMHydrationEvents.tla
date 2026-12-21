@@ -61,23 +61,49 @@ Next == Hydrate \/ Notify \/ Replay
   \/ (Len(inputs) < Budget /\ \E k \in Kinds, success \in BOOLEAN : Receive(k, success))
 Spec == Init /\ [][Next]_vars
 
+\* Check the explorer against the input and pre-event blocker, including
+\* the absence of a native delivery when the attempt stays blocked.
+Admission(k, success) ==
+  LET id == Len(inputs) + 1
+      expected == CASE Boundary \in host.committed -> "deliver"
+                    [] k = "click" -> IF success THEN "sync" ELSE "stop"
+                    [] k = "mouseover" -> "queue"
+                    [] OTHER -> "drop"
+      native == expected \in {"sync", "deliver"}
+  IN ENABLED (Receive(k, success) /\ Next /\
+              inputs' = Append(inputs, Result(id, k, expected)) /\
+              log' = (IF native THEN Append(log, Result(id, k, "native")) ELSE log) /\
+              (expected = "sync" => Boundary \in host'.closed))
+
 \* @ref LLP 0310#b1
 BlockedDiscrete ==
-  \A i \in DOMAIN log: log[i].kind = "click" =>
-    /\ log[i].stage = "native"
-    /\ inputs[log[i].id].stage \in {"deliver", "sync"}
+  /\ (Len(inputs) < Budget /\ "click" \in Kinds =>
+       \A success \in BOOLEAN : Admission("click", success))
+  /\ \A i \in DOMAIN log: log[i].kind = "click" =>
+       /\ log[i].stage = "native"
+       /\ inputs[log[i].id].stage \in {"deliver", "sync"}
 
 \* @ref LLP 0310#b2
 ReplayAfterNotice ==
-  \A i \in DOMAIN log: log[i].stage = "replay" =>
-    /\ Boundary \in host.closed
-    /\ inputs[log[i].id].stage = "queue"
-    /\ \A j \in 1..(i - 1): log[j].id # log[i].id
+  /\ (Boundary \notin host.committed => ENABLED (Hydrate /\ Next /\ Boundary \in host'.committed))
+  /\ (Boundary \in host.committed \ host.closed =>
+       ENABLED (Notify /\ Next /\ Boundary \in host'.closed))
+  /\ (slot.id > 0 /\ Boundary \in host.closed =>
+       ENABLED (Replay /\ Next /\ slot' = Empty /\
+                log' = Append(log, Result(slot.id, "mouseover", "replay"))))
+  /\ \A i \in DOMAIN log: log[i].stage = "replay" =>
+       /\ Boundary \in host.closed
+       /\ inputs[log[i].id].stage = "queue"
+       /\ \A j \in 1..(i - 1): log[j].id # log[i].id
 
 \* @ref LLP 0310#b2
 LatestMouse ==
-  slot.id > 0 =>
-    /\ inputs[slot.id].kind = "mouseover"
-    /\ \A i \in (slot.id + 1)..Len(inputs): inputs[i].kind \notin {"mouseover", "mouseout"}
-
+  /\ (Len(inputs) < Budget => \A k \in Kinds \ {"click"} : Admission(k, FALSE))
+  /\ (slot.id = 0 => slot = Empty)
+  /\ (slot.id # 0 => slot.id \in DOMAIN inputs /\ slot.waiting = (Boundary \notin host.closed))
+  /\ \A i \in DOMAIN inputs :
+       (slot.id = i) <=>
+         /\ inputs[i].kind = "mouseover" /\ inputs[i].stage = "queue"
+         /\ \A j \in (i + 1)..Len(inputs): inputs[j].kind \notin {"mouseover", "mouseout"}
+         /\ \A j \in DOMAIN log: log[j].id # i
 ====
