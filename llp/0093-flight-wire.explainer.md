@@ -77,7 +77,9 @@ While budget remains, each enabled event must have a successor shared
 by the wire offer and the explorer. The transport refinement checks
 this against the public event guard as well. The zero-budget wire
 caller and the panel caller each require every permitted event in
-their own driver. This catches a dropped replay or a driver that
+their own driver. The panel derives the guard with `ENABLED` on the public
+`Offer` relation and requires the corresponding step to advance its count.
+This catches a dropped replay or a driver that
 allows a root read only after end, even if other steps remain possible.
 Enabledness is not fairness.
 Actual completion assumes settlement, delivery, end and demand, and for

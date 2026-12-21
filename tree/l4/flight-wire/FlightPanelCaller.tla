@@ -18,7 +18,8 @@ Spec == Init /\ [][Next]_<<response,first,replay,count>>
 \* @ref LLP 0093#b4
 Panel ==
   /\ \A e \in T!Alphabet :
-       T!Enabled(response,e) => ENABLED (T!Offer(response,e,response') /\ Next)
+       (ENABLED T!Offer(response,e,response')) =>
+         ENABLED (T!Offer(response,e,response') /\ Next /\ count' = count + 1)
   /\ \A i \in 1..Width :
        LET branch == T!View(response).branches[i] IN
        branch.kind = "fulfilled" =>
