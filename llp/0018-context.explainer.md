@@ -91,7 +91,10 @@ through the supplied length. The committed observation is the happy path. The ot
 the leaf's trace checker. The gate replays those fixtures on React and
 checks the steps with that checker. The kit independently matches the
 reported parent links, provider offers and all three committed readings
-in step order. Each step requires its own observation.
+in step order. Each step requires its own observation. The host
+driver requires exactly one reading from each declared consumer of its
+configured context, including when the expected default value is zero.
+Only non-consumer slots receive zero without a reading.
 
 TLA tree/l0/context/TraceContext.tla#WellTyped
 TLA tree/l0/context/TraceContext.tla#NeverAccepted

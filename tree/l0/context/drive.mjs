@@ -8,10 +8,23 @@ function parentOf(shape, node) {
   return shape.p2 === 1 ? 0 : shape.p2 === 2 ? 1 : -1;
 }
 
-function collect(node, found) {
-  if (!node || typeof node !== 'object') return;
-  if (node.type === 'context-read') found[node.props.index] = node.props.reading;
-  for (const child of node.children ?? []) collect(child, found);
+export function contextReadings(children, shape) {
+  const readings = [0, 0, 0];
+  const missing = new Set([0, 1, 2].filter(i => shape[`r${i}`] === 'consumer'));
+  function collect(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'context-read') {
+      const { index, context, reading } = node.props;
+      if (!missing.delete(index) || context !== shape[`c${index}`] || !Number.isInteger(reading)) {
+        throw new Error(`Unexpected context reading at ${index}`);
+      }
+      readings[index] = reading;
+    }
+    for (const child of node.children ?? []) collect(child);
+  }
+  for (const child of children) collect(child);
+  if (missing.size) throw new Error(`Missing context reading at ${[...missing].join(',')}`);
+  return readings;
 }
 
 export function makeContextFixture({ react, scheduler, reconciler }, host, root, emit) {
@@ -74,9 +87,7 @@ export function makeContextFixture({ react, scheduler, reconciler }, host, root,
       if (step.op !== 'commit') throw new Error(`Unknown context fixture step: ${step.op}`);
       render();
       flush();
-      const found = [];
-      for (const child of host.container.children) collect(child, found);
-      const readings = [0, 1, 2].map((index) => found[index] ?? 0);
+      const readings = contextReadings(host.container.children, shape);
       emit('context-commit', { readings });
       if ([step.read0, step.read1, step.read2].some((value) => value !== undefined) &&
           (readings[0] !== step.read0 || readings[1] !== step.read1 || readings[2] !== step.read2)) {
