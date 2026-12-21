@@ -734,12 +734,14 @@ DevTools, finite verification. The DevTools hook primary profile permits two ren
 IDs, two payload tokens and four receives. Everystate exhausted 547
 distinct states. The alternate permits one renderer, three tokens and
 three receives and exhausted 123. The zero-budget caller checks the
-enabled registration and mount through three states. The four model
-controls reject clearing the unsupported flag, retaining an unmounted
-root, dispatching before membership updates, and requiring exploration
-budget of a caller. The replay invariant additionally checks the full
-16-notification word in each configured mode and host. Two word controls
-reject a missing dispatch and a disabled registration. These profiles
+enabled registration and mount through three states. The hook profiles reject
+12 primary, four alternate and eight caller controls. Examples include
+clearing the unsupported flag, retaining a removed root, dispatching
+before membership updates and requiring exploration budget of a caller.
+Under R-129 the replay checks both the 16-notification original and
+the 15-notification priority word in each configured mode and host.
+The [replay controls](#verification-and-completion) test changes to
+the driver, payloads, registration and dispatch. These profiles
 provide finite credit for LLP 0328. They establish no cutoff over
 renderer counts, root counts or callback histories.
 
