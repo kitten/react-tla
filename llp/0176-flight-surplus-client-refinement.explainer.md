@@ -1037,6 +1037,18 @@ now uses `RetP > 0` for this flag. The zero-width case uses the separate
 scalar proof with `RefHasDefs = FALSE`. Neither case extends the proof to
 arbitrary changes of the live substitution or to the production renderer.
 
+The 26 registrations at `1c5e5190` define 199 proof controls. For the
+current-source cross-check, each named edit matched once in its target
+file. Each run used a separate copy of the registered dependencies,
+tla-ts 0.0.20 with fingerprints disabled and the line range of the
+named theorem in the edited source. All 199 produced at least one
+unproved obligation within that theorem. A failed backend attempt
+followed by a successful proof of the same obligation does not qualify.
+Toolbox mode can exit successfully on an unproved goal, so the audit
+also checked the final diagnostic against the target module and source
+range. These controls establish proof sensitivity to the edits. They
+do not establish runtime reachability of each edited behavior.
+
 ### Source correspondence and earlier runs
 
 At bd1b10d8245d, `pnpm flight surplus-source` checks 120 programs. Omitting a controller call, changing either reentrant write cursor inserting a partial-row dispatch or inventing a pre-demand answer violates `Controller`. These are R-129 observations.
