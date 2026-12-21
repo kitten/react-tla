@@ -4,6 +4,10 @@ const refresh = 'RefreshFamilies.tla';
 const store = 'StoreAdapters.tla';
 const shared = 'SharedHelpers.tla';
 export default [
+  {file: 'StoreAdapters.tla', name: 'store-fabricates-target', property: 'ShimFallback',
+    find: "\"client\",\"native\",\"modern\"", replace: "\"client\",\"legacy\",\"modern\""},
+  {file: 'StoreAdapters.tla', name: 'store-subscribed-at-start', property: 'SubscriptionBridge',
+    find: "entered = 0 /\\ left = 0 /\\ rendered = 0", replace: "entered = 1 /\\ left = 1 /\\ rendered = 0"},
   {file: 'TypePredicates.tla', name: 'type-swaps-module-and-record', property: 'AdmissibleType',
     find: "valid' = (input \\notin Invalid)", replace: "valid' = (input \\notin (Invalid \\ {\"record\"}) \\cup {\"module\"})"},
   {file: 'TypePredicates.tla', name: 'type-early-category', property: 'ElementCategory',

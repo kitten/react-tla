@@ -29,6 +29,8 @@ Snapshot ==
        /\ entered = 1 /\ left = (IF step = 4 THEN 1 ELSE 0)
        /\ rendered = (<<2,2,3,3>>)[step]
 AdapterTurn ==
+  /\ target \in {"client","modern","native","server"} /\ wrapper \in BOOLEAN
+  /\ (step = 0 => rendered = 0 /\ entered = 0 /\ left = 0 /\ value = "")
   /\ (ENABLED Next) = (step < (IF target = "server" THEN 1 ELSE 4))
   /\ ~ENABLED (Next /\ (step' # step + 1 \/ target' # target \/ wrapper' # wrapper))
 
