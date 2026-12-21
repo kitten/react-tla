@@ -179,7 +179,7 @@ export function assertListedViolation(status, log, expected, dir) {
 }
 
 export const drained = /^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m;
-export const temporalCheck = /Checking temporal properties for the complete state space/;
+export const temporalCheck = /^Checking (?:(?:[2-9]|[1-9]\d+) branches of )?temporal properties for the complete state space/m;
 export const completed = /Model checking completed\. No error has been found/;
 export const namedViolation = (property, kinds = 'Invariant|Temporal property') =>
   new RegExp('^(?:(?![ \\t]*Error:)[^\\n]*\\n)*Error: (' + kinds + ') ' + property +
@@ -383,9 +383,15 @@ export function parseViolation(run) {
     // Everystate periodically checks a partial graph. A completed lasso
     // found there is sufficient to refute liveness even with work queued.
     const before = run.output.slice(0, run.output.indexOf(errors[0])).trimEnd();
-    const partial = /(?:^|\n)Checking temporal properties for the current state space with ([1-9]\d*) total distinct states at \([^)]+\)$/.exec(before);
+    const partial = /(?:^|\n)Checking (?:([2-9]|[1-9]\d+) branches of )?temporal properties for the current state space with ([1-9]\d*) total distinct states at \([^)]+\)$/.exec(before);
     const after = run.output.slice(run.output.lastIndexOf('\nState '), summary.index);
-    if (!partial || Number(partial[1]) > distinct ||
+    // Everystate counts the same partial graph once per temporal branch.
+    const branches = Number(partial?.[1] ?? 1);
+    const total = Number(partial?.[2]);
+    const announced = before.match(/^Implied-temporal checking--satisfiability problem has (\d+) branches\.$/m);
+    if ((announced && Number(announced[1]) !== branches) ||
+        !Number.isSafeInteger(branches) || !Number.isSafeInteger(total) ||
+        total % branches !== 0 || total / branches > distinct ||
         !/^Finished checking temporal properties in .+$/m.test(after)) return null;
   }
   const states = traceStateCount(run.output, banner, temporal, summary.index);

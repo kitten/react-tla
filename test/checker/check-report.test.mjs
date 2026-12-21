@@ -13,7 +13,7 @@ import { finishSlices, profileCuts, rows, sliceEdges } from '../../src/flight/sh
 import {
   assertListedViolation, checkBound, checkConformance, checkDemandTrace, checkedTraceOutput,
   checkReplayLog, checkVersion, everystateArgs, failureReport, headline, modelVerdict,
-  mutantVerdict, namedViolation, pool, reportProfile, stageProfile, stateCounts,
+  mutantVerdict, namedViolation, pool, reportProfile, stageProfile, stateCounts, temporalCheck,
 } from '../../src/checker/check-report.mjs';
 
 const pass = [
@@ -138,6 +138,14 @@ describe('verdicts', () => {
     const grade = output => mutantVerdict({status: 13, output}, 'Service', 'PROPERTY').pass;
     const good = lines.join('\n');
     expect(grade(good)).toBe(true);
+    const two = good.replace('Checking temporal', 'Checking 2 branches of temporal').replace('65536', '131072');
+    expect(grade(two)).toBe(true);
+    expect(grade('Implied-temporal checking--satisfiability problem has 3 branches.\n' + two)).toBe(false);
+    expect(temporalCheck.test(two.replace('current', 'complete'))).toBe(true);
+    for (const invalid of ['0 branches', '1 branches', '3 branches', '02 branches']) {
+      expect(grade(two.replace('2 branches', invalid))).toBe(false);
+    }
+    expect(grade(two.replace('131072', '200000'))).toBe(false);
     const back = 'Back to state 1: <Advance>';
     expect(grade(good.replace(lines[5], back))).toBe(true);
     for (const bad of [
