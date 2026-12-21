@@ -1,4 +1,12 @@
 export default [
+  { name: 'byte-stream-whole-rows-only', file: 'FlightByteStream.tla',
+    find: '(offset + 1)..RowEnd', replace: 'RowEnd..RowEnd', property: 'BytePrefix' },
+  { name: 'byte-stream-crosses-row', file: 'FlightByteStream.tla',
+    find: '(offset + 1)..RowEnd', replace: '(offset + 1)..N', property: 'BytePrefix' },
+  { name: 'byte-stream-omits-terminal', file: 'FlightByteStream.tla', config: 'FlightByteStream.alt.cfg',
+    find: 'offset = N /\\ terminal', replace: 'offset > N /\\ terminal', property: 'BytePrefix' },
+  { name: 'byte-stream-omits-end', file: 'FlightByteStream.tla',
+    find: "ended' = TRUE", replace: "ended' = FALSE", property: 'BytePrefix' },
   { name: 'byte-stream-exceeds-capacity', file: 'FlightByteStream.tla',
     find: 'Available == Min(request[1], Len(queued))', replace: 'Available == Len(queued)', property: 'QueueFill' },
   { name: 'byte-stream-misses-exact-minimum', file: 'FlightByteStream.tla',

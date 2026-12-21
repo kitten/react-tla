@@ -89,9 +89,35 @@ ReadChoices ==
   /\ (ENABLED (Next /\ seen' # seen)) = CanFill
   /\ (ENABLED (Next /\ result' # result)) = CanFinish
 
+\* A callback can stop at any payload byte up to the current row end.
+\* The fragment cannot cross a row end strictly between its two offsets.
+MayReceive(n) ==
+  /\ ~CanFill /\ offset < n /\ n <= Len(Payload)
+  /\ (offset + 1)..(n - 1) \cap RowEnds = {}
+
+TransportStep ==
+  /\ ending' = ending
+  /\ (offset' # offset => MayReceive(offset'))
+  /\ (terminal' # terminal => terminal = "none" /\ terminal' = ending)
+  /\ (ended' # ended =>
+       ~ended /\ terminal # "none" /\
+       UNCHANGED <<offset, cuts, queued, seen, request, terminal, result>>)
+
+TransportChoices ==
+  /\ offset \in 0..Len(Payload)
+  /\ (terminal # "none" => terminal = ending /\ offset = Len(Payload))
+  /\ (ended => terminal # "none")
+  /\ ~ENABLED (Next /\ ~TransportStep)
+  /\ \A n \in (offset + 1)..Len(Payload):
+       (ENABLED (Next /\ offset' = n)) = MayReceive(n)
+  /\ (ENABLED (Next /\ terminal' # terminal)) =
+       (terminal = "none" /\ offset = Len(Payload) /\ ~CanFill /\
+        (ending = "error" \/ request = Idle))
+  /\ (ENABLED (Next /\ ended' # ended)) = (~ended /\ terminal # "none")
+
 \* @ref LLP 0094#b5 @invariant INV-BYTEPREFIX
 BytePrefix ==
-  /\ ReadChoices
+  /\ ReadChoices /\ TransportChoices
   /\ seen = SubSeq(Payload, 1, Len(seen))
   /\ Len(seen) <= offset
   /\ (IF terminal = "error" THEN queued = <<>>

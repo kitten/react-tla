@@ -466,6 +466,11 @@ and the queue, independently of the decoder's available-byte calculation.
 Returning the entire queue past capacity formerly passed with the same
 212 and 436 distinct states. The controls also remove exact-minimum
 service, omit full-view calls or drop terminal results.
+At each offset the transport check compares the available fragment ends
+with every later byte up to and including the next row end. It rejects
+a decoder restricted to whole rows or one stepping across a row end.
+It also checks that the terminal and end remain available at the
+specified cuts. Neither availability test forces a reader to finish.
 The head-enqueue control needs two source changes, so it
 runs only in the standalone driver.
 
