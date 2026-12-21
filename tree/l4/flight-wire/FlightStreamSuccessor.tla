@@ -75,8 +75,16 @@ Spec == Init /\ [][Next]_v /\ WF_v(Next)
 \* @ref LLP 0102#b8
 Framed == received <= CardinalityAt(cursor)
 
+Dispatched == {order[i] : i \in 1..received}
+FirstReady == "A" \in Dispatched
+SecondReady == {"A", "B"} \subseteq Dispatched
+
 \* @ref LLP 0102#b8
-Writers == \A n \in {"M1", "M2"} : n \in view.ready => Graph[n] \subseteq view.ready
+Writers ==
+  /\ view.ready \cap Events = Dispatched
+  /\ ("M1" \in view.ready) = FirstReady
+  /\ ("M2" \in view.ready) = SecondReady
+  /\ \A n \in view.ready: view.value[n] = n
 
 \* Only the direct item can bypass the second model. Close stays last.
 DirectBypasses == Rank("A") < Rank("D") /\ Rank("D") < Rank("B")
@@ -84,8 +92,17 @@ Oracle ==
   IF DirectBypasses THEN <<"M1", "D", "M2", "C">>
   ELSE <<"M1", "M2", "D", "C">>
 
+\* If D arrives before A it must stay attached until both models have
+\* resolved. A later D sees the cleared tail and can bypass model two.
+Waiting == "D" \in Dispatched /\ Rank("D") < Rank("A") /\ ~SecondReady
+Emitted == (view.ready \cap {"M1", "M2", "C"}) \cup
+           (IF "D" \in Dispatched /\ ~Waiting THEN {"D"} ELSE {})
+
 \* @ref LLP 0102#b8
-Cut == received = 4 => effects = Oracle
+Cut ==
+  /\ tail = ~FirstReady
+  /\ listeners = (IF Waiting THEN <<"D">> ELSE <<>>)
+  /\ effects = SubSeq(Oracle, 1, Cardinality(Emitted))
 
 \* @ref LLP 0102#b8
 Finishes == <>(received = 4)

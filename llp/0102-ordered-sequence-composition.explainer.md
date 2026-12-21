@@ -104,6 +104,14 @@ primary, alternate and zero-cap profiles. Named controls detect early
 dispatch, ignoring a writer, retaining the old tail, losing detached
 listeners and dropping service fairness.
 
+The writer check compares each installed value to its dispatched site.
+Model one needs A. Model two needs both A and B. Swapping an installed
+value formerly preserved the 108 and 84 distinct states because the
+effect word uses the site labels. The cut check now compares the effect
+prefix, the tail after the first writer, and the listener retained when
+D arrives before A. This checks intermediate observations too, including
+loss of a listener before its expected wake.
+
 The Node fixture in `harness/flight/flight-stream-successor.mjs` captures three
 producer schedules and checks live and retained demand with write, row
 and one-byte partitions. In the A–D–B capture, the direct item overtakes
