@@ -88,6 +88,11 @@ publication, with no intermediate frame containing only the new
 J values or only the new W ticket.
 
 TLA tree/l2/composition-context/CompositionContext.tla#TicketPublication
+The pilot checks the selected topology, the appended offer and the
+captured lane and cut after their turns. Abort must release the capture
+and arming must enter mutation. These postconditions prevent a branch
+that leaves the pilot unchanged from counting as service.
+
 TLA tree/l2/composition-context/CompositionContext.tla#ArmedCanPublish
 
 <a id="b3"></a>

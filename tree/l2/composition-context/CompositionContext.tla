@@ -98,16 +98,17 @@ TicketPublication ==
 
 \* @ref LLP 0466#b2
 ArmedCanPublish ==
-  /\ (~placed => \A t \in Topologies : ENABLED (Arrange(t) /\ PilotNext))
+  /\ (~placed => \A t \in Topologies : ENABLED (Arrange(t) /\ PilotNext /\ placed' /\ ctx'[2] = (IF t = "shadow" THEN "a" ELSE "b")))
   /\ (screen.id > 0 /\ Len(submitted) < MaxOffers =>
        \A provider \in {1, 2}, v \in Versions, lane \in {"sync", "deferred"} :
-         ENABLED (Offer(provider, v, lane) /\ PilotNext))
+         ENABLED (Offer(provider, v, lane) /\ PilotNext /\ payloads' = Append(payloads, [provider |-> provider, version |-> v]) /\
+                                              Len(submitted') = Len(submitted) + 1 /\ submitted'[Len(submitted')].lane = lane))
   /\ (window = "idle" /\ work = B!NoWork =>
        \A i \in DOMAIN submitted \ receipts :
-         ENABLED (Capture({submitted[i].lane}) /\ PilotNext))
-  /\ (window = "idle" /\ work # B!NoWork => ENABLED (Abort /\ PilotNext))
+         ENABLED (Capture({submitted[i].lane}) /\ PilotNext /\ work'.cut = Len(submitted) + 1 /\ work'.lanes = {submitted[i].lane}))
+  /\ (window = "idle" /\ work # B!NoWork => ENABLED (Abort /\ PilotNext /\ work' = B!NoWork))
   /\ (window = "idle" /\ placed /\ (screen.id = 0 \/ work # B!NoWork) =>
-       ENABLED (ArmContext /\ PilotNext))
+       ENABLED (ArmContext /\ PilotNext /\ window' = "mutation"))
   /\ (window = "mutation" => ENABLED (CommitContext /\ PilotNext /\ screen' = ticket))
   /\ (window = "layout" => ENABLED (Layout /\ PilotNext /\ window' = "idle"))
 

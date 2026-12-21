@@ -6,6 +6,12 @@ const omit = (step, find, replace) => ({
 });
 
 export default [
+  ...['ArmContext'].map(action => ({
+    name: `CompositionContext stalls ${action}`,
+    file: 'CompositionContext.tla', property: 'ArmedCanPublish',
+    find: `\n${action} ==`,
+    replace: `\n${action} == UNCHANGED pilotVars\nDisabled${action} ==`,
+  })),
   omit('arm', 'ArmContext \\/ CommitContext', 'CommitContext'),
   omit('mutation', 'ArmContext \\/ CommitContext', 'ArmContext'),
   omit('layout', 'Abort \\/ Layout', 'Abort'),
