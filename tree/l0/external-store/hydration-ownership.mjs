@@ -17,10 +17,10 @@ async function observe(scenario, leak = false) {
   let client = Object.freeze({version: 0, label: scenario === 'equal' ? 'one' : 'three'});
   const container = window.document.querySelector('main');
   const trace = [{state: {scenario, phase: 'start'}}];
-  const active = new Map(), committed = new Map(), attempts = [], commits = [], recoveries = [];
+  const active = new Map(), committed = new Map(), attempts = [], commits = [], recoveries = [], notified = [];
   const log = (phase, state) => trace.push({state: {phase, ...structuredClone(state)}});
   const listeners = () => ({
-    attempts, active: [...active.keys()], committed: [...committed.keys()],
+    attempts, notified, active: [...active.keys()], committed: [...committed.keys()],
     provisional: [...active.keys()].filter(id => !committed.has(id)),
   });
   function Reader({serverSide}) {
@@ -32,8 +32,12 @@ async function observe(scenario, leak = false) {
         for (const [old, handler] of active) {
           if (old !== id && !handler && !leak) active.delete(old);
         }
-        active.set(id, notify);
-        committed.set(id, notify);
+        const deliver = () => {
+          notified.push(id);
+          notify();
+        };
+        active.set(id, deliver);
+        committed.set(id, deliver);
         log('subscribed', listeners());
         return () => {
           assert(active.delete(id));
@@ -100,10 +104,12 @@ try {
   falseReuse.find(row => row.state.phase === 'ready').state.retained = true;
   const skipped = structuredClone(traces[2]);
   skipped.find(row => row.state.phase === 'ready').state.commits = ['three'];
+  const misdirected = structuredClone(traces[1]);
+  misdirected.find(row => row.state.phase === 'updated').state.notified = [1];
   const stale = structuredClone(traces[0]);
   stale.at(-1).state.active = [1];
   checkObservations('l0/external-store/HydrationOwnership', traces, {
-    rejects: [abandoned, falseReuse, skipped, stale],
+    rejects: [abandoned, falseReuse, skipped, stale, misdirected],
     libraries: ['public/contracts', 'public/environments', 'tree/l0/hydration'].map(p => fileURLToPath(new URL(p, project))),
   });
   console.log(JSON.stringify({source, mode, traces, abandoned}));

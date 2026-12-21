@@ -2,7 +2,7 @@
 EXTENDS Naturals, Sequences
 CONSTANT Cases
 VARIABLES scenario, phase, shell, initial, first, serverVersion, localVersion,
-          retained, recovered, attempts, provisional, committed, active, commits
+          retained, recovered, attempts, provisional, committed, active, commits, notified
 H == INSTANCE HydrationContract WITH Regions <- {"r"}, MaxSteps <- 4, view <- phase, steps <- phase
 X == INSTANCE ExternalStoreContract WITH Snapshots <- {}, Subscriptions <- {}, observation <- phase
 A == INSTANCE StoreAttemptEnvironment
@@ -14,20 +14,20 @@ Init ==
   /\ shell = "" /\ initial = "" /\ first = ""
   /\ serverVersion = 0 /\ localVersion = 0
   /\ retained = FALSE /\ recovered = 0
-  /\ attempts = <<>> /\ provisional = <<>> /\ committed = <<>> /\ active = <<>> /\ commits = <<>>
+  /\ attempts = <<>> /\ provisional = <<>> /\ committed = <<>> /\ active = <<>> /\ commits = <<>> /\ notified = <<>>
 Emit ==
   /\ phase = "start" /\ phase' = "shell" /\ shell' = "one" /\ initial' = Live
   /\ UNCHANGED <<scenario, first, serverVersion, localVersion, retained, recovered,
-                 attempts, provisional, committed, active, commits>>
+                 attempts, provisional, committed, active, commits, notified>>
 Read ==
   /\ phase = "shell" /\ phase' = "read" /\ first' = FirstText
   /\ attempts' = <<1>> /\ provisional' = <<1>> /\ active' = <<1>>
-  /\ UNCHANGED <<scenario, shell, initial, serverVersion, localVersion, retained, recovered, committed, commits>>
+  /\ UNCHANGED <<scenario, shell, initial, serverVersion, localVersion, retained, recovered, committed, commits, notified>>
 Recover ==
   /\ phase = "read" /\ first # shell /\ phase' = "retry"
   /\ attempts' = <<1,2>> /\ provisional' = <<1,2>> /\ active' = <<1,2>>
   /\ UNCHANGED <<scenario, shell, initial, first, serverVersion, localVersion,
-                 retained, recovered, committed, commits>>
+                 retained, recovered, committed, commits, notified>>
 Subscribe ==
   /\ (phase = "retry" \/ (phase = "read" /\ first = shell))
   /\ phase' = "subscribed"
@@ -35,13 +35,14 @@ Subscribe ==
   /\ recovered' = IF retained' THEN 0 ELSE 1
   /\ provisional' = <<>> /\ committed' = <<Len(attempts)>> /\ active' = committed'
   /\ commits' = <<first>>
-  /\ UNCHANGED <<scenario, shell, initial, first, serverVersion, localVersion, attempts>>
+  /\ UNCHANGED <<scenario, shell, initial, first, serverVersion, localVersion, attempts, notified>>
 Refresh ==
   /\ phase = "subscribed" /\ phase' = "ready"
   /\ commits' = IF first = initial THEN commits ELSE Append(commits, initial)
   /\ UNCHANGED <<scenario, shell, initial, first, serverVersion, localVersion, retained, recovered,
-                 attempts, provisional, committed, active>>
+                 attempts, provisional, committed, active, notified>>
 Dispatch ==
+  /\ notified' = committed
   /\ phase = "ready" /\ phase' = "updated" /\ commits' = Append(commits, "later")
   /\ UNCHANGED <<scenario, shell, initial, first, serverVersion, localVersion, retained, recovered,
                  attempts, provisional, committed, active>>
@@ -49,7 +50,7 @@ Unmount ==
   /\ phase = "updated" /\ phase' = "removed"
   /\ committed' = <<>> /\ active' = <<>>
   /\ UNCHANGED <<scenario, shell, initial, first, serverVersion, localVersion,
-                 retained, recovered, attempts, provisional, commits>>
+                 retained, recovered, attempts, provisional, commits, notified>>
 Next == Emit \/ Read \/ Recover \/ Subscribe \/ Refresh \/ Dispatch \/ Unmount
 
 \* @ref LLP 0447#b3
@@ -83,6 +84,14 @@ MarkupAgreement ==
 \* @ref LLP 0447#b3
 OwnedListener ==
   /\ A!Listeners(committed, provisional, active)
+  /\ attempts = CASE phase \in {"start","shell"} -> <<>>
+                 [] phase = "read" \/ scenario # "split" -> <<1>>
+                 [] OTHER -> <<1,2>>
+  /\ provisional = (IF phase \in {"read","retry"} THEN attempts ELSE <<>>)
+  /\ (phase \in {"start","shell","read","retry","removed"} => committed = <<>>)
+  /\ active = committed \o provisional
+  /\ notified = (IF phase \in {"updated","removed"} THEN <<IF scenario = "split" THEN 2 ELSE 1>>
+                  ELSE <<>>)
   /\ (phase \in {"subscribed","ready","updated"} =>
         /\ committed = <<IF scenario = "split" THEN 2 ELSE 1>>
         /\ A!Drain(<<>>, provisional, committed, active))

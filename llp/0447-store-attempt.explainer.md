@@ -166,11 +166,16 @@ CALLER-CONTRACT-BREACH of the fixture's disposal premise in the planted
 adapter. Its recovered client has two registrations and retains one
 after unmount. The control has one then zero. Both render the later
 update. The one-region model reaches 22 and 15 distinct states and
-rejects nine mutants, including falsely retaining a node on counter equality.
+rejects twelve mutants, including falsely retaining a node on counter equality.
 The version fields record the initial readings. Dispatch updates the live
 store without changing those readings. The model checks both initial
 labels and the complete commit history through removal. A different
 client label or overwriting the hydration word with just the later
 publication used to leave all 22 states and pass.
-Both builds in both modes reject the runtime leak and altered reuse,
-refresh and unmount observations.
+The registry follows the ordered attempt IDs from their first provisional
+appearance to the claim at subscribe. Each listener records its own ID
+on invocation. The recovered reader must report only ID 2, even when a
+wrong callback would produce the same text. The retained cases report
+only ID 1. Unmount preserves the notification log while clearing the
+registry. Both builds in both modes reject the runtime leak and altered
+reuse, refresh, notification and unmount observations.

@@ -17,6 +17,8 @@ for (const source of ['main', 'release']) {
       expect(traces[1].find(r => r.state.phase === 'ready').state).toMatchObject({
         recovered: 1, retained: false, active: [2], provisional: [],
       });
+      expect(traces[1].find(r => r.state.phase === 'updated').state.notified).toEqual([2]);
+      expect(traces.map(t => t.at(-1).state.notified)).toEqual([[1], [2], [1]]);
       expect(traces[2].find(r => r.state.phase === 'ready').state.commits).toEqual(['one', 'three']);
       expect(abandoned.at(-1).state).toMatchObject({active: [1], committed: []});
     }, 20000);
