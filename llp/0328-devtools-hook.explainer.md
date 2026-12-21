@@ -20,7 +20,8 @@ that count as its ID. It preserves all earlier attachments and adds
 the new ID to the attached set exactly when the supplied attachment
 outcome is successful. A failed attachment sets the unsupported flag,
 which later successful injections preserve. Other inputs preserve all
-three fields.
+three fields. While both budgets permit registration, the driver must
+accept both attachment outcomes for the next renderer ID.
 
 TLA tree/addons/devtools/DevToolsHook.tla#Registration
 
@@ -31,7 +32,8 @@ the supplied mount bit. It preserves every other indexed pair. All
 other inputs preserve membership. The rule applies to both attached
 and unattached renderers. The pinned hook derives the bit from the
 committed root. It clears membership when the current memoized state
-or its element is nullish.
+or its element is nullish. With budget remaining, each registered ID
+can receive both mount bits for every configured root token.
 
 TLA tree/addons/devtools/DevToolsHook.tla#Membership
 
@@ -42,6 +44,8 @@ received ID yields one dispatch record with that ID, the received kind
 and payload token, and the resulting root membership for that renderer.
 All other cases yield `NoDispatch`. The model records membership after
 applying the operation, including removal on a deletion commit.
+With budget remaining, both unmount and post-commit are available
+for each registered ID and token, including unattached renderers.
 
 TLA tree/addons/devtools/DevToolsHook.tla#Routing
 
