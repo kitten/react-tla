@@ -465,6 +465,9 @@ A second summary can otherwise
 make an incomplete Flight replay appear to have consumed a whole word.
 
 A native initial invariant failure shows the offending bindings directly.
+Only a standalone summary or a checker progress record supplies state
+counts for timings. An initial binding can itself contain text such as
+`"22 states generated, 16 distinct states found"` without a graph summary.
 The WebAssembly bridge prints those bindings in a single numbered frame
 and reports the initial queue, with every distinct state still waiting.
 The failing initial state can follow earlier initial states that passed.

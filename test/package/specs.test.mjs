@@ -9,7 +9,7 @@ import { delimiter, dirname, join, relative } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { reachedTraceAcceptance } from '../../kit/host-replay.mjs';
-import { modelVerdict, mutantVerdict, parseViolation } from '../../src/checker/check-report.mjs';
+import { modelVerdict, mutantVerdict, parseViolation, stateCounts } from '../../src/checker/check-report.mjs';
 import { checkerCommand, checkModule, checkModuleAsync } from '../../src/checker/checker.mjs';
 import { headRevision, writeRevisionStamp } from '../../scripts/package/pack-stamp.mjs';
 import { engine, everystatePackage, filesUnder, legacyPackage, moduleImports, moduleIndex, moduleLibraries, read } from '../../src/checker/specs.mjs';
@@ -370,6 +370,7 @@ test.each(['default', 'wasm'])('grades initial, stuttering and cyclic counterexa
   vi.stubEnv('TLA_CHECKER', backend === 'wasm' ? '"' + driver + '"' : undefined);
   module('Probe.tla', String.raw`VARIABLES cursor, x
 Init == cursor = 0 /\ x = FALSE
+TextInit == cursor = 1 /\ x = "22 states generated, 16 distinct states found"
 Both == cursor = 0 /\ x \in {FALSE, TRUE}
 Step == x' = ~x /\ UNCHANGED cursor
 Idle == UNCHANGED <<cursor, x>>
@@ -389,6 +390,9 @@ Stay == <>[]x \/ <>[]~x`);
   }
   const initial = check('Init', 'Step', 'INVARIANT NeverAccepted');
   expect(reachedTraceAcceptance(initial, { rows: 0 }), initial.output).toBe(true);
+  const text = check('TextInit', 'Idle', 'INVARIANT TypeOK');
+  expect(parseViolation(text)).toMatchObject({ property: 'TypeOK', states: 1 });
+  expect(stateCounts(text.output)).toEqual(text.output.includes('(WebAssembly,') ? { generated: 1, distinct: 1 } : {});
   const second = check('Both', 'Step', 'INVARIANT Second');
   const safety = check('Init', 'Step', 'INVARIANT Second');
   const stutter = check('Init', 'Idle', 'PROPERTY Live');

@@ -312,6 +312,9 @@ test('a rewrite cannot substitute a post-step snapshot or omit the service premi
 describe('output', () => {
   test('state counts come from the last counts line', () => {
     expect(stateCounts(pass)).toEqual({ generated: 1151088, distinct: 534408 });
+    expect(stateCounts(pass.split('\n')[0])).toEqual({ generated: 1151088, distinct: 534408 });
+    expect(stateCounts(pass + '\nvalue = "9 states generated, 4 distinct states found"'))
+      .toEqual({ generated: 1151088, distinct: 534408 });
     expect(stateCounts('Progress(3): 1,234 states generated, 56 distinct states found')).toEqual({ generated: 1234, distinct: 56 });
     expect(stateCounts('Parse error')).toEqual({});
   });

@@ -253,7 +253,7 @@ const number = (text) => Number(text.replaceAll(',', ''));
 
 // The final counts line, or the last progress line on an early violation.
 export function stateCounts(output) {
-  const match = lastMatch(output, /([\d,]+) states generated, ([\d,]+) distinct states found/g);
+  const match = lastMatch(output, /^(?:Progress\(\d+\)(?: at [^\r\n]+)?: )?([\d,]+) states generated, ([\d,]+) distinct states found/gm);
   return match ? { generated: number(match[1]), distinct: number(match[2]) } : {};
 }
 
