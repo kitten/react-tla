@@ -23,6 +23,23 @@ for (const mode of ['development','production']) {
   for (const source of ['main','release']) {
     const observed = source === 'main' ? continued : await observeFizz({source,mode},resume);
     if (source === 'release') await verifyFizz(source,resume,observed);
+    for (const id of [resume, 'reverse-release']) {
+      const run = id === resume ? observed : await observeFizz({source,mode},id);
+      const observation = structuredClone(run.observation);
+      const shell = observation.find(([kind]) => kind === 'bytes');
+      const output = observation.find(([kind,bytes]) => kind === 'bytes' && bytes.startsWith('<div'));
+      const [payload] = output[1].match(/^.*?<\/div>/);
+      output[1] = output[1].slice(payload.length);
+      shell[1] += payload;
+      await assert.rejects(verifyFizz(source,id,{...run,observation}),/before region availability/);
+    }
+    const saved = structuredClone(observed.observation);
+    saved.splice(saved.findIndex(([kind]) => kind === 'continue'),0,['bytes','<script>$RB=[]</script>']);
+    assert.throws(() => projectFizz(resume,saved),/between prelude end and continuation/);
+    const synthetic = [['all-ready'],['opening'],['end',null]];
+    assert.throws(() => projectFizz('inline',synthetic),/observed bytes or prelude end/);
+    const failed = [['abort'],['error','fixture stop'],['bytes','<script>$RB=[]</script>'],['failure','fixture stop']];
+    assert.throws(() => projectFizz('abort-opening',failed),/before the opening/);
     const publication = '$RC("B:0","S:0")';
     const prepend = statement => {
       let insertions = 0;

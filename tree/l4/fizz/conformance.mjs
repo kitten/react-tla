@@ -29,6 +29,9 @@ export function projectFizz(id, observation) {
   const addresses = new Map();
   const usedPayloads = new Set();
   const outstanding = new Set();
+  const available = new Set(fixture.ready);
+  let opened = false;
+  let saved = false;
   let pendingPayload;
   let ended = false;
   const offer = (kind, regions = []) => word.push({kind,regions});
@@ -38,6 +41,7 @@ export function projectFizz(id, observation) {
       const m = opening.exec(bytes) ?? payload.exec(bytes) ?? script.exec(bytes);
       assert.ok(m, 'Unrecognized output or incomplete logical chunk');
       if (m[0].startsWith('<main')) {
+        opened = true;
         let children = m[1];
         const regions = [];
         const open = [];
@@ -60,9 +64,11 @@ export function projectFizz(id, observation) {
       } else if (m[0].startsWith('<div')) {
         assert.ok(!pendingPayload && !usedPayloads.has(m[1]), 'Overwritten or repeated content address');
         assert.ok(addresses.size, 'Content bytes arrived before the opening');
+        assert.ok(available.has(m[2]), 'Content bytes arrived before region availability');
         usedPayloads.add(m[1]);
         pendingPayload = {address:m[1], region:m[2]};
       } else {
+        assert.ok(opened, 'Script arrived before the opening');
         for (const {address,content} of instructions(m[1],'fixture-error')) {
           assert.ok(addresses.has(address), 'Instruction names an unannounced boundary address');
           const region = addresses.get(address);
@@ -83,17 +89,24 @@ export function projectFizz(id, observation) {
     const [kind,arg] = observation[i];
     assert.ok(!ended, 'Observation after stream termination');
     if (kind === 'bytes') {
+      assert.ok(!saved, 'Output between prelude end and continuation');
       let bytes = arg;
       while (observation[i+1]?.[0] === 'bytes') bytes += observation[++i][1];
       body(bytes);
     } else if (kind === 'prelude-end') {
       assert.equal(arg,true,'Prelude returned no continuation');
+      saved = true;
       offer('saved',[...outstanding]);
     } else if (kind === 'error' || kind === 'all-ready') {
       milestones.push(kind);
       if (kind === 'error') assert.equal(arg,'fixture stop');
     } else {
-      offer(kind, ['available','continue'].includes(kind) ? [arg] : []);
+      assert.ok(['available','continue','opening-ready','pause','abort','failure','end'].includes(kind),
+        'Stream output must come from observed bytes or prelude end');
+      if (kind === 'continue') saved = false;
+      const ready = kind === 'available' || kind === 'continue';
+      if (ready) available.add(arg);
+      offer(kind, ready ? [arg] : []);
       if (kind === 'failure') assert.equal(arg,'fixture stop');
       if (kind === 'failure' || kind === 'end') ended = true;
     }

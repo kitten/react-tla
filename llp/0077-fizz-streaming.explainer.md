@@ -101,7 +101,10 @@ with missing output is not a passing trace. The fixture decoder checks
 every observed publication and handoff in wire order, including multiple
 instructions in one script. Each must satisfy the address and
 one-disposition rules. The decoder also requires each complete script to be
-valid JavaScript without executing it. A valid final instruction cannot hide
+valid JavaScript without executing it. Check availability when the hidden
+payload arrives, even when the publishing call comes later. Only the
+prelude end with a continuation can supply the saved event. No bytes,
+including helper scripts, can arrive between that end and continuation. A valid final instruction cannot hide
 an invalid earlier instruction or a malformed helper definition.
 
 TLA tree/l4/fizz/TraceFizzStream.tla#NeverAccepted
@@ -183,7 +186,7 @@ and abort each spend one external event. Saving work, ending and failing
 spend neither. The caller configuration uses empty explorer regions and
 zero budgets and supplies different regions through its own initial state.
 
-renderer's host contracts and LLP 0076's L0 and L3 hydration surfaces
+The renderer's host contracts and LLP 0076's L0 and L3 hydration surfaces
 remain assumptions for any later client. This leaf assumes no particular
 client traversal, recovery or settlement and does not substitute for any
 of those contracts.
