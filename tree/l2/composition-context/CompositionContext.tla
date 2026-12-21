@@ -98,7 +98,18 @@ TicketPublication ==
 
 \* @ref LLP 0466#b2
 ArmedCanPublish ==
-  window = "mutation" => ENABLED CommitContext
+  /\ (~placed => \A t \in Topologies : ENABLED (Arrange(t) /\ PilotNext))
+  /\ (screen.id > 0 /\ Len(submitted) < MaxOffers =>
+       \A provider \in {1, 2}, v \in Versions, lane \in {"sync", "deferred"} :
+         ENABLED (Offer(provider, v, lane) /\ PilotNext))
+  /\ (window = "idle" /\ work = B!NoWork =>
+       \A i \in DOMAIN submitted \ receipts :
+         ENABLED (Capture({submitted[i].lane}) /\ PilotNext))
+  /\ (window = "idle" /\ work # B!NoWork => ENABLED (Abort /\ PilotNext))
+  /\ (window = "idle" /\ placed /\ (screen.id = 0 \/ work # B!NoWork) =>
+       ENABLED (ArmContext /\ PilotNext))
+  /\ (window = "mutation" => ENABLED (CommitContext /\ PilotNext /\ screen' = ticket))
+  /\ (window = "layout" => ENABLED (Layout /\ PilotNext /\ window' = "idle"))
 
 \* @ref LLP 0466#b3
 RootProtocol ==

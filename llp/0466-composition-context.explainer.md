@@ -192,7 +192,12 @@ agreement with the other observers at the publication.
   ticket mutation. The armed mutation and layout service conditions
   apply after arm. An aborted attempt has no eventual commit obligation.
 
-`ArmedCanPublish` is a reachability invariant about enabledness.
+`ArmedCanPublish` checks that `PilotNext` can take the same step as
+each required action. It covers every topology and bounded offer,
+capture of each outstanding lane, abort before arm, arm, mutation
+and layout. Requiring only an enabled `CommitContext` would let the
+pilot omit mutation entirely. That change leaves five states in the
+primary profile and still permits the local action.
 Appending offers leaves an armed mutation enabled, and that action
 changes the screen. Layout is continuously enabled once mutation
 enters the layout window and pending offers preserve that window.
@@ -237,8 +242,8 @@ Consequently a profile with N offers has at most N+1 publications
 including mount. Aborts and extra attempts before arm do not consume
 this budget. Both profiles have exactly four G readers and two R
 context slots. Deadlock checking is off for finite schedules that
-can finish with no enabled step. ArmedCanPublish checks enabledness
-specifically inside the mutation window.
+can finish with no enabled step. The guard checks stop requiring new
+offers once the configured journal is full.
 
 | Profile | Offer tokens, plus initial 0 | Offers | Maximum publications |
 |---|---|---|---|

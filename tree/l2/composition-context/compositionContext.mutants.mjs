@@ -1,7 +1,16 @@
 const file = 'CompositionContext.tla';
 const alternate = 'CompositionContext.alt.cfg';
 
+const omit = (step, find, replace) => ({
+  file, name: 'omit ' + step + ' from the context pilot', find, replace, property: 'ArmedCanPublish',
+});
+
 export default [
+  omit('arm', 'ArmContext \\/ CommitContext', 'CommitContext'),
+  omit('mutation', 'ArmContext \\/ CommitContext', 'ArmContext'),
+  omit('layout', 'Abort \\/ Layout', 'Abort'),
+  omit('the second provider', 'p \\in {1, 2}', 'p \\in {1}'),
+  omit('deferred capture', 'l \\in {"sync", "deferred"} : Capture({l})', 'l \\in {"sync"} : Capture({l})'),
   {
     file, config: alternate, name: 'a late offer disarms the captured ticket', property: 'TicketPublication',
     find: ': Offer(p, v, l)',
