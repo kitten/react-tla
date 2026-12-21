@@ -1,6 +1,12 @@
 const file = 'EffectEvent.tla';
 const caller = 'EffectEventCaller.tla';
 export default [
+  {name: 'EffectEvent-allow-render-call-without-proposal', file, property: 'Invocation',
+    find: '~inRender \\/ (window = "idle" /\\ proposed # 0)',
+    replace: '~inRender \\/ window = "idle"'},
+  {name: 'EffectEvent-read-proposed-implementation-before-publication', file, property: 'Invocation',
+    find: 'ELSE installed\n  /\\ renderCall\' = inRender /\\ seen\' = installed',
+    replace: 'ELSE (IF proposed = 1 THEN proposed ELSE installed)\n  /\\ renderCall\' = inRender /\\ seen\' = (IF proposed = 1 THEN proposed ELSE installed)'},
   {name: 'effect-event-publishes-during-prepare', file, property: 'InstalledAtPublication',
     find: 'UNCHANGED <<installed, wrapper, result, seen, renderCall, cycleVars>>',
     replace: 'installed\' = value /\\ UNCHANGED <<wrapper, result, seen, renderCall, cycleVars>>'},

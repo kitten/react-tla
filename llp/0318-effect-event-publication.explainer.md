@@ -33,8 +33,11 @@ TLA tree/l1/effect-event/EffectEvent.tla#PublicationEnabled
 
 `Invoke(TRUE)` requires a proposal in the idle commit window and records
 the rejection sentinel 0. `Invoke(FALSE)` records the installed body.
-`Invocation` compares the last result with the body sampled by that call
-or with the sentinel for render. The replay checks the diagnostic on
+`Invocation` checks when a render call is enabled. It also requires
+an ordinary call to return and record the implementation installed
+before the call. The last result must agree with the sampled body
+or the render rejection sentinel.
+The replay checks the diagnostic on
 every recorded render-time call, including retries, and normalizes
 development text and production error 440.
 
@@ -103,7 +106,7 @@ react-tla check --only EffectEvent --only EffectEvent.alt --only EffectEventCall
 NODE_ENV=development node kit/replay/core-api.mjs effect-event main development mutation
 ```
 
-The selectors include six model mutants for early or stale installation,
+The selectors include publication refusals and mutants for early or stale installation,
 render invocation, wrapper reuse and caller faults. With the
 [pinned build](0485-reading-evidence.guide.md#build-provenance), repeat the replay for
 `main` and `release`, `development` and `production` (setting

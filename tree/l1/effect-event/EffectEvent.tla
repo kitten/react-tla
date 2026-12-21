@@ -63,7 +63,9 @@ InstalledAtPublication ==
 
 \* @ref LLP 0318#b2
 Invocation ==
-  seen # 0 => result = (IF renderCall THEN 0 ELSE seen)
+  /\ (seen # 0 => result = (IF renderCall THEN 0 ELSE seen))
+  /\ (ENABLED Invoke(TRUE)) = (window = "idle" /\ proposed # 0)
+  /\ ENABLED (Invoke(FALSE) /\ result' = installed /\ seen' = installed)
 
 \* @ref LLP 0318#b3
 WrapperPublication ==
