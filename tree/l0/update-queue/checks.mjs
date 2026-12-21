@@ -10,6 +10,7 @@ import {
 
 const assets = new URL('./', import.meta.url);
 const SYNC_LANE = 2;
+const DEFAULT_LANE = 32;
 const TRANSITION_LANES = 0x3fff00;
 
 function checkRenderMask(mask) {
@@ -101,9 +102,19 @@ function project(trace, greyBox, development) {
       commitLanes = data.lanes;
     }
     if (event === 'react:profile' && data.marker === 'commit-started') observations.profilerCommits++;
-    if (event === 'react:render-start') renderLanes = data.lanes;
+    if (event === 'react:render-start') {
+      if (!mounted && (!initialRun || renderLanes !== undefined || initialPublication || data.lanes !== DEFAULT_LANE)) {
+        throw new Error('Invalid queue mount render');
+      }
+      renderLanes = data.lanes;
+    }
 
     if (!mounted) {
+      if (event === 'react:queue-render') throw new Error('Unexpected queue update during mount');
+      if (event === 'react:root' &&
+          (data.pendingLanes !== 0 || data.suspendedLanes !== 0 || data.pingedLanes !== 0)) {
+        throw new Error('Unfinished queue mount');
+      }
       if (event === 'host:queue-publication' && !initialPublication && data.value === '') {
         if (greyBox && commitLanes === undefined) throw new Error('Missing mount commit before publication');
         initialPublication = true;

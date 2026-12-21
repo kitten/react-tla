@@ -163,8 +163,10 @@ after reading queued requests. A later deferred
 request can stay excluded when an earlier deferred class publishes.
 DevTools reports root lane sets after commit and the development build
 emits scheduling-profiler markers. The fixed main fixtures record queue
-renders, commits, DevTools roots and profiler commits. The mount commit
-has no queue render. Count discarded renders separately and include
+renders, commits, DevTools roots and profiler commits. The driver drains
+the initial container update before submitting work. On main this mount
+runs once on DefaultLane (32), without a queue update render, and leaves
+no pending, suspended or pinged lanes. Count discarded renders separately and include
 commits without publications. From mount onward each commit matches its
 render lanes. In development a commit-started profiler marker with those
 lanes immediately precedes the commit. Its DevTools root observation

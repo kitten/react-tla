@@ -154,6 +154,30 @@ test.each(['main', 'release'])('%s validates mount before projecting the queue t
   }
 });
 
+for (const mode of ['development', 'production']) for (const hostMode of ['mutation', 'persistence']) {
+  test(`queue mount is an isolated default-lane render in ${mode} ${hostMode}`, async () => {
+    const variant = { source: 'main', mode, hostMode };
+    const [{ events }] = await Array.fromAsync(replay(variant, [{ sequence: ['urgent'], position: null }], 1));
+    const check = makeTraceChecker();
+    expect((await check(events, variant)).accepted).toBe(true);
+    const start = events.findIndex(e => e.event === 'react:render-start');
+    const root = events.findIndex(e => e.event === 'react:root');
+    const hook = events.find(e => e.event === 'react:queue-render');
+    for (const [wrong, reason] of [
+      [events.toSpliced(start + 1, 0, hook), /update during mount/],
+      [events.toSpliced(start, 0, events[start]), /mount render/],
+      [events.with(root, { ...events[root], pendingLanes: 2 }), /Unfinished queue mount/],
+      ...[2, 32 + 2 ** 32].map(lanes => [events.map((e, i) =>
+        i < root && (['react:render-start', 'react:commit'].includes(e.event) || e.marker === 'commit-started')
+          ? { ...e, lanes } : e), /mount render/]),
+    ]) {
+      const bad = wrong.map((event, seq) => ({ ...event, seq }));
+      expect(() => checkQueue(bad, variant)).toThrow(reason);
+      expect(await check(bad, variant)).toMatchObject({ accepted: false, finding: expect.stringMatching(reason) });
+    }
+  });
+}
+
 test('cached release normalization cannot erase a yield while idle', async () => {
   const variant = { source: 'release', mode: 'production', hostMode: 'mutation' };
   const [{ events }] = await Array.fromAsync(replay(variant, [{ sequence: ['urgent'], position: null }], 1));
