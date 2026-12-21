@@ -41,6 +41,25 @@ function overlap(premises, assertion) {
       else fields.set(key, child);
     }
   }
+  const constructors = [];
+  // Equal children also imply equal explicit constructors. Keep their
+  // declared fields separate from projections added later by unification.
+  // Iteration handles nested aliases, including cyclic state updates.
+  function closeConstructors() {
+    let changed;
+    do {
+      changed = false;
+      const seen = new Map();
+      for (const { value, kind, parts } of constructors) {
+        const key = JSON.stringify([kind, parts.map(([k, v]) => [k, root(v).id])]);
+        if (!seen.has(key)) seen.set(key, value);
+        else if (root(value) !== root(seen.get(key))) {
+          unify(value, seen.get(key));
+          changed = true;
+        }
+      }
+    } while (changed);
+  }
   const matches = [];
   const equalities = [];
   function visit(node, env = new Map()) {
@@ -93,14 +112,20 @@ function overlap(premises, assertion) {
       for (const child of Object.values(node))
         if (child && typeof child === 'object') visit(child, env);
     }
+    if (node.kind === 'Record' || node.kind === 'Tuple') {
+      const parts = [...value.fields].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+      constructors.push({ value, kind: node.kind, parts });
+    }
     return value;
   }
   visit(assertion);
+  closeConstructors();
   const claims = equalities.splice(0);
   for (const { node, path } of premises) {
     visit(node);
     const before = claims.map(([a, b]) => root(a) === root(b));
     for (const [a, b] of equalities.splice(0)) unify(a, b);
+    closeConstructors();
     if (claims.some(([a, b], i) => !before[i] && root(a) === root(b))) matches.push(path);
   }
   return matches;

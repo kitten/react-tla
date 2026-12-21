@@ -186,7 +186,10 @@ witnesses exist. The check follows equality through nested record and
 tuple fields, caller assignments, literal projections and local `LET`
 aliases. A literal index may come from a local name or operator parameter.
 Comparing two records that contain the pending sets still
-assumes that their corresponding fields agree.
+assumes that their corresponding fields agree. In the other direction,
+assuming equality for every field of two explicit records or tuples of
+the same shape also assumes equality of the whole values, including
+through caller assignments. Matching only some fields is insufficient.
 
 This is a conservative syntactic check. It can flag equalities in
 alternatives or at different times. It cannot decide arbitrary TLA+

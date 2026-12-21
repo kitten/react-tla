@@ -117,6 +117,41 @@ test('an aliased projection can occur in a claim or in an unrelated premise', as
   });
 });
 
+test.each([
+  '<<A_pending>> = <<B_pending>>',
+  'LET Pack(x) == [a |-> <<x>>, b |-> done] IN Pack(A_pending) = [b |-> done, a |-> <<B_pending>>]',
+  'left = right',
+])('a filter can assume a whole constructor equality (%s)', async claim => {
+  const x = paired();
+  x.state.left = '<<A_pending>>';
+  x.state.right = '<<B_pending>>';
+  x.steps.Pair.set.left = "<<A_pending'>>";
+  x.steps.Pair.set.right = "<<B_pending'>>";
+  x.invariants.Agree = claim;
+  x.steps.Pair.where = "A_pending' = B_pending'";
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  delete x.steps.Pair.where;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Agree' },
+  });
+});
+
+test('a filter on one field does not assume equality of the other fields', async () => {
+  const x = paired();
+  x.invariants.Agree = '<<A_pending, A_selected>> = <<B_pending, B_selected>>';
+  x.steps.Pair.where = "A_pending' = B_pending'";
+  x.steps.Pair.advance = { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' };
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: true,
+    claims: [{ assumedBy: [] }],
+  });
+});
+
 test('a shared identity remains a premise, a separate binding must survive unconstrained outcomes', async () => {
   const x = paired();
   x.invariants = { BothAccepted: 'done => A_pending # {} /\\ B_pending # {}' };
