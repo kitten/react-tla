@@ -59,14 +59,12 @@ publishes the instance state and services its callback.
 
 TLA tree/l1/class-lifecycle/ClassLifecycle.tla#EffectOrder
 
-`EffectOrder` compares event positions where both events occur,
-forbids early publish and callback events, and requires one callback
-after layout for an active command owing one. When one snapshot and
-one didUpdate occur, it compares the latter's data with the recorded
-snapshot followed by the host. The snapshot's old props, state and
-host content comes from `Seal` and the replay assertions. For
-example, replacing the snapshot contents everywhere with a constant
-still passed the lifecycle explorer and fixed caller.
+At each active phase, `EffectOrder` checks which events are due and
+requires exactly one of each. At seal it compares the snapshot with
+the prior props and state and the still-visible host. After layout
+it checks the callback payload against the published instance and
+the didUpdate payload against the snapshot followed by the new host.
+Event ordering is checked separately from occurrence.
 
 ### B4: Publish the visible result through the shared commit contracts
 
@@ -117,12 +115,10 @@ inside those legacy methods.
 
 TLA tree/l1/class-lifecycle/ClassLifecycle.tla#LegacyCallbacks
 
-The predicate requires a legacy mount event and forbids all three
-legacy events when derived or modern mode is selected. The
-legacy props command produces willReceiveProps and willUpdate in order,
-and the replay checks both occur. Deleting both update hooks from
-the model still passed the primary invariants, whose ordering
-clauses allow missing events. React's suppression also applies to a
+For a legacy class without derivation, `LegacyCallbacks` requires one
+willMount on mount, one willReceiveProps on a props command and one
+willUpdate on a rendered update. It excludes these events otherwise.
+React's suppression also applies to a
 class with getSnapshotBeforeUpdate and without derivation. The
 modeled suppression fixture enables both.
 

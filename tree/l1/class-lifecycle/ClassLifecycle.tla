@@ -167,14 +167,30 @@ RenderDecision ==
          work.cmd.payload.kind # "force" /\ ~work.cmd.context =>
          (Count("render") = 0 <=> previous.props = work.next.props /\ previous.state = work.next.state))
 
+Occurs(kind, due) == Count(kind) = (IF due THEN 1 ELSE 0)
+MountedNow == ~previous.mount /\ work.next.mount
+UpdatedNow == previous.mount /\ work.next.mount /\ work.render
+RemovedNow == previous.mount /\ ~work.next.mount
+AfterLayout == stage \in {"idle", "done"}
+OldHooks == work.cmd.legacy /\ ~work.cmd.derived
+
 \* @ref LLP 0312#b3 @invariant INV-EFFECTS
 EffectOrder ==
   /\ Before("render", "snapshot") /\ Before("snapshot", "publish")
   /\ Before("will-unmount", "publish") /\ Before("publish", "did-mount")
   /\ Before("publish", "did-update") /\ Before("did-mount", "callback")
   /\ Before("did-update", "callback")
-  /\ (stage \in {"rendered", "sealed"} => Count("callback") = 0 /\ Count("publish") = 0)
-  /\ (stage \in {"idle", "done"} /\ Active /\ work.cmd.callback => Count("callback") = 1)
+  /\ (Active =>
+       /\ Occurs("constructor", MountedNow)
+       /\ Occurs("snapshot", stage # "rendered" /\ UpdatedNow /\ ~OldHooks)
+       /\ Occurs("will-unmount", Committed /\ RemovedNow)
+       /\ Occurs("publish", Committed /\ (work.render \/ RemovedNow))
+       /\ Occurs("did-mount", AfterLayout /\ MountedNow)
+       /\ Occurs("did-update", AfterLayout /\ UpdatedNow)
+       /\ Occurs("callback", AfterLayout /\ work.cmd.callback))
+  /\ (stage = "sealed" /\ UpdatedNow /\ ~OldHooks =>
+       trace[Where("snapshot")].data = <<previous.props, previous.state["x"], previous.state["y"]>> \o host)
+  /\ (Count("callback") = 1 => trace[Where("callback")].data = View(instance.state))
   /\ (Count("snapshot") = 1 /\ Count("did-update") = 1 =>
        trace[Where("did-update")].data = trace[Where("snapshot")].data \o host)
 
@@ -201,8 +217,8 @@ FollowUp ==
 LegacyCallbacks ==
   /\ Before("will-mount", "render") /\ Before("will-receive", "will-update")
   /\ Before("will-update", "render")
-  /\ (Active /\ (work.cmd.derived \/ ~work.cmd.legacy) =>
-       Count("will-mount") + Count("will-receive") + Count("will-update") = 0)
-  /\ (Active /\ work.cmd.legacy /\ ~work.cmd.derived /\ work.cmd.op = "mount" =>
-       Count("will-mount") = 1)
+  /\ (Active =>
+       /\ Occurs("will-mount", OldHooks /\ MountedNow)
+       /\ Occurs("will-receive", OldHooks /\ work.cmd.op = "props")
+       /\ Occurs("will-update", OldHooks /\ UpdatedNow))
 ====
