@@ -175,6 +175,12 @@ Reach == x
     expect(unchecked.status).toBe(0);
     expect(grade({pristine: unchecked}).expected).toContain('pristine checked config');
     expect(grade({pristine: unchecked, pristineConfig: 'INVARIANT Safe'}).pass).toBe(false);
+    for (const separator of ['\r', '\u2028', '\u2029']) {
+      const hidden = run('comment-' + separator.codePointAt(0), 'x',
+        'INVARIANT Other \\* disabled' + separator + 'INVARIANT Safe');
+      expect(hidden.status, hidden.output).toBe(0);
+      expect(grade({pristine: hidden}).expected).toContain('pristine checked config');
+    }
     expect(grade({alternates: [unchecked]}).expected).toContain('alternates[0] checked config');
     expect(multi.status).toBe(12);
     const copied = {...multi, config: 'INVARIANTS Safe Other'};

@@ -9,7 +9,7 @@ const directives = /^(?:INIT|NEXT|SPECIFICATION|CONSTANTS?|CONSTRAINTS?|ACTION_C
 // everystate accepts several directives per line and nested block comments.
 // Preserve strings verbatim when removing comments and property selections.
 function configLines(text) {
-  const token = /"(?:[^"\\]|\\.)*"|\\\*.*|\(\*/g;
+  const token = /"(?:[^"\\]|\\.)*"|\\\*[^\n]*|\(\*/g;
   const block = /\(\*|\*\)/g;
   let depth = 0;
   return text.split('\n').map(line => {

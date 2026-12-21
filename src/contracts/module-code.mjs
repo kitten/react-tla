@@ -1,7 +1,7 @@
 export function moduleCode(source) {
   const lines = source.split(/\r?\n/);
   const code = [];
-  const token = /\\\*.*|"|\(\*/g;
+  const token = /\\\*[^\n]*|"|\(\*/g;
   const block = /\(\*|\*\)/g;
   const string = /\\.|"/g;
   let quoted = false;

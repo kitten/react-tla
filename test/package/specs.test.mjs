@@ -38,6 +38,7 @@ test('reads EXTENDS and INSTANCE names outside comments', () => {
 test('quoted delimiters, nested comments and preambles cannot change module dependencies', () => {
   expect(moduleImports([
     'INSTANCE Preamble', '---- MODULE A ----', 'Fake == "INSTANCE Missing"',
+    '\\* ignored\rINSTANCE InComment\u2028EXTENDS StillInComment',
     '(* nested (* x *) INSTANCE Bad', '====', '*)',
     'X == "(*"', 'K == INSTANCE Actual', 'Y == "*)"', '====',
   ].join('\n'))).toEqual(['Actual']);
