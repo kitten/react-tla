@@ -217,6 +217,31 @@ test.each(['mutation', 'persistence'])('each queue commit owns its profiler mark
   }
 });
 
+test('queue hook reads belong to one root entry before commit', async () => {
+  const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
+  const [{ events }] = await Array.fromAsync(replay(variant, [{
+    sequence: ['transition-a', 'yield'], position: 0,
+  }], 1));
+  const check = makeTraceChecker();
+  expect((await check(events, variant)).accepted).toBe(true);
+  expect(checkQueue(events, variant).accepted).toBe(true);
+  const hook = events.findIndex(e => e.event === 'react:queue-render');
+  const start = events.findLastIndex(e => e.event === 'react:render-start');
+  const commit = events.findLastIndex(e => e.event === 'react:commit');
+  for (const [wrong, reason] of [
+    [events.toSpliced(hook, 0, events[hook]), /hook read/],
+    [events.toSpliced(hook, 1).toSpliced(commit, 0, events[hook]), /hook read/],
+    [events.toSpliced(start, 0, events[start]), /render start/],
+    [events.toSpliced(start, 1), /does not match the render/],
+    [events.toSpliced(-1, 0, events[start]), /Unfinished queue render/],
+    [events.toSpliced(-1, 0, { ...events[start], lanes: 2 ** 32 }), /render lanes/],
+  ]) {
+    const bad = wrong.map((event, seq) => ({ ...event, seq }));
+    expect(() => checkQueue(bad, variant)).toThrow(reason);
+    expect(await check(bad, variant)).toMatchObject({ accepted: false, finding: expect.stringMatching(reason) });
+  }
+});
+
 test('a grey-box queue cannot relabel a request or erase the root selection', async () => {
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
   const [{ events }] = await Array.fromAsync(replay(variant, [{

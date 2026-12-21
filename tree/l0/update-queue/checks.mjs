@@ -63,6 +63,7 @@ function project(trace, greyBox, development) {
   let mounted = false, initialPublication = false, initialRun = false;
   let renderLanes, commitLanes, rootState, publication, hookClasses, hookRootLanes;
   let renderedHook = false;
+  let running = false, readInSlice = false;
   let deferredSubmitted = false;
   let observedCalculations = 0;
   const callLabels = [];
@@ -106,6 +107,11 @@ function project(trace, greyBox, development) {
       if (!mounted && (!initialRun || renderLanes !== undefined || initialPublication || data.lanes !== DEFAULT_LANE)) {
         throw new Error('Invalid queue mount render');
       }
+      if (mounted) {
+        checkRenderMask(data.lanes);
+        if (!running || renderLanes !== undefined) throw new Error('Unexpected queue render start');
+      }
+      readInSlice = false;
       renderLanes = data.lanes;
     }
 
@@ -139,6 +145,8 @@ function project(trace, greyBox, development) {
         if (data.priority !== 'sync') deferredSubmitted = true;
         break;
       case 'react:queue-render': {
+        if (readInSlice || commitLanes !== undefined) throw new Error('Unexpected queue hook read');
+        readInSlice = true;
         observations.renders++;
         renderedHook = true;
         hookClasses = includedClasses(data.classes);
@@ -156,9 +164,13 @@ function project(trace, greyBox, development) {
         steps.push({ op: 'adjustment', id: register(data) });
         break;
       case 'host:queue-run':
+        running = true;
         steps.push({ op: 'run' });
         break;
       case 'host:queue-yield':
+        // Resuming work reenters the root, possibly without rereading the hook.
+        running = false;
+        renderLanes = undefined;
         steps.push({ op: 'yield' });
         break;
       case 'host:queue-publication':
@@ -178,6 +190,8 @@ function project(trace, greyBox, development) {
         renderedHook = false;
         break;
       case 'host:queue-drain':
+        if (renderLanes !== undefined) throw new Error('Unfinished queue render at drain');
+        running = false;
         steps.push({ op: 'drain', value: valueOf(data.value) });
         break;
     }
