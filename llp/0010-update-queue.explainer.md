@@ -641,9 +641,9 @@ unpublished value.
 [R-158](0010-update-queue.explainer.md#r-158) records a release bug found by
 the generated comparison. In 382 word-position runs per release
 configuration, React 19.3.1 publishes one extra trailing copy of the
-final value after keeping a finished identity through interruption.
-The refreshed pin `bd1b10d8245d` retires that identity during a
-`useState` render. See [R-166](#r-166) for `useReducer`.
+final value. On the refreshed pin `bd1b10d8245d`, retaining the completed
+queue reproduced 300 duplicates and unconditional lane removal reproduced
+the other 82. See [R-166](#r-166) for `useReducer`.
 The ruling's allowance enumerates the affected words and positions.
 [R-004 through R-006](0010-update-queue.explainer.md#r-004) record the model
 corrections for silent commits, setter invocation order and eligibility
@@ -1088,7 +1088,7 @@ the effect. They do not equate the implementations. See [the release comparison]
 
 The focused test runs one representative of each shape and control
 on both builds in development and production. The original partial
-search stopped here. The completed comparison below is a separate run.
+search stopped here. The [completed comparison](#complete-five-operation-comparison) is a separate run.
 Likewise, increasing the length of the scripted linked queue word
 without varying its ordering establishes neither a cutoff nor runtime
 selection. Retain the [checked joint configurations](0461-composition-queue.explainer.md)
