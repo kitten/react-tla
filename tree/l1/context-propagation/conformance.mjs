@@ -1,3 +1,4 @@
+import { stepWindows } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,23 +14,21 @@ export const cases = [
   { id: 'preempt-with-shadowing-provider', topology: 'shadow', urgent: 2 },
 ];
 
-function fixture({ topology, urgent }) {
+export function fixture({ topology, urgent }) {
   return [
     { op: 'mount', topology }, { op: 'defer', provider: 1, version: 1 }, { op: 'slice' },
     ...(urgent ? [{ op: 'sync', provider: urgent, version: 2 }] : []), { op: 'drain' },
   ];
 }
 
-function project(test, inputs, events) {
+export function project(test, inputs, events) {
+  const windows = stepWindows(inputs, events, 'view');
   const steps = [];
   const add = (op, fields = {}) => steps.push({ op, ...fields });
   let prior;
   for (const [i, { op, topology, provider, version }] of inputs.entries()) {
-    const batch = events.filter(e => e.step === i + 1);
+    const batch = windows[i];
     const view = batch.at(-1);
-    assert.equal(batch[0]?.op, 'start');
-    assert.equal(batch[0].data, op);
-    assert.equal(view?.op, 'view');
     assert.equal(view.data.pending, !['mount', 'drain'].includes(op));
     const publications = batch.filter(e => e.op === 'publish');
     const reads = batch.filter(e => e.op === 'read').map(e => e.data);
@@ -54,11 +53,28 @@ function project(test, inputs, events) {
 
     const changes = ['mount', 'sync'].includes(op) || (op === 'drain' && test.urgent !== 1);
     assert.equal(publications.length, Number(changes));
+    assert.deepEqual(batch.slice(1, -1).map(e => e.op),
+      [...reads.map(() => 'read'), ...publications.map(() => 'publish')]);
     if (changes) {
+      const { readings } = publications[0].data;
+      const seen = new Set();
+      for (const { id, version } of reads) {
+        assert.ok(Number.isInteger(id) && id >= 1 && id <= readings.length && !seen.has(id));
+        assert.equal(version, readings[id - 1], 'Reader disagrees with the published version');
+        seen.add(id);
+      }
+      for (const [index, value] of readings.entries()) {
+        const resumed = op === 'drain' && !test.urgent && index === 0;
+        if (resumed) assert.ok(!seen.has(1) && value === 1, 'Resume must retain the sliced read');
+        else if (prior?.readings[index] !== value) assert.ok(seen.has(index + 1), 'Missing changed reader');
+      }
       add('publish', publications[0].data);
       add('layout');
       prior = publications[0].data;
-    } else if (op === 'drain') {
+    } else if (op !== 'slice') {
+      assert.deepEqual(reads, []);
+    }
+    if (!changes && op === 'drain') {
       // The rebased same-provider commit can acknowledge work without touching the host.
       add('publish', prior);
       add('layout');

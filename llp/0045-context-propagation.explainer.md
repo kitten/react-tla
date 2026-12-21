@@ -105,6 +105,11 @@ same-provider rebase case, model the final acknowledgement as a same-view
 publication. React makes no host publication on that retry. The black-box
 witness checks an unchanged host and empty Scheduler after drain. Grey-box
 also observes the final React commit and cleared pending lanes.
+The kit consumes one ordered step window per input. Each mounted or
+changed reader supplies its version before publication. A stable
+reader may bail out. On resume the first reader retains the value
+already observed at the slice. An aborted slice supplies no reading
+to a later attempt.
 
 TLA tree/l1/context-propagation/TraceContextPropagation.tla#NeverAccepted
 
