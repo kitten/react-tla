@@ -52,6 +52,11 @@ clone with a null ref at zero budget with an empty case alphabet.
 `CallerFields` checks the spread key at position 1 and the null ref
 and original child at position 2.
 
+The two driver steps must advance one position at a time, preserve the
+zero budget and stop at position two. The selected examples must be
+`jsxKey` then `cloneNullRef`. The caller checks the full observation for
+each example, so an equivalent decision on a different input cannot count.
+
 TLA tree/l0/element-record/ElementRecordCaller.tla#CallerProgress
 TLA tree/l0/element-record/ElementRecordCaller.tla#CallerFields
 
@@ -131,7 +136,7 @@ primary, 4 alternate and 3 zero-budget caller states. The primary
 checks two draws over seven fixed shapes, and the alternate one draw
 over three. The explicit caller covers the JSX spread key and the
 explicit null clone ref. The original nine mutant checks and four
-additional alternate checks reject their named faults. The pin and
+additional alternate checks plus two caller controls reject their named faults. The pin and
 React 19.3.1 pass eight development observations and seven production
 observations per build, including the public `jsx`, `jsxs` and, in
 development, `jsxDEV` entries. The replay projects only ordinary

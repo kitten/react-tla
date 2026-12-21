@@ -2,6 +2,10 @@ const file = 'ElementRecord.tla';
 const caller = 'ElementRecordCaller.tla';
 const alternate = {file, config: 'ElementRecord.alt.cfg'};
 export default [
+  {name: 'elementRecord-caller-can-skip-a-turn', file: 'ElementRecordCaller.tla', property: 'CallerProgress',
+    find: "pos' = pos + 1", replace: "pos' \\in {pos+1, pos+2}"},
+  {name: 'elementRecord-caller-changes-budget', file: 'ElementRecordCaller.tla', property: 'CallerProgress',
+    find: "UNCHANGED left", replace: "left' = 1"},
   {name: 'element-alt-leaks-spread-key', ...alternate, property: 'Construction',
     find: 'hasPropKey |-> FALSE', replace: 'hasPropKey |-> TRUE'},
   {name: 'element-alt-wraps-single-child', ...alternate, property: 'Construction',

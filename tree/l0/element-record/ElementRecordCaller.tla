@@ -9,10 +9,14 @@ Advance ==
 CallerSpec == CallerInit /\ [][Advance]_<<vars,pos>>
 
 \* @ref LLP 0326#b4
-CallerProgress == pos < 2 => ENABLED Advance
+CallerProgress ==
+  /\ pos \in 0..2
+  /\ (ENABLED Advance) = (pos < 2)
+  /\ ~ENABLED (Advance /\ pos' # 1 + pos)
+  /\ left = 0
 
 \* @ref LLP 0326#b4
 CallerFields ==
-  /\ (pos = 1 => result.key = "spread")
-  /\ (pos = 2 => result.ref = "null" /\ result.child = "original")
+  /\ observed = (IF pos = 0 THEN "none" ELSE IF pos = 2 THEN "cloneNullRef" ELSE "jsxKey")
+  /\ Construction /\ Cloning /\ Brand
 ====
