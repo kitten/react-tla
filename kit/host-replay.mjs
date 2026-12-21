@@ -240,8 +240,13 @@ export function modelTraceAccepted(result) {
 // JSON escapes for backspace and UTF-16 code units lose their leading
 // backslash in everystate source literals. Never check a different string.
 function literal(value) {
-  if (typeof value === 'string' && /[\u0000-\u0008\u000b\u000e-\u001f\ud800-\udfff]/u.test(value))
-    throw new TypeError('Unsupported character in TLA+ string literal');
+  if (typeof value === 'string') {
+    for (const character of value) {
+      const code = character.codePointAt(0);
+      if ((code < 32 && !'\n\r\t\f'.includes(character)) || (code >= 0xd800 && code <= 0xdfff))
+        throw new TypeError('Unsupported character in TLA+ string literal');
+    }
+  }
   return JSON.stringify(value);
 }
 
