@@ -108,7 +108,12 @@ function overlap(premises, assertion, variables, section) {
   const matches = [];
   const equalities = [];
   const subsets = [];
-  const predicates = new Set(['\\subseteq', '\\in', '\\notin', '#', '<', '>', '<=', '>=']);
+  const negated = new Map([
+    ['#', '='],
+    ['=', '#'],
+    ['\\in', '\\notin'],
+    ['\\notin', '\\in'],
+  ]);
   function visit(node, env = new Map(), next = false, asserted = false) {
     if (!node || typeof node !== 'object') return fresh();
     const child = x => visit(x, env, next);
@@ -161,12 +166,18 @@ function overlap(premises, assertion, variables, section) {
       const args = node.args.map((x, i) =>
         visit(x, env, next, asserted && node.operator === '=>' && i === 1),
       );
-      if (node.operator === '=') equalities.push(args);
-      if (node.operator === '\\subseteq') subsets.push(args);
-      const result = application(node.kind, name, args);
+      // Preserve a comparison through LET expansion so that negating
+      // inequality has the same force as a direct equality filter.
+      const opposite = name === '~' && args[0].opposite;
+      const op = opposite ? opposite.op : name;
+      const operands = opposite ? opposite.args : args;
+      const result = application(node.kind, op, operands);
+      if (negated.has(op)) result.opposite = { op: negated.get(op), args: operands };
+      if (op === '=') equalities.push(operands);
+      if (op === '\\subseteq') subsets.push(operands);
       // A predicate used as a filter is true. Comparing two predicate
       // results does not assert either of them or equate their arguments.
-      if (asserted && predicates.has(name)) equalities.push([result, term('Identifier', 'TRUE')]);
+      if (asserted && op !== '=') equalities.push([result, term('Identifier', 'TRUE')]);
       return result;
     }
     if (node.kind === 'Number' || node.kind === 'String') {

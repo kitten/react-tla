@@ -205,7 +205,9 @@ with a singleton fixes each enumerated member to its sole value. Two
 larger equal sets imply no correspondence by position.
 Equal inputs assume equal results of the same operator, including
 membership tests. A membership or subset filter assumes the matching
-predicate. Equality also suffices for a subset claim. Neither a matching
+predicate. Negated inequality and negated membership also match
+equality and nonmembership, respectively, through local aliases.
+Equality also suffices for a subset claim. Neither a matching
 membership result nor a subset premise forces equal inputs.
 
 This is a conservative syntactic check. It can flag equalities in

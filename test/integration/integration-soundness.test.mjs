@@ -615,6 +615,10 @@ test.each([
 });
 
 test.each([
+  ["~(A_pending' # B_pending')", 'A_pending = B_pending'],
+  ["A_pending' = B_pending'", '~(A_pending /= B_pending)'],
+  ["LET Diff(x, y) == x # y IN ~Diff(A_pending', B_pending')", 'A_pending = B_pending'],
+  ["~(A_Sync \\in A_pending')", 'A_Sync \\notin A_pending'],
   ["A_pending' \\subseteq B_pending'", 'A_pending \\subseteq B_pending'],
   ["LET Has(x) == A_Sync \\in x IN Has(A_pending')", 'done => A_Sync \\in A_pending'],
   ["A_Sync \\notin A_pending'", 'A_Sync \\notin A_pending'],
