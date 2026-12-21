@@ -100,12 +100,13 @@ FrozenPrefix ==
 
 \* @ref LLP 0045#b2
 PublicationEnabled ==
-  /\ (window = "idle" /\ work # B!NoWork => ENABLED (Abort /\ Next))
-  /\ (~placed => \A topology \in Topologies : ENABLED (Arrange(topology) /\ Next))
+  /\ (window = "idle" /\ work # B!NoWork => ENABLED (Abort /\ Next /\ work' = B!NoWork))
+  /\ (~placed => \A topology \in Topologies : ENABLED (Arrange(topology) /\ Next /\ placed' /\ ctx'[2] = (IF topology = "shadow" THEN "a" ELSE "b")))
   /\ (screen.id > 0 /\ Len(submitted) < MaxOffers =>
-       \A p \in {1, 2}, v \in Versions, l \in {"sync", "deferred"} : ENABLED (Offer(p, v, l) /\ Next))
+       \A p \in {1, 2}, v \in Versions, l \in {"sync", "deferred"} : ENABLED (Offer(p, v, l) /\ Next /\ payloads' = Append(payloads, [provider |-> p, version |-> v]) /\
+                                              Len(submitted') = Len(submitted) + 1 /\ submitted'[Len(submitted')].lane = l))
   /\ (window = "idle" /\ work = B!NoWork =>
-       \A i \in DOMAIN submitted \ receipts : ENABLED (Capture({submitted[i].lane}) /\ Next))
+       \A i \in DOMAIN submitted \ receipts : ENABLED (Capture({submitted[i].lane}) /\ Next /\ work'.cut = Len(submitted) + 1 /\ work'.lanes = {submitted[i].lane}))
   /\ (window = "idle" /\ placed /\ (screen.id = 0 \/ work # B!NoWork) =>
        ENABLED (Next /\ window' = "mutation"))
   /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))

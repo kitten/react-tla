@@ -52,6 +52,11 @@ layout. Layout can then finish. The check establishes enabledness.
 Eventual service requires a scheduling premise.
 
 TLA tree/l1/context-propagation/ContextPropagation.tla#ContextHandoff
+Each placement must install the chosen provider topology. Offers append
+the requested payload and lane, capture freezes the current cut for
+that lane, and abort releases the capture. Removing abort alone leaves
+all 585 primary states reachable by other routes.
+
 TLA tree/l1/context-propagation/ContextPropagation.tla#PublicationEnabled
 TLA tree/l1/context-propagation/ContextPropagation.tla#ChildAgreement
 

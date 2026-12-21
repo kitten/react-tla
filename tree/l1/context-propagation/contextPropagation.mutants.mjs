@@ -1,5 +1,11 @@
 const file = 'ContextPropagation.tla';
 export default [
+  ...['Abort', 'Arrange(topology)', 'Capture(lanes)', 'Offer(provider, version, lane)'].map(action => ({
+    name: `ContextPropagation stalls ${action}`,
+    file: 'ContextPropagation.tla', property: 'PublicationEnabled',
+    find: `\n${action} ==`,
+    replace: `\n${action} == UNCHANGED vars\nDisabled${action} ==`,
+  })),
   { file, name: 'dispatch a lane without journaling its provider value', property: 'CapturedPrefix',
     find: 'B!Offer(provider, version)', replace: 'UNCHANGED bv' },
   { file: 'ContextPropagationBoundary.tla', module: file,
