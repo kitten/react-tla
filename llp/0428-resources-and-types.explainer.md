@@ -81,7 +81,9 @@ exclusive category. AdmissibleType checks the raw candidate.
 ## Model
 
 ResourceLRU uses two resources, one hash key, two Promises, both
-last-access choices and a lower limit of one. A component catches
+last-access choices and a lower limit of one.
+Each trace retains its build and chosen last access. The release
+trace ends at incompatibility. The pin must reach the read after eviction. A component catches
 each read during synchronous server rendering. A following idle callback
 witnesses service after cleanup. TypePredicates inspects 24 raw values
 and constructs elements for the 15 accepted ones. The portal uses a

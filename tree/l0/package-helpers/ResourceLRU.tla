@@ -25,6 +25,8 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0428#b1
 ResourceRead ==
+  /\ (ENABLED Next) = (step < (IF pin THEN 5 ELSE 1))
+  /\ ~ENABLED (Next /\ (step' # step + 1 \/ pin' # pin \/ touchA' # touchA))
   /\ (~pin /\ step = 1 => reads = <<"incompatible">>)
   /\ (step <= 1 => fetches = <<>>)
   /\ (pin /\ step = 1 => reads = <<"outside","outside">>)

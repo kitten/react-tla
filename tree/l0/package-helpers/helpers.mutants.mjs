@@ -4,6 +4,10 @@ const refresh = 'RefreshFamilies.tla';
 const store = 'StoreAdapters.tla';
 const shared = 'SharedHelpers.tla';
 export default [
+  {file: 'ResourceLRU.tla', name: 'lru-changes-touch-choice', property: 'ResourceRead',
+    find: "UNCHANGED <<pin,touchA>>", replace: "UNCHANGED pin /\\ touchA' = IF step = 1 THEN ~touchA ELSE touchA"},
+  {file: 'ResourceLRU.tla', name: 'lru-omits-final-refetch', property: 'ResourceRead',
+    find: "THEN 5 ELSE 1)\n", replace: "THEN 4 ELSE 1)\n"},
   {file: 'SelectorMemo.tla', name: 'selector-switches-entry', property: 'SelectionIdentity',
     find: "UNCHANGED <<shim,compare>>", replace: "UNCHANGED compare /\\ shim' = ~shim"},
   {file: 'SelectorMemo.tla', name: 'selector-skips-last-recompute', property: 'SelectionIdentity',
