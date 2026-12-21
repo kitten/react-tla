@@ -113,7 +113,10 @@ function overlap(premises, assertion, variables, section) {
       // visiting its operands. Propagate known truth in both directions.
       // Each Boolean has exactly one complement, even before its value
       // is known. Record both directions so that ~~x and x coincide.
-      const complements = new Map([[root(truth), falsity], [root(falsity), truth]]);
+      const complements = new Map([
+        [root(truth), falsity],
+        [root(falsity), truth],
+      ]);
       function complement(a, b) {
         const key = root(a);
         if (complements.has(key)) merge(b, complements.get(key));
