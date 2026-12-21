@@ -125,14 +125,15 @@ order, other kinds, and callback identity outside the observation.
 
 ## R-115
 
-FINITE DOM LISTENER INSTALLATION. Everystate 0.4.7
+FINITE DOM LISTENER INSTALLATION. Everystate 0.4.13
 exhausted 32 primary states, 8 alternate states and 4 fixed caller
 states for LLP 0306. The primary includes three element containers
 over two documents, one distinct direct target, two delegated and
 two non-delegated event kinds and five installation operations. The
 alternate uses two containers sharing a document, one kind in each
 class and three operations. The fixed caller performs three explicit
-installations at zero explorer budget. Six isolated mutants were rejected.
+installations at zero explorer budget. The checks rejected three primary,
+one alternate and six caller mutants.
 
 The pinned development and production and packaged release
 development and production replay each accepted 21 observed
