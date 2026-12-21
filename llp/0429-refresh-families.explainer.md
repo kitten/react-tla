@@ -61,7 +61,8 @@ root. DevelopmentOnly requires both guards in the host probe.
 
 RefreshFamilies uses eight direct edit pairs, three transformed versions
 and one production control.
-Each trace retains the chosen edit. The transformed component has no
+Runtime grading requires all nine distinct development programs and the
+separate production rejection. Each trace retains the chosen edit. The transformed component has no
 refresh decision on first mount. Both later edits must be available in
 order, with the decision checked at the step that produced it. The transform runs with the checkout's
 Babel core on a plain function component. The fixture injects the real

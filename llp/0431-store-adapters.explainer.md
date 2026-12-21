@@ -104,6 +104,10 @@ a React 17 or native renderer run.
 Each adapter trace keeps its target and wrapper selection through the
 server read or the four client checkpoints. The selector trace checks
 the same entry and equality policy through all five observations.
+The grader checks the exact initial choices once each for both wrapper
+paths, all four selector combinations and the direct and public shared
+helper profiles. Each checkpoint must include its observed fields.
+A repeated trace cannot replace an omitted choice.
 
 SelectorMemo uses both entries with the core hook, one store, a stable
 getter, five client observations and a server control. The release

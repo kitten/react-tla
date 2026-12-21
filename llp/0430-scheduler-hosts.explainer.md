@@ -76,7 +76,10 @@ Browser arbitration and native runtime internals belong to the host.
 MockControls uses two normal tasks, a continuation, a delayed immediate
 task and six checkpoints.
 The checks require each next checkpoint through termination and preserve
-the host choice. PostTask records the delay of the first request throughout
+the host choice. Runtime grading checks each priority once per host,
+including its cancellation result. The native and mock traces must
+reach their last checkpoints with every required observation.
+PostTask records the delay of the first request throughout
 the trace. The continuation's own options are checked by the adapter.
 NativeScheduler checks priority selection before the callback runs. The release uses `scheduler@0.28.0`.
 
