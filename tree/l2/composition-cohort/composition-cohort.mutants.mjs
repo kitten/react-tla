@@ -5,6 +5,8 @@ const change = (name, property, find, replace, alternate = false) => ({
 });
 
 export default [
+  change('use the smallest selected ID as the cohort result', 'SelectedViewAndOwner',
+    'j <= i]', 'j >= i]', true),
   {
     name: "CompositionCohort delays live replies until mandatory",
     file: "CompositionCohort.tla",

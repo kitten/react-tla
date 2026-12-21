@@ -230,15 +230,20 @@ SealUsesReceivedReply ==
       ELSE (slot'.seal # NoSeal => /\ slot'.owner = slot.owner /\ slot'.seal = slot.seal)
     ]_vars
 
+OwnedReply(work, packet) ==
+  /\ packet.owner = work.owner /\ packet.ids = work.ids
+  /\ packet.payload \in work.ids
+  /\ \A id \in work.ids : id <= packet.payload
+
 \* @ref LLP 0475#b2 @invariant INV-COHORTOWNER
 SelectedViewAndOwner ==
-  /\ (slot.reply # NoReply => slot.reply = ReplyFor(slot) /\ slot.reply.owner # dropped.owner)
+  /\ (slot.reply # NoReply => OwnedReply(slot, slot.reply) /\ slot.reply.owner # dropped.owner)
   /\ \A i \in DOMAIN history :
        LET row == history[i]
            work == row.work
            evidence == work.seal.evidence
        IN /\ row.walk = work.owner
-          /\ (evidence # NoReply => evidence = ReplyFor(work) /\ evidence.owner # dropped.owner)
+          /\ (evidence # NoReply => OwnedReply(work, evidence) /\ evidence.owner # dropped.owner)
           /\ row.kind = IF work.root = Sync THEN "urgent" ELSE "transition"
           /\ row.ready = (evidence # NoReply)
           /\ row.after.view = work.seal.view
@@ -258,7 +263,7 @@ AppliedReceiptsAndResult ==
        /\ row.ack = expected /\ row.applied = expected
        /\ row.word = SelectSeq([j \in ids |-> j], LAMBDA j: j \in expected)
        /\ row.ready = (row.work.seal.evidence # NoReply)
-       /\ (row.ready => row.work.seal.evidence = ReplyFor(row.work))
+       /\ (row.ready => OwnedReply(row.work, row.work.seal.evidence))
        /\ V!Allows(row.before, row.after, row.kind, row.ready)
        /\ row.after.identity = IF row.ready THEN 1 ELSE row.before.identity
        /\ row.after.value = IF row.ready THEN row.work.seal.evidence.payload ELSE row.before.value
@@ -275,7 +280,7 @@ MembershipAndFinish ==
            evidence == row.work.seal.evidence
            newlyFinished == IF evidence = NoReply THEN {} ELSE row.work.ids \cap row.started
        IN /\ row.started = {j \in 1..(row.work.cut - 1) : queue[j].call.wrapped}
-          /\ (evidence # NoReply => evidence = ReplyFor(row.work))
+          /\ (evidence # NoReply => OwnedReply(row.work, evidence))
           /\ row.finished = previous \cup newlyFinished
           /\ row.finished \subseteq row.started \cap row.applied
           /\ T!Pending(row.started, row.started \ row.finished, row.shown)

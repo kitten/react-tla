@@ -170,6 +170,9 @@ and name, two context slots and two equal synthetic store slots. Callback
 logs are empty. An urgent publication has a modeled passive turn. The walk
 span counts work units and is independent of the keyed child list. Replies
 are authentic fixture inputs with the largest selected ID as payload.
+Check membership and the upper bound against the captured set directly.
+The alternate rejects a reply generator that selects the smallest ID
+even when the seal and the installed view both use that reply.
 The root context uses the largest applied ID, so it can differ from the
 selected result. The model uses one boundary identity and no replacement
 of the mounted child. FIFO Action execution, failures and optimistic
