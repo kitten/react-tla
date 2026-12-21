@@ -113,12 +113,12 @@ function directQueueEvidence(row) {
   });
   const limit = row.bound ?? inferred;
   if (inferred !== undefined && limit !== inferred) return false;
+  if (row.samples !== undefined && limit !== 5) return false;
   const coverage = limit === bound || limit === 5 ? queueCoverage(limit) : undefined;
   if (coverage) {
     if ((words !== undefined && words !== coverage.words) || (total !== undefined && total !== coverage.runs)) return false;
     if (limit === bound) {
-      if (row.samples !== undefined || (row.source === 'release' &&
-          observedCalculations !== undefined && observedCalculations !== releaseCalculations)) return false;
+      if (row.source === 'release' && observedCalculations !== undefined && observedCalculations !== releaseCalculations) return false;
     } else if (row.source === 'release' && [words, runs, matched, mismatches, observedCalculations, differential, row.samples]
       .some(value => value !== undefined)) {
       // The five-operation population also contains unallowlisted failures.
