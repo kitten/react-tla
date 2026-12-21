@@ -110,9 +110,22 @@ ActivityRef ==
        /\ IF ~shown THEN target = B!NoHost /\ held = B!NoHost
           ELSE target = host /\ (window = "settled" => held = host)
 
+HostTurns ==
+  IF window = "await-layout"
+  THEN ENABLED (Finish /\ Next /\ window' = "settled")
+  ELSE \A name \in IF step = 0 THEN Cases ELSE {scenario} :
+         step < Len(Words[name]) =>
+           ENABLED (Publish(name) /\ Next /\ scenario' = name /\ step' = step + 1)
+
 \* @ref LLP 0471#b6 @invariant INV-REFS
 ChildHostBinding ==
+  /\ HostTurns
   /\ C!Allows(childEvent)
+  /\ IF step = 0 THEN scenario = "none"
+     ELSE /\ scenario \in Cases /\ step \in DOMAIN Words[scenario]
+          /\ shown = Observation.show
+          /\ childEvent.requested = IF Observation.kind = "absent" THEN <<>>
+                                    ELSE <<<<Observation.key, Observation.kind>>>>
   /\ C!Members(childEvent.began) \cap oldStateRetired = {}
   /\ stateRetired = B!Retire(oldStateRetired, childEvent)
   /\ host \notin hostRetired
@@ -129,10 +142,14 @@ ChildHostBinding ==
 \* @ref LLP 0471#b6
 HostNoticeEdge ==
   [][IF step' # step
-     THEN /\ oldStateRetired' = stateRetired
+     THEN /\ step' = step + 1 /\ (step > 0 => scenario' = scenario)
+          /\ oldHost' = host
+          /\ hostRetired' = hostRetired \cup ({host} \ {B!NoHost, host'})
+          /\ oldStateRetired' = stateRetired
           /\ B!NoticeAtPublication(childEvent.visible, childEvent'.visible,
                                    stateRetired, stateRetired', childEvent')
-     ELSE UNCHANGED <<childEvent, stateRetired, oldStateRetired>>]_vars
+     ELSE UNCHANGED <<childEvent, stateRetired, oldStateRetired, scenario,
+                      shown, host, oldHost, hostRetired, target>>]_vars
 
 \* @ref LLP 0471#b7
 EffectsRefWindow ==
@@ -142,9 +159,12 @@ EffectsRefWindow ==
 ReducerRef ==
   /\ cell.owner = CurrentOwner
   /\ IF CurrentOwner = 0 THEN cell = EmptyCell
-     ELSE IF CurrentOwner # PreviousOwner THEN U!Mount(1, TRUE, cell.calls, cell.value)
+     ELSE IF CurrentOwner # PreviousOwner
+          THEN /\ U!Mount(1, TRUE, cell.calls, cell.value)
+               /\ cell.renders = 0 /\ cell.frames = 0
      ELSE /\ cell.calls = <<>>
-          /\ IF Observation.actions = <<>> THEN cell.value = oldCell.value
+          /\ IF Observation.actions = <<>>
+             THEN cell.value = oldCell.value /\ cell.renders = 0 /\ cell.frames = 0
              ELSE U!Dispatch("event", oldCell.value, Observation.actions,
                              cell.value, cell.renders, cell.frames)
 

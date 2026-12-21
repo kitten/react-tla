@@ -203,6 +203,12 @@ turns and birth policy. Direct Refs actions can be composed at a supplied
 alphabet with the same guards. The standalone ref alphabets neither
 equate these identities nor justify recycling a retired birth name.
 
+`ChildHostBinding` checks the requested key, type and visibility against
+the selected input at each publication. It checks each initial scenario,
+remaining turn and layout for an actual successor. `HostNoticeEdge`
+compares the saved host with the prior physical instance, tracks every
+retirement and keeps the binding unchanged through layout.
+
 TLA tree/l2/composition-lifetimes/CompositionRefLifetimes.tla#ChildHostBinding
 
 TLA tree/l2/composition-lifetimes/CompositionRefLifetimes.tla#HostNoticeEdge
@@ -252,7 +258,8 @@ its owner and value. From initial value 11 the edit stores 13, so the
 host replacement's batch `[3, 4]` must store 20. Recording 11 as the prior
 value and returning 18 satisfies the local fold on that false record.
 The capture edge rejects the stale record before it can justify the
-result.
+result. Mounts and turns without an event batch have zero dispatch
+render and frame counts.
 
 Both profiles instantiate a pure integer initializer and addition, with
 an ordinary mount and changed measured event batches only. The primary
@@ -631,8 +638,10 @@ in the alternate. They also attach during reveal mutation and omit the
 prior list on deletion, losing both the ended notice and retirement.
 In the replacement word, one control keeps the target clear on every
 turn and another substitutes the stale initial cell both at capture
-and in the fold at the host swap. All twenty-one controls fail on the
-declared properties. The B9 witnesses and
+and in the fold at the host swap. Other controls ignore a key or type change,
+save a replacement as the prior host, drop retirement, omit layout or
+the ordinary scenario and invent a frame without a dispatch. All
+twenty-eight controls fail on the declared properties. The B9 witnesses and
 controls are concrete argument traces. The successful release production
 checks for ChildPaths and ChildLifetime are existing leaf evidence.
 A separate React 19.3.1
