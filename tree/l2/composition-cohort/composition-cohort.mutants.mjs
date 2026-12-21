@@ -5,6 +5,27 @@ const change = (name, property, find, replace, alternate = false) => ({
 });
 
 export default [
+  {
+    name: "CompositionCohort omits arrivals",
+    file: "CompositionCohort.tla",
+    property: "CompositionCohortEnabled",
+    find: "Arrivals \\/ Host \\/ Replies",
+    replace: "FALSE \\/ Host \\/ Replies",
+  },
+  {
+    name: "CompositionCohort omits host",
+    file: "CompositionCohort.tla",
+    property: "CompositionCohortEnabled",
+    find: "Arrivals \\/ Host \\/ Replies",
+    replace: "Arrivals \\/ FALSE \\/ Replies",
+  },
+  {
+    name: "CompositionCohort omits replies",
+    file: "CompositionCohort.tla",
+    property: "CompositionCohortEnabled",
+    find: "Arrivals \\/ Host \\/ Replies",
+    replace: "Arrivals \\/ Host \\/ FALSE",
+  },
   change('truncate the first deferred cut before losing the ticket to sync', 'CaptureUsesSubmissionCut',
     'LET cut == Len(queue) + 1',
     'LET cut == IF arrival = "paused" /\\ UnsentUrgent /\\ root = "d1" THEN Len(queue) ELSE Len(queue) + 1', true),

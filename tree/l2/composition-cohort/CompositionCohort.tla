@@ -287,4 +287,20 @@ Drained ==
 
 \* @ref LLP 0475#b5
 Serviced == <>Drained
+\* @ref LLP 0475#b5
+CompositionCohortEnabled ==
+  /\ Drained \/ ENABLED (Next /\ vars' # vars)
+  /\ ENABLED Issue => ENABLED (Issue /\ Arrivals /\ Next)
+  /\ ENABLED PermitYield => ENABLED (PermitYield /\ Host /\ Next)
+  /\ ENABLED Start => ENABLED (Start /\ Host /\ Next)
+  /\ ENABLED Restart => ENABLED (Restart /\ Host /\ Next)
+  /\ ENABLED Walk => ENABLED (Walk /\ Host /\ Next)
+  /\ ENABLED Pause => ENABLED (Pause /\ Host /\ Next)
+  /\ ENABLED Resume => ENABLED (Resume /\ Host /\ Next)
+  /\ ENABLED Seal => ENABLED (Seal /\ Host /\ Next)
+  /\ ENABLED Publish => ENABLED (Publish /\ Host /\ Next)
+  /\ ENABLED CommitTail => ENABLED (CommitTail /\ Host /\ Next)
+  /\ ENABLED CurrentReply => ENABLED (CurrentReply /\ Replies /\ Next)
+  /\ ENABLED StaleReply => ENABLED (StaleReply /\ Replies /\ Next)
+
 ====

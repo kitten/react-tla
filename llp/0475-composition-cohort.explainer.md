@@ -105,7 +105,7 @@ TLA tree/l2/composition-cohort/CompositionCohort.tla#SealUsesReceivedReply
 
 ### B5: Finite service
 
-The six state and step checks are safety properties. `Serviced` separately
+The seven state and step checks are safety properties. `Serviced` separately
 checks that all issued IDs finish and are acknowledged, the final root
 frame has settled and painted, and any abandoned reply has been delivered.
 The scheduler guarantee/weak fairness premises are weak fairness of the admitted submissions
@@ -130,6 +130,13 @@ publishes ready content, QV drains the
 queue and publishes the separately delivered results, and RT finishes the
 cohort and services the root's layout and paint obligations. The profile
 makes no elapsed-time claim and models no expiry clock.
+
+Each admitted submission, host action and reply must remain available
+through its fair group and the actual driver. Every unfinished state
+must also have a changing step. Fairness alone can exclude a stalled
+suffix when the fair group remains enabled outside the driver.
+
+TLA tree/l2/composition-cohort/CompositionCohort.tla#CompositionCohortEnabled
 
 TLA tree/l2/composition-cohort/CompositionCohort.tla#Serviced
 
