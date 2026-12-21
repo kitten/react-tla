@@ -179,7 +179,11 @@ terminal safety. Only B4 asserts eventual service.
 ## Model
 
 `ActionQueueCheck` explores two and three calls, optionally observing
-a pending frame, including rejection at every callback. `QueueSearch`
+a pending frame, including rejection at every callback. Each active
+callback must admit both rejection and resolution with the next folded
+value. At the first start the explorer can also record a pending view.
+A resolution must enable the next start or the final publication.
+Terminal words admit no further step. `QueueSearch`
 uses one or two deferred submissions, three interruption points, four
 query policies, two stale-response orders and two reset variants.
 The replay fixes the hook-only variant, then requires a reachability
@@ -201,7 +205,9 @@ Use `development` in both places for that build.
 ## R-377
 
 INTENDED within the public observation boundary. The two Action bounds reach 15 and 21 distinct
-states. Eight mutants cover ordered starts, predecessor transfer,
+states. Three driver controls suppress resolution, third-call rejection
+or the optional pending observation. Eight contract mutants cover
+ordered starts, predecessor transfer,
 terminal status, adjustment inclusion, acknowledgement, fold order
 and reported result. A continued failed cohort is a CALLER-CONTRACT-BREACH
 of the Action observation. The public interface offers projections

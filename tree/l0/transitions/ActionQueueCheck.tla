@@ -36,7 +36,20 @@ CompleteCohort ==
   /\ ~A!ActionWord(ids, <<A!Start(1,0), A!Start(2,0), A!Reject(2,"bad")>>)
   /\ ~A!ActionWord(ids, <<A!Start(1,0), A!Resolve(1,1), A!Start(2,0), A!Reject(2,"bad")>>)
   /\ ~A!ActionWord(ids, <<A!Start(1,0), A!View(FALSE,0), A!Reject(1,"bad")>>)
-  /\ (terminal \/ ENABLED Next)
+  /\ (terminal => ~ENABLED Next)
+  /\ (~terminal =>
+       IF active THEN
+         LET value == Apply(result, Call(step))
+         IN /\ ENABLED (Next /\ events' = Append(events, A!Resolve(step, value))
+                             /\ ~active' /\ step' = step + 1 /\ result' = value /\ ~terminal')
+            /\ ENABLED (Next /\ events' = Append(events, A!Reject(step, "failure")) /\ terminal')
+            /\ (step = 1 /\ Len(events) = 1 =>
+                 ENABLED (Next /\ events' = Append(events, A!View(TRUE, 0))
+                               /\ UNCHANGED <<active, result, step, terminal>>))
+       ELSE IF step <= Length THEN
+         ENABLED (Next /\ events' = Append(events, A!Start(step, result))
+                       /\ active' /\ UNCHANGED <<result, step, terminal>>)
+       ELSE ENABLED (Next /\ events' = Append(events, A!View(FALSE, result)) /\ terminal'))
 
 \* @ref LLP 0449#b1
 SelectedCalls == Init =>
