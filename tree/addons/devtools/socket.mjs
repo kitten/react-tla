@@ -2,7 +2,7 @@
 import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 // @ref LLP 0328#b18
 import assert from 'node:assert/strict';
-import { backendFixture, fromSource, fiberHost, turn } from './backend-fixture.mjs';
+import { rootPacket, backendFixture, fromSource, fiberHost, turn } from './backend-fixture.mjs';
 import { compileFunction } from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { once } from 'node:events';
@@ -139,12 +139,16 @@ const observation = {
   agents,
   reads,
   operations: sessions.map((s, i) =>
-    take(i, 'operations').map((batch) => [...batch.slice(0, 2), batch[3 + batch[2]]])
+    take(i, 'operations').map((batch, j) => rootPacket(batch, i === 1 && j === 1 ? 'remove' : 'initial'))
   ),
   events: sessions.map((s) => s.messages.map((m) => m.event)),
   retired: sessions[0].messages.length - retired,
 };
-assert.deepEqual(take(1, 'operations')[1], [1, 7, 0, 9, 1, 7, 2, 3, 9, 8, 7]);
+const [addition, removal] = take(1, 'operations');
+assert.throws(() => rootPacket(addition.slice(0, 4 + addition[2]), 'initial'), assert.AssertionError);
+const wrongRoot = addition.with(4 + addition[2], 1);
+assert.throws(() => rootPacket(wrongRoot, 'initial'), assert.AssertionError);
+assert.throws(() => rootPacket(removal.slice(0, -1), 'remove'), assert.AssertionError);
 const compare = traceCheck(new URL('./', import.meta.url), 'TraceSocket', []);
 const result = await compare(observation);
 assert.equal(result.status, 'success', JSON.stringify(result).slice(0, 480));

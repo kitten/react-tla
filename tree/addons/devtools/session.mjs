@@ -3,7 +3,7 @@
 // @ref LLP 0328#b10
 import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import assert from 'node:assert/strict';
-import { backendFixture, connect, fiberHost, turn } from './backend-fixture.mjs';
+import { rootPacket, backendFixture, connect, fiberHost, turn } from './backend-fixture.mjs';
 
 const { backend, hook } = await backendFixture();
 const { root, render, flush } = fiberHost();
@@ -53,7 +53,9 @@ async function open() {
   const session = connect(backend);
   await turn();
   assert.equal(take(session, 'backendInitialized').length, 1);
-  batches.push(take(session, 'operations').map((batch) => batch.slice(0, 2)));
+  const packets = take(session, 'operations');
+  batches.push(packets.map((batch) => rootPacket(batch, 'initial').slice(0, 2)));
+  assert.throws(() => rootPacket(packets[0].slice(0, 2), 'initial'), assert.AssertionError);
   return session;
 }
 

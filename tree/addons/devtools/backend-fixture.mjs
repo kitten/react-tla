@@ -110,3 +110,29 @@ export function connect(backend) {
   }
   return { send, disconnect, messages };
 }
+
+// @ref LLP 0328#b7
+// A direct inspection may work with a truncated or missing tree. Validate
+// each complete pinned packet before projecting it onto renderer and root.
+export function rootPacket(batch, stage) {
+  const [renderer, root] = batch;
+  assert(renderer === 1 || renderer === 3);
+  assert(Number.isSafeInteger(root));
+  const legacy = renderer === 3;
+  const strings = legacy ? ['Legacy', 'span'] : ['App', 'test', '5'];
+  const table = strings.flatMap(word => [word.length, ...Buffer.from(word)]);
+  const add = [
+    1, root, 11, 0, legacy ? 0 : 5, legacy ? 0 : 1, legacy ? 0 : 1,
+    8, root, 0, 0, 0, -1,
+    1, root + 1, 5, root, 0, 1, 0, 0,
+    1, root + 2, 7, root + 1, root + 1, 2, legacy ? 0 : 3, 0,
+  ];
+  const remove = [2, 3, root + 2, root + 1, root];
+  const suspense = [9, 1, root];
+  const initial = stage === 'initial';
+  assert(initial || stage === 'remove');
+  const operations = initial ? add : legacy ? [...remove, ...suspense] : [...suspense, ...remove];
+  const entries = initial ? table : [];
+  assert.deepEqual(batch, [renderer, root, entries.length, ...entries, ...operations]);
+  return [renderer, root, operations[0]];
+}

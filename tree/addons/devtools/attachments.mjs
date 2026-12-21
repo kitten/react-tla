@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
-import { backendFixture, fromSource, fromBuild, fiberHost, turn, connect } from './backend-fixture.mjs';
+import { rootPacket, backendFixture, fromSource, fromBuild, fiberHost, turn, connect } from './backend-fixture.mjs';
 
 const { backend, hook } = await backendFixture();
 const { JSDOM } = createRequire(new URL('../../../harness/package.json', import.meta.url))('jsdom');
@@ -66,21 +66,14 @@ function batches(stage) {
   const messages = session.messages.splice(0);
   for (const { event, payload } of messages) {
     assert.equal(event, 'operations');
-    const [renderer, rootID, size] = payload;
-    if (stage === 'initial') {
-      // Skip the UTF-8 string table. The next operation adds a root.
-      assert.deepEqual(payload.slice(3 + size, 6 + size), [1, rootID, 11]);
-    } else {
-      const remove = [2, 3, rootID + 2, rootID + 1, rootID];
-      const suspense = [9, 1, rootID];
-      assert.deepEqual(payload.slice(3), renderer === 3 ? [...remove, ...suspense] : [...suspense, ...remove]);
-    }
+    const [renderer, rootID] = rootPacket(payload, stage);
     events.push([stage, renderer, rootID]);
   }
   return messages.map(message => message.payload);
 }
 assert.deepEqual(batches('initial'), operations.slice(1));
 assert.deepEqual(operations[0], operations[3]);
+assert.throws(() => rootPacket(operations[3].slice(0, 6 + operations[3][2]), 'initial'), assert.AssertionError);
 for (const [renderer, id, field, expected] of [
   [1, 2, 'label', 'first'], [1, 5, 'label', 'second'], [3, 8, 'value', 'legacy'],
 ]) {

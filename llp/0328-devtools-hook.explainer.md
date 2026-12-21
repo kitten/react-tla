@@ -145,6 +145,12 @@ declined at the assigned-backend threshold.
 
 Connect the custom messaging protocol after registration. Expect
 one initial batch for each mounted root in renderer and mount order.
+Before projecting IDs, the B7, B8 and B18 adapters check each full
+initial packet against its pinned string table, root, component and
+host operations. The Fiber and legacy packet formats differ. Direct
+inspection requests supply IDs independently and can succeed even
+when the wall delivers an add opcode without operands. B7 and B18
+also check the complete removal packets, including the table length.
 The legacy interface rebuilds its earlier mount for this new connection.
 The earlier hook emission and the bridge's initial batch are different
 observations. Require the two Fiber labels and the legacy prop on their
@@ -688,6 +694,12 @@ The checkout suite is `pnpm check devtools-socket`.
 B18 checks two sessions under R-129. Seven more controls lose or replay
 an initial batch, double a retry, keep the agent, reuse a stale
 label, deliver to a retired wall or lose the final operation.
+
+Separate packet controls truncate a B7 legacy addition just after its
+root tag and a B8 addition after the header on each connection. The
+B18 controls cut an addition at its first opcode, substitute an old
+root ID in the body or truncate the removal list. These fail in the
+adapter before the TLA+ replay.
 
 Run `pnpm check devtools-steps` with the pinned source installed.
 In development and production separately, B19 checks 73 states,
