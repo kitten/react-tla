@@ -91,8 +91,13 @@ scheduling premise.
 
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#StrictModeContractAgrees
 Each admitted operation records its kind and value and leaves idle.
-Each render adds a trace entry, replay advances its phase and completion
-returns to idle with one more operation counted. Each nonstuttering
+Each render appends its own value. Publication records the layout cleanups
+and the publish entry. Layout setup and ordinary passive effects each run
+in their own step. The four replay steps append only the corresponding
+cleanup or setup entries, including an empty segment for absent effects.
+Two controls preserve the final trace while delaying layout cleanup or
+advancing passive setup. Completion returns to idle with one more operation
+counted. Each nonstuttering
 successor must follow the operation sequence or paint without changing
 the local operation. The selected input fixes the request, previous
 value, ticket and published frame. Only completion may replace the

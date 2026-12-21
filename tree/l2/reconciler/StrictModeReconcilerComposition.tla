@@ -216,12 +216,25 @@ CompletedObservation ==
   SM!Event(dev, strict, op, val, LayoutList(op, prevVal, val, hasLayout),
            PassiveList(op, prevVal, val, hasPassive), trace, SM!NoWindow)
 
+TraceDelta ==
+  LET event == CompletedObservation
+  IN CASE pc \in {"render-1", "render-2"} -> <<<<"render", val>>>>
+       [] pc = "publish" -> SM!LayoutClean(event) \o SM!Publication(event)
+       [] pc = "layout" -> SM!LayoutSetup(event)
+       [] pc = "passive" -> event.passive
+       [] pc = "replay-layout-clean" -> SM!Cleanup(event.layout)
+       [] pc = "replay-passive-clean" -> SM!Cleanup(event.passive)
+       [] pc = "replay-layout-setup" -> event.layout
+       [] pc = "replay-passive-setup" -> event.passive
+       [] OTHER -> <<>>
+
 OperationTurn ==
   /\ UNCHANGED <<dev, strict, hasLayout, hasPassive, painted>>
-  /\ IF pc = "complete" THEN smObs' = CompletedObservation /\ UNCHANGED trace
+  /\ IF pc = "complete" THEN smObs' = CompletedObservation
      ELSE UNCHANGED smObs
+  /\ trace' = (IF pc = "idle" THEN <<>> ELSE trace \o TraceDelta)
   /\ IF pc = "idle"
-     THEN /\ prevVal' = val /\ trace' = <<>>
+     THEN /\ prevVal' = val
           /\ requests' = Append(requests, [context |-> val', children |-> CompDesc(op')])
      ELSE UNCHANGED <<op, val, prevVal, requests>>
   /\ IF pc = "publish"

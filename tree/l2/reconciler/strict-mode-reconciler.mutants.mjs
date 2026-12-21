@@ -6,6 +6,20 @@ const bothBounds = (name, property, find, replace) => ['', '.alt'].map(suffix =>
 }));
 
 export default [
+  ...bothBounds('Strict Mode delays layout cleanup until passive cleanup', 'RefinesRenderCommitAndReconciler',
+    String.raw`trace' = trace \o Cleanup(lList) /\ pc' = "replay-passive-clean"
+          [] pc = "replay-passive-clean" ->
+               /\ trace' = trace \o Cleanup(pList)`,
+    String.raw`trace' = trace /\ pc' = "replay-passive-clean"
+          [] pc = "replay-passive-clean" ->
+               /\ trace' = trace \o Cleanup(lList) \o Cleanup(pList)`),
+  ...bothBounds('Strict Mode moves passive setup into layout replay', 'RefinesRenderCommitAndReconciler',
+    String.raw`trace' = trace \o lList /\ pc' = "replay-passive-setup"
+          [] OTHER ->
+               /\ trace' = trace \o pList`,
+    String.raw`trace' = trace \o lList \o pList /\ pc' = "replay-passive-setup"
+          [] OTHER ->
+               /\ trace' = trace`),
   ...bothBounds('Strict Mode allows replay to paint in the same turn', 'DoubleRenderAndReplayAddNoPublication',
     'rv, requests, visible, attached, phase, callbacks, retired>>\n\nComplete ==',
     'requests, visible, attached, phase, callbacks, retired>>\n  /\\ (UNCHANGED rv \\/ (C!Paint /\\ RC!Paint))\n\nComplete =='),
@@ -35,8 +49,8 @@ export default [
   {
     name: "Strict Mode records a different previous value",
     file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
-    find: "prevVal' = val\n",
-    replace: "prevVal' \\in {val, 9}\n",
+    find: "prevVal' = val\n  /\\ trace' = <<>>",
+    replace: "prevVal' \\in {val, 9}\n  /\\ trace' = <<>>",
   },
   {
     name: "Strict Mode queues another context",
