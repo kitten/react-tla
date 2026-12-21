@@ -58,7 +58,9 @@ native diagnostics and still require a supported binary.
 and arguments for a model, config, worker count and library list.
 `TLA_CHECKER` overrides the executable at call time. Quote paths with
 spaces inside the value. The driver splits arguments without a shell
-and supplies `-DTLA-Library` when there are libraries. Use only an everystate executable or compatible wrapper.
+and supplies `-DTLA-Library` when there are libraries. If the caller
+supplies no libraries, the driver tracks any `-DTLA-Library=` flags in
+the command prefix in their given order. Use only an everystate executable or compatible wrapper.
 
 `checkModule` returns the exit status and stdout followed by stderr.
 `checkModuleAsync` takes the same arguments and returns a promise with

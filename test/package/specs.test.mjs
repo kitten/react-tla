@@ -406,6 +406,20 @@ test.each(['default', 'wasm'])('checks library entries using the original search
   expect(target.status, target.output).toBe(12);
   expect(grade(run('x', 'Other')).pass).toBe(true);
   expect(grade(run('TRUE', 'Other')).expected).toContain('same mutant');
+
+  // A caller can also supply these paths in the command prefix.
+  const {executable} = checkerCommand('M.tla', 'M.cfg', 1, [], '');
+  const command = backend === 'wasm' || executable === process.execPath ? driver : executable;
+  vi.stubEnv('TLA_CHECKER', '"' + command + '" -DTLA-Library=empty -DTLA-Library=lib');
+  mkdirSync(join(tree(), 'empty'));
+  cpSync(join(tree(), 'lib/M.tla'), join(tree(), 'empty/M.tla'));
+  const fromPrefix = (body, names) => {
+    module('lib/Dep.tla', 'Prop(x) == ' + body);
+    writeFileSync(join(tree(), 'M.cfg'), 'INIT Init NEXT Next INVARIANTS ' + names);
+    return checkModule('empty/M', 'M', tree());
+  };
+  const prefixRuns = [fromPrefix('TRUE', 'Safe Other'), fromPrefix('x', 'Safe'), fromPrefix('TRUE', 'Other')];
+  expect(mutantVerdict(prefixRuns, 'Safe', 'INVARIANT').expected).toContain('same mutant');
 });
 
 test('unreadable inputs cannot quietly turn a local check into an external diagnostic', async () => {

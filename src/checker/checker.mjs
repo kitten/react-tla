@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, delimiter, join, resolve } from 'node:path';
-import {checkedFiles, rememberRun} from './evidence.mjs';
+import {checkedFiles, libraryPaths, rememberRun} from './evidence.mjs';
 import { moduleImports, everystatePackage } from './specs.mjs';
 
 // The native binary supplies the text diagnostics read by the verdict API.
@@ -89,10 +89,10 @@ function inputGuard(tla, config, cwd, libraries) {
 function prepare(tla, config, cwd, workers, libraries) {
   if (!tla.endsWith('.tla')) tla += '.tla';
   if (!config.endsWith('.cfg') && !existsSync(resolve(cwd ?? '.', config))) config += '.cfg';
-  return {
-    ...checkerCommand(tla, config, workers, libraries),
-    record: inputGuard(tla, config, cwd, libraries),
-  };
+  const command = checkerCommand(tla, config, workers, libraries);
+  // TLA_CHECKER may supply the library flags when the caller supplies none.
+  const paths = libraryPaths(command.args.slice(0, -2));
+  return {...command, record: inputGuard(tla, config, cwd, paths)};
 }
 
 export function checkModule(tla, config, cwd, workers = 1, libraries = []) {

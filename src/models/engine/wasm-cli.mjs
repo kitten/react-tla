@@ -2,13 +2,15 @@
 // The upstream WASM CLI is JSON-only and accepts no library directories.
 import { Worker } from 'node:worker_threads';
 import { once } from 'node:events';
-import { basename, delimiter, resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { moduleSearch } from '../../checker/evidence.mjs';
+import { libraryPaths, moduleSearch } from '../../checker/evidence.mjs';
 import { moduleImports } from '../../checker/specs.mjs';
 
 async function run(args) {
-  const libraries = args[0]?.startsWith('-DTLA-Library=') ? args.shift().slice('-DTLA-Library='.length).split(delimiter) : [];
+  const flags = [];
+  while (args[0]?.startsWith('-DTLA-Library=')) flags.push(args.shift());
+  const libraries = libraryPaths(flags);
   const [flag, count, configFlag, cfg, entry] = args;
   if (args.length !== 5 || flag !== '-workers' || !/^[1-9]\d*$/.test(count) || configFlag !== '-config') {
     throw new Error('Expected -workers N -config FILE MODULE.tla');

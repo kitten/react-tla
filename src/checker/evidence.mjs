@@ -2,7 +2,7 @@ import {readConfig} from './parse-config.mjs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {existsSync, readFileSync} from 'node:fs';
-import {basename, dirname, join, resolve} from 'node:path';
+import {basename, delimiter, dirname, join, resolve} from 'node:path';
 import {jointBinding} from '../composition/joint-profiles.mjs';
 
 // @ref LLP 0450#b1
@@ -16,6 +16,11 @@ function normalizedConfig(text) {
   // Preserve spaces inside string constants.
   return (text.match(/"(?:[^"\\]|\\.)*"|\\\*[^\n]*|\w+|<-|\S/g) ?? [])
     .filter(part => !part.startsWith('\\*')).join(' ');
+}
+
+export function libraryPaths(args) {
+  const flag = '-DTLA-Library=';
+  return args.filter(arg => arg.startsWith(flag)).flatMap(arg => arg.slice(flag.length).split(delimiter)).filter(Boolean);
 }
 
 // The entry module and all transitive imports share the same search path,
