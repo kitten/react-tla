@@ -688,6 +688,54 @@ test('ordinary and generated failures cannot inject a second ruling into the sum
   expect((await evaluateGate(forged)).unexpected).toEqual(forged.map(r => r.id));
 });
 
+test('partial and live failures reject misplaced rulings and extra counterexamples', async () => {
+  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim().slice(0, 12);
+  for (const file of ['grey-box-' + pin, 'black-box-19.3.1']) {
+    const { build, grading, checks } = JSON.parse(readFileSync(
+      new URL(`../../conformance/reports/${file}-production.json`, import.meta.url)));
+    const row = checks.find(r => r.ruling === 'R-096' || r.id.startsWith('update-queue/generated/release/'));
+    const { id, source, mode, hostMode } = row;
+    const expected = [{ build, grading, checks: [row] }];
+    const assess = (entry, planned) => {
+      const options = { complete: false, variants: [{ source, mode, hostMode }], reports: [{ build, grading, checks: [entry] }] };
+      return planned ? evaluateGate([entry], options, expected) : evaluateGate([entry], options);
+    };
+    const forged = [{ ...row, counterexample: { ruling: 'R-002' } }, { ...row, wallMs: -9 }];
+    if (row.counterexamples) {
+      for (const change of [
+        witness => { witness.replays[0].ruling = 'R-002'; },
+        witness => { witness.replays[0].counterexample = {}; },
+        witness => { witness.counterexamples = []; },
+      ]) {
+        const copy = structuredClone(row);
+        change(copy.counterexamples[0]);
+        forged.push(copy);
+      }
+    }
+    for (const planned of [false, true]) {
+      expect(await assess(row, planned)).toEqual({ unexpected: [], unused: [] });
+      for (const bad of forged) expect((await assess(bad, planned)).unexpected).toContain(id);
+    }
+  }
+});
+
+test('live allowances require actual witnesses and own rulings visible to the summary', async () => {
+  const { checks } = JSON.parse(readFileSync(
+    new URL('../../conformance/reports/black-box-19.3.1-development.json', import.meta.url)));
+  const ordinary = checks.find(r => r.ruling === 'R-002');
+  const generated = checks.find(r => r.id.startsWith('update-queue/generated/'));
+  const inherit = (obj, key) => {
+    Object.setPrototypeOf(obj, { [key]: obj[key] });
+    delete obj[key];
+    return obj;
+  };
+  const inherited = structuredClone(generated);
+  inherit(inherited.counterexamples[0], 'ruling');
+  const forged = [inherit(ordinary, 'ruling'), inherited, { ...generated, counterexamples: Array(1) },
+    inherit(generated, 'counterexamples')];
+  expect((await evaluateGate(forged)).unexpected).toEqual(forged.map(r => r.id));
+});
+
 test('complete grades bind each fixed observation to its program even with an inventory-only plan', async () => {
   const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').slice(0, 12);
   const file = new URL('../../conformance/reports/grey-box-' + pin + '-development.json', import.meta.url);

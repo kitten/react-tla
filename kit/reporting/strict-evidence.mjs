@@ -162,6 +162,31 @@ export function matchesRetentionFailure(row) {
     liveDiagnostics(row, 'update-queue', 'retain-render-adjustments');
 }
 
+// Match the fields counted by the summary. Replays can corroborate a
+// witness but cannot contribute another failure or ruling.
+export function validFailureDiagnostics(row) {
+  const [area, id] = row.id.split('/');
+  if (row.counterexample !== undefined || !liveDiagnostics(row, area, id) ||
+      (row.ruling !== undefined && !Object.hasOwn(row, 'ruling'))) return false;
+  if (area !== 'update-queue' || id !== 'generated') {
+    return row.counterexamples === undefined && row.mismatches === undefined;
+  }
+  if (row.ruling !== undefined || row.finding !== undefined || !Object.hasOwn(row, 'counterexamples') ||
+      !Array.isArray(row.counterexamples) || !row.counterexamples.length) return false;
+  for (const [index, witness] of row.counterexamples.entries()) {
+    if (!Object.hasOwn(row.counterexamples, index) || !record(witness) ||
+        (witness.ruling !== undefined && !Object.hasOwn(witness, 'ruling')) ||
+        witness.counterexample !== undefined || witness.counterexamples !== undefined) return false;
+    if (witness.replays === undefined) continue;
+    if (!Array.isArray(witness.replays)) return false;
+    for (const replay of witness.replays) {
+      if (!record(replay) || replay.ruling !== undefined || replay.counterexample !== undefined ||
+          replay.counterexamples !== undefined) return false;
+    }
+  }
+  return true;
+}
+
 export function validPassDiagnostics(row) {
   const [area, id] = row.id.split('/');
   const expectedRuling = area === 'external-store' && id === 'silent-between-readers-r001' ? 'R-001' : undefined;

@@ -1,6 +1,6 @@
 import { matchesScheduledPair } from './pairs.mjs';
 import { retainedDigests } from './retained.mjs';
-import { checkQueuePass, checkStrictEvidence, matchesRetentionFailure, validPassDiagnostics } from './strict-evidence.mjs';
+import { checkQueuePass, checkStrictEvidence, matchesRetentionFailure, validFailureDiagnostics, validPassDiagnostics } from './strict-evidence.mjs';
 import { adjustmentCheck, completeCheckIds } from './proof.mjs';
 import { readFileSync } from 'node:fs';
 import { release } from '../../harness/adapter/load-react.mjs';
@@ -347,16 +347,21 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       if (missingGesture(check, hasEntry)) unexpected.push(id);
       continue;
     }
+    if (!validFailureDiagnostics(check)) {
+      unexpected.push(id);
+      unexpectedFailIndices.add(index);
+      continue;
+    }
     if (id.startsWith('update-queue/generated/')) {
       const variant = variantKey(check);
-      const unmatched = (counterexamples ?? []).filter((witness) => {
+      const unmatched = counterexamples.filter((witness) => {
         const entry = exceptions.get(witness.ruling);
         const key = witnessKey(witness);
         if (!entry?.scopes.get(variant)?.has(key)) return true;
         used.add(`${witness.ruling}:${variant}:${key}`);
         return false;
       });
-      if (ruling !== undefined || !counterexamples?.length || unmatched.length) {
+      if (unmatched.length) {
         unexpected.push(id);
         unexpectedFailIndices.add(index);
       } else {
@@ -368,7 +373,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       const latePipe = id === latePipeOwedItemId || entry?.citation === flightCitations.latePipe;
       const collectionAlias = isCollectionAliasId(id) || entry?.citation === 'R-093';
       const nativeConstructorAlias = id === nativeConstructorAliasId || entry?.citation === 'R-096' || ruling === 'R-096';
-      if (counterexamples !== undefined || !entry || ((rulingId.test(entry.citation) || entry.finding !== undefined) && entry.citation !== ruling) ||
+      if (!entry || ((rulingId.test(entry.citation) || entry.finding !== undefined) && entry.citation !== ruling) ||
           (entry.citation === 'R-002' && (!id.startsWith(adjustmentCheck + '/') || !matchesRetentionFailure(check) ||
             reports?.some(report => report.projection && report.checks.some(row => row.id === id)))) ||
           (entry.finding !== undefined && entry.finding !== check.finding) ||
