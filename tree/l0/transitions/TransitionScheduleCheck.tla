@@ -40,6 +40,12 @@ Next == Notify \/ Render \/ Settle \/ Flush
 Spec == Init /\ [][Next]_vars /\ Schedule!FairDrain(vars, Notify, Render, Flush)
 
 \* @ref LLP 0445#b1
+PassiveStep ==
+  IF last' # last THEN ~passive /\ passive'
+  ELSE passive' = passive
+       \/ (passive /\ ~passive' /\ UNCHANGED <<source, dirty, ready, phase, frame, classes>>)
+
+\* @ref LLP 0445#b1
 PendingLinked ==
   /\ (Init => ~ready /\ ~passive /\ last = "none")
   /\ ~ENABLED (Next /\ ~UNCHANGED <<source, classes>>)
@@ -52,7 +58,7 @@ PendingLinked ==
   /\ (~ready => ENABLED (Settle /\ Next /\ ready'))
   /\ (phase = "scheduled" /\ ~ready =>
        ENABLED (Render /\ Next /\ last' = "preview" /\ passive'))
-  /\ ~ENABLED (Next /\ ((ready /\ ~ready') \/ (passive /\ last' # last)))
+  /\ ~ENABLED (Next /\ ((ready /\ ~ready') \/ ~PassiveStep))
 
 \* @ref LLP 0445#b1
 RECURSIVE ApplyChanges(_, _)

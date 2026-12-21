@@ -41,7 +41,10 @@ In the finite schedule, `PendingLinked` requires the initial frame before
 render, a preview at retry and value 1 at completion. Source and classes
 remain fixed. Settlement remains available until taken and cannot be
 reversed. A scheduled unresolved request admits a preview, and its retry
-cannot publish while passive work remains.
+cannot publish while passive work remains. In this schedule both the
+preview and the final publication leave one passive turn outstanding.
+Only a separate turn that preserves the rest of the state can clear it.
+In particular, settling the resource cannot flush the preview.
 The public predicate does not infer which updates were dispatched from the frame.
 
 [LLP 0021 B3](0021-transitions.explainer.md#b3) admits a caller's
@@ -156,7 +159,8 @@ Run `react-tla check --only TransitionScheduleCheck --only InterruptSelection`.
 The initial unresolved hook request can settle immediately or render a
 preview first. Settling after that preview leaves passive work outstanding.
 Controls reject starting settled, removing settlement, suppressing previews, publishing
-before passive service and completing with the stale value.
+before passive service, dropping the preview's passive work on settlement,
+skipping the final passive turn and completing with the stale value.
 In a source checkout run `pnpm exec vitest run tree/l0/transitions/schedule.test.mjs test/contracts/update-queue-class-selection.test.mjs`.
 In an installed consumer the release probe runs as
 `NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l0/transitions/observe-schedule.mjs release production`.
