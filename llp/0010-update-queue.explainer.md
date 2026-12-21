@@ -221,7 +221,13 @@ the configuration, minimized word, and position. Unclassified differences
 and unused exceptions fail the gate.
 
 The full per-change matrix covers 54,241 words and 475,981 word-position
-runs per configuration. Every committed fixture is reachable up to label
+runs per configuration. Across that matrix each main configuration
+recorded 1,259,416 calculations and each release configuration recorded
+468,135. Check those totals when validating the four-operation reports,
+including during refresh. A deeper exploration includes the same prefix
+and additional calculations. If every minimized witness already has
+the maximum length, no longer failing word can have shrunk into it, so
+the mismatch and witness counts must agree. Every committed fixture is reachable up to label
 renaming except `five-append-requests`, which requires five setter
 operations. Reports store the bound, seed and counts. Timing is printed
 to stdout and raw generated traces stay temporary.

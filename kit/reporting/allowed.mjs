@@ -50,6 +50,15 @@ function matchesRepeatedPublication({ sequence, pinned, replays }) {
   return agrees(['', label, identity ? label : '4' + label], 6, 4);
 }
 
+// Measured on the four-operation matrix in LLP 0010. Scheduled runs
+// include this prefix and additional adjustment-producing words.
+function queueCalculations(row) {
+  if (!count(row.observedCalculations)) return false;
+  const recorded = row.source === 'main' ? 1_259_416 : 468_135;
+  if (row.bound === bound && row.runs === queueCoverage(bound).runs) return row.observedCalculations === recorded;
+  return row.bound <= bound || row.observedCalculations > recorded;
+}
+
 function checkGeneratedLeaf(row) {
   const leaf = row.id.split('/')[0];
   const coverage = generatedCoverage(leaf);
@@ -108,7 +117,9 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
         const differingWitnesses = row.counterexamples.filter(w => w.pinned !== undefined).length;
         if ((complete && (row.bound !== limit || row.seed !== seed || row.sourceTag !== 'DERIVED' ||
               row.level !== 'MUST' || row.words !== coverage.words || row.runs !== coverage.runs)) ||
-            !count(row.matched) || !count(row.mismatches) || !count(row.observedCalculations) ||
+            !count(row.matched) || !count(row.mismatches) || !queueCalculations(row) ||
+            (row.source === 'main' && differential !== undefined) ||
+            (row.counterexamples.every(w => w.sequence.length === row.bound) && row.mismatches !== words.length) ||
             row.mismatches < words.length ||
             (row.source === 'release' && (!differential || differential.compared !== row.runs ||
               !count(differential.different) || differential.different < differingWitnesses ||
