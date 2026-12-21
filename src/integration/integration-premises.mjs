@@ -177,7 +177,8 @@ function overlap(premises, assertion, variables, section) {
     }
     if (node.kind === 'SetEnumeration') {
       const value = fresh();
-      sets.push({ value, elements: node.elements.map(child) });
+      value.elements = node.elements.map(child);
+      sets.push({ value, elements: value.elements });
       return value;
     }
     if (node.kind === 'FieldAccess') return project(child(node.record), node.field);
@@ -201,14 +202,15 @@ function overlap(premises, assertion, variables, section) {
     } else if (
       node.kind === 'FunctionConstruction' &&
       node.bounds.length === 1 &&
-      node.bounds[0].pattern.kind === 'Name' &&
-      node.bounds[0].set.kind === 'SetEnumeration'
+      node.bounds[0].pattern.kind === 'Name'
     ) {
       // Evaluate the syntax at each explicit key. Empty domains impose
       // no equality on their bodies, and a bound key can index a tuple.
       const { pattern, set } = node.bounds[0];
-      const keys = set.elements.map(child);
-      if (keys.some(k => k.key === undefined)) {
+      // Resolve the domain through the same lexical scope as an index.
+      // Only a literal enumeration carries elements, including an empty one.
+      const keys = child(set).elements;
+      if (!keys || keys.some(k => k.key === undefined)) {
         child(node.body);
         return value;
       }

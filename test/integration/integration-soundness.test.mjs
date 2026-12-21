@@ -545,6 +545,10 @@ test.each([
 });
 
 test.each([
+  [String.raw`LET D == {1} IN [i \in D |-> A_pending'] = [i \in D |-> B_pending']`, 'A_pending = B_pending'],
+  [String.raw`LET Singleton(x) == {x} IN [i \in Singleton("key") |-> A_pending'] = [key |-> B_pending']`, 'A_pending = B_pending'],
+  ["A_pending' = B_pending'", String.raw`LET D == {1} IN [i \in D |-> A_pending] = <<B_pending>>`],
+  ["A_pending' = B_pending'", String.raw`LET Box(D, x) == [i \in D |-> x] IN Box({1}, A_pending) = <<B_pending>>`],
   [String.raw`[i \in {1} |-> A_pending'] = [i \in {1} |-> B_pending']`, 'A_pending = B_pending'],
   [String.raw`[i \in {1} |-> <<A_pending'>>[i]] = <<B_pending'>>`, 'A_pending = B_pending'],
   ["A_pending' = B_pending'", String.raw`[k \in {"b","a"} |-> A_pending] = [a |-> B_pending, b |-> B_pending]`],

@@ -196,7 +196,8 @@ assuming equality for every field of two explicit records or tuples of
 the same shape also assumes equality of the whole values, including
 through caller assignments. Matching only some fields is insufficient.
 A function with one index over an explicit enumeration of literal
-numbers or strings has one field per distinct key. Such a function can
+numbers or strings has one field per distinct key, including when a
+local `LET` name or parameter supplies the enumeration. Such a function can
 agree with a tuple or record of the same domain. An empty domain imposes
 no equality between the bodies.
 For explicit sets, order and repeated members do not matter. An equality
