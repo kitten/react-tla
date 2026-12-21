@@ -59,6 +59,17 @@ test('an Effect Event update wrapper cannot freeze its own callback', () => {
   expect(run.stderr).toContain('The retained update wrapper must follow the next publication');
 });
 
+test.each([
+  ['callback invocation', 'note.callbacks++;', 'Unexpected useState callback invocation'],
+  ['unrelated warning', "box.warnings[warnFrom] = 'unrelated';", 'second callback argument'],
+])('useState rejects %s with the correct second-argument result', (_, change, message) => {
+  const call = 'note.secondState = note.second;';
+  const run = alterReplay('l0/hook-dispatch/conformance', call, change + call,
+    'await observeUseStateBailout(' + variant + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain(message);
+});
+
 test('a failing useState probe cleans its instrumented bundle and restores the caller', () => {
   const run = alterReplay('l0/hook-dispatch/conformance', 'const errors = [];', `
     globalThis.probeFile = process.env.RTLA_MUTATED_BUNDLE;

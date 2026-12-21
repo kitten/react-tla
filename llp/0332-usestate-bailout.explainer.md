@@ -95,9 +95,9 @@ return value.
 
 `basicStateReducer` returns a non-function action unchanged and calls a
 function action with the current state. The dispatch identity from mount
-is the same function after an update. A second callback argument is not
-the next state. Development warns; production stores the first argument
-and does not warn. The pin and React 19.3.1 agree in each mode.
+is the same function after an update. Both builds store the first argument
+and leave the second callback uncalled. The replay requires exactly one
+second-argument warning in development and none in production. The pin and React 19.3.1 agree in each mode.
 
 An updater that calls a hook fails the following render in development
 and production, on the pin and on React 19.3.1. Development also warns.

@@ -264,10 +264,11 @@ function measureEdges(variant) {
   }
   reconciler.updateContainer(h(Second), root, null, null);
   box.settle();
-  sync(() => note.secondSet(7, () => 99));
+  note.callbacks = 0;
+  sync(() => note.secondSet(7, () => {note.callbacks++;}));
   box.settle();
   note.secondState = note.second;
-  note.secondWarnings = box.warnings.slice(warnFrom).length;
+  note.secondWarnings = box.warnings.slice(warnFrom);
   let bodies = 0;
   let strictInits = 0;
   function StrictLazy() {
@@ -370,12 +371,14 @@ function observeDispatch(variant) {
   assert.equal(edges.called, 42);
   assert.equal(edges.fnCalls, 1);
   assert.equal(edges.secondState, 7);
-  assert.equal(edges.secondWarnings > 0, variant.mode === 'development');
+  assert.equal(edges.callbacks, 0, 'Unexpected useState callback invocation');
+  assert.equal(edges.secondWarnings.length, variant.mode === 'development' ? 1 : 0);
+  if (variant.mode === 'development') assert.match(edges.secondWarnings[0], /second callback argument/);
   assert.equal(edges.strictInits, edges.strictBodies);
   assert.equal(edges.strictBodies, variant.mode === 'development' ? 2 : 1);
   assert.ok(edges.nestedErrors.some(error => /311|Should have a queue/.test(error)), edges.nestedErrors.join('\n'));
   return {cells: cells.length, edges: {
-    strictInits: edges.strictInits, secondWarnings: edges.secondWarnings, nested: edges.nestedErrors.length,
+    strictInits: edges.strictInits, secondWarnings: edges.secondWarnings.length, nested: edges.nestedErrors.length,
   }};
 }
 
