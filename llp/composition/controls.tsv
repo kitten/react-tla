@@ -40,6 +40,12 @@ l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:draining two live rec
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:keyed reset initializes a lazy reducer from its raw argument	l2/composition-boundary/BoundaryEpochReducer.cfg	FreshReducer
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:reusing the fallback owner bypasses lazy initialization on reset	l2/composition-boundary/BoundaryEpochReducer.cfg	FreshReducer
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:same-key reset clears the latched fallback	l2/composition-boundary/BoundaryEpochReducer.cfg	BoundaryOutcome
+l2/composition-cohort/composition-cohort.mutants.mjs:CompositionCohort delays live replies until mandatory	l2/composition-cohort/CompositionCohort.cfg	CompositionCohortEnabled
+l2/composition-cohort/composition-cohort.mutants.mjs:CompositionCohort forbids paint before passive work	l2/composition-cohort/CompositionCohort.cfg	CompositionCohortEnabled
+l2/composition-cohort/composition-cohort.mutants.mjs:CompositionCohort holds stale replies until the live ticket is gone	l2/composition-cohort/CompositionCohort.cfg	CompositionCohortEnabled
+l2/composition-cohort/composition-cohort.mutants.mjs:CompositionCohort omits arrivals	l2/composition-cohort/CompositionCohort.cfg	CompositionCohortEnabled
+l2/composition-cohort/composition-cohort.mutants.mjs:CompositionCohort omits host	l2/composition-cohort/CompositionCohort.cfg	CompositionCohortEnabled
+l2/composition-cohort/composition-cohort.mutants.mjs:CompositionCohort omits replies	l2/composition-cohort/CompositionCohort.cfg	CompositionCohortEnabled
 l2/composition-cohort/composition-cohort.mutants.mjs:accept a stale reply by matching only cohort IDs	l2/composition-cohort/CompositionCohort.alt.cfg	SelectedViewAndOwner
 l2/composition-cohort/composition-cohort.mutants.mjs:drop the second deferred class from the capture	l2/composition-cohort/CompositionCohort.alt.cfg	WorkClassAndPreemption
 l2/composition-cohort/composition-cohort.mutants.mjs:finish the cohort on acknowledgement alone	l2/composition-cohort/CompositionCohort.cfg	MembershipAndFinish
