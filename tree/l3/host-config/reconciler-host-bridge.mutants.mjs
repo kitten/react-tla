@@ -9,6 +9,12 @@ const stutter = (action, persistence = false) => ({
 
 export default [
   {
+    name: 'bridge starts a request with its discard already spent',
+    file: 'ReconcilerHostBridge.tla', config: 'ReconcilerHostBridge.alt.cfg',
+    find: "discarded' = FALSE", replace: "discarded' = TRUE",
+    property: 'PublicationEnabled',
+  },
+  {
     name: 'bridge aliases all later tokens to the third',
     file: 'ReconcilerHostBridge.tla',
     find: 'TLCValues!ToString(n)', replace: 'TLCValues!ToString(IF n > 3 THEN 3 ELSE n)',

@@ -156,8 +156,9 @@ the two-child tree and the alternate single child, starting with two.
 Each eligible request can start host preparation. Allocation, DOM
 finalization and persistence set construction can advance to a ready
 candidate, which can open a commit. A ready persistence candidate
-can also be discarded once before publication. Rebuilding that request
-must not reopen the discard choice.
+can also be discarded once before publication. Each submission starts with
+the choice unused. Only discarding a ready candidate may consume it.
+Rebuilding that request must not reopen the discard choice.
 
 An open host commit can remove or insert the next child, replace the
 persistence set, or publish the completed ticket. Layout can then
