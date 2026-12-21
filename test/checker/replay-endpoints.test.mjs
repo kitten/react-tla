@@ -40,6 +40,17 @@ test('Effect Event rejects a missing render guard on the updated wrapper', () =>
   expect(run.stderr).toContain("useEffectEvent can't be called during rendering");
 });
 
+test.each([
+  ['snapshot copy', 'snapshot = snapshot?.slice();', 'Expected the original snapshot'],
+  ['current inputs', 'props = this.props; state = this.state;', 'Expected prior props and state'],
+])('componentDidUpdate rejects %s even when the projected values match', (_, change, message) => {
+  const signature = 'componentDidUpdate(props, state, snapshot) {';
+  const run = alterReplay('l1/class-lifecycle/conformance', signature, signature + change,
+    'await observeLifecycle(' + variant + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain(message);
+});
+
 test('Effect Event rejects duplicate update insertions', () => {
   const call = 'insertions.push([value, original()]);';
   const run = alterReplay('l1/effect-event/conformance', call, call + ' if (value === 2) ' + call,

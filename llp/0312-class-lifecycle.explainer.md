@@ -52,6 +52,8 @@ veto.
 
 An updating class snapshot sees prior props and state and reads the
 host before mutation. The following didUpdate receives that snapshot.
+The replay checks the snapshot by reference and compares the prior props
+and state with the last published instance values, including vetoed updates.
 Mount issues didMount following mutation. Removal calls willUnmount
 before removing the visible subtree. An owed class callback follows
 the same-instance layout lifecycle. The checked bailout still

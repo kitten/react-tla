@@ -39,6 +39,10 @@ function setup(variant, {derived = false, legacy = false, requestInRender = fals
   const record = (kind, ...values) => report.push([kind, values]);
   const screen = () => host.container.children[0]?.props.value ?? [];
   let veto = false, instance, renderEnqueued = false, callsToDecision = 0;
+  let previous, pendingSnapshot;
+  const updates = [];
+  const inputs = (props, state) => [props.step, state.x, state.y];
+  const remember = subject => {previous = inputs(subject.props, subject.state);};
   const theme = react.createContext(0);
   class Subject extends Component {
     constructor(props) {
@@ -47,8 +51,16 @@ function setup(variant, {derived = false, legacy = false, requestInRender = fals
       record('constructor', props.step);
     }
     shouldComponentUpdate() {callsToDecision++; return !veto;}
-    componentDidMount() {record('did-mount', ...screen());}
-    componentDidUpdate(_props, _state, snapshot) {record('did-update', ...(snapshot ?? []), ...screen());}
+    componentDidMount() {
+      remember(this);
+      record('did-mount', ...screen());
+    }
+    componentDidUpdate(props, state, snapshot) {
+      updates.push({received: inputs(props, state), previous, snapshot, pendingSnapshot});
+      pendingSnapshot = undefined;
+      remember(this);
+      record('did-update', ...(snapshot ?? []), ...screen());
+    }
     componentWillUnmount() {record('will-unmount', ...screen());}
     render() {
       const {x, y} = this.state;
@@ -71,6 +83,7 @@ function setup(variant, {derived = false, legacy = false, requestInRender = fals
     Subject.prototype.getSnapshotBeforeUpdate = (props, state) => {
       const snap = [props.step, state.x, state.y, ...screen()];
       record('snapshot', ...snap);
+      pendingSnapshot = snap;
       return snap;
     };
   }
@@ -88,6 +101,12 @@ function setup(variant, {derived = false, legacy = false, requestInRender = fals
   const consume = run => {
     sync(run);
     flush();
+    for (const update of updates.splice(0)) {
+      assert.deepEqual(update.received, update.previous, 'Expected prior props and state in componentDidUpdate');
+      assert.equal(update.snapshot, update.pendingSnapshot, 'Expected the original snapshot in componentDidUpdate');
+    }
+    // A veto publishes instance state without calling componentDidUpdate.
+    if (instance) remember(instance);
     return report.splice(0);
   };
   const command = (op, props, kind, arg, policy = 'allow', context = false, hasCallback = false, follow = 'none') =>
