@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { modelVerdict, mutantVerdict } from '../../src/checker/check-report.mjs';
 import { checkerCommand, checkModule, checkModuleAsync } from '../../src/checker/checker.mjs';
 import { headRevision, writeRevisionStamp } from '../../scripts/package/pack-stamp.mjs';
 import { engine, everystatePackage, filesUnder, legacyPackage, moduleImports, moduleIndex, moduleLibraries, read } from '../../src/checker/specs.mjs';
@@ -361,6 +362,52 @@ test('reports checker success and an undefined invariant separately', async () =
   const bad = await checkModuleAsync(file, cfg, root);
   expect(bad.status).toBe(151);
   expect(bad.output).toMatch(/invariant Absent[\s\S]*not defined/);
+});
+
+test.each(['default', 'wasm'])('binds shorthand model and config arguments with %s', async backend => {
+  const driver = realpathSync(new URL('../../src/models/engine/wasm-cli.mjs', import.meta.url));
+  vi.stubEnv('TLA_CHECKER', backend === 'wasm' ? '"' + driver + '"' : undefined);
+  const config = join(tree(), 'profile.alt');
+  const stage = (safe, other, names) => {
+    module('M.tla', `VARIABLE x
+Init == x = TRUE
+Next == x' = ~x
+Safe == ${safe}
+Other == ${other}`);
+    writeFileSync(config + '.cfg', 'INIT Init NEXT Next INVARIANTS ' + names);
+  };
+  stage('TRUE', 'TRUE', 'Safe Other');
+  const pristine = checkModule('M', 'profile.alt', tree());
+  writeFileSync(join(tree(), 'M'), 'unrelated file');
+  stage('x', 'TRUE', 'Safe');
+  const target = await checkModuleAsync('M', 'profile.alt', tree());
+  writeFileSync(config, 'INIT Init NEXT Next INVARIANT Other');
+  const complement = checkModule('M', 'profile.alt', tree());
+  const grade = run => mutantVerdict([pristine, target, run], 'Safe', 'INVARIANT');
+  expect([pristine.status, target.status, complement.status], pristine.output).toEqual([0, 12, 0]);
+  expect(grade(complement).pass).toBe(true);
+  stage('TRUE', 'TRUE', 'Safe');
+  expect(grade(await checkModuleAsync('M', 'profile.alt', tree())).expected).toContain('same mutant');
+});
+
+test('unreadable inputs cannot quietly turn a local check into an external diagnostic', async () => {
+  vi.stubEnv('TLA_CHECKER', undefined);
+  const file = module('M.tla', "VARIABLE x\nInit == x = TRUE\nNext == x' = ~x\nSafe == x\nOther == TRUE");
+  const cfg = join(root, 'M.cfg');
+  writeFileSync(cfg, 'INIT Init NEXT Next INVARIANT Other');
+  const clean = checkModule(file, cfg, root);
+  writeFileSync(cfg, 'INIT Init NEXT Next INVARIANT Safe');
+  const violation = checkModule(file, cfg, root);
+  expect(modelVerdict(clean).pass).toBe(true);
+  expect(mutantVerdict(violation, 'Safe', 'INVARIANT').pass).toBe(true);
+  override('writeSync(1, ' + JSON.stringify(clean.output) + ')');
+  const missing = checkModule('missing.tla', cfg, root);
+  expect(missing).toEqual(clean);
+  expect(modelVerdict(missing).pass).toBe(false);
+  override('writeSync(1, ' + JSON.stringify(violation.output) + '); process.exit(12)');
+  const missingConfig = await checkModuleAsync(file, 'missing.cfg', root);
+  expect(missingConfig).toEqual(violation);
+  expect(mutantVerdict(missingConfig, 'Safe', 'INVARIANT').pass).toBe(false);
 });
 
 test('a result cannot retain attribution to files changed during a check', async () => {

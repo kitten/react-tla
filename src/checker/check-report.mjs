@@ -1,4 +1,4 @@
-import {changedEvidence, checkedSelection, correspondence, isolationMismatch} from './evidence.mjs';
+import {invalidEvidence, checkedSelection, correspondence, isolationMismatch} from './evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -264,7 +264,7 @@ export function headline(output) {
 }
 
 export function modelVerdict(run) {
-  if (changedEvidence(run)) return { pass: false, expected: 'unchanged checker result' };
+  if (invalidEvidence(run)) return { pass: false, expected: 'unchanged checker result with recorded inputs' };
   if (completedModelCheck(run)) return { pass: true };
   return { pass: false, expected: 'exit 0, completion without errors and a nonempty, drained search' };
 }
@@ -356,7 +356,7 @@ function traceStateCount(output, banner, temporal, summaryIndex) {
 }
 
 export function parseViolation(run) {
-  if (changedEvidence(run)) return null;
+  if (invalidEvidence(run)) return null;
   if (typeof run?.output !== 'string' || run.error || run.signal || !/^Finished in /m.test(run.output) ||
       completed.test(run.output)) return null;
   const ends = [...run.output.matchAll(/^Finished in /gm)];
@@ -552,7 +552,7 @@ export function completeLibraryAcceptance(run, rows) {
 
 function replayEvidence(replay, reasons) {
   if (replay === undefined) return 'model only';
-  if (changedEvidence(replay)) {
+  if (invalidEvidence(replay)) {
     reasons.push('replay evidence changed after checking');
     return 'model only';
   }
@@ -814,7 +814,7 @@ export function consumerVerdict(options = {}) {
 
 export function mutantVerdict(result, property, section) {
   if (Array.isArray(result)) return isolatedVerdict(result, property, section);
-  if (changedEvidence(result)) return { pass: false, expected: 'unchanged checker result' };
+  if (invalidEvidence(result)) return { pass: false, expected: 'unchanged checker result with recorded inputs' };
   const invariant = section === 'INVARIANT';
   let run = result;
   // A single-property workspace cfg can produce these two unnamed forms.

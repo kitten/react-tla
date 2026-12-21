@@ -67,9 +67,13 @@ function replaySnapshot(result) {
   ];
 }
 
-export function changedEvidence(result) {
+export function invalidEvidence(result) {
   const saved = snapshots.get(result);
-  return saved !== undefined && !isDeepStrictEqual(saved, replays.has(result)
+  // External diagnostics have no snapshot. An in-process invocation whose
+  // inputs could not be read must never fall back to external grading.
+  if (saved === undefined) return false;
+  if (!runs.has(result) && !replays.has(result)) return true;
+  return !isDeepStrictEqual(saved, replays.has(result)
     ? replaySnapshot(result) : diagnostic(result));
 }
 
@@ -125,7 +129,7 @@ export function correspondence({pristine, alternates, replay, replayMapping, mod
   const bounds = new Map();
   const outputs = new Map();
   const files = [pristine, ...alternates].map((run, i) => {
-    const recorded = changedEvidence(run) ? undefined : runs.get(run);
+    const recorded = invalidEvidence(run) ? undefined : runs.get(run);
     // Unattributed equal output is suspicious but cannot establish which bound ran.
     if (typeof run?.output === 'string' && run.output) {
       const fingerprint = hash(run.status + '\n' + run.output);
@@ -180,7 +184,7 @@ export function correspondence({pristine, alternates, replay, replayMapping, mod
         warnings.push('Different model sources in profile ' + (index + 1));
     }
   }
-  const trace = changedEvidence(replay) ? undefined : replays.get(replay);
+  const trace = invalidEvidence(replay) ? undefined : replays.get(replay);
   const mappings = [];
   if (replay !== undefined) {
     if (!trace) warnings.push('Unverified replay manifest');

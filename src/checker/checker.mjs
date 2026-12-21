@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { basename, delimiter, join } from 'node:path';
+import { basename, delimiter, join, resolve } from 'node:path';
 import {checkedFiles, rememberRun} from './evidence.mjs';
 import { moduleImports, everystatePackage } from './specs.mjs';
 
@@ -84,9 +84,19 @@ function inputGuard(tla, config, cwd, libraries) {
   };
 }
 
+// Resolve native everystate's shorthand once. The WASM driver and both
+// snapshots must receive exactly the paths passed to the checker.
+function prepare(tla, config, cwd, workers, libraries) {
+  if (!tla.endsWith('.tla')) tla += '.tla';
+  if (!config.endsWith('.cfg') && !existsSync(resolve(cwd ?? '.', config))) config += '.cfg';
+  return {
+    ...checkerCommand(tla, config, workers, libraries),
+    record: inputGuard(tla, config, cwd, libraries),
+  };
+}
+
 export function checkModule(tla, config, cwd, workers = 1, libraries = []) {
-  const { executable, args } = checkerCommand(tla, config, workers, libraries);
-  const record = inputGuard(tla, config, cwd, libraries);
+  const { executable, args, record } = prepare(tla, config, cwd, workers, libraries);
   const result = spawnSync(executable, args, { cwd, encoding: 'utf8' });
   if (result.error) throw result.error;
   const output = result.stdout + result.stderr;
@@ -95,8 +105,7 @@ export function checkModule(tla, config, cwd, workers = 1, libraries = []) {
 }
 
 export function checkModuleAsync(tla, config, cwd, workers = 1, libraries = []) {
-  const { executable, args } = checkerCommand(tla, config, workers, libraries);
-  const record = inputGuard(tla, config, cwd, libraries);
+  const { executable, args, record } = prepare(tla, config, cwd, workers, libraries);
   return new Promise((resolve, reject) => {
     const child = spawn(executable, args, { cwd });
     let output = '';

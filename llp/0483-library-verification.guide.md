@@ -62,7 +62,12 @@ and supplies `-DTLA-Library` when there are libraries. Use only an everystate ex
 
 `checkModule` returns the exit status and stdout followed by stderr.
 `checkModuleAsync` takes the same arguments and returns a promise with
-both streams in arrival order. Check the status and the named diagnostic
+both streams in arrival order. Both drivers append `.tla` to a model
+argument without that suffix. They use an existing config path as given,
+otherwise appending `.cfg` if absent. The checker and evidence recorder
+use the same resolved names. If the recorder cannot read the inputs,
+the drivers still return diagnostics, but the original result cannot
+supply a passing verdict. Check the status and the named diagnostic
 for a counterexample. An undefined invariant is a configuration error.
 Handle launch errors and signal termination as execution errors, even
 if the captured output contains a violation. Stage immutable inputs for
