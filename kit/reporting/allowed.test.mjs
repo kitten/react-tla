@@ -380,6 +380,12 @@ test('saved queue grades need consistent counts and observations behind every re
     (_, w) => { w.publications = w.pinned; },
     (_, w) => { w.finding = 'unrelated failure'; },
     (_, w) => { w.observedCalculations++; },
+    (_, w) => { w.replays[0].observedCalculations = 999; },
+    (_, w) => {
+      w.pinned = ['', '2', '24'];
+      w.publications = [...w.pinned, '24'];
+      for (const replay of w.replays) replay.publications = replay.source === 'main' ? w.pinned : w.publications;
+    },
   ]) {
     const copy = structuredClone(row);
     change(copy, copy.counterexamples[0]);

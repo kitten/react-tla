@@ -846,7 +846,25 @@ for the observed `useState` words. The generated queue comparison records
 compares against the observed behaviour of this pin at the four-operation
 bound. It conveys no public guarantee of a particular publication count. Each release
 publication list is the pinned main list plus one trailing copy of its
-last value. The refreshed main traces match the updated queue model, with
+last value.
+
+For the enrolled four-operation words, the replay checks each observed
+calculation count as well as each publication. Every row below starts
+with the empty publication. The release adds the duplicate final value
+after the listed publications. Here `a` is the position of the urgent
+adjustment (1 or 2) and `4a` means concatenation.
+
+| Enrolled word pattern | Further main publications | Main calculations | Release calculations |
+| --- | --- | ---: | ---: |
+| Third operation repeats an adjustment | 2, 23 | 4 | 2 |
+| Deferred adjustment and identity before yield | 4 | 3 | 3 |
+| Urgent adjustment and identity before yield, then an adjustment | a, 4 | 5 | 4 |
+| Same prefix, then an identity | a, a | 6 | 4 |
+| Same prefix, then a value or append | a, 4a | 6 | 4 |
+
+These observations apply to the exact allowed positions in both host
+modes and both build modes. Main counts nonempty queue renders and
+adjustments. The release exposes only adjustments. The refreshed main traces match the updated queue model, with
 zero generated mismatches. The refreshed exhaustion in the correspondence
 ledger replaces the coverage counts for these three configurations:
 `UpdateQueue.cfg` and `UpdateQueueRefinement.cfg` reach 6,995,688

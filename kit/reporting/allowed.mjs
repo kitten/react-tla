@@ -31,6 +31,25 @@ const publications = values => Array.isArray(values) && values.length > 0 &&
 const observation = result => typeof result.accepted === 'boolean' &&
   publications(result.publications) && count(result.observedCalculations);
 
+// LLP 0010 R-158 records the four-operation observations. The allow-list
+// checks the exact word, position and variant separately. These projections
+// are evidence for those words, not a prediction for an arbitrary queue.
+function matchesRepeatedPublication({ sequence, pinned, replays }) {
+  if (sequence.length !== bound) return false;
+  const [first, second, third, last] = sequence;
+  const agrees = (values, main, release) => isDeepStrictEqual(pinned, values) &&
+    replays.every(r => r.observedCalculations === (r.source === 'main' ? main : release));
+  if (third === 'repeat-adjust') return agrees(['', '2', '23'], 4, 2);
+  if (third !== 'yield') return false;
+  if ([first, second].some(op => op === 'adjust' || op === 'repeat-adjust')) {
+    return agrees(['', '4'], 3, 3);
+  }
+  const label = first === 'deferred-identity' ? '2' : '1';
+  if (['adjust', 'urgent-adjust', 'adjust-unless'].includes(last)) return agrees(['', label, '4'], 5, 4);
+  const identity = last === 'eager' || last === 'deferred-identity';
+  return agrees(['', label, identity ? label : '4' + label], 6, 4);
+}
+
 function checkGeneratedLeaf(row) {
   const leaf = row.id.split('/')[0];
   const coverage = generatedCoverage(leaf);
@@ -112,7 +131,7 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
             throw new Error(`Incomplete generated replay: ${row.id}`);
           }
           if (witness.ruling === 'R-158' && (row.source !== 'release' ||
-              witness.finding !== repeatedPublicationFinding ||
+              witness.finding !== repeatedPublicationFinding || !matchesRepeatedPublication(witness) ||
               !isDeepStrictEqual(witness.publications, [...witness.pinned, witness.pinned.at(-1)]) ||
               replays.some(replay => !replay.accepted ||
                 !isDeepStrictEqual(replay.publications, replay.source === 'main' ? witness.pinned : witness.publications) ||
