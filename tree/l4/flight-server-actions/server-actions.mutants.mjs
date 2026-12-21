@@ -14,6 +14,16 @@ const faults = [
 
 export default [
   ...faults,
+  {
+    name: 'server-actions-batch-invocations', file: 'FlightServerActions.tla',
+    find: 'Calls: ForgetReply(call)',
+    replace: String.raw`Calls: ForgetReply(call)
+  \/ /\ effects["a1"] = <<>> /\ effects["a2"] = <<>>
+     /\ requests["a1"] # <<>> /\ requests["a2"] # <<>>
+     /\ effects' = [effects EXCEPT !["a1"] = <<requests["a1"]>>, !["a2"] = <<requests["a2"]>>]
+     /\ UNCHANGED <<requests, replies>>`,
+    property: 'ReplyCorrelated',
+  },
   ...[
     ['omit-a2', 'Calls == {"a1", "a2", "b1"}', 'Calls == {"a1", "b1"}', 'ReplyCorrelated'],
     ['overwrite-pending', 'requests[call] = <<>>\n  /\\ handler', 'effects[call] = <<>>\n  /\\ handler', 'ReplyCorrelated'],

@@ -64,6 +64,10 @@ Spec ==
 ReplyCorrelated ==
   /\ DOMAIN requests = {"a1", "a2", "b1"}
   /\ DOMAIN effects = DOMAIN requests /\ DOMAIN replies = DOMAIN requests
+  /\ ~ENABLED (Next /\ \E i, j \in DOMAIN requests :
+       /\ i # j
+       /\ <<requests'[i], effects'[i], replies'[i]>> # <<requests[i], effects[i], replies[i]>>
+       /\ <<requests'[j], effects'[j], replies'[j]>> # <<requests[j], effects[j], replies[j]>>)
   /\ \A call \in DOMAIN requests:
        /\ (requests[call] # <<>> => ~ENABLED (Next /\ requests'[call] # requests[call]))
        /\ (replies[call] # <<>> =>

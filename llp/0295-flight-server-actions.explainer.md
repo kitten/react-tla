@@ -17,7 +17,8 @@ The three invocation slots are a1, a2 and b1. Issuing a call permanently
 fixes the handler and argument in its request slot, even before invocation. Delivery carries the
 origin invocation ID and settles that invocation's reply slot. Two
 calls from the same caller have distinct slots even when they select
-the same handler with equal arguments.
+the same handler with equal arguments. Each step updates at most one
+invocation slot, so concurrent calls interleave even when their values agree.
 TLA tree/l4/flight-server-actions/FlightServerActions.tla#ReplyCorrelated
 
 ### B2: Record one authorized handler effect per invocation
@@ -104,6 +105,6 @@ delivery and forgotten settlement each target their corresponding check.
 
 Everystate 0.4.13 exhausted 1,183 distinct states. Additional controls remove
 the second argument, admit flip for B, suppress invocation or delivery,
-reverse the handler results, drop one call slot or overwrite a pending
-request. All twelve controls triggered
+reverse the handler results, drop one call slot overwrite a pending
+request or invoke both A slots in one step. All thirteen controls triggered
 their designated checks. LLP references and property pairing passed.
