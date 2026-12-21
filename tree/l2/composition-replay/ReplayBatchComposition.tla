@@ -187,8 +187,43 @@ FromSource(e, origin, kind) ==
 CallbackMatches(origin, kind) ==
   /\ s.receipt.owner = Owner /\ s.receipt.actions = s.input
   /\ FromSource(s.receipt.callback, origin, kind)
+
+\* Derive the producer from the chosen slot and turn, independently of
+\* Record's search of the emitted log. Admission clears the mount trace.
+BatchHandoff ==
+  LET site == s.shape[s.source]
+      ordinary == s.path = "ordinary"
+      produce == s.op = "mount" /\
+                 IF ordinary THEN s.pc = site
+                 ELSE Validating /\ s.pc = (IF site = "layout" THEN "replay-layout-clean"
+                                            ELSE "replay-passive-clean")
+      callback == Mark(IF ordinary THEN "ordinary" ELSE "replay",
+                       IF ordinary THEN "setup" ELSE "cleanup", site, s.source, 0)
+      write == s.path = "write"
+  IN /\ UNCHANGED <<s.dev, s.strict, s.path, s.source, s.shape, s.input>>
+     /\ (produce => \E i \in (Len(s.trace)+1)..Len(s'.trace) : s'.trace[i] = callback)
+     /\ (IF produce /\ ~write
+         THEN s'.receipt = [owner |-> Owner, callback |-> callback, actions |-> s.input]
+         ELSE UNCHANGED s.receipt)
+     /\ (IF produce /\ write
+         THEN s'.writer = callback /\ s'.store = Head(s.input)
+         ELSE UNCHANGED <<s.writer, s.store>>)
+     /\ (IF write /\ s.pc = "replay-passive-setup"
+         THEN s'.sampled = s.store /\ s.store = Head(s.input)
+         ELSE UNCHANGED s.sampled)
+     /\ (IF s.pc = "admit"
+         THEN IF write THEN s'.val = s.sampled /\ UNCHANGED <<s.admitted, s.cell>>
+              ELSE s'.admitted = s.input /\ s'.admitted = s.receipt.actions /\ s'.val = s'.cell
+         ELSE UNCHANGED <<s.admitted, s.cell, s.val>>)
+
+BatchHistory ==
+  /\ (s.pc = "place" =>
+       /\ s.receipt = NoReceipt /\ s.admitted = <<>> /\ s.cell = 0
+       /\ s.writer = <<>> /\ s.store = 0 /\ s.sampled = 0)
+  /\ ~ENABLED (Next /\ ~BatchHandoff)
+
 MeasuredBatch ==
-  /\ s.admitted = s.receipt.actions
+  /\ s.admitted = s.input /\ s.admitted = s.receipt.actions
   /\ U!Dispatch(s.receipt.callback.site, 0, s.admitted, s.cell,
                 Len(From(s.trace, "body")), Len(s.publications) - 1)
   /\ Len(From(s.trace, "validation")) = (IF Validating THEN 1 ELSE 0)
@@ -202,6 +237,7 @@ OrdinaryAndReplay ==
 \* @ref LLP 0467#b3
 OrdinaryBatch ==
   /\ (MountFinished => U!Mount(0, FALSE, <<>>, s.publications[1][2]))
+  /\ (s.path = "ordinary" => BatchHistory)
   /\ (s.path = "ordinary" /\ s.pc = "admit" => CallbackMatches("ordinary", "setup"))
   /\ (s.path = "ordinary" /\ s.pc = "done" => UpdateFinished /\ MeasuredBatch)
 
@@ -227,6 +263,7 @@ CommitBoundary ==
 
 \* @ref LLP 0467#b6
 ReplayBatch ==
+  /\ (s.path # "ordinary" => BatchHistory)
   /\ ((s.path = "dispatch" /\ s.pc = "admit") => Validating /\ CallbackMatches("replay", "cleanup"))
   /\ ((s.path = "dispatch" /\ s.pc = "done") =>
        IF Validating THEN UpdateFinished /\ MeasuredBatch

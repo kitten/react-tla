@@ -69,7 +69,9 @@ TLA tree/l2/composition-replay/ReplayBatchComposition.tla#OrdinaryAndReplay
 A configured layout or passive setup sends one batch at mount. The
 receipt records the emitted callback, phase, slot, lifetime token and
 ordered actions before the next operation starts. The admission turn
-consumes the receipt for that owner. The reducer predicate gets the
+consumes the receipt for that owner. The receipt remains unchanged
+through admission and the follow-up. The admitted actions must match
+both the receipt and the original input in order. The reducer predicate gets the
 receipt's site, the actual admitted word, the stored result, one logical
 body entry and the number of follow-up owner frames. The mount observation
 uses the first host frame as evidence for plain initialization. The
@@ -110,8 +112,10 @@ or a positive store write. The reducer path binds one ordinary logical
 entry to the admitted batch. The additional validation body entry is
 counted in the raw StrictMode word and omitted from the ordinary reducer
 projection. It may neither consume a second batch nor cause a second
-frame. In the write path, the owner reducer remains unchanged and the
-replay passive setup turn samples the current value for the store reader.
+frame. In the write path, the owner reducer remains unchanged. The designated
+cleanup changes the store and records its writer in the same turn.
+Only the replay passive setup turn samples that value for the store reader.
+The sample remains fixed through admission and publication.
 A successor event actually publishes that value, satisfying Follows.
 Production and development without root Strict Mode leave these replay
 paths inert. The store path models a resampling reader and a seen
@@ -204,8 +208,12 @@ sample every relevant turn, including replay before the completed
 StrictMode event. The callback check compares that completed event to
 ordinary lists from the Effects state. The batch checks compare a
 cleanup or setup receipt, the admission, the observed body entries,
-and the frame or stored result. A word with the same additive sum but
-reordered actions fails the admission check.
+and the frame or stored result. Starting with an empty receipt and no
+sample, each visible batch check derives the producer turn from the
+configured slot and path. It checks the newly emitted callback and
+preserves the input, receipt, writer, store and sample outside their
+respective turns. Reordering both the receipt and the admitted word
+fails even when addition produces the same sum.
 
 ## Model
 
@@ -328,11 +336,13 @@ sampled passive replay write before an additional frame, an ordinary
 passive dispatch without validation, and a development root with Strict
 Mode disabled. For Activity they record the still-hidden inner owner
 after the passive cleanup batch runs and the first revealed value after
-a layout cleanup batch. The 15 mutations target cleanup while still
+a layout cleanup batch. The 20 mutations target cleanup while still
 visible, callback omission, bad attribution, detached ref, outstanding
-debt, validation miscount, reordered action word, stale store publication,
+debt, validation miscount, reordered action word, receipt rewrites on
+ordinary and replay admission, a delayed cleanup write, a premature
+sample at initialization or layout setup, stale store publication,
 duplicate host receipt, reset or misaddressed owner, and disabled or
-unfair service. The 13 safety controls exit 12. The two temporal controls
+unfair service. The 18 safety controls exit 12. The two temporal controls
 exit 13 in the focused tests with every safety invariant enabled. The
 model selector also runs the repository's isolated check for each
 declared mutation.
