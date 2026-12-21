@@ -65,6 +65,9 @@ TLA tree/l4/flight-wire/FlightClosedOutline.tla#Observation
 TLA tree/l4/flight-wire/FlightClosedOutline.tla#Finishes
 TLA tree/l4/flight-wire/FlightClosedOutline.tla#ExcludeWitness
 
+Whenever the demanded Set can initialize with the text available and the
+handle absent, the driver must admit that initialization immediately.
+
 In the [fixed mixed-outline slice](0117-flight-mixed-collections.explainer.md#closed-outline-measurements),
 the first outer writer determines whether the Set lives in the private
 Map pair or the ordinary result field. The other walk reads that exact

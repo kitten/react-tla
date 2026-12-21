@@ -1,6 +1,8 @@
 const file = 'FlightClosedOutline.tla';
 
 export default [
+  { name: 'closed-outline-delay-set', file, property: 'NoResultDebt',
+    find: 'Roles : Initialize(r)', replace: 'Roles : (r # "set" \\/ eof) /\\ Initialize(r)' },
   ...[
     ['open outline', 'Publication'],
     ['id overlap', 'Publication'],

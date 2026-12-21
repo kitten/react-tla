@@ -125,7 +125,7 @@ Publication ==
 NoResultDebt ==
   ("set" \in Prefix(received) \intersect Work(Demanded) /\
    "text" \in ready /\ "set" \notin ready /\ "h" \notin Prefix(received))
-  => ENABLED Initialize("set")
+  => ENABLED (Initialize("set") /\ Next)
 
 \* @ref LLP 0117#b4 @invariant INV-CLOSEDOUTLINE-RESULT
 Observation == /\ X # Y
