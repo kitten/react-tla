@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { sequences } from '../../../kit/replay/explore.mjs';
 import { verifyDisabledWords } from '../../../kit/replay/word-guards.mjs';
 import { checkFixture } from './checks.mjs';
-import { refAlphabet, refObservations, refWordBound, refWordCase } from './generated.mjs';
+import { observesFourthRegistration, refAlphabet, refObservations, refWordBound, refWordCase } from './generated.mjs';
 
 test('classifies every bounded ref word and proves the invalid cases disabled', async () => {
   const words = [...sequences(refWordBound, refAlphabet)].filter((word) => word.length > 0);
@@ -47,4 +47,15 @@ test('ref replay binds a legal callback snapshot to the requested kind', () => {
   expect(refObservations(steps, [object])).toEqual(steps);
   expect(() => refObservations(steps, [{ ...object, held: 'clear' }])).toThrow('held');
   expect(() => refObservations(steps, [])).toThrow('length');
+});
+
+test('the outside word must observe a fourth registration after the third cleanup', () => {
+  const model = ['h1', 'h2', 'instance', 'instance'].map((held, i) => ({
+    held, attached: true, cleanup: true, kind: i < 2 ? 'imperative' : 'callback', registered: i + 1, ran: i,
+  }));
+  expect(observesFourthRegistration(model)).toBe(true);
+  for (const patch of [{ registered: '4' }, { registered: 5 }, { ran: 2 }, { held: 'clear' }]) {
+    expect(observesFourthRegistration(model.with(-1, { ...model.at(-1), ...patch }))).toBe(false);
+  }
+  expect(observesFourthRegistration(model.with(0, model.at(-1)))).toBe(false);
 });

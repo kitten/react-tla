@@ -56,3 +56,11 @@ export function refObservations(steps, trace) {
     return { op: step.op, handle: step.handle ?? 'h1', attached, kind, held, cleanup, registered, ran };
   });
 }
+
+export function observesFourthRegistration(model) {
+  return model.length === 4 && model.every((step, index) =>
+    step.registered === index + 1 && step.ran === index &&
+    step.attached === true && step.cleanup === true &&
+    step.kind === (index < 2 ? 'imperative' : 'callback') &&
+    step.held === ['h1', 'h2', 'instance', 'instance'][index]);
+}

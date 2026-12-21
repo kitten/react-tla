@@ -47,7 +47,7 @@ import { effectsAlphabet, matchesEffectFixture, prepareEffectsReplay, checkEffec
 import { checkFixture as checkEffects } from '../../tree/l0/effects/checks.mjs';
 import { checkFixture as checkContext, matchesContextFixture } from '../../tree/l0/context/checks.mjs';
 import { fixtures as refFixtures } from '../../tree/l0/refs/drive.mjs';
-import { refAlphabet, refObservations, refRegistrationBound, refWordBound, refWordCase } from '../../tree/l0/refs/generated.mjs';
+import { observesFourthRegistration, refAlphabet, refObservations, refRegistrationBound, refWordBound, refWordCase } from '../../tree/l0/refs/generated.mjs';
 import { checkFixture as checkRefs } from '../../tree/l0/refs/checks.mjs';
 
 const require = createRequire(fileURLToPath(new URL('../../harness/package.json', import.meta.url)));
@@ -673,8 +673,8 @@ async function gradeRefGenerator(variant, target = {}) {
     }
     if (status === 'outside') {
       outside += 1;
-      if (!model.some(({ registered }) => registered > refRegistrationBound)) {
-        failures.set(word.join('/'), { sequence: word, finding: 'Outside refs input did not exceed the registration bound' });
+      if (!observesFourthRegistration(model)) {
+        failures.set(word.join('/'), { sequence: word, finding: 'Outside refs input did not observe four consecutive registrations and three cleanups' });
       }
       continue;
     }
