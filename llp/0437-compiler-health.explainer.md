@@ -63,9 +63,10 @@ The checkout replays require the pinned compiler build.
 
 Run `react-tla check --only CompilerHealth` and
 `pnpm exec vitest run tree/l3/compiler-health/compiler-health.test.mjs`.
-The mutant counts the duplicate under tests.
-Each violates its named property. Each source and mode accepts three traces
-and rejects three altered traces.
+Five mutants violate `HealthScan`. One counts the duplicate under tests,
+three omit a choice of scan (project, conditional or selected), and one
+allows another scan after a result. Each source and mode accepts three
+traces and rejects three altered traces.
 
 ## R-333
 
