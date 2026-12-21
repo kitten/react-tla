@@ -35,7 +35,11 @@ export function makeStarvationFixture({ react, scheduler, reconciler, constants 
         }
         else react.startTransition(() => setters[kind === 'blocked' ? 'blocked' : 'deferred'](1));
       }
-      if (op === 'advance') scheduler.unstable_advanceTime(ms);
+      if (op === 'advance') {
+        const before = scheduler.unstable_now();
+        scheduler.unstable_advanceTime(ms);
+        if (scheduler.unstable_now() - before !== ms) throw new Error('Unexpected Scheduler clock advance');
+      }
       if (op === 'boost') {
         host.config.setCurrentUpdatePriority(constants.ContinuousEventPriority);
         try { setters.urgent(v => v + 1); } finally { host.config.setCurrentUpdatePriority(constants.NoEventPriority); }

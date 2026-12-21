@@ -1,3 +1,4 @@
+import { stepWindows, validLaneMask } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import { copyFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,7 +16,7 @@ export const cases = [
   { id: 'blocked-until-ping', kind: 'blocked', ages: [10000], commits: [1, 8] },
 ];
 
-function stepsFor({ kind, ages, fresh }) {
+export function stepsFor({ kind, ages, fresh }) {
   const ops = kind === 'blocked'
     ? ['mount', 'offer', 'drain', 'advance', 'drain', 'drain', 'resolve', 'drain']
     : ['mount', 'offer', 'slice', 'advance', ...(fresh ? ['boost', 'paint', 'advance'] : []),
@@ -24,9 +25,10 @@ function stepsFor({ kind, ages, fresh }) {
   return ops.map(op => op === 'advance' ? { op, ms: ages[age++], kind } : { op, kind });
 }
 
-function project(test, inputs, trace) {
+export function project(test, inputs, trace) {
   const markers = trace.filter(e => e.event === 'host:starvation')
     .map(e => ({ ...e, data: JSON.parse(e.data) }));
+  const windows = stepWindows(inputs, markers, 'view');
   const journal = [];
   let committed = [];
   const steps = [], observations = [];
@@ -41,11 +43,8 @@ function project(test, inputs, trace) {
     return journal.filter(({ node, ordinal }) => counts[node] >= ordinal).map(({ id }) => id);
   }
   for (const [i, { op }] of inputs.entries()) {
-    const rows = markers.filter(e => e.step === i + 1);
+    const rows = windows[i];
     const start = rows[0], view = rows.at(-1);
-    assert.equal(start?.op, 'start');
-    assert.equal(start.data, op);
-    assert.equal(view.op, 'view');
     if (['offer', 'boost', 'preempt'].includes(op)) {
       const kind = op === 'offer' ? test.kind : 'urgent';
       const node = kind === 'blocked' ? kind : kind === 'urgent' ? 'urgent' : 'deferred';
@@ -63,9 +62,14 @@ function project(test, inputs, trace) {
       committed = visible;
     }
     assert.deepEqual(represented(view.data.screen), committed);
-    if (op === 'slice') assert.deepEqual(view.data.renders, ['deferred']);
-    if (op === 'paint' || op === 'preempt') assert.deepEqual(view.data.renders, ['urgent']);
-    if (test.kind === 'blocked' && i >= 3 && i <= 6) assert.deepEqual(view.data.renders, []);
+    let renders = [];
+    if (op === 'mount') renders = nodes;
+    if (op === 'slice') renders = ['deferred'];
+    if (op === 'paint' || op === 'preempt') renders = ['urgent'];
+    if (test.kind === 'blocked' && op === 'drain' && ['offer', 'resolve'].includes(inputs[i - 1].op)) {
+      renders = ['blocked'];
+    }
+    assert.deepEqual(view.data.renders, renders, `Unexpected renders at step ${i + 1} (${op})`);
     observations.push({ start, view, published: pubs.map(e => e.data) });
   }
   assert.deepEqual(committed, journal.map(({ id }) => id));
@@ -77,10 +81,11 @@ function project(test, inputs, trace) {
 
 function grey(test, rows, trace) {
   const lane = rows[1].view.data.pending;
-  assert.ok(Number.isInteger(lane) && lane > 0 && (lane & (lane - 1)) === 0);
+  assert.ok(validLaneMask(lane) && lane > 0 && (lane & (lane - 1)) === 0);
   const pending = rows.map(({ view }) => view.data.pending);
   const expired = rows.map(({ view }) => view.data.expired);
   const suspended = rows.map(({ view }) => view.data.suspended);
+  assert.ok([...pending, ...expired, ...suspended].every(validLaneMask));
   assert.deepEqual(expired, rows.map((_, i) => test.expired && i === test.slice - 2 ? lane : 0));
   assert.equal(pending.at(-1), 0);
   assert.ok(pending.slice(1, test.commits.at(-1) - 1).every(mask => (mask & lane) !== 0));

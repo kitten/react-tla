@@ -121,7 +121,11 @@ task for the transition. At 6,000 ms a sync update triggers the scan.
 Trying to yield after one render still publishes the expired transition,
 even though the Scheduler does not force sync. Only the pin reads
 internal masks and `forceSync`. A blocked transition keeps the old host
-screen across drains until its wakeable resolves.
+screen across drains until its wakeable resolves. The built-in driver
+checks the change in Scheduler time on every advance. The kit checks
+each start-to-view window in request order, including empty render logs.
+The blocked counter renders on the first drain and again after resolution,
+with no render on intervening drains.
 
 TLA tree/l1/lanes-scheduler-work-loop/TraceStarvation.tla#NeverAccepted
 
