@@ -29,6 +29,15 @@ function transitionBit(bit) {
 
 const LANE_FIELDS = ['lane', 'pending', 'suspended', 'pinged', 'expired', 'before'];
 
+function checkClaim({ kind, lane, pending }) {
+  const matches = kind === 'sync' ? lane === SYNC_LANE : kind === 'transition' && (lane === 0 || transitionBit(lane));
+  if (!validLaneMask(lane) || !matches) {
+    throw new Error(`Unexpected lane for ${kind} claim: ${lane}`);
+  }
+  if (!validLaneMask(pending)) throw new Error('Invalid lane mask');
+  if ((pending & lane) !== lane) throw new Error('Claimed lane is not pending');
+}
+
 export function checkLaneInputs(steps, trace) {
   const observations = trace.filter(({ event }) => event.startsWith('host:lane-'));
   let cursor = 0;
@@ -53,12 +62,16 @@ export function checkLaneInputs(steps, trace) {
       case 'suspend': {
         const claim = take('claim');
         const kind = step.op === 'sync' ? 'sync' : 'transition';
-        if (claim.kind !== kind || !validLaneMask(claim.lane)) throw new Error('Invalid lane claim');
+        if (claim.kind !== kind || claim.lane === 0) throw new Error('Invalid lane claim');
+        checkClaim(claim);
         if (kind === 'transition' && position !== undefined) {
           if (claim.lane !== 2 ** (TRANSITION_SHIFT + position)) throw new Error('Claim differs from lane seek');
           position = undefined;
         }
-        if (step.op === 'suspend') take('suspended');
+        if (step.op === 'suspend') {
+          const snapshot = take('suspended');
+          if (!(snapshot.suspended & snapshot.pending & claim.lane)) throw new Error('Claimed lane did not suspend');
+        }
         break;
       }
       case 'ping': take('pinged'); break;
@@ -84,6 +97,7 @@ function transitionBits(events) {
   let maxLive = 0;
   for (const event of events) {
     if (!event.event?.startsWith('host:lane')) continue;
+    if (event.event === 'host:lane-claim') checkClaim(event);
     const live = new Set();
     for (const name of LANE_FIELDS) {
       for (const bit of bits(event[name] ?? 0)) {
@@ -344,8 +358,8 @@ if (isEntry(import.meta.url)) {
   const wrapped = 1 << 8;
   const before = earlier | wrapped;
   const wrapEvents = [
-    { event: 'host:lane-claim', lane: earlier, pending: earlier },
-    { event: 'host:lane-claim', lane: wrapped, pending: before },
+    { event: 'host:lane-claim', kind: 'transition', lane: earlier, pending: earlier },
+    { event: 'host:lane-claim', kind: 'transition', lane: wrapped, pending: before },
     { event: 'react:render-start', lanes: wrapped },
   ];
   const entanglements = [];

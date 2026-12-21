@@ -101,8 +101,9 @@ The trace records claims, suspension, pings, expiration and the chosen
 root. Each step must match the model's pending set exactly. A choice can
 remove extra classes only from the root lane's observed pre-render
 entanglements, not merely because those classes disappeared from pending.
-A transition request with no newly pending lane is recorded with an empty
-claim, not dropped as stutter. It cannot match a model claim.
+The input check rejects a request with no newly pending lane. For the
+stalled-counter control the direct projection still records an empty
+transition claim. It cannot match a model claim.
 
 The fixtures cover one transition, sync ahead of an older transition,
 two independent transition queues rendered separately, a wrapped claim
@@ -238,7 +239,11 @@ not a bit outside sync, `d1`, and `d2`. A word of only ping, expire, and
 select has no model action. Its empty projection is a stutter.
 Before projection the kit checks the initial drain and each requested
 host observation in order, including the seek position and the first
-transition claim after it. Suspend emits both a claim and a suspension.
+transition claim after it. A sync claim must set the sync bit, including
+the sync request injected by select after mark. Each nonempty transition
+claim must identify one of the ten transition bits. In either case the
+bit must be pending in the claim snapshot. Suspend must also show that
+bit in the following suspension snapshot.
 A clock step must advance 5000 ms. Each snapshot includes all five root
 masks. A render also supplies its prior pending set and the entanglements
 for all 31 lanes. Missing inputs cannot count as stutter. The pinned generator reports 121 stutters
