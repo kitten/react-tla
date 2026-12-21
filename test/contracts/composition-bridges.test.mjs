@@ -48,14 +48,15 @@ const bridges = [
     name: 'RootScheduleWorkLoopComposition',
     tla: 'l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla',
     cfgs: [
-      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.cfg', 2301, 1865],
-      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.alt.cfg', 4947, 2947],
+      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.cfg', 3559, 2534],
+      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.alt.cfg', 6660, 3596],
     ],
     imports: [
       'RootScheduleContract',
       'LaneSelection',
       'SchedulerContract',
       'ConcurrentUpdatesContract',
+      'StarvationBoundary',
       'StarvationContract',
       'ReconcilerContract',
     ],
@@ -147,8 +148,8 @@ describe('upward compositions and bridges', () => {
   // A yielded transition, another transition and default work can leave
   // both classes queued on the successor callback. Exercise all third offers.
   test.each([
-    ['RootScheduleWorkLoopComposition.cfg', 48693, 36321],
-    ['RootScheduleWorkLoopComposition.alt.cfg', 154291, 81725],
+    ['RootScheduleWorkLoopComposition.cfg', 94830, 61950],
+    ['RootScheduleWorkLoopComposition.alt.cfg', 241793, 116968],
   ])('checks three offers through layout with %s', (profile, generated, distinct) => {
     const node = join(tree, 'l1/lanes-scheduler-work-loop');
     const file = join(node, 'RootScheduleWorkLoopComposition.tla');

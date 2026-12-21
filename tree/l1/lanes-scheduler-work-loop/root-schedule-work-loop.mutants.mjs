@@ -24,6 +24,20 @@ export default [
     replace: '(~yielded \\/ installedClass # CallbackClass)',
   },
   {
+    name: 'a sync flush restarts the pending transition deadline',
+    file: 'RootScheduleWorkLoopComposition.tla', property: 'CallbackPriority',
+    find: "Age!Scan(pending' \\cap TransitionKeys, now)",
+    replace: "IF Sync \\in pending THEN (expired' = {} /\\ " +
+      "deadline' = [k \\in TransitionKeys |-> IF k \\in pending THEN now + 3 ELSE -1]) " +
+      "ELSE Age!Scan(pending' \\cap TransitionKeys, now)",
+  },
+  {
+    name: 'a fresh callback yields on an expired transition lane',
+    file: 'RootScheduleWorkLoopComposition.tla', property: 'PublicationEnabled',
+    find: '  /\\ expired = {}\n',
+    replace: '',
+  },
+  {
     name: 'expired transition callback yields at its deadline',
     file: 'RootScheduleWorkLoopComposition.tla', property: 'PublicationEnabled',
     find: '  /\\ now < task[RootTask].expiration',

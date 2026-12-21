@@ -68,7 +68,7 @@ test('product retains every selected property, dependency, configuration and pro
 
 test.each([
   ['gestureFlight', 480],
-  ['preemption', 161],
+  ['preemption', 151],
   ['streamTasks', 136],
 ])('%s reaches every joint witness in the same exploration', async (name, distinct) => {
   const run = await checkIntegration(integrationExamples()[name]);

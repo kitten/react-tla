@@ -426,7 +426,7 @@ local deadlock obligations, availability and new joint assertions.
 | Caller | Configured | Total | Direct distinct states | Scope |
 |---|---:|---:|---:|---|
 | gestureFlight | 22 | 33 | 480 | Plain and portal paths, stops, parent bubble click, optional experimental gesture on the same root, one success or error row before or after demand |
-| preemption | 6 | 11 | 161 | One concurrent offer, a possible click between yield and restart, a sync receipt before resuming deferred work |
+| preemption | 6 | 11 | 151 | One concurrent offer, a possible click between yield and restart, a sync receipt before resuming deferred work |
 | streamTasks | 15 | 20 | 1,896 | One normal scheduler task per Fizz stream output or end, external readiness and abort with pending retries, two regions |
 
 The first caller requires both model and error arrivals. Its

@@ -12,8 +12,8 @@
 {"cfg":"tree/l0/update-queue/UpdateQueueClassSelectionCheck.cfg","verdict":"pass","status":0,"generated":50,"distinct":30}
 {"cfg":"tree/l1/concurrent-updates/ConcurrentUpdatesClassSelectionRefinement.alt.cfg","verdict":"pass","status":0,"generated":14609,"distinct":3132}
 {"cfg":"tree/l1/concurrent-updates/ConcurrentUpdatesClassSelectionRefinement.cfg","verdict":"pass","status":0,"generated":572015,"distinct":95322}
-{"cfg":"tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.alt.cfg","verdict":"pass","status":0,"generated":4947,"distinct":2947}
-{"cfg":"tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.cfg","verdict":"pass","status":0,"generated":2301,"distinct":1865}
+{"cfg":"tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.alt.cfg","verdict":"pass","status":0,"generated":6660,"distinct":3596}
+{"cfg":"tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.cfg","verdict":"pass","status":0,"generated":3559,"distinct":2534}
 {"cfg":"tree/l2/reconciler/ActivityReconcilerComposition.alt.cfg","verdict":"pass","status":0,"generated":6375,"distinct":4017}
 {"cfg":"tree/l2/reconciler/ActivityReconcilerComposition.cfg","verdict":"pass","status":0,"generated":1393,"distinct":957}
 {"cfg":"tree/l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg","verdict":"pass","status":0,"generated":121237,"distinct":67213}

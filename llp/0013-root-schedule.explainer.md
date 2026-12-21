@@ -355,12 +355,12 @@ suspended-commit state in `LaneSelection`, `ConcurrentUpdatesContract`,
 ordering (`LanesSchedulerWorkLoop` and `ReconcilerContract` are single-root).
 
 Checked profiles:
-- `RootScheduleWorkLoopComposition.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = FALSE`): 2,301 generated, 1,865 distinct states.
-- `RootScheduleWorkLoopComposition.alt.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = TRUE`): 4,947 generated, 2,947 distinct states.
+- `RootScheduleWorkLoopComposition.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = FALSE`): 3,559 generated, 2,534 distinct states.
+- `RootScheduleWorkLoopComposition.alt.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = TRUE`): 6,660 generated, 3,596 distinct states.
 
 The composition bridge tests also exhaust both profiles at `MaxOffers = 3`
 to check a later transition together with another update. The FALSE
-profile reaches 36,321 distinct states and TRUE reaches 81,725.
+profile reaches 61,950 distinct states and TRUE reaches 116,968.
 
 TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#SyncPreemptsBeforeCallback
 
@@ -368,7 +368,8 @@ Each allowed lane and transition claim can submit an update while the
 root is available and below its offer limit. A scheduled node with no
 pending microtask can install its task or begin its callback. The driver
 permits a running concurrent callback to yield once before its task
-expires when no ordinary work is pending. At the deadline the root
+expires when no ordinary work is pending and no selected transition
+lane has been marked expired. At the task deadline the root
 must render synchronously in this profile. The Scheduler still accepts
 continuations from other clients. The root passes the timeout to
 `performWorkOnRoot` as `forceSync`, which disables time slicing here.
@@ -377,6 +378,31 @@ omits this route to completion so it cannot rely on a task timeout.
 `Source packages/shared/ReactFeatureFlags.js:35@bd1b10d8245d`
 `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:559@bd1b10d8245d`
 `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1141@bd1b10d8245d`
+
+The driver uses `StarvationBoundary.Scan` from @ref LLP 0046#b2 on
+each scheduling walk and when a callback yields or commits. Each
+transition key receives a deadline three ticks after its first scan.
+This is the normal task timeout on the model clock. A replacement
+task gets a new timeout, while each pending key keeps its deadline.
+A scan marks a key expired at or after that deadline. Publishing the
+key clears its age. With a live task the clock can advance until the
+last of the task and pending transition deadlines. Ticking alone does
+not mark a lane expired. A fresh render takes every pending transition
+key, so one expired key suffices to prevent yielding. A resumed render
+has already used its one yield.
+`Source packages/shared/ReactFeatureFlags.js:160@bd1b10d8245d`
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:367@bd1b10d8245d`
+`Source packages/react-reconciler/src/ReactFiberLane.js:563@bd1b10d8245d`
+`Source packages/react-reconciler/src/ReactFiberLane.js:921@bd1b10d8245d`
+
+The work-loop regression offers a transition, advances the mock clock
+and interrupts it with a continuous update. After that update paints,
+the first slice of the replacement task yields at 4,999 ms and commits
+at 5,000 ms. On the pin, `forceSync` is false in both runs and only the
+5,000 ms run marks the transition expired. Separate controls
+permit a yield at the task deadline and on a fresh task with an expired
+lane. Both violate `PublicationEnabled`. Restarting the lane deadline
+on a sync flush violates `CallbackPriority`.
 
 A running callback can commit, a ready microtask can run and publish
 when a flush is due, and layout can settle. The check establishes

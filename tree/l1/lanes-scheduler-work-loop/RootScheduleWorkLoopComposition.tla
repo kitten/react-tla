@@ -26,6 +26,7 @@ VARIABLES task, now, hostYield, checking, rememberedId, rememberedExpiration
 VARIABLES submitted, receipts, acknowledged
 VARIABLES requests, visible, attached, phase, callbacks, painted, retired
 VARIABLES yielded, yieldCut, installedNode, installedClass
+VARIABLES deadline, expired
 
 \* Distinguish transition submissions in LaneSelection. The queue still
 \* uses one transition kind and the exclusive cut of the active render.
@@ -39,6 +40,10 @@ RS == INSTANCE RootScheduleContract WITH
   Roots <- {Root}, MaxSteps <- 0, ExperimentalCutoff <- ExperimentalCutoff, steps <- UnusedSteps
 L == INSTANCE LaneSelection WITH Deferred <- LaneClasses, DeferredClassCount <- Cardinality(LaneClasses)
 S == INSTANCE SchedulerContract WITH Ids <- {RootTask}, MaxDelay <- 0
+\* The transition lane and its original task have equal timeout lengths.
+\* Only the task clock restarts on replacement. The render cut lives here.
+Age == INSTANCE StarvationBoundary WITH Classes <- TransitionKeys, Expiring <- TransitionKeys,
+         Window <- S!Timeout("normal"), batch <- 0
 U == INSTANCE ConcurrentUpdatesContract WITH screen <- acknowledged
 Kinds == [i \in DOMAIN submitted |-> submitted[i].lane]
 P == INSTANCE StarvationContract WITH offered <- Kinds, committed <- receipts
@@ -50,7 +55,8 @@ lv == <<pending, selected>>
 sv == <<task, now, hostYield, checking, rememberedId, rememberedExpiration>>
 uv == <<submitted, receipts, acknowledged>>
 rcv == <<requests, visible, attached, phase, callbacks, painted, retired>>
-vars == <<rsv, lv, sv, uv, rcv, yielded, yieldCut, installedNode, installedClass>>
+ages == <<deadline, expired>>
+vars == <<rsv, lv, sv, uv, rcv, yielded, yieldCut, installedNode, installedClass, ages>>
 
 LaneOf(l) == IF l = "concurrent" THEN Transition ELSE l
 
@@ -68,6 +74,7 @@ Init ==
   /\ yielded = FALSE /\ yieldCut = 0
   /\ installedNode = 0
   /\ installedClass = "none"
+  /\ deadline = [k \in TransitionKeys |-> -1] /\ expired = {}
 
 Update(lane, claimsTransition) ==
   /\ Len(submitted) < MaxOffers
@@ -78,7 +85,7 @@ Update(lane, claimsTransition) ==
   /\ L!Request(LaneKey(LaneOf(lane), Len(submitted) + 1))
   /\ U!Dispatch(LaneOf(lane))
   /\ RC!Request([context |-> Len(submitted) + 1, children |-> <<>>])
-  /\ UNCHANGED <<sv, yielded, yieldCut, installedNode, installedClass>>
+  /\ UNCHANGED <<sv, yielded, yieldCut, installedNode, installedClass, ages>>
 
 \* ReactFiberLane.js:339-350 keeps an active transition ahead of
 \* DefaultLane but allows InputContinuousLane to interrupt it.
@@ -110,6 +117,7 @@ Microtask ==
              THEN /\ S!Cancel(RootTask) /\ installedNode' = 0
                   /\ installedClass' = "none" /\ yielded' = FALSE /\ yieldCut' = 0
              ELSE UNCHANGED <<sv, yielded, yieldCut, installedNode, installedClass>>
+  /\ Age!Scan(pending' \cap TransitionKeys, now)
 
 InstallTask ==
   /\ microtasks = 0 /\ callback = "none" /\ ~slicing /\ phase = "settled"
@@ -118,7 +126,7 @@ InstallTask ==
   /\ S!Schedule(RootTask, IF CallbackClass = Continuous THEN "user-blocking" ELSE "normal", 0)
   /\ installedClass' = CallbackClass
   /\ installedNode' = schedule[Root].node
-  /\ UNCHANGED <<rsv, lv, uv, rcv, yielded, yieldCut>>
+  /\ UNCHANGED <<rsv, lv, uv, rcv, yielded, yieldCut, ages>>
 
 BeginCallback ==
   /\ microtasks = 0 /\ callback = "none" /\ ~slicing /\ phase = "settled"
@@ -126,15 +134,17 @@ BeginCallback ==
   /\ S!Live(RootTask) /\ installedNode = schedule[Root].node
   /\ RS!BeginCallback(Root)
   /\ S!Start
-  /\ UNCHANGED <<lv, uv, rcv, yielded, yieldCut, installedNode, installedClass>>
+  /\ UNCHANGED <<lv, uv, rcv, yielded, yieldCut, installedNode, installedClass, ages>>
 
 YieldCallback ==
   /\ callback = Root /\ task[RootTask].place = "running" /\ phase = "settled"
   /\ ~schedule[Root].ordinary /\ schedule[Root].lane = "concurrent"
   /\ ~yielded
   /\ now < task[RootTask].expiration
+  /\ expired = {}
   /\ RS!FinishCallback(Root, "same")
   /\ S!Continue
+  /\ Age!Scan(pending \cap TransitionKeys, now)
   /\ yielded' = TRUE /\ yieldCut' = Len(submitted) + 1
   /\ UNCHANGED <<lv, uv, rcv, installedNode, installedClass>>
 
@@ -155,6 +165,7 @@ CommitCallback ==
      IN /\ RS!FinishCallback(Root, outcome)
         /\ S!Finish
         /\ L!Select({choice}, keys \ {choice})
+        /\ Age!Scan(remaining \cap TransitionKeys, now)
         /\ U!Publication(cut, included)
         /\ RC!Publication(FrameFor(newReceipts), <<>>)
         /\ yielded' = FALSE /\ yieldCut' = 0
@@ -164,12 +175,13 @@ CommitCallback ==
 FinishLayout ==
   /\ phase = "layout"
   /\ RC!Layout(<<>>, FALSE)
-  /\ UNCHANGED <<rsv, lv, sv, uv, yielded, yieldCut, installedNode, installedClass>>
+  /\ UNCHANGED <<rsv, lv, sv, uv, yielded, yieldCut, installedNode, installedClass, ages>>
 
 Tick ==
-  /\ S!Live(RootTask) /\ now < task[RootTask].expiration
+  /\ S!Live(RootTask)
+  /\ (now < task[RootTask].expiration \/ \E k \in TransitionKeys : now < deadline[k])
   /\ S!Tick
-  /\ UNCHANGED <<rsv, lv, uv, rcv, yielded, yieldCut, installedNode, installedClass>>
+  /\ UNCHANGED <<rsv, lv, uv, rcv, yielded, yieldCut, installedNode, installedClass, ages>>
 
 Next ==
   \/ \E l \in {"sync", "ordinary", "concurrent", "continuous"}, c \in BOOLEAN : Update(l, c)
@@ -192,7 +204,7 @@ SyncPreemptsInFlightYield ==
 \* @ref LLP 0013#b9
 PublicationEnabled ==
   /\ (callback = Root /\ ~schedule[Root].ordinary /\ schedule[Root].lane = "concurrent" /\ ~yielded =>
-       ((now < task[RootTask].expiration) <=>
+       ((now < task[RootTask].expiration /\ expired = {}) <=>
          ENABLED (YieldCallback /\ Next /\ yielded' /\ task'[RootTask].place = "ready")))
   /\ (phase = "settled" /\ microtasks = 0 /\ callback = "none" /\ ~slicing /\ schedule[Root].node # 0 =>
        IF task[RootTask].place = "free" THEN ENABLED (InstallTask /\ Next /\ task'[RootTask].place = "ready" /\ installedNode' = schedule[Root].node) ELSE ENABLED (BeginCallback /\ Next /\ callback' = Root /\ task'[RootTask].place = "running"))
@@ -208,6 +220,8 @@ PublicationEnabled ==
 
 \* @ref LLP 0013#b9
 TaskAlignedWithSchedule ==
+  /\ expired \subseteq pending \cap TransitionKeys
+  /\ (microtasks = 0 => \A k \in TransitionKeys : (deadline[k] # -1) = (k \in pending))
   /\ yielded = (yieldCut # 0)
   /\ (task[RootTask].place = "running") = (callback = Root)
   /\ (S!Live(RootTask) => schedule[Root].node # 0 /\ installedNode = schedule[Root].node)
@@ -225,6 +239,10 @@ TaskAlignedWithSchedule ==
 \* @ref LLP 0013#b9
 CallbackPriority ==
   [][ /\ (~yielded /\ yielded' => yieldCut' = Len(submitted) + 1)
+      /\ ((microtasks # 0 /\ microtasks' = 0) \/ (callback = Root /\ callback' = "none") =>
+           \A k \in pending' \cap TransitionKeys :
+             /\ deadline'[k] = (IF deadline[k] = -1 THEN now + S!Timeout("normal") ELSE deadline[k])
+             /\ (k \in expired') = (now >= deadline'[k]))
       /\ (yielded /\ callback = Root => ~yielded')
       /\ (yielded /\ yielded' => yieldCut' = yieldCut)
       /\ (Len(submitted') > Len(submitted) => yieldCut' = yieldCut)
