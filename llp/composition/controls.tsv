@@ -156,6 +156,7 @@ l2/composition-queue/queueComposition.mutants.mjs:admit a sync call after seal	l
 l2/composition-queue/queueComposition.mutants.mjs:begin with an unrelated fold	l2/composition-queue/QueueComposition.cfg	BatchPayload
 l2/composition-queue/queueComposition.mutants.mjs:block layout	l2/composition-queue/QueueComposition.cfg	CanFinish
 l2/composition-queue/queueComposition.mutants.mjs:drop the prior receipt from the rebase word	l2/composition-queue/QueueComposition.alt.cfg	MutationReceipt
+l2/composition-queue/queueComposition.mutants.mjs:force host yield before the first unit	l2/composition-queue/QueueComposition.alt.cfg	CanFinish
 l2/composition-queue/queueComposition.mutants.mjs:give the second Action the wrong predecessor	l2/composition-queue/QueueComposition.alt.cfg	SearchBinding
 l2/composition-queue/queueComposition.mutants.mjs:leak a rejected result into the preview frame	l2/composition-queue/QueueComposition.cfg	SearchBinding
 l2/composition-queue/queueComposition.mutants.mjs:leave clock service unfair	l2/composition-queue/QueueComposition.cfg	PilotProgress
@@ -167,6 +168,7 @@ l2/composition-queue/queueComposition.mutants.mjs:reverse the reducer fold	l2/co
 l2/composition-queue/queueComposition.mutants.mjs:shrink the captured cut	l2/composition-queue/QueueComposition.cfg	ReservationCut
 l2/composition-queue/queueComposition.mutants.mjs:use the canceled ticket at mutation	l2/composition-queue/QueueComposition.cfg	MutationReceipt
 l2/composition-queue/queueComposition.mutants.mjs:walk in a different class	l2/composition-queue/QueueComposition.cfg	RenderBinding
+l2/composition-queue/queueComposition.mutants.mjs:withhold host yield until after the first unit	l2/composition-queue/QueueComposition.cfg	CanFinish
 l2/composition-replay/hidden-batch.mutants.mjs:cleanup-leaves-owner-visible	l2/composition-replay/HiddenBatchComposition.alt.cfg	RetainedBatch
 l2/composition-replay/hidden-batch.mutants.mjs:cleanup-receipt-addresses-another-owner	l2/composition-replay/HiddenBatchComposition.cfg	RetainedBatch
 l2/composition-replay/hidden-batch.mutants.mjs:hide-resets-cell	l2/composition-replay/HiddenBatchComposition.alt.cfg	RetainedBatch
