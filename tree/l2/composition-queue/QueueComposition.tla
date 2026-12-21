@@ -225,7 +225,13 @@ ReducerValue ==
   Finished => screen = Reducer!Fold(<<>>, Calls(AllIds))
 
 \* @ref LLP 0461#b8
-CanFinish == (Complete /\ CommitClear) \/ ENABLED PilotNext
+CanFinish ==
+  /\ (Complete /\ CommitClear) \/ ENABLED (PilotNext /\ jointVars' # jointVars)
+  /\ work.stage = "running" /\ walkPhase = "open" =>
+       /\ ticket = 1 /\ ~yieldFlag =>
+            ENABLED (WalkHost /\ JointHost /\ PilotNext /\ yieldFlag')
+       /\ begun < Depth /\ (begun = 0 \/ yielded \/ ticket # 1) =>
+            ENABLED (WalkHost /\ JointHost /\ PilotNext /\ begun' = begun + 1)
 
 \* @ref LLP 0461#b8
 PilotProgress == Serviced /\ <>(Complete /\ CommitClear)

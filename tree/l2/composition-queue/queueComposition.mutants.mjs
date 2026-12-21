@@ -7,6 +7,11 @@ const fault = (name, property, find, replace, { file = model, linked = false } =
 });
 
 export default [
+  fault('withhold host yield until after the first unit', 'CanFinish',
+    'ticket = 1 /\\ Walk!SetYield(TRUE)', 'ticket = 1 /\\ begun = 1 /\\ Walk!SetYield(TRUE)'),
+  fault('force host yield before the first unit', 'CanFinish',
+    '(ticket # 1 \\/ yielded \\/ begun = 0) /\\ Walk!Begin',
+    '(ticket # 1 \\/ yielded \\/ (begun = 0 /\\ yieldFlag)) /\\ Walk!Begin', { linked: true }),
   fault('link deferred work to sync', 'QueueProjection',
     "\n        /\\ selected' = LanePolicy!Expand(LanePick, LaneLinks)",
     `\n        /\\ selected' = IF root = Sync THEN {Sync, "d"} ELSE LanePolicy!Expand(LanePick, LaneLinks)`,

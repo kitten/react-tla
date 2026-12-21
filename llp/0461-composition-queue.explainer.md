@@ -198,7 +198,11 @@ supplies the specified observations and callbacks. It owes
 debounce turns and the designated once-only network settlements
 and delivery. After the last input the word and outcomes stay
 fixed. The host, clock and network actions each have weak
-fairness. A legal state has another step until completion. The
+fairness. A legal state has a changing step until completion. The
+first walk allows the host to set the yield flag before or after
+the first unit begins. Both orders lead to the same pause, so the
+check requires each eligible walk turn in the joint driver even
+when the other order alone could still finish. The
 nonstuttering steps exhaust finite submissions, transfer and
 capture turns, unit walks, commit windows, and the application
 script. Each advances a bounded counter or a stage within a
