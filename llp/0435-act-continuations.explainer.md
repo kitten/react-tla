@@ -84,6 +84,11 @@ with the exiting scope's saved depth plus one, then restores that
 saved depth. Depth is internal to the model. The mutation host
 records return values, error identity, warnings, reads and effects.
 The primary checks development and the alternate production.
+Each invariant checks the initial choices for its scenarios. The next
+observation must stay available at every nonterminal step and must
+advance that scenario by one. No further observation is enabled after
+the last step. Availability checks the continuation when driven and
+does not require the caller to drive it.
 The overlap case runs last. A separate process isolates the
 one-time suspension diagnostic. The model gives no recovery rule
 after overlap, no guarantee for arbitrary rejection chains and no
@@ -104,7 +109,7 @@ The runs use development and production at
 ## R-325
 
 Checked bound. The primary exhausts 23 states and the
-alternate two. All ten mutants fail. Sixteen traces pass and sixteen
+alternate two. All seventeen mutants fail. Sixteen traces pass and sixteen
 changes to availability, warnings, error identity or continuation
 delivery fail. Two scopes distinguish both exit orders. Two missed
 awaits expose suppression. One pending read distinguishes yielding
