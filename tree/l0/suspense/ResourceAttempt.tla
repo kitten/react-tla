@@ -81,7 +81,11 @@ WakeOwnership ==
 
 \* @ref LLP 0448#b2
 ServicedOutcome ==
-  phase = "done" => R!Terminal(active, blocked, Status, Payloads[outcome], policy, row)
+  /\ ~ENABLED (Next /\ ~UNCHANGED <<outcome, policy>>)
+  /\ (phase = "blocked" =>
+       \A b \in blocked : ENABLED (Next /\ active' = active /\ blocked' = blocked \ {b}))
+  /\ (phase = "ready" => ENABLED (Next /\ phase' = "done" /\ active' = active))
+  /\ phase = "done" => R!Terminal(active, blocked, Status, Payloads[outcome], policy, row)
 
 \* @ref LLP 0448#b3
 FullPreview ==

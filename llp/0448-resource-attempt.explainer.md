@@ -66,7 +66,9 @@ The first three policies throw into render. The outer case has a failing
 inner error fallback and records the outer handler's distinct error
 separately. With the last two policies the binding handles the rejection
 outside React. Their checkpoint is the serviced library callback.
-A pending React resource earns no React drain credit. No service deadline
+The explorer keeps the chosen outcome and policy fixed. Each remaining
+blocker must admit its own wake and every ready ticket must admit
+service, including a rejection. A pending React resource earns no React drain credit. No service deadline
 or automatic error-boundary report follows from a promise rejecting.
 
 TLA tree/l0/suspense/ResourceAttempt.tla#ServicedOutcome
@@ -166,7 +168,7 @@ agree on the five rejection policies and both late-wake controls. An
 initial modelling error used the rejection token `failure` for the existing
 fixture's `failed`, which blocked only its sixth witness. Using the
 independent source token restores that witness. ResourceAttempt reaches
-675 and 225 distinct states with eleven mutants across the two bounds.
+675 and 225 distinct states with thirteen mutants across the two bounds.
 
 INTENDED distinction between library policy and React readiness.
 The additional hold control on each build and mode stores each of

@@ -1,5 +1,9 @@
 const change = (name, property, find, replace) => ({file: 'ResourceAttempt.tla', name, property, find, replace});
 export default [
+  change('omit service for rejected tickets', 'ServicedOutcome',
+    'Service ==\n  /\\ phase = "ready"', 'Service ==\n  /\\ phase = "ready" /\\ ~Rejected'),
+  change('block the last wake on a rejected ticket', 'ServicedOutcome',
+    'Complete(b, stale) ==', 'Complete(b, stale) ==\n  /\\ (~Rejected \\/ stale \\/ blocked # {b})'),
   change('old wake removes a replacement blocker', 'WakeOwnership',
     "blocked' = IF stale THEN blocked ELSE", "blocked' = IF stale THEN blocked \\ {b} ELSE"),
   change('failed resource reveals success', 'ServicedOutcome',
