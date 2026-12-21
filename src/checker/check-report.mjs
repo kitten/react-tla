@@ -302,8 +302,14 @@ const consumerPristineClean = run => finishedRun(run) && modelVerdict(run).pass 
 
 const stateBinding = /^(?:\/\\ )?\w+ = \S/;
 
-function traceStateCount(output, banner, temporal) {
-  const lines = output.slice(output.indexOf(banner) + banner.length).split(/\r?\n/);
+function traceStateCount(output, banner, temporal, summaryIndex) {
+  const start = output.indexOf(banner) + banner.length;
+  const finish = output.indexOf('\nFinished checking temporal properties in ', start);
+  const end = finish < 0 ? summaryIndex : Math.min(finish, summaryIndex);
+  // Frames and loop markers must belong to this specific diagnostic.
+  const outside = /^(?:State |Back to state |(?:\/\\ )?\w+ = )/m;
+  if (outside.test(output.slice(0, start)) || outside.test(output.slice(end))) return 0;
+  const lines = output.slice(start, end).split(/\r?\n/);
   let count = 0;
   let closed = false;
   let variables;
@@ -322,7 +328,7 @@ function traceStateCount(output, banner, temporal) {
       closed = true;
       continue;
     }
-    if ((state[2] === '<Initial predicate>') !== (count === 0)) return 0;
+    if (!/^<.+>$/.test(state[2]) || (state[2] === '<Initial predicate>') !== (count === 0)) return 0;
     const names = new Set();
     for (let i = index + 1; i < lines.length; i++) {
       const binding = /^(?:\/\\ )?(\w+) = \S/.exec(lines[i]);
@@ -382,7 +388,7 @@ export function parseViolation(run) {
     if (!partial || Number(partial[1]) > distinct ||
         !/^Finished checking temporal properties in .+$/m.test(after)) return null;
   }
-  const states = traceStateCount(run.output, banner, temporal);
+  const states = traceStateCount(run.output, banner, temporal, summary.index);
   if (states < (temporal ? 1 : 2) || generated < states) return null;
   // A failing action may return to an already visited state. That final edge
   // adds a trace frame without increasing the distinct count or search depth.
