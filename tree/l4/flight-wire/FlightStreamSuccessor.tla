@@ -85,6 +85,8 @@ MayAdvance(n) == ~Due /\ n > cursor /\ n <= Bytes(4) /\ (Budget = 0 \/ n <= curs
 
 \* @ref LLP 0102#b8
 Framed ==
+  /\ order \in Words
+  /\ ~ENABLED (Next /\ order' # order)
   /\ received \in 0..4 /\ cursor \in Bytes(received)..Bytes(4)
   /\ (ENABLED (Next /\ received' # received)) = Due
   /\ \A n \in (cursor+1)..Bytes(4): (ENABLED (Next /\ cursor' = n)) = MayAdvance(n)

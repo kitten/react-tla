@@ -89,7 +89,10 @@ TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterDrains
 `FlightStreamSuccessor` starts after two model rows have been dispatched.
 The first waits for writer A, and the second waits for the first and
 writer B. The model enumerates the six permutations of A, B and a
-direct item D, each followed by terminal C. A terminal arriving before
+direct item D, each followed by terminal C. A run keeps its chosen
+permutation through every byte advance and dispatch. A control swaps the
+first two events on the initial advance, which preserves the set of
+reachable snapshots but changes the effect order for a given input. A terminal arriving before
 either writer is outside this successful-close envelope. The widths
 of A, B, D and C are respectively 3, 2, 4 and 1 in main, with a slice
 cap of 2. Alt uses widths 3, 2, 3 and 1 with a cap of 1. The standalone
