@@ -96,10 +96,20 @@ AliasPartition ==
 \* Task numbers can move across schedules, but a reservation is final
 \* within a schedule. A timing attachment must refer to that same task.
 Allocated == {task[p] : p \in Tasks} \ {0}
+\* One schedule choice cannot silently perform a second eligible choice.
+SingleChoice ==
+  LET reserved == {p \in Tasks : task'[p] # task[p]}
+  IN /\ private \subseteq private'
+     /\ Cardinality(reserved) + Cardinality(private' \ private)
+          + Cardinality(attached' \ attached) + Cardinality(published' \ published) = 1
+     /\ (private' # private => nextID \in private' \ private)
+     /\ \A p \in reserved : task'[p] = nextID
+
 StableHomes ==
   /\ \A p \in Tasks: task[p] # 0 => task'[p] = task[p]
   /\ \A role \in DOMAIN home : home[role] # Missing => home'[role] = home[role]
   /\ \A s \in Visible : refs'[s] = refs[s]
+  /\ SingleChoice
   /\ published \subseteq published'
   /\ attached \subseteq attached'
 

@@ -1,5 +1,9 @@
 const file = 'FlightOrdinaryIdentity.tla';
 export default [
+  { name: 'ordinary-identity-ancillary-attaches-task', file,
+    find: 'UNCHANGED <<task, attached, home, published, refs, content>>',
+    replace: 'attached\' = IF Root \\in published /\\ "p" \\notin published THEN attached \\cup {"p"} ELSE attached\n  /\\ UNCHANGED <<task, home, published, refs, content>>',
+    property: 'RoleBinding' },
   { name: 'ordinary-identity-serial-reservation', file,
     find: '/\\ task[p] = 0', replace: '/\\ task[p] = 0 /\\ (p = "p" \\/ task["p"] # 0)', property: 'OrdinaryEnabled' },
   { name: 'ordinary-identity-omits-private', file,

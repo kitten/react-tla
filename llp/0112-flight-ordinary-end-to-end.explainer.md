@@ -1997,7 +1997,11 @@ shadowing an allocated number with an ancillary reservation.
 Availability is checked for each task reservation, timing attachment,
 ancillary allocation and publication at its eligible cut. A remaining
 ordinary step alone cannot detect forcing the same task to reserve or
-publish first in every schedule.
+publish first in every schedule. Each step must make exactly one
+reservation, attachment or publication. Forcing a timing attachment
+when reserving an ancillary ID after root publication used to preserve
+all 332 main and 889 alternate generated states and both distinct counts.
+It removed the caller's option to allocate that ID alone at that cut.
 
 <!-- Ruling records -->
 
