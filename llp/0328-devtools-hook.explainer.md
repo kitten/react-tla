@@ -123,6 +123,11 @@ The profile and development flag are fixed throughout each word.
 Before set conversion, reject repeated attachment IDs and root tokens
 or a third root slot. Each captured commit must supply its metadata,
 even when production values match the neutral non-commit record.
+A raw non-commit has null metadata. Only the projection supplies the
+neutral record. An absent dispatch has no recorded backend call. Reject
+a fabricated no-dispatch record or a false flag, and check the numeric
+renderer count before encoding it as a TLA+ value. A string or array
+can otherwise print as the expected integer.
 
 <a id="b7"></a>
 ### B7: Attach the real interfaces and connect after mounting
@@ -616,10 +621,11 @@ fresh processes. The additional controls change priority at both ends,
 change forwarding only, remove the capture bit, retain a stale flag,
 skip a post-commit, change the renderer or add a stale root. The first
 five fail CommitMetadata. The last two fail Replay. In the original
-profile, reusing a Fiber ID on the unsupported path, changing a post
-payload together with its dispatch or setting a capture bit on a post
-must fail CommitMetadata even if the root index still agrees. R-129 covers these
-eight concrete words only.
+profile, reusing a Fiber ID on the unsupported path or changing a post
+payload together with its dispatch must fail CommitMetadata even if
+the root index still agrees. The adapter rejects a capture bit on a
+post before building the word. R-129 covers these eight concrete words
+only.
 
 The B7 checkout suite `pnpm check devtools-backend` uses a browser
 Flight entry built separately from the Node transport. The [fixture](../tree/addons/devtools/backend-fixture.mjs)

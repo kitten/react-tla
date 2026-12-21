@@ -17,11 +17,18 @@ const record = entries => `[${Object.entries(entries).map(([key, value]) => `${k
 const fields = entry => Object.fromEntries(Object.entries(entry).map(([key, value]) => [key, atom(value)]));
 
 function check(rows, roots, scratch, mode, profile) {
-  for (const { input, state, metadata } of rows) {
+  for (const { input, state, metadata, dispatch } of rows) {
+    assert.ok(Number.isSafeInteger(state.count), 'invalid renderer count');
     assert.equal(state.roots.length, 2, 'expected exactly two root slots');
     // A production commit has a real capture observation even when its
     // projected values coincide with the neutral non-commit record.
     if (input.kind === 'commit') assert.ok(metadata, 'missing commit metadata');
+    else assert.equal(metadata, null, 'metadata outside a commit');
+    // Reserve the neutral records for the projection itself. In raw
+    // observations a dispatch exists only when the backend was called.
+    if (dispatch !== undefined) {
+      assert.ok(['commit', 'post', 'unmount'].includes(dispatch?.kind), 'invalid backend dispatch');
+    }
   }
   const word = rows.map(({ input, state, dispatch, metadata }) => record({
     dev: atom(mode === 'development'),
@@ -29,12 +36,12 @@ function check(rows, roots, scratch, mode, profile) {
     metadata: record(fields(metadata ?? { priority: 0, forwarded: 0, didError: false, captured: false })),
     input: record(fields(input)),
     state: record({
-      count: state.count,
+      count: atom(state.count),
       attached: set(state.attached),
       unsupported: atom(state.unsupported),
       roots: `(1 :> ${set(state.roots[0])} @@ 2 :> ${set(state.roots[1])})`,
     }),
-    dispatch: dispatch ? record({ ...fields(dispatch), members: set(dispatch.members) }) : '[kind |-> "none", id |-> 0, item |-> "", members |-> {}]',
+    dispatch: dispatch !== undefined ? record({ ...fields(dispatch), members: set(dispatch.members) }) : '[kind |-> "none", id |-> 0, item |-> "", members |-> {}]',
   }));
   writeFileSync(join(scratch, 'HookReplay.tla'), [
     '---- MODULE HookReplay ----',
@@ -64,6 +71,13 @@ withScratch('react-tla-devtools-', scratch => {
         console.log(`PASS DevTools hook ${mode} ${host} ${profile}: ${rows.length} notifications`);
         if (mode === 'production' && host === 'mutation' && profile === 'original') {
           for (const [reason, change] of [
+            [/invalid renderer count/, r => r[2].state.count = '2'],
+            [/invalid renderer count/, r => r[2].state.count = [2]],
+            [/invalid renderer count/, r => r[2].state.count = '1+1'],
+            [/invalid backend dispatch/, r => r[2].dispatch = false],
+            [/invalid backend dispatch/, r => r[2].dispatch = {kind: 'none', id: 0, item: '', members: []}],
+            [/metadata outside a commit/, r => r[1].metadata = {priority: 0, forwarded: 0, didError: false, captured: false}],
+            [/metadata outside a commit/, r => r[4].metadata = {priority: 0, forwarded: 0, didError: false, captured: true}],
             [/missing commit metadata/, r => delete r[2].metadata],
             [/duplicate hook set member/, r => r[1].state.attached.push(2)],
             [/duplicate hook set member/, r => r[2].state.roots[0].push('a')],
@@ -110,7 +124,6 @@ withScratch('react-tla-devtools-', scratch => {
       rows[4].input.item = 'c';
       rows[4].dispatch.item = 'c';
     }],
-    ['capture on post', rows => rows[4].metadata = { priority: 0, forwarded: 0, didError: false, captured: true }],
   ]) {
     const rows = structuredClone(control.rows);
     mutate(rows);
