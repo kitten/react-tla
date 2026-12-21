@@ -8,6 +8,23 @@ const stutter = (action, persistence = false) => ({
 });
 
 export default [
+  ...[
+    ['omit Fabric replacement', "/\\ FS!Replace(fabricRevs, TargetTokens, fabricRevs')", '/\\ UNCHANGED fabricRevs'],
+    ['omit Fabric mount', "fabricMounted' = Append(fabricMounted, Len(fabricRevs))", 'UNCHANGED fabricMounted'],
+    ['mount a future revision', 'Append(fabricMounted, Len(fabricRevs))', 'Append(fabricMounted, Len(fabricRevs) + 1)'],
+  ].map(([name, find, replace]) => ({
+    name, find, replace, file: 'ReconcilerHostBridge.tla', config: 'ReconcilerHostBridge.alt.cfg',
+    property: 'PublishedTreeMatchesReconciler',
+  })),
+  ...[
+    ['host', 'H!Call("create", tok, val, <<>>)'],
+    ['noop', 'N!Call("create", tok, "", "", val, <<>>)'],
+    ['test', 'TH!Create(tok, "element", "box", val)'],
+    ['DOM', 'DH!Surface("finish", tok, "", val, "", FALSE)'],
+  ].map(([host, find]) => ({
+    name: 'bridge loses ' + host + ' value', file: 'ReconcilerHostBridge.tla',
+    find, replace: find.replace('val', '""'), property: 'PublishedTreeMatchesReconciler',
+  })),
   ...['Submit(req)', 'AllocateHost', 'Paint'].flatMap(action => [stutter(action), stutter(action, true)]),
   stutter('FinalizeDomHost'),
   ...['StartPersistenceSet', 'AppendPersistenceChild', 'SealPersistenceCandidate', 'DiscardPersistenceCandidate']

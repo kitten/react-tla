@@ -131,7 +131,12 @@ window on every active host (`host.open = (window = "mutation")`); mutation
 edits or persistence whole-tree replacement run inside the window; `Publication`
 and `reset` close the window together so the settled published root tokens and
 retired token sets agree exactly between `ReconcilerContract` and every active
-host contract before `Layout` and `Paint`.
+host contract before `Layout` and `Paint`. At a closed window each visible
+key supplies the host and Noop value and, in mutation mode, the Test value
+and DOM direct text. Each persistence replacement adds one Fabric revision.
+The bridge records its mount at reset, including empty and repeated trees.
+This fixture chooses one mount per reset. The general Fabric contract
+permits separate mount observations.
 
 Checked profiles:
 - `ReconcilerHostBridge.cfg` (`Mode = "mutation"`, `MaxCommits = 2`): 321 generated, 269 distinct states.

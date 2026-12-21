@@ -292,8 +292,19 @@ PublishedTreeMatchesReconciler ==
   /\ (~host.open => host.published.roots = VisibleTokens /\ noopHost.published.roots = VisibleTokens)
   /\ (Mode = "mutation" /\ ~host.open =>
         testHost.published.roots = VisibleTokens /\ domHost.published.roots = VisibleTokens)
-  /\ (Mode = "persistence" /\ ~host.open /\ Len(fabricRevs) > 0 =>
-        fabricRevs[Len(fabricRevs)] = VisibleTokens /\ FS!MountOrder(fabricMounted))
+  /\ (~host.open =>
+       \A i \in DOMAIN visible.children :
+         LET token == VisibleTokens[i]
+             value == visible.children[i][1][1]
+         IN /\ host.published.values[token] = value
+            /\ noopHost.published.nodes[token].value = value
+            /\ (Mode = "mutation" =>
+                 testHost.published.nodes[token].value = value /\ domHost.published.nodes[token].direct = value))
+  /\ (Mode = "persistence" =>
+       /\ Len(fabricRevs) = commits + (IF host.open /\ host.stage = "none" THEN 1 ELSE 0)
+       /\ fabricMounted = [i \in 1..commits |-> i]
+       /\ FS!MountOrder(fabricMounted)
+       /\ (~host.open /\ commits > 0 => fabricRevs[commits] = VisibleTokens))
 
 \* @ref LLP 0070#b5 @invariant INV-HOST
 RetiredTokensAgree ==
