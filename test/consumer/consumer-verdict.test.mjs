@@ -243,6 +243,13 @@ describe('consumerVerdict', () => {
         pass: false, reasons: [expect.stringContaining('replay')], claim: { evidence: 'model only' },
       });
     };
+    const qualified = {
+      ...word,
+      verdict: {...word.verdict, properties: [{...word.verdict.properties[0], name: 'Panel!Store!Ready'}]},
+      runs: {...word.runs, faults: [makeViolation('Panel!Store!Ready')]},
+    };
+    expect(grade(qualified).pass).toBe(true);
+    reject({...qualified, runs: word.runs});
     reject({...library, acceptance: undefined});
     reject({...library, acceptance: {...acceptance, output: acceptance.output.replace('cursor = 2', 'cursor = 1')}});
     reject({...word, verdict: {...word.verdict, properties: [...word.verdict.properties, ...word.verdict.properties]}});

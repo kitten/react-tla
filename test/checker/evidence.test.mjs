@@ -316,6 +316,13 @@ Reach == x
     const grade = fault => consumerVerdict({pristine, properties: ['Safe'], faults: [fault],
       witnesses: [witness], skipBoundaryAudit: true});
     expect(grade(run('x', 'TRUE', 'Safe')).pass).toBe(true);
+    const qualified = {
+      pristine: run('TRUE', 'TRUE', 'VIEW!Prop'), witnesses: [witness],
+      faults: [run('TRUE', 'FALSE', 'VIEW!Prop')], skipBoundaryAudit: true,
+    };
+    expect(consumerVerdict({...qualified, properties: ['VIEW!Prop']}).pass).toBe(true);
+    for (const name of ['Prop', 'VIEW', 'VIEW!!Prop', '!Prop', 'VIEW!Prop!'])
+      expect(consumerVerdict({...qualified, properties: [name]}).pass).toBe(false);
     expect(run('TRUE', 'FALSE', 'Safe VIEW!Prop').output).toContain('Invariant VIEW!Prop is violated');
     expect(grade(run('x', 'TRUE', 'Safe VIEW!Prop')).expected).toContain('only Safe');
   }));

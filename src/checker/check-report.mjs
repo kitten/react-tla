@@ -516,6 +516,8 @@ function faultViolation(run, reasons) {
   return violation;
 }
 
+const propertyName = /^\w+(?:!\w+)*$/;
+
 function completeWordControls({runs, verdict, rows, cursor, cursorStart}) {
   const accepted = parseViolation(runs?.accepted);
   if (!Array.isArray(verdict?.witnesses) || verdict.witnesses.length !== 1) return false;
@@ -536,7 +538,7 @@ function completeWordControls({runs, verdict, rows, cursor, cursorStart}) {
   const seen = new Set([accepted.property]);
   const checked = controlSelection(runs.pristine);
   for (const property of properties) {
-    if (typeof property?.name !== 'string' || !/^\w+$/.test(property.name) || seen.has(property.name)) return false;
+    if (typeof property?.name !== 'string' || !propertyName.test(property.name) || seen.has(property.name)) return false;
     seen.add(property.name);
     const fault = faults.get(property.name);
     if (checked && checked.get(property.name) !== fault?.section) return false;
@@ -616,7 +618,7 @@ export function consumerVerdict(options = {}) {
       const obj = entry !== null && typeof entry === 'object';
       const name = typeof entry === 'string' ? entry : (obj && Object.hasOwn(entry, 'name') ? entry.name : undefined);
       const section = typeof entry === 'string' ? undefined : (obj && Object.hasOwn(entry, 'section') ? entry.section : undefined);
-      if (typeof name !== 'string' || !/^\w+$/.test(name)) {
+      if (typeof name !== 'string' || !propertyName.test(name)) {
         reasons.push(`invalid property name: ${String(name)}`);
         continue;
       }
