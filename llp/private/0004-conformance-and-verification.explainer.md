@@ -298,7 +298,7 @@ Distinct states are per search. Totals include repeated exploration.
 | Caller | Direct searches | Direct distinct per search | Combined with view | Generated across all direct searches | Generated with view |
 |---|---:|---:|---:|---:|---:|
 | gestureFlight | 1 | 480 | 480 | 700 | 700 |
-| preemption | 1 | 167 | 167 | 235 | 235 |
+| preemption | 1 | 161 | 161 | 223 | 223 |
 | streamTasks | 1 | 1,554 | 1,038 | 2,670 | 1,812 |
 | fanout | 7 | 20,775 | 18,201 | 371,469 | 46,146 |
 
