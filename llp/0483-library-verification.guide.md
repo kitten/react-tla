@@ -344,7 +344,10 @@ authenticate the supplied configuration or the model files.
 Both passing runs must finish with reachable states and an empty queue.
 The middle run must finish with a trace and only the named violation
 (12 for an invariant, 13 for an action or temporal property).
-A trace needs consecutive state numbers and a state binding for each
+An invariant can already fail at initialization. Everystate then prints
+the initial binding and finish marker without a numbered path or graph
+summary. That one-state counterexample qualifies for the target run.
+A longer trace needs consecutive state numbers and a state binding for each
 concrete state. A final temporal stutter contributes no additional state.
 An execution error, unnamed violation or failing complement gives no
 isolation credit. The workspace suite still grades its existing mutants

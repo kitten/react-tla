@@ -280,7 +280,9 @@ function isolatedVerdict(runs, property, section) {
   }
   if (!clean(pristine)) return { pass: false, expected: 'pristine model to pass' };
 
-  const violation = finished(target) && parseViolation(target);
+  // Initial-state violations finish without a graph summary. The parser
+  // still requires the complete named counterexample and final exit.
+  const violation = parseViolation(target);
   if (!violation || violation.property !== property || violation.section !== section) {
     return { pass: false, expected: 'a named violation of ' + property + ' alone with a trace' };
   }

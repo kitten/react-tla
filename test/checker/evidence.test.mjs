@@ -219,6 +219,12 @@ Third == TRUE
     const complement = run('remaining', 'x', 'INVARIANTS Third Other');
     const grade = (rest, fault = target) => mutantVerdict([pristine, fault, rest], 'Safe', 'INVARIANT');
     expect(grade(complement).pass).toBe(true);
+    const initial = run('initial', '~x', 'INVARIANT Safe');
+    const remaining = run('remaining-initial', '~x', 'INVARIANTS Third Other');
+    expect(initial.output).toContain('Invariant Safe is violated by the initial state:');
+    expect(grade(remaining, initial).pass).toBe(true);
+    expect(grade(complement, initial).pass).toBe(false);
+    expect(grade(remaining, {...initial, output: initial.output.replace('x = TRUE', '')}).pass).toBe(false);
     const copy = {...pristine, config: readConfig('INVARIANTS Safe Other Third')};
     const copiedGrade = config => mutantVerdict([copy, {...target, config: 'INVARIANT Safe'},
       {...complement, config}], 'Safe', 'INVARIANT');
