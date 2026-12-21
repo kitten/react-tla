@@ -280,7 +280,11 @@ outline. Two retained-identity paths resolve to the same allocation
 exactly when they name the same authored object. Pending root attempts
 do not begin the data walk. A resumed task reuses its logical obligation,
 not a new authored position. Distinct stream handles stay distinct and
-completed streams keep their authored item boundaries.
+completed streams keep their authored item boundaries. The driver must
+consume exactly the configured suspension and ping pairs, allocate both
+handles before publication and admit either eligible branch as anchor.
+It admits every fresh handle ID, eligible visit and stream end. A step
+cannot reorder the item and copy or end their stream prematurely.
 
 TLA tree/l4/flight-wire/FlightWireProducer.tla#AuthoredPaths
 TLA tree/l4/flight-wire/FlightWireProducer.tla#ProducerProgress
