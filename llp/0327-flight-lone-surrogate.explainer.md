@@ -47,7 +47,9 @@ exploration case set and can still observe the long lone unit.
 `CallerRecovery` checks enabledness initially and validates the route
 and decoded class after the action. Each observation in the explorer must
 spend one turn, and every configured case must remain available until
-the bound. Expected classes come from the authored case names. The
+the bound. The check derives expected lengths and classes from the
+authored case names, including in the zero-budget caller. It checks
+the lossy text alternative directly for each lone-unit profile. The
 caller must select the long case, preserve zero budget and stop. The model abstracts UTF-8 and JSON
 encoding as route and class functions. The public replay compares full
 strings through the encoder and decoder. Arbitrary malformed sequences

@@ -1,5 +1,11 @@
 const file = 'FlightSurrogate.tla';
 export default [
+  { name: 'surrogate-long-example-below-threshold', file: 'FlightSurrogate.tla', property: 'PreserveCodeUnitClass',
+    find: "units |-> 1025",
+    replace: "units |-> 1" },
+  { name: 'surrogate-lossless-utf8-assumption', file: 'FlightSurrogate.tla', property: 'PreserveCodeUnitClass',
+    find: "THEN \"replacement\" ELSE",
+    replace: "THEN \"lone\" ELSE" },
   { name: 'surrogate-suppress-large-lone', file: 'FlightSurrogate.tla', property: 'PreserveCodeUnitClass',
     find: "caseName \\in Cases: Observe",
     replace: "caseName \\in Cases \\ {\"large-lone\"}: Observe" },

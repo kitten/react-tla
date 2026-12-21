@@ -23,9 +23,18 @@ LoneCases == {"short-lone", "large-lone"}
 TextCases == {"large-pair", "large-ascii"}
 ExpectedTail(n) == IF n \in LoneCases THEN "lone" ELSE IF n = "large-pair" THEN "paired" ELSE "ascii"
 
+CaseMatches(n) ==
+  /\ Input(n).units = CASE n = "short-lone" -> 1
+                        [] n = "large-lone" -> 1025
+                        [] n = "large-pair" -> 1026
+                        [] OTHER -> 1024
+  /\ Input(n).tail = ExpectedTail(n)
+  /\ n \in LoneCases => Decode(Input(n), "text") = "replacement"
+
 \* @ref LLP 0327#b1
 PreserveCodeUnitClass ==
   /\ Cases \subseteq LoneCases \cup TextCases
+  /\ \A n \in Cases : CaseMatches(n)
   /\ left \in 0..Budget
   /\ IF left = Budget THEN name = "none" /\ route = "none" /\ decoded = "none"
      ELSE name \in Cases /\ decoded = ExpectedTail(name)
