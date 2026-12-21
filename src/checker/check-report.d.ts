@@ -145,6 +145,14 @@ export function stageProfile(
   helpers?: Record<string, string | Uint8Array>,
 ): string;
 export function stateCounts(output: string): StateCounts;
+export function parseViolation(run: CheckerRun): {
+  kind: 'Invariant' | 'Action property' | 'Temporal property';
+  property: string;
+  section: PropertySection;
+  status: 12 | 13;
+  states: number;
+} | null;
+export function completeLibraryAcceptance(run: CheckerRun, rows: number): boolean;
 export function headline(output: string): string;
 export function modelVerdict(result: CheckerRun): VerdictResult;
 export function mutantVerdict(
