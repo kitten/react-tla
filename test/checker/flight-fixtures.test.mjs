@@ -36,7 +36,7 @@ test('wire receipts connect producer slots, rendered cuts and pinned close to th
   const probes = [...rows.map(({ id, body }) => ['row', id, 0, body]), ['close']];
   const capture = {
     authored, rows, ids: [0, 1, 2], settleOrder: [1, 2],
-    serverProbes: rows.flatMap(({ id, body }) => [['new', id], ['model', id, body]]),
+    serverProbes: [...rows.map(({ id }) => ['new', id]), ...rows.map(({ id, body }) => ['model', id, body])],
     observations: [{ steps, probes, finalHTML: steps.at(-1).html, commitHistory: '1,2' }],
   };
   const check = copy => checkWireReceipts(copy, 'pin', 'forward');
@@ -44,6 +44,8 @@ test('wire receipts connect producer slots, rendered cuts and pinned close to th
   for (const change of [
     c => c.settleOrder.reverse(), c => c.ids.reverse(), c => c.serverProbes.pop(),
     c => { c.rows[1].line = c.rows[2].line; },
+    c => c.serverProbes.unshift(...c.serverProbes.splice(3)),
+    c => c.observations[0].probes.unshift(c.observations[0].probes.pop()),
     c => c.observations[0].probes.pop(), c => c.observations[0].probes.shift(),
     c => { c.observations[0].steps[0].html = steps.at(-1).html; },
     c => { c.observations[0].finalHTML = ''; },

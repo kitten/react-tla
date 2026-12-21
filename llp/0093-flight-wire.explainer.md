@@ -185,8 +185,10 @@ child may advance from a recipe to fulfillment during a root fragment
 in development. Every subsequent sample must preserve fulfillment.
 The harness checks the renderer and stages. Before projection the
 launcher also compares the captured data rows with their authored
-values, reservation IDs and settlement order. It checks pinned server
-and client data events, close, the HTML at every cut and the live
+values, reservation IDs and settlement order. Pinned reservations
+precede the root model that names them. Each stream delivers its
+development attachments and data rows before its single close.
+Check these events in order, the HTML at every cut and the live
 commit history. The replay observation consists of the root result kind, label,
 branch results and closed flag.
 

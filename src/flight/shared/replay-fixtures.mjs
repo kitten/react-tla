@@ -52,7 +52,7 @@ export function checkWireCapture(capture, target, mode, order) {
 
 // These observations belong to the live adapter. Check them before the
 // projection drops row bytes, profiling events and renderer snapshots.
-export function checkWireReceipts({ authored, ids, rows, observations, settleOrder, serverProbes }, target, order) {
+export function checkWireReceipts({ mode, authored, ids, rows, observations, settleOrder, serverProbes }, target, order) {
   assert.deepEqual(settleOrder, order === 'forward' ? [1, 2] : [2, 1]);
   assert.equal(ids.length, 3);
   assert.equal(ids[0], 0);
@@ -60,6 +60,7 @@ export function checkWireReceipts({ authored, ids, rows, observations, settleOrd
   assert(ids.every(id => Number.isSafeInteger(id) && id >= 0));
   const data = new Map();
   const attachments = [];
+  const clientRows = new Map(ids.map(id => [id, []]));
   for (const { id, line, body } of rows) {
     assert.equal(line, (id === null ? '' : id.toString(16)) + ':' + body + '\n');
     if (id === null) {
@@ -69,11 +70,14 @@ export function checkWireReceipts({ authored, ids, rows, observations, settleOrd
     }
     assert(ids.includes(id) && !data.has(id));
     if (/^D"\$[a-f0-9]+"$/.test(body)) {
+      assert.equal(mode, 'development');
+      clientRows.get(id).push(['row', id, 68, body.slice(1)]);
       attachments.push(id);
       continue;
     }
     assert(attachments.every(value => value === id));
     attachments.length = 0;
+    clientRows.get(id).push(['row', id, 0, body]);
     data.set(id, body);
   }
   assert.equal(attachments.length, 0);
@@ -86,8 +90,10 @@ export function checkWireReceipts({ authored, ids, rows, observations, settleOrd
     assert.equal(JSON.parse(data.get(ids[slot])), value.startsWith('$') ? '$' + value : value);
   }
   if (target === 'pin') {
-    assert.deepEqual(serverProbes.filter(e => e[0] === 'new').map(e => e[1]), ids);
-    assert.deepEqual(serverProbes.filter(e => e[0] === 'model'), [...data].map(([id, body]) => ['model', id, body]));
+    // Publishing the root requires both promise reservations.
+    assert.deepEqual(serverProbes.filter(e => e[0] === 'new' || e[0] === 'model'), [
+      ...ids.map(id => ['new', id]), ...[...data].map(([id, body]) => ['model', id, body]),
+    ]);
   } else assert.deepEqual(serverProbes, []);
   for (const [index, { steps, probes, finalHTML, commitHistory }] of observations.entries()) {
     const delivered = new Set();
@@ -101,9 +107,9 @@ export function checkWireReceipts({ authored, ids, rows, observations, settleOrd
     assert.equal(finalHTML, steps.at(-1).html);
     assert.equal(commitHistory, index === 0 ? settleOrder.join(',') : null);
     if (target === 'pin') {
-      assert.equal(probes.filter(e => e[0] === 'close').length, 1);
-      assert.deepEqual(probes.filter(e => e[0] === 'row' && e[2] === 0),
-        [...delivered].map(slot => ['row', ids[slot], 0, data.get(ids[slot])]));
+      assert.deepEqual(probes.filter(e => e[0] === 'row' || e[0] === 'close'), [
+        ...[...delivered].flatMap(slot => clientRows.get(ids[slot])), ['close'],
+      ]);
     } else assert.deepEqual(probes, []);
   }
 }
