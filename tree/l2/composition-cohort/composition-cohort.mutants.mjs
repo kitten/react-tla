@@ -10,6 +10,11 @@ const publication = `view' = ViewFrame(kind, ready)
                   before |-> view, after |-> view'`;
 
 export default [
+  change('retag an abandoned packet as the live reply', 'SealUsesReceivedReply',
+    'Receive(dropped)', 'Receive(IF slot.ids = dropped.ids THEN [dropped EXCEPT !.owner = slot.owner] ELSE dropped)', true),
+  change('install a reply while advancing the walk', 'SealUsesReceivedReply',
+    'P!Begin /\\ UNCHANGED workVars',
+    "P!Begin /\\ slot' = [slot EXCEPT !.reply = ReplyFor(slot)] /\\ UNCHANGED <<dropped, staleDelivered>>"),
   change('rewrite an earlier pending observation at publication', 'SealUsesReceivedReply',
     "history' = Append(history,", "history' = Append([i \\in DOMAIN history |-> " +
       "[history[i] EXCEPT !.before.pending = ~@]],", true),

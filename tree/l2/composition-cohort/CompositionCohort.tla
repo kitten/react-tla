@@ -235,19 +235,37 @@ HistoryStep ==
              /\ row.started = started /\ row.prior = completed
              /\ row.finished = completed' \cap started
 
+OwnedReply(work, packet) ==
+  /\ packet.owner = work.owner /\ packet.ids = work.ids
+  /\ packet.payload \in work.ids
+  /\ \A id \in work.ids : id <= packet.payload
+
+\* A matching packet cannot establish which delivery installed it.
+ReplyStep ==
+  /\ (staleDelivered' # staleDelivered =>
+       /\ ~staleDelivered /\ dropped # NoReply
+       /\ UNCHANGED <<walkVars, queueVars, rootVars, viewVars, slot, dropped, started, arrival>>)
+  /\ IF slot'.owner # slot.owner
+     THEN /\ slot'.reply = NoReply
+          /\ IF slot # NoSlot /\ slot' # NoSlot
+             THEN dropped = NoReply /\ OwnedReply(slot, dropped')
+             ELSE UNCHANGED dropped
+     ELSE /\ UNCHANGED dropped
+          /\ (slot'.reply # slot.reply =>
+               /\ slot # NoSlot /\ slot.reply = NoReply /\ slot.seal = NoSeal
+               /\ ~(FirstDeferred /\ arrival = "paused")
+               /\ OwnedReply(slot, slot'.reply)
+               /\ slot' = [slot EXCEPT !.reply = slot'.reply]
+               /\ UNCHANGED <<walkVars, queueVars, rootVars, viewVars, staleDelivered, started, arrival>>)
+
 \* @ref LLP 0475#b2 @ref LLP 0475#b3 @ref LLP 0475#b4 @invariant INV-COHORTSEAL
 SealUsesReceivedReply ==
-  [][ /\ HistoryStep
+  [][ /\ HistoryStep /\ ReplyStep
       /\ IF recorded' # recorded
          THEN /\ slot'.owner = slot.owner /\ slot'.seal # NoSeal
               /\ slot'.seal.evidence = slot.reply
          ELSE (slot'.seal # NoSeal => /\ slot'.owner = slot.owner /\ slot'.seal = slot.seal)
     ]_vars
-
-OwnedReply(work, packet) ==
-  /\ packet.owner = work.owner /\ packet.ids = work.ids
-  /\ packet.payload \in work.ids
-  /\ \A id \in work.ids : id <= packet.payload
 
 \* @ref LLP 0475#b2 @invariant INV-COHORTOWNER
 SelectedViewAndOwner ==
@@ -332,7 +350,9 @@ CompositionCohortEnabled ==
   /\ painted < visible.id /\ rootPhase # "layout" =>
        ENABLED (CommitTail /\ Host /\ Next /\ painted' = visible.id)
   /\ slot # NoSlot /\ slot.reply = NoReply /\ slot.seal = NoSeal /\
-       (arrival # "paused" \/ ~FirstDeferred) => ENABLED (CurrentReply /\ Replies /\ Next)
-  /\ ~staleDelivered /\ dropped # NoReply => ENABLED (StaleReply /\ Replies /\ Next)
+       (arrival # "paused" \/ ~FirstDeferred) =>
+         ENABLED (CurrentReply /\ Replies /\ Next /\ slot'.reply # NoReply)
+  /\ ~staleDelivered /\ dropped # NoReply =>
+       ENABLED (StaleReply /\ Replies /\ Next /\ staleDelivered')
 
 ====

@@ -64,7 +64,12 @@ only for its owner. `SealUsesReceivedReply` uses the recorded walk change
 to identify seal and compares the new seal evidence to the live reply in
 the preceding state, including the no-reply case. Other steps preserve
 any seal that remains installed. A matching owner, member set and
-payload alone cannot establish delivery.
+payload alone cannot establish delivery. A new ticket starts without a
+reply. Restart saves the abandoned ticket's packet. Its later delivery
+changes only the stale delivery flag, even if the live selection matches.
+Installing a live reply must leave the walk and every other ticket
+field unchanged. The driver must admit the actual packet or flag
+change for each eligible delivery.
 
 TLA tree/l2/composition-cohort/CompositionCohort.tla#SelectedViewAndOwner
 TLA tree/l2/composition-cohort/CompositionCohort.tla#SealUsesReceivedReply
@@ -270,14 +275,13 @@ printf 'Results in %s\n' "$output"
 react-tla check --only CompositionCohort --only CompositionCohort.alt --timings --timings-json "$output/composition-cohort-followup-timings.json"
 ```
 
-Both profiles check four state invariants, two action safety properties
+Both profiles check five state invariants, two action safety properties
 and `Serviced`. The primary explored 500 generated and 303 distinct
 states. The alternate explored 581 generated and 349 distinct states.
-Of the eleven isolated controls, three use the alternate. The early-resume
-control fails immediately after resuming with sync outstanding. A second
-control drops the linked
-class at capture and independently admits an old reply with the same IDs
-and payload. The blocked-view control chooses fallback for retained
+The early-resume control fails immediately after resuming with sync
+outstanding. Separate controls drop the linked class at capture and
+admit an old reply with the same IDs and payload. The blocked-view
+control chooses fallback for retained
 content. The receipt controls substitute submitted IDs for applied IDs
 and promote a receipt to a result without a reply. The finish control
 finishes on acknowledgement. The fairness control still requires mount
@@ -297,7 +301,9 @@ that fault. The seal check now also requires each publication to append
 one row with the actual pre-step and post-step views, ticket, receipts,
 queue word and cohort membership. Compare the entire previous history
 to the prefix of the new one. This catches a later publication changing
-an earlier pending flag. Other steps preserve the history.
+an earlier pending flag. Other steps preserve the history. The delivery
+controls reject retagging an abandoned packet with a matching selection
+and installing a reply as part of the render walk.
 
 Temporary negated reachability probes exercised the unmodified actions in
 each profile. Probe violations are expected and establish a witness, with
