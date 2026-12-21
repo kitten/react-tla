@@ -52,8 +52,9 @@ TLA tree/l4/fabric-compat/FabricCompat.tla#PublicInstances
 ### B2: Route commands through native handles
 
 `dispatchCommand` sends select with arguments 1 and 2 to the child.
-`sendAccessibilityEvent` sends focus to the parent. Invalid handles
-reach neither method on the UI manager. Development logs one diagnostic
+`sendAccessibilityEvent` sends focus to the parent. The UI manager checks
+the exact mounted shadow nodes before recording their tags. Invalid
+handles reach neither method on the UI manager. Development logs one diagnostic
 apiece and permits the parent to child containment query, which is
 false in reverse. Production stays silent and the query throws.
 

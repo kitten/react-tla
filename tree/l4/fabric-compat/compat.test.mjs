@@ -44,3 +44,8 @@ test('Fabric checks both shadow tags across cloning', () => {
   rejectsChange('ReactFiberConfigFabric.js', 'node: clone,', 'node: {...clone, tag: 42},',
     'unexpected committed shadow tag');
 }, 35000);
+
+test('a matching numeric tag cannot stand in for the mounted command target', () => {
+  rejectsChange('ReactNativePublicCompat.js', 'dispatchCommand(node, command, args);',
+    'dispatchCommand({tag: node.tag}, command, args);', 'command must target the mounted child');
+}, 35000);

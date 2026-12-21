@@ -25,8 +25,14 @@ const fabricUIManager = {
     assert.equal(tag, 11);
     commits.push(children);
   },
-  dispatchCommand: (node, name, args) => commands.push([node.tag, name, ...args]),
-  sendAccessibilityEvent: (node, name) => commands.push([node.tag, name]),
+  dispatchCommand(node, name, args) {
+    assert(node === inner, 'command must target the mounted child');
+    commands.push([node.tag, name, ...args]);
+  },
+  sendAccessibilityEvent(node, name) {
+    assert(node === outer, 'accessibility event must target the mounted parent');
+    commands.push([node.tag, name]);
+  },
 };
 const native = {
   fabricUIManager,
