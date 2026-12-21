@@ -18,7 +18,10 @@ export async function observePair({source,mode}, id, mutant = '') {
 
 const set = xs => '{' + xs.map(x => JSON.stringify(x)).join(', ') + '}';
 export async function replayPair(id, observation) {
-  const word = projectPair(observation);
+  return replayProjected(id,projectPair(observation));
+}
+
+async function replayProjected(id, word) {
   const {postponed,different} = fixtures[id];
   return withScratch('rtla-pair-', async scratch => {
     stageModelFiles(scratch, import.meta.url, ['../fizz/FizzStreamContract.tla',
@@ -55,7 +58,29 @@ export async function verifyPair(source, id, {word,writers,host,snapshots}) {
     ['commitHydratedSuspenseInstance','early'],
     [recovered ? 'clearSuspenseBoundary' : 'commitHydratedSuspenseInstance','late'],
   ] : []);
-  assert.ok(await replayPair(id,word),'Joint stream and hydration word rejected by the public contract');
+  const projected = projectPair(word);
+  assert.ok(await replayProjected(id,projected),'Joint stream and hydration word rejected by the public contract');
+  // Replaying the public relation alone accepts many valid schedules. The
+  // fixture must actually take its recorded branch and select while waiting.
+  const server = (kind,...regions) => ({side:'server',kind,regions});
+  const client = (kind,r) => ({side:'client',kind,regions:[r]});
+  const receive = {side:'receive',kind:'',regions:[]};
+  const opening = server('opening','late');
+  const resumed = fixtures[id].postponed;
+  const release = resumed ? server('continue','late')
+    : disposition === 'handoff' ? server('abort') : server('available','late');
+  const selected = projected.filter(e => e.kind === 'select');
+  assert.deepEqual(selected,[client('select','late')],'Missing or repeated late selection');
+  // The early layout can run before selection or inside the early click.
+  const selection = projected.indexOf(selected[0]);
+  assert.ok(selection < projected.findIndex(e => e.kind === 'deliver'),'Selection followed the early delivery');
+  assert.deepEqual(projected.filter(e => e.kind !== 'select'),[
+    ...(resumed ? [server('pause'),opening,server('saved','late')] : [opening]),
+    receive,{side:'attach',kind:'',regions:[]},
+    ...['begin','reuse','settle','deliver'].map(kind => client(kind,'early')),
+    release,server(disposition,'late'),server('end'),receive,
+    ...['begin',recovered ? 'replace' : 'reuse','settle','deliver'].map(kind => client(kind,'late')),
+  ],'Paired word disagrees with fixture or settled observations');
   return {disposition,snapshots,...(pinned ? {writers,host} : {})};
 }
 

@@ -87,6 +87,11 @@ its preceding payload. Finding the expected node does not establish that
 the wire word is valid. The observed word must be consumed in full. The
 stream must have ended, all output must have been received, and both
 regions must have settled and delivered the intended interactions.
+Each fixture must exercise its own server inputs, wire disposition and
+client outcome. The late selection precedes the early delivery, which
+precedes release, continuation or abort. Early layout can occur on
+either side of that selection. A legal live trace cannot stand in for
+a resumed trace. A valid handoff cannot establish streamed reuse.
 Transport end, a layout callback alone, and an accepted prefix are not
 sufficient evidence.
 

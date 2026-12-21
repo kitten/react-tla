@@ -21,6 +21,12 @@ await withScratch('rtla-pair-mutant-', async scratch => {
       const resume = 'resumed-selective';
       const observed = await observePair({source,mode},resume);
       await verifyPair(source,resume,observed);
+      const live = source === 'main' ? control : await observePair({source,mode},fixture);
+      assert.equal(await replayPair(resume,live.word),true);
+      await assert.rejects(verifyPair(source,resume,live),/Paired word disagrees/);
+      const noSelection = live.word.filter(e => e.kind !== 'select');
+      assert.equal(await replayPair(fixture,noSelection),true);
+      await assert.rejects(verifyPair(source,fixture,{...live,word:noSelection}),/late selection/);
       const publication = '$RC("B:0","S:0")';
       let insertions = 0;
       const word = observed.word.map(event => event.side !== 'wire' ? event : {
@@ -39,6 +45,8 @@ await withScratch('rtla-pair-mutant-', async scratch => {
       const abort = 'aborted-recovery';
       const handedOff = await observePair({source,mode},abort);
       await verifyPair(source,abort,handedOff);
+      assert.equal(await replayPair(fixture,handedOff.word),true);
+      await assert.rejects(verifyPair(source,fixture,{...live,word:handedOff.word}),/Paired word disagrees/);
       const duplicate = handedOff.word.map(event => event.side !== 'wire' || !event.bytes.includes('$RX("B:0","paired-stop"') ? event : {
         ...event,bytes:event.bytes.replace(/<\/script>$/,
           ';$RX("B:0","paired-stop")</script>'),
