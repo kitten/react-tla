@@ -329,7 +329,10 @@ A trace needs consecutive state numbers and a state binding for each
 concrete state. A final temporal stutter contributes no additional state.
 An execution error, unnamed violation or failing complement gives no
 isolation credit. The workspace suite still grades its existing mutants
-one result at a time.
+one result at a time. In that mode only, an unnamed action or temporal
+failure can identify the sole configured property. The original checker
+result verifies that selection when its files were recorded. For external
+diagnostics the caller must independently establish the single selection.
 
 ## Check a bounded rewrite
 

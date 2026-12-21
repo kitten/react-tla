@@ -807,7 +807,12 @@ export function mutantVerdict(result, property, section) {
     const kind = first === 'Error: Temporal properties were violated.' ? 'Temporal property'
       : /^Error: Action property line [1-9]\d*, col [1-9]\d* to line [1-9]\d*, col [1-9]\d* of module \w+ is violated\.$/.test(first)
         ? 'Action property' : null;
-    if (kind) run = { ...result, output: result.output.replace(first, 'Error: ' + kind + ' ' + property + ' is violated.') };
+    if (kind) {
+      const checked = checkedSelection(result);
+      if (checked && (checked.size !== 1 || checked.get(property) !== section))
+        return { pass: false, expected: 'an unnamed violation requires a config selecting only ' + property };
+      run = { ...result, output: result.output.replace(first, 'Error: ' + kind + ' ' + property + ' is violated.') };
+    }
   }
   const violation = parseViolation(run);
   if (violation && violation.property === property && violation.section === section) return { pass: true };

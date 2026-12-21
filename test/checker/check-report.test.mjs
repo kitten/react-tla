@@ -984,3 +984,28 @@ test('Flight replay rejects a truncated driver even with an enabled next step an
     }
   });
 });
+
+test('a source location identifies only the sole configured action property', () => {
+  withScratch('action-location-', dir => {
+    const run = (name, selection) => {
+      const home = join(dir, name);
+      stageProfile(home, 'Actions', String.raw`---- MODULE Actions ----
+VARIABLE x
+Init == x = TRUE
+Next == x' = ~x
+Spec == Init /\ [][Next]_x
+Live == [][x]_x /\ [][~x]_x
+Other == TRUE
+====`, 'SPECIFICATION Spec PROPERTY ' + selection);
+      return checkModule('Actions.tla', 'Actions.cfg', home);
+    };
+    const single = run('single', 'Live');
+    const both = run('both', 'Live Other');
+    for (const result of [single, both]) {
+      expect(result.output).toContain('Error: Action property line ');
+      expect(mutantVerdict(result, 'Other', 'PROPERTY').pass).toBe(false);
+    }
+    expect(mutantVerdict(single, 'Live', 'PROPERTY').pass).toBe(true);
+    expect(mutantVerdict(both, 'Live', 'PROPERTY').pass).toBe(false);
+  });
+});
