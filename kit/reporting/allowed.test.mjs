@@ -72,6 +72,14 @@ test('generated class requires its configuration, word and position, and stays u
   expect(assess([{ ...failure, counterexamples: [{ ...witness, position: 0, ruling: 'R-011' }] }]).unexpected).toContain(failure.id);
   expect(assess([{ ...failure, status: 'PASS' }]).unused[0]).toMatch(/^R-011:/);
   expect(() => assess([failure], [{ ...entry, scope: undefined }])).toThrow(/requires a scoped list/);
+  for (const field of Object.keys(variant)) {
+    const invalid = { ...variant, [field]: [variant[field]] };
+    expect(() => assess([failure], [{ ...entry, scope: [{ ...invalid, witnesses: [witness] }] }]))
+      .toThrow(/Invalid generated scope/);
+    expect(() => evaluateAllowList([failure], [entry], citations, { variants: [invalid] }))
+      .toThrow(/Invalid report selection/);
+    expect(assess([{ ...failure, ...invalid }]).unexpected).toEqual([failure.id]);
+  }
 });
 
 test('direct failure allowances require the named configuration even without an inventory', async () => {
@@ -87,6 +95,28 @@ test('direct failure allowances require the named configuration even without an 
   }
   for (const id of ['update-queue/generated/main/production/mutation', 'update-queue/generated/fake']) {
     expect((await evaluateGate([{ ...queue, id }])).unexpected).toEqual([id]);
+  }
+});
+
+test('queue replay variants must be exact before identifying and comparing builds', async () => {
+  const { build, grading, checks } = JSON.parse(readFileSync(
+    new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url)));
+  const queue = checks.find(r => r.id.startsWith('update-queue/generated/'));
+  const { source, mode, hostMode } = queue;
+  const expected = [{ build, grading, checks: [queue] }];
+  const variants = [{ source, mode, hostMode }];
+  for (const field of Object.keys(variants[0])) {
+    const row = structuredClone(queue);
+    const witness = row.counterexamples[0];
+    const replay = witness.replays.find(r => r.source === 'main');
+    replay[field] = [replay[field]];
+    if (field === 'source') {
+      replay.publications = witness.publications;
+      replay.observedCalculations = witness.observedCalculations;
+    }
+    const options = { reports: [{ build, grading, checks: [row] }], variants, complete: false };
+    expect((await evaluateGate([row], options)).unexpected).toEqual([row.id]);
+    await expect(evaluateGate([row], options, expected)).rejects.toThrow('Incomplete generated replay');
   }
 });
 

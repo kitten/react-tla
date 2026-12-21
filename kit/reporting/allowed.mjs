@@ -23,9 +23,20 @@ const root = new URL('../../', import.meta.url);
 const pin = readFileSync(new URL('react.sha', root), 'utf8').trim();
 const retained = JSON.parse(readFileSync(new URL('./retained.json', import.meta.url), 'utf8'));
 const failAdjudications = new WeakMap();
-const variantKey = ({ source, mode, hostMode }) => `${source}/${mode}/${hostMode}`;
+function variantKey(variant) {
+  const { source, mode, hostMode } = variant ?? {};
+  if (!['main', 'release'].includes(source) || !['development', 'production'].includes(mode) ||
+      !['mutation', 'persistence'].includes(hostMode)) return null;
+  return `${source}/${mode}/${hostMode}`;
+}
+
+function selectedVariants(variants) {
+  const active = new Set(Array.from(variants, variantKey));
+  if (active.has(null) || active.size !== variants.length) throw new Error('Invalid report selection');
+  return active;
+}
+
 const rulingId = /^R-\d+$/;
-const validVariant = /^(main|release)\/(development|production)\/(mutation|persistence)$/;
 const fixtureId = /^[a-z0-9-]+\/[a-z0-9-]+\/((?:main|release)\/(?:development|production)\/(?:mutation|persistence))$/;
 
 const count = value => Number.isSafeInteger(value) && value >= 0;
@@ -55,8 +66,9 @@ function completeReplays(replays) {
   if (!Array.isArray(replays) || replays.length !== 8) return false;
   const keys = new Set();
   for (const replay of replays) {
-    if (!replay || !observation(replay) || !validVariant.test(variantKey(replay))) return false;
-    keys.add(variantKey(replay));
+    const key = variantKey(replay);
+    if (!key || !observation(replay)) return false;
+    keys.add(key);
   }
   return keys.size === 8;
 }
@@ -188,8 +200,8 @@ function checkGeneratedLeaf(row) {
 function checkInventory(checks, { reports, variants, complete, scheduled }, expected) {
   const limit = scheduled ? 5 : bound;
   const coverage = queueCoverage(limit);
-  const active = new Set(variants.map(variantKey));
-  if (!active.size || active.size !== variants.length || [...active].some(key => !validVariant.test(key)) ||
+  const active = selectedVariants(variants);
+  if (!active.size ||
       typeof complete !== 'boolean' || !Array.isArray(expected) || reports.length !== expected.length) {
     throw new Error('Invalid report selection');
   }
@@ -372,7 +384,7 @@ function matchesFailureIdentity(check) {
 export function evaluateAllowList(checks, allowed, citations, { variants, complete = false, scheduled, hasEntry, reports, ignoreUnused = false } = {}) {
   const exceptions = new Map();
   const used = new Set();
-  const active = variants && new Set(variants.map(variantKey));
+  const active = variants === undefined ? undefined : selectedVariants(variants);
   if (!Array.isArray(allowed)) throw new Error('Expected an allow-list array');
   const malformed = [];
   for (const { id, reason, citation, scope, finding } of allowed) {
@@ -393,7 +405,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       }
       for (const profile of scope) {
         const variant = variantKey(profile);
-        if (!validVariant.test(variant) || scopes.has(variant) ||
+        if (!variant || scopes.has(variant) ||
             !Array.isArray(profile.witnesses) || !profile.witnesses.length) {
           throw new Error(`Invalid generated scope for ${id}: ${variant}`);
         }

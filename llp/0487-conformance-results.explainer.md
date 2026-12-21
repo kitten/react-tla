@@ -163,7 +163,11 @@ apply to live allowances and partial grades too. A direct allowance
 query may name only the ruling, word and position for each generated
 witness. Once the row supplies its mismatch count or the R-158 witness
 offers observations, require the complete repeated publication and its
-eight agreeing replays. The run and matched counts together also
+eight agreeing replays. Before building configuration keys, require each
+source, mode and host in the selection, scope, generated check and
+replays to be the corresponding enum string. An array containing
+`"main"` could otherwise occupy the main slot but compare against the
+release observations. The run and matched counts together also
 determine the mismatch count. Any supplied bound must cover the words.
 Apply the [maximum-length rule](0010-update-queue.explainer.md#b5)
 even without an inventory. At bound four, 382 length-four witnesses
