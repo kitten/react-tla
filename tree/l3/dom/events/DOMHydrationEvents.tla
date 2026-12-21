@@ -63,18 +63,37 @@ Spec == Init /\ [][Next]_vars
 
 \* Check the explorer against the input and pre-event blocker, including
 \* the absence of a native delivery when the attempt stays blocked.
-Admission(k, success) ==
+Admitted(k, success) ==
   LET id == Len(inputs) + 1
       expected == CASE Boundary \in host.committed -> "deliver"
                     [] k = "click" -> IF success THEN "sync" ELSE "stop"
                     [] k = "mouseover" -> "queue"
                     [] OTHER -> "drop"
       native == expected \in {"sync", "deliver"}
-  IN ENABLED (Receive(k, success) /\ Next /\
-              inputs' = Append(inputs, Result(id, k, expected)) /\
-              log' = (IF native THEN Append(log, Result(id, k, "native")) ELSE log) /\
-              (IF expected = "sync" THEN Hydration!Step(Tree, Commit, Notice, host')
-               ELSE host' = host))
+  IN /\ inputs' = Append(inputs, [id |-> id, kind |-> k, stage |-> expected])
+     /\ log' = (IF native THEN Append(log, [id |-> id, kind |-> k, stage |-> "native"]) ELSE log)
+     /\ (IF expected = "sync" THEN Hydration!Step(Tree, Commit, Notice, host')
+         ELSE host' = host)
+
+Admission(k, success) ==
+  /\ ENABLED (Receive(k, success) /\ Next /\ Admitted(k, success))
+  /\ ~ENABLED (Receive(k, success) /\ Next /\ ~Admitted(k, success))
+
+\* Check every possible successor in addition to the individual availability
+\* probes. With no input the only operations are commit, notice and replay.
+Handoff ==
+  IF inputs' # inputs
+    THEN Len(inputs) < Budget /\ \E k \in Kinds, s \in BOOLEAN : Admitted(k,s)
+    ELSE CASE Boundary \notin host.committed ->
+                host' = [host EXCEPT !.committed = {Boundary}] /\ UNCHANGED <<slot, log>>
+           [] Boundary \notin host.closed ->
+                /\ Hydration!Step(Tree, host, Notice, host')
+                /\ slot' = [slot EXCEPT !.waiting = FALSE]
+                /\ log' = log
+           [] OTHER ->
+                /\ slot.id > 0 /\ ~slot.waiting
+                /\ host' = host /\ slot' = Empty
+                /\ log' = Append(log, [id |-> slot.id, kind |-> "mouseover", stage |-> "replay"])
 
 \* @ref LLP 0310#b1
 BlockedDiscrete ==
@@ -86,6 +105,7 @@ BlockedDiscrete ==
 
 \* @ref LLP 0310#b2
 ReplayAfterNotice ==
+  /\ ~ENABLED (Next /\ ~Handoff)
   /\ (Boundary \notin host.committed => ENABLED (Hydrate /\ Next /\ host' = Commit /\ UNCHANGED <<inputs, slot, log>>))
   /\ (Boundary \in host.committed \ host.closed =>
        ENABLED (Notify /\ Next /\ Hydration!Step(Tree, host, Notice, host') /\

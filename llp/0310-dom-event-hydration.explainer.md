@@ -50,7 +50,12 @@ occupy the slot until a later mouseover, mouseout or replay supersedes
 it, and no other input may occupy it. The slot waits until notification.
 Each eligible mouse input, commitment, notification and replay must be
 possible through `Next`. Replay must append the slot ID and clear it.
-Clone identity is observed in the runtime replay.
+The successor check covers every transition, including alternatives
+beside a correct one. A queued event cannot replay as the original
+native object. Unblocked moves deliver regardless of the unused
+synchronous flag. With no new input, commitment, notification and
+replay each have a separate permitted effect. Clone identity is
+observed in the runtime replay.
 
 TLA tree/l3/dom/events/DOMHydrationEvents.tla#ReplayAfterNotice
 TLA tree/l3/dom/events/DOMHydrationEvents.tla#LatestMouse
