@@ -19,20 +19,33 @@ Word ==
 Advance == /\ pos < 13 /\ Word /\ UNCHANGED left /\ pos' = pos + 1
 CallerSpec == CallerInit /\ [][Advance]_<<vars,pos>>
 
+ExpectedStep ==
+  /\ pos' = pos + 1 /\ left' = 0
+  /\ live' = CASE pos \in {0, 1} -> {"a"}
+                [] pos \in 4..7 -> {"b"}
+                [] pos = 12 -> {}
+                [] OTHER -> {"a", "b"}
+  /\ IF pos \in {3, 5, 6, 10, 11}
+     THEN /\ prior' = delivered
+          /\ called' = (pos \in {3, 6, 10} \/ (pos = 11 /\ registered))
+          /\ delivered' = (IF called' THEN delivered + 1 ELSE delivered)
+     ELSE UNCHANGED <<prior, called, delivered>>
+  /\ (pos = 8 => bound' = {})
+  /\ (pos = 9 => bound' = {"a", "b"} /\ once')
+
 \* @ref LLP 0324#b3
 CallerProgress ==
-  pos < 13 => ENABLED (Advance /\ pos' = pos + 1 /\
-    CASE pos \in {5, 11} -> ~called' /\ prior' = delivered /\ delivered' = delivered
-      [] pos = 8 -> live' = {"a", "b"} /\ bound' = {}
-      [] pos = 9 -> bound' = {"a", "b"} /\ once'
-      [] OTHER -> TRUE)
+  /\ (ENABLED Advance) = (pos < 13)
+  /\ ~ENABLED (Advance /\ ~ExpectedStep)
 
 \* @ref LLP 0324#b3
 CallerOutcome ==
+  /\ registered = (pos \in 2..7 \/ pos = 10)
+  /\ bound = (IF registered THEN live ELSE {})
+  /\ held = (IF pos \in 1..12 THEN "fragment" ELSE "clear")
   /\ (pos = 4 => delivered = 1)
   /\ (pos = 6 => delivered = 1)
   /\ (pos = 7 => delivered = 2)
   /\ (pos = 11 => delivered = 3 /\ ~registered)
   /\ (pos = 12 => delivered = 3)
-  /\ (pos = 13 => held = "clear")
 ====

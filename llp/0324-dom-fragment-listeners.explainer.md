@@ -44,6 +44,12 @@ that detached and post-once clicks record a missed delivery. `CallerOutcome` che
 cumulative counts at positions 4, 6, 7, 11 and 12, checks registration
 is cleared at position 11, and checks the ref is cleared at position 13.
 
+All successors must follow the fixed sequence of live children.
+Each click records the prior count and the expected delivery or miss.
+The listener must be removed explicitly, reinstalled for both live
+children, and consumed by the first once delivery. A second path that
+silently skips an ignored click is rejected.
+
 TLA tree/l3/fragment-refs/FragmentListenersCaller.tla#CallerProgress
 TLA tree/l3/fragment-refs/FragmentListenersCaller.tla#CallerOutcome
 

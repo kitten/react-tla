@@ -1,6 +1,9 @@
 const file = 'FragmentListeners.tla';
 const caller = 'FragmentListenersCaller.tla';
 export default [
+  {name: 'fragment-caller-may-also-skip-post-once-click', file: 'FragmentListenersCaller.tla', property: 'CallerProgress',
+    find: "pos = 11 -> Click(\"a\")",
+    replace: "pos = 11 -> (Click(\"a\") \\/ UNCHANGED vars)"},
   ...[[5, 'Click'], [8, 'Insert'], [11, 'Click']].map(([pos, action]) => ({
     name: 'fragment-caller-skips-step-' + pos, file: caller, property: 'CallerProgress',
     find: 'pos = ' + pos + ' -> ' + action + '("a")',
