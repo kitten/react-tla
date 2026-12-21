@@ -284,6 +284,18 @@ export function failAdjudicationFor(unexpected, checks, unused) {
   };
 }
 
+function matchesFailureIdentity(check) {
+  const lane = fixtureId.exec(check.id)?.[1];
+  if (!lane) return false;
+  if (check.id.startsWith('update-queue/generated/')) return lane === variantKey(check);
+  // A fixture ID alone identifies a configuration in the allowance API.
+  // Explicit fields, if supplied, must still describe that configuration.
+  const [source, mode, hostMode] = lane.split('/');
+  return (check.source === undefined || check.source === source) &&
+    (check.mode === undefined || check.mode === mode) &&
+    (check.hostMode === undefined || check.hostMode === hostMode);
+}
+
 export function evaluateAllowList(checks, allowed, citations, { variants, complete = false, scheduled, hasEntry, reports, ignoreUnused = false } = {}) {
   const exceptions = new Map();
   const used = new Set();
@@ -347,7 +359,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       if (missingGesture(check, hasEntry)) unexpected.push(id);
       continue;
     }
-    if (!validFailureDiagnostics(check)) {
+    if (!matchesFailureIdentity(check) || !validFailureDiagnostics(check)) {
       unexpected.push(id);
       unexpectedFailIndices.add(index);
       continue;

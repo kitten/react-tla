@@ -74,6 +74,22 @@ test('generated class requires its configuration, word and position, and stays u
   expect(() => assess([failure], [{ ...entry, scope: undefined }])).toThrow(/requires a scoped list/);
 });
 
+test('direct failure allowances require the named configuration even without an inventory', async () => {
+  const { checks } = JSON.parse(readFileSync(
+    new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url)));
+  const queue = checks.find(r => r.id.startsWith('update-queue/generated/'));
+  const retention = checks.find(r => r.ruling === 'R-002');
+  for (const row of [queue, retention]) {
+    expect((await evaluateGate([row])).unexpected).toEqual([]);
+    for (const change of [{ source: 'main' }, { mode: 'development' }, { hostMode: 'persistence' }]) {
+      expect((await evaluateGate([{ ...row, ...change }])).unexpected).toEqual([row.id]);
+    }
+  }
+  for (const id of ['update-queue/generated/main/production/mutation', 'update-queue/generated/fake']) {
+    expect((await evaluateGate([{ ...queue, id }])).unexpected).toEqual([id]);
+  }
+});
+
 test('only a declared, actually absent source capability permits a skip', async () => {
   const { gestureEntry, gestureSkipReason } = await import('../replay/capabilities.mjs');
   const { evaluateAllowList } = await import('./allowed.mjs');

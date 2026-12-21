@@ -162,7 +162,10 @@ neither additional rulings nor nested counterexamples. These checks
 apply to live allowances and partial grades too.
 
 A fixture exception ID names the leaf, fixture, build source, build mode,
-and host mode. A fixture allowance with a specific finding requires both
+and host mode. Even without a report plan, check the generated row's
+configuration against its full ID. Ordinary fixture IDs can stand
+alone, but supplied configuration fields must agree with the ID.
+A fixture allowance with a specific finding requires both
 that finding and its cited ruling on the failure row. A generated update-queue
 allowance instead names its ruling and lists the exact minimized words
 and counter positions for each build and host variant it covers.
