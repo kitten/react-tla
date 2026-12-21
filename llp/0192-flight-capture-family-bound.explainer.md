@@ -59,6 +59,8 @@ child, a misdirected reuse edge and a write leaking between owners.
 - TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Ready checks that a
   registered root needs no EOF or later model, a registered Promise
   slot needs just its result row, and a registered total needs EOF.
+  The configured driver must admit both demand steps and each read
+  as soon as its prerequisites hold.
 - TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Service checks eventual
   clean EOF and service under the stated fair progress assumption.
 

@@ -47,7 +47,8 @@ both outstanding models, and all totals fulfill only at or after EOF.
   for that lane, debt, the stopped prefix, ledger priority, and close.
 - TLA tree/l4/flight-wire/FlightCaptureRootPressure.tla#Client checks
   retained ledger ownership, the root handle partition, and the focused
-  role's readiness and value on the dispatched prefix.
+  role's readiness and value on the dispatched prefix. Demand and
+  read availability use the pressure driver even while detached.
 - TLA tree/l4/flight-wire/FlightCaptureRootPressure.tla#PressureService
   checks completion and service under finite fair progress.
 

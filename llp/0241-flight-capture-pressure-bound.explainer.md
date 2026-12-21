@@ -48,7 +48,8 @@ and totals need EOF.
   prerequisites, and complete close.
 - TLA tree/l4/flight-wire/FlightCapturePressureRoles.tla#BoundClient
   checks graph installation and owner identity, readiness and values
-  at the dispatched prefix.
+  at the dispatched prefix. Demand and read availability use the
+  bounded driver even while the transport is stopped.
 - TLA tree/l4/flight-wire/FlightCapturePressureRoles.tla#BoundNoPostClose
   prohibits changing the offered word after close.
 - TLA tree/l4/flight-wire/FlightCapturePressureRoles.tla#BoundService

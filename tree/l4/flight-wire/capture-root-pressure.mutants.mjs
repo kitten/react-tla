@@ -1,6 +1,14 @@
 const file = 'FlightCaptureRootPressure.tla';
 
 export default [
+  { name: 'capture-root-pressure-delay-root', file: 'FlightCaptureRootPressure.tla', property: 'Client',
+    find: '\\/ ReadRoot', replace: '\\/ (s.eof /\\ ReadRoot)' },
+  { name: 'capture-root-pressure-delay-service', file: 'FlightCaptureRootPressure.tla', property: 'Client',
+    find: '\\/ Serve', replace: '\\/ (s.eof /\\ Serve)' },
+  { name: 'capture-root-pressure-delay-root-demand', file: 'FlightCaptureRootPressure.tla', property: 'Client',
+    find: '\\/ DemandRoot', replace: '\\/ (s.eof /\\ DemandRoot)' },
+  { name: 'capture-root-pressure-delay-demand', file: 'FlightCaptureRootPressure.tla', property: 'Client',
+    find: '\\/ Demand \\/', replace: '\\/ (s.eof /\\ Demand) \\/' },
   { name: 'capture-root-pressure-pays-ledger', file,
     find: '!.debt = @ - Len(regular)', replace: '!.debt = @ - Len(regular) - Len(s.ledger)',
     property: 'Transport' },

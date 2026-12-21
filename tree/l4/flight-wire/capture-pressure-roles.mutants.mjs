@@ -2,6 +2,14 @@ const file = 'FlightCapturePressureRoles.tla';
 const config = 'FlightCapturePressureRoles.alt.cfg';
 
 export default [
+  { name: 'capture-pressure-roles-delay-root', file: 'FlightCapturePressureRoles.tla', property: 'BoundClient',
+    find: '\\/ ReadRoot', replace: '\\/ (s.eof /\\ ReadRoot)' },
+  { name: 'capture-pressure-roles-delay-service', file: 'FlightCapturePressureRoles.tla', property: 'BoundClient',
+    find: '\\/ Serve', replace: '\\/ (s.eof /\\ Serve)' },
+  { name: 'capture-pressure-roles-delay-root-demand', file: 'FlightCapturePressureRoles.tla', property: 'BoundClient',
+    find: '\\/ DemandRoot', replace: '\\/ (s.eof /\\ DemandRoot)' },
+  { name: 'capture-pressure-roles-delay-demand', file: 'FlightCapturePressureRoles.tla', property: 'BoundClient',
+    find: '\\/ Demand \\/', replace: '\\/ (s.eof /\\ Demand) \\/' },
   { name: 'capture-pressure-roles-post-close-row', file, config,
     find: 'BoundNext == BoundProgress \\/ (Done /\\ UNCHANGED s)',
     replace: 'BoundNext == BoundProgress \\/ (Done /\\ UNCHANGED s) ' +

@@ -79,7 +79,7 @@ BoundTransport ==
   /\ s.eof => s.closed /\ s.received = Len(s.wire)
 
 \* @ref LLP 0241#b1 @invariant INV-CAPPRESSUREROLES-CLIENT
-BoundClient == Graph /\ Roles /\ Ready
+BoundClient == Graph /\ Roles /\ ReadyFor(BoundNext)
 
 \* @ref LLP 0241#b1
 BoundNoPostClose == [][s.closed => UNCHANGED s.wire]_s

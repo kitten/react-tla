@@ -229,13 +229,17 @@ Roles ==
              ELSE s.eof /\ \E i \in 1..3: h = Total[i] /\
                                 s.result = (IF s.write[Sigma(i)] THEN "true" ELSE "false")
 
-\* @ref LLP 0192#b1 @invariant INV-CAPFAMILY-READY
-Ready ==
-  /\ s.rootDemand /\ s.handles = <<>> /\ Seen(R0) => ENABLED ReadRoot
+ReadyFor(step) ==
+  /\ ~s.rootDemand => ENABLED (DemandRoot /\ step)
+  /\ s.handles # <<>> /\ ~s.demand => ENABLED (Demand /\ step)
+  /\ s.rootDemand /\ s.handles = <<>> /\ Seen(R0) => ENABLED (ReadRoot /\ step)
   /\ s.demand /\ s.result = "" =>
        LET h == Expected[s.slot]
-       IN (ENABLED Serve) <=> ((\E j \in Ps: h = Owner[j] /\ Seen(RP(j))) \/
+       IN (ENABLED (Serve /\ step)) <=> ((\E j \in Ps: h = Owner[j] /\ Seen(RP(j))) \/
                                 (h \in ToSet(Total) /\ s.eof))
+
+\* @ref LLP 0192#b1 @invariant INV-CAPFAMILY-READY
+Ready == ReadyFor(Next)
 
 \* @ref LLP 0192#b1
 Service == <>Done

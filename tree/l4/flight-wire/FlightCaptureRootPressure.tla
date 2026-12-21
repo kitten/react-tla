@@ -66,7 +66,7 @@ Transport ==
   /\ s.eof => s.closed /\ s.received = Len(s.wire)
 
 \* @ref LLP 0193#b1 @invariant INV-CAPROOTPRESSURE-CLIENT
-Client == Graph /\ Roles /\ Ready
+Client == Graph /\ Roles /\ ReadyFor(PressureNext)
 
 \* @ref LLP 0193#b1
 PressureService == <>Done
