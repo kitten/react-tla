@@ -71,8 +71,8 @@ l2/composition-commit/composition-commit.mutants.mjs:accept a completed offer wi
 l2/composition-commit/composition-commit.mutants.mjs:acknowledge a claim without consuming its offer	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:disable the deletion choice while updates remain possible	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:mutation omits opening the ref window	l2/composition-commit/CompositionCommit.cfg	RefProjection
-l2/composition-commit/composition-commit.mutants.mjs:omit all completed offers from the driver	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
-l2/composition-commit/composition-commit.mutants.mjs:omit fair service from the actual driver	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
+l2/composition-commit/composition-commit.mutants.mjs:omit all completed offers from Next	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
+l2/composition-commit/composition-commit.mutants.mjs:omit fair service from Next	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:omit only callback ref offers	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:paint can intervene before layout	l2/composition-commit/CompositionCommit.cfg	TicketProjection
 l2/composition-commit/composition-commit.mutants.mjs:service blocks layout after a mount	l2/composition-commit/CompositionCommit.alt.cfg	ServiceEnabled

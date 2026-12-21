@@ -8,9 +8,9 @@ const alternate = 'CompositionCommit.alt.cfg';
 const mutations = [
   ["accept a completed offer without recording it", "ServiceEnabled", "ready' = [id |-> commits + 1, values |-> values, target |-> target, kind |-> kind]", "UNCHANGED ready"],
   ["acknowledge a claim without consuming its offer", "ServiceEnabled", "Begin ==\n", "Begin == UNCHANGED vars\nDisabledBegin ==\n"],
-  ['omit fair service from the actual driver', 'ServiceEnabled',
+  ['omit fair service from Next', 'ServiceEnabled',
     'Next == Place \\/ OfferAny \\/ Service', 'Next == Place \\/ OfferAny'],
-  ['omit all completed offers from the driver', 'ServiceEnabled',
+  ['omit all completed offers from Next', 'ServiceEnabled',
     'Next == Place \\/ OfferAny \\/ Service', 'Next == Place \\/ Service'],
   ['omit only callback ref offers', 'ServiceEnabled',
     '       Offer(values, target, kind)\nService ==', '       kind # "callback" /\\ Offer(values, target, kind)\nService =='],
