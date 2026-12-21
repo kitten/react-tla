@@ -212,6 +212,15 @@ test('only a declared, actually absent source capability permits a skip', async 
     status: 'SKIP', source: 'release', mode: 'development', hostMode: 'mutation',
     capability: gestureEntry, reason: gestureSkipReason };
   const assess = (check, hasEntry) => evaluateAllowList([check], [], new Set(), { hasEntry });
+  const pass = { id: skipped.id, status: 'PASS' };
+  expect(assess(pass, () => false).unexpected).toEqual([pass.id]);
+  expect(assess(pass, () => true).unexpected).toEqual([]);
+  for (const change of [{ source: ['release'] }, { mode: ['development'] }, { hostMode: ['mutation'] },
+    { source: 'main' }, { mode: 'production' }, { hostMode: 'persistence' }]) {
+    for (const available of [false, true]) {
+      expect(assess({ ...pass, ...change }, () => available).unexpected).toEqual([pass.id]);
+    }
+  }
   expect(assess(skipped, () => false).unexpected).toEqual([]);
   expect(assess(skipped, () => true).unexpected).toEqual([skipped.id]);
   expect(assess(skipped, capability => capability === gestureEntry).unexpected).toEqual([skipped.id]);

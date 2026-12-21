@@ -48,7 +48,13 @@ function availability(check, hasEntry) {
 }
 
 export function missingGesture(check, hasEntry) {
-  return releaseGesture(check) && availability(check, hasEntry) !== true;
+  // A direct query may omit configuration fields. Determine whether the
+  // probe is needed from the fixture ID before comparing any supplied fields.
+  const [leaf, fixture, source, mode, hostMode] = check.id.split('/');
+  if (leaf !== 'root-schedule' || !gestureFixtures.has(fixture) ||
+      (source !== 'release' && check.source !== 'release')) return false;
+  const selected = { source, mode, hostMode, ...check };
+  return !releaseGesture(selected) || availability(selected, hasEntry) !== true;
 }
 
 const skipFields = new Set(['id', 'sourceTag', 'level', 'source', 'mode', 'hostMode', 'status', 'capability', 'reason']);

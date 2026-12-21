@@ -53,7 +53,10 @@ return value, a promise or another non-boolean response permits
 neither a pass nor a skip. Each declared gesture fixture must
 contain a gesture update. Merely using the gesture host does not qualify.
 Without that entry, a gesture observation cannot pass, including when
-grading saved results. A skip retains only the check identity, status,
+grading saved results. In a direct pass query the fixture ID determines
+whether the capability is required. Omitted configuration fields cannot
+waive the probe, and supplied fields must agree with the ID.
+A skip retains only the check identity, status,
 capability and reason. It cannot carry a finding or observed values,
 or consume an allow-list entry. Each complete report must contain one
 root-schedule check per registered fixture and one generated check per

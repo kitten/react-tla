@@ -441,7 +441,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       continue;
     }
     if (status !== 'FAIL') {
-      if (missingGesture(check, hasEntry)) unexpected.push(id);
+      if (missingGesture(check, hasEntry) && !unexpected.includes('invalid/' + id)) unexpected.push(id);
       continue;
     }
     if (!matchesFailureIdentity(check) || !validFailureDiagnostics(check) ||
