@@ -60,7 +60,10 @@ TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#Matching
 The second form on a response page keeps its initial value even if it
 uses the same action signature as the submitted form. The two forms
 have distinct keys throughout this program. Each submission has its own
-response and the two responses can finish in either order.
+response and the two responses can finish in either order. Each turn
+advances exactly one slot by one phase and leaves the other unchanged.
+An unfinished slot can advance independently of the other navigation.
+A rendered response stays fixed.
 TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#Isolated.
 
 ### B6: Admitted submissions finish under weak fairness
@@ -125,7 +128,9 @@ mismatches from the driver. Two further controls flip an authored flag and compu
 the URL from the flipped value. Each used to preserve all 3,600 states.
 A shared key helper using hook position for every form used to pass
 because the receiver made the same mistake as the producer.
-All eighteen named faults produce their
+Submitting the second request cannot reopen the first response,
+and an invocation cannot wait for the other navigation to finish.
+All twenty named faults produce their
 expected property violations.
 They cover argument and payload loss, submission and render URLs,
 result association, postback arity, plain-action postback, result loss,

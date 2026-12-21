@@ -146,10 +146,19 @@ MatchingReuse ==
              IF authored[f].stateful /\ req.variant = "same"
              THEN Result(f, req.data) ELSE InitialValue(f))
 
+AdvanceSlot(f) ==
+  /\ UNCHANGED requests[Other(f)]
+  /\ <<requests[f].phase, requests'[f].phase>> \in
+       {<<"idle","submitted">>, <<"submitted","invoked">>,
+        <<"invoked","settled">>, <<"settled","rendered">>}
+
 (* @ref LLP 0297#b5 @invariant INV-FORMISOLATION *)
 Isolated ==
-  \A f \in Forms : requests[f].phase = "rendered" =>
-    requests[f].shown[Other(f)] = InitialValue(Other(f))
+  /\ ~ENABLED (Next /\ ~(\E f \in Forms : AdvanceSlot(f)))
+  /\ \A f \in Forms :
+       IF requests[f].phase = "rendered"
+       THEN requests[f].shown[Other(f)] = InitialValue(Other(f))
+       ELSE ENABLED (Next /\ AdvanceSlot(f))
 
 \* @ref LLP 0297#b6
 Completes ==
