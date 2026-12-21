@@ -236,10 +236,10 @@ async function start(name) {
       const after = snapshot();
       // Dev profiling can initialize a previously retained child without
       // completing this row. Public results and pending IDs must not move.
-      if (pinned && !model) {
+      if (pinned && !model && mode === 'development') {
         for (const slot of delivered) {
           if (before.stages[slot] === 'resolved_model' && after.stages[slot] === 'fulfilled') {
-            after.stages[slot] = 'resolved_model';
+            before.stages[slot] = 'fulfilled';
           }
         }
       }

@@ -18,7 +18,7 @@ export function checkWireCapture(capture, target, mode, order) {
     expected.push(['end', 0]);
     assert.deepEqual(steps.map(s => [s.kind, s.slot]), expected, name);
     const delivered = new Set();
-    for (const step of steps) {
+    for (const [i, step] of steps.entries()) {
       if (step.kind === 'feed') delivered.add(step.slot);
       // The TLA+ projection renames the Unicode label to "$pear".
       assert.equal(step.label, delivered.has(0) ? capture.authored[0] : '', name);
@@ -28,6 +28,14 @@ export function checkWireCapture(capture, target, mode, order) {
         assert.equal(step.stages.length, 3, name);
         for (const slot of [0, 1, 2]) {
           const observed = step.stages[slot];
+          const prior = steps[i - 1];
+          if (step.kind === 'fragment' && (delivered.has(slot) ||
+              (prior.kind === 'fragment' && prior.slot === step.slot))) {
+            const previous = prior.stages[slot];
+            const initialized = mode === 'development' && delivered.has(slot) && !delivered.has(0) &&
+              previous === 'resolved_model' && observed === 'fulfilled';
+            if (!initialized) assert.equal(observed, previous, name);
+          }
           if (delivered.has(0)) assert.equal(observed, delivered.has(slot) ? 'fulfilled' : 'pending', name);
           // Profiling can initialize a retained child before its first root read.
           else if (delivered.has(slot)) {

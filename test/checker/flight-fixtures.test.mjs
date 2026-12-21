@@ -41,9 +41,18 @@ test('wire stages reflect delivery even when a retained child initializes early'
   const check = () => checkWireCapture(capture, 'pin', 'development', 'forward');
   for (const step of capture.observations[2].steps.slice(1, 4)) step.stages[2] = 'pending';
   check();
-  capture.observations[2].steps[4].stages[2] = 'resolved_model';
+  const { steps } = capture.observations[2];
+  steps[2].stages[2] = 'absent';
+  expect(check).toThrow();
+  steps[2].stages[2] = 'pending';
+  steps[5].stages[2] = 'resolved_model';
+  expect(check).toThrow();
+  steps[4].stages[2] = 'resolved_model';
   check();
-  capture.observations[2].steps[4].stages[2] = 'absent';
+  steps[7].stages[2] = 'resolved_model';
+  expect(check).toThrow();
+  steps[7].stages[2] = 'fulfilled';
+  steps[4].stages[2] = 'absent';
   expect(check).toThrow();
 });
 
