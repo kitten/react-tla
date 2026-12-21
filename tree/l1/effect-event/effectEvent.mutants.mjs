@@ -1,6 +1,10 @@
 const file = 'EffectEvent.tla';
 const caller = 'EffectEventCaller.tla';
 export default [
+  {name: 'effectEvent-caller-substitutes-input', file: 'EffectEventCaller.tla', property: 'CallerResults',
+    find: "Prepare(2)", replace: "Prepare(1)"},
+  {name: 'effectEvent-caller-can-skip-a-turn', file: 'EffectEventCaller.tla', property: 'CallerProgress',
+    find: "pos' = pos + 1", replace: "pos' \\in {pos+1, pos+2}"},
   ...['Cancel'].map(action => ({
     name: `EffectEvent stalls ${action}`,
     file: 'EffectEvent.tla', property: 'PublicationEnabled',

@@ -69,6 +69,12 @@ rejection and the old body, cancels, then prepares and publishes body 3.
 `CallerResults` checks rejection at position 2, body 1 at position 3 and
 body 3 with wrapper token 2 at position 8.
 
+The canceled body must be 2, even though its identity disappears at
+cancellation. Each position checks the proposed and installed bodies,
+the wrapper, the render flag and the sampled result. Returning 0 without
+making the render-time invocation cannot witness rejection.
+Each driver call advances once. The last position has no further call.
+
 TLA tree/l1/effect-event/EffectEventCaller.tla#CallerProgress
 TLA tree/l1/effect-event/EffectEventCaller.tla#CallerResults
 
@@ -131,7 +137,7 @@ correspondence, finite verification. EFFECT EVENT PUBLICATION. Everystate exhaus
 319 primary, 142 alternate and 9 zero-budget caller states. The primary
 allows three preparations over two implementation values, and the
 alternate two preparations over a second pair. The explicit caller
-supplies a canceled attempt and a published one. Six isolated mutants
+supplies a canceled attempt and a published one. The named mutants
 were rejected. A pending transition, render-time rejection, insertion
 call and post-commit call replay in all eight pin/release, mode and
 host variants. The replay rejects premature installation. This profile
