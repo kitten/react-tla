@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {setTimeout} from 'node:timers/promises';
-import {check} from '../../../../src/models/engine/model-check.mjs';
+import {check, parseValue} from '../../../../src/models/engine/model-check.mjs';
 import {
   assertDOMStamps, compileHostBundle, domHostRequires, installHostDOM,
   modelTraceAccepted, replayDOMVariants, tlaHostValue as tla,
@@ -96,6 +96,14 @@ NeverAccepted == cursor < 2
         : name === 'LaneSelection' ? read('../../../l0/lanes/LaneSelection.tla') : undefined});
     if (!modelTraceAccepted(result)) return false;
     checkTraceCursor(result, {rows: 2, start: 0});
+    const [, admitted, flushed] = result.violation.trace;
+    const priority = {click: 'sync', input: 'sync', mousemove: 'continuous', load: 'default'}[kind];
+    const event = parseValue(tla([{kind, ambient: 'none', class: priority}]));
+    assert.deepEqual(admitted.state.observations, event, 'Wrong priority admission');
+    assert.deepEqual(flushed.state.observations, event, 'Wrong priority admission');
+    assert.deepEqual(admitted.state.history, parseValue('<<>>'), 'Premature priority flush');
+    const reason = immediate ? 'restore' : checkpoint ? 'checkpoint' : 'task';
+    assert.deepEqual(flushed.state.history, parseValue(tla([{reason, class: priority}])), 'Wrong priority flush');
     return true;
   }
 

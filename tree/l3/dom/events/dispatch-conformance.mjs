@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {check} from '../../../../src/models/engine/model-check.mjs';
+import {check, parseValue} from '../../../../src/models/engine/model-check.mjs';
 import {
   assertDOMStamps, domHostRequires, installHostDOM,
   modelTraceAccepted, replayDOMVariants, tlaHostValue as tla,
@@ -104,6 +104,17 @@ NeverAccepted == ~(Done /\\ Observed)
     }
     assert.deepEqual(result.violation.trace.map(({state}) => state.index), positions,
       'Incomplete acceptance trace: dispatch wrappers');
+    for (const {state} of result.violation.trace) {
+      assert.deepEqual([state.topology, state.stop], [topology, stop], 'Wrong dispatch input');
+    }
+    const {state} = result.violation.trace.at(-1);
+    assert.deepEqual([state.live, state.nativeStop, state.syntheticStop],
+      [false, stop === 'none' ? 0 : last, stop === 'synthetic'], 'Wrong propagation stop');
+    const wrapper = id => portal ? id + 1 : id;
+    assert.deepEqual(state.log, parseValue(tla(log.map(({phase, target, identity}) =>
+      ({phase, target, wrapper: wrapper(identity)})))), 'Wrong dispatch log');
+    assert.deepEqual(state.retained, parseValue(tla(retained.map(event =>
+      ({...event, identity: wrapper(event.identity)})))), 'Wrong retained event');
     return true;
   }
   for (const topology of ['plain', 'portal', 'nested', 'sibling', 'scroll']) {

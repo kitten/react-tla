@@ -114,6 +114,11 @@ reentrant dispatch also remain outside this profile.
 
 ## Verification and completion
 
+Match the topology and stop request throughout the path. A wrapper with
+one handler can produce the same log for a native and a synthetic stop.
+Check both final stop flags and the wrapper identities in the invocation
+and retention records, including the portal's skipped outer capture.
+
 The accepted path enters each native wrapper in order. Invocation and
 return retain its index, as does leave after the last delivered handler.
 Portal delivery includes the skipped outer wrappers. A propagation stop

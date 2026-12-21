@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {check} from '../../../../src/models/engine/model-check.mjs';
+import {check, parseValue} from '../../../../src/models/engine/model-check.mjs';
 import {
   assertDOMStamps, domHostRequires, installHostDOM,
   modelTraceAccepted, replayDOMVariants, tlaHostValue as tla,
@@ -76,6 +76,9 @@ NeverAccepted == ~done
     if (!modelTraceAccepted(result)) return false;
     assert.deepEqual(result.violation.trace.map(({state}) => state.done), [false, true],
       'Incomplete acceptance trace: plugin delivery');
+    const {state} = result.violation.trace[1];
+    assert.deepEqual(state.event, parseValue(tla(input)), 'Wrong plugin input');
+    assert.deepEqual(state.emitted, parseValue(tla(output)), 'Wrong plugin output');
     return true;
   }
   for (const trace of traces) {

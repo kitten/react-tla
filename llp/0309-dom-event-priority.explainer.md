@@ -109,6 +109,12 @@ outside this abstraction.
 
 ## Verification and completion
 
+The admission record names the requested event and its ambient priority.
+Verify that the flush record uses the observed commit boundary. A sync
+selection alone cannot distinguish the microtask checkpoint from a
+controlled restoration. On release the class is a model prediction from
+the event kind. Only the pinned replay compares it with a measured lane.
+
 Each accepted path must contain both admission and the flush decision,
 with consecutive cursor positions from zero through two.
 

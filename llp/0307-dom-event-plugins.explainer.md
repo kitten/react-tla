@@ -64,6 +64,11 @@ represents direct target delivery, which the fixture sees at the native target.
 
 ## Verification and completion
 
+Check the delivered input record and the emitted list together. Right-click
+filtering and an unknown event both produce an empty list. The capture and
+bubble wrappers can also agree on the simple event without exercising the
+same change extraction.
+
 A plugin replay must move from an unfinished initial state to a finished
 delivery in one step. An initial-state violation cannot witness extraction.
 

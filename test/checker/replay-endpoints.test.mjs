@@ -80,3 +80,18 @@ test.each([
   expect(run.status, run.stderr).toBe(1);
   expect(run.stderr).toContain('Wrong useId replay field: ' + field);
 }, 20000);
+
+test.each([
+  ['dispatch', 'stop = "${stop}"', 'stop = "${topology === "sibling" && stop === "native" ? "synthetic" : stop}"', 'dispatch input'],
+  ['dispatch', 'topology = "${topology}"', 'topology = "${topology === "scroll" && stop === "native" ? "plain" : topology}"', 'dispatch input'],
+  ['plugin', 'Deliver(${tla(input)})',
+    'Deliver(${tla(input.button === 2 ? {...input, kind: "unknown", button: 0} : input)})', 'plugin input'],
+  ['plugin', 'Deliver(${tla(input)})',
+    'Deliver(${tla(input.kind === "input" && !input.changed ? {...input, phase: "capture"} : input)})', 'plugin input'],
+  ['priority', 'Admit(${tla(kind)},', 'Admit(${tla(kind === "click" ? "keydown" : kind)},', 'priority admission'],
+  ['priority', "? 'Checkpoint' :", "? 'ControlledExit' :", 'priority flush'],
+])('DOM %s binds the observed case to %s', (area, before, after, message) => {
+  const run = alterReplay('l3/dom/events/' + area + '-conformance', before, after, '');
+  expect(run.status, run.stderr).toBe(1);
+  expect(run.stderr).toContain('Wrong ' + message);
+}, 20000);
