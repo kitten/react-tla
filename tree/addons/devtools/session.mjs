@@ -43,6 +43,17 @@ async function edit(session, id, value) {
   const reply = oneSince(session, before, 'overrideProps');
   assert.deepEqual(reply, { rendererID: 1, id, path: ['label'], value, wasForwarded: true });
 }
+function recording(data) {
+  assert.equal(data.rendererID, 1);
+  return data.dataForRoots.map(({ rootID, commitData }) => {
+    assert(Array.isArray(commitData));
+    for (const commit of commitData) {
+      assert.deepEqual(commit?.updaters?.map((updater) => updater.id), [rootID]);
+      assert.deepEqual(commit.changeDescriptions.map(([id, change]) => [id, change.props]), [[rootID + 1, ['label']]]);
+    }
+    return [rootID, commitData.length];
+  });
+}
 async function record(session, target, label) {
   await session.send('startProfiling', { recordChangeDescriptions: true });
   render(target, label);
@@ -50,7 +61,12 @@ async function record(session, target, label) {
   const before = take(session, 'profilingData').length;
   await session.send('getProfilingData', { rendererID: 1 });
   const data = oneSince(session, before, 'profilingData');
-  profiles.push(data.dataForRoots.map((r) => [r.rootID, r.commitData.length]));
+  profiles.push(recording(data));
+  const other = structuredClone(data);
+  other.dataForRoots[0].commitData[0].updaters[0].id++;
+  assert.throws(() => recording(other), assert.AssertionError);
+  other.dataForRoots[0].commitData = [null];
+  assert.throws(() => recording(other), assert.AssertionError);
 }
 async function open() {
   const session = connect(backend);

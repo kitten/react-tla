@@ -213,7 +213,10 @@ On the first connection start and stop profiling twice. Include one
 update to the first root, an update outside the recordings, then one
 update to the other root in the second interval. Require alternating
 status messages and exactly one commit for the corresponding root in
-each response. Timings and UI presentation remain open.
+each response. The adapter checks renderer 1, the root updater and
+the change to the component's label before counting a commit. An
+empty record or a commit from another root cannot supply that count.
+Timings and UI presentation remain open.
 
 <a id="b11"></a>
 ### B11: Remount an embedded panel with fresh bridges
