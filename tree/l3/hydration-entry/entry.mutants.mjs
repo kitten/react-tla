@@ -1,6 +1,10 @@
 const hydration = 'HydrationEntry.tla';
 const reflection = 'ReflectionEntry.tla';
 export default [
+  [hydration, 'hydration-start-after-return', 'ContinuousCall',
+    'phase = "ready"\n  /\\ events =', 'phase \\in (IF method = "baseline" /\\ target = "root" THEN {"ready", "returned"} ELSE {"ready"})\n  /\\ events ='],
+  [reflection, 'reflection-start-removed', 'CurrentTree',
+    'at = "start" /\\ value = <<>>', '((at = "start" /\\ value = <<>>) \\/ (at = "removed" /\\ value = [detached |-> TRUE, empty |-> TRUE]))'],
   [reflection, 'exclude-release-after-start', 'CurrentTree',
     'Init == Start(main, phase, result)', 'Init == Start(main, phase, result) /\\ main'],
   [hydration, 'swap-entry-methods', 'ContinuousCall',

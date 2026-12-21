@@ -64,6 +64,7 @@ Calls(m, priorities) ==
 
 \* @ref LLP 0414#b1
 ContinuousCall ==
+  /\ (Init => phase = "ready")
   /\ Calls("baseline", {"Discrete"})
   /\ Calls("attemptContinuousHydration", {"Discrete"})
   /\ (phase # "ready" /\ method \in {"baseline", "attemptContinuousHydration"} =>

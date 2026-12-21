@@ -43,6 +43,7 @@ Constants ==
 
 \* @ref LLP 0414#b5
 CurrentTree ==
+  /\ (Init => main \in BOOLEAN /\ phase = "start" /\ result = <<>>)
   /\ \A build \in BOOLEAN :
        ENABLED (main' = build /\ phase' = "start" /\ result' = <<>> /\ Init')
   /\ phase \in {"start","constants","mounted","walk","relations","updated","removed"}

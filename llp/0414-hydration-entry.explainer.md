@@ -162,7 +162,9 @@ uses reconciler 0.34.0. Both run in development and production.
 Run `react-tla check --only HydrationEntry --only ReflectionEntry` and
 `pnpm exec vitest run tree/l3/hydration-entry/entry.test.mjs`.
 Each source and mode accepts 28 hydration traces and one reflection
-trace and rejects nine alterations. Sixteen mutants violate their named
+trace and rejects nine alterations. Two controls add a second start
+after a hydration return or after reflection removal while retaining every
+required start. Eighteen mutants violate their named
 properties, including deferring the synchronous root and retaining
 the previous branch. The reflection controls in
 `test/checker/replay-endpoints.test.mjs` substitute a stale Fragment
