@@ -1,7 +1,7 @@
 import {expect, test} from 'vitest';
 import {join} from 'node:path';
 import {readFileSync} from 'node:fs';
-import {captureReleaseTrace, replayStoreTrace, consumerVerdict, withScratch, stageProfile, checkModule} from '@0no-co/react-tla';
+import {captureReleaseTrace, replayStoreTrace, readConfig, consumerVerdict, withScratch, stageProfile, checkModule} from '@0no-co/react-tla';
 import {correspondence, rememberReplay} from '../../src/checker/evidence.mjs';
 import {consumerTable} from '../../scripts/data/consumer-table.mjs';
 
@@ -133,4 +133,19 @@ Safe == x
       'Unmatched replay for Safe (model, observer, property, projection, input schedule, artifact, revision)',
     ]);
   });
+});
+
+test('configuration selection ignores nested comments and separates adjacent directives', () => {
+  const config = [
+    'INIT Init NEXT Next (*',
+    '  (* ignored *)',
+    '  INVARIANT Disabled',
+    '*) INVARIANTS Safe (* Disabled *) Other PROPERTY Live CHECK_DEADLOCK FALSE',
+    'CONSTANT Name = "(* PROPERTY Hidden *)" \\* INVARIANT Disabled',
+  ].join('\n');
+  const { properties, rest } = readConfig(config);
+  expect([...properties]).toEqual([['Safe', 'INVARIANT'], ['Other', 'INVARIANT'], ['Live', 'PROPERTY']]);
+  expect(rest.map(line => line.trim())).toEqual([
+    'INIT Init NEXT Next', 'CHECK_DEADLOCK FALSE', 'CONSTANT Name = "(* PROPERTY Hidden *)"',
+  ]);
 });
