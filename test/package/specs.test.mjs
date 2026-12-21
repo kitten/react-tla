@@ -380,16 +380,17 @@ test('restoring a config after a checker substitution cannot restore attribution
   const cfg = join(root, 'M.cfg');
   const source = 'INIT Init NEXT Next INVARIANT Safe';
   writeFileSync(cfg, source);
+  const {executable, args} = checkerCommand(file, cfg, 1, [], '');
   override(`
     import { readFileSync, writeFileSync } from 'node:fs';
     import { spawnSync } from 'node:child_process';
     const source = readFileSync('M.cfg', 'utf8');
     writeFileSync('M.cfg', source.replace('Safe', 'Other'));
-    const result = spawnSync(process.execPath, ['-e', 'console.log("temporary config")'], {stdio: 'inherit'});
+    const result = spawnSync(${JSON.stringify(executable)}, ${JSON.stringify(args)}, {stdio: 'inherit'});
     writeFileSync('M.cfg', source);
     process.exit(result.status);
   `);
-  await expect(checkModuleAsync(file, cfg, root)).rejects.toThrow(/Checker inputs changed[\s\S]*temporary config/);
+  await expect(checkModuleAsync(file, cfg, root)).rejects.toThrow(/Checker inputs changed[\s\S]*No error has been found/);
   expect(read(cfg)).toBe(source);
 });
 
