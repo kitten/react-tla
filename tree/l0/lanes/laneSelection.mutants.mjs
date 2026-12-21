@@ -2,6 +2,18 @@ const selection = (name, find, replace) => ({
   name, file: 'LaneSelection.tla', find, replace, property: 'PendingRootCanBeSelected',
 });
 export default [
+  {
+    name: 'let a joined deferred root bypass pending sync',
+    file: 'LaneSelection.tla', property: 'SyncRendersBeforeDeferred',
+    find: 'Sync \\notin pending /\\ Cardinality(rootChoice)',
+    replace: '(Sync \\notin pending \\/ entangled # {}) /\\ Cardinality(rootChoice)',
+  },
+  {
+    name: 'discard the pending set without selecting it',
+    file: 'LaneSelection.tla', property: 'SyncRendersBeforeDeferred',
+    find: '       Select(rootChoice, entangled)\n',
+    replace: "       Select(rootChoice, entangled)\n  \\/ (pending' = {} /\\ selected' = {})\n",
+  },
   selection('omit selection from the primary driver', '       Select(rootChoice, entangled)\n', '       FALSE\n'),
   selection('drop joined classes from the selected batch',
     "selected' = rootChoice \\cup entangled", "selected' = rootChoice"),

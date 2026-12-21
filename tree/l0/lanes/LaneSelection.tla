@@ -40,7 +40,15 @@ LaterDeferredRemainsEligible ==
 
 (* @ref LLP 0005#b4 @source DERIVED *)
 SyncRendersBeforeDeferred ==
-  Sync \notin pending \/ (\A class \in Deferred : ~ENABLED Select({class}, {}))
+  /\ \A root \in SUBSET Classes, joined \in SUBSET Deferred :
+       (IF Sync \in pending THEN root # {Sync}
+        ELSE Cardinality(root) # 1 \/ ~ (root \subseteq pending)) =>
+          ~ENABLED Select(root, joined)
+  /\ ~ENABLED (Next /\
+       ~(\/ (selected' = selected /\ \E lane \in Classes : pending' = pending \cup {lane})
+         \/ (pending' = pending \ selected' /\
+              IF Sync \in pending THEN Sync \in selected' /\ selected' \subseteq Classes
+              ELSE selected' \subseteq Deferred /\ selected' \cap pending # {})))
 
 (* @ref LLP 0005#b4 @source DERIVED *)
 ConfiguredClassesCanBeRequested ==
