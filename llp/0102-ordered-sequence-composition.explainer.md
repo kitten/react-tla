@@ -102,7 +102,7 @@ Under weak fairness of their combined transition the four rows drain.
 The rank oracle predicts whether D bypasses the second model and
 requires C to stay last. A–D–B–C and A–B–D–C reach the two sides of
 the oracle once all four rows are dispatched.
-Everystate 0.4.7 exhausted 108, 84 and 162 distinct states in the
+Everystate 0.4.13 exhausted 108, 84 and 162 distinct states in the
 primary, alternate and zero-cap profiles. Named controls detect early
 dispatch, ignoring a writer, retaining the old tail, losing detached
 listeners and dropping service fairness.
@@ -342,8 +342,9 @@ terminal and fails `AdapterDrains`.
 
 Replay B8's model with a fresh report directory. The standalone driver
 runs main, alt and zero and checks four safety counterexamples. The
-ordinary checker registry also tests removal of service fairness against
-`Finishes`.
+ordinary checker registry also tests changes to the selected schedule,
+byte cuts, installed values and retained listeners, and removal of
+service fairness against `Finishes`.
 
 ```sh
 pnpm flight stream-successor -- "$stream_report_dir"
