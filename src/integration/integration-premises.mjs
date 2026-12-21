@@ -170,6 +170,7 @@ function overlap(premises, assertion, variables, section) {
   // Compare bound expressions up to renaming. Slot numbers must also
   // distinguish an outer variable from an inner one after LET expansion.
   let depth = 0;
+  let symbolic = false;
   function abstraction(kind, patterns, domains, body, env, next) {
     const scope = new Map(env);
     const shape = patterns.map(({ name, names }, i) => {
@@ -237,7 +238,7 @@ function overlap(premises, assertion, variables, section) {
           const values = new Map();
           local.set(name, {
             value(time, positive, domain) {
-              const key = `${time}/${positive}/${domain}/${depth}`;
+              const key = `${symbolic}/${time}/${positive}/${domain}/${depth}`;
               if (!values.has(key))
                 values.set(key, visit(node.args?.[i], env, time, positive, domain));
               return values.get(key);
@@ -348,9 +349,18 @@ function overlap(premises, assertion, variables, section) {
       unify(domain, application('Apply', 'DOMAIN', [value]));
       if (domainOnly) return value;
       const keys = domain.elements;
-      if (!keys || keys.some(k => k.key === undefined)) {
+      if (symbolic || !keys || keys.some(k => k.key === undefined)) {
         unify(value, abstraction(node.kind, [pattern], [domain], node.body, env, next));
         return value;
+      }
+      // A filter may equate a symbolic domain to this enumeration. Keep
+      // both representations, without recursively expanding fields in the
+      // symbolic copy of a nested function.
+      symbolic = true;
+      try {
+        unify(value, abstraction(node.kind, [pattern], [domain], node.body, env, next));
+      } finally {
+        symbolic = false;
       }
       for (const key of keys) {
         if (value.fields.has(key.key)) continue;

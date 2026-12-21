@@ -844,3 +844,21 @@ test('an output filter does not assume the same relation on the input', async ()
     claims: [{ assumedBy: [] }],
   });
 });
+
+test('a filter equating symbolic and enumerated domains assumes matching functions', async () => {
+  const x = paired();
+  delete x.invariants;
+  x.state.a = '{}';
+  x.steps.Pair.set.a = "IF A_pending' = {A_Sync} THEN {1} ELSE {2}";
+  x.steps.Pair.where = "a' = {1}";
+  x.steps.Pair.bindings = { Same: "[i \\in a' |-> i] = [j \\in {1} |-> j]" };
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  delete x.steps.Pair.where;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Binding_Pair_Same' },
+  });
+});
