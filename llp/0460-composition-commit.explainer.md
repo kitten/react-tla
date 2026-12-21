@@ -230,7 +230,10 @@ before-mutation, mutation, laid out with debt, laid out ready to paint,
 and drained. Layout without debt skips a rank. A continuously outstanding
 ticket would have to stutter forever at some rank, contradicting weak
 fairness. Adjacent tickets cannot hide starvation of a prior ticket,
-because every new offer requires a drained previous one. The claim is
+because every new offer requires a drained previous one. Placement must
+install both effects. Every accepted offer must record the exact ticket,
+including target and ref kind, and its claim must enter mutation with
+that ticket. Service must advance the window or record paint. The claim is
 eventual drain of supplied work. Arrival, wall-clock deadlines and
 strong fairness are outside this service premise.
 

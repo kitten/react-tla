@@ -6,6 +6,8 @@ const primary = 'CompositionCommit.cfg';
 const alternate = 'CompositionCommit.alt.cfg';
 
 const mutations = [
+  ["accept a completed offer without recording it", "ServiceEnabled", "ready' = [id |-> commits + 1, values |-> values, target |-> target, kind |-> kind]", "UNCHANGED ready"],
+  ["acknowledge a claim without consuming its offer", "ServiceEnabled", "Begin ==\n", "Begin == UNCHANGED vars\nDisabledBegin ==\n"],
   ['omit fair service from the actual driver', 'ServiceEnabled',
     'Next == Place \\/ OfferAny \\/ Service', 'Next == Place \\/ OfferAny'],
   ['omit all completed offers from the driver', 'ServiceEnabled',

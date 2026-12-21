@@ -264,19 +264,19 @@ Outstanding == ready # W!Empty \/ ~Quiescent \/ painted # screen.id
 
 \* @ref LLP 0460#b9
 ServiceEnabled ==
-  /\ (~pPlaced => ENABLED (Place /\ Next))
+  /\ (~pPlaced => ENABLED (Place /\ Next /\ pPlaced' /\ cPlaced'))
   /\ (pPlaced /\ Quiescent /\ ready = W!Empty /\ painted = screen.id /\ commits < MaxCommits =>
        \A values \in Values :
-         IF values = <<>> THEN Len(screen.values) > 0 => ENABLED (Offer(values, Clear, "none") /\ Next)
+         IF values = <<>> THEN Len(screen.values) > 0 => ENABLED (Offer(values, Clear, "none") /\ Next /\ ready' = [id |-> commits + 1, values |-> <<>>, target |-> Clear, kind |-> "none"])
          ELSE (pStage # "gone" /\ (Len(values) = 1 \/ cStage # "gone")) =>
            \A host \in Hosts \ retired :
              \A kind \in (IF host = live THEN {mode} ELSE HostModes) :
-               ENABLED (Offer(values, host, kind) /\ Next))
-  /\ (ready # W!Empty => ENABLED (Begin /\ Service /\ Next))
-  /\ (window = "mutation" => ENABLED (Mutate /\ Service /\ Next))
-  /\ (window = "layout" => ENABLED (Layout /\ Service /\ Next))
-  /\ (window = "passive" => ENABLED (Flush /\ Service /\ Next))
-  /\ (Quiescent /\ painted < screen.id => ENABLED (Paint /\ Service /\ Next))
+               ENABLED (Offer(values, host, kind) /\ Next /\ ready' = [id |-> commits + 1, values |-> values, target |-> host, kind |-> kind]))
+  /\ (ready # W!Empty => ENABLED (Begin /\ Service /\ Next /\ window' = "mutation" /\ ticket' = ready))
+  /\ (window = "mutation" => ENABLED (Mutate /\ Service /\ Next /\ window' = "layout"))
+  /\ (window = "layout" => ENABLED (Layout /\ Service /\ Next /\ window' = (IF passive THEN "passive" ELSE "idle")))
+  /\ (window = "passive" => ENABLED (Flush /\ Service /\ Next /\ window' = "idle"))
+  /\ (Quiescent /\ painted < screen.id => ENABLED (Paint /\ Service /\ Next /\ painted' = screen.id))
 
 \* @ref LLP 0460#b9
 TicketDrains == Outstanding ~> ~Outstanding
