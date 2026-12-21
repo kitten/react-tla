@@ -1,5 +1,33 @@
 export default [
   {
+    name: 'skip mounting callback refs',
+    file: 'RefsContract.tla',
+    find: ': Attach(instance, next)',
+    replace: ': next # "callback" /\\ Attach(instance, next)',
+    property: 'MountCoversConfiguredInstances',
+  },
+  {
+    name: 'omit the detach step',
+    file: 'RefsContract.tla',
+    find: '  \\/ Detach\n',
+    replace: '',
+    property: 'UnmountDetaches',
+  },
+  {
+    name: 'omit callback to callback replacement',
+    file: 'RefsContract.tla',
+    find: ': Retarget(next)',
+    replace: ': next # mode /\\ Retarget(next)',
+    property: 'UpdateReplacesRef',
+  },
+  {
+    name: 'never return to the initial handle',
+    file: 'RefsContract.tla',
+    find: ': ReplaceHandle(next)',
+    replace: ': next # InitialHandle /\\ ReplaceHandle(next)',
+    property: 'HandleOnlyWhileAttached',
+  },
+  {
     name: 'mount only one configured ref instance',
     file: 'RefsContract.tla',
     module: 'RefsContract.tla',

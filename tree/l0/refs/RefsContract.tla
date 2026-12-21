@@ -69,8 +69,8 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0017#b8 @source DERIVED
 MountCoversConfiguredInstances ==
-  ~attached => \A id \in Instances :
-    ENABLED (Next /\ currentInstance' = id)
+  ~attached => \A id \in Instances, m \in Modes :
+    ENABLED (Next /\ currentInstance' = id /\ mode' = m)
 
 \* @ref LLP 0017#b1 @source DERIVED
 AttachesWhileMounted ==
@@ -78,10 +78,14 @@ AttachesWhileMounted ==
     held \in Instances /\ held = currentInstance
 
 \* @ref LLP 0017#b2 @source DERIVED
-UnmountDetaches == ~attached => mode = "none"
+UnmountDetaches ==
+  /\ (~attached => mode = "none")
+  /\ (attached => ENABLED (Next /\ currentInstance' = "clear"))
 
 \* @ref LLP 0017#b3 @source DERIVED
 UpdateReplacesRef ==
+  /\ (attached => \A m \in HostModes : (m # mode \/ m = "callback") =>
+       ENABLED (Next /\ currentInstance' = currentInstance /\ mode' = m))
   /\ (mode = "object") => (held = currentInstance /\ owed = 0)
   /\ (mode = "callback") => (held = currentInstance /\ owed = 1)
   /\ (mode = "imperative") => (held \in Handles /\ owed = 1)
@@ -93,7 +97,10 @@ CleanupBeforeAttach ==
   /\ owed = 1 <=> (mode = "callback" \/ mode = "imperative")
 
 \* @ref LLP 0017#b5 @source DERIVED
-HandleOnlyWhileAttached == held \in Handles => attached /\ mode = "imperative"
+HandleOnlyWhileAttached ==
+  /\ (held \in Handles => attached /\ mode = "imperative")
+  /\ (attached /\ mode = "imperative" => \A h \in Handles \ {held} :
+       ENABLED (Next /\ currentInstance' = currentInstance /\ mode' = mode /\ held' = h))
 
 \* @ref LLP 0017#b6 @source DERIVED
 DetachedNotCurrent == ~attached => held = "clear"
