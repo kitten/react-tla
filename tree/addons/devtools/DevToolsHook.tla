@@ -46,9 +46,13 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0328#b1 @invariant INV-DEVTOOLSREGISTRATION
 Registration ==
+  /\ (input.kind = "start" =>
+       /\ state.count = 0 /\ state.attached = {} /\ ~state.unsupported
+       /\ state.roots = [id \in 1..MaxRenderers |-> {}]
+       /\ prior = state /\ left = Budget)
   /\ (left > 0 /\ state.count < MaxRenderers =>
        \A flag \in BOOLEAN :
-         ENABLED (Next /\ input' = Event("inject", state.count + 1, "", flag) /\ left' = left - 1))
+         ENABLED (Next /\ prior' = state /\ input' = Event("inject", state.count + 1, "", flag) /\ left' = left - 1))
   /\ IF input.kind = "inject"
      THEN /\ input.id = prior.count + 1 /\ state.count = input.id
           /\ state.attached \cap (1..prior.count) = prior.attached
@@ -62,7 +66,7 @@ Registration ==
 Membership ==
   /\ (left > 0 =>
        \A id \in 1..state.count, root \in Roots, mounted \in BOOLEAN :
-         ENABLED (Next /\ input' = Event("commit", id, root, mounted) /\ left' = left - 1))
+         ENABLED (Next /\ prior' = state /\ input' = Event("commit", id, root, mounted) /\ left' = left - 1))
   /\ \A id \in 1..MaxRenderers, root \in Roots:
        (root \in state.roots[id]) =
          (IF input.kind = "commit" /\ input.id = id /\ input.item = root
@@ -72,7 +76,7 @@ Membership ==
 Routing ==
   /\ (left > 0 =>
        \A id \in 1..state.count, item \in Roots, kind \in {"unmount", "post"} :
-         ENABLED (Next /\ input' = Event(kind, id, item, FALSE) /\ left' = left - 1))
+         ENABLED (Next /\ prior' = state /\ input' = Event(kind, id, item, FALSE) /\ left' = left - 1))
   /\ IF input.kind \in {"commit", "unmount", "post"} /\ input.id \in prior.attached
      THEN /\ dispatch.kind = input.kind /\ dispatch.id = input.id
           /\ dispatch.item = input.item /\ dispatch.members = state.roots[input.id]

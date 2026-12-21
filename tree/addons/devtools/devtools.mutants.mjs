@@ -1,5 +1,10 @@
 const file = 'DevToolsHook.tla';
 export default [
+  { name: 'devtools-initially-unsupported', file, property: 'Registration',
+    find: 'unsupported |-> FALSE', replace: 'unsupported |-> TRUE' },
+  { name: 'devtools-rewrite-previous-roots', file, property: 'Registration',
+    find: "prior' = state\n  /\\ input' = e\n  /\\ state' = Apply(state, e)",
+    replace: "prior' = [state EXCEPT !.roots[1] = IF @ = {\"a\"} THEN {\"b\"} ELSE @]\n  /\\ input' = e\n  /\\ state' = Apply(prior', e)" },
   { name: 'devtools-omit-unsupported', file, property: 'Registration',
     find: 'flag \\in BOOLEAN}', replace: 'flag \\in {TRUE}}' },
   { name: 'devtools-omit-root-removal', file, property: 'Membership',

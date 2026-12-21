@@ -15,6 +15,10 @@ boundary of the pinned implementation.
 
 ### B1: Register renderers and retain unsupported status
 
+Start with zero renderers, no attachments or roots, and the unsupported
+flag clear. Every offered event must take its prior snapshot from the
+actual current state, including all other renderers’ roots.
+
 Each admitted injection advances the renderer count by one and uses
 that count as its ID. It preserves all earlier attachments and adds
 the new ID to the attached set exactly when the supplied attachment
