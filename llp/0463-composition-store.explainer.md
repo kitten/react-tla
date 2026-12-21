@@ -99,7 +99,10 @@ Prose-only.
 
 For KN and KO, StoreReplay assigns the source token at the write,
 after the selected left cleanup and before its second setup. The
-alternate preserves the right subscription during the gap. Getter
+alternate preserves the right subscription during the gap. Only the gap
+write may change the source token. It must choose one of the supplied
+values. The installed mount snapshot stays fixed for the comparison,
+even if all later observations agree on a different value. Getter
 outputs are collected by position, current cache is taken from the
 first installed publication, and the later refresh compares that cache
 with the source. The N observation and K replay window share those
@@ -458,7 +461,7 @@ publication. R-397 continues to rule on acceptance by literal R.
 
 The focused test ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/composition-store.test.mjs`) checks both
 configurations of each model, including the existing hydration witness.
-It checks 30 negative controls. Suppressing submission service or the
+It checks 32 negative controls. Suppressing submission service or the
 mount publication fails at the initial state. The two wrong-width root
 offers and both stale pairs still satisfy O. For the replay pair the test
 isolates the direct O rule and separately confirms that the stronger

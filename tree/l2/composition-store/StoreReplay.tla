@@ -131,6 +131,9 @@ ReplayTurn == \E i \in 1..(Len(Script)-1) : step = Script[i] /\ step' = Script[i
 \* @ref LLP 0463#b2
 ReplayObservations == [][
   /\ ReplayTurn
+  /\ IF step = "gap" THEN version' \in Written /\ version' # version
+                     ELSE UNCHANGED version
+  /\ (step # "mount-publish" => UNCHANGED installed)
   /\ (step \in {"mount-read", "update-read"} /\ step' # step =>
       /\ DOMAIN samples' = 1..2
       /\ \A i \in 1..2 : N!Reads(version, samples'[i]))

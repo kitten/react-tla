@@ -4,6 +4,11 @@ const fault = (model, name, property, find, replace, alternate = false) => ({
 });
 
 export default [
+  fault('StoreReplay', 'replay-overwrite-at-second-setup', 'ReplayObservations',
+    'UNCHANGED <<readers, atWrite, refresh, mount>>\n\nRefresh ==',
+    'version\' = "rewritten" /\\ UNCHANGED <<samples, batch, installed, atWrite, refresh, mount>>\n\nRefresh =='),
+  fault('StoreReplay', 'replay-extra-source-choice', 'ReplayObservations',
+    "version' \\in Written\n", "version' \\in Written \\cup {\"extra\"}\n", true),
   fault('StoreReplay', 'replay-drop-second-mount-reader', 'ReplayPublications',
     "Offering(samples) /\\ installed'", "Offering(<<samples[1]>>) /\\ installed'"),
   fault('StoreReplay', 'replay-fabricate-mount-token', 'ReplayPublications',
