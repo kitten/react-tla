@@ -172,6 +172,12 @@ pending counts, callback order, performance graph state or host effects.
 TLA tree/l4/flight-wire/FlightAsyncDiagnostic.tla#Effects
 TLA tree/l4/flight-wire/FlightAsyncDiagnostic.tla#CanDrain
 
+The driver must allow each eligible reservation, prelude, descriptor,
+attachment, result and ordinary step. Its publication, logging and timer
+checks admit each operation independently when its own prerequisites
+hold. A driver that forces a timer before publication can still drain,
+so checking eventual completion alone would miss this restriction.
+
 J initializes timing and stack metadata with replay off too. With replay
 on, it logs directly for no value or a ready handle, or registers a
 listener for a not-yet-initialized handle. A retained model can initialize

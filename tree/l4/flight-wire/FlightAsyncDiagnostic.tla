@@ -77,6 +77,12 @@ Timer ==
 
 Work == Reserve \/ Prelude \/ Descriptor \/ Attach \/ Result \/ Ordinary \/ Publish \/ Log \/ Timer
 
+Done == observed # "none" /\ timer
+        /\ (~seq \/ (d /\ (~HasResult \/ payload = 2) /\ (~replay \/ logged)))
+
+Next == Work \/ (Done /\ UNCHANGED vars)
+Spec == Init /\ [][Next]_vars
+
 \* @ref LLP 0118#b2 @invariant INV-ASYNCRESERVE
 Reservation ==
   /\ reserved > 0 => seq /\ reserved = Cost
@@ -84,7 +90,7 @@ Reservation ==
 
 \* @ref LLP 0118#b2 @invariant INV-ASYNCSUFFIX
 SameEndpointSuffix ==
-  Empty /\ payload = 1 => ENABLED Result
+  Empty /\ payload = 1 => ENABLED (Result /\ Next)
 
 \* @ref LLP 0118#b3 @invariant INV-ASYNCDESCRIPTOR
 DescriptorReady ==
@@ -94,22 +100,23 @@ DescriptorReady ==
 \* @ref LLP 0118#b4 @invariant INV-ASYNCVALUE
 OrdinaryObservation ==
   /\ observed # "none" => Ready /\ observed = "baseline scalar"
-  /\ Ready /\ observed = "none" => ENABLED Publish
+  /\ Ready /\ observed = "none" => ENABLED (Publish /\ Next)
 
 \* @ref LLP 0118#b5 @invariant INV-ASYNCEFFECTS
 Effects ==
   /\ logged => j /\ replay /\ (~HasResult \/ payload = 2)
-  /\ j /\ replay /\ ~logged /\ (~HasResult \/ payload = 2) => ENABLED Log
-  /\ ordinary /\ ~timer => ENABLED Timer
-
-Done == observed # "none" /\ timer
-        /\ (~seq \/ (d /\ (~HasResult \/ payload = 2) /\ (~replay \/ logged)))
-
-Next == Work \/ (Done /\ UNCHANGED vars)
-Spec == Init /\ [][Next]_vars
+  /\ j /\ replay /\ ~logged /\ (~HasResult \/ payload = 2) => ENABLED (Log /\ Next)
+  /\ ordinary /\ ~timer => ENABLED (Timer /\ Next)
 
 \* @ref LLP 0118#b5 @invariant INV-ASYNCDRAIN
-CanDrain == ~Done => ENABLED Work
+CanDrain ==
+  /\ (~Done => ENABLED (Work /\ Next))
+  /\ (seq /\ reserved = 0 => ENABLED (Reserve /\ Next))
+  /\ (reserved > 0 /\ prefix < Prefix => ENABLED (Prelude /\ Next))
+  /\ (reserved > 0 /\ prefix = Prefix /\ ~j => ENABLED (Descriptor /\ Next))
+  /\ (j /\ ~d => ENABLED (Attach /\ Next))
+  /\ (HasResult /\ reserved > 0 /\ payload = 0 => ENABLED (Result /\ Next))
+  /\ (~ordinary /\ (~seq \/ d) => ENABLED (Ordinary /\ Next))
 
 \* @ref LLP 0118#b4
 NoPendingResultWitness == ~(HasResult /\ observed # "none" /\ payload < 2 /\ ~timer)
