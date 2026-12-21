@@ -505,3 +505,16 @@ test('complete grading derives each variant from registered inputs and build pin
   expect(await assess(checks, { ...build, sha: 'a'.repeat(40) }))
     .toContainEqual(expect.stringMatching(/^invalid-report\/Unexpected strict/));
 });
+
+
+test('ordinary and generated failures cannot inject a second ruling into the summary', async () => {
+  const file = new URL('../../conformance/reports/black-box-19.3.1-development.json', import.meta.url);
+  const { checks } = JSON.parse(readFileSync(file));
+  const generated = checks.find(r => r.id.startsWith('update-queue/generated/'));
+  const ordinary = checks.find(r => r.ruling === 'R-002');
+  const forged = [
+    { ...generated, ruling: 'R-666' },
+    { ...ordinary, counterexamples: [{ ruling: 'R-666' }] },
+  ];
+  expect((await evaluateGate(forged)).unexpected).toEqual(forged.map(r => r.id));
+});

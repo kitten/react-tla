@@ -91,7 +91,7 @@ describe('exported result summaries and model-check markers', () => {
   test('counts each generated witness under its own ruling, irrespective of replay count and row order', () => {
     const name = 'update-queue/generated';
     const checks = [
-      { id: name + '/release/production/persistence', status: 'FAIL', counterexamples: [
+      { id: name + '/release/production/persistence', status: 'FAIL', ruling: 'R-666', counterexamples: [
         { ruling: 'R-158', replays: [{}, {}] }, { ruling: 'R-999' }, { ruling: 'R-158' },
       ] },
       { id: name + '/release/development/mutation', status: 'FAIL', counterexamples: [{ ruling: 'R-158' }] },
@@ -117,7 +117,7 @@ describe('exported result summaries and model-check markers', () => {
     const mixed = summarizeReport({
       checks: [
         { id: 'a/release/production/mutation', status: 'PASS' },
-        { id: 'update-queue/retain-render-adjustments/release/production/mutation', status: 'FAIL', ruling: 'R-002' },
+        { id: 'update-queue/retain-render-adjustments/release/production/mutation', status: 'FAIL', ruling: 'R-002', counterexamples: [{ ruling: 'R-666' }] },
         { id: 'update-queue/rebase/release/production/mutation', status: 'FAIL', ruling: 'R-999' },
         inherited,
       ],

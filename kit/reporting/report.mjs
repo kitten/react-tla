@@ -297,10 +297,11 @@ function failureEvidence(check) {
   const configuration = match ? match[0].slice(1) : 'unspecified';
   const examples = Object.hasOwn(check, 'counterexamples') && Array.isArray(check.counterexamples)
     ? check.counterexamples : [];
-  const rulings = new Set([ownRuling(check), ...examples.map(ownRuling)].filter(Boolean));
+  const items = name === 'update-queue/generated' ? examples : [check];
+  const rulings = new Set(items.map(ownRuling).filter(Boolean));
   // A generated row can contain several rulings. Replays are evidence for the same witness.
   const witnesses = new Map();
-  for (const item of name === 'update-queue/generated' ? examples : [check]) {
+  for (const item of items) {
     const ruling = ownRuling(item) || 'unattributed';
     witnesses.set(ruling, (witnesses.get(ruling) ?? 0) + 1);
   }

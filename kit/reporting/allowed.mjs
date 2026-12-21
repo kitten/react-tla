@@ -280,7 +280,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
         used.add(`${witness.ruling}:${variant}:${key}`);
         return false;
       });
-      if (!counterexamples?.length || unmatched.length) {
+      if (ruling !== undefined || !counterexamples?.length || unmatched.length) {
         unexpected.push(id);
         unexpectedFailIndices.add(index);
       } else {
@@ -292,7 +292,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       const latePipe = id === latePipeOwedItemId || entry?.citation === flightCitations.latePipe;
       const collectionAlias = isCollectionAliasId(id) || entry?.citation === 'R-093';
       const nativeConstructorAlias = id === nativeConstructorAliasId || entry?.citation === 'R-096' || ruling === 'R-096';
-      if (!entry || ((rulingId.test(entry.citation) || entry.finding !== undefined) && entry.citation !== ruling) ||
+      if (counterexamples !== undefined || !entry || ((rulingId.test(entry.citation) || entry.finding !== undefined) && entry.citation !== ruling) ||
           (entry.finding !== undefined && entry.finding !== check.finding) ||
           (surplus && (entry.citation !== flightCitations.surplus || !matchesRejectingRepeatableFailure(check, reports))) ||
           (latePipe && (entry.citation !== flightCitations.latePipe || !matchesLatePipeOwedItemFailure(check, reports))) ||

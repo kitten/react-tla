@@ -76,6 +76,10 @@ without a saved report.
 A full run reports malformed
 fixture exception IDs even if no check used them.
 
+Generated queue rulings belong to individual counterexamples only.
+Ordinary failure rulings belong to the check itself. Reject misplaced
+rulings or extra counterexamples and exclude them from the summary.
+
 A fixture exception ID names the leaf, fixture, build source, build mode,
 and host mode. A fixture allowance with a specific finding requires both
 that finding and its cited ruling on the failure row. A generated update-queue
