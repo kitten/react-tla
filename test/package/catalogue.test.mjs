@@ -212,3 +212,25 @@ test('an invoked checker cannot return only the abbreviated diagnostic', async (
     vi.unstubAllEnvs();
   }
 });
+
+test.each([
+  ['TraceLanes', 'cursor', 1],
+  ['TraceUpdates', 'position', 14],
+  ['TraceUpdateQueue', 'cursor', 8],
+  ['HostSchedule', 'cursor', 2],
+])('%s rejects a complete diagnostic that never consumes the last observation', async (key, cursor, goal) => {
+  const witness = await runModel(key);
+  expect(witness.matched).toBe(true);
+  const altered = witness.output.replace(new RegExp('^(/\\\\ )?' + cursor + ' = ' + goal + '$', 'gm'),
+    '$1' + cursor + ' = ' + (goal - 1));
+  expect(altered).not.toBe(witness.output);
+  expect(gradeModel({ status: 12, output: altered }, 'NeverAccepted').matched).toBe(true);
+  const script = 'process.stdout.write(process.env.CATALOGUE_WITNESS);process.exitCode=12';
+  vi.stubEnv('CATALOGUE_WITNESS', altered);
+  vi.stubEnv('TLA_CHECKER', `"${process.execPath}" -e "${script}" --`);
+  try {
+    expect(await runModel(key)).toMatchObject({ status: 12, matched: false, verdict: 'unexpected' });
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

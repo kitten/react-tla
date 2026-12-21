@@ -6,6 +6,7 @@ export interface FixtureDescriptor {
   kind: 'witness' | 'literal' | 'session' | 'joint' | 'module' | 'bounded';
   runner: string;
   search?: { generated: number; distinct: number };
+  word?: { rows: number; cursor?: string; cursorStart?: 0 | 1; hidden?: boolean };
   inputs: string[];
   sha256: string;
   source: string;

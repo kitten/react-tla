@@ -468,7 +468,10 @@ counterexample in a native or WebAssembly log, including its finish
 marker. A later checker error invalidates that diagnostic even if its
 cursor values already covered every row. In the public model catalogue,
 `gradeModel` applies the same complete-log check to expected violations
-and witnesses. External callers can also grade a two-line excerpt consisting
+and witnesses. For each fixed `NeverAccepted` observation module,
+`runModel` additionally checks the counterexample against the row count,
+cursor name, initial position and hidden-step policy recorded alongside
+the fixture digest. External callers can also grade a two-line excerpt consisting
 of the violation and the first state heading. An invoked checker must
 return the full diagnostic. The InstancePrime engine diagnostic
 requires its own first error, exit status, initial frame, one-state

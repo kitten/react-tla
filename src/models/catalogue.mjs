@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { tlaTraceValue, withScratch } from '../../kit/host-replay.mjs';
+import { reachedTraceAcceptance, tlaTraceValue, withScratch } from '../../kit/host-replay.mjs';
 import { deriveTraceTypes } from '../../harness/trace/trace-types.mjs';
 import { checkerFinishes, searchResumed } from '../../kit/replay-validation.mjs';
 import { checkedSelection, invalidEvidence } from '../checker/evidence.mjs';
@@ -208,7 +208,15 @@ export async function runModel(key, options = {}) {
   // search even for caller-supplied observations with that same shape.
   const replay = input && input.kind !== 'bounded' && expected === 'pass';
   if (replay && !input.search) throw new Error('Missing replay counts for ' + name);
-  return { ...gradeModel(result, expected, replay ? input.search : undefined), module: row.module, profile: row.path, properties,
+  const grade = gradeModel(result, expected, replay ? input.search : undefined);
+  if (expected === 'NeverAccepted') {
+    if (!input?.word) throw new Error('Missing replay cursor for ' + name);
+    if (!reachedTraceAcceptance(result, input.word)) {
+      grade.matched = false;
+      grade.verdict = 'unexpected';
+    }
+  }
+  return { ...grade, module: row.module, profile: row.path, properties,
     origin: supplied ? 'supplied' : input ? 'fixture' : 'model', fixture: input?.path };
 }
 

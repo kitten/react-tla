@@ -116,7 +116,10 @@
     "mode": "production",
     "runner": "tree/l0/commit-phase/host-trace.mjs",
     "sha256": "47b631319e5d4470a3780634237866eb0b2d331a265c6f523336955091fa3c11",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 6
+    }
   },
   "HostRender": {
     "expected": "NeverAccepted",
@@ -127,7 +130,10 @@
     "mode": "production",
     "runner": "tree/l0/render-phase/host-trace.mjs",
     "sha256": "255681537483f32a477beb2f6e4b9412023f48619efac1467ec06df90eb6c113",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 8
+    }
   },
   "HostSchedule": {
     "expected": "NeverAccepted",
@@ -138,7 +144,11 @@
     "mode": "production",
     "runner": "tree/l0/root-schedule/host-trace.mjs",
     "sha256": "72db892aac1071668405c40e32d8c70d13a5e2437f0885eb7f108f7fc57c1af5",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 2,
+      "hidden": true
+    }
   },
   "LinkedRuntimeTrace": {
     "expected": "WitnessAbsent",
@@ -259,7 +269,10 @@
     "kind": "module",
     "runner": "tree/l0/context/checks.mjs",
     "sha256": "3ea9797e4ed08bf8c30addbce0386648ddce469ebedb908e1e5265c403012646",
-    "source": "model fixture"
+    "source": "model fixture",
+    "word": {
+      "rows": 5
+    }
   },
   "TraceContextPropagation": {
     "expected": "NeverAccepted",
@@ -270,7 +283,11 @@
     "mode": "production",
     "runner": "tree/l1/context-propagation/conformance.mjs",
     "sha256": "e042820d30b713de4ccec534dd1bddd99ee3d03052c11906f897389a94aa6b00",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 13,
+      "cursorStart": 1
+    }
   },
   "TraceCycle": {
     "expected": "NeverAccepted",
@@ -281,7 +298,12 @@
     "mode": "production",
     "runner": "tree/l1/render-commit/conformance.mjs",
     "sha256": "1ea85bc1589c24b9486bb520b4bfa90406a8e70e2fec88ddc6b3e0b52c6881de",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 23,
+      "cursor": "position",
+      "cursorStart": 1
+    }
   },
   "TraceDOMHost": {
     "expected": "NeverAccepted",
@@ -292,7 +314,11 @@
     "mode": "production",
     "runner": "tree/l3/dom/conformance.mjs",
     "sha256": "17955b3799cf948bcf8e77b98cb69b9c6f1beed4cf23128d6bc4d4fb5a7b6346",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "word": {
+      "rows": 13,
+      "cursor": "index"
+    }
   },
   "TraceDOMHydration": {
     "expected": "NeverAccepted",
@@ -303,7 +329,11 @@
     "mode": "production",
     "runner": "tree/l3/dom/hydration-conformance.mjs",
     "sha256": "88a2305ebec90cb9fca37a66cea6457dea4657c2a156abaacfc2a0c030bd2f26",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "word": {
+      "rows": 21,
+      "cursor": "pos"
+    }
   },
   "TraceDOMResources": {
     "expected": "NeverAccepted",
@@ -314,7 +344,11 @@
     "mode": "production",
     "runner": "tree/l3/dom/resources-conformance.mjs",
     "sha256": "cecd9cf02a11cc764ea75a9006f68c7f73b1a60078d7718dc462909fbae8c7cf",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "word": {
+      "rows": 17,
+      "cursor": "position"
+    }
   },
   "TraceDOMSingletons": {
     "expected": "NeverAccepted",
@@ -325,7 +359,11 @@
     "mode": "production",
     "runner": "tree/l3/dom/singletons-conformance.mjs",
     "sha256": "ce1fcebaf6d1ad2a11be0b720d0f6e1c9be477f71b6dabde9000538af0a49fbb",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "word": {
+      "rows": 22,
+      "cursor": "pos"
+    }
   },
   "TraceDateKeys": {
     "expected": "pass",
@@ -365,7 +403,10 @@
     "kind": "module",
     "runner": "tree/l0/effects/checks.mjs",
     "sha256": "552f6a571beab724e7df1ba6560a13642db8ee3d7f65c262c7f736aebebca660",
-    "source": "model fixture"
+    "source": "model fixture",
+    "word": {
+      "rows": 3
+    }
   },
   "TraceEffectsRefs": {
     "expected": "NeverAccepted",
@@ -376,7 +417,11 @@
     "mode": "production",
     "runner": "tree/l1/effects-refs/conformance.mjs",
     "sha256": "5bfa4d24eada77c94cd431cbfafe24ca95f9352c98e63b3f9eeb2e6c7d6aef34",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 14,
+      "cursorStart": 1
+    }
   },
   "TraceExtensionPorts": {
     "expected": "pass",
@@ -402,7 +447,11 @@
     "mode": "production",
     "runner": "tree/l1/external-stores/conformance.mjs",
     "sha256": "3d4e0766017939dd9b58f30368a8fca80830667a594d5cc963b68ae568e92a16",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 21,
+      "cursorStart": 1
+    }
   },
   "TraceFizzHydration": {
     "expected": "NeverAccepted",
@@ -413,7 +462,11 @@
     "mode": "production",
     "runner": "tree/l4/fizz-hydration/conformance.mjs",
     "sha256": "0f4297aadfe057470972d492d69822e3cdac9269bec71e4f50e23cc5e6499fd5",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 16,
+      "cursor": "pos"
+    }
   },
   "TraceFizzStream": {
     "expected": "NeverAccepted",
@@ -424,7 +477,11 @@
     "mode": "production",
     "runner": "tree/l4/fizz/conformance.mjs",
     "sha256": "c62303405e9f8d2b261f74218fa636246a1ec095b003cc955035cae2a42b30ee",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 6,
+      "cursor": "pos"
+    }
   },
   "TraceFlightClient": {
     "expected": "pass",
@@ -554,7 +611,11 @@
     "mode": "production",
     "runner": "tree/l3/dom/hydration-conformance.mjs",
     "sha256": "fa6cb5bc51ded0eefe6374327e0d1bdb06303b1d35202a8330858e33471908d7",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 3,
+      "cursor": "pos"
+    }
   },
   "TraceInline": {
     "expected": "pass",
@@ -594,7 +655,10 @@
     "kind": "module",
     "runner": "tree/l0/lanes/checks.mjs",
     "sha256": "0b3a1309155349e2a8822e47acb770a01774f54876a6f24940986a37d262a568",
-    "source": "model fixture"
+    "source": "model fixture",
+    "word": {
+      "rows": 1
+    }
   },
   "TraceLauncher": {
     "expected": "pass",
@@ -710,7 +774,11 @@
     "mode": "development",
     "runner": "tree/l3/noop/conformance.mjs",
     "sha256": "9be45dc0db486b5797c3a02a6476da7f354bca72074cb0b363175247568eb1c4",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "word": {
+      "rows": 32,
+      "cursor": "index"
+    }
   },
   "TraceOrdinarySource": {
     "expected": "pass",
@@ -781,7 +849,11 @@
     "mode": "production",
     "runner": "tree/l2/reconciler/conformance.mjs",
     "sha256": "1edb5d82acf536c0dca810e29fff383384d710f5b3375c85d9dcea3e5711d9e9",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 19,
+      "cursorStart": 1
+    }
   },
   "TraceRefs": {
     "expected": "NeverAccepted",
@@ -791,7 +863,10 @@
     "kind": "module",
     "runner": "tree/l0/refs/checks.mjs",
     "sha256": "f1c4a6b336a0918b8833ba268b5622b5a5ffe574b73bb463fa258faebfb74f6a",
-    "source": "model fixture"
+    "source": "model fixture",
+    "word": {
+      "rows": 1
+    }
   },
   "TraceRejectionCuts": {
     "expected": "pass",
@@ -907,7 +982,11 @@
     "mode": "production",
     "runner": "tree/l1/lanes-scheduler-work-loop/conformance.mjs",
     "sha256": "a210666342772d0e7e414f2b32056d07b77ee6758bd5d0a219c9e08674e05546",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 5,
+      "cursorStart": 1
+    }
   },
   "TraceSurplusSource": {
     "expected": "pass",
@@ -933,7 +1012,11 @@
     "mode": "production",
     "runner": "tree/l1/suspense-transitions/conformance.mjs",
     "sha256": "063f9658842d4d64e839cf4ced9d4064aa664b80d3da3e91414dde3c7c809c64",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 15,
+      "cursorStart": 1
+    }
   },
   "TraceSyncDrains": {
     "expected": "pass",
@@ -959,7 +1042,11 @@
     "mode": "production",
     "runner": "tree/l3/test/conformance.mjs",
     "sha256": "166d50e3c07b7f321fa5c9433772ac6206f21a44f942b1cfab690a2c4bd1dd91",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "word": {
+      "rows": 14,
+      "cursor": "index"
+    }
   },
   "TraceToolDiscovery": {
     "expected": "pass",
@@ -986,7 +1073,11 @@
     "mode": "production",
     "runner": "tree/l0/update-queue/checks.mjs",
     "sha256": "b34a67377aaf1d4f7f7da0d9696de112c1469271ec37452eb89b43012aaf9869",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 8,
+      "hidden": true
+    }
   },
   "TraceUpdates": {
     "expected": "NeverAccepted",
@@ -997,7 +1088,12 @@
     "mode": "production",
     "runner": "tree/l1/concurrent-updates/conformance.mjs",
     "sha256": "daf9c0f49a3ecbee10fd824d4057aa3c20f2620f257c04f96b3468e07c512855",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "word": {
+      "rows": 13,
+      "cursor": "position",
+      "cursorStart": 1
+    }
   },
   "TraceValueArrival": {
     "expected": "pass",
