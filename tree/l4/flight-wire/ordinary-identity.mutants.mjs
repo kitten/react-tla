@@ -1,5 +1,15 @@
 const file = 'FlightOrdinaryIdentity.tla';
 export default [
+  { name: 'ordinary-identity-serial-reservation', file,
+    find: '/\\ task[p] = 0', replace: '/\\ task[p] = 0 /\\ (p = "p" \\/ task["p"] # 0)', property: 'OrdinaryEnabled' },
+  { name: 'ordinary-identity-omits-private', file,
+    find: 'Cardinality(private) < Ancillary\n', replace: 'Cardinality(private) < 0\n', property: 'OrdinaryEnabled' },
+  { name: 'ordinary-identity-skips-timing', file,
+    find: 'Timing /\\ task[p]', replace: 'FALSE /\\ task[p]', property: 'OrdinaryEnabled' },
+  { name: 'ordinary-identity-forces-first-home', file,
+    find: 'Root \\in published /\\ p \\notin published',
+    replace: 'Root \\in published /\\ p \\notin published /\\ (p = "p" \\/ "p" \\in published)',
+    property: 'OrdinaryEnabled' },
   { name: 'ordinary-identity-shifts-task-homes', file,
     find: 'THEN Handle(task[p])', replace: 'THEN Handle(task[p] + 1)', property: 'RoleBinding' },
   { name: 'ordinary-identity-rehomes-attached', file,

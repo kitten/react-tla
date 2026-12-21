@@ -1994,6 +1994,10 @@ result against its first publishing owner. Shifting both handles by one
 used to preserve all 206 main and 507 alternate states. That edit now
 fails, as do replacing a timing home, inventing a result owner and
 shadowing an allocated number with an ancillary reservation.
+Availability is checked for each task reservation, timing attachment,
+ancillary allocation and publication at its eligible cut. A remaining
+ordinary step alone cannot detect forcing the same task to reserve or
+publish first in every schedule.
 
 <!-- Ruling records -->
 

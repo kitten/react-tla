@@ -121,6 +121,15 @@ RoleBinding ==
        /\ refs[s] = home[Role(s)]
 
 \* @ref LLP 0112#b6 @invariant INV-ORDINARY-OPAQUE-READY
-OrdinaryEnabled == published = Owners \/ ENABLED Work
+OrdinaryEnabled ==
+  /\ (published = Owners \/ ENABLED Work)
+  /\ (ENABLED (Next /\ private' # private)) = (Cardinality(private) < Ancillary)
+  /\ (ENABLED (Next /\ Root \in published' \ published)) =
+       (Root \notin published /\ 0 \notin {task[t] : t \in Tasks})
+  /\ \A t \in Tasks:
+       /\ (ENABLED (Next /\ task'[t] # task[t])) = (task[t] = 0)
+       /\ (ENABLED (Next /\ t \in published' \ published)) = (Root \in published /\ t \notin published)
+       /\ (ENABLED (Next /\ t \in attached' \ attached)) =
+            (Timing /\ task[t] # 0 /\ t \notin attached /\ t \notin published)
 
 =============================================================================
