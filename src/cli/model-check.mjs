@@ -303,7 +303,8 @@ try {
             model.libraries,
           ),
         ),
-        verdict: result => searchVerdict(result, searches.get(relative(repoRoot, model.cfg).replaceAll('\\', '/'))),
+        verdict: result =>
+          searchVerdict(result, searches.get(relative(repoRoot, model.cfg).replaceAll('\\', '/'))),
         pass: result => `PASS ${model.name}${took(result)}`,
       })),
       ...running.map(mutant => {
