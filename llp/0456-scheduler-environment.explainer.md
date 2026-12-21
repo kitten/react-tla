@@ -130,6 +130,14 @@ uses strong fairness specifically for ticks between callbacks.
 | `schedulerSettlement` | Runnable pure appends with one yield and no unresolved blocker | Eventual stable settlement and finite callbacks with at most one continuation |
 
 TLA tree/l0/scheduler/SchedulerEnvironmentCheck.tla#PublicationProgress
+The bounded driver must offer arrival and closure while eligible,
+settlement, delivery, clock ticks up to the horizon, each scheduler
+start permitted by the ordered queue, and host service. Fairness of a
+named turn alone could exclude every execution waiting for a missing
+driver branch. Removing the clock used to leave 48 passing states.
+
+TLA tree/l0/scheduler/SchedulerProgress.tla#SchedulerProgressEnabled
+
 TLA tree/l0/scheduler/SchedulerProgress.tla#FairCompletion
 
 ## Sources

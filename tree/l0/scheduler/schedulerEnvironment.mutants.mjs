@@ -9,6 +9,48 @@ const progress = (name, find, replace) =>
   ({name, property: 'FairCompletion', file: 'SchedulerProgress.tla', find, replace});
 
 export default [
+  {
+    name: "SchedulerProgress drops clock turns",
+    file: "SchedulerProgress.tla",
+    property: "SchedulerProgressEnabled",
+    find: "Close \\/ Tick \\/ Settle",
+    replace: "Close \\/ Settle",
+  },
+  {
+    name: "SchedulerProgress drops wake delivery",
+    file: "SchedulerProgress.tla",
+    property: "SchedulerProgressEnabled",
+    find: "Settle \\/ Deliver \\/ Scheduler",
+    replace: "Settle \\/ Scheduler",
+  },
+  {
+    name: "SchedulerProgress drops scheduler turns",
+    file: "SchedulerProgress.tla",
+    property: "SchedulerProgressEnabled",
+    find: "Deliver \\/ Scheduler \\/ Host",
+    replace: "Deliver \\/ Host",
+  },
+  {
+    name: "SchedulerProgress drops host turns",
+    file: "SchedulerProgress.tla",
+    property: "SchedulerProgressEnabled",
+    find: "Deliver \\/ Scheduler \\/ Host",
+    replace: "Deliver \\/ Scheduler",
+  },
+  {
+    name: "SchedulerProgress never settles",
+    file: "SchedulerProgress.tla",
+    property: "SchedulerProgressEnabled",
+    find: "Tick \\/ Settle \\/ Deliver",
+    replace: "Tick \\/ Deliver",
+  },
+  {
+    name: "SchedulerProgress never closes",
+    file: "SchedulerProgress.tla",
+    property: "SchedulerProgressEnabled",
+    find: "Arrival \\/ Close \\/ Tick",
+    replace: "Arrival \\/ Tick",
+  },
   safety('allow deferred root ahead of sync', 'Reservations', '"sync" \\in pending =>', 'FALSE =>'),
   safety('ignore a live deferred link', 'Reservations', 'selected = {root} \\cup linked', 'selected = {root}', true),
   safety('lose staged calls during transfer', 'Transfers', '!.shared = @ \\o before.staged', '!.shared = @'),

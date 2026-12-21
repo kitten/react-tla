@@ -84,4 +84,17 @@ FairCompletion ==
   \A id \in {2,3,4} :
     LET owed == id \in waiting \/ id = running
     IN E!Progress(owed, delivered, id \in completed)
+\* @ref LLP 0456#b4
+SchedulerProgressEnabled ==
+  /\ (open => ENABLED (Close /\ Next))
+  /\ (open /\ ~sync /\ running = 0 => ENABLED (Arrival /\ Next))
+  /\ (~settled => ENABLED (Settle /\ Next))
+  /\ (clock < 2 => ENABLED (Tick /\ Next))
+  /\ (settled /\ ~delivered => ENABLED (Deliver /\ Next))
+  /\ (sync \/ running # 0 => ENABLED (Host /\ Next))
+  /\ (delivered /\ running = 0 =>
+       \A id \in waiting :
+         E!TaskStart(Tasks, clock, sync, pressure, Canceled, id) =>
+           ENABLED (Scheduler /\ Next /\ running' = id))
+
 ====
