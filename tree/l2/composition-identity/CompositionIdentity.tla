@@ -247,9 +247,42 @@ RootTransitions ==
                /\ screen.value = PreviousScreen.value
                /\ (PreviousScreen.view = "content" => Current.kind = "urgent")
 
+\* Check processing from the pre-turn offer or delivered credit. Of the
+\* three blocking offers, only 4 protects already visible content.
+ProcessFrame ==
+  /\ phase = "settled" /\ painted = visible.id
+  /\ work.status \in {"offered", "ready"}
+  /\ UNCHANGED <<requests, lastWake>>
+  /\ LET wait == work.status = "offered" /\ requests[Latest].blocked
+         hold == wait /\ Latest = 4
+         owner == IF hold THEN screen.owner ELSE Owner(visible')
+     IN /\ IF hold THEN UNCHANGED <<root, screen, lastPub>>
+           ELSE /\ visible' # visible
+                /\ lastPub'.number = Latest /\ lastPub'.complete = ~wait
+                /\ lastPub'.before = visible /\ lastPub'.oldScreen = screen
+                /\ lastPub'.oldRetired = retired
+                /\ visible'.storeReads = <<0, 0>>
+        /\ IF wait
+           THEN /\ work' = [status |-> "waiting", owner |-> owner, source |-> 0]
+                /\ wakes' = wakes \cup {[number |-> Latest, owner |-> owner, key |-> requests[Latest].key]}
+           ELSE /\ work' = [status |-> "done", owner |-> owner, source |-> Latest]
+                /\ UNCHANGED wakes
+                /\ (work.status = "ready" =>
+                      work.source = Latest /\ work.owner = owner)
+
 \* @ref LLP 0465#b8
 AtomicFrames ==
-  [][ /\ (visible' = visible => UNCHANGED <<screen, retired, lastPub>>)
+  [][ /\ IF requests' # requests
+         THEN /\ phase = "settled" /\ painted = visible.id
+              /\ work.status \in {"done", "waiting", "ready"}
+              /\ work' = [status |-> "offered", owner |-> NoOwner, source |-> 0]
+              /\ UNCHANGED <<wakes, lastWake, visible, attached, phase, callbacks, painted>>
+         ELSE IF wakes \ wakes' # {}
+              THEN UNCHANGED <<root, screen, lastPub>>
+              ELSE IF work' # work \/ visible' # visible
+                   THEN ProcessFrame
+                   ELSE UNCHANGED <<wakes, lastWake>>
+      /\ (visible' = visible => UNCHANGED <<screen, retired, lastPub>>)
       /\ (visible' # visible => phase' = "layout" /\ lastPub' # lastPub)
       /\ (wakes \ wakes' # {} =>
             \E w \in wakes :
@@ -258,7 +291,7 @@ AtomicFrames ==
               /\ lastWake'.latest = Latest /\ lastWake'.from = work
               /\ lastWake'.result = work'
               /\ work' = IF work.status = "waiting" /\ w.number = Latest /\ w.owner = work.owner
-                         THEN Work("ready", work.owner, w.number)
+                         THEN [status |-> "ready", owner |-> work.owner, source |-> w.number]
                          ELSE work)
       /\ (lastWake' # lastWake =>
             UNCHANGED <<root, screen, lastPub>> /\

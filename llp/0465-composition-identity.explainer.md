@@ -147,6 +147,17 @@ values in this caller. Delivery and publication service use B9.
 
 TLA tree/l2/composition-identity/CompositionIdentity.tla#AtomicFrames
 
+Check each registration from the pre-step offer. Blocking work must
+enter waiting with a ticket for its actual owner, ordinal and key.
+Request 4 protects the retained content. Requests 2 and 5 publish
+fallback. Only a delivered credit or a nonblocking offer can finish
+processing. The credit must still name the published owner. Check
+the prior root, screen and retirement ledger in the publication record.
+Both submission and processing must wait for the previous paint and
+settlement. Controls try skipping the wait for delivery, abandoning
+the retry, changing the wake key, protecting every offer and moving
+submission or processing before settlement.
+
 For each removal from the wake set, compare the actual next work
 state with the delivery computed from the consumed ticket and the
 pre-step request, owner and waiting status. The wake log must agree

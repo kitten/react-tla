@@ -7,6 +7,21 @@ const fault = (property, name, find, replace) => ({
 });
 
 export default [
+  fault('AtomicFrames', 'credit blocked work before delivery',
+    'Work("waiting", owner, 0)', 'Work("ready", owner, Latest)'),
+  fault('AtomicFrames', 'abandon the retry while registering a wake',
+    'Work("waiting", owner, 0)', 'Work("done", owner, 0)'),
+  fault('AtomicFrames', 'register the wrong wake key',
+    'Wake(Latest, owner, d.key)', 'Wake(Latest, owner, "B")'),
+  fault('AtomicFrames', 'suppress all blocking fallbacks',
+    'protect == ~complete /\\ d.kind = "transition" /\\ Base(owner).view = "content"',
+    'protect == ~complete'),
+  fault('AtomicFrames', 'process credited work before paint',
+    '/\\ Settled\n  /\\ work.status \\in {"offered", "ready"}',
+    '/\\ phase = "settled"\n  /\\ work.status \\in {"offered", "ready"}'),
+  fault('AtomicFrames', 'supersede before settlement',
+    '/\\ Settled\n  /\\ work.status \\in {"done", "waiting", "ready"}',
+    '/\\ TRUE\n  /\\ work.status \\in {"done", "waiting", "ready"}'),
   {
     name: "identity accepts input without appending the requested order",
     property: "ServiceEnabled",
