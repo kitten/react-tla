@@ -32,6 +32,8 @@ Development StrictMode replay does not establish production behaviour.
 ### B3: the gate enforces the strict report
 
 Prose-only. The gate runs the kit with `--strict` and reads the resulting report.
+A scheduled run cannot use `--per-change`. That selection omits generated
+programs and would bypass the scheduled queue exploration.
 Every failing check needs an allow-list entry with its ID, a reason, and a
 citation to a recorded ruling or an exact public rule. The report retains
 allowed failures for review. A fixture may report SKIP only when its

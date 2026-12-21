@@ -199,6 +199,7 @@ export async function report(args, { fullDefault = false, changed, gate = false,
   if (values['write-reports'] && (sources.length !== 2 || modes.length !== 2 || hosts.length !== 2)) {
     throw cliError('--write-reports requires both sources, modes and hosts');
   }
+  if (values.scheduled && values['per-change']) throw cliError('--scheduled cannot be used with --per-change');
   if (values.scheduled && !values.strict) throw cliError('--scheduled requires --strict');
   const expectedVersion = values['adapter-version']?.trim();
   const projection = values.projection;

@@ -124,6 +124,12 @@ test('a clean per-change gate regenerates nothing', async () => {
   expect(await reportDrift(result.reports, result.variants, result.scope)).toEqual([]);
 });
 
+test('a scheduled gate cannot select a scope that disables generation', async () => {
+  const { report } = await import('../reporting/report.mjs');
+  await expect(report(['--strict', '--scheduled', '--per-change'], { gate: true, changed: [] }))
+    .rejects.toThrow('--scheduled cannot be used with --per-change');
+});
+
 test('report writes require the full strict gate', async () => {
   const { report } = await import('../reporting/report.mjs');
   await expect(report(['--write-reports'])).rejects.toThrow(/requires --strict and rejects --scheduled and --per-change/);
