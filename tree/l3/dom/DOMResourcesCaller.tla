@@ -43,5 +43,15 @@ Window ==
   /\ (position \in 12..17 => host.published.head = [k \in {M} |-> "title-A"] /\ host.published.owners[K] = 2)
 
 \* @ref LLP 0074#b4
-CallerIndependent == position < Len(Word) => ENABLED Advance
+CallerIndependent ==
+  /\ Len(Word) = 24 /\ position \in 0..24 /\ calls = 0
+  /\ [i \in DOMAIN Word |-> Word[i].op] =
+       <<"lookup", "beginWait", "stage", "endWait", "create", "prepare",
+        "acquire", "acquire", "attach", "reset", "settle", "prepare",
+        "release", "release", "detach", "reset", "attach", "settle",
+        "prepare", "acquire", "detach", "retire", "reset", "settle">>
+  /\ (ENABLED Advance) = (position < 24)
+  /\ ~ENABLED (Advance /\ ~(position' = 1 + position /\ Offer(host, Word[position+1], host')))
+  /\ (position = 24 => host.phase = "idle" /\ host.published = Snapshot(host)
+                        /\ host.published.owners[K] = 1 /\ host.retired = {M})
 ====

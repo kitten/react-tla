@@ -3,6 +3,10 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'DOMResourcesCaller.tla' };
 
 export default [
+  {name: 'dom-resources-caller-substitutes-call', file: 'DOMResourcesCaller.tla', property: 'CallerIndependent',
+    find: "Edit(\"retire\",M), Control(\"reset\"), Control(\"settle\")>>", replace: "Edit(\"retire\",M), Control(\"reset\"), Call(\"lookup\",K,\"stylesheet\")>>"},
+  {name: 'dom-resources-caller-charges-budget', file: 'DOMResourcesCaller.tla', property: 'CallerIndependent',
+    find: "UNCHANGED calls", replace: "calls' = calls + 1"},
   model('resource-acquire-does-not-install', 'Lifetime',
     'THEN "absent" ELSE "installed"', 'THEN "absent" ELSE "prepared"',
     { config: 'DOMResourcesContract.alt.cfg' }),

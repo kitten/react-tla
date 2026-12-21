@@ -93,6 +93,12 @@ A caller supplies names, payloads and a schedule independently of
 `Keys`, `Values` and `MaxCalls`, even when the configured alphabets
 are empty and the call budget is zero.
 
+The caller checks the sequence of all 24 calls and the final settled
+snapshot after retirement and reacquisition. Another resource lookup is
+legal during layout but cannot replace that settlement.
+Each nonterminal position must admit the next call. Every driver step
+must apply that call, advance once and preserve the zero explorer budget.
+
 TLA tree/l3/dom/DOMResourcesCaller.tla#CallerIndependent
 
 ### B5: Replay must consume every declared frame and end settled
