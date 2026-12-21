@@ -447,7 +447,10 @@ success. A native liveness violation likewise requires a recorded check.
 A passing search has one completion followed by one standalone summary
 with an empty queue. Earlier progress lines do not supply the final
 counts. For native and WebAssembly logs with a checker header, the
-finish line must follow that summary. A second summary can otherwise
+finish line must follow that summary. Require a duration with its unit
+on a finish line for either a pass or a violation. A truncated
+`Finished in` prefix cannot establish that the search finished.
+A second summary can otherwise
 make an incomplete Flight replay appear to have consumed a whole word.
 
 A native initial invariant failure shows the offending bindings directly.

@@ -78,6 +78,14 @@ export function temporalPhaseMatches(before, after, distinct, queued, required) 
     (after.match(/^Finished checking temporal properties in .+$/gm) ?? []).length === 1;
 }
 
+// Count all finish lines, including incomplete ones. A truncated copy
+// must not look like an abbreviated diagnostic with no finish marker.
+export function checkerFinishes(output) {
+  const lines = [...output.matchAll(/^Finished in\b.*$/gm)];
+  return lines.every(([line]) => /^Finished in (?:\d+(?:d|h|min) )*\d+(?:\.\d+)?m?s(?: at \S.*)?$/.test(line))
+    ? lines : null;
+}
+
 export function finalReplayCounts(output) {
   const last = [...output.matchAll(replayCountsPattern)].at(-1);
   if (!last || last[3] !== '0') return null;
@@ -85,10 +93,10 @@ export function finalReplayCounts(output) {
   // may belong to a different search, even when both queues drained.
   const summaries = [...output.matchAll(/^[ \t]*[\d,]+ states generated, /gm)];
   const completed = [...output.matchAll(/^Model checking completed\./gm)];
-  const finished = [...output.matchAll(/^Finished in /gm)];
+  const finished = checkerFinishes(output);
   if (summaries.length !== 1 || summaries[0].index !== last.index ||
       completed.length !== 1 || completed[0].index > last.index ||
-      finished.length > 1 || (finished.length && finished[0].index < last.index)) return null;
+      !finished || finished.length > 1 || (finished.length && finished[0].index < last.index)) return null;
   const headers = [...output.matchAll(/^(?:TLC2 Version .*everystate |everystate \S+ \(WebAssembly,)/gm)];
   if (headers.length && (headers.length !== 1 || headers[0].index > completed[0].index ||
       finished.length !== 1)) return null;

@@ -395,6 +395,12 @@ Stay == <>[]x \/ <>[]~x`);
   for (const [run, property, states] of [[second, 'Second', 1], [stutter, 'Live', 1], [loop, 'Stay', 2]]) {
     expect(parseViolation(run), run.output).toMatchObject({property, states});
   }
+  for (const finish of ['Finished in', 'Finished in ', 'Finished in 12', 'Finished in 00s at ']) {
+    const truncate = run => ({...run, output: run.output.replace(/^Finished in .+$/m, finish)});
+    expect(modelVerdict(truncate(clean)).pass).toBe(false);
+    expect(reachedTraceAcceptance(truncate(initial), {rows: 0})).toBe(false);
+    for (const run of [second, stutter, loop]) expect(parseViolation(truncate(run))).toBeNull();
+  }
   const altered = (run, from, to) => parseViolation({...run, output: run.output.replace(from, to)});
   expect(altered(loop, 'Back to state 1', 'Back to state 3')).toBeNull();
   expect(altered(stutter, 'Stuttering', 'Incomplete')).toBeNull();
