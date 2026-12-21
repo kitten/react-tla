@@ -129,6 +129,9 @@ function checkSnapshots(fixture, {initial,snapshots}) {
       const count = {shell:1,blocked:1,selected:3,settled:5}[label];
       assert.deepEqual(events.map(e => e.op + ':' + e.name),callbacks.slice(0,count),
         'Incorrect selective hydration callbacks');
+    } else {
+      const name = fixture === 'boundary' || fixture === 'activity' ? fixture : 'shell';
+      assert.deepEqual(events,[{op:'layout',name}],'Incorrect settled hydration callbacks');
     }
     if (!recovery) {
       assert.deepEqual(frame,original,'Retained hydration frame changed');

@@ -104,6 +104,10 @@ for (const mode of ['development','production']) {
 
   for (const source of ['main','release']) {
     const run = await observeHydration({source,mode},'match');
+    const clicked = structuredClone(run);
+    clicked.snapshots[0].events.push({op:'click',name:'shell'});
+    if (source === 'main') clicked.calls.splice(-1,0,{...clicked.calls.at(-2),op:'click'});
+    await assert.rejects(verifyHydration(source,'match',clicked),/Incorrect settled hydration callbacks/);
     const frame = run.snapshots[0].frame;
     frame.push(...frame.splice(2,1));
     await assert.rejects(verifyHydration(source,'match',run),/Retained hydration frame changed/);
