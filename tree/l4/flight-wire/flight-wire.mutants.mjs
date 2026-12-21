@@ -8,6 +8,21 @@ const multi = 'FlightWireMultiCycle.tla';
 const deferred = 'FlightWireDeferred.tla';
 const writerCut = 'FlightWireWriterCut.tla';
 export default [
+  { name: 'reservation-moves-original-reference', file: 'FlightWireReservation.tla', property: 'StableReservation',
+    find: "s.address # None /\\ ~s.installed\n  /\\ s' = [s EXCEPT !.installed = TRUE]",
+    replace: "s.address # None /\\ ~s.installed\n  /\\ s' = [s EXCEPT !.installed = TRUE, !.reserved = s.definition, !.parentRef = s.definition]" },
+  { name: 'reservation-retry-does-not-spend', file: 'FlightWireReservation.tla', property: 'ReservationProgress',
+    find: "!.budget = @ - 1",
+    replace: "!.budget = @" },
+  { name: 'reservation-retry-skips-suspension', file: 'FlightWireReservation.tla', property: 'ReservationProgress',
+    find: "s.ready /\\ s.budget = 0",
+    replace: "s.ready" },
+  { name: 'reservation-later-use-stutters', file: 'FlightWireReservation.tla', property: 'ReservationProgress',
+    find: "!.later = s.address",
+    replace: "!.later = None" },
+  { name: 'reservation-stuck-ping', file: 'FlightWireReservation.tla', property: 'ReservationProgress',
+    find: "Ping ==\n  /\\ s.address # None",
+    replace: "Ping ==\n  /\\ FALSE" },
   { name: 'stream-successor-early-dispatch', file: 'FlightStreamSuccessor.tla',
     find: "Fault = \"early-frame\"", replace: "TRUE", property: 'Framed' },
   { name: 'stream-successor-unpaid-writer', file: 'FlightStreamSuccessor.tla',

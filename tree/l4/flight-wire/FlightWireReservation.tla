@@ -43,16 +43,40 @@ Spec == Init /\ [][Next]_s
 
 \* @ref LLP 0093#b13
 StableReservation ==
+  /\ s.reserved \in IDs /\ s.definition \in IDs /\ s.reserved # s.definition
   /\ s.parentRef = s.reserved
+  /\ ~ENABLED (Next /\ (s'.reserved # s.reserved \/ s'.definition # s.definition
+                         \/ s'.address \notin {None, Fruit(s.definition)}))
   /\ s.address \in {None, Fruit(s.definition)}
   /\ s.forwarding \in {None, Fruit(s.definition)}
   /\ s.later \in {None, Fruit(s.definition)}
 
 \* @ref LLP 0093#b13
 OriginalReference ==
-  s.observed # None => s.installed /\ s.observed = Fruit(s.definition)
+  /\ s.observed # None => s.installed /\ s.observed = s.forwarding /\ s.forwarding = s.address
+  /\ ~ENABLED (Next /\ s'.observed # None /\ s'.observed # Fruit(s.definition))
+
+\* Independent obligations. Installation may interleave with any retry.
+RetryChoices ==
+  CASE s.address = None -> {[s EXCEPT !.address = [row |-> s.definition, key |-> "fruit"]]}
+    [] s.forwarding # None -> {}
+    [] ~s.ready -> {[s EXCEPT !.ready = TRUE]}
+    [] s.budget = 0 -> {[s EXCEPT !.forwarding = Fruit(s.definition), !.ready = FALSE]}
+    [] OTHER -> {[s EXCEPT !.budget = s.budget - 1, !.ready = FALSE]}
+Choices ==
+  RetryChoices
+  \cup (IF s.address # None /\ ~s.installed THEN {[s EXCEPT !.installed = TRUE]} ELSE {})
+  \cup (IF s.forwarding # None /\ s.installed /\ s.observed = None
+        THEN {[s EXCEPT !.observed = Fruit(s.definition)]} ELSE {})
+  \cup (IF s.forwarding # None /\ s.later = None
+        THEN {[s EXCEPT !.later = Fruit(s.definition)]} ELSE {})
 
 \* @ref LLP 0093#b13
 ReservationProgress ==
-  (s.observed = None \/ s.later = None) => ENABLED Next
+  /\ s.budget \in 0..RetryBudget
+  /\ s.address = None => s.budget = RetryBudget /\ ~s.ready /\ ~s.installed
+  /\ s.forwarding # None => s.forwarding = s.address /\ s.budget = 0 /\ ~s.ready
+  /\ (s.observed = None \/ s.later = None) => Choices # {}
+  /\ \A t \in Choices : ENABLED (Next /\ s' = t)
+  /\ ~ENABLED (Next /\ s' \notin Choices)
 ====

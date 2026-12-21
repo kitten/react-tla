@@ -280,6 +280,10 @@ ordinary task registers the pending value first, retry fills the reserved
 row with a forward to that existing definition and leaves its address
 unchanged. The parent remains blocked until both the forward and its
 target are ready. The parent and a later use reach the same allocation.
+The bounded driver checks stable IDs across steps, one ping per retry
+and the configured number of additional suspensions. Installing the
+target stays independent of retry, and each eligible reference must
+be able to resolve. The check excludes inert and extra successors.
 
 TLA tree/l4/flight-wire/FlightWireReservation.tla#StableReservation
 TLA tree/l4/flight-wire/FlightWireReservation.tla#OriginalReference
