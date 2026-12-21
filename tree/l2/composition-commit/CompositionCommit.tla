@@ -272,13 +272,15 @@ Outstanding == ready # W!Empty \/ ~Quiescent \/ painted # screen.id
 
 \* @ref LLP 0460#b9
 ServiceEnabled ==
+  /\ commits <= MaxCommits
+  /\ (ready # W!Empty => ready.id <= MaxCommits)
   /\ (~pPlaced => ENABLED (Place /\ Next /\ pPlaced' /\ cPlaced'))
   /\ (pPlaced /\ Quiescent /\ ready = W!Empty /\ painted = screen.id /\ commits < MaxCommits =>
-       \A values \in Values :
+       \A values \in UNION {[1..n -> 0..MaxDep] : n \in 0..2} :
          IF values = <<>> THEN Len(screen.values) > 0 => ENABLED (Offer(values, Clear, "none") /\ Next /\ ready' = [id |-> commits + 1, values |-> <<>>, target |-> Clear, kind |-> "none"])
          ELSE (pStage # "gone" /\ (Len(values) = 1 \/ cStage # "gone")) =>
            \A host \in Hosts \ retired :
-             \A kind \in (IF host = live THEN {mode} ELSE HostModes) :
+             \A kind \in (IF host = live THEN {mode} ELSE {"object", "callback"}) :
                ENABLED (Offer(values, host, kind) /\ Next /\ ready' = [id |-> commits + 1, values |-> values, target |-> host, kind |-> kind]))
   /\ (ready # W!Empty => ENABLED (Begin /\ Service /\ Next /\ window' = "mutation" /\ ticket' = ready))
   /\ (window = "mutation" => ENABLED (Mutate /\ Service /\ Next /\ window' = "layout"))

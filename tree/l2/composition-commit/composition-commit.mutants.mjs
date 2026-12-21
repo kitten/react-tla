@@ -6,6 +6,10 @@ const primary = 'CompositionCommit.cfg';
 const alternate = 'CompositionCommit.alt.cfg';
 
 const mutations = [
+  ['offer a ticket after the final budgeted commit', 'ServiceEnabled',
+    '/\\ commits < MaxCommits\n  /\\ \\E values', '/\\ commits <= MaxCommits\n  /\\ \\E values', alternate],
+  ['lose two-owner offers from the driver domain', 'ServiceEnabled',
+    'Values == UNION {[1..n -> 0..MaxDep] : n \\in 0..2}', 'Values == UNION {[1..n -> 0..MaxDep] : n \\in 0..1}'],
   ['overwrite both dependency slots on a final child mount', 'EffectDebt',
     'C!Mount(Deps(2))', 'C!Mount(IF commits = MaxCommits THEN <<0, 0>> ELSE Deps(2))'],
   ['forget earlier retired targets on replacement', 'RefProjection',

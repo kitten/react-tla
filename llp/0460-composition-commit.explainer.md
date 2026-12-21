@@ -228,7 +228,10 @@ that reach a stranded offer. Removing service from the primary driver
 previously passed with just 26 states.
 
 Before service, `Next` must allow placement and each eligible bounded
-offer. Remaining effects owners determine the permitted chain lengths.
+offer. The check enumerates both dependency lengths and the empty word
+directly from the configured bound, independent of the driver set.
+Neither an unclaimed offer nor a begun ticket may exceed the budget.
+Remaining effects owners determine the permitted chain lengths.
 A retained target keeps its ref mode, a fresh target admits both modes
 and a nonempty chain can be removed. Each service
 step decreases the remaining rank in the sequence offered,
