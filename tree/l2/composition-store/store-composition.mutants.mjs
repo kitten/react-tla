@@ -4,6 +4,41 @@ const fault = (model, name, property, find, replace, alternate = false) => ({
 });
 
 export default [
+  {
+    name: "StoreReplay omits setup service",
+    file: "StoreReplay.tla",
+    property: "StoreReplayEnabled",
+    find: "Next == Service \\/ Write",
+    replace: "Next == (step # \"setup\" /\\ Service) \\/ Write",
+  },
+  {
+    name: "StoreReplay omits the gap write",
+    file: "StoreReplay.tla",
+    property: "StoreReplayEnabled",
+    find: "Next == Service \\/ Write",
+    replace: "Next == Service",
+  },
+  {
+    name: "StoreCut omits review service",
+    file: "StoreCut.tla",
+    property: "StoreCutEnabled",
+    find: "Service \\/ Write \\/ Paint",
+    replace: "(step # \"review\" /\\ Service) \\/ Write \\/ Paint",
+  },
+  {
+    name: "StoreCut omits bounded writes",
+    file: "StoreCut.tla",
+    property: "StoreCutEnabled",
+    find: "Service \\/ Write \\/ Paint",
+    replace: "Service \\/ Paint",
+  },
+  {
+    name: "StoreCut omits paint turns",
+    file: "StoreCut.tla",
+    property: "StoreCutEnabled",
+    find: "Service \\/ Write \\/ Paint",
+    replace: "Service \\/ Write",
+  },
   fault('StoreCut', 'ignore-changed-review', 'SampledAndReviewed',
     'N!Reviewing(ReviewSet, \\E i \\in DOMAIN samples : samples[i].value # Token)',
     'N!Reviewing(ReviewSet, FALSE)'),

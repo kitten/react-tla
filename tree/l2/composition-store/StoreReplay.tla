@@ -146,4 +146,10 @@ ReplayPublications == [][O!Publish(batch') \/ UNCHANGED batch]_vars
 
 \* @ref LLP 0463#b6
 ReplayServiced == <>(step = "done")
+\* @ref LLP 0463#b6
+StoreReplayEnabled ==
+  IF step = "gap"
+  THEN \A value \in Written : ENABLED (Write /\ Next /\ version' = value /\ step' = "setup")
+  ELSE step # "done" => ENABLED (Service /\ Next /\ step' # step)
+
 ====

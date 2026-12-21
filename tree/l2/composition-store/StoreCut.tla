@@ -125,4 +125,12 @@ BatchOnMutation == [][O!Publish(screen') \/ UNCHANGED screen]_vars
 
 \* @ref LLP 0463#b6
 CutServiced == <>(step = "done" /\ painted = screen.id)
+\* @ref LLP 0463#b6
+StoreCutEnabled ==
+  /\ (step # "done" => ENABLED (Service /\ Next /\ vars' # vars))
+  /\ (version < LastVersion /\ step \in {"seal", "read", "review"} =>
+       ENABLED (Write /\ Next /\ version' = version + 1))
+  /\ (window \in {"idle", "passive"} /\ painted < screen.id =>
+       ENABLED (Paint /\ Next /\ painted' = screen.id))
+
 ====

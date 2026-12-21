@@ -336,7 +336,23 @@ no obligation to initiate a root publication. The finite StoreCut
 caller provides that service and its layout, passive and final paint
 turns under the premises above.
 
+Before the terminal step, the driver must offer an advancing service
+turn. Writes remain possible during sampling, review and sealing until
+the version bound. An unpainted screen in an idle or passive window
+admits paint. Each check requires one successor that also satisfies
+`Next`. A fairness assumption on detached service previously allowed
+a one-state search after service was removed from the driver.
+
+TLA tree/l2/composition-store/StoreCut.tla#StoreCutEnabled
+
 TLA tree/l2/composition-store/StoreCut.tla#CutServiced
+In the cleanup gap, the driver must offer each configured write value
+and advance to setup. Every other nonterminal step owes a service turn
+that advances the replay. Removing the write used to leave a passing
+five-state prefix.
+
+TLA tree/l2/composition-store/StoreReplay.tla#StoreReplayEnabled
+
 TLA tree/l2/composition-store/StoreReplay.tla#ReplayServiced
 
 ## Sources
@@ -436,7 +452,7 @@ publication. R-397 continues to rule on acceptance by literal R.
 
 The focused test ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/composition-store.test.mjs`) checks both
 configurations of each model, including the existing hydration witness.
-It checks 17 negative controls and confirms that the two wrong-width
+It checks 22 negative controls and confirms that the two wrong-width
 root offers and the two stale pairs still satisfy O. The registered
 model runner additionally checks the existing hydration model's other
 two mutants when selecting its profiles.
