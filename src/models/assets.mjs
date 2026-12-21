@@ -33,6 +33,7 @@ function owner(path) {
 
 // These are adjacent finite examples, never proof substitutes. See LLP 0176.
 function adjacent(name) {
+  if (name === 'RefsInduction') return 'RefsContract';
   if (name === 'FlightIteratorFlushCore') return 'FlightIteratorHintsFlush';
   if (name === 'FlightSurplusClientLaws' || /^Flight.*Proof$/.test(name)) {
     if (name.includes('EmptyItem')) return 'FlightEmptyItemDemand';
@@ -102,7 +103,7 @@ function build() {
       .map(ref => typeof ref === 'string' ? ref : ref[1]));
     if (sources[name]) refs.push(sources[name]);
     if (path.startsWith('llp/composition/')) refs.push('0459', '0468');
-    if (proof) refs.push('0176');
+    if (proof) refs.push(name === 'RefsInduction' ? '0017' : '0176');
     modules.set(name, { path, name, imports: unique(moduleImports(text)), llps: unique(refs), proof,
       obligations: proof ? [...text.matchAll(/^\s*(?:THEOREM|LEMMA)\s+(\w+)\s*==/gm)].map(m => m[1]) : [] });
   }

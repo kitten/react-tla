@@ -33,7 +33,11 @@ test('matches tracked assets, aliases, dependencies and executable callers', () 
 
 test('keeps historical proof sources separate from their adjacent checks', async () => {
   const proofs = modelCatalogue().filter(row => row.proof);
-  expect(proofs).toHaveLength(27);
+  expect(proofs).toHaveLength(28);
+  expect(findModels('RefsInduction')[0]).toMatchObject({
+    llps: ['0017'], admitted: false, expected: 'inspect',
+    proof: { adjacent: 'tree/l0/refs/RefsContract.tla', obligations: expect.arrayContaining(['StartOK', 'Preserve', 'AlwaysPaired']) },
+  });
   expect(proofs.filter(row => row.proof.libraries.includes('TLAPS'))).toHaveLength(26);
   expect(proofs.filter(row => row.proof.libraries.includes('FiniteSetTheorems'))).toHaveLength(14);
   expect(findModels('FlightSurplusRecordJoinProof')[0].proof.obligations).toContain('RecordCore');
