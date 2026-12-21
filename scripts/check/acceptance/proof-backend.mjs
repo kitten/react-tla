@@ -20,7 +20,10 @@ export function checkBackend(cwd) {
     const count = Number(/^:rlimit-count +(\d+)$/.exec(counts[0])?.[1]);
     if (stats.some(line => !/^:[\w.-]+ +\d+(?:\.\d+)?$/.test(line)) ||
         counts.length !== 1 || !Number.isSafeInteger(count) || count < 1_000_000) {
-      throw new Error('External proof solver did not confirm its resource limit');
+      // The replay removes the stage on exit. Preserve enough of a rejected
+      // reply to distinguish a timeout from malformed statistics afterwards.
+      throw new Error('External proof solver did not confirm its resource limit in ' +
+        file + ': ' + JSON.stringify(raw.slice(0, 4096)));
     }
   }
 }

@@ -76,7 +76,8 @@ test('the external prover forwards only an unambiguous answer from a successful 
       budget.replace('1000000', '1000000\\n :time ..'), budget.replace('1000000', '1000000\\n :rlimit-count 5'),
       budget.replace('1000000', '999999'), budget.replace('canceled', 'timeout')]) {
       repeat(answer);
-      expect(() => checkBackend(dir)).toThrow(/resource limit/);
+      expect(() => checkBackend(dir)).toThrow(/resource limit in solver-reason\./);
+      if (answer === 'echo timeout') expect(() => checkBackend(dir)).toThrow(/timeout/);
       for (const file of readdirSync(dir).filter(name => name.startsWith('solver-reason.'))) unlinkSync(join(dir, file));
     }
     for (const command of ['echo timeout', 'exit 1', 'echo unsat; exit 1', 'echo unsatisfactory', 'echo sat; echo unsat',
