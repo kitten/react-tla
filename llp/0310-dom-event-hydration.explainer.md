@@ -167,13 +167,15 @@ queued service against this handoff.
 
 ## R-119
 
-FINITE DOM HYDRATION EVENT HANDOFF. Everystate 0.4.7
+FINITE DOM HYDRATION EVENT HANDOFF. Everystate 0.4.13
 exhausted 886 primary, 98 alternate and five fixed caller states
 for LLP 0310. The primary checks up to three events in the mouse
 and click profile for one committed Suspense target and one container.
 The alternate checks two events and omits mousemove. The fixed
-caller uses zero event budget and checks only caller availability. The handoff uses the hydration host
-finish action. Five isolated mutants were rejected.
+caller uses zero event budget and checks both availability and every
+enabled successor, including the replay log and slot. The handoff uses
+the hydration host finish action. The checks rejected fifteen primary,
+one alternate and four caller mutants.
 
 Pinned and release development and production each replay four
 cases: replacing the mouse slot, clearing it, a blocked click
