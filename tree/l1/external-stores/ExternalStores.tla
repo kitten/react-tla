@@ -125,11 +125,11 @@ UntrackedCovered ==
 \* @ref LLP 0043#b3
 PublicationEnabled ==
   /\ (window # "mutation" /\ Len(submitted) < MaxUpdates =>
-       \A value \in Snapshots : ENABLED (Write(value) /\ Next))
-  /\ (Len(submitted) < MaxUpdates => \A lane \in Deferred : ENABLED (Dispatch(lane) /\ Next))
+       \A value \in Snapshots : ENABLED (Write(value) /\ Next /\ version' = value))
+  /\ (Len(submitted) < MaxUpdates => \A lane \in Deferred : ENABLED (Dispatch(lane) /\ Next /\ Len(submitted') = Len(submitted) + 1 /\ submitted'[Len(submitted')].lane = lane))
   /\ (window = "idle" /\ attempt = "none" =>
-       \A lane \in Deferred : PendingDeferred(lane) => ENABLED (Start(lane) /\ Next))
-  /\ (window = "idle" /\ attempt = "deferred" /\ Len(samples) < 2 => ENABLED (Read(version) /\ Next))
+       \A lane \in Deferred : PendingDeferred(lane) => ENABLED (Start(lane) /\ Next /\ attempt' = "deferred" /\ cut' = Len(submitted) + 1))
+  /\ (window = "idle" /\ attempt = "deferred" /\ Len(samples) < 2 => ENABLED (Read(version) /\ Next /\ Len(samples') = Len(samples) + 1 /\ samples'[Len(samples')].value = version))
   /\ (window = "idle" /\ (PendingSync \/ (attempt = "deferred" /\ Len(samples) = 2)) =>
        ENABLED (Next /\ window' = "mutation"))
   /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))

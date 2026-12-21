@@ -67,6 +67,10 @@ The check establishes enabledness. Eventual service requires a
 scheduling premise.
 
 TLA tree/l1/external-stores/ExternalStores.tla#PublicationReady
+A write must leave the requested version installed, including an
+equal-value write. Dispatch appends that lane, start captures the cut
+and each read adds a sample of the current version.
+
 TLA tree/l1/external-stores/ExternalStores.tla#PublicationEnabled
 
 ### B4: Within a commit, same-store readers agree

@@ -1,5 +1,11 @@
 const file = 'ExternalStores.tla';
 export default [
+  ...['Write(value)', 'Dispatch(lane)', 'Read(value)', 'Start(lane)'].map(action => ({
+    name: `ExternalStores stalls ${action}`,
+    file: 'ExternalStores.tla', property: 'PublicationEnabled',
+    find: `\n${action} ==`,
+    replace: `\n${action} == UNCHANGED vars\nDisabled${action} ==`,
+  })),
   { file: 'StoreWorkBoundary.tla', module: file, name: 'activate listeners before first publication',
     property: 'StoreHandoff', find: 'listening = FALSE', replace: 'listening = TRUE' },
   { file, name: 'drop the sync request from the subscription refresh', property: 'SyncHandoff',
