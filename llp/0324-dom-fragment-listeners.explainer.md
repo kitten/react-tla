@@ -107,6 +107,9 @@ their existing word. R-256 checks full unmount with live registrations.
 
 ## Verification and completion
 
+The accepted path visits positions 0 through 13, including the final
+check of detachment after the last delivery.
+
 Run `react-tla check --only FragmentListeners --only FragmentListeners.alt --only FragmentListenersCaller`.
 The primary admits six operations over a and b, with either normal
 or once registration. The alternate admits four operations over

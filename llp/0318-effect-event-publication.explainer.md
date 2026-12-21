@@ -114,6 +114,9 @@ multiple hooks are outside the profiles.
 
 ## Verification and completion
 
+The accepted path must visit each position in the invocation program,
+from preparation through the final call after the commit.
+
 ```sh
 react-tla check --only EffectEvent --only EffectEvent.alt --only EffectEventCaller
 NODE_ENV=development node kit/replay/core-api.mjs effect-event main development mutation

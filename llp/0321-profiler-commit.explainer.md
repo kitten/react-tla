@@ -102,6 +102,9 @@ bound. DevTools is optional within the optional DevTools scope.
 
 ## Verification and completion
 
+The replay cursor advances once per action in every profiled commit,
+including the final check of the callback order and timing.
+
 ```sh
 react-tla check --only ProfilerCommit --only ProfilerCommit.alt --only ProfilerCommitCaller
 NODE_ENV=development node kit/replay/core-api.mjs profiler main development mutation

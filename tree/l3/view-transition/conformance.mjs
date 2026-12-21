@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -46,7 +47,10 @@ NeverAccepted == pos < ${actions.length}
     config: `SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 Types = {} Work = {} GestureSupport = ${supportsGesture ? 'TRUE' : 'FALSE'}\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE`,
     loadModule: name => modules[name],
   });
-  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') return true;
+  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') {
+    checkTraceCursor(result, {cursor: 'pos', start: 0, rows: actions.length});
+    return true;
+  }
   assert.equal(result.status, 'success', result.failure?.message);
   return false;
 }

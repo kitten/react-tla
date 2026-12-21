@@ -132,6 +132,9 @@ commits have a separate [Chromium profile](0418-animated-host.explainer.md#b1).
 
 ## Verification and completion
 
+Replay requires consecutive positions from zero through the complete
+transition program, including the gesture action when available.
+
 ```sh
 react-tla check --only ViewTransitionCommit --only ViewTransitionCommit.alt --only ViewTransitionCommitCaller
 NODE_ENV=development node kit/replay/core-api.mjs view-transition main development mutation

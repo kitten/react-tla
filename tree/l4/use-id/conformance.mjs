@@ -40,7 +40,11 @@ NeverAccepted == prefix = "none"
     config: 'SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 Prefixes = {} Paths = {}\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
     loadModule: name => name === 'UseId' ? moduleText : undefined,
   });
-  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') return true;
+  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') {
+    assert.deepEqual(result.violation.trace.map(({state}) => state.prefix), ['none', 'scope'],
+    'Incomplete acceptance trace: unexpected replay phases');
+    return true;
+  }
   assert.equal(result.status, 'success', result.failure?.message);
   return false;
 }
@@ -66,7 +70,7 @@ async function acceptsRetention({server, client, mode, encoded, layout, update})
     warnings: observation.warnings,
     recoveries: observation.recoveries,
   });
-  return modelTraceAccepted(await check({
+  const result = await check({
     source: `---- MODULE RetentionReplay ----
 EXTENDS UseIdHydration
 Start == Init /\\ server = ${tla(server)} /\\ client = ${tla(client)}
@@ -84,7 +88,11 @@ NeverAccepted == phase # "update"
 ====`,
     config: 'SPECIFICATION Replay\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
     loadModule: name => name === 'UseIdHydration' ? hydrationText : undefined,
-  }));
+  });
+  if (!modelTraceAccepted(result)) return false;
+  assert.deepEqual(result.violation.trace.map(({state}) => state.phase), ['server', 'layout', 'update'],
+    'Incomplete acceptance trace: unexpected replay phases');
+  return true;
 }
 
 export async function observeUseId({source, mode}) {

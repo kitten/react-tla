@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
@@ -18,12 +19,15 @@ const literal = value => Array.isArray(value) ? `<<${value.map(literal).join(', 
   typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
 const logLiteral = events => `<<${events.map(([kind, values]) => `Event(${literal(kind)}, ${literal(values)})`).join(', ')}>>`;
 
-async function accepts(parent, source, config) {
+async function accepts(parent, source, config, validate) {
   const result = await check({
     source: `---- MODULE ClassReplay ----\nEXTENDS ${parent}\n${source}\n====`,
     config, loadModule: name => modules[name],
   });
-  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') return true;
+  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') {
+    validate(result);
+    return true;
+  }
   assert.equal(result.status, 'success', result.failure?.message);
   return false;
 }
@@ -109,7 +113,8 @@ ${actions.map((action, index) => `     ${index ? '[]' : '  '} pos = ${index} -> 
 ReplaySpec == ReplayInit /\\ [][ReplayNext]_<<vars, pos>>
 NeverAccepted == pos < ${actions.length}`;
   const config = 'SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 Cases = {}\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE';
-  return accepts('ClassLifecycle', source, config);
+  return accepts('ClassLifecycle', source, config, result =>
+    checkTraceCursor(result, {cursor: 'pos', start: 0, rows: actions.length}));
 }
 
 function splitLater(events) {
@@ -225,7 +230,9 @@ async function checkPure(profile, same) {
   /\\ Compare(${literal(profile)}) /\\ decision' = ${literal(same)} /\\ UNCHANGED remaining
 ReplaySpec == Init /\\ [][ReplayNext]_<<remaining,tested,decision>>
 NeverAccepted == tested = "none"`,
-  'SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 Profiles = {}\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE');
+  'SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 Profiles = {}\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
+  result => assert.deepEqual(result.violation.trace.map(({state}) => state.tested), ['none', profile],
+    'Incomplete acceptance trace: unexpected replay phases'));
 }
 
 export async function observePure(variant) {

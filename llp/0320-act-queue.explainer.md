@@ -84,6 +84,9 @@ adds overlap, rejection, diagnostics and suspended continuations.
 
 ## Verification and completion
 
+For the supported act run, replay visits positions 0 through 12 in order.
+The nested and pending checkpoints alone do not establish settlement.
+
 ```sh
 react-tla check --only ActQueue --only ActQueue.alt --only ActQueueCaller
 NODE_ENV=development node kit/replay/core-api.mjs act main development mutation

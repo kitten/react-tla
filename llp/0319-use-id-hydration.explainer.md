@@ -133,6 +133,10 @@ custom roots, Flight and inspection.
 
 ## Verification and completion
 
+Prefix comparison must move from `none` to `scope` in one step.
+Hydration replay must visit `server`, `layout` and `update` in order,
+so that the updated IDs cannot stand in for the first layout.
+
 From an install run the bounded profile and both real 19.3.1 modes.
 
 ```sh

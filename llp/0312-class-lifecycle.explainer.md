@@ -175,6 +175,10 @@ R-131 records the checked profiles and boundaries.
 
 ## Verification and completion
 
+Lifecycle replay visits every action position, including each check of
+the observed log. A shallow comparison is a single transition from
+`none` to the requested profile.
+
 Run `react-tla check --only ClassLifecycle --only ClassLifecycle.alt --only ClassLifecycleCaller`.
 The main profile permits three offers and the alternate two, counting
 discarded attempts. Both can mount a derived class, then separately

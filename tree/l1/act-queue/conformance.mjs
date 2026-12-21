@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
@@ -21,7 +22,10 @@ NeverAccepted == pos < 12
     config: 'SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 MaxDepth = 0\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
     loadModule: module => module === 'ActQueue' ? parent : undefined,
   });
-  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') return true;
+  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') {
+    checkTraceCursor(result, {cursor: 'pos', start: 0, rows: 12});
+    return true;
+  }
   assert.equal(result.status, 'success', result.failure?.message);
   return false;
 }
