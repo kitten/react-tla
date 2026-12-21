@@ -175,14 +175,20 @@ MutationReceipt ==
                /\ publication.ids = seal.ids)
     ]_jointVars
 
+\* Independently inspect the fields produced by BatchFrame, including
+\* the gap in owner IDs after cancellation.
+Carries(batch, receipt) ==
+  /\ batch.id = receipt.owner /\ Len(batch.values) = Width + 1
+  /\ batch.values[1] = receipt.ids
+  /\ \A i \in 2..Len(batch.values) : batch.values[i] = 0
+
 \* @ref LLP 0461#b4
 BatchPayload ==
-  /\ (committing => batchTicket = BatchOffer)
+  /\ (committing => Carries(batchTicket, seal))
   /\ (Len(commits) = 0 => batchScreen = Batch!Empty)
-  /\ (Len(commits) > 0 =>
-        LET publication == commits[Len(commits)]
-        IN batchScreen = BatchFrame(publication.owner, publication.ids))
-  /\ (painted = Len(commits) /\ painted > 0 => batchPaint = batchScreen.id)
+  /\ (Len(commits) > 0 => Carries(batchScreen, commits[Len(commits)]))
+  /\ painted \in 0..Len(commits)
+  /\ batchPaint = (IF painted = 0 THEN 0 ELSE commits[painted].owner)
 
 \* @ref LLP 0461#b5
 RootReceipts ==
@@ -190,7 +196,7 @@ RootReceipts ==
   /\ visible.id = Len(commits)
   /\ visible.applied = receipts
   /\ visible.context = LastWrite!Fold(0, Calls(screen))
-  /\ (visible.id > 0 => Root!Consistent(visible))
+  /\ (visible.id > 0 => Root!Consistent(visible) /\ visible.storeReads = <<0, 0>>)
 
 \* Reconstruct both histories independently of Draw and the current result.
 SearchHistory ==

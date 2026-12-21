@@ -104,7 +104,10 @@ TLA tree/l2/composition-queue/QueueComposition.tla#MutationReceipt
 Use the attempt ID as the RenderCommit batch ID, so cancellation
 can leave a gap. Its first chain slot is the queue fold and its
 remaining slots are fixed in the caller. Begin binds this batch
-to the seal. The mutation that consumes the queue receipt also
+to the seal. Check the offer and installed frame field by field against
+the seal and published receipt respectively, independently of the batch
+constructor. Slot one carries the full ID word, and exactly one zero
+follows it per deferred lane. The mutation that consumes the queue receipt also
 installs this batch. The caller supplies a retained chain, one
 slot per phase per node, ordered mutation/layout logs and the
 optional passive cleanup/setup log. There is no suffix deletion
@@ -127,7 +130,7 @@ word by increasing ID, so the tail supplies that context.
 Equivalently, the root context is a last-write fold of that word
 from zero. The root frame has an empty keyed list, two ordered
 context positions carrying the supplied context and two ordered
-store positions carrying the caller's fixed token. Root lifecycle
+store positions carrying the caller's fixed token zero. Root lifecycle
 actions consume the modeled logs and debt. The queue's whole
 append fold is carried by B4. Reconciler's latest-request payload
 rule alone gives no general encoding of a reducer fold.
@@ -341,12 +344,13 @@ predicate at each of the three arrival positions in each profile.
 All six reach the intended counterexample, including the early
 rebase with a rejected Action, the sealed path with equal-text
 stale reply and successful Actions, and the in-commit path with
-no Action. The 16 source mutations cover illegal linking, a
+no Action. The 21 source mutations cover illegal linking, a
 different render class, a wrong capture cut, use of the canceled
 ticket, admission beyond seal, loss of the prior receipt on
-rebase, an unrelated batch fold, stale root receipts, stale reply
+rebase, an unrelated batch fold, a constructor that drops every fold or uses word
+length as owner, a coherent unrelated store pair, stale root receipts, stale reply
 by text, a leaked preview result, wrong Action predecessor, reversed reducer order, blocked
-layout and loss of each of the three service assumptions. Each
+layout, either lost yield order and loss of each of the three service assumptions. Each
 fails at its named property. The two passing profile rows and
 the named mutant verdicts are available in the timing output for
 the [bound ledger](../conformance/composition-bound-evidence.ndjson).

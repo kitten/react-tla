@@ -7,6 +7,12 @@ const fault = (name, property, find, replace, { file = model, linked = false } =
 });
 
 export default [
+  fault('replace the queue fold in every batch frame', 'BatchPayload',
+    'IF i = 1 THEN ids ELSE 0', 'IF i = 1 THEN <<>> ELSE 0'),
+  fault('identify each batch by the word length', 'BatchPayload',
+    'id |-> owner, values |->', 'id |-> Len(ids), values |->', { linked: true }),
+  fault('substitute a coherent but unrelated store pair', 'RootReceipts',
+    'storeReads |-> <<0,0>>', 'storeReads |-> <<1,1>>'),
   fault('withhold host yield until after the first unit', 'CanFinish',
     'ticket = 1 /\\ Walk!SetYield(TRUE)', 'ticket = 1 /\\ begun = 1 /\\ Walk!SetYield(TRUE)'),
   fault('force host yield before the first unit', 'CanFinish',
