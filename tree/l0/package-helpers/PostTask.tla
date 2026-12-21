@@ -19,8 +19,12 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0430#b1
 PostContinuation ==
-  step = 3 =>
-    /\ host = (<<"user-blocking","user-blocking","user-visible","user-visible","background">>)[priority]
-    /\ delay = 9 /\ calls = <<priority,priority>> /\ aborted
-    /\ via = (IF yielding THEN "yield" ELSE "post")
+  /\ (ENABLED Next) = (step < 3)
+  /\ ~ENABLED (Next /\ (step' # step + 1 \/ priority' # priority \/ yielding' # yielding))
+  /\ host = (IF step = 0 THEN "" ELSE
+       (<<"user-blocking","user-blocking","user-visible","user-visible","background">>)[priority])
+  /\ delay = (IF step = 0 THEN 0 ELSE 9)
+  /\ calls = CASE step < 2 -> <<>> [] step = 2 -> <<priority>> [] OTHER -> <<priority,priority>>
+  /\ aborted = (step = 3)
+  /\ via = (IF step < 2 THEN "" ELSE IF yielding THEN "yield" ELSE "post")
 ====

@@ -74,7 +74,11 @@ a host with distinct priorities 11 through 15 in one process and lets
 the JavaScript scheduler run in another. These are adapter observations.
 Browser arbitration and native runtime internals belong to the host.
 MockControls uses two normal tasks, a continuation, a delayed immediate
-task and six checkpoints. The release uses `scheduler@0.28.0`.
+task and six checkpoints.
+The checks require each next checkpoint through termination and preserve
+the host choice. PostTask records the delay of the first request throughout
+the trace. The continuation's own options are checked by the adapter.
+NativeScheduler checks priority selection before the callback runs. The release uses `scheduler@0.28.0`.
 
 ## Rulings
 

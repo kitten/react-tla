@@ -4,6 +4,18 @@ const refresh = 'RefreshFamilies.tla';
 const store = 'StoreAdapters.tla';
 const shared = 'SharedHelpers.tla';
 export default [
+  {file: 'MockControls.tla', name: 'mock-missing-reset', property: 'FlushControls',
+    find: "/\\ step < 6", replace: "/\\ step < 5"},
+  {file: 'NativeScheduler.tla', name: 'native-late-binding', property: 'NativeBinding',
+    find: "current' = offset + 3", replace: "current' = IF step = 0 THEN 0 ELSE offset + 3"},
+  {file: 'NativeScheduler.tla', name: 'native-runs-cancelled', property: 'NativeBinding',
+    find: "calls' = IF step = 1", replace: "calls' = IF step >= 0"},
+  {file: 'PostTask.tla', name: 'post-wrong-initial-delay', property: 'PostContinuation',
+    find: "delay' = 9", replace: "delay' = IF step = 0 THEN 99 ELSE 9"},
+  {file: 'PostTask.tla', name: 'post-early-abort', property: 'PostContinuation',
+    find: "aborted' = (step = 2)", replace: "aborted' = (step >= 1)"},
+  {file: 'PostTask.tla', name: 'post-never-cancels', property: 'PostContinuation',
+    find: "/\\ step < 3", replace: "/\\ step < 2"},
   {file: resource, name: 'preload-suspends', property: 'ResourceRead',
     find: 'n = 2 -> <<"void","wait-a"', replace: 'n = 2 -> <<"wait-a","wait-a"'},
   {file: resource, name: 'evict-most-recent', property: 'GlobalEviction',

@@ -16,6 +16,8 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0430#b3
 FlushControls ==
+  /\ (ENABLED Next) = (step < 6)
+  /\ ~ENABLED (Next /\ step' # step + 1)
   /\ log = (<<<<>>,<<"one">>,<<"paint">>,<<>>,<<"expired">>,<<"two">>,<<>>>>)[step + 1]
   /\ time = (<<0,0,0,0,8,8,0>>)[step + 1]
   /\ pending = (step \in 1..4)
