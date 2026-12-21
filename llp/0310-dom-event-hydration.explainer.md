@@ -110,6 +110,10 @@ encounter a second blocker are outside the profile.
 
 ## Verification and completion
 
+The four observed programs cover replacement, clearing, stopped click
+followed by a dropped move, and synchronous click. Require their distinct
+input sequences and hydration modes even when the final logs agree.
+
 The callback log omits blocked and dropped inputs. Match each input
 identifier, event kind and disposition to the requested run, including
 the post-hydration click. Check the queued replacement, clearing and

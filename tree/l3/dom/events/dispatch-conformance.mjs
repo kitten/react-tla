@@ -67,6 +67,7 @@ if (!source) {
     return {topology, stop, log, retained};
   }
 
+  const wrapperCounts = {plain: 2, portal: 4, nested: 4, sibling: 2, scroll: 2};
   async function accepts({topology, stop, log, retained}) {
     const source = `---- MODULE DOMDispatchReplay ----
 EXTENDS DOMDispatch
@@ -92,7 +93,7 @@ NeverAccepted == ~(Done /\\ Observed)
     // Empty portal wrappers still advance the native index. Each active
     // wrapper adds an invoke/return pair per handler and a final leave.
     const portal = topology === 'portal';
-    const wrappers = portal || topology === 'nested' ? 4 : 2;
+    const wrappers = wrapperCounts[topology];
     const last = stop === 'none' ? wrappers : portal ? 2 : 1;
     const positions = [0];
     for (let index = 1; index <= last; index++) {
@@ -117,12 +118,16 @@ NeverAccepted == ~(Done /\\ Observed)
       ({...event, identity: wrapper(event.identity)})))), 'Wrong retained event');
     return true;
   }
+  const remaining = new Set(Object.keys(wrapperCounts).flatMap(topology =>
+    ['synthetic', 'native', 'none'].map(stop => topology + '/' + stop)));
   for (const topology of ['plain', 'portal', 'nested', 'sibling', 'scroll']) {
     for (const stop of ['none', 'native', 'synthetic']) {
       const trace = observe(topology, stop);
       assert.ok(await accepts(trace), JSON.stringify(trace));
+      assert.ok(remaining.delete(trace.topology + '/' + trace.stop), 'Unexpected dispatch case');
     }
   }
+  assert.equal(remaining.size, 0, 'Missing dispatch case');
   const control = observe('portal', 'none');
   assert.equal(await accepts({...control, log: [...control.log].reverse()}), false);
   console.log(`PASS ${source}/${mode}: 15 dispatch traces and reversed portal control`);

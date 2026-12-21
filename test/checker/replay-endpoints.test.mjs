@@ -109,3 +109,17 @@ test.each([
   expect(run.status, run.stderr).toBe(1);
   expect(run.stderr).toContain('Wrong ' + message);
 }, 20000);
+
+test.each([
+  ['dispatch', "'sibling', 'scroll'", "'sibling', 'plain'", 'Unexpected dispatch case'],
+  ['dispatch', "'none', 'native', 'synthetic'", "'none', 'native', 'native'", 'Unexpected dispatch case'],
+  ['plugin', "fire('click', 'bubble', {button: 2})", "fire('unknown', 'bubble')", 'Wrong plugin native event'],
+  ['plugin', "observe(new window.Event('scroll'), [fire('scroll', 'bubble')]);", '', 'Wrong plugin cases'],
+  ['priority', "'mousemove', 'load', 'input'", "'mousemove', 'click', 'input'", 'Wrong priority cases'],
+  ['hydration-events', "await observe(['click', 'mousemove'])", "await observe(['mouseover', 'mouseout'])", 'Wrong hydration cases'],
+  ['hydration-events', "await observe(['click'], true)", "await observe(['click', 'mousemove'])", 'Wrong hydration cases'],
+])('DOM %s cannot substitute another fixture for %s', (area, before, after, message) => {
+  const run = alterReplay('l3/dom/events/' + area + '-conformance', before, after, '');
+  expect(run.status, run.stderr).toBe(1);
+  expect(run.stderr).toContain(message);
+}, 20000);

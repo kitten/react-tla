@@ -64,6 +64,11 @@ represents direct target delivery, which the fixture sees at the native target.
 
 ## Verification and completion
 
+Check each modeled kind and button against the dispatched native event.
+Require one ordinary click, one right click, focus, scroll, both phases
+of the changed input and the unchanged bubble. The seven deliveries
+must include the simple listener and the input cases' change listener.
+
 Check the delivered input record and the emitted list together. Right-click
 filtering and an unknown event both produce an empty list. The capture and
 bubble wrappers can also agree on the simple event without exercising the

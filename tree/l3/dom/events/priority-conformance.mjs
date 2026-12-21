@@ -39,6 +39,7 @@ if (!source) {
     client = compileHostBundle(filename, text.slice(0, begin) + body.replace(needle, replacement) + text.slice(end));
   } else client = require('react-dom/client');
 
+  const classes = {click: 'sync', input: 'sync', mousemove: 'continuous', load: 'default'};
   const observations = [];
   const root = client.createRoot(document.querySelector('main'));
   function Fixture() {
@@ -97,7 +98,7 @@ NeverAccepted == cursor < 2
     if (!modelTraceAccepted(result)) return false;
     checkTraceCursor(result, {rows: 2, start: 0});
     const [, admitted, flushed] = result.violation.trace;
-    const priority = {click: 'sync', input: 'sync', mousemove: 'continuous', load: 'default'}[kind];
+    const priority = classes[kind];
     const event = parseValue(tla([{kind, ambient: 'none', class: priority}]));
     assert.deepEqual(admitted.state.observations, event, 'Wrong priority admission');
     assert.deepEqual(flushed.state.observations, event, 'Wrong priority admission');
@@ -107,6 +108,7 @@ NeverAccepted == cursor < 2
     return true;
   }
 
+  assert.deepEqual(observations.map(item => item.kind).sort(), Object.keys(classes).sort(), 'Wrong priority cases');
   for (const observation of observations) {
     assert.equal(observation.immediate, observation.kind === 'input');
     assert.ok(await accepts(observation), JSON.stringify(observation));

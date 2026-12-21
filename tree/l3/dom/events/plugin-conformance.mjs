@@ -40,6 +40,8 @@ if (source === undefined) {
     const phases = {capture: 1, bubble: native.bubbles ? 3 : 2};
     assert.ok(events.every(event => Object.values(phases).includes(event.phase)));
     for (const input of inputs) {
+      assert.equal(input.kind, native.type, 'Wrong plugin native event');
+      assert.equal(input.button, native.button ?? 0, 'Wrong plugin native button');
       traces.push({input, output: events.filter(event => event.phase === phases[input.phase]).map(event => event.type)});
     }
   }
@@ -81,6 +83,17 @@ NeverAccepted == ~done
     assert.deepEqual(state.emitted, parseValue(tla(output)), 'Wrong plugin output');
     return true;
   }
+  const cases = traces.map(({input}) => {
+    const {kind, phase, button, changed, simpleListener, changeListener} = input;
+    assert.ok(simpleListener);
+    assert.equal(changeListener, kind === 'input');
+    return [kind, phase, button, changed];
+  });
+  assert.deepEqual(cases, [
+    ['click', 'bubble', 0, false], ['click', 'bubble', 2, false],
+    ['focusin', 'bubble', 0, false], ['scroll', 'bubble', 0, false],
+    ['input', 'capture', 0, true], ['input', 'bubble', 0, true], ['input', 'bubble', 0, false],
+  ], 'Wrong plugin cases');
   for (const trace of traces) {
     assert.ok(await accepts(trace), `Plugin trace rejected ${JSON.stringify(trace)}`);
   }

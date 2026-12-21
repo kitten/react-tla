@@ -114,6 +114,10 @@ reentrant dispatch also remain outside this profile.
 
 ## Verification and completion
 
+Require the full product of five wrapper topologies and three stop
+requests. Each pair must complete its own replay once before reporting
+15 dispatch traces. A duplicate cannot cover a missing pair.
+
 Match the topology and stop request throughout the path. A wrapper with
 one handler can produce the same log for a native and a synthetic stop.
 Check both final stop flags and the wrapper identities in the invocation

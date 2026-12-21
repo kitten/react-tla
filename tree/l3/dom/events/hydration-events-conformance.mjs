@@ -144,6 +144,10 @@ NeverAccepted == ~(cursor = ${operations.length} /\\ log = ${tla(log)})
   const replay = await observe(['mouseover', 'mouseover']);
   const traces = [replay, await observe(['mouseover', 'mouseout']), await observe(['click', 'mousemove']),
     await observe(['click'], true)];
+  assert.deepEqual(traces.map(({kinds, synchronous}) => [synchronous, ...kinds]), [
+    [false, 'mouseover', 'mouseover'], [false, 'mouseover', 'mouseout'],
+    [false, 'click', 'mousemove'], [true, 'click'],
+  ], 'Wrong hydration cases');
   for (const trace of traces) assert.ok(await accepts(trace), JSON.stringify(trace));
   const [first, ...rest] = replay.log;
   assert.equal(first.stage, 'replay');

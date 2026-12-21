@@ -109,6 +109,10 @@ outside this abstraction.
 
 ## Verification and completion
 
+The four priority replays cover exactly one click, one mouse move,
+one image load and one changed input. Equal priority or timing does
+not make two instances of the same kind cover another kind.
+
 The admission record names the requested event and its ambient priority.
 Verify that the flush record uses the observed commit boundary. A sync
 selection alone cannot distinguish the microtask checkpoint from a
