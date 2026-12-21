@@ -75,6 +75,11 @@ and hide, reveal and unmount in persistence even with all explorer alphabets
 empty and `MaxCalls = 0`. The checked caller property covers those fixed
 words.
 
+The 11 mutation calls and 32 persistence calls advance one at a time,
+preserving mode and the zero call counter. The first mutation reset must
+show all three roots in order. The last hidden publication uses the third
+object before the final empty replacement. Both words end with reset.
+
 TLA tree/l3/noop/NoopCaller.tla#CallerIndependent
 
 ### B5: Conformance requires a complete matching execution

@@ -1,4 +1,8 @@
 export default [
+  {name: 'noop-caller-wrong-initial-order', file: 'NoopCaller.tla', property: 'CallerIndependent',
+    find: "PutRoot(\"second\"), PutRoot(\"third\")", replace: "PutRoot(\"third\"), PutRoot(\"second\")"},
+  {name: 'noop-caller-charges-budget', file: 'NoopCaller.tla', property: 'CallerIndependent',
+    find: "UNCHANGED <<mode,calls>>", replace: "UNCHANGED mode /\\ calls' = 1"},
   {
     name: 'retire-original-when-hidden-clone-is-published',
     file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'CallerIndependent',

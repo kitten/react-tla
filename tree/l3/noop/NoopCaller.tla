@@ -32,9 +32,16 @@ CallerSpec == Begin /\ [][Advance]_<<vars,position>>
 
 \* @ref LLP 0071#b4
 CallerIndependent ==
-  IF position < Len(Word)
-  THEN ENABLED Advance
-  ELSE host.published.roots = IF mode = "mutation" THEN <<"first","third">> ELSE <<>>
+  /\ Len(Word) = (IF mode = "mutation" THEN 11 ELSE 32)
+  /\ position \in 0..Len(Word) /\ calls = 0
+  /\ (ENABLED Advance) = (position < Len(Word))
+  /\ ~ENABLED (Advance /\ ~(position' = 1 + position /\ UNCHANGED mode /\
+                             Offer(mode, host, Word[position+1], host')))
+  /\ (mode = "mutation" /\ position = 8 => host.published.roots = <<"first", "second", "third">>)
+  /\ (mode = "persistence" /\ position = 27 => host.published.roots = <<"third">>)
+  /\ (position = Len(Word) =>
+       /\ ~host.open
+       /\ host.published.roots = (IF mode = "mutation" THEN <<"first","third">> ELSE <<>>))
 
 \* @ref LLP 0071#b2 @invariant INV-HOST
 RejectInvalid == IF mode = "mutation" THEN
