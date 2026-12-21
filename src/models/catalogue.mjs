@@ -3,6 +3,7 @@ import { copyFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { tlaTraceValue, withScratch } from '../../kit/host-replay.mjs';
 import { deriveTraceTypes } from '../../harness/trace/trace-types.mjs';
+import { modelVerdict } from '../checker/check-report.mjs';
 import { checkModuleAsync } from '../checker/checker.mjs';
 import { read, readConfig } from '../checker/specs.mjs';
 import { acceptsObservations, model, root } from './assets.mjs';
@@ -120,7 +121,7 @@ export function gradeModel(result, expected) {
   const counts = [...output.matchAll(/([\d,]+) distinct states found, ([\d,]+) states left on queue/g)].at(-1);
   const states = counts ? Number(counts[1].replaceAll(',', '')) : undefined;
   const violation = output.match(/^Error: (?:Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated\b/m)?.[1];
-  const clean = status === 0 && states > 0 && counts[2] === '0' && output.includes('No error has been found');
+  const clean = modelVerdict(result).pass;
   const evidence = states > 0 || /^State 1: /m.test(output) || /is violated by the initial state:\n\/\\ /m.test(output);
   const matched = expected === 'diagnostic' ? status === 75 && output.includes('identifier microtasks is either undefined or not an operator')
     : expected === 'pass' ? clean : evidence && status === (expected === 'Drains' ? 13 : 12) && violation === expected;

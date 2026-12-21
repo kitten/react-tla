@@ -102,6 +102,9 @@ test('catalogue input policy matches observation replay', async () => {
 
 test('requires actual evidence and the specified failing property', () => {
   const qualified = { status: 13, output: 'Error: Action property S!Inner!Drains is violated.\nState 1: <Init>' };
+  const contradictory = 'Error: check interrupted\nModel checking completed. No error has been found.\n' +
+    '1 states generated, 1 distinct states found, 0 states left on queue.';
+  expect(gradeModel({ status: 0, output: contradictory }, 'pass').matched).toBe(false);
   expect(gradeModel(qualified, 'Drains')).toMatchObject({ matched: false, violation: 'S!Inner!Drains' });
   const output = 'No error has been found.\n0 states generated, 0 distinct states found, 0 states left on queue.';
   expect(gradeModel({ status: 0, output }, 'pass').matched).toBe(false);
