@@ -343,10 +343,10 @@ and consumes four bytes, exercising both the prefix and fill checks.
 
 ## Rulings
 
-No change to Earlier assumptions, including explicit configuration, or to the render domain in decoded convergence. The two configs use constants for two versus three items and
+The two object profiles use constants for two versus three items and
 immediate versus independently delayed iterator return readiness. Both
 fully explore their finite states without an explorer budget. The
-separate explicit configuration byte configs change word length, byte values, row
+separate byte profiles change word length, byte values, row
 boundaries and read capacities. The parser induction explains the proposed transfer beyond those instances. The byte configs establish only the recorded profiles.
 Conformance does not reorder rows, fabricate bytes, or measure React
 render/reveal history.
@@ -373,6 +373,11 @@ The model checker runs main and alt and terminal controls in
 close and error retention controls unconditional in alt. They violate
 `EndIsSilent` and `DiscardIsFinal`. Another ends before every needed
 terminal is ready and violates `OnlyLocalTerminal`.
+
+The transport check admits the next occurrence, each outstanding
+readiness certificate and end at exactly the complete input cut. EOF
+can change only the end flag. Removing the terminal occurrence, the
+delayed result certificate or the end action fails the check.
 
 The stream check distinguishes a waiting read from a settled terminal
 read. With a waiting read, an enqueue must deliver the next item and an

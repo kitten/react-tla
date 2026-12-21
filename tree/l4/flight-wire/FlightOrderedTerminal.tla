@@ -185,12 +185,34 @@ IteratorSlots ==
          THEN (ENABLED (Next /\ observed'[i] # "pending")) = CanObserve(i)
          ELSE CanObserve(i) /\ observed[i] = SlotResult(i)
 
+\* The complete word supplies every item and only a successful iterator
+\* result. No other terminal has a return model to initialize.
+Inputs == IF kind = "iterator" /\ ending = "close" THEN 1..(Items + 1) ELSE 1..Items
+
+ReceiptStep ==
+  /\ UNCHANGED <<kind, ending>>
+  /\ received' \in received..(received + 1)
+  /\ ready \subseteq ready'
+  /\ Cardinality(ready' \ ready) <= 1
+  /\ (ended => ended')
+  /\ (ended' # ended => received = Items + 1 /\ ready = Inputs)
+
 \* Safety only: neither this invariant nor EndIsSilent requires eventual end.
 \* @ref LLP 0094#b3
-OnlyLocalTerminal == ended => received = Terminal /\ ready = Needed
+OnlyLocalTerminal ==
+  /\ received \in 0..(Items + 1)
+  /\ ready \subseteq Inputs
+  /\ (kind = "iterator" /\ ending = "close" /\ ~LateResult => Items + 1 \in ready)
+  /\ (ended => received = Items + 1 /\ ready = Inputs)
+  /\ ~ENABLED (Next /\ ~ReceiptStep)
+  /\ (ENABLED (Next /\ received' > received)) = (received <= Items)
+  /\ \A i \in Inputs \ ready: ENABLED (Next /\ i \in ready')
+  /\ (ENABLED (Next /\ ended' # ended)) = (~ended /\ received = Items + 1 /\ ready = Inputs)
 
 \* @ref LLP 0094#b3
-EndIsSilent == [][ended' # ended => UNCHANGED <<published, stopped, delivered, readEnd, observed>>]_vars
+EndIsSilent == [][ended' # ended =>
+  UNCHANGED <<kind, ending, received, ready, published, stopped, demand,
+              delivered, readEnd, cancelled, observed, errorThrough>>]_vars
 
 \* @ref LLP 0094#b4
 DiscardIsFinal == [][(stopped = "error" \/ cancelled) => UNCHANGED delivered]_vars

@@ -1,6 +1,12 @@
 const file = 'FlightOrderedTerminal.tla';
 const alt = 'FlightOrderedTerminal.alt.cfg';
 export default [
+  { name: 'ordered-terminal-drops-terminal', file,
+    find: 'received < Terminal', replace: 'received < Items', property: 'OnlyLocalTerminal' },
+  { name: 'ordered-terminal-omits-result-ready', file, config: alt,
+    find: 'i \\in Needed \\ ready:', replace: 'i \\in (Needed \\ ready) \\ {Terminal}:', property: 'OnlyLocalTerminal' },
+  { name: 'ordered-terminal-omits-end', file,
+    find: "ended' = TRUE", replace: "ended' = FALSE", property: 'OnlyLocalTerminal' },
   { name: 'ordered-terminal-misses-waiting-read', file,
     find: 'IF demand > delivered THEN ending ELSE readEnd',
     replace: 'IF demand > delivered /\\ ending = "close" THEN ending ELSE readEnd', property: 'StreamPrefix' },
