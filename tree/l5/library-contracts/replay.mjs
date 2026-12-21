@@ -89,7 +89,7 @@ function cachedRoute(route, ready) {
 }
 
 async function router() {
-  const twoRoutes = order === 'suspended' || order === 'prefetched';
+  const twoRoutes = ['suspended', 'prefetched', 'return'].includes(order);
   const routes = twoRoutes ? [1, 2] : [1, 2, 3];
   const cache = new Map(routes.map(route => [route, cachedRoute(route, route === 1)]));
   let navigate;
@@ -127,6 +127,7 @@ async function router() {
     ['navigate', 2], ['navigate', 3], ...settlements.map(route => ['settle', route]), ['navigate', 2],
   ];
   if (order === 'prefetched') operations.reverse();
+  if (order === 'return') operations[1] = ['navigate', 1];
   for (const [kind, route] of operations) {
     rows.push({ kind, route });
     if (kind === 'navigate') {

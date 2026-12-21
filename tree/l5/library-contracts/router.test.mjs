@@ -9,9 +9,11 @@ const contracts = fileURLToPath(new URL('../../../public/contracts/', import.met
 const config = readFileSync(new URL('CacheRouter.alt.cfg', import.meta.url), 'utf8');
 
 function project(rows, order) {
-  const expected = order === 'suspended'
-    ? ['frame', 'navigate', 'peek', 'frame', 'drained', 'settle', 'frame', 'drained']
-    : ['frame', 'settle', 'drained', 'navigate', 'peek', 'frame', 'frame', 'drained'];
+  const expected = {
+    suspended: ['frame', 'navigate', 'peek', 'frame', 'drained', 'settle', 'frame', 'drained'],
+    prefetched: ['frame', 'settle', 'drained', 'navigate', 'peek', 'frame', 'frame', 'drained'],
+    return: ['frame', 'navigate', 'peek', 'frame', 'drained', 'navigate', 'peek', 'frame', 'drained'],
+  }[order];
   expect(rows.map(row => row.kind)).toEqual(expected);
   let wanted = 1, cache = [11, 0], screen;
   const trace = [{ state: { left: 5, wanted, cache } }];
@@ -22,31 +24,32 @@ function project(rows, order) {
     }
     if (row.kind === 'frame') screen = row.screen;
     else {
-      expect(row.route).toBe(2);
+      expect(row.route).toBe(order === 'return' && wanted === 2 ? 1 : 2);
       if (row.kind === 'navigate') wanted = row.route;
       else cache = [11, 12];
     }
     trace.push({ state: { left: 5 - trace.length, wanted, cache, screen } });
   }
-  expect(screen).toEqual({ view: 'content', route: 2, value: 12, pending: false });
+  expect(screen).toEqual({ view: 'content', route: wanted, value: wanted + 10, pending: false });
   return trace;
 }
 
 for (const source of ['main', 'release']) for (const mode of ['development', 'production']) {
   for (const host of ['mutation', 'persistence']) {
     test(`two-route cache ${source} ${mode} ${host}`, () => {
-      for (const order of ['suspended', 'prefetched']) {
+      for (const order of ['suspended', 'prefetched', 'return']) {
         const rows = JSON.parse(execFileSync(process.execPath, [replay, mode, host, 'router', order, source]));
         const trace = project(rows, order);
         const pending = trace.findIndex(row => row.state.screen?.pending);
-        expect(pending).toBe(order === 'suspended' ? 3 : 4);
+        expect(pending).toBe(order === 'prefetched' ? 4 : 3);
         const rejects = [{ value: 12 }, { pending: false }, { view: 'fallback' }].map(change => {
           const bad = structuredClone(trace);
           bad[pending].state.screen = { ...bad[pending].state.screen, ...change };
           return bad;
         });
         const stale = structuredClone(trace);
-        stale.at(-1).state.screen = { view: 'content', route: 1, value: 11, pending: false };
+        const obsolete = order === 'return' ? 2 : 1;
+        stale.at(-1).state.screen = { view: 'content', route: obsolete, value: obsolete + 10, pending: false };
         rejects.push(stale);
         checkObservations('l5/library-contracts/CacheRouter', [trace], {
           configure: () => config, libraries: [contracts], rejects,

@@ -22,6 +22,9 @@ content publication keeps the previous route and value. Cache entries
 move once from missing to ready, so a later settlement leaves the displayed
 route's ready entry unchanged.
 
+With budget left, each missing route can settle through `Next`. Only
+that cache entry changes, and settlement clears both publication markers.
+
 TLA tree/l5/library-contracts/CacheRouter.tla#CacheCorrespondence
 
 ### B2: A completed publication is for the latest route
@@ -31,7 +34,9 @@ TLA tree/l5/library-contracts/CacheRouter.tla#CacheCorrespondence
 publication only for `wanted`. `Navigate` changes `wanted` without
 changing the screen. `Settle` writes only the resolved route's entry in
 the cache. Both actions clear the `revealed` marker, so an older page can
-remain visible between publications.
+remain visible between publications. With budget left, every new navigation
+target is available from content. A ready target can publish the matching
+complete frame through `Next` and must set the reveal marker in that step.
 
 TLA tree/l5/library-contracts/CacheRouter.tla#LatestAtReveal
 
@@ -55,7 +60,10 @@ applied. This also admits a pending publication for a ready destination
 that has yet to reveal. Navigation and settlement leave the screen
 unchanged and clear the publication marker. A frame can therefore still
 show pending false just after navigation or pending true after settlement.
-A completed publication clears pending through `Allows`.
+A completed publication clears pending through `Allows`. With budget
+left and an outstanding route, `Next` must also permit the pending frame
+retaining the current content and marking that publication as waiting.
+This availability check applies even when the target is already ready.
 
 TLA tree/l5/library-contracts/CacheRouter.tla#PendingUntilReveal
 
@@ -148,12 +156,12 @@ only after the first content publication.
 
 | Profile | Bounds | Distinct states |
 | --- | --- | ---: |
-| `CacheRouter.cfg` | Routes `{1,2,3}`, up to eight navigation, settlement or publication steps | 465 |
-| `CacheRouter.alt.cfg` | Routes `{1,2}`, up to five navigation, settlement or publication steps | 27 |
+| `CacheRouter.cfg` | Routes `{1,2,3}`, up to eight navigation, settlement or publication steps | 635 |
+| `CacheRouter.alt.cfg` | Routes `{1,2}`, up to five navigation, settlement or publication steps | 51 |
 | `CacheRouterCaller.cfg` | Routes `{1,2}`, zero explorer budget, five caller steps | 6 |
 
 The counts match the [library contract evidence](../conformance/library-contracts-bound-evidence.ndjson)
-on everystate 0.4.7. Deadlock checking is disabled. Both the explorer and
+on everystate 0.4.13. Deadlock checking is disabled. Both the explorer and
 the caller admit stuttering and impose no fairness. The caller checks
 availability and the replay checks observed drains, so neither supplies
 a progress guarantee.
@@ -168,10 +176,18 @@ with value 12. The five model steps are three publications, one
 navigation and one settlement. Peeks and drains must agree with the
 latest frame and consume no model steps.
 
-The alternate reaches 27 distinct states on everystate 0.4.7 and
-Java TLC 2.19. Each schedule rejects swapping in value 12 while
+A third order navigates back to route 1 while route 2 is unresolved.
+The retained page clears its pending indicator on the fifth step.
+At this point `started` is empty. The entire waiting condition must be
+the right-hand side of the marker assignment. An unparenthesized
+`waitingFrame' = ~complete /\ started # {}` instead requires outstanding
+work even for a completed publication. That fault blocks this final frame
+and reduces the alternate to 27 distinct states.
+
+The alternate reaches 51 distinct states on everystate 0.4.13 and
+Java TLC. Each schedule rejects swapping in value 12 while
 route 1 remains visible, clearing pending early, replacing the retained
-page with fallback or completing on the obsolete route. All four
+page with fallback or completing on the wrong route. All four
 invariants have faults checked at this bound.
 
 The source suite `pnpm check libraries` uses the [pinned React build](0485-reading-evidence.guide.md#build-provenance)

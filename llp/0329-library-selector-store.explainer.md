@@ -335,7 +335,9 @@ selector package remains outside this profile under R-152.
 ## R-163
 
 compiler, finite verification. Everystate 0.4.7 exhausted 110 and 24 distinct states for
-the selector store, and 465 and 27 for the cache router. The first
+the selector store, and 465 and 27 for the original cache router.
+After correcting the [waiting marker assignment](0330-library-cache-router.explainer.md#verification-and-completion),
+everystate 0.4.13 reaches 635 and 51 cache router states. The first
 store profile uses four settings values and five actions. The alternate
 uses three values and three actions. The router profiles use three
 routes and eight actions, and two routes and five actions. The
