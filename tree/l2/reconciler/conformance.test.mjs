@@ -32,3 +32,20 @@ test('a blocked drain observes one suspension for the deferred request', async (
   expect(() => project(inputs, events.with(i, { ...events[i], data: 1 }))).toThrow();
   expect(() => project(inputs, events.toSpliced(i, 0, events[i]))).toThrow();
 });
+
+test('lifetime renaming preserves the multiplicity and presence of observed names', async () => {
+  const inputs = cases['uninterrupted-move'];
+  const events = await capture(inputs);
+  const duplicate = structuredClone(events);
+  duplicate.at(-1).data.attached.push(duplicate.at(-1).data.attached[0]);
+  expect(() => project(inputs, duplicate)).toThrow('Duplicate attached lifetime');
+  const missing = structuredClone(events);
+  for (const entry of missing) {
+    if (entry.op === 'publish' || entry.op === 'end') {
+      entry.data.attached = entry.data.attached.map(id => id === 1 ? null : id);
+      for (const child of entry.data.frame.children) if (child[1] === 1) child[1] = null;
+    }
+    if (entry.op === 'attach' && entry.data === 1) entry.data = null;
+  }
+  expect(() => project(inputs, missing)).toThrow('Invalid child lifetime');
+});

@@ -233,7 +233,10 @@ TLA tree/l2/reconciler/Reconciler.tla#LiveRefs
 
 Replay host publications, ref identity and actual callback logs on the
 same model actions. Allocation names are renamed only on first observation,
-never on reordering. Check the uninterrupted and resumed move against one
+never on reordering. Each observed child pairs its description with an
+opaque lifetime name (a safe integer or nonempty string). Each attached
+name occurs only once before conversion to a set.
+Check the uninterrupted and resumed move against one
 another. Exercise a deferred render preempted by a sync update and a
 notifying store write, replacement at the same key, and late receipt
 acknowledgement without extra effects. Exercise a blocked transition and

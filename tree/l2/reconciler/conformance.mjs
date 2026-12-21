@@ -56,10 +56,13 @@ export function project(inputs, trace) {
   const add = (op, fields) => steps.push({ op, ...fields });
   const names = new Map();
   let id = 0, paused = false, waiting = false, last;
-  const refset = values => new Set(values.map(value => {
-    assert.ok(names.has(value), 'Ref has no published component lifetime');
-    return names.get(value);
-  }));
+  const refset = values => {
+    assert.equal(values.length, new Set(values).size, 'Duplicate attached lifetime');
+    return new Set(values.map(value => {
+      assert.ok(names.has(value), 'Ref has no published component lifetime');
+      return names.get(value);
+    }));
+  };
   const normalize = raw => {
     assert.deepEqual(raw.applied, [...new Set(raw.applied)].sort((a, b) => a - b));
     return { ...raw, id, applied: new Set(raw.applied),
@@ -121,7 +124,10 @@ export function project(inputs, trace) {
       }
       id++;
       const before = last?.children.map(([, life]) => life) ?? [];
-      pub.data.frame.children.forEach(([, life], i) => {
+      pub.data.frame.children.forEach((child, i) => {
+        assert.ok(Array.isArray(child) && child.length === 2, 'Expected a child description and lifetime');
+        const life = child[1];
+        assert.ok(Number.isSafeInteger(life) || (typeof life === 'string' && life.length > 0), 'Invalid child lifetime');
         if (!names.has(life)) names.set(life, [id, i + 1]);
       });
       const after = pub.data.frame.children.map(([, life]) => life);
