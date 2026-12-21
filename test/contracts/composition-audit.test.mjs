@@ -155,11 +155,24 @@ test('checks the caller frame and guard, including aliases, and propagates only 
     }
     const fault = exercise(join(dir,'fault'),p,gate.replace('TRUE /\\ ready','TRUE /\\ TRUE')).run();
     const witness = exercise(join(dir,'witness'),p,gate,p.config.replace('Safe','NeverRevealed')).run();
-    const grade = consumerVerdict({modelFiles:[good.file],pristine:good.run(), pristineConfig:p.config,
+    const pristine = good.run();
+    const verdict = modelFiles => consumerVerdict({modelFiles, pristine, pristineConfig:p.config,
       properties:['Safe'], faults:{Safe:fault}, witnesses:[{name:'NeverRevealed',run:witness}]});
+    const grade = verdict([good.file]);
     expect(grade.pass,grade.expected).toBe(true);
     expect(grade.claim.notices).toEqual([]);
     expect(grade.claim.joint).toBeUndefined();
+    const copy = exercise(dir,p);
+    expect(verdict([copy.file]).pass).toBe(true);
+    expect(verdict(join(dir,'good')).pass).toBe(true);
+    const unrelated = exercise(dir,jointProfile('QueueSearch'));
+    writeFileSync(good.file, helper);
+    for (const files of [[unrelated.file], [good.file], join(dir,'good')]) {
+      const wrong = verdict(files);
+      expect(wrong.pass).toBe(false);
+      expect(wrong.expected).toContain('checked pristine caller');
+      expect(wrong.claim.joint).toBeUndefined();
+    }
   });
 });
 

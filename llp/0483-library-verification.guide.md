@@ -633,7 +633,14 @@ remain open.
    Pass the pristine consumer modules as `modelFiles` (directory or array
    of paths, excluding staged contract and environment copies) to
    `consumerVerdict`. It runs [`auditPublicBoundary`](../src/contracts/public-contracts.mjs)
-   and fails for every remaining `requiredPremises` entry. Supply
+   and fails for every remaining `requiredPremises` entry. For an original
+   recorded run the audit must include the checked entry module. Each
+   checked caller or helper supplied for that audit must still contain
+   its checked bytes, including when passed by directory. An identical
+   copy in another directory is fine. For copied or external diagnostics
+   verify this correspondence yourself. This boundary requirement applies
+   even without replay or alternates. The separate [replay mapping
+   warnings](0450-evidence.guide.md#b1) remain advisory. Supply
    `declaredPremises` as an array or Set of IDs, or a plain object mapping IDs to
    `true` or non-empty justifications. For `callerChosenClassSets` or
    `callerChosenReservation`, describe the choices included in the claim

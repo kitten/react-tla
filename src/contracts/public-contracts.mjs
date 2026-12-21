@@ -501,12 +501,14 @@ function scanPublicBoundary(target) {
     }
     local.set(name, file);
   }
+  const sources = new Map();
   const localSources = new Map();
   const localImports = new Map();
   for (const file of files) {
     const name = basename(file, '.tla');
-    const definitions = moduleCode(read(file));
-    localSources.set(name, definitions);
+    const source = read(file);
+    sources.set(basename(file), source);
+    localSources.set(name, moduleCode(source));
   }
   for (const [name, definitions] of localSources) {
     const exported = new Set(moduleImports(definitions.replace(/\bLOCAL\s+INSTANCE\s+\w+/g, ' ')));
@@ -649,7 +651,7 @@ function scanPublicBoundary(target) {
       .filter(name => Object.hasOwn(contracts, name))
       .sort(),
   };
-  return { boundary, files, localSources, referencingLocalModules };
+  return { boundary, files, sources, localSources, referencingLocalModules };
 }
 
 const updateQueueTargets = new Set([
@@ -659,7 +661,12 @@ const updateQueueTargets = new Set([
 ]);
 
 export function auditPublicBoundary(target = library, options = {}) {
-  const { boundary, files, localSources, referencingLocalModules } = scanPublicBoundary(target);
+  return auditConsumerBoundary(target, options).audit;
+}
+
+// Retain the exact caller text read by the audit for the in-process grader.
+export function auditConsumerBoundary(target, options) {
+  const { boundary, files, sources, localSources, referencingLocalModules } = scanPublicBoundary(target);
   const declared = normalizeDeclaredPremises(options?.declaredPremises);
   const requiredPremises = [];
   const missingWindowModules = new Set();
@@ -837,7 +844,7 @@ export function auditPublicBoundary(target = library, options = {}) {
   const groups = interfaces.filter(name => Object.hasOwn(jointGroups, name));
   let joint;
   if (files.length === 1 && interfaces.length === 1 && groups.length === 1) {
-    const binding = jointBinding(basename(files[0], '.tla'), read(files[0]));
+    const binding = jointBinding(basename(files[0], '.tla'), sources.get(basename(files[0])));
     if (binding?.group === groups[0] && binding.premises.every(id => declared.has(id))) {
       const { group, bound, premises } = binding;
       const expected = jointProfile(group, jointProfile(group).bound !== bound);
@@ -874,7 +881,7 @@ export function auditPublicBoundary(target = library, options = {}) {
       });
   }
 
-  return {
+  const audit = {
     ...(joint ? { joint } : {}),
     modules: boundary.modules,
     assumptions: boundary.assumptions,
@@ -882,4 +889,5 @@ export function auditPublicBoundary(target = library, options = {}) {
     declaredPremises: [...declared].sort(),
     notices,
   };
+  return { audit, sources };
 }

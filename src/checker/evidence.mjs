@@ -117,6 +117,19 @@ export function checkedSelection(run) {
   return files && new Map(Object.entries(files.properties));
 }
 
+// @ref LLP 0483#check-your-own-library-model
+// The audit may include other callers in the same directory. Match the
+// entry and each local source it actually loaded, including helper files.
+export function auditedCaller(run, sources) {
+  const checked = runs.get(run);
+  if (!checked) return true;
+  if (!sources.has(checked.model + '.tla')) return false;
+  for (const [name, text] of sources) {
+    if (Object.hasOwn(checked.sources, name) && checked.sources[name] !== hash(text)) return false;
+  }
+  return true;
+}
+
 // A library or word replay knows exactly which wrapper and config it
 // staged. An original checker invocation must have run those bytes.
 export function checkedReplayStage(run, model, source, config) {
