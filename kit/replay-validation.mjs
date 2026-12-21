@@ -105,6 +105,9 @@ export function searchCountsAgree(output, generated, distinct) {
   let previousGenerated = 0;
   let previousDistinct = 0;
   let started = false;
+  let initial;
+  const depth = /^The depth of the complete state graph search is (\d+)\.$/m.exec(output);
+  const level = depth && Number(depth[1]);
   for (const [line] of output.matchAll(reports)) {
     const init = line.startsWith('Finished');
     if (init && started) return false;
@@ -117,6 +120,16 @@ export function searchCountsAgree(output, generated, distinct) {
     if (counts[3] !== undefined && (!canonicalCount.test(counts[3]) || Number(counts[3].replaceAll(',', '')) > unique)) return false;
     if (seen < previousGenerated || unique < previousDistinct || unique > seen ||
         seen > generated || unique > distinct) return false;
+    // A path starts at one initial state. Each later level needs a
+    // different state outside the entire initial set, even with many roots.
+    if (init) {
+      initial = unique;
+      if (!initial || (depth && (level - 1 > distinct - initial ||
+          (level === 1 && distinct > initial)))) return false;
+    } else {
+      const progress = Number(/^Progress\((\d+)\)/.exec(line)[1]);
+      if (progress < 1 || progress > (level ?? distinct) || progress - 1 > unique - (initial ?? 1)) return false;
+    }
     previousGenerated = seen;
     previousDistinct = unique;
     started = true;

@@ -47,7 +47,7 @@ describe('verdicts', () => {
     const output = [
       'Finished computing initial states: 6 states generated, with 3 of them distinct at time.',
       'Progress(1): 7 states generated (7 s/min), 3 distinct states found (3 ds/min), 2 states left on queue.',
-      'Progress(2): 8 states generated, 3 distinct states found, 1 states left on queue.',
+      'Progress(1): 8 states generated, 3 distinct states found, 1 states left on queue.',
       'Model checking completed. No error has been found.',
       '9 states generated, 3 distinct states found, 0 states left on queue.',
     ].join('\n');
@@ -59,6 +59,27 @@ describe('verdicts', () => {
       output.replace('8 states', '6 states'),
       output.replace('2 states left', '4 states left'),
     ]) expect(modelVerdict({status: 0, output: bad}).pass).toBe(false);
+  });
+
+  test('search depth requires new states outside the initial set', () => {
+    const output = [
+      'Finished computing initial states: 48 distinct states generated at time.',
+      'Progress(23): 1,036 states generated, 1,036 distinct states found, 0 states left on queue.',
+      'Model checking completed. No error has been found.',
+      '1036 states generated, 1036 distinct states found, 0 states left on queue.',
+      'The depth of the complete state graph search is 23.',
+    ].join('\n');
+    const passes = text => modelVerdict({ status: 0, output: text }).pass;
+    expect(passes(output)).toBe(true);
+    expect(passes(output.replace('48 distinct', '1014 distinct'))).toBe(true);
+    for (const bad of [
+      output.replace('48 distinct', '1015 distinct'),
+      output.replace('48 distinct', '1036 distinct'),
+      output.replace('search is 23.', 'search is 1036.'),
+      output.replace('Progress(23)', 'Progress(24)'),
+      output.replace('Progress(23)', 'Progress(0)'),
+      output.replace('Progress(23)', 'Progress(1)').replace('search is 23.', 'search is 1.'),
+    ]) expect(passes(bad)).toBe(false);
   });
 
   test('a mutant passes only on a nonzero exit naming its property', () => {
