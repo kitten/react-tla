@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { existsSync } from 'node:fs';
 import { basename, delimiter, join } from 'node:path';
 import {checkedFiles, rememberRun} from './evidence.mjs';
@@ -64,19 +65,30 @@ function interrupted(signal, output) {
   return new Error(`Checker terminated by ${signal}\n${output}`);
 }
 
+function inputGuard(tla, config, cwd, libraries) {
+  const snapshot = () => checkedFiles(tla, config, cwd, libraries, moduleImports);
+  const files = snapshot();
+  return result => {
+    if (!isDeepStrictEqual(files, snapshot())) {
+      throw new Error(`Checker inputs changed during execution of ${tla} with ${config}\n${result.output}`);
+    }
+    return rememberRun(result, files);
+  };
+}
+
 export function checkModule(tla, config, cwd, workers = 1, libraries = []) {
   const { executable, args } = checkerCommand(tla, config, workers, libraries);
-  const files = checkedFiles(tla, config, cwd, libraries, moduleImports);
+  const record = inputGuard(tla, config, cwd, libraries);
   const result = spawnSync(executable, args, { cwd, encoding: 'utf8' });
   if (result.error) throw result.error;
   const output = result.stdout + result.stderr;
   if (result.signal) throw interrupted(result.signal, output);
-  return rememberRun({ status: result.status, output }, files);
+  return record({ status: result.status, output });
 }
 
 export function checkModuleAsync(tla, config, cwd, workers = 1, libraries = []) {
   const { executable, args } = checkerCommand(tla, config, workers, libraries);
-  const files = checkedFiles(tla, config, cwd, libraries, moduleImports);
+  const record = inputGuard(tla, config, cwd, libraries);
   return new Promise((resolve, reject) => {
     const child = spawn(executable, args, { cwd });
     let output = '';
@@ -87,7 +99,7 @@ export function checkModuleAsync(tla, config, cwd, workers = 1, libraries = []) 
     child.on('error', reject);
     child.on('close', (status, signal) => {
       if (signal) reject(interrupted(signal, output));
-      else resolve(rememberRun({ status, output }, files));
+      else resolve({ status, output });
     });
-  });
+  }).then(record);
 }

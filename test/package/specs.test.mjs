@@ -354,6 +354,19 @@ test('reports checker success and an undefined invariant separately', async () =
   expect(bad.output).toMatch(/invariant Absent[\s\S]*not defined/);
 });
 
+test('a result cannot retain attribution to files changed during a check', async () => {
+  vi.stubEnv('TLA_CHECKER', undefined);
+  const file = module('M.tla', "VARIABLE x\nInit == x = TRUE\nNext == x' = ~x\nSafe == x\nOther == TRUE");
+  const cfg = join(root, 'M.cfg');
+  writeFileSync(cfg, 'INIT Init NEXT Next INVARIANT Safe');
+  const run = checkModuleAsync(file, cfg, root);
+  writeFileSync(cfg, 'INIT Init NEXT Next INVARIANT Other');
+  await expect(run).rejects.toThrow(/Checker inputs changed/);
+
+  override("import { writeFileSync } from 'node:fs'; writeFileSync(process.argv.at(-1), 'changed')");
+  expect(() => checkModule(file, cfg, root)).toThrow(/Checker inputs changed/);
+});
+
 function override(source) {
   const file = join(root, 'checker probe.mjs');
   writeFileSync(file, "import { writeSync } from 'node:fs';\n" + source);

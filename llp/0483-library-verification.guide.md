@@ -65,7 +65,10 @@ and supplies `-DTLA-Library` when there are libraries. Use only an everystate ex
 both streams in arrival order. Check the status and the named diagnostic
 for a counterexample. An undefined invariant is a configuration error.
 Handle launch errors and signal termination as execution errors, even
-if the captured output contains a violation.
+if the captured output contains a violation. Stage immutable inputs for
+each run. Both drivers compare the recorded module, dependency and
+configuration digests before launch and after exit and reject changes.
+These two snapshots cannot detect edits reverted before exit.
 
 ## Installed dependencies
 
