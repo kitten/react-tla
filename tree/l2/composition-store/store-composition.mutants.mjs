@@ -4,6 +4,12 @@ const fault = (model, name, property, find, replace, alternate = false) => ({
 });
 
 export default [
+  fault('StoreCut', 'cut-rewrite-earlier-read', 'SampledAndReviewed',
+    'Work!Save(Getter(Len(samples) + 1), TRUE)',
+    "samples' = Append([i \\in DOMAIN samples |-> [samples[i] EXCEPT !.value = Token]], " +
+    "[value |-> Token, registered |-> TRUE]) /\\ UNCHANGED version"),
+  fault('StoreCut', 'cut-review-first-slot-only', 'SampledAndReviewed',
+    'j \\in DOMAIN samples : samples[j].registered', 'j \\in {1} : samples[j].registered'),
   fault('StoreReplay', 'replay-retag-store-as-effect', 'RefreshHandoff',
     'K!Window("store", IF requested', 'K!Window("effect", IF requested'),
   fault('StoreReplay', 'replay-overwrite-at-second-setup', 'ReplayObservations',

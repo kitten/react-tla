@@ -152,7 +152,11 @@ For NO and NR, StoreCut reads slot 1, then slot 2, with a yield
 permitted between them. Each successful sample is registered. Review
 compares the returned tokens to actual getter results. The observation
 is a set of comparisons, so duplicate rows can collapse there. The
-ordered sample inventory still contains both occurrences.
+ordered sample inventory still contains both occurrences. Appending the
+second sample preserves the first even if the source changed between
+reads. Check the review against both recorded positions independently
+of the driver's comparison set. Keep the samples and review through
+layout and clear them at passive service.
 
 A failed review takes the blocking path. An accepted review allows a
 later write up to the final gate. At that gate a comparison to the
@@ -465,7 +469,7 @@ publication. R-397 continues to rule on acceptance by literal R.
 
 The focused test ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/composition-store.test.mjs`) checks both
 configurations of each model, including the existing hydration witness.
-It checks 33 negative controls. Suppressing submission service or the
+It checks 35 negative controls. Suppressing submission service or the
 mount publication fails at the initial state. The two wrong-width root
 offers and both stale pairs still satisfy O. For the replay pair the test
 isolates the direct O rule and separately confirms that the stronger

@@ -109,13 +109,19 @@ CutTurn ==
 \* @ref LLP 0463#b3
 SampledAndReviewed == [][
   /\ (Write \/ Paint \/ CutTurn)
-  /\ (Len(samples') = Len(samples) + 1 =>
-      /\ samples'[Len(samples')].registered
-      /\ N!Reads(Token, samples'[Len(samples')].value))
-  /\ (step = "review" /\ step' = "seal" =>
-      /\ DOMAIN samples = 1..2
-      /\ review'.kind = "review" /\ review'.samples = ReviewSet
-      /\ N!GoodReview(review'))
+  /\ IF step = "read" /\ Len(samples') = Len(samples) + 1
+     THEN LET row == samples'[Len(samples')] IN
+          /\ samples' = Append(samples, row)
+          /\ row.registered /\ N!Reads(Token, row.value)
+     ELSE IF step = "passive" /\ step' # step THEN samples' = <<>>
+          ELSE UNCHANGED samples
+  /\ IF step = "review" /\ step' = "seal"
+     THEN /\ DOMAIN samples = 1..2
+          /\ review'.kind = "review"
+          /\ review'.samples = {[before |-> samples[i].value, current |-> Token] : i \in 1..2}
+          /\ N!GoodReview(review')
+     ELSE IF step = "passive" /\ step' # step THEN review' = N!Idle
+          ELSE UNCHANGED review
 ]_vars
 
 \* @ref LLP 0463#b3 @invariant INV-CUT
