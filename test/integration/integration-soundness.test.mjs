@@ -512,3 +512,34 @@ test('equal enumerations do not pair their members by position', async () => {
     claims: [{ assumedBy: [] }],
   });
 });
+
+test.each([
+  String.raw`(A_Sync \in A_pending) = (A_Sync \in B_pending)`,
+  String.raw`A_pending \subseteq B_pending`,
+  String.raw`LET Has(s) == A_Sync \in s IN Has(A_pending) = Has(B_pending)`,
+  String.raw`LET Pick(s) == <<s>>[1] IN (A_Sync \in Pick(A_pending)) = (A_Sync \in Pick(B_pending))`,
+])('equal arguments assume the corresponding claim %s', async claim => {
+  const x = paired();
+  x.steps.Pair.where = "A_pending' = B_pending'";
+  x.invariants.Agree = claim;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  delete x.steps.Pair.where;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Agree' },
+  });
+});
+
+test.each([
+  String.raw`(A_Sync \in A_pending') = (A_Sync \in B_pending')`,
+  String.raw`A_pending' \subseteq B_pending'`,
+])('a weaker premise does not assume argument equality (%s)', async where => {
+  const x = paired();
+  x.steps.Pair.where = where;
+  x.steps.Pair.advance = { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' };
+  expect(await checkIntegration(x)).toMatchObject({ pass: true, claims: [{ assumedBy: [] }] });
+});

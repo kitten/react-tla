@@ -46,6 +46,13 @@ function overlap(premises, assertion) {
   const constructors = [];
   const sets = [];
   const projections = [];
+  // Equal inputs imply equal results. The converse does not hold for
+  // membership, arithmetic or an arbitrary caller-supplied operator.
+  function application(kind, name, args) {
+    const value = term(kind, name, args);
+    constructors.push({ value, kind: [kind, name], parts: [...args.entries()] });
+    return value;
+  }
   // Equal children also imply equal explicit constructors. Keep their
   // declared fields separate from projections added later by unification.
   // Iteration handles nested aliases, including cyclic state updates.
@@ -100,6 +107,7 @@ function overlap(premises, assertion) {
   }
   const matches = [];
   const equalities = [];
+  const subsets = [];
   function visit(node, env = new Map()) {
     if (!node || typeof node !== 'object') return fresh();
     if (node.kind === 'Prime') return visit(node.expression, env);
@@ -120,7 +128,8 @@ function overlap(premises, assertion) {
       if (node.kind === 'Identifier') return term(node.kind, name);
       const args = node.args.map(x => visit(x, env));
       if (node.operator === '=') equalities.push(args);
-      return term(node.kind, name, args);
+      if (node.operator === '\\subseteq') subsets.push(args);
+      return application(node.kind, name, args);
     }
     if (node.kind === 'Number' || node.kind === 'String') {
       const literal = term(node.kind, node.value);
@@ -140,7 +149,7 @@ function overlap(premises, assertion) {
       // collapse two unrelated projections onto the same field.
       const index = visit(node.args[0], env);
       if (index.key !== undefined) return project(object, index.key);
-      const value = fresh();
+      const value = application(node.kind, null, [object, index]);
       projections.push({ value, object, index });
       return value;
     }
@@ -161,7 +170,9 @@ function overlap(premises, assertion) {
   }
   visit(assertion);
   closeEqualities();
-  const claims = equalities.splice(0);
+  // Equality suffices for a subset claim, but a subset premise must
+  // never merge its operands.
+  const claims = [...equalities.splice(0), ...subsets];
   for (const { node, path } of premises) {
     visit(node);
     const before = claims.map(([a, b]) => root(a) === root(b));
