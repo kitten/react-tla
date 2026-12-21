@@ -130,6 +130,15 @@ Render attempts and dropped words leave the host result framed. The finite
 caller resolves one operation, with no second publish and no interleaved
 writer of the accepted cut.
 
+`OnlyCompletedTicket` requires each eligible walk action to share a
+successor with `Next`, including each start or replacement class,
+yield flag change, pause, resume, visit, unwind, completion and ticket
+decision. A decision ends the caller. The original host state and props
+remain fixed until that decision. `JournalKeepsVisits` requires a
+decision to follow a finished walk and preserves the admitted inputs.
+This checks availability without forcing a decision under arbitrary
+scheduler flag changes or repeated pauses.
+
 TLA tree/l2/composition-attempt/CompositionAttempt.tla#OnlyCompletedTicket
 
 TLA tree/l2/composition-attempt/CompositionAttempt.tla#ResumeKeepsVisits
@@ -376,7 +385,7 @@ pnpm test test/contracts/composition-attempt.test.mjs
 | [CompositionReplay.cfg](../tree/l2/composition-attempt/CompositionReplay.cfg) | Store reader and no-write controls; development and production where no gap write occurs. | 59 / 59 |
 | [CompositionReplay.alt.cfg](../tree/l2/composition-attempt/CompositionReplay.alt.cfg) | Also a missed passive subscriber, with written token two instead of one. | 79 / 79 |
 
-Everystate 0.4.7 rejected all twenty-three controls through the named checks.
+Everystate 0.4.7 rejected all twenty-nine controls through the named checks.
 
 - The [attempt controls](../tree/l2/composition-attempt/composition-attempt.mutants.mjs)
   insert a false host body, visit a host descendant after a memo skip, omit
@@ -394,6 +403,8 @@ Everystate 0.4.7 rejected all twenty-three controls through the named checks.
   start still append the new attempt. The unwind preserves the attempt
   count. The controls expose changes to the earlier words independently
   of the journal length.
+- Further controls overwrite the host state on unwind, remove the
+  decision, unwind, replacement or resume, or drop deferred starts.
 - The [replay controls](../tree/l2/composition-attempt/composition-replay.mutants.mjs)
   omit the ordinary layout setup or add a legal `passive-clean` entry
   before the ordinary mount passive setup. `OrdinaryCallbacks` rejects

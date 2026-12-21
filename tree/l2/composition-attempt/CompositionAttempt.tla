@@ -147,8 +147,29 @@ ReducerVisit ==
        LET body == result.consumed.word
        IN U!Dispatch(Site, 0, Actions, result.state, Len(body), result.frames)
 
+AttemptChoices ==
+  IF settled THEN ~ENABLED <<Next>>_vars
+  ELSE /\ (phase # "paused" =>
+             ENABLED (P!SetYield(~yieldFlag) /\ Next /\ yieldFlag' # yieldFlag))
+       /\ (phase \in {"idle", "unwound"} =>
+             /\ attempt < MaxAttempts
+             /\ \A class \in P!Classes :
+                  ENABLED (Start(class) /\ Next /\ attempt' = attempt + 1 /\ renderClass' = class))
+       /\ (phase = "open" =>
+             IF begun = span THEN ENABLED (Finish /\ Next /\ recorded' = attempt)
+             ELSE /\ ENABLED (Visit /\ Next /\ begun' = begun + 1)
+                  /\ (renderClass \in DeferredClasses /\ yieldFlag =>
+                        ENABLED (P!Yield /\ Next /\ phase' = "paused")))
+       /\ (phase = "paused" => ENABLED (P!Resume /\ Next /\ phase' = "open"))
+       /\ (phase \in {"open", "paused"} /\ begun < span /\ attempt < MaxAttempts =>
+             /\ (begun > 0 => ENABLED (Drop /\ Next /\ phase' = "unwound"))
+             /\ \A class \in P!Classes \ {renderClass} :
+                  ENABLED (Replace(class) /\ Next /\ attempt' = attempt + 1 /\ renderClass' = class))
+       /\ (phase = "finished" => ENABLED (Decide /\ Next /\ settled'))
+
 \* @ref LLP 0474#b5
 OnlyCompletedTicket ==
+  /\ AttemptChoices /\ attempt <= MaxAttempts
   /\ Len(visits) = attempt
   /\ \A id \in DOMAIN visits : \A unit \in DOMAIN visits[id] :
        LET word == visits[id][unit]
@@ -156,13 +177,14 @@ OnlyCompletedTicket ==
   /\ IF phase = "unwound" THEN discarded = 1..attempt
      ELSE discarded = 1..(attempt - 1)
   /\ IF settled
-     THEN /\ result.ticket = attempt /\ result.ticket = recorded
+     THEN /\ phase = "finished" /\ result.ticket = attempt /\ result.ticket = recorded
           /\ result.ticket \notin discarded /\ done = span
           /\ Len(visits[attempt]) = span
           /\ result.consumed.origin = recorded
           /\ result.consumed.word = visits[recorded][1]
           /\ result.frames = (IF input \in {"skip", "eventSame", "eventRestore"} THEN 0 ELSE 1)
-     ELSE result.ticket = 0 /\ result.consumed = [origin |-> 0, word |-> <<>>] /\ result.frames = 0
+     ELSE /\ result.state = 0 /\ result.props = Previous
+          /\ result.ticket = 0 /\ result.consumed = [origin |-> 0, word |-> <<>>] /\ result.frames = 0
 
 \* @ref LLP 0474#b5
 ResumeKeepsVisits ==
@@ -171,7 +193,9 @@ ResumeKeepsVisits ==
 
 \* @ref LLP 0474#b5
 JournalKeepsVisits ==
-  [][ /\ Len(visits') >= Len(visits)
+  [][ /\ UNCHANGED <<input, dev>>
+      /\ (settled' => ~settled /\ phase = "finished" /\ UNCHANGED <<walk, visits, discarded>>)
+      /\ Len(visits') >= Len(visits)
       /\ \A id \in DOMAIN visits :
            IF id = attempt /\ attempt' = attempt /\ begun' = begun + 1
            THEN /\ Len(visits'[id]) = Len(visits[id]) + 1
