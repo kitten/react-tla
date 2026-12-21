@@ -364,9 +364,8 @@ pnpm flight stream-successor -- "$stream_report_dir"
 
 The historical Flight run used `f732f2ad70f3`. For the current
 `pin` replay the harness verifies both build stamps against `react.sha`
-and reports that revision in its capture. The `bd1b10d8245d` run and
-the workspace's 19.3.1 release replay both reproduced the B8 observations
-in development and production.
+and reports that revision in its capture. Compare the B8 observations
+with release 19.3.1 in both development and production.
 
 ```sh
 for target in pin release; do

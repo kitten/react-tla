@@ -1045,9 +1045,7 @@ The stage retains a failure marker across later successful calls.
 Otherwise a broken solver can leave an unedited obligation unproved
 and give a negative control false credit. A wall-clock timeout disqualifies the stage.
 Each external query and its diagnostic repeat have a 30-second
-wall-clock ceiling. A four-second ceiling interrupted the diagnostic
-repeat for the unmodified no-writer blocks proof during concurrent
-checks. The Z3 work limit remains 1,000,000 units on both original
+wall-clock ceiling. The separate Z3 work limit is 1,000,000 units on both original
 and edited inputs. An `unknown` still permits fallback.
 Repeat that query with Z3 statistics. The repeat must return
 `unknown` with one of the observed reasons `canceled`, `push canceled`
@@ -1095,7 +1093,7 @@ use `-workers 1 -dump dot` on `FlightSurplusScalarRecordReturn` with
 `manual-configs/FlightSurplusScalarRecordReturn.cfg`. For
 `FlightSurplusRecordReturn` use the same constants and
 `SurplusRefines`, change `ScalarSpec` to `CSpec` and replace the
-`ScalarTerminal` invariant with `WriterObjectMade`. Both runs passed.
+`ScalarTerminal` invariant with `WriterObjectMade`. Require both checks to pass.
 Drop only `cl`, `cw`, `cr`, `alloc`, `chk`, `cbad`, `wst` and `tobj`
 from each state label, compare records by field and sets by membership,
 and retain sequence order. In each graph, every projected label still
@@ -1283,10 +1281,8 @@ pnpm --offline check:proofs --jobs 6 --only FlightItemLayoutProof \
     were caught.
 18. **No-writer client transfer.** The historical tla-ts 0.0.20 audit discharged 166 obligations and caught all six controls in about 102
     seconds. The unchanged everystate 0.4.7 profiles passed with 27,806
-    and 70,078 distinct states. A separate replay at `1c5e5190`
-    with everystate 0.4.7 reproduced both counts and caught all ten
-    registered model controls. To select those two profiles and their
-    controls run `node scripts/check.mjs --only FlightSurplusYield --only FlightSurplusYield.alt --jobs 3 --workers 1 --timings`
+    and 70,078 distinct states. To check both profiles
+    and their ten registered controls at `1c5e5190`, run `node scripts/check.mjs --only FlightSurplusYield --only FlightSurplusYield.alt --jobs 3 --workers 1 --timings`
     with the scripts, tree and pinned dependencies from that revision.
 19. **Positive-width record prefix.** The archived `FlightSurplusRecordJoinProof` run targeted the live submitted `CRows(RIds(wire \o sub))` and
     dispatched `CRows(dec)` under the ref-writer layout assumptions

@@ -359,8 +359,8 @@ pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 
 
 The recorded build used `d5a96215^` with React `f732f2ad70f3`.
 The current mixed-abort harness checks the React and Flight build
-stamps against `react.sha`. The attached three-sibling case passed on
-`bd1b10d8245d` and 19.3.1 in both modes. To repeat that check run
+stamps against `react.sha`. Check the attached three-sibling case on
+the pin and release 19.3.1 in both modes with
 
 ```sh
 for target in pin release; do

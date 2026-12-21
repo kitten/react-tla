@@ -860,8 +860,7 @@ abstract core, not the B5 adapter premise or B6's prose extension.
 
 Run the public abort fixture for the Node webpack pin and 19.3.1 release in
 development and production. The current harness verifies the React and
-Flight build stamps against `react.sha`. The three requests passed on
-`bd1b10d8245d` and 19.3.1 in both modes. The earlier source evidence
+Flight build stamps against `react.sha`. The earlier source evidence
 remains tied to its recorded revision.
 
 ```sh
@@ -911,7 +910,10 @@ no qualified pass.
 
 ## Lifecycle controls
 
-`pnpm --config.verify-deps-before-run=false --offline check --only FlightLifecycle --only FlightLifecycle.alt --jobs 8 --workers 1 --timings` passed both baselines and reported the expected violation for the seven controls below with everystate 0.4.7. The main config explored 7,824 distinct states and the alternate explored 26,220.
+Check both profiles with `pnpm check --only FlightLifecycle --only FlightLifecycle.alt`.
+Each baseline must pass and each control below must violate its named property.
+The reference bounds with everystate 0.4.7 are 7,824 distinct states for
+the main config and 26,220 for the alternate.
 
 | Property | Registry mutant | Config |
 | --- | --- | --- |

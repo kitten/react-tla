@@ -21,6 +21,12 @@ section that explains an implementation decision.
 Explain rules, justifications and exceptions in LLPs or TLA, or cite React
 docs, tests or source comments. Keep other Markdown and code comments terse.
 
+Before adding verification material, identify the rule or ruling it supports.
+Keep reproducible inputs, bounds, counterexamples and evidence that changes
+the conclusion. A build revision can be part of that evidence. Leave local
+pass announcements, machine timings, retry histories and temporary file
+paths in the task report. Apply the same check when reviewing an LLP diff.
+
 ## Behaviour explainers
 
 Use Intent and status, Behaviour, Sources, Invariants, Model, Rulings, and
