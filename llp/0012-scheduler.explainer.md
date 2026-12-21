@@ -100,11 +100,12 @@ TLA tree/l0/scheduler/Scheduler.tla#FlushOnlyBetweenCallbacks
 ### B7: Accept the recorded package traces
 
 Each fixture is a sequence the package model can follow. The ids started
-along that sequence are a prefix of the fixture's expected log. Advancing
-to the next fixture requires an exact log for the current fixture. At the
-end of the final fixture the model permits stuttering with a proper prefix,
-so use the published mock replay to check the exact final log. A disabled
-scripted step before the final cursor fails the deadlock check.
+along that sequence are a prefix of the fixture's expected log. At the end
+of each fixture the log must equal the entire expected log. This includes
+the last fixture, where no reset forces equality. Dropping the second
+callback from that fixture violates `LogPrefix` even when the first callback
+ran as expected. A disabled scripted step before the final cursor fails
+the deadlock check. The published mock replay checks its own exact log.
 
 TLA tree/l0/scheduler/TraceScheduler.tla#LogPrefix
 

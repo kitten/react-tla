@@ -1,5 +1,13 @@
 export default [
   {
+    name: 'end the last scheduler fixture before the callback it enqueued',
+    file: 'TraceScheduler.tla',
+    module: 'TraceScheduler.tla',
+    find: 'Sched("t2", "normal", 0), Act("finish"), Act("start"), Act("finish")>>]',
+    replace: 'Sched("t2", "normal", 0), Act("finish")>>]',
+    property: 'LogPrefix',
+  },
+  {
     name: 'give low priority a shorter timeout than normal',
     file: 'scheduler.ts',
     find: '? 4 : 9',

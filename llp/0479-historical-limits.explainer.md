@@ -17,17 +17,17 @@ additional checked credit. The table below accounts for each row once.
 
 | Register | Existing scope | Scope limit | Excluded extension | Source only | Corrected account | Later evidence | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Core](0479-historical-limits.explainer.md#core-and-host-contracts) 01–68 | 37 | 24 | 5 | 0 | 1 | 1 | 68 |
+| [Core](0479-historical-limits.explainer.md#core-and-host-contracts) 01–68 | 37 | 24 | 4 | 0 | 1 | 2 | 68 |
 | [Wire](0479-historical-limits.explainer.md#flight-wire-transport-producers-and-service) F01–F58 | 8 | 39 | 8 | 0 | 3 | 0 | 58 |
 | [Replies](0479-historical-limits.explainer.md#return-rendering-framing-streams-and-replies) 01–43 | 5 | 35 | 2 | 0 | 1 | 0 | 43 |
 | [Platforms](0479-historical-limits.explainer.md#host-platforms-react-apis-and-library-contracts) Fabric–Libraries | 11 | 46 | 7 | 0 | 0 | 7 | 71 |
 | [Capture](0479-historical-limits.explainer.md#flight-capture-streams-and-mixed-roots) 01–38 | 1 | 21 | 0 | 16 | 0 | 0 | 38 |
 | [Final tree](0479-historical-limits.explainer.md#final-tree-lift) 1–18 | 5 | 12 | 1 | 0 | 0 | 0 | 18 |
-| Total | 67 | 177 | 23 | 16 | 5 | 8 | 296 |
+| Total | 67 | 177 | 22 | 16 | 5 | 9 | 296 |
 
-Of 30 proposed extensions and 178 historical proof limits, one proposed
-guard is now present and seven items have distinct profiles. The eight
-later entries below are Core 45 and DOM-03, DOM-10, Components-06, Components-08,
+Of 30 proposed extensions and 178 historical proof limits, two proposed
+guards are now present and seven items have distinct profiles. The nine
+later entries below are Core 17, Core 45 and DOM-03, DOM-10, Components-06, Components-08,
 Hooks-08, DevTools-04 and Libraries-04. A separate profile leaves the original
 property unchanged.
 
@@ -53,7 +53,7 @@ govern the proposed stronger properties.
 | Rows | Positive evidence | Stronger claim excluded |
 | --- | --- | --- |
 | Core 05, 27 | Class inclusion after publication and the configured render choices. The disabled sync-only publication after acknowledging d1 still satisfies the old postcondition. | Availability of every input from a postcondition or one enabled choice. Check the guard for the actual prefix and adjustment domain. |
-| Core 17, 18 | [LogPrefix](../tree/l0/scheduler/TraceScheduler.tla) admits a short final log. Exact mock logs have their own runtime comparison. [WellTyped](../tree/l0/root-schedule/TraceRootSchedule.tla) uses the acceptance flag that the configured companion checks. | Final log equality from LogPrefix or standalone alphabet validation after acceptance has failed. |
+| Core 17, 18 | [LogPrefix](../tree/l0/scheduler/TraceScheduler.tla) requires exact logs at every fixture end. Exact mock logs have their own runtime comparison. [WellTyped](../tree/l0/root-schedule/TraceRootSchedule.tla) uses the acceptance flag that the configured companion checks. | Equivalence of arbitrary mock and model scripts or standalone alphabet validation after acceptance has failed. |
 | Core 45 | [Allows](../public/contracts/SuspenseContract.tla) rejects unknown tags and permits only the exact initial idle observation. The direct-caller control ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/consumer/consumer-extensions.test.mjs`) checks both outcomes and their negative cases. | The event guard cannot establish the truth of a caller-supplied readiness sample. |
 | Core 55 | Noop can finish a construction-only word. Its commit comparison is separate. | Existence of a commit from a closed prefix. |
 | Core 56, 61 | [Test frames](../tree/l3/test/TraceTestHost.tla) compare a set and corresponding nodes. [Singleton frames](../tree/l3/dom/TraceDOMSingletons.tla) compare acquired keys to true bindings. | A duplicate entry preserves a set. Removing or adding a false entry preserves the acquired keys. Supply unique frame IDs and the complete binding domain if required. |
@@ -276,7 +276,7 @@ Pinned source, upstream test locations and historical documentation are indexed 
 
 | Item | Disposition | Evidence and consumer implication |
 | --- | --- | --- |
-| Core 17 · LLP 0012 B7, final Scheduler log | Excluded extension | The [`tree/l0/scheduler/TraceScheduler.tla`](../tree/l0/scheduler/TraceScheduler.tla) `#LogPrefix` checks prefixes and enforces equality on intermediate fixture resets only. In scratch the final `schedule-during-callback` fixture without the second callback completed at 70 distinct states; revision `73264ea46f6123486c738c46120b8edd1e30db6b` rejects it at `LogPrefix` and both pass the 72-state clean script. The trace invariant credits final prefix agreement only. The runtime [`tree/l0/scheduler/drive.mjs`](../tree/l0/scheduler/drive.mjs) and generated `generated.mjs#LogsMatch` evidence already checks exact published-mock logs, including the final drain in generated words. |
+| Core 17 · LLP 0012 B7, final Scheduler log | Resolved | [LogPrefix](../tree/l0/scheduler/TraceScheduler.tla) now requires exact agreement at the last cursor as well as intermediate fixture boundaries. The original 70-state truncated script omitted the callback scheduled by the first callback and still passed. The [negative control](../tree/l0/scheduler/scheduler.mutants.mjs) removes that second callback and violates the invariant. The full script passes at 72 distinct states. [Mock replay](../tree/l0/scheduler/drive.mjs) checks the runtime log independently. |
 | Core 18 · LLP 0013 B6, alphabet independent of replay | Excluded extension | [`tree/l0/root-schedule/TraceRootSchedule.tla`](../tree/l0/root-schedule/TraceRootSchedule.tla) `:253` uses `ok => …`; its cfg also checks `ScheduleTraceAccepted` and initializes `ok = TRUE`. Both versions catch the scratch unknown operation at stock-style initialization. A separate settled synthetic init with `ok = FALSE` and only `WellTyped` shows vacuity in base and rejection by revision `6edddc5130595a2a6b99ff88546cac516b2c0b68`. Both pass the 135-state scripted run. Credit the configured conjunction, with no standalone rejection claim. This adds no observed invalid acceptance in the shipped two-invariant profile. |
 | Core 19 · LLP 0013 B6, generated input exclusions | Existing ruling | [`tree/l0/root-schedule/GeneratedScheduleInput.tla`](../tree/l0/root-schedule/GeneratedScheduleInput.tla), [`kit/replay/word-guards.mjs`](../kit/replay/word-guards.mjs), `kit/replay/word-guards.test.mjs` ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `kit/replay/word-guards.test.mjs`), [`kit/replay/leaves.mjs`](../kit/replay/leaves.mjs) and `tree/l0/root-schedule/root-schedule.test.mjs` ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `tree/l0/root-schedule/root-schedule.test.mjs`). The generated grammar independently checks disabled words and the four enabled words with the `transition/flush/continue` prefix described in LLP 0013. Alphabet typing, generator grammar and observed legality are distinct checks. The mixed two-root authored fixture flushes one sync root and schedules one concurrent root. |
 | Core 20 · LLP 0012 B1–B8, library Scheduler versus package | Existing ruling | [`tree/l0/scheduler/SchedulerContractRefinement.tla`](../tree/l0/scheduler/SchedulerContractRefinement.tla), `SchedulerLibrary.tla`, `SchedulerGeneratedCases.tla` and `generated.mjs`. Forward projection maps nulled tasks to free slots, plus independent caller delay and expired-start checks. R-021–R-023 retain exact existing controls. Pinned `packages/scheduler/src/forks/SchedulerMock.js:193` and `packages/scheduler/src/SchedulerMinHeap.js#compare` corroborate continuation/yield and tie by ID. The primary package model checks its two-task clock domain; generated mock logs check user-blocking work across 781 words, 451 valid and 330 independently excluded per shown row. |

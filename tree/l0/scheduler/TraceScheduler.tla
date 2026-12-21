@@ -1,5 +1,5 @@
 ---- MODULE TraceScheduler ----
-\* Scripted package behaviours. Each fixture's started ids are a prefix of its expected log.
+\* Scripted package behaviours. Check every prefix and the entire log at each fixture boundary.
 EXTENDS Scheduler
 VARIABLES cursor, ran, fixture
 
@@ -82,6 +82,8 @@ TraceNext ==
 
 (* @ref LLP 0012#b7 @source DERIVED *)
 LogPrefix ==
-  Len(ran) <= Len(Current.expected) /\ \A i \in 1..Len(ran) : ran[i] = Current.expected[i]
+  /\ Len(ran) <= Len(Current.expected)
+  /\ \A i \in 1..Len(ran) : ran[i] = Current.expected[i]
+  /\ cursor = Len(Current.steps) + 1 => ran = Current.expected
 
 ====
