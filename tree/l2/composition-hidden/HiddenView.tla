@@ -149,9 +149,28 @@ RefHandoff ==
         ELSE IF window = "await-layout" /\ window' = "settled" THEN F!Finish
         ELSE UNCHANGED <<hosts.target, ref, window>>]_vars
 
-\* @ref LLP 0472#b5
-PublicationHandoff ==
-  [][IF Mutation
+\* Bind each admission to a globally fresh serial, including across
+\* retirement. Check delivery at receipt even if the result is abandoned.
+RequestCut ==
+  /\ IF work = NoWork /\ work' # NoWork
+     THEN /\ window = "settled" /\ ~Mutation
+          /\ serial' = serial + 1 /\ serial' <= MaxAttempts
+          /\ work'.id = serial' /\ work'.owner = epoch
+          /\ work'.status = "blocked" /\ work'.delivery = 0 /\ ~work'.marked
+          /\ work'.kind \in {"urgent", "transition"} /\ work'.batch \in Batches
+     ELSE UNCHANGED serial
+  /\ IF window = "await-layout" THEN UNCHANGED work
+     ELSE IF Mutation
+          THEN IF Retirement \/ Completion THEN work' = NoWork
+               ELSE /\ ~work.marked /\ work' = [work EXCEPT !.marked = TRUE]
+          ELSE IF work = NoWork \/ work' = NoWork THEN TRUE
+               ELSE /\ UNCHANGED <<work.id, work.owner, work.kind, work.marked>>
+                    /\ work'.delivery = serial
+                    /\ \/ work.status = "blocked" /\ work'.status = "ready"
+                       \/ work.status = "ready" /\ work'.status = "sealed"
+
+ScreenCut ==
+  IF Mutation
      THEN IF Retirement
           THEN /\ epoch' = epoch + 1 /\ frame' = V!Empty /\ work' = NoWork
                /\ retired' = retired \cup ({frame.identity} \ {0})
@@ -168,7 +187,12 @@ PublicationHandoff ==
                          /\ work.status = "blocked" /\ work.kind = "transition"
                          /\ frame.view = "content" /\ frame' = [frame EXCEPT !.pending = TRUE]
                /\ UNCHANGED retired
-     ELSE UNCHANGED <<frame, hosts, epoch, retired>>]_vars
+     ELSE UNCHANGED <<frame, hosts, epoch, retired>>
+
+\* @ref LLP 0472#b5
+PublicationHandoff ==
+  /\ serial = 0 /\ epoch = 1 /\ work = NoWork /\ retired = {} /\ V!Init
+  /\ [][RequestCut /\ ScreenCut]_vars
 
 \* @ref LLP 0472#b6
 ReducerHandoff ==

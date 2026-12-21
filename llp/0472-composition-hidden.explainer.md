@@ -65,7 +65,12 @@ same mutation. An unready first fallback has identity zero. An urgent
 fallback retains the mounted primary and its committed fields. Each
 fallback publication takes its host token from the creating request's
 serial. The serial increases at Start across both generations, and a
-request can create at most one fallback. A later hide after reveal therefore
+request can create at most one fallback. The initial serial is zero. Only
+opening a live record increments it, by exactly one within the attempt bound.
+Delivery must record that serial before sealing, even on abandoned paths.
+The request keeps its owner and work class through delivery and sealing.
+A preview or hide marks the same request, layout leaves it alone and a
+completed publication or retirement consumes it. A later hide after reveal therefore
 allocates a different token. A transition
 preview preserves the primary and can set its pending marker. Completion is
 a sealed current-owner result and requires readiness before sealing.
@@ -436,7 +441,7 @@ pnpm test test/contracts/composition-hidden.test.mjs
 | HiddenView | 3 | `<<inc>>` | plain | 604 / 283 |
 | HiddenView.alt | 4 | `<<inc,double>>`, `<<double,inc>>` | lazy | 3,275 / 1,401 |
 
-Both profiles drained the state queue on everystate 0.4.7. Primary
+Both profiles drained the state queue on everystate 0.4.13. Primary
 reachable schedules include first fallback then first reveal, ordinary
 content followed by urgent hide and ready reveal, a transition preview
 then abandonment, and retirement while hidden followed by fresh mount.
@@ -444,7 +449,7 @@ For example, complete attempt 1, hide with urgent attempt 2, retire in
 fallback after its layout, then complete attempt 3 under the new owner.
 The alternate reaches these schedules with either ordered word.
 
-All ten declared mutants produced their named counterexamples.
+All thirteen declared mutants produced their named counterexamples.
 
 | Profile | Fault | Detected by |
 | --- | --- | --- |
@@ -453,6 +458,9 @@ All ten declared mutants produced their named counterexamples.
 | HiddenView | Hide revealed content on a protected transition | `PublicationHandoff` |
 | HiddenView | Use the first request's fallback token for every hide | `PublicationHandoff` |
 | HiddenView | Seal before matching resource delivery | `PublicationHandoff` |
+| HiddenView | Reset the serial on retirement, allowing a second request 1 | `PublicationHandoff` |
+| HiddenView | Convert a transition to urgent work on delivery | `PublicationHandoff` |
+| HiddenView | Leave a completed request live after publishing its result | `PublicationHandoff` |
 | HiddenView | Forget to retire a mounted primary on deletion | `PublicationHandoff` |
 | HiddenView | Seal the old reducer value rather than apply the batch | `ReducerHandoff` |
 | HiddenView.alt | Accept the old request's delivery after replacing its owner | `PublicationHandoff` |
@@ -468,3 +476,9 @@ retires it, starts a second-generation request and settles it using
 the first request's serial. The fallback reuse control can show fallback
 on request 1, reveal, and hide again on request 2. The second hide must
 allocate request 2's host even though request 1's host has been deleted.
+
+Resetting the serial on retirement previously passed at 455 primary and
+2,297 alternate distinct states. The new check fails at retirement itself.
+For example, show fallback 1, finish layout and retire the boundary.
+Resetting would let the next generation reuse the old fallback token and
+accept a delayed delivery for the deleted request as its own.
