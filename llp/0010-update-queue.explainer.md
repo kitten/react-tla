@@ -1045,9 +1045,9 @@ stands. No additional word is allowed in the gate.
 | Length five, positions counted separately | Count | Disposition |
 | --- | ---: | --- |
 | Identical publications rejected on both builds | 600 | R-406 |
-| One extra trailing copy | 2,550 | R-158 mechanism outside its gate population |
-| Two extra trailing copies | 2 | R-158 repeated duplicate |
-| One duplicate before a later value | 63 | R-158 duplicate at an intermediate cut |
+| One extra trailing copy | 2,550 | R-158 shape outside its gate population |
+| Two extra trailing copies | 2 | Repeated duplicate outside the R-158 label |
+| One duplicate before a later value | 63 | Intermediate duplicate outside the R-158 label |
 | Extra intermediate value | 30 | R-407 |
 | Different intermediate value | 2 | R-407 |
 
@@ -1061,7 +1061,11 @@ matcher. They do not justify accepting a wrong final fold.
 The [replay inputs](../conformance/queue-five.tsv) group the exact
 publication arrays and transition positions. The observed scope was
 464 saved groups of at most 6,144 positions each, numbered 0–465
-excluding 459 and 464. This includes all 54,241 words and 475,981
+excluding 459 and 464. Enumerate by length, then in generator alphabet
+order. Start at group zero and pack whole words across length boundaries.
+Start a new group whenever the next word’s one or ten positions would
+exceed 6,144. Four current replay batches cannot reconstruct one such
+group because they can split a word. This includes all 54,241 words and 475,981
 positions through length four, then **255,013** of the 759,375
 length-five words at **2,372,983** positions. Through four the only
 discrepancies were the 382 enrolled R-158 cases. Of the 2,550 single
@@ -1106,7 +1110,10 @@ draw the first unsigned big-endian 32 bits of SHA-256 of
 `R-407/885690ff/<counter>` starting at zero. Reject the incomplete
 multiple of the remaining population at the top of the range. Index
 by the residue and replace the selected word with the last remaining
-word. Advance the counter on every draw.
+word. Advance the counter on every draw. The
+[complete comparison](#complete-five-operation-comparison) replay script
+reconstructs the original groups and draws, then checks the sample
+against the exact word and position ledger.
 
 At all 28,011 applicable positions per production mutation build,
 27,956 histories agreed, 45 had a trailing copy and nine an intermediate
