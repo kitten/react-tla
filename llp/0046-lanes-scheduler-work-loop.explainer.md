@@ -86,7 +86,11 @@ implies that all its previously pending identities were acknowledged.
 Inside the offer bound the driver must preserve each admissible request
 and cancellation choice. The host can toggle yield, a relevant deadline
 can advance, and each eligible callback, yield, capture, mutation and
-layout must be possible through both service and the driver. This checks
+layout must be possible through both service and the driver. Each witness
+must reach its target. A replacement frees the callback, a scheduled
+task has the priority of the pending work, a start enters running and
+a yield requeues the task. Mutation frees a running callback and layout
+reopens the idle window. This checks
 the fairness premises even if a missing turn would exclude every stalled
 suffix.
 

@@ -138,18 +138,22 @@ LanesSchedulerWorkLoopEnabled ==
          LET mayCancel == Ready /\ (lane = Sync \/ (lane = Transition /\ Highest = Idle))
              mustCancel == Ready /\ lane = Transition /\ Highest = Idle
          IN (cancel => mayCancel) /\ (mustCancel => cancel) =>
-              ENABLED (Offer(lane, cancel) /\ Next)
-  /\ ENABLED (Host(~hostYield) /\ Next)
-  /\ DeadlineRelevant => ENABLED (Tick /\ Next)
+              ENABLED (Offer(lane, cancel) /\ Next /\
+                       (IF cancel THEN task'[RootTask] = S!Blank ELSE UNCHANGED sv) /\
+                       Len(submitted') = Len(submitted) + 1 /\
+                       submitted'[Len(submitted')].lane = lane)
+  /\ ENABLED (Host(~hostYield) /\ Next /\ hostYield' # hostYield)
+  /\ DeadlineRelevant => ENABLED (Tick /\ Next /\ now' = now + 1)
   /\ Quiescent /\ pending # {} /\ Highest # Sync /\ task[RootTask].place = "free" =>
-       ENABLED (Schedule /\ Service /\ Next)
+       ENABLED (Schedule /\ Service /\ Next /\ Ready' /\
+                task'[RootTask].priority = (IF Highest = Transition THEN "normal" ELSE "idle"))
   /\ Quiescent /\ Highest # Sync /\ Ready /\ (~hostYield \/ now >= task[RootTask].expiration) =>
-       ENABLED (Start /\ Service /\ Next)
+       ENABLED (Start /\ Service /\ Next /\ Running')
   /\ Running /\ hostYield /\ batch = B!Empty /\ B!TimeSlice(Highest, Sync) =>
-       ENABLED (Yield /\ Service /\ Next)
+       ENABLED (Yield /\ Service /\ Next /\ Ready')
   /\ pending # {} /\ batch = B!Empty /\ window = "idle" /\ (Running = (Highest # Sync)) =>
-       ENABLED (Arm /\ Service /\ Next)
-  /\ window = "mutation" => ENABLED (Publish /\ Service /\ Next)
-  /\ window = "layout" => ENABLED (Layout /\ Service /\ Next)
+       ENABLED (Arm /\ Service /\ Next /\ window' = "mutation" /\ batch'.lane = Highest)
+  /\ window = "mutation" => ENABLED (Publish /\ Service /\ Next /\ window' = "layout" /\ (Running => task'[RootTask] = S!Blank))
+  /\ window = "layout" => ENABLED (Layout /\ Service /\ Next /\ window' = "idle")
 
 ====

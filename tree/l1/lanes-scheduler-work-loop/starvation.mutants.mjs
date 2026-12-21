@@ -1,5 +1,11 @@
 const file = 'LanesSchedulerWorkLoop.tla';
 export default [
+  { file, name: 'leave the replaced root task queued', property: 'LanesSchedulerWorkLoopEnabled',
+    find: 'IF replaceTask THEN S!Cancel(RootTask) ELSE UNCHANGED sv', replace: 'UNCHANGED sv' },
+  { file, name: 'leave the yielded task running', property: 'LanesSchedulerWorkLoopEnabled',
+    find: 'S!Continue /\\ B!Scan', replace: 'UNCHANGED sv /\\ B!Scan' },
+  { file, name: 'schedule idle work at normal priority', property: 'LanesSchedulerWorkLoopEnabled',
+    find: 'IF Highest = Idle THEN "idle" ELSE "normal"', replace: '"normal"' },
   {
     name: "LanesSchedulerWorkLoop omits tick",
     file: "LanesSchedulerWorkLoop.tla",
