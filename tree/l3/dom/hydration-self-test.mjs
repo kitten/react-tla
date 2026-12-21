@@ -141,6 +141,11 @@ for (const mode of ['development','production']) {
   await rejectHost('hydration-completes-after-delivery ' + mode,'selective',lateBoundary);
 
   const doc = await observeHydration(variant,'document');
+  const wrongResume = structuredClone(doc);
+  const head = wrongResume.calls.find(a => a.op === 'getFirstHydratableChildWithinSingleton' && a.arg === 'head');
+  head.resume = head.result;
+  wrongResume.calls.find(a => a.op === 'getNextHydratableSiblingAfterSingleton' && a.arg === 'head').result = head.resume;
+  await rejectHost('hydration-restores-wrong-body-position ' + mode,'document',wrongResume);
   for (const tag of ['html','head','body']) {
     const incomplete = structuredClone(doc);
     incomplete.calls = incomplete.calls.filter(a => a.op !== 'getNextHydratableSiblingAfterSingleton' || a.arg !== tag);

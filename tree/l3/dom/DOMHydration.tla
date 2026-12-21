@@ -132,6 +132,7 @@ Step(tree,s,a,t) ==
        [] a.op = "getFirstHydratableChildWithinSingleton" ->
           searching /\ exists /\ n.kind = a.arg /\ a.arg \in Singletons /\ ~s.inHead
           /\ k \notin s.claims /\ n.parent = (IF stack = <<>> THEN "root" ELSE Head(stack))
+          /\ a.resume = Child(tree,Body(tree))
           /\ a.result = (IF IsScope(a.arg) THEN Child(tree,k) ELSE a.resume)
           /\ t = [s EXCEPT !.claims = @ \cup {k},
                     !.attempt.reached = @ \cup {a.result}, !.attempt.singletons = <<k>> \o stack,
