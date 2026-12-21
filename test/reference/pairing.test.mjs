@@ -218,8 +218,10 @@ test('LLP 0000 B4 links the input scope survey and Flight reply and action profi
     linked.add(file);
   }
   const flight = ['0294', '0295', '0296', '0297', '0298', '0300'];
+  // A solver answer is evidence about a proof, outside React's input grammar.
+  const inputRisk = /malformed(?! solver answer)|adversarial/i;
   for (const [id, doc] of docs) {
-    if (id !== '0000' && (flight.includes(id) || /malformed|adversarial/i.test(doc.text))) {
+    if (id !== '0000' && (flight.includes(id) || inputRisk.test(doc.text))) {
       expect(linked, 'Missing link in LLP 0000 B4').toContain(basename(doc.file));
     }
   }

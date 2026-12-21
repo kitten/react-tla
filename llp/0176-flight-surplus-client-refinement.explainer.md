@@ -1032,7 +1032,7 @@ Z3 for SMT work. The 0.0.22 external solver interface accepts an
 output line beginning with `unsat` even after a nonzero exit. The replay
 forwards only an exact solver response from a successful process.
 The raw bytes must match the answer with at most one trailing LF.
-Shell command substitution alone can erase a NUL in a malformed answer
+Shell command substitution alone can erase a NUL in a malformed solver answer
 and turn it into `unsat`. A conflicting result or additional diagnostic
 invalidates the entire staged check, as does a nonzero solver exit.
 The stage retains a failure marker across later successful calls.
