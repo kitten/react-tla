@@ -9,7 +9,7 @@ const requireHarness = createRequire(new URL('../package.json', import.meta.url)
 const requirePackage = createRequire(new URL('../../package.json', import.meta.url));
 const { dependencies, peerDependencies } = requireHarness('./package.json');
 
-function resolveReleaseRequire() {
+export function resolveReleaseRequire() {
   try {
     requireHarness.resolve('react/package.json');
     return requireHarness;

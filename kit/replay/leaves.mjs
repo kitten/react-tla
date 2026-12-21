@@ -26,7 +26,7 @@ import { gradeExternalStores } from '../../tree/l0/external-store/conformance.mj
 import { gradeConcurrentUpdates } from '../../tree/l1/concurrent-updates/conformance.mjs';
 import { gradeCycle } from '../../tree/l1/render-commit/conformance.mjs';
 import { verifyDisabledWords } from './word-guards.mjs';
-import { gestureEntry, gestureSkipReason } from './capabilities.mjs';
+import { gestureEntry, gestureSkipReason, hasGestureEntry } from './capabilities.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { sequences, shrinkSequence } from './explore.mjs';
@@ -347,7 +347,7 @@ async function gradeSchedule(variant, fixture, claimedOrdinary = false, target =
   const id = `root-schedule/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const sourceTag = fixtureSourceTag('root-schedule', fixture);
   const gestureHost = onGestureHost(fixture);
-  if (fixture.gesture && variant.source !== 'main') {
+  if (fixture.gesture && variant.source === 'release' && !hasGestureEntry(variant)) {
     return check(id, variant, 'SKIP', {
       sourceTag,
       capability: gestureEntry, reason: gestureSkipReason,

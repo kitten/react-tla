@@ -37,7 +37,11 @@ citation to a recorded ruling or an exact public rule. The report retains
 allowed failures for review. A fixture may report SKIP only when its
 declared prerequisite is missing on that build. The gate permits this
 for the release root-schedule gesture fixtures and checks the missing
-gesture entry in the selected mode. The skip row includes the capability
+gesture entry in the selected mode. Probe the same React module that the
+adapter resolves, including its harness dependency when present. The
+package and runtime versions must match the declared release. A broken
+load, malformed export or failed probe is a check error. An available
+gesture entry requires a replay. The skip row includes the capability
 and reason. A skip cannot consume an allow-list entry. A full run reports malformed
 fixture exception IDs even if no check used them.
 
