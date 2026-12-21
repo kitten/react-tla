@@ -209,7 +209,9 @@ omitted boolean text, boolean data attributes and retention of the first
 materialization on reuse. Activity covers detach and layout reattachment
 of the same title, plus retained CSS. Stylesheet wait checks preload,
 pre-commit link insertion, deferred body publication and retention after
-release. Stylesheet cancel checks a replacement commit and a late preload
+release. The node that receives the load event must remain the same
+through publication and release. Replacing it with a clone can preserve
+every serialized snapshot. Stylesheet cancel checks a replacement commit and a late preload
 event. Grey-box uses the exact pin. Black-box uses React 19.3.1 and
 react-dom 19.3.1 in both builds, with react-reconciler 0.34.0 and
 scheduler 0.28.0 installed and validated. The published DOM client

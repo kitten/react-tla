@@ -62,3 +62,29 @@ test.each(['development', 'production'])('cancel waits for staging after a prelo
   ]);
   expect(snapshots.at(-1).body).toBe('replacement');
 });
+
+// The serialized head is identical after replacing the installed sheet.
+// A release observer cannot use private ownership probes to tell them apart.
+const swapSheet = `
+Object.defineProperty(globalThis, 'window', {
+  configurable: true,
+  set(window) {
+    Object.defineProperty(globalThis, 'window', {value:window, writable:true, configurable:true});
+    const proto = window.HTMLLinkElement.prototype;
+    const dispatch = proto.dispatchEvent;
+    proto.dispatchEvent = function(event) {
+      const result = dispatch.call(this,event);
+      if (event.type === 'load' && this.rel === 'stylesheet') this.replaceWith(this.cloneNode(true));
+      return result;
+    };
+  },
+});`;
+
+test.each(['development', 'production'])('release keeps the sheet that received load in %s', mode => {
+  const {status, stderr} = spawnSync(process.execPath, [
+    '--import', 'data:text/javascript,' + encodeURIComponent(swapSheet),
+    observer, 'release', mode, 'stylesheet-wait',
+  ], {env: {...process.env, NODE_ENV: mode}, encoding: 'utf8'});
+  expect(status).toBe(1);
+  expect(stderr).toContain('The installed stylesheet was replaced during commit');
+});

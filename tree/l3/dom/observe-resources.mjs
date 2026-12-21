@@ -342,12 +342,13 @@ switch (fixture) {
     await until(link);
     assert.equal(container.textContent, 'before');
     sample();
-    link().dispatchEvent(new window.Event('load'));
+    const loaded = link();
+    loaded.dispatchEvent(new window.Event('load'));
     await until(() => container.textContent === 'after');
     sample();
-    const loaded = link();
+    assert.ok(link() === loaded, 'The installed stylesheet was replaced during commit');
     render(null);
-    assert.equal(link(), loaded);
+    assert.ok(link() === loaded, 'The installed stylesheet was lost on release');
     break;
   }
   default: assert.fail(fixture);
