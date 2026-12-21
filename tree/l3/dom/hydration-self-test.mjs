@@ -134,13 +134,13 @@ for (const mode of ['development','production']) {
     const run = await observeHydration(variant,fixture);
     await verifyHydration('main',fixture,run);
     for (const [index,call] of run.calls.entries()) {
-      if (!call.op.startsWith('get')) continue;
+      if (!call.op.startsWith('get') && call.op !== 'appendChildToContainer') continue;
       const calls = run.calls.filter((_,i) => i !== index);
       await assert.rejects(verifyHydration('main',fixture,{...run,calls}),/completion evidence|getFirstHydratableChildWithinContainer/,
-        `Missing ${fixture} lookup ${index} (${call.op}) was accepted`);
+        `Missing ${fixture} host call ${index} (${call.op}) was accepted`);
     }
   }
-  console.log('PASS hydration-requires-every-fixture-lookup ' + mode);
+  console.log('PASS hydration-requires-lookups-and-replacement ' + mode);
   const missingRoot = await observeHydration(variant,'match');
   for (const [fixture,run,op,arg] of [
     ['match',missingRoot,'hydrateInstance','section'],

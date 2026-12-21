@@ -112,7 +112,9 @@ window and boundary completion follows reset. A successful reset records
 the traversed boundary as committed and no longer dehydrated. Later resets,
 including empty commits, preserve that commitment. The marker cannot be
 entered again, even while its separate completion callback is pending.
-Recovery clears the failing range during mutation. The clear operation
+Recovery clears the failing range during mutation. In the root replacement
+fixtures the container append must follow the clear before reset. A
+boundary clear can instead insert content before its surviving sibling. The clear operation
 must match the marker kind and use the container variant for a boundary
 directly inside the fixture container. Clearing a boundary preserves
 identities outside it. The observed call result, binding presence and retained identities must match the model.

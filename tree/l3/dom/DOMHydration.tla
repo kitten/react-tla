@@ -87,7 +87,7 @@ Initial(tree) ==
   [phase |-> "search", live |-> Ids(tree) \cup {"root"}, claims |-> {},
    bound |-> {}, nested |-> [k \in Ids(tree) |-> {}], attempt |-> Attempt(""), traversed |-> {}, committed |-> {},
    closed |-> {}, cleared |-> {}, recovered |-> {}, saved |-> "", inHead |-> FALSE,
-   rootDone |-> FALSE, mismatch |-> FALSE]
+   rootDone |-> FALSE, replacing |-> FALSE, mismatch |-> FALSE]
 
 Body(tree) ==
   IF \E i \in Indices(tree) : tree[i].kind = "body"
@@ -166,7 +166,7 @@ Step(tree,s,a,t) ==
           /\ t = [s EXCEPT !.attempt.bound = @ \cup {k}, !.mismatch = @ \/ a.result = "false"]
        [] a.op = "prepareForCommit" -> searching /\ t = [s EXCEPT !.phase = "write"]
        [] a.op = "resetAfterCommit" ->
-          writing /\ t = [s EXCEPT !.phase = "search", !.mismatch = FALSE,
+          writing /\ ~s.replacing /\ t = [s EXCEPT !.phase = "search", !.mismatch = FALSE,
                            !.committed = IF s.mismatch THEN @ ELSE @ \cup s.traversed,
                            !.traversed = {}, !.claims = {}, !.attempt = Attempt(""),
                            !.recovered = @ \cup s.cleared, !.cleared = {}]
@@ -180,7 +180,7 @@ Step(tree,s,a,t) ==
           /\ t = [s EXCEPT !.closed = @ \cup {k}, !.bound = @ \cup s.nested[k]]
        [] a.op = "clearContainer" ->
           writing /\ s.mismatch /\ k = "root"
-          /\ t = [s EXCEPT !.live = {"root"}, !.claims = {}, !.bound = {}, !.cleared = @ \cup {"root"}]
+          /\ t = [s EXCEPT !.replacing = TRUE, !.live = {"root"}, !.claims = {}, !.bound = {}, !.cleared = @ \cup {"root"}]
        [] a.op \in ClearOps ->
           writing /\ s.mismatch /\ exists /\ k = s.attempt.target /\ ending > 0
           /\ (n.text = "&") = (a.op \in {"clearActivityBoundary","clearActivityBoundaryFromContainer"})
@@ -188,7 +188,8 @@ Step(tree,s,a,t) ==
           /\ LET removed == {tree[i].id : i \in Index(tree,k)..ending}
              IN t = [s EXCEPT !.live = @ \ removed, !.claims = @ \ removed, !.bound = @ \ removed,
                               !.cleared = @ \cup {k}]
-       [] mutation -> writing /\ t = s
+       [] mutation -> writing /\ s.replacing /\ k = "root" /\ a.op = "appendChildToContainer"
+          /\ t = [s EXCEPT !.replacing = FALSE]
        [] a.op \in {"layout","click","snapshot"} -> searching /\ ~s.inHead /\ t = s
        [] OTHER -> FALSE
      /\ t.live = {a.retained[i] : i \in 1..Len(a.retained)}
