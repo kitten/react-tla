@@ -73,13 +73,14 @@ Next ==
   /\ \/ \E route \in Routes: Navigate(route) \/ Settle(route)
       \/ \E view \in Presentations: Present(view)
 Spec == Init /\ [][Next]_vars
+BudgetedStep == Next /\ left' + 1 = left
 
 \* @ref LLP 0330#b1
 CacheCorrespondence ==
   /\ (screen.view = "content" => cache[screen.route] # Missing /\ screen.value = cache[screen.route])
   /\ (left > 0 =>
        \A r \in Routes : cache[r] = Missing =>
-         ENABLED (Settle(r) /\ Next /\ cache' = [cache EXCEPT ![r] = r + 10] /\
+         ENABLED (Settle(r) /\ BudgetedStep /\ cache' = [cache EXCEPT ![r] = r + 10] /\
                   UNCHANGED <<wanted, screen, previous>> /\ ~revealed' /\ ~waitingFrame'))
 
 \* @ref LLP 0330#b2
@@ -87,11 +88,11 @@ LatestAtReveal ==
   /\ (revealed => screen.route = wanted)
   /\ (left > 0 /\ screen.view = "content" =>
        \A r \in Routes \ {wanted} :
-         ENABLED (Navigate(r) /\ Next /\ wanted' = r /\ UNCHANGED <<cache, screen, previous>> /\
+         ENABLED (Navigate(r) /\ BudgetedStep /\ wanted' = r /\ UNCHANGED <<cache, screen, previous>> /\
                   ~revealed' /\ ~waitingFrame'))
   /\ (left > 0 /\ cache[wanted] # Missing =>
        LET ready == Frame("content", wanted, cache[wanted], FALSE)
-       IN ENABLED (Present(ready) /\ Next /\ screen' = ready /\ previous' = screen /\
+       IN ENABLED (Present(ready) /\ BudgetedStep /\ screen' = ready /\ previous' = screen /\
                    revealed' /\ ~waitingFrame'))
 
 \* @ref LLP 0330#b3
@@ -102,6 +103,6 @@ PendingUntilReveal ==
   /\ (waitingFrame => screen.pending)
   /\ (left > 0 /\ screen.view = "content" /\ screen.route # wanted =>
        LET pending == [screen EXCEPT !.pending = TRUE]
-       IN ENABLED (Present(pending) /\ Next /\ screen' = pending /\ previous' = screen /\
+       IN ENABLED (Present(pending) /\ BudgetedStep /\ screen' = pending /\ previous' = screen /\
                    waitingFrame' /\ ~revealed'))
 ====

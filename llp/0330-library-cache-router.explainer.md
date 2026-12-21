@@ -22,7 +22,10 @@ content publication keeps the previous route and value. Cache entries
 move once from missing to ready, so a later settlement leaves the displayed
 route's ready entry unchanged.
 
-With budget left, each missing route can settle through `Next`. Only
+With budget left, each missing route can settle through `Next`.
+Each settlement, navigation and presentation witness must spend
+exactly one turn. This keeps all remaining choices in the bounded
+explorer available at their advertised depths. Only
 that cache entry changes, and settlement clears both publication markers.
 
 TLA tree/l5/library-contracts/CacheRouter.tla#CacheCorrespondence
