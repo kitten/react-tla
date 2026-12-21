@@ -124,8 +124,13 @@ ListenerOwnership ==
   /\ (step \notin {"mount-read", "mount-publish", "mount-listen", "cleanup", "gap"} =>
       atWrite = Gap)
 
+Script == <<"mount-read", "mount-publish", "mount-listen", "cleanup", "gap",
+            "setup", "refresh", "update-read", "update-publish", "replace", "done">>
+ReplayTurn == \E i \in 1..(Len(Script)-1) : step = Script[i] /\ step' = Script[i+1]
+
 \* @ref LLP 0463#b2
 ReplayObservations == [][
+  /\ ReplayTurn
   /\ (step \in {"mount-read", "update-read"} /\ step' # step =>
       /\ DOMAIN samples' = 1..2
       /\ \A i \in 1..2 : N!Reads(version, samples'[i]))
@@ -142,7 +147,13 @@ ReplayBatch ==
     /\ K!TwoReaders(version, IF KeepRight THEN 1 ELSE 0, Cardinality(atWrite), batch.values)
 
 \* @ref LLP 0463#b2
-ReplayPublications == [][O!Publish(batch') \/ UNCHANGED batch]_vars
+ReplayPublications == [][
+  IF step \in {"mount-publish", "update-publish"} /\ step' # step
+  THEN /\ O!Publish(batch')
+       /\ batch'.values = samples /\ samples = <<version, version>>
+       /\ (step = "mount-publish" => installed' = batch'.values[1])
+  ELSE UNCHANGED batch
+]_vars
 
 \* @ref LLP 0463#b6
 ReplayServiced == <>(step = "done")
@@ -150,6 +161,6 @@ ReplayServiced == <>(step = "done")
 StoreReplayEnabled ==
   IF step = "gap"
   THEN \A value \in Written : ENABLED (Write /\ Next /\ version' = value /\ step' = "setup")
-  ELSE step # "done" => ENABLED (Service /\ Next /\ step' # step)
+  ELSE step # "done" => ENABLED (Service /\ Next /\ ReplayTurn)
 
 ====

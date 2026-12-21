@@ -4,6 +4,12 @@ const fault = (model, name, property, find, replace, alternate = false) => ({
 });
 
 export default [
+  fault('StoreReplay', 'replay-drop-second-mount-reader', 'ReplayPublications',
+    "Offering(samples) /\\ installed'", "Offering(<<samples[1]>>) /\\ installed'"),
+  fault('StoreReplay', 'replay-fabricate-mount-token', 'ReplayPublications',
+    "Offering(samples) /\\ installed'", 'Offering(<<"other", "other">>) /\\ installed\''),
+  fault('StoreReplay', 'replay-skip-mount-publication', 'StoreReplayEnabled',
+    'step\' = "mount-publish"', 'step\' = "mount-listen"'),
   fault('StoreCut', 'cut-stop-after-submit', 'StoreCutEnabled',
     'step = "request" /\\ step\' = "read"', 'step = "request" /\\ step\' = "done"'),
   fault('StoreCut', 'cut-stop-after-one', 'StoreCutEnabled',

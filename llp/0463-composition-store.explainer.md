@@ -113,7 +113,9 @@ uses those actual render results and forms the update's publication
 entry from its left value. Replacement supplies the update's ordinary
 passive cleanup and setup log. K's expected update, including the
 required value from the previous seen mount, is checked against this
-history. O's rule checks both publication edges independently. The K
+history. O's rule checks both publication edges independently. Each
+publication must carry the exact ordered pair sampled during that read,
+including the initial mount. The installed cache comes from its left slot. The K
 successor's value constrains the other slot only through the shared
 O batch and the common getter history. The stale-pair control keeps
 both values equal and the ID consecutive while losing the measured
@@ -310,8 +312,9 @@ write in the enabled gap. Inside the caller, `WF(Service)` services the
 mount, reconnect, comparison and linked update and replacement turns.
 The current internal action is continuously enabled while it is
 owed, except in the gap where the supplied write is enabled. The
-phase advances through a finite sequence and can stutter at its
-terminal state. The safety facts are next-operation and completed
+script fixes the successor of every phase through replacement. The
+service check requires that successor, and the observation check rejects
+any additional step that skips a phase. The terminal state can stutter. The safety facts are next-operation and completed
 batch constraints. Eventual completion comes from these service
 premises. Omitting write supply permits a fair internal history stuck
 in the gap.
