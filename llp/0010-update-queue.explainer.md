@@ -167,7 +167,9 @@ request can stay excluded when an earlier deferred class publishes.
 DevTools reports root lane sets after commit and the development build
 emits scheduling-profiler markers. The fixed main fixtures record queue
 renders, commits, DevTools roots and profiler commits. The driver drains
-the initial container update before submitting work. On main this mount
+the initial container update before submitting work. On both builds the
+initial run marker must precede the empty publication and its drain.
+Replay checks this window before projecting the mounted hook. On main this mount
 runs once on DefaultLane (32), without a queue update render, and leaves
 no pending, suspended or pinged lanes. Count discarded renders separately and include
 commits without publications. From mount onward each commit matches its

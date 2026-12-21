@@ -78,6 +78,7 @@ while IFS= read -r line; do
     *'"op":"drain"'*)
       if [ "$MOUNTED" = "rebase" ]; then
         if [ "$SEQ" -eq 0 ]; then
+          emit "host:queue-run" ""
           emit "host:queue-publication" '"value":""'
           emit "host:queue-drain" '"value":""'
         else
@@ -210,6 +211,12 @@ describe('language-neutral NDJSON adapter execution and version match rule', () 
         return (await gradeFixture(variant, fixture, true, pathToFileURL(file)))[0];
       };
       expect((await assess(replies)).status).toBe('PASS');
+      for (const index of [1, 3, 5]) {
+        const missingRun = replies.with(index, replies[index].slice(1));
+        expect(await assess(missingRun)).toMatchObject({
+          status: 'FAIL', finding: expect.stringContaining('Unexpected queue observations for drain reply'),
+        });
+      }
       for (const windows of [
         [replies.flat(), [], [], [], [], []],
         [[], work(''), [], [...adjusted, ...request], [], work('12')],

@@ -133,7 +133,7 @@ function project(trace, greyBox, development) {
           (data.pendingLanes !== 0 || data.suspendedLanes !== 0 || data.pingedLanes !== 0)) {
         throw new Error('Unfinished queue mount');
       }
-      if (event === 'host:queue-publication' && !initialPublication && data.value === '') {
+      if (event === 'host:queue-publication' && initialRun && !initialPublication && data.value === '') {
         if (greyBox && commitLanes === undefined) throw new Error('Missing mount commit before publication');
         initialPublication = true;
       } else if (event === 'host:queue-drain' && initialPublication && data.value === '') {

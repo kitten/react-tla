@@ -111,7 +111,9 @@ Reply `mounted` to `mount`. For the initial drain and each subsequent step,
 write observations on stdout before replying `{"op":"stepped"}`.
 The kit checks each interactive NDJSON queue reply separately. Emit the
 request during its update and finish each run in the command that started
-it. A transition group change may run to a yield before its request.
+it. Each work reply starts its queue observations with `host:queue-run`,
+including the initial drain that publishes the empty value. A transition
+group change may run to a yield before its request.
 Neither a future request sent during mount nor a request buffered until a
 later drain counts, even if concatenating all replies gives a valid trace.
 Use one

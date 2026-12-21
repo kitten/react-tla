@@ -32,7 +32,7 @@ function checkQueueReply(op, events) {
   }
   const end = op === 'drain' ? 'host:queue-drain' : 'host:queue-yield';
   if (queue.pop()?.event !== end) invalid();
-  if (queue[0]?.event === 'host:queue-run') queue.shift();
+  if (queue.shift()?.event !== 'host:queue-run') invalid();
   if (queue.some(e => e.event !== 'host:queue-adjustment' && e.event !== 'host:queue-publication')) invalid();
 }
 

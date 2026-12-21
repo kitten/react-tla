@@ -142,6 +142,10 @@ test.each(['main', 'release'])('%s validates mount before projecting the queue t
   const index = events.findIndex(e => e.event === 'host:queue-publication');
   const check = makeTraceChecker();
   expect((await check(events, variant)).accepted).toBe(true);
+  const missingRun = events.toSpliced(events.findIndex(e => e.event === 'host:queue-run'), 1)
+    .map((e, seq) => ({ ...e, seq }));
+  expect((await check(missingRun, variant)).accepted).toBe(false);
+  expect(() => checkQueue(missingRun, variant)).toThrow(/Invalid (initial queue observation|queue mount render)/);
   for (const replacement of [
     [], [{ ...events[index], value: '9' }, events[index]],
     [events.find(e => e.event === 'host:queue-request'), events[index]],
