@@ -1,5 +1,9 @@
 export default [
   {
+    name: 'noop-excludes-mutation-at-initialization', file: 'NoopContract.tla', property: 'WellFormed',
+    find: 'mode \\in Modes', replace: 'mode = "persistence"',
+  },
+  {
     name: 'noop-permit-unknown-renderer-mode',
     file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'CallerIndependent',
     find: 'm \\in {"mutation","persistence"}',

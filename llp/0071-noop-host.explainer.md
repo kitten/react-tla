@@ -16,6 +16,10 @@ forks, or the reconciler that generates the calls.
 
 ### B1: Edges are ordered and have unique ownership in the live tree
 
+Each configured mode must admit the untouched host with zero calls.
+Starting the primary profile in persistence alone used to leave 4,825
+distinct states while dropping the entire mutation branch.
+
 Create returns an empty object. Initial append assembles a detached
 parent before publication. During the mutation window, append and insert
 place a new object, or move an existing same-parent child without
