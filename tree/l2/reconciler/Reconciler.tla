@@ -302,23 +302,23 @@ LiveRefs ==
 \* @ref LLP 0060#b8
 ReconcilerEnabled ==
   /\ changes < MaxChanges /\ window # "mutation" =>
-       /\ ENABLED (Readiness(~ready) /\ Next)
-       /\ \A v \in Versions \ {store} : ENABLED (Notify(v) /\ Next)
-  /\ ~expired /\ ExpiringWaiting # {} => ENABLED (Clock /\ Next)
+       /\ ENABLED (Readiness(~ready) /\ Next /\ ready' # ready /\ changes' = changes + 1)
+       /\ \A v \in Versions \ {store} : ENABLED (Notify(v) /\ Next /\ store' = v /\ changes' = changes + 1)
+  /\ ~expired /\ ExpiringWaiting # {} => ENABLED (Clock /\ Next /\ expired')
   /\ work = W!None /\ window = "idle" /\ Waiting # {} /\ ready =>
-       ENABLED (Start /\ Service /\ Next)
+       ENABLED (Start /\ Service /\ Next /\ work'.stage = "running" /\ work'.class = Selected)
   /\ work.stage = "running" =>
-       /\ Len(work.readings) < Readers => ENABLED (Read /\ Service /\ Next)
+       /\ Len(work.readings) < Readers => ENABLED (Read /\ Service /\ Next /\ Len(work'.readings) = Len(work.readings) + 1)
        /\ ~expired /\ work.class \in Deferred /\ Len(work.readings) \in 1..(Readers - 1) =>
-            ENABLED (Yield /\ Next)
+            ENABLED (Yield /\ Next /\ work'.stage = "paused")
        /\ Len(work.readings) = Readers /\ ~Preempted /\ ready /\ ~Stale =>
-            ENABLED (Seal /\ Service /\ Next)
-  /\ work.stage = "paused" => ENABLED (Resume /\ Service /\ Next)
+            ENABLED (Seal /\ Service /\ Next /\ work'.stage = "sealed" /\ window' = "mutation")
+  /\ work.stage = "paused" => ENABLED (Resume /\ Service /\ Next /\ work'.stage = "running")
   /\ work.stage \in {"running", "paused"} /\ (Stale \/ ~ready \/ Preempted) =>
-       ENABLED (Discard /\ Service /\ Next)
-  /\ window = "mutation" => ENABLED (Publish /\ Service /\ Next)
-  /\ window = "layout" => ENABLED (Layout /\ Service /\ Next)
-  /\ window = "passive" => ENABLED (Passive /\ Service /\ Next)
-  /\ screen.id > painted /\ window \in {"idle", "passive"} => ENABLED (Paint /\ Next)
+       ENABLED (Discard /\ Service /\ Next /\ work' = W!None)
+  /\ window = "mutation" => ENABLED (Publish /\ Service /\ Next /\ window' = "layout" /\ work' = W!None)
+  /\ window = "layout" => ENABLED (Layout /\ Service /\ Next /\ window' \in {"passive","idle"})
+  /\ window = "passive" => ENABLED (Passive /\ Service /\ Next /\ window' = "idle")
+  /\ screen.id > painted /\ window \in {"idle", "passive"} => ENABLED (Paint /\ Next /\ painted' = screen.id)
 
 ====

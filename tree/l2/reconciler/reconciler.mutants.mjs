@@ -7,6 +7,11 @@ const contract = (name, property, find, replace, config, module) =>
 const uniqueKeysGuard = '  /\\ Cardinality({request.children[i][1] : i \\in DOMAIN request.children}) = Len(request.children)\n';
 
 export default [
+  composition('pause-without-saving-the-walk', 'ReconcilerEnabled', 'W!Pause', 'UNCHANGED work'),
+  composition('spend-all-changes-on-first-notification', 'ReconcilerEnabled',
+    "T!Notify(version) /\\ changes' = changes + 1", "T!Notify(version) /\\ changes' = MaxChanges"),
+  composition('spend-all-changes-on-first-readiness-turn', 'ReconcilerEnabled',
+    "T!SetReady(flag) /\\ changes' = changes + 1", "T!SetReady(flag) /\\ changes' = MaxChanges"),
   {
     name: "Reconciler omits clock",
     file: "Reconciler.tla",

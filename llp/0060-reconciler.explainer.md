@@ -184,7 +184,10 @@ service actions and strong fairness to the expiry step. R-075 excludes an
 unresolved wakeable. Readiness can change and a blocked render retains the
 previous publication.
 Each admitted store or readiness change and each eligible clock, walk,
-commit or paint turn must be possible in the driver. Serviced work must
+commit or paint turn must be possible in the driver. Each change spends
+exactly one input and installs the requested value. Each work turn must
+reach its next stage, including the paused and resumed states, and the
+paint turn records the current publication. Serviced work must
 also be possible through the same transition in the fair group. This
 checks that fairness cannot exclude a stalled suffix solely because the
 missing turn remains enabled outside the driver.
