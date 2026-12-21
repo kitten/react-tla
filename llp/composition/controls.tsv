@@ -104,11 +104,17 @@ l2/composition-commit/composition-commit.mutants.mjs:a pending ticket can stutte
 l2/composition-commit/composition-commit.mutants.mjs:accept a completed offer without recording it	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:acknowledge a claim without consuming its offer	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:disable the deletion choice while updates remain possible	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
+l2/composition-commit/composition-commit.mutants.mjs:erase the requested mode on a retained host	l2/composition-commit/CompositionCommit.cfg	RefBinding
+l2/composition-commit/composition-commit.mutants.mjs:forget earlier retired targets on replacement	l2/composition-commit/CompositionCommit.alt.cfg	RefProjection
+l2/composition-commit/composition-commit.mutants.mjs:lose two-owner offers from the driver domain	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:mutation omits opening the ref window	l2/composition-commit/CompositionCommit.cfg	RefProjection
+l2/composition-commit/composition-commit.mutants.mjs:offer a ticket after the final budgeted commit	l2/composition-commit/CompositionCommit.alt.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:omit all completed offers from Next	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:omit fair service from Next	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
 l2/composition-commit/composition-commit.mutants.mjs:omit only callback ref offers	l2/composition-commit/CompositionCommit.cfg	ServiceEnabled
+l2/composition-commit/composition-commit.mutants.mjs:overwrite both dependency slots on a final child mount	l2/composition-commit/CompositionCommit.cfg	EffectDebt
 l2/composition-commit/composition-commit.mutants.mjs:paint can intervene before layout	l2/composition-commit/CompositionCommit.cfg	TicketProjection
+l2/composition-commit/composition-commit.mutants.mjs:retire a still unused host on replacement	l2/composition-commit/CompositionCommit.alt.cfg	RefProjection
 l2/composition-commit/composition-commit.mutants.mjs:service blocks layout after a mount	l2/composition-commit/CompositionCommit.alt.cfg	ServiceEnabled
 l2/composition-context/compositionContext.mutants.mjs:CompositionContext stalls ArmContext	l2/composition-context/CompositionContext.cfg	ArmedCanPublish
 l2/composition-context/compositionContext.mutants.mjs:a late offer disarms the captured ticket	l2/composition-context/CompositionContext.alt.cfg	TicketPublication
@@ -393,6 +399,10 @@ l2/composition-root/RootComposition.mutants.mjs:project the previous screen as t
 l2/composition-root/RootComposition.mutants.mjs:project the previous screen as the next RenderCommit ticket (alternate)	l2/composition-root/RootComposition.alt.cfg	SharedCycle
 l2/composition-root/RootComposition.mutants.mjs:recapture a later cut at finish under the same IDs	l2/composition-root/RootComposition.cfg	FrozenProposal
 l2/composition-root/RootComposition.mutants.mjs:recapture a later cut at finish under the same IDs (alternate)	l2/composition-root/RootComposition.alt.cfg	FrozenProposal
+l2/composition-root/RootComposition.mutants.mjs:replace both configured store samples at capture	l2/composition-root/RootComposition.cfg	FrozenProposal
+l2/composition-root/RootComposition.mutants.mjs:replace both configured store samples at capture (alternate)	l2/composition-root/RootComposition.alt.cfg	FrozenProposal
+l2/composition-root/RootComposition.mutants.mjs:replace the rejection ledger on a later discard	l2/composition-root/RootComposition.cfg	DiscardIsPrivate
+l2/composition-root/RootComposition.mutants.mjs:replace the rejection ledger on a later discard (alternate)	l2/composition-root/RootComposition.alt.cfg	DiscardIsPrivate
 l2/composition-root/RootComposition.mutants.mjs:retire an unpublished name on discard	l2/composition-root/RootComposition.cfg	DiscardIsPrivate
 l2/composition-root/RootComposition.mutants.mjs:retire an unpublished name on discard (alternate)	l2/composition-root/RootComposition.alt.cfg	DiscardIsPrivate
 l2/composition-root/RootComposition.mutants.mjs:root AbortStep leaves the ticket unchanged	l2/composition-root/RootComposition.cfg	ServiceEnabled
@@ -405,6 +415,10 @@ l2/composition-root/RootComposition.mutants.mjs:root accepts placement without i
 l2/composition-root/RootComposition.mutants.mjs:root accepts placement without installing effects (alternate)	l2/composition-root/RootComposition.alt.cfg	ServiceEnabled
 l2/composition-root/RootComposition.mutants.mjs:root skips every submission after the first	l2/composition-root/RootComposition.cfg	ServiceEnabled
 l2/composition-root/RootComposition.mutants.mjs:root skips every submission after the first (alternate)	l2/composition-root/RootComposition.alt.cfg	ServiceEnabled
+l2/composition-root/RootComposition.mutants.mjs:start another attempt beyond the caller budget	l2/composition-root/RootComposition.cfg	FrozenProposal
+l2/composition-root/RootComposition.mutants.mjs:start another attempt beyond the caller budget (alternate)	l2/composition-root/RootComposition.alt.cfg	FrozenProposal
+l2/composition-root/RootComposition.mutants.mjs:use a fresh name outside the attachment observer domain	l2/composition-root/RootComposition.cfg	FrozenProposal
+l2/composition-root/RootComposition.mutants.mjs:use a fresh name outside the attachment observer domain (alternate)	l2/composition-root/RootComposition.alt.cfg	FrozenProposal
 l2/composition-store/store-composition.mutants.mjs:StoreCut omits bounded writes	l2/composition-store/StoreCut.cfg	StoreCutEnabled
 l2/composition-store/store-composition.mutants.mjs:StoreCut omits paint turns	l2/composition-store/StoreCut.cfg	StoreCutEnabled
 l2/composition-store/store-composition.mutants.mjs:StoreCut omits review service	l2/composition-store/StoreCut.cfg	StoreCutEnabled
