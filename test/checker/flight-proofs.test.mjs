@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } fro
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from 'vitest';
-import { z3Command } from '../../scripts/check/acceptance/proof-backend.mjs';
+import { proofEnvironment, z3Command } from '../../scripts/check/acceptance/proof-backend.mjs';
 import { withScratch } from '../../kit/host-replay.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -44,7 +44,7 @@ test('the external prover forwards only an unambiguous answer from a successful 
     const run = command => {
       writeFileSync(join(dir, 'z3'), '#!/bin/sh\n' + command + '\n', {mode: 0o755});
       return spawnSync('/bin/sh', ['-c', 'file=input; ' + z3Command + ' >result'], {
-        cwd: dir, env: {PATH: dir}, encoding: 'utf8',
+        cwd: dir, env: proofEnvironment({PATH: dir}), encoding: 'utf8',
       });
     };
     for (const answer of ['sat', 'unsat', 'unknown']) {
@@ -56,5 +56,23 @@ test('the external prover forwards only an unambiguous answer from a successful 
       expect(run(command).status).toBe(1);
       expect(readFileSync(join(dir, 'result'), 'utf8')).toBe('');
     }
+  });
+});
+
+test('a native TLAPS library cannot supply an extra axiom to the pinned proof manager', () => {
+  withScratch('proof-library-', cwd => {
+    const bin = join(cwd, 'bin');
+    const lib = join(cwd, 'lib/tlapm/stdlib');
+    mkdirSync(bin);
+    mkdirSync(lib, {recursive: true});
+    for (const name of ['tlapm', 'z3']) writeFileSync(join(bin, name), '#!/bin/sh\nexit 1\n', {mode: 0o755});
+    writeFileSync(join(lib, 'TLAPS.tla'), '---- MODULE TLAPS ----\nAXIOM Bad == FALSE\n====\n');
+    writeFileSync(join(cwd, 'Trial.tla'), '---- MODULE Trial ----\nEXTENDS TLAPS\nTHEOREM Test == FALSE BY Bad\n====\n');
+    const env = proofEnvironment({PATH: bin, TLAPM_CACHE_DIR: join(cwd, 'shared'), TLAPM_FLATTEN: 'no'});
+    expect(env).toEqual({PATH: '/bin', REACT_TLA_Z3: join(bin, 'z3')});
+    const result = spawnSync(process.execPath, [join(root, 'node_modules/tla-ts/dist/cli.js'),
+      'tlapm', '--strict', '--nofp', '--summary', 'Trial.tla'], {cwd, env, encoding: 'utf8'});
+    expect(result.status).toBe(3);
+    expect(result.stderr).toContain('Operator "Bad" not found');
   });
 });

@@ -6,7 +6,7 @@ import { readFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSyn
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { z3Command } from './proof-backend.mjs';
+import { proofEnvironment, z3Command } from './proof-backend.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const cli = join(root, 'node_modules/tla-ts/dist/cli.js');
@@ -48,8 +48,6 @@ const external = new Set([
   'FlightSurplusYieldClientProof',
 ]);
 const run = promisify(execFile);
-const env = { ...process.env };
-delete env.TLAPM_SMT_SOLVER;
 const modules = files.filter(file => file.endsWith('Proof.tla') || file === 'FlightSurplusClientLaws.tla')
   .map(file => file.slice(0, -4));
 assert.deepEqual(modules.sort(), Object.keys(expected).sort(), 'Review the Flight proof inventory');
@@ -64,6 +62,7 @@ const sources = [...modules, 'FlightEmptyItemCore', 'FlightEntryTransport', 'Fli
 const digest = createHash('sha256').update(JSON.stringify(sources)).digest('hex');
 assert.equal(digest, '3e62cf74363f6500f7a4b2ca8a47ba60ae0ccb822cbffcd8a902b6f6c38dc0d2',
   'Review changed Flight proof statements, hypotheses and dependencies before updating the digest');
+const env = proofEnvironment();
 const scratch = join(root, '.scratch');
 mkdirSync(scratch, { recursive: true });
 const work = mkdtempSync(join(scratch, 'flight-proofs-'));

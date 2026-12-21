@@ -992,7 +992,12 @@ the expected inventory. A repeated theorem can replace another with
 the same number of obligations. A digest binds the statements and their
 hypotheses to the 26 reviewed proof sources and eight local dependencies.
 The replay snapshots these files before checking the digest and stages
-only those snapshots. Review changes to their text, including comments,
+only those snapshots. The proof process uses the bundled standard
+library. Finding native `tlapm` on the inherited PATH can substitute its
+library before checking any theorem. Resolve the Z3 executable first,
+then give the proof process only the system shell path and the resolved
+solver path. This also keeps the cache local to the staged module and
+excludes inherited solver and flattening overrides. Review changes to their text, including comments,
 before updating the digest. A source-only dependency such as
 `FlightIteratorFlushCore` contributes no obligations. The 25 modules
 ending in `Proof` and `FlightSurplusClientLaws` together discharge
