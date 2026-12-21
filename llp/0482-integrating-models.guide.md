@@ -184,7 +184,8 @@ The report lists coupling expressions under `premises`. Each entry in
 `assumedBy` locations. A detected overlap prevents a pass even when all
 witnesses exist. The check follows equality through nested record and
 tuple fields, caller assignments, literal projections and local `LET`
-aliases. A literal index may come from a local name or operator parameter.
+aliases. A literal index may come from a local name, an operator parameter
+or a caller assignment in the same premise group (initialization or one step).
 Comparing two records that contain the pending sets still
 assumes that their corresponding fields agree. In the other direction,
 assuming equality for every field of two explicit records or tuples of

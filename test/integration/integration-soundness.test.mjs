@@ -152,6 +152,31 @@ test('a filter on one field does not assume equality of the other fields', async
   });
 });
 
+test.each([
+  ["<<A_pending', B_pending'>>[index'] = B_pending'", 'A_pending = B_pending'],
+  [
+    "A_pending' = B_pending'",
+    '<<A_pending, A_selected>>[index] = <<B_pending, B_selected>>[index]',
+  ],
+])('a caller-assigned literal can select a field in %s or %s', async (where, claim) => {
+  const x = paired();
+  x.state.index = '1';
+  x.steps.Pair.set.index = '1';
+  x.invariants.Agree = claim;
+  x.steps.Pair.where = where;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  x.steps.Pair.set.index = '2';
+  x.steps.Pair.advance = { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' };
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: true,
+    claims: [{ assumedBy: [] }],
+  });
+});
+
 test('a shared identity remains a premise, a separate binding must survive unconstrained outcomes', async () => {
   const x = paired();
   x.invariants = { BothAccepted: 'done => A_pending # {} /\\ B_pending # {}' };

@@ -33,6 +33,8 @@ function overlap(premises, assertion) {
       b = root(right);
     if (a === b) return;
     b.parent = a;
+    if (a.classKey === undefined) a.classKey = b.classKey;
+    else if (b.classKey !== undefined && a.classKey !== b.classKey) a.classKey = null;
     // Ignoring primes can make an update such as history' = <<history>>
     // cyclic. Merge existing edges only, never allocate new projections here.
     for (const [key, child] of b.fields) {
@@ -42,13 +44,25 @@ function overlap(premises, assertion) {
     }
   }
   const constructors = [];
+  const projections = [];
   // Equal children also imply equal explicit constructors. Keep their
   // declared fields separate from projections added later by unification.
   // Iteration handles nested aliases, including cyclic state updates.
-  function closeConstructors() {
+  function closeEqualities() {
     let changed;
     do {
       changed = false;
+      // A later assignment may identify the index in an earlier claim.
+      // Unknown or conflicting keys cannot select a specific field.
+      for (const { value, object, index } of projections) {
+        const key = root(index).classKey;
+        if (key == null) continue;
+        const field = project(object, key);
+        if (root(value) !== root(field)) {
+          unify(value, field);
+          changed = true;
+        }
+      }
       const seen = new Map();
       for (const { value, kind, parts } of constructors) {
         const key = JSON.stringify([kind, parts.map(([k, v]) => [k, root(v).id])]);
@@ -87,6 +101,7 @@ function overlap(premises, assertion) {
     if (node.kind === 'Number' || node.kind === 'String') {
       const literal = term(node.kind, node.value);
       literal.key = node.value;
+      if (literal.classKey === undefined) literal.classKey = node.value;
       return literal;
     }
     if (node.kind === 'SetEnumeration')
@@ -100,8 +115,11 @@ function overlap(premises, assertion) {
       const object = visit(node.function, env);
       // Resolve LET names and parameters first. An unknown index must not
       // collapse two unrelated projections onto the same field.
-      const { key } = visit(node.args[0], env);
-      return key === undefined ? fresh() : project(object, key);
+      const index = visit(node.args[0], env);
+      if (index.key !== undefined) return project(object, index.key);
+      const value = fresh();
+      projections.push({ value, object, index });
+      return value;
     }
     const value = fresh();
     if (node.kind === 'Record') {
@@ -119,13 +137,13 @@ function overlap(premises, assertion) {
     return value;
   }
   visit(assertion);
-  closeConstructors();
+  closeEqualities();
   const claims = equalities.splice(0);
   for (const { node, path } of premises) {
     visit(node);
     const before = claims.map(([a, b]) => root(a) === root(b));
     for (const [a, b] of equalities.splice(0)) unify(a, b);
-    closeConstructors();
+    closeEqualities();
     if (claims.some(([a, b], i) => !before[i] && root(a) === root(b))) matches.push(path);
   }
   return matches;
