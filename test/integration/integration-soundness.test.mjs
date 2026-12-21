@@ -64,6 +64,10 @@ test.each(['<<history>>', '[a |-> history]'])(
 
 test.each([
   "left' = right'",
+  "LET X == <<A_pending', B_pending'>> I == 1 J == 2 IN X[I] = X[J]",
+  'LET X == [a |-> A_pending\', b |-> B_pending\'] I == "a" J == "b" IN X[I] = X[J]',
+  "LET Pick(i) == <<A_pending', B_pending'>>[i] IN Pick(1) = Pick(2)",
+  "LET I == [k |-> 1] IN <<A_pending'>>[I.k] = B_pending'",
   "LET One == left' Two == right' IN Two = One",
   "LET Box(v) == [outer |-> [inner |-> v]] IN Box(A_pending') = Box(B_pending')",
   "LET Target == {A_Sync} IN A_pending' = Target /\\ B_pending' = {A_Sync}",
@@ -71,6 +75,8 @@ test.each([
   'nested equalities are premises even when every requested occurrence is reached (%s)',
   async where => {
     const x = paired();
+    x.state.count = '0';
+    x.steps.Pair.set.count = '1';
     x.state.left = '[outer |-> [inner |-> A_pending]]';
     x.state.right = '[outer |-> [inner |-> B_pending]]';
     x.steps.Pair.set.left = "[outer |-> [inner |-> A_pending']]";
@@ -92,6 +98,24 @@ test.each([
     });
   },
 );
+
+test('an aliased projection can occur in a claim or in an unrelated premise', async () => {
+  const x = paired();
+  x.invariants.Agree = 'LET I == 1 IN <<A_pending>>[I] = <<B_pending>>[I]';
+  x.steps.Pair.where = "A_pending' = B_pending'";
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  x.steps.Pair.where =
+    "LET PairValues == <<A_pending', B_pending'>> I == 1 IN PairValues[I] = PairValues[I]";
+  x.steps.Pair.advance = { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' };
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: true,
+    claims: [{ assumedBy: [] }],
+  });
+});
 
 test('a shared identity remains a premise, a separate binding must survive unconstrained outcomes', async () => {
   const x = paired();

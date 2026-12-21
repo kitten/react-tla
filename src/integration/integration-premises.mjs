@@ -24,7 +24,9 @@ function overlap(premises, assertion) {
   function project(object, key) {
     const fields = root(object).fields;
     if (!fields.has(key)) fields.set(key, fresh());
-    return root(fields.get(key));
+    // Preserve the literal a constructor stored even after a caller assignment
+    // has made some other term its representative.
+    return fields.get(key);
   }
   function unify(left, right) {
     const a = root(left),
@@ -63,7 +65,11 @@ function overlap(premises, assertion) {
       if (node.operator === '=') equalities.push(args);
       return term(node.kind, name, args);
     }
-    if (node.kind === 'Number' || node.kind === 'String') return term(node.kind, node.value);
+    if (node.kind === 'Number' || node.kind === 'String') {
+      const literal = term(node.kind, node.value);
+      literal.key = node.value;
+      return literal;
+    }
     if (node.kind === 'SetEnumeration')
       return term(
         node.kind,
@@ -71,17 +77,18 @@ function overlap(premises, assertion) {
         node.elements.map(item => visit(item, env)),
       );
     if (node.kind === 'FieldAccess') return project(visit(node.record, env), node.field);
-    if (
-      node.kind === 'FunctionApplication' &&
-      node.args.length === 1 &&
-      ['String', 'Number'].includes(node.args[0].kind)
-    )
-      return project(visit(node.function, env), node.args[0].value);
+    if (node.kind === 'FunctionApplication' && node.args.length === 1) {
+      const object = visit(node.function, env);
+      // Resolve LET names and parameters first. An unknown index must not
+      // collapse two unrelated projections onto the same field.
+      const { key } = visit(node.args[0], env);
+      return key === undefined ? fresh() : project(object, key);
+    }
     const value = fresh();
     if (node.kind === 'Record') {
-      for (const field of node.fields) unify(project(value, field.name), visit(field.value, env));
+      for (const field of node.fields) value.fields.set(field.name, visit(field.value, env));
     } else if (node.kind === 'Tuple') {
-      node.elements.forEach((element, i) => unify(project(value, i + 1), visit(element, env)));
+      node.elements.forEach((element, i) => value.fields.set(i + 1, visit(element, env)));
     } else {
       for (const child of Object.values(node))
         if (child && typeof child === 'object') visit(child, env);
