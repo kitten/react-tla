@@ -39,5 +39,7 @@ test('standalone Flight controls need the configured property, diagnostic and ex
   const multiple = violation.replace('Invariant Ready is', 'Temporal properties Start and Ready were')
     .replace('The behavior up to this point is', 'The following behavior constitutes a counter-example');
   check(multiple, 13, 'PROPERTIES Start Ready');
+  const stale = multiple.replace('Temporal properties Start and Ready were', 'Temporal property Other was');
+  expect(() => check(stale, 13, 'PROPERTY Complete', 'Complete')).toThrow();
   expect(() => check(multiple, 13, 'PROPERTIES Start Other', 'Other')).toThrow();
 });

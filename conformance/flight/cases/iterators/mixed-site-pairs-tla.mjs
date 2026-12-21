@@ -3,47 +3,45 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runEverystate } from '../../../../src/checker/check-report.mjs';
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
+import { checkVersion, runEverystate } from '../../../../src/checker/check-report.mjs';
 
 const [checker, workers = '1'] = process.argv.slice(2);
 assert(checker, 'usage: pnpm flight mixed-site-pairs-tla -- <everystate> [workers]');
 const bin = resolve(checker);
+checkVersion(bin);
 const model = fileURLToPath(new URL('../../../../tree/l4/flight-wire/FlightMixedSitePairs.tla', import.meta.url));
 const config = readFileSync(model.replace(/\.tla$/, '.cfg'), 'utf8');
 const scratch = mkdtempSync(join(tmpdir(), 'flight-mixed-site-pair-controls-'));
 
-function check(cfg) {
+function check(cfg, expected) {
   const file = join(scratch, 'site-pair.cfg');
   writeFileSync(file, cfg);
   const run = runEverystate(bin, model, { workers, config: file });
-  assert.ifError(run.error);
-  if (run.signal) assert.fail(`checker terminated by ${run.signal}`);
-  return { status: run.status, output: run.stdout + run.stderr };
+  const output = run.stdout + run.stderr;
+  assertFlightProfile(run, output, cfg, expected, 'FlightMixedSitePairs');
+  return output;
 }
 
-function control(profile, fault, property, expectedStatus, diagnostic) {
-  const { status, output } = check(config
+function control(profile, fault, property) {
+  check(config
     .replace(/^  Profiles = .*$/m, `  Profiles = {"${profile}"}`)
     .replace('Fault = "none"', `Fault = "${fault}"`)
     .replace('FairService = TRUE', `FairService = ${fault === 'none' ? 'FALSE' : 'TRUE'}`)
-    .replace(/^PROPERTIES .*$/m, `PROPERTY ${property}`));
-  assert.equal(status, expectedStatus, output);
-  assert.match(output, diagnostic);
+    .replace(/^PROPERTIES .*$/m, `PROPERTY ${property}`), property);
   console.log(profile, property, 'control detected');
 }
 
 try {
-  const { status, output } = check(config);
-  assert.equal(status, 0, output);
-  assert.match(output, /556 distinct states generated/);
-  assert.match(output, /No error has been found/);
+  const output = check(config);
+  assert.match(output, /^Finished computing initial states: 556 distinct states generated/m);
   console.log(output.trim());
   for (const profile of ['x-main', 'x-alt', 'X-main', 'X-alt']) {
-    control(profile, 'order', 'Order', 13, /property Order is violated/i);
+    control(profile, 'order', 'Order');
   }
-  control('X-main', 'selection', 'Selection', 13, /property Selection is violated/i);
-  control('x-main', 'delivery', 'Delivery', 13, /property Delivery is violated/i);
-  control('x-main', 'none', 'Complete', 13, /Temporal propert.*violated/i);
+  control('X-main', 'selection', 'Selection');
+  control('x-main', 'delivery', 'Delivery');
+  control('x-main', 'none', 'Complete');
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
