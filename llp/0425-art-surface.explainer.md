@@ -39,7 +39,10 @@ TLA tree/l3/art/ARTSurface.tla#FillResource
 A click calls the function listener with the shape as receiver. After
 the move a click calls only the new object's `handleEvent`. Clearing
 the listener leaves the next click silent. A click on the retained
-path after unmount is also silent.
+path after unmount is also silent. An uncaught listener exception on
+any click fails the observation, even when the call log is empty.
+The adapter checks the window error event during dispatch because
+jsdom can return normally from a failed listener.
 
 TLA tree/l3/art/ARTSurface.tla#ListenerSwap
 

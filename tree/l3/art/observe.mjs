@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {assertDOMStamps, domHostRequires, installHostDOM} from '../../../kit/host-replay.mjs';
 import {checkObservations} from '../../../src/models/replay/check-observations.mjs';
+import {pressPath} from './dispatch.mjs';
 import {sourceEntry} from '../hydration-entry/pin.mjs';
 
 const [source, mode] = process.argv.slice(2);
@@ -49,7 +50,7 @@ try {
   const [path, sibling] = surface.querySelectorAll('path');
   assert(sibling);
   const original = ref.current;
-  const press = () => path.dispatchEvent(new window.MouseEvent('click', {bubbles: true}));
+  const press = () => pressPath(window, path);
   function read(phase) {
     press();
     assert.equal(container.firstChild, surface);
