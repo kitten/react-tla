@@ -1,6 +1,10 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  {name: 'fabric-library-repeats-input', file: 'FabricSurfaceLibrary.tla', property: 'DirectChildren',
+    find: '<<"b","a">>, <<>>>>', replace: '<<"a","b">>, <<>>>>'},
+  {name: 'fabric-library-keeps-child-in-final-input', file: 'FabricSurfaceLibrary.tla', property: 'DirectChildren',
+    find: '<<"b","a">>, <<>>>>', replace: '<<"b","a">>, <<"b">>>>'},
   {name: 'fabric-surface-caller-skips-first-input', file: 'FabricSurfaceCaller.tla', property: 'CallerIndependent',
     find: 'CallerInit == Init /\\ position = 0',
     replace: 'CallerInit == position = 1 /\\ draft = [active |-> TRUE, children |-> <<"caller">>] /\\ revisions = <<>> /\\ submitted = <<>> /\\ offers = {} /\\ pending = 0 /\\ pulled = 0 /\\ queue = <<>> /\\ mounted = 0 /\\ host = <<>> /\\ log = <<>>'},

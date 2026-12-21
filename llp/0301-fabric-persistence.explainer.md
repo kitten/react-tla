@@ -38,7 +38,10 @@ TLA tree/l4/fabric/FabricSurface.tla#DraftWellFormed
 <a id="b2"></a>
 ### B2: Publish the entire candidate
 
-The direct library starts with an empty history before replacing the first child set.
+The direct library starts with an empty history before replacing the first
+child set. The oracle checks the first pair, its reversal and the empty
+third set directly. Reusing the input word as the expected history used
+to accept a repeated pair or a nonempty final set at the same four states.
 
 `WholePublication` compares the complete revision and submission
 histories. `Publish` appends the selected draft to both in one step,
