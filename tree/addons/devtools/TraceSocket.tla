@@ -13,8 +13,10 @@ SocketHistory ==
   /\ History.agents = <<FALSE,FALSE>>
   /\ History.retired = 0
   /\ History.reads = << <<0,2,"one">>, <<0,5,"two">>, <<1,8,"updated">> >>
+  /\ Len(History.operations) = 2
   /\ History.operations[session] = IF session=1 THEN << <<1,1,1>>,<<1,4,1>> >>
                                      ELSE << <<1,7,1>>,<<1,7,9>> >>
+  /\ Len(History.events) = 2
   /\ History.events[session] = IF session=1
        THEN <<"backendInitialized","operations","operations","inspectedElement","inspectedElement">>
        ELSE <<"backendInitialized","operations","inspectedElement","operations">>

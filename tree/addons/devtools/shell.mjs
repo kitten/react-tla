@@ -148,6 +148,8 @@ const result = await compare(sample);
 assert.equal(result.status, 'success', JSON.stringify(result).slice(0, 300));
 assert.equal(result.distinctStates, 2);
 for (const change of [
+  (t) => t.removed.pop(),
+  (t) => t.removed.push(t.removed[0]),
   (t) => t.order.reverse(),
   (t) => (t.seen[1] = t.seen[0]),
   (t) => t.removed[0]++,
@@ -160,4 +162,4 @@ for (const change of [
   assert.equal(rejected.status, 'invariant-violation');
   assert.equal(rejected.violation.name, 'ShellSelection');
 }
-console.log('PASS shell activation, two selections, mount button, host cleanup and five controls');
+console.log('PASS shell activation, two selections, mount button, host cleanup and seven controls');

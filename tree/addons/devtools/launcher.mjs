@@ -246,6 +246,8 @@ const result = await compare(sample);
 assert.equal(result.status, 'success', JSON.stringify(result).slice(0, 400));
 assert.equal(result.distinctStates, 2);
 for (const change of [
+  (t) => t.pending.pop(),
+  (t) => t.pending.push(t.pending[0]),
   (t) => (t.exits[1] = 0),
   (t) => t.actions.pop(),
   (t) => (t.listen[1] = 8000),
@@ -259,4 +261,4 @@ for (const change of [
   assert.equal(rejected.status, 'invariant-violation');
   assert.equal(rejected.violation.name, 'Launcher');
 }
-console.log('PASS launcher handoff and six controls. One retry survives close after a port conflict.');
+console.log('PASS launcher handoff and eight controls. One retry survives close after a port conflict.');

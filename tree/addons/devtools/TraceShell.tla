@@ -9,6 +9,7 @@ Next == index = 1 /\ index' = 2
 ShellSelection ==
   /\ Shell.order = <<"install","frontend","activate","panel">>
   /\ Shell.seen = << <<2,"old">>, <<5,"new">> >>
+  /\ Len(Shell.removed) = 2
   /\ Shell.removed[index] = 0
   /\ Shell.shutdown = 1
   /\ Shell.listeners = <<0,0>>

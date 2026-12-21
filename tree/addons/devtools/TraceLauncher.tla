@@ -10,5 +10,6 @@ Launcher ==
   /\ Run.exits = <<0,7>>
   /\ Run.actions = <<"load","error","restart","quit">>
   /\ Run.listen = <<8999,8999,8999>>
+  /\ Len(Run.pending) = 2
   /\ Run.pending[index] = IF index = 1 THEN 2 ELSE 1
 ====

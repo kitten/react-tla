@@ -150,6 +150,10 @@ const result = await compare(observation);
 assert.equal(result.status, 'success', JSON.stringify(result).slice(0, 480));
 assert.equal(result.distinctStates, 2);
 for (const change of [
+  (t) => t.events.pop(),
+  (t) => t.events.push(t.events[0]),
+  (t) => t.operations.pop(),
+  (t) => t.operations.push(t.operations[0]),
   (t) => t.operations[0].pop(),
   (t) => t.operations[1].unshift([1, 1, 1]),
   (t) => t.attempts[0]++,
@@ -164,4 +168,4 @@ for (const change of [
   assert.equal(failure.status, 'invariant-violation');
   assert.equal(failure.violation.name, 'SocketHistory');
 }
-console.log('PASS two loopback sessions, three inspections and seven controls');
+console.log('PASS two loopback sessions, three inspections and eleven controls');

@@ -657,6 +657,11 @@ Three B15 observations under R-129 reject five controls changing
 the selected tab, renderer, label, shutdown count or late delivery.
 
 The checkout suite is `pnpm check devtools-shell`.
+For B16–B18 the paired observations must have exactly two entries.
+Controls truncate and extend the shell removal counts, launcher retry
+counts, socket operations and socket event histories. Each change must
+violate the corresponding named invariant, including a missing entry.
+
 The two B16 selections under R-129 reject reversed setup, stale
 selection, retained elements, duplicate shutdown and a leaked
 frontend listener.
@@ -667,7 +672,7 @@ missing quit, ignoring the selected port, counting one scheduled
 retry, clearing both handles or omitting the observed restart.
 
 The checkout suite is `pnpm check devtools-socket`.
-B18 checks two sessions under R-129. Seven controls lose or replay
+B18 checks two sessions under R-129. Seven more controls lose or replay
 an initial batch, double a retry, keep the agent, reuse a stale
 label, deliver to a retired wall or lose the final operation.
 
