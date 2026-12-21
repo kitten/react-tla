@@ -48,6 +48,11 @@ budget, `CallerProgress` checks that each next step is enabled.
 `CallerResults` checks four visits and three outputs at position 1,
 then failure of `only` and one output at position 2.
 
+The two driver steps must advance one position at a time, preserve the
+zero budget and stop at position two. The selected examples must be
+`nested` then `wrapped`. The caller checks the full observation for
+each example, so an equivalent decision on a different input cannot count.
+
 TLA tree/l0/children-traversal/ChildrenTraversalCaller.tla#CallerProgress
 TLA tree/l0/children-traversal/ChildrenTraversalCaller.tla#CallerResults
 
@@ -117,7 +122,7 @@ correspondence, finite verification. CHILDREN TRAVERSAL AND IDENTITY MAP. Everys
 exhausted 9 primary, 3 alternate and 3 zero-budget caller states.
 The primary allows two observations over four fixed inputs, and the
 alternate one observation over two of those inputs. The caller
-supplies the nested and wrapped input in sequence. Six isolated mutants
+supplies the nested and wrapped input in sequence. Eight isolated mutants
 were rejected. Four observations each replay at the pin and on
 React 19.3.1 in development and production. The replay also rejects
 a dropped nested path segment. This ruling credits the recorded
