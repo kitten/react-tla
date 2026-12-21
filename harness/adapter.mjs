@@ -216,6 +216,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     case 'update':
     case 'adjust':
     case 'clear-adjustment':
+    case 'commit':
     case 'yield':
     case 'drain':
       if (!queue) throw new Error('Mount a queue fixture before stepping');

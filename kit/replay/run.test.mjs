@@ -658,3 +658,13 @@ test('documented --adapter recipe catches drop-replay-copy on npm react-reconcil
     rmSync(dir, { recursive: true, force: true });
   }
 }, 40000);
+
+test('single fixtures accept the same queue commit cut as generated batches', async () => {
+  const steps = [{ op: 'update', id: 1, priority: 'sync' }, { op: 'commit' }];
+  const single = await run({ ...variant, fixture: { id: 'rebase', steps: [...steps, { op: 'drain' }] } });
+  const batch = await run({ ...variant, cases: [{ steps, position: null }] });
+  const cuts = result => result.trace.filter(e => e.event.startsWith('host:queue-') && e.event !== 'host:queue-case')
+    .map(({ seq, ...e }) => e);
+  expect(cuts(single).filter(e => e.event === 'host:queue-yield')).toHaveLength(1);
+  expect(cuts(single)).toEqual(cuts(batch));
+});
