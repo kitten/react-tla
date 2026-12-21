@@ -48,7 +48,8 @@ TLA tree/l3/dom/events/DOMListeners.tla#DirectTopology
 ### B4: Let the caller supply its own installations
 
 In the fixed word, `CallerReady` requires `Advance` to be enabled at each
-unfinished position. At position 3, `CallerDocument` requires the shared
+unfinished position with the root and portal mounted in order on the same
+document before the target listener is installed. At position 3, `CallerDocument` requires the shared
 document listener, the child's direct `scroll` listener, and no repeated
 registrations. The word uses zero explorer budget.
 

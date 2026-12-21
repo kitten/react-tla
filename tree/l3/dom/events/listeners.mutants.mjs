@@ -1,5 +1,9 @@
 const file = 'DOMListeners.tla';
 export default [
+  ...['root', 'portal'].map(container => ({
+    name: 'dom-events-caller-skips-' + container, file: 'DOMListenersCaller.tla', property: 'CallerReady',
+    find: 'Mount("' + container + '", "doc")', replace: 'UNCHANGED vars',
+  })),
   {name: 'dom-events-delegate-scroll-bubble', file: 'DOMListenerContract.tla', module: file,
     property: 'ContainerTopology', find: '"bubble") : k \\in delegated}',
     replace: '"bubble") : k \\in delegated \\cup direct}'},
