@@ -333,6 +333,22 @@ test('a saved job needs the requested reports and ordered checks even without sa
   }
 });
 
+test('saved grades distinguish every publication from the drained projection', async () => {
+  const variant = { source: 'release', mode: 'production', hostMode: 'mutation' };
+  const build = { source: variant.source, mode: variant.mode, observation: 'black-box', adapter: 'example.mjs' };
+  const check = { ...variant, id: 'update-queue/rebase/release/production/mutation', level: 'MUST' };
+  const every = { build, grading: 'strict', checks: [check] };
+  const drained = { ...every, projection: 'drained' };
+  const assess = (report, expected, complete = false) => {
+    const checks = [{ ...check, status: 'PASS' }];
+    return evaluateGate(checks, { reports: [{ ...report, checks }], variants: [variant], complete }, [expected]);
+  };
+  await expect(assess(drained, every)).rejects.toThrow('report identity');
+  await expect(assess(every, drained)).rejects.toThrow('report identity');
+  expect(await assess(drained, drained)).toEqual({ unexpected: [], unused: [] });
+  await expect(assess(drained, drained, true)).rejects.toThrow('report identity');
+});
+
 test('standard, strict and partial report selections stay distinct', async () => {
   await expect(grade(trial(), plan, true)).rejects.toThrow('Incomplete strict');
   const reports = trial();

@@ -506,7 +506,9 @@ revision, or a copy of that directory. The package omits these reports.
 The third argument to [evaluateGate](../kit/reporting/allowed.mjs) is an ordered
 inventory you trust. Here it comes from the four committed reports.
 A caller can instead supply the planned `build`, `grading` and ordered
-`checks` without any verdicts. Keep each check's `id`, `source`, `mode`,
+`checks` without any verdicts. Include `projection: 'drained'` in each
+planned report only for a drained comparison. A complete strict inventory
+requires every publication. Keep each check's `id`, `source`, `mode`,
 `hostMode`, `sourceTag`, `level` and, where present, `version`, `seed`,
 `bound`, `words` and `runs`. Never take the plan from the output being
 graded. The two-argument call alone checks allowances.

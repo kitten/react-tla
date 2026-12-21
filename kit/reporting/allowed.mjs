@@ -109,6 +109,8 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
     const wanted = expected[i];
     const lane = `${build.source}/${build.mode}`;
     if (builds.has(lane) || !isDeepStrictEqual(build, wanted.build) ||
+        report.projection !== wanted.projection ||
+        (report.projection !== undefined && (complete || report.projection !== 'drained')) ||
         report.grading !== grading || wanted.grading !== grading) {
       throw new Error(`Unexpected report identity: ${lane}`);
     }
