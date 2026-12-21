@@ -9,6 +9,12 @@ const stutter = (action, persistence = false) => ({
 
 export default [
   {
+    name: 'bridge discards the rebuilt candidate again',
+    file: 'ReconcilerHostBridge.tla', config: 'ReconcilerHostBridge.alt.cfg',
+    find: '  /\\ ~discarded', replace: '  /\\ TRUE',
+    property: 'PublicationEnabled',
+  },
+  {
     name: 'bridge charges two commits for the second publication',
     file: 'ReconcilerHostBridge.tla',
     find: "commits' = commits + 1",

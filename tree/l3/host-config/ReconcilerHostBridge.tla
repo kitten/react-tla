@@ -255,6 +255,8 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0070#b5
 PublicationEnabled ==
+  /\ (Mode = "persistence" /\ ReadyToCommit /\ discarded =>
+       ~ENABLED (Next /\ window' = "idle" /\ noopHost'.stage = "none"))
   /\ (Mode = "persistence" /\ ReadyToCommit /\ ~discarded =>
        ENABLED (Next /\ discarded' /\ appendPos' = 1 /\ host'.stage = "none" /\ noopHost'.stage = "none"))
   /\ (hasPending /\ window = "idle" /\ ~ReadyToCommit =>
