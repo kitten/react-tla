@@ -33,6 +33,7 @@ export interface ReplayLibraryTraceOptions extends CaptureRequirements, TraceVal
 }
 
 export interface ReplayLibraryTraceResult {
+  acceptance?: CheckModuleResult;
   claim: { evidence?: 'real trace replay'; traceOrigin: TraceOrigin | 'none'; caveats: string[] };
   accepted: boolean;
   traceOrigin: TraceOrigin;

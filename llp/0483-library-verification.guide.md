@@ -617,7 +617,20 @@ remain open.
    Pass an accepted `replayWordTrace` or `replayLibraryTrace` result as
    `replay` for `claim.evidence` of `model + real trace replay`. The grader
    checks the result object for consistency with the pinned release version,
-   final checker counts and, for word replays, the tampered-word run.
+   final checker counts and the acceptance cursor path. Word replays
+   also require the tampered-word run.
+
+   For `replayLibraryTrace`, use the library's trace module and trace
+   configuration. The configuration must bind `Word <- Witness` (or the
+   chosen `witnessName`) and check the replay properties. The packaged
+   selector and router profiles use `TraceSpec` and `ReplaySelectors` or
+   `ReplayRouter` respectively. The helper checks that the model receives
+   the supplied word. A second run under the same configuration must
+   refute `LibraryReplayPending` with a path from `cursor = 0` through
+   every row to the terminal drain. Keep this `acceptance` diagnostic
+   with the result. An exploration budget or unrelated state count does
+   not show that any observation was consumed.
+
    A rejected or inconsistent result fails the grade. Omitting it gives
    `model only` as evidence and a caveat. Keep the caveats with the verdict.
 

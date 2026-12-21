@@ -63,6 +63,8 @@ async function makeTempHostReplay(dir, manifest) {
   for (const path of ['src/composition/joint-profiles.mjs', 'src/checker/parse-config.mjs', 'src/checker/evidence.mjs', 'kit/release-capture.mjs', 'kit/trace-tags.mjs', 'harness/package.json', 'harness/adapter', 'harness/probes']) {
     cpSync(join(repoRoot, path), join(dir, path), { recursive: true });
   }
+  const grader = new URL('../src/checker/check-report.mjs', import.meta.url);
+  writeFileSync(join(dir, 'src/checker/check-report.mjs'), 'export {completeLibraryAcceptance} from ' + JSON.stringify(grader.href));
   if (manifest !== undefined) {
     writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest) + '\n');
   }
@@ -255,6 +257,61 @@ describe('library replay helper', () => {
     expect(replaySelector({ rows: sparse, checkModule: spyChecker }).accepted).toBe(false);
 
     expect(called).toBe(0);
+  });
+
+  test('a state-rich explorer cannot replace the word binding or replay obligation', () => {
+    const rows = [{kind: 'write', value: 3}, {kind: 'drained', selected: [0, 0]}];
+    const explorer = {model: 'SelectorStore', config: join(library, 'SelectorStore.cfg')};
+    expect(replaySelector({...explorer, rows})).toMatchObject({
+      accepted: false, reason: expect.stringContaining('trace configuration'),
+    });
+    const config = join(makeTempDir('rtla-replay-'), 'Profile.cfg');
+    const text = readFileSync(selectorConfig, 'utf8');
+    for (const wrong of [
+      text.replace('Word <- Witness', 'Word <- Other \\* Word <- Witness'),
+      text.replace('SPECIFICATION TraceSpec', 'SPECIFICATION Spec'),
+      text.replace('INVARIANT ReplaySelectors', 'INVARIANT FreshSelection (* ReplaySelectors *)'),
+    ]) {
+      writeFileSync(config, wrong);
+      expect(replaySelector({config})).toMatchObject({accepted: false, reason: expect.stringContaining('trace configuration')});
+    }
+    writeFileSync(config, text.replace('Word <- Witness', 'Word <- Recorded'));
+    expect(replaySelector({config, witnessName: 'Recorded'}).accepted).toBe(true);
+  });
+
+  test('a library profile cannot pad a skipped row with internal work', () => {
+    const dir = makeTempDir('rtla-path-');
+    const config = join(dir, 'Padded.cfg');
+    writeFileSync(config, 'SPECIFICATION TraceSpec\nCONSTANT Word <- Witness\nINVARIANT Bound\nCHECK_DEADLOCK FALSE\n');
+    writeFileSync(join(dir, 'Padded.tla'), [
+      '---- MODULE Padded ----',
+      'EXTENDS Naturals, Sequences',
+      'CONSTANT Word',
+      'VARIABLES cursor, position',
+      'Init == cursor = 0 /\\ position = 0',
+      'Next == /\\ position < Len(Word) /\\ position\' = position + 1',
+      '        /\\ cursor\' = IF position = 0 THEN 0 ELSE 2',
+      'TraceSpec == Init /\\ [][Next]_<<cursor, position>>',
+      'Bound == cursor <= Len(Word)',
+      '====',
+    ].join('\n'));
+    const rows = [{kind: 'frame'}, {kind: 'drained'}];
+    expect(replaySelector({model: 'Padded', config, rows, libraries: [dir]})).toMatchObject({
+      accepted: false, states: {distinct: 3}, reason: 'Incomplete library replay cursor path',
+    });
+  });
+
+  test('the router fixture must reach its drain and retain the configured replay check', () => {
+    const screen = {view: 'content', route: 1, value: 11, pending: false};
+    const rows = [{kind: 'frame', screen}, {kind: 'drained', screen}];
+    const options = {model: 'CacheRouterTrace', config: join(library, 'CacheRouterTrace.trace.cfg'), rows};
+    const replay = replaySelector(options);
+    expect(replay.accepted, replay.reason).toBe(true);
+    expect(replay.acceptance.status).toBe(12);
+    expect(replaySelector({...options, rows: [rows[0], {kind: 'drained', screen: {...screen, value: 12}}]}).accepted).toBe(false);
+    const config = join(makeTempDir('rtla-replay-'), 'Profile.cfg');
+    writeFileSync(config, readFileSync(options.config, 'utf8').replace('ReplayRouter', 'LatestAtReveal'));
+    expect(replaySelector({...options, config}).accepted).toBe(false);
   });
 
   test('rejects SelectorStore invariant violations (stale drain and stale repeated frame)', () => {
@@ -525,14 +582,14 @@ describe('library replay helper', () => {
       expect(existsSync(seenScratch)).toBe(false);
     }
 
-    // Valid comma-formatted generated/distinct counts with literal 0 queue token still passes.
+    // Valid comma-formatted counts reach the independent cursor check.
     const commaFormatted = [
       'Model checking completed. No error has been found.',
       '1,000 states generated, 1,000 distinct states found, 0 states left on queue.',
       'Finished in 00s',
     ].join('\n');
     expect(replaySelector({ checkModule: makeStub(commaFormatted) })).toMatchObject({
-      accepted: true,
+      accepted: false, reason: 'Incomplete library replay cursor path',
       states: { generated: 1000, distinct: 1000 },
     });
   });

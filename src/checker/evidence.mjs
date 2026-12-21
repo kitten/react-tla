@@ -61,6 +61,7 @@ function replaySnapshot(result) {
     result.reactVersion, result.expectedReactVersion, result.loadedReactVersion,
     result.reactTlaRevision, result.versionMatch, result.rejectedTampered,
     result.states?.generated, result.states?.distinct, result.verdict?.pass,
+    result.cursor, result.cursorStart, diagnostic(result.acceptance),
     diagnostic(result), diagnostic(checks?.pristine), diagnostic(checks?.accepted),
     diagnostic(checks?.rejected),
     Object.entries(checks?.faults ?? {}).map(([key, run]) => [key, diagnostic(run)]),

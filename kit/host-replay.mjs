@@ -471,7 +471,21 @@ export function replayLibraryTrace({
   } catch (error) {
     return fail(error.message, {lastKind, drainedCount});
   }
-  const configText = readFileSync(config);
+  const configText = readFileSync(config, 'utf8');
+  const code = moduleCode(configText);
+  const {properties} = readConfig(code);
+  const required = new Map([
+    ['SelectorStoreTrace', ['ReplaySelectors']],
+    ['CacheRouterTrace', ['ReplayRouter']],
+    ['DevToolsHookTrace', ['Replay', 'CommitMetadata']],
+  ]).get(model);
+  const words = [...code.matchAll(/\bWord\s*<-\s*(\w+)/g)];
+  if (words.length !== 1 || words[0][1] !== witnessName || !properties.size ||
+      (required && (!/\bSPECIFICATION\s+TraceSpec\b/.test(code) ||
+        required.some(name => properties.get(name) !== 'INVARIANT')))) {
+    return fail('Expected a trace configuration binding Word to ' + witnessName +
+      ' and checking the replay properties', {lastKind, drainedCount});
+  }
   const witnessSource = tlaTraceValue(values.rows);
 
   return withScratch(prefix, scratch => {
@@ -481,10 +495,13 @@ export function replayLibraryTrace({
       '---- MODULE LibraryReplay ----',
       `EXTENDS ${model}`,
       `${witnessName} == ${witnessSource}`,
+      'LibraryReplayBound == Word = ' + witnessName,
+      'LibraryReplayPending == cursor # ' + rows.length,
       '====',
       '',
     ].join('\n'));
-    writeFileSync(cfg, configText);
+    const checkedConfig = configText + '\nINVARIANT LibraryReplayBound\n';
+    writeFileSync(cfg, checkedConfig);
     const resolvedLibraries = typeof libraries === 'function' ? libraries(file) : libraries;
     const run = checkModule(file, cfg, scratch, workers, resolvedLibraries);
     const output = typeof run?.output === 'string' ? run.output : null;
@@ -508,8 +525,17 @@ export function replayLibraryTrace({
     if (states.distinct < rows.length + 1) {
       return fail(`Incomplete trace replay: ${states.distinct} distinct states for ${rows.length} rows`, { ...base, states });
     }
+    // A large search need not consume the supplied word. Ask for a
+    // concrete path to its end under the same profile and bindings.
+    const witnessConfig = join(scratch, 'LibraryReplayEnd.cfg');
+    writeFileSync(witnessConfig, checkedConfig + 'INVARIANT LibraryReplayPending\n');
+    const acceptance = checkModule(file, witnessConfig, scratch, workers, resolvedLibraries);
+    if (!loadCheckReport().completeLibraryAcceptance(acceptance, rows.length)) {
+      return fail('Incomplete library replay cursor path', {...base, states});
+    }
     return rememberReplay(recordReplay({
       accepted: true,
+      acceptance,
       traceOrigin,
       claim: { evidence: 'real trace replay', caveats: [traceCaveat] },
       rows: rows.length,
@@ -522,7 +548,7 @@ export function replayLibraryTrace({
       status,
       output,
     }), {rows, model, run, word: witnessSource, projection,
-      properties: [...readConfig(configText.toString()).properties.keys()]});
+      properties: [...properties.keys()]});
   });
 }
 

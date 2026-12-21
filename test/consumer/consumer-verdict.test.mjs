@@ -225,7 +225,9 @@ describe('consumerVerdict', () => {
       reactVersion: version, expectedReactVersion: version, reactTlaRevision: 'a'.repeat(40),
       states: { generated: 4, distinct: 3 },
     };
-    const library = { ...metadata, ...run };
+    const acceptance = makeViolation('LibraryReplayPending', {states: 3});
+    acceptance.output = acceptance.output.replaceAll('x = ', 'cursor = ');
+    const library = { ...metadata, ...run, acceptance };
     const word = {
       ...metadata, cursor: 'x', cursorStart: 0, verdict: { pass: true,
         properties: [{ name: 'Ready', kind: 'Invariant', status: 12, states: 2 }],
@@ -241,6 +243,8 @@ describe('consumerVerdict', () => {
         pass: false, reasons: [expect.stringContaining('replay')], claim: { evidence: 'model only' },
       });
     };
+    reject({...library, acceptance: undefined});
+    reject({...library, acceptance: {...acceptance, output: acceptance.output.replace('cursor = 2', 'cursor = 1')}});
     reject({...word, cursor: 'absent'});
     reject({...word, cursorStart: 1});
     for (const change of ['x = 1', 'x = 3', 'x = 0', 'other = 2']) {

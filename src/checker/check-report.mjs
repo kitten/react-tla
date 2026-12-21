@@ -480,6 +480,12 @@ function completeWordControls({runs, verdict, rows, cursor, cursorStart}) {
   return true;
 }
 
+export function completeLibraryAcceptance(run, rows) {
+  const violation = parseViolation(run);
+  return violation?.kind === 'Invariant' && violation.property === 'LibraryReplayPending' &&
+    completeWordCursor(run.output, violation.states, rows, 'cursor', 0);
+}
+
 function replayEvidence(replay, reasons) {
   if (replay === undefined) return 'model only';
   if (changedEvidence(replay)) {
@@ -502,7 +508,8 @@ function replayEvidence(replay, reasons) {
     typeof replay.reactTlaRevision === 'string' && /^[0-9a-f]{40}$/.test(replay.reactTlaRevision) &&
     counts && counts.distinct > replay.rows && replay.states?.generated === counts.generated &&
     replay.states.distinct === counts.distinct;
-  const controlsPass = !word || (replay.verdict?.pass === true && replay.versionMatch === true &&
+  const controlsPass = !word ? completeLibraryAcceptance(replay?.acceptance, replay?.rows) :
+    (replay.verdict?.pass === true && replay.versionMatch === true &&
     replay.loadedReactVersion === releaseReactVersion && replay.rejectedTampered === true &&
     rejectedTamperedWord(replay.runs?.rejected, modelVerdict) && completeWordControls(replay));
   if (complete && controlsPass) return 'model + real trace replay';
