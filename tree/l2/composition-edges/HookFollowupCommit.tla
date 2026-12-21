@@ -170,5 +170,31 @@ TicketHookBatch ==
 
 \* @ref LLP 0469#b11
 HookTurnEnabled ==
-  (turn = "done" /\ painted = screen.id) \/ ENABLED Next
+  /\ screen.id \in 0..2 /\ painted \in 0..screen.id
+  /\ (turn = "done" /\ painted = screen.id => ~ENABLED <<Next>>_vars)
+  /\ (turn \in {"passive", "ready", "done"} /\ painted < screen.id =>
+       ENABLED (Paint /\ Next /\ painted' = screen.id))
+  /\ (turn = "passive" => ENABLED (Flush /\ Next /\ turn' # turn))
+  /\ (turn = "ready" => ENABLED (Service /\ Next /\ turn' # turn /\ run' # NoRun))
+  /\ (turn # "done" => ENABLED (Next /\ turn' # turn))
+
+HookRank ==
+  7 * screen.id + CASE turn \in {"start", "attach"} -> 0
+                    [] turn \in {"seal", "layout"} -> 1
+                    [] turn = "passive" -> 2
+                    [] turn = "ready" -> 3
+                    [] turn = "publish" -> 4
+                    [] turn = "done" -> 5
+
+\* @ref LLP 0469#b11
+HookProgress ==
+  [][ /\ UNCHANGED inputs
+      /\ (issued # NoIssue => UNCHANGED issued)
+      /\ (turn # "ready" => UNCHANGED run)
+      /\ (turn # "seal" => UNCHANGED initCalls)
+      /\ (turn # "publish" => UNCHANGED stored)
+      /\ IF painted' # painted
+         THEN /\ painted' > painted /\ UNCHANGED <<turn, issued, run>>
+         ELSE HookRank' > HookRank
+    ]_vars
 ====

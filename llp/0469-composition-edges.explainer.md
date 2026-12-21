@@ -110,7 +110,16 @@ TLA tree/l2/composition-edges/HookFollowupCommit.tla#TicketHookBatch
 
 The enabledness invariant covers attachment, layout, flush, service, a changed batch's publication and layout, and the final eligible paint. Under weak fairness of nonstuttering `Next` the finite pipeline terminates. The mount and follow-up stages advance in order, the equal case bypasses the second commit, and each paint increases the paint counter without repeating a stage. There is no reachable cycle of changing states. For FU and IU this services the attachment and named callback for the admitted operation. For RU and UW it services the captured batch and any changed publication, with eventual final paint under the same premise. A successor can supersede an unpainted frame. Intermittent readiness and repeated external work are outside this profile.
 
+At passive and ready turns the enabledness check requires flush and
+service respectively, even when a paint is available. Every eligible
+paint remains possible. `HookProgress` checks that paint advances its
+counter and frames the turn, issue and run. Every other changing step
+advances a bounded rank of frame ID and pipeline stage. Admitted inputs
+and a recorded issue remain immutable.
+
 TLA tree/l2/composition-edges/HookFollowupCommit.tla#HookTurnEnabled
+
+TLA tree/l2/composition-edges/HookFollowupCommit.tla#HookProgress
 
 ### B12: A retained scalar consumes the newly selected additive increments
 
@@ -167,4 +176,6 @@ Useful visibility witnesses include visible, hidden, visible, which disconnects 
 stuttering, drop the outer-visible choice or rearm, or add a backwards
 edge alongside a valid paint.
 
-The layout singleton increment changes mount value 1 to 2 in a separate frame. Passive identity and alternate restoration complete without a second frame. On a plain mount, alternate increment then double reaches 4 and double then increment reaches 3. The [hook controls](../tree/l2/composition-edges/hook-followup-commit.mutants.mjs) omit ref attachment, mislabel a passive dispatch, stamp an old root frame, drop an alternate batch's prefix, reverse its order, publish an equal result, complete an already painted mount while its increment is still owed, erase the run record for an equal result, or strand an issued batch. All twenty-four controls across the two models violate their designated properties on reachable prefixes.
+The layout singleton increment changes mount value 1 to 2 in a separate frame. Passive identity and alternate restoration complete without a second frame. On a plain mount, alternate increment then double reaches 4 and double then increment reaches 3. The [hook controls](../tree/l2/composition-edges/hook-followup-commit.mutants.mjs) omit ref attachment, mislabel a passive dispatch, stamp an old root frame, drop an alternate batch's prefix, reverse its order, publish an equal result, complete an already painted mount while its increment is still owed, erase the run record for an equal result, or strand an issued batch. Further controls replace service by stuttering, require an early paint
+before service, omit a passive paint or introduce a backwards edge.
+All twenty-eight controls across the two models violate their designated properties on reachable prefixes.
