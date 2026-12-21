@@ -20,6 +20,13 @@ that the property catches on its own. The backwards invariant catalogue
 is exempt. Mutate checked model copies in a temporary directory. Generate
 mutated React builds from the pin on demand for the kit's self-test.
 
+## Observation batches
+
+Each `checkObservations` batch needs a positive trace. Every row of a
+positive or deliberately rejected trace must name an action or expose
+at least one state variable after JSON serialization. An ignored row
+does not demonstrate conformance, even if adjacent rows match.
+
 ## Verification and completion
 
 [Workspace verification](0001-project-setup.guide.md#verify) exercises the kit against both build sources and both

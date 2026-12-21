@@ -31,10 +31,25 @@ export function checkObservations(model, traces, { hidden = 0, configure, reject
       args.push('-config', config);
     }
     function check(trace, expected) {
-      writeTrace(file, trace);
+      assert(Array.isArray(trace) && trace.length, model + ': empty observation trace');
+      // Everystate ignores rows without either key. Inspect the actual JSON
+      // projection, where e.g. {state: {step: undefined}} becomes {state: {}}.
+      const rows = JSON.parse(JSON.stringify(trace));
+      for (const [index, row] of rows.entries()) {
+        const state = row?.state;
+        assert((typeof row?.action === 'string' && row.action.length) ||
+          (state && typeof state === 'object' && !Array.isArray(state) && Object.keys(state).length),
+        model + ': empty observation at index ' + index);
+      }
+      writeTrace(file, rows);
       checkConformance(binary, [...args, path + '.tla'], {timeout: 5000}, expected, {trace});
     }
-    for (const trace of traces) check(trace, 0);
+    let checked = 0;
+    for (const trace of traces) {
+      check(trace, 0);
+      checked++;
+    }
+    assert(checked, model + ': no positive observations');
     for (const trace of rejects) check(trace, 20);
   });
 }
