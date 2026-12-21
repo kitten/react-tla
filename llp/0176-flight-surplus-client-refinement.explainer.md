@@ -1087,6 +1087,21 @@ own hypotheses. The two record products have different state transitions.
   them. The inline record case of [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-checked-bound-for-a-completed-program-across-the-return-writers)
   has separate finite evidence for the owed program.
 
+**Finite comparison of the record products.** With everystate 0.4.13,
+use `-workers 1 -dump dot` on `FlightSurplusScalarRecordReturn` with
+`manual-configs/FlightSurplusScalarRecordReturn.cfg`. For
+`FlightSurplusRecordReturn` use the same constants and
+`SurplusRefines`, change `ScalarSpec` to `CSpec` and replace the
+`ScalarTerminal` invariant with `WriterObjectMade`. Both runs passed.
+Drop only `cl`, `cw`, `cr`, `alloc`, `chk`, `cbad`, `wst` and `tobj`
+from each state label, compare records by field and sets by membership,
+and retain sequence order. In each graph, every projected label still
+identified a unique state. The initial label, 38,006 distinct labels
+and 86,154 distinct ordered pairs of adjacent labels agreed exactly.
+The discarded variables took five distinct joint values in the scalar
+product and one in the frozen product. This comparison covers the
+manual profile without owed calls or fairness.
+
 Neither proof establishes transfer to the production renderer.
 
 The 26 registrations at `1c5e5190` define 199 proof controls. For the
