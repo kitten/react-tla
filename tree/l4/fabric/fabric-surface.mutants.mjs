@@ -1,6 +1,10 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  ...[['stutter', 'UNCHANGED history'], ['skip-to-end', "history' = Word"]].map(([fault, replace]) => ({
+    name: 'fabric-library-' + fault, file: 'FabricSurfaceLibrary.tla', property: 'DirectChildren',
+    find: "Surface!Replace(history,Word[Len(history)+1],history')", replace,
+  })),
   {name: 'fabric-library-repeats-input', file: 'FabricSurfaceLibrary.tla', property: 'DirectChildren',
     find: '<<"b","a">>, <<>>>>', replace: '<<"a","b">>, <<>>>>'},
   {name: 'fabric-library-keeps-child-in-final-input', file: 'FabricSurfaceLibrary.tla', property: 'DirectChildren',

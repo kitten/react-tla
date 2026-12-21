@@ -40,7 +40,9 @@ TLA tree/l4/fabric/FabricSurface.tla#DraftWellFormed
 
 The direct library starts with an empty history before replacing the first
 child set. The oracle checks the first pair, its reversal and the empty
-third set directly. Reusing the input word as the expected history used
+third set directly. At each proper prefix a replacement must be
+available, and every replacement must append exactly one set.
+Stuttering or jumping to the full word would skip observations. Reusing the input word as the expected history used
 to accept a repeated pair or a nonempty final set at the same four states.
 
 `WholePublication` compares the complete revision and submission

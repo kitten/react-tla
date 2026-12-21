@@ -12,6 +12,7 @@ DirectChildren ==
   /\ (Init => history = <<>>)
   /\ (ENABLED Next) = (Len(history) < 3)
   /\ ~Surface!Snapshot(<<"a","a">>) /\ ~Surface!Snapshot(<<"other">>)
+  /\ ~ENABLED (Next /\ Len(history') # Len(history) + 1)
   /\ Len(history) <= 3
   /\ (Len(history) >= 1 => history[1] = <<"a","b">>)
   /\ (Len(history) >= 2 => history[2] = <<"b","a">>)
