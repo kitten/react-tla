@@ -55,6 +55,16 @@ TLA tree/l2/composition-boundary/BoundaryEpochReducer.tla#OwnedDispatch
 
 An explicit later render must read the rejected node or a canceled successor to start the modeled fault. `ReadRejection(node)` takes the selected node as input and records its ID and the observed reason. `ReadBeforeSearch` requires entry to search from the already rejected stage, verifies that the selected node is the failed request or a member of its canceled suffix, and binds the reason to the request that failed. Search preserves the read record while it walks the fixed real path, skips plain ancestors, replaces the pending reason when a fallback throws, and stops at the first working handler or exits to the root. `RoutedFault` checks the committed output and report against `ErrorBoundariesContract!Allows` and independently selects the last throwing fallback before the working handler or root exit to check the payload. `PublicationCut` confines the visible record to the terminal fault commit or all-success publication, distinguishing queue settlement, the render throw, capture and the eventual commit. This projection excludes intermediate pending publications, render retries and multiple concurrent cohorts. It covers the specified `useActionState` render-read path. A rejected promise without that render read, an event handler throw and a generic transition rejection need their own origin evidence.
 
+At each turn `RoutedFault` also checks for a common successor of the
+selected action and `Next`. Both outcomes of each running request, each
+read from the failed ID through the last canceled ID, every search step
+and both terminal publications must remain available where eligible.
+`ActionCohort` checks the running request's increment and preserves the
+path. `ReadBeforeSearch` checks cursor advancement and error replacement
+at each ancestor. The controls remove the last rejection, all successes,
+canceled reads or either publication, overcount a success and skip a
+search position. No fairness premise forces a caller to make a choice.
+
 TLA tree/l2/composition-boundary/BoundaryActionRoute.tla#ActionCohort
 
 TLA tree/l2/composition-boundary/BoundaryActionRoute.tla#ReadBeforeSearch
@@ -161,7 +171,7 @@ Everystate 0.4.7 exhausted all six runs. The BR profiles come from LLP 0023 B6.
 | --- | ---: | ---: | ---: |
 | `BoundaryEpochReducer` | 1,793 | 1,005 | 9 |
 | `BoundaryEpochReducer.alt` | 60,365 | 20,781 | 1 |
-| `BoundaryActionRoute` | 257 | 257 | 7 |
+| `BoundaryActionRoute` | 257 | 257 | 14 |
 | `BoundaryActionRoute.alt` | 4,589 | 4,589 | 1 |
 | `ErrorBoundariesReconcilerComposition` | 10,801 | 6,589 | 6 |
 | `ErrorBoundariesReconcilerComposition.alt` | 121,237 | 67,213 | 1 |

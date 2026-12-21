@@ -64,4 +64,46 @@ export default [
   /\\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, target>>`,
     property: 'PublicationCut',
   },
+  {
+    name: "route-success-adds-extra-unit", file,
+    find: "result' = result + active /\\ active' = 0\n  /\\ UNCHANGED",
+    replace: "result' = result + active + 1 /\\ active' = 0\n  /\\ UNCHANGED",
+    property: "ActionCohort",
+  },
+  {
+    name: "route-omits-last-rejection", file,
+    find: "Succeed \\/ Reject",
+    replace: "Succeed \\/ (active # Width /\\ Reject)",
+    property: "RoutedFault",
+  },
+  {
+    name: "route-omits-success", file,
+    find: "Start \\/ Succeed \\/ Reject",
+    replace: "Start \\/ Reject",
+    property: "RoutedFault",
+  },
+  {
+    name: "route-omits-canceled-read", file,
+    find: "1..Width : ReadRejection(node)",
+    replace: "{failed} : ReadRejection(node)",
+    property: "RoutedFault",
+  },
+  {
+    name: "route-omits-fault-publication", file,
+    find: "\\/ Search \\/ PublishFault",
+    replace: "\\/ Search",
+    property: "RoutedFault",
+  },
+  {
+    name: "route-omits-success-publication", file,
+    find: "\\/ PublishFault \\/ PublishSuccess",
+    replace: "\\/ PublishFault",
+    property: "RoutedFault",
+  },
+  {
+    name: "route-skips-plain-ancestor", file,
+    find: "cursor' = cursor + 1\n                 /\\ reason'",
+    replace: "cursor' = cursor + 2\n                 /\\ reason'",
+    property: "ReadBeforeSearch",
+  },
 ];
