@@ -814,6 +814,9 @@ test.each(["A_pending' # B_pending'", "~(A_pending' = B_pending')", "left' /= ri
 
 test.each([
   ["A_pending' # B_pending'", "B_pending' # A_pending'"],
+  ["A_pending' = B_pending'", "~(B_pending' # A_pending')"],
+  ["A_pending' = B_pending'", "~~(B_pending' = A_pending')"],
+  ["A_pending' = B_pending'", "B_pending' \\in {A_pending'}"],
   ["A_pending' /= B_pending'", "~(B_pending' = A_pending')"],
   ["~(A_pending' = B_pending')", "B_pending' # A_pending'"],
   ["A_Sync \\notin A_pending'", "~(A_Sync \\in A_pending')"],

@@ -111,11 +111,17 @@ function overlap(premises, assertion, variables, section) {
       }
       // A projection or assignment may identify a predicate only after
       // visiting its operands. Propagate known truth in both directions.
+      // Each Boolean has exactly one complement, even before its value
+      // is known. Record both directions so that ~~x and x coincide.
+      const complements = new Map([[root(truth), falsity], [root(falsity), truth]]);
+      function complement(a, b) {
+        const key = root(a);
+        if (complements.has(key)) merge(b, complements.get(key));
+        else complements.set(key, b);
+      }
       for (const [value, opposite] of negations) {
-        if (isTrue(value)) merge(opposite, falsity);
-        if (same(value, falsity)) merge(opposite, truth);
-        if (isTrue(opposite)) merge(value, falsity);
-        if (same(opposite, falsity)) merge(value, truth);
+        complement(value, opposite);
+        complement(opposite, value);
       }
       for (const [value, parts] of conjunctions) {
         if (isTrue(value)) {
@@ -132,6 +138,11 @@ function overlap(premises, assertion, variables, section) {
       for (const [predicate, item, set] of memberships) {
         const member = singles.get(root(set));
         if (!member) continue;
+        // Membership in a singleton is the same Boolean as equality.
+        const ids = [root(item).id, root(member).id].sort((a, b) => a - b);
+        const key = JSON.stringify([['Apply', '='], ids]);
+        if (seen.has(key)) merge(predicate, seen.get(key));
+        else seen.set(key, predicate);
         if (isTrue(predicate)) merge(item, member);
         if (same(item, member)) merge(predicate, truth);
       }
