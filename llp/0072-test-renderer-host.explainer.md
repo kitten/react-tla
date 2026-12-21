@@ -48,6 +48,9 @@ payload. A visible JSON read omits hidden branches. The stable snapshot
 retains them and their visibility bits, so revealing a branch does not
 allocate a new object.
 
+The caller checks that hiding keeps the text payload. The hidden write
+changes the live value before reset publishes the revealed value.
+
 TLA tree/l3/test/TestHostCaller.tla#Visibility
 
 ### B4: Callers supply their own domains

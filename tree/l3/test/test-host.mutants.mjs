@@ -3,6 +3,8 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'TestHostCaller.tla' };
 
 export default [
+  model('test-hide-discards-text', 'Visibility',
+    "!.nodes[x].hidden = TRUE]", "!.nodes[x].hidden = TRUE, !.nodes[x].value = \"\"]", caller),
   {name: 'test-host-caller-substitutes-call', file: 'TestHostCaller.tla', property: 'CallerIndependent',
     find: "RemoveOuter, Control(\"reset\")>>", replace: "RemoveOuter>>"},
   {name: 'test-host-caller-charges-budget', file: 'TestHostCaller.tla', property: 'CallerIndependent',

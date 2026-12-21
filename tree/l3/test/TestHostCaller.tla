@@ -46,6 +46,15 @@ RejectInvalid ==
 
 \* @ref LLP 0072#b3
 Visibility ==
+  /\ (position \in 2..12 =>
+       /\ host.nodes["inner"].value = (IF position < 11 THEN "text" ELSE "changed")
+       /\ host.nodes["inner"].hidden = (position \in 8..11))
+  /\ (position \in 6..15 =>
+       /\ host.published.roots = <<"outer">>
+       /\ host.published.nodes["outer"].children = <<"inner">>
+       /\ host.published.nodes["outer"].value = "props"
+       /\ host.published.nodes["inner"].value = (IF position < 13 THEN "text" ELSE "changed")
+       /\ host.published.nodes["inner"].hidden = (position \in 9..12))
   /\ (position = 9 => host.published.nodes["inner"].hidden)
   /\ (position = 13 =>
         /\ ~host.published.nodes["inner"].hidden
