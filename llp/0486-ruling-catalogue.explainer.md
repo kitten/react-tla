@@ -519,7 +519,7 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | [R-240](0411-flight-observations.explainer.md#r-240) | Reference, string, bigint and binary taint in overlapping Node requests. | 28 distinct states. Two owners exercise retention and final release. | BOUNDED |
 | [R-243](0411-flight-observations.explainer.md#r-243) | Node and browser console replay and side channel attachment. | 80 distinct states and six mutants. Both adapters receive the delayed debug input in development. | BOUNDED |
 | [R-244](0412-native-sequence.explainer.md#r-244) | Two native Flight sequence shapes and their ordered certificates. | 588 distinct states per model and seven mutants, including a temporal service failure. | BOUNDED |
-| [R-248](0414-hydration-entry.explainer.md#r-248) | Direct hydration calls and reconciler constants and reflection. | 112 and 14 distinct states, fifteen mutants. | BOUNDED |
+| [R-248](0414-hydration-entry.explainer.md#r-248) | Direct hydration calls and reconciler constants and reflection. | 112 and 14 distinct states, sixteen mutants. | BOUNDED |
 | [R-251](0415-fb-client.explainer.md#r-251) | Classic and modern FB host lookup, event handles and priority scopes. | 48 FBClient states, 1,584 RootFlush states and seven mutants. | BOUNDED |
 | [R-256](0416-fragment-browser.explainer.md#r-256) | Fragment ref lifetime, native events, focus, geometry and observation in Chromium. | Six states, four mutants and five samples through full unmount. | BOUNDED |
 | [R-257](0417-browser-events.explainer.md#r-257) | Tracked browser edits, drag suppression, composition, sibling crossing and submit. | 16 distinct states and six mutants. | BOUNDED |

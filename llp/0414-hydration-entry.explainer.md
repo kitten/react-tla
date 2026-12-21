@@ -122,7 +122,10 @@ TLA tree/l3/hydration-entry/ReflectionEntry.tla#FragmentOrder
 
 HydrationEntry checks each delivery point and its ordered host log.
 The input matrix requires each call with its allowed event priorities on
-all four targets. Each word keeps the same method, target and priority
+all four targets. Each call must satisfy the actual initial predicate
+with its expected pre-call log. Reflection must admit both builds
+before the first observation, even if the start helper still allows
+a build that the enclosing predicate filters out. Each word keeps the same method, target and priority
 through return, the microtask checkpoint and the final drain. Swapping
 the Activity and Suspense markers used to preserve all 112 states and
 their event logs. The transition check rejects that edit.
@@ -159,7 +162,7 @@ uses reconciler 0.34.0. Both run in development and production.
 Run `react-tla check --only HydrationEntry --only ReflectionEntry` and
 `pnpm exec vitest run tree/l3/hydration-entry/entry.test.mjs`.
 Each source and mode accepts 28 hydration traces and one reflection
-trace and rejects nine alterations. Fifteen mutants violate their named
+trace and rejects nine alterations. Sixteen mutants violate their named
 properties, including deferring the synchronous root and retaining
 the previous branch. The reflection controls in
 `test/checker/replay-endpoints.test.mjs` substitute a stale Fragment

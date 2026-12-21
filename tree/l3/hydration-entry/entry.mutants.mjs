@@ -1,6 +1,8 @@
 const hydration = 'HydrationEntry.tla';
 const reflection = 'ReflectionEntry.tla';
 export default [
+  [reflection, 'exclude-release-after-start', 'CurrentTree',
+    'Init == Start(main, phase, result)', 'Init == Start(main, phase, result) /\\ main'],
   [hydration, 'swap-entry-methods', 'ContinuousCall',
     'Continuous == "attemptContinuousHydration"\nCurrent == "attemptHydrationAtCurrentPriority"\nSync == "attemptSynchronousHydration"',
     'Continuous == "attemptSynchronousHydration"\nCurrent == "attemptHydrationAtCurrentPriority"\nSync == "attemptContinuousHydration"'],

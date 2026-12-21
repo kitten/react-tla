@@ -56,7 +56,10 @@ Lifecycle ==
                    [] phase = "returned" -> "microtask"
                    [] OTHER -> "drained")))
 Calls(m, priorities) ==
-  /\ \A t \in {"root","host","suspense","activity"}, p \in priorities : Call(m,t,p)
+  /\ \A t \in {"root","host","suspense","activity"}, p \in priorities :
+       ENABLED (method' = m /\ target' = t /\ priority' = p /\ phase' = "ready"
+                /\ events' = (CASE t = "root" -> <<>> [] t = "host" -> <<3, "root">> [] OTHER -> <<"root">>)
+                /\ Init')
   /\ (method = m => priority \in priorities /\ Lifecycle)
 
 \* @ref LLP 0414#b1
