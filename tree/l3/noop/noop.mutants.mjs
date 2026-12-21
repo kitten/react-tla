@@ -1,5 +1,11 @@
 export default [
   {
+    name: 'noop-ignore-insert-before-anchor',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'CallerIndependent',
+    find: 'i == IF before = "" THEN Len(ys)+1',
+    replace: 'i == IF TRUE THEN Len(ys)+1',
+  },
+  {
     name: 'skip-hidden-clone-allocation',
     file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'RejectInvalid',
     find: 'New(s,x,a.value,a.children,p)',

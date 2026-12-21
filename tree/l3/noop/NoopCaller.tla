@@ -67,8 +67,16 @@ ExpectedImage ==
        [value |-> IF mode = "persistence" /\ x /= "first" THEN "hidden" ELSE "value outside explorer",
         children |-> <<>>]]]
 
+AnchorOrder ==
+  LET move == Call("insert","third","","second","",<<>>)
+  IN /\ Allows(mode,host,move)
+     /\ Result(host,move) = [host EXCEPT !.roots = <<"first","third","second">>]
+     /\ ~Allows(mode,host,Call("insert","third","","third","",<<>>))
+     /\ ~Allows(mode,host,Call("insert","third","","missing","",<<>>))
+
 \* @ref LLP 0071#b4
 CallerIndependent ==
+  /\ (mode = "mutation" /\ position = 7 => AnchorOrder)
   /\ Len(Word) = (IF mode = "mutation" THEN 11 ELSE 32)
   /\ position \in 0..Len(Word) /\ calls = 0
   /\ (ENABLED Advance) = (position < Len(Word))

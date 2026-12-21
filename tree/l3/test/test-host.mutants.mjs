@@ -3,6 +3,12 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'TestHostCaller.tla' };
 
 export default [
+  {
+    name: 'test-ignore-insert-before-anchor',
+    file: 'TestHostContract.tla', module: 'TestHostCaller.tla', property: 'CallerIndependent',
+    find: 'i == IF before = "" THEN Len(ys)+1',
+    replace: 'i == IF TRUE THEN Len(ys)+1',
+  },
   model('test-host-drops-element-label', 'Visibility',
     'label |-> a.label', 'label |-> ""', caller),
   model('test-host-creates-hidden-element', 'Visibility',

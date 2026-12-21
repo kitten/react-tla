@@ -20,8 +20,29 @@ Advance ==
   /\ position' = position+1 /\ UNCHANGED calls
 CallerSpec == Begin /\ [][Advance]_<<vars,position>>
 
+\* Exercise a fresh anchored insert, then a same-parent move, from a
+\* constructed prefix without changing the fixed caller word.
+AnchorOrder ==
+  LET extra == Create("extra","text","","extra")
+      add == Edge("insert","extra","","outer")
+      move == Edge("insert","outer","","extra")
+  IN /\ Allows(host,extra)
+     /\ LET expanded == Result(host,extra)
+        IN /\ Allows(expanded,Control("prepare"))
+           /\ LET open == Result(expanded,Control("prepare"))
+              IN /\ Allows(open,PutOuter)
+                 /\ LET first == Result(open,PutOuter)
+                    IN /\ Allows(first,add)
+                       /\ ~Allows(first,Edge("insert","extra","","inner"))
+                       /\ LET pair == Result(first,add)
+                          IN /\ pair.roots = <<"extra","outer">>
+                             /\ ~Allows(pair,Edge("insert","outer","","outer"))
+                             /\ Allows(pair,move)
+                             /\ Result(pair,move).roots = <<"outer","extra">>
+
 \* @ref LLP 0072#b4
 CallerIndependent ==
+  /\ (position = 3 => AnchorOrder)
   /\ (position > 0 => host.received = Word[position])
   /\ Len(Word) = 16 /\ position \in 0..16 /\ calls = 0
   /\ [i \in DOMAIN Word |-> Word[i].op] =

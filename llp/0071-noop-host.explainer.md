@@ -88,6 +88,10 @@ the empty candidate. The first mutation reset must
 show all three roots in order. The last hidden publication uses the third
 object before the final empty replacement. Both words end with reset.
 
+At the three-root mutation prefix, a separate probe moves the third
+root before the second, checks the entire resulting state, and rejects
+missing and self anchors.
+
 TLA tree/l3/noop/NoopCaller.tla#CallerIndependent
 
 ### B5: Conformance requires a complete matching execution

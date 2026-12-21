@@ -79,6 +79,10 @@ retire the same objects. Only the requested removal exercises the
 parent-child operation. The receipt stays outside the published tree
 and the ordinary explorer.
 
+At the detached-tree prefix, a separate probe allocates a sibling,
+inserts it before the outer element and moves that element ahead of it.
+The nested text is not a root anchor, and self-anchors are forbidden.
+
 TLA tree/l3/test/TestHostCaller.tla#CallerIndependent
 
 ### B5: A replay must match the complete observed call sequence
