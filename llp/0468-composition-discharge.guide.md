@@ -241,12 +241,18 @@ For H, the three Offer calls increment steps from zero to three within
 MaxSteps. A numeric key never substitutes for F's string host token.
 
 Require a successor on every proper prefix, including the two completion
-turns. When Q participates, also check the actual published fold and
+turns. The successor must advance the turn by one and keep the selected
+cohort. At five the script stops. Check every stateful endpoint before
+and after the shared step against its specified observation, including
+preparation, layout and paint. An unselected endpoint keeps its initial
+state. The stateless A, N, S, T and U predicates check their arguments
+at the cut and carry no publication state. When Q participates, also check the actual published fold and
 acknowledgement after the shared step. These obligations test that the
 proposed local words can occur together. The caller does not infer their
 provenance, link unmodelled callbacks or establish arbitrary triple safety.
 
 TLA tree/l2/projection-kernel/FirstPublication.tla#CanFinish
+TLA tree/l2/projection-kernel/FirstPublication.tla#EndpointCut
 TLA tree/l2/projection-kernel/FirstPublication.tla#PublishedQueue
 
 ## R-417
@@ -258,6 +264,11 @@ through five. All 19 endpoints occur in the pair choices. Only 18 occur
 in triangles. R (ReconcilerContract) has a single neighbour, H, so its
 completion turns are exercised by the primary profile alone. No bound
 on other inputs or longer histories follows.
+The counts were unchanged by skipping the store pair, advancing
+context publication to preparation, losing the third hydration step,
+omitting ref attachment or dropping either paint. The endpoint checks
+reject each change. The reconciler paint control uses the pair profile
+because no triple selects R.
 Omitting Begin or replacing reuse with an early settle blocks completion.
 Check both profiles with `react-tla check --only FirstPublication --only FirstPublication.alt --workers 1`.
 

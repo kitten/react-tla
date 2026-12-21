@@ -243,9 +243,82 @@ Next == /\ turn < 5
         /\ WStep
 
 \* @ref LLP 0468#b1
-CanFinish == turn = 5 \/ ENABLED Next
+CanFinish ==
+  IF turn = 5 THEN ~ENABLED Next
+  ELSE ENABLED (Next /\ turn' = turn + 1 /\ chosen' = chosen)
 
 \* @ref LLP 0468#b1
 PublishedQueue ==
   "Q" \in chosen /\ turn >= 3 => Q_value = 1 /\ Q_acknowledged = {1}
+
+\* Expect the offered state at its own cut, including prefixes and completion.
+\* The stateless A/N/S/T/U calls are observations, not state updates.
+Offered(p) == p \in chosen /\ turn >= 3
+Prepared(p) == p \in chosen /\ turn >= 2
+
+\* @ref LLP 0468#b1
+EndpointCut ==
+  /\ turn \in 0..5
+  /\ chosen \in (IF Triples THEN Triangles ELSE Pairs)
+  /\ IF Offered("B") THEN B_observation = B!Event("fault",
+         <<<<"handles">>, <<<<"fallback", 1>>>>, <<"caught", 1>>>>) ELSE B!Init
+  /\ IF Offered("C") THEN C_observation = C!Event(<<>>, <<<<"k","t">>>>,
+         <<<<<<"k","t">>,1>>>>, <<1>>, <<>>) ELSE C!Init
+  /\ IF Prepared("E")
+     THEN /\ E_placed /\ E_kinds = <<"layout">>
+          /\ E_mounted = (turn >= 3)
+          /\ E_stage = (CASE turn = 2 -> "open" [] turn = 3 -> "layout" [] OTHER -> "settled")
+          /\ E_deps = (IF turn = 2 THEN <<0>> ELSE <<1>>)
+          /\ E_previous = E_deps /\ E_cause = (IF turn = 2 THEN "none" ELSE "mount")
+          /\ E_layout = (IF turn = 2 THEN <<0,0>> ELSE <<2,0>>)
+          /\ E_installed = <<turn >= 3>> /\ E_passives = <<0,0>>
+     ELSE E!Init
+  /\ IF Offered("F")
+     THEN /\ F_published = "host"
+          /\ F_refValue = (IF turn = 3 THEN "clear" ELSE "host")
+          /\ F_window = (IF turn = 3 THEN "await-layout" ELSE "settled")
+     ELSE F!Init
+  /\ IF Offered("G")
+     THEN G_visible = [id |-> 1, providers |-> <<1>>, owners |-> <<1>>, readings |-> <<1>>]
+     ELSE G!Init
+  /\ LET n == IF "H" \notin chosen THEN 0 ELSE IF turn < 3 THEN turn ELSE 3
+         start == H!Initial({1})
+     IN /\ H_steps = n
+        /\ H_view = CASE n = 0 -> start
+                      [] n = 1 -> [start EXCEPT !.working = 1]
+                      [] n = 2 -> [start EXCEPT !.working = 1, !.result = "server"]
+                      [] OTHER -> [start EXCEPT !.ready = {1}, !.published.ready = {1}]
+  /\ IF Prepared("I")
+     THEN /\ I_tree = <<1>> /\ ~I_passive /\ I_owed = 0 /\ I_commits = 1
+          /\ I_finished = (turn >= 4) /\ I_layouts = (IF turn >= 4 THEN 1 ELSE 0)
+          /\ I_phase = (CASE turn = 2 -> "before-mutation" [] turn = 3 -> "mutation" [] OTHER -> "idle")
+     ELSE I!Init
+  /\ IF Prepared("J")
+     THEN /\ J_placed /\ J_kind = <<"provider","consumer">> /\ J_ctx = <<1,1>>
+          /\ J_above = <<{}, {1}>> /\ J_earlier = <<0,0>>
+          /\ J_shown = (IF turn = 2 THEN <<0,0>> ELSE <<1,0>>)
+          /\ J_reading = (IF turn = 2 THEN <<0,0>> ELSE <<0,1>>)
+          /\ J_revised = <<FALSE, turn >= 3>>
+     ELSE J!Init
+  /\ IF Offered("K") THEN K_observation = K!Event(FALSE, FALSE, "mount", 1, <<>>, <<>>,
+         <<<<"render",1>>, <<"publish",1>>>>, K!NoWindow) ELSE K!Init
+  /\ IF Offered("O") THEN O_published = [id |-> 1, values |-> <<1,1>>] ELSE O!Init
+  /\ IF Prepared("Q")
+     THEN /\ Q_requests = <<Q!Entry([id |-> 1], <<>>, {1})>> /\ Q_calculations = {}
+          /\ (turn = 2 => Q_value = 0 /\ Q_acknowledged = {})
+     ELSE Q!Init
+  /\ IF Offered("R")
+     THEN /\ R_visible = [id |-> 1, applied |-> {}, children |-> <<>>, context |-> 0,
+                            contextReads |-> <<0,0>>, storeReads |-> <<1,1>>]
+          /\ R_requests = <<>> /\ R_attached = {} /\ R_retired = {}
+          /\ R_phase = (IF turn = 3 THEN "layout" ELSE "settled")
+          /\ R_painted = (IF turn = 5 THEN 1 ELSE 0) /\ R_callbacks = <<>>
+     ELSE R!Init
+  /\ IF Offered("V") THEN V_visible = V!Frame("content", 1, 1, FALSE, 0, 10, 10, FALSE) ELSE V!Init
+  /\ IF Prepared("W")
+     THEN /\ W_ticket = [id |-> 1, values |-> <<1>>]
+          /\ W_screen = (IF turn = 2 THEN W!Empty ELSE W_ticket)
+          /\ W_window = (CASE turn = 2 -> "mutation" [] turn = 3 -> "layout" [] OTHER -> "idle")
+          /\ W_painted = (IF turn = 5 THEN 1 ELSE 0) /\ W_events = <<>>
+     ELSE W!Init
 ====
