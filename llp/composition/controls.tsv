@@ -47,6 +47,7 @@ l2/composition-cohort/composition-cohort.mutants.mjs:CompositionCohort omits arr
 l2/composition-cohort/composition-cohort.mutants.mjs:CompositionCohort omits host	l2/composition-cohort/CompositionCohort.cfg	CompositionCohortEnabled
 l2/composition-cohort/composition-cohort.mutants.mjs:CompositionCohort omits replies	l2/composition-cohort/CompositionCohort.cfg	CompositionCohortEnabled
 l2/composition-cohort/composition-cohort.mutants.mjs:accept a stale reply by matching only cohort IDs	l2/composition-cohort/CompositionCohort.alt.cfg	SelectedViewAndOwner
+l2/composition-cohort/composition-cohort.mutants.mjs:allow urgent arrival after resume but before seal	l2/composition-cohort/CompositionCohort.alt.cfg	CaptureUsesSubmissionCut
 l2/composition-cohort/composition-cohort.mutants.mjs:drop the second deferred class from the capture	l2/composition-cohort/CompositionCohort.alt.cfg	WorkClassAndPreemption
 l2/composition-cohort/composition-cohort.mutants.mjs:finish the cohort on acknowledgement alone	l2/composition-cohort/CompositionCohort.cfg	MembershipAndFinish
 l2/composition-cohort/composition-cohort.mutants.mjs:install a reply while advancing the walk	l2/composition-cohort/CompositionCohort.cfg	SealUsesReceivedReply
@@ -58,8 +59,10 @@ l2/composition-cohort/composition-cohort.mutants.mjs:report submitted IDs as app
 l2/composition-cohort/composition-cohort.mutants.mjs:resume paused cohort despite urgent arrival	l2/composition-cohort/CompositionCohort.cfg	WorkClassAndPreemption
 l2/composition-cohort/composition-cohort.mutants.mjs:retag an abandoned packet as the live reply	l2/composition-cohort/CompositionCohort.alt.cfg	SealUsesReceivedReply
 l2/composition-cohort/composition-cohort.mutants.mjs:rewrite an earlier pending observation at publication	l2/composition-cohort/CompositionCohort.alt.cfg	SealUsesReceivedReply
+l2/composition-cohort/composition-cohort.mutants.mjs:seal a blocked retry without a current reply	l2/composition-cohort/CompositionCohort.cfg	SealUsesReceivedReply
 l2/composition-cohort/composition-cohort.mutants.mjs:seal an invented reply for a ticket that received none	l2/composition-cohort/CompositionCohort.cfg	SealUsesReceivedReply
 l2/composition-cohort/composition-cohort.mutants.mjs:show a queue receipt as a result without a sealed reply	l2/composition-cohort/CompositionCohort.cfg	AppliedReceiptsAndResult
+l2/composition-cohort/composition-cohort.mutants.mjs:start the next walk before paint	l2/composition-cohort/CompositionCohort.cfg	CaptureUsesSubmissionCut
 l2/composition-cohort/composition-cohort.mutants.mjs:truncate the first deferred cut before losing the ticket to sync	l2/composition-cohort/CompositionCohort.alt.cfg	CaptureUsesSubmissionCut
 l2/composition-cohort/composition-cohort.mutants.mjs:use the smallest selected ID as the cohort result	l2/composition-cohort/CompositionCohort.alt.cfg	SelectedViewAndOwner
 l2/composition-commit/composition-commit.mutants.mjs:EF skips the effect window on same-target retention	l2/composition-commit/CompositionCommit.cfg	EffectAttachment
