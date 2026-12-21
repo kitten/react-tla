@@ -171,7 +171,11 @@ window therefore implements F Finish and reestablishes the settled
 condition. The remaining actions stutter F and L's instance and held
 value. Begin changes only the requested mode on the ref boundary.
 Freshness follows from rejecting retired targets at Offer and adding to
-the retired set exactly on release. The induction uses neither profile's
+the retired set exactly on release. RefProjection compares each change
+to the published host with the full previous retirement set. An older
+target must stay retired and no unused target may be retired in advance.
+RefBinding checks the requested mode against the sealed ticket even on
+retention, when Attach would otherwise never consult it. The induction uses neither profile's
 commit count or host count. The checked caller exercises both host modes
 and distinguishes L's per-attachment cleanup bit from I passive debt.
 B9 gives eventual Finish in the finite caller.

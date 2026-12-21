@@ -6,6 +6,12 @@ const primary = 'CompositionCommit.cfg';
 const alternate = 'CompositionCommit.alt.cfg';
 
 const mutations = [
+  ['forget earlier retired targets on replacement', 'RefProjection',
+    String.raw`retired' = retired \cup {live}`, "retired' = {live}", alternate],
+  ['retire a still unused host on replacement', 'RefProjection',
+    String.raw`retired' = retired \cup {live}`, String.raw`retired' = Hosts \ {B!Target(tree)}`, alternate],
+  ['erase the requested mode on a retained host', 'RefBinding',
+    'B!Request(ready.kind)', 'B!Request(IF ready.target = live THEN "none" ELSE ready.kind)'],
   ["accept a completed offer without recording it", "ServiceEnabled", "ready' = [id |-> commits + 1, values |-> values, target |-> target, kind |-> kind]", "UNCHANGED ready"],
   ["acknowledge a claim without consuming its offer", "ServiceEnabled", "Begin ==\n", "Begin == UNCHANGED vars\nDisabledBegin ==\n"],
   ['omit fair service from Next', 'ServiceEnabled',

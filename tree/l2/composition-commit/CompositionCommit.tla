@@ -222,6 +222,7 @@ RefCommitWindow ==
 
 \* @ref LLP 0460#b6
 RefBinding ==
+  /\ requested = (IF ticket = W!Empty THEN "none" ELSE ticket.kind)
   /\ L!Paired /\ L!UpdateReplacesRef
   /\ currentInstance = AttachedTarget /\ held = AttachedTarget
   /\ IF currentInstance = Clear THEN mode = "none" /\ refDebt = 0
@@ -251,7 +252,12 @@ TicketLifecycle ==
   /\ ready # W!Empty => Quiescent /\ ready.id = commits + 1 /\ painted = screen.id
 
 \* @ref LLP 0460#b6
-RefProjection == F!Behavior(F!Publish(live') \/ F!Finish)
+RefProjection ==
+  /\ F!Behavior(F!Publish(live') \/ F!Finish)
+  /\ retired = {}
+  /\ [][retired' = IF live # Clear /\ live' # live
+                   THEN retired \cup {live}
+                   ELSE retired]_vars
 
 NewEvents == SubSeq(events', Len(events) + 1, Len(events'))
 
