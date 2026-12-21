@@ -51,12 +51,15 @@ l2/composition-cohort/composition-cohort.mutants.mjs:drop the second deferred cl
 l2/composition-cohort/composition-cohort.mutants.mjs:finish the cohort on acknowledgement alone	l2/composition-cohort/CompositionCohort.cfg	MembershipAndFinish
 l2/composition-cohort/composition-cohort.mutants.mjs:keep the old live view on the last ready publication	l2/composition-cohort/CompositionCohort.cfg	SelectedViewAndOwner
 l2/composition-cohort/composition-cohort.mutants.mjs:omit fairness for replies after the mount	l2/composition-cohort/CompositionCohort.cfg	Serviced
+l2/composition-cohort/composition-cohort.mutants.mjs:record a planned cohort view while leaving the old view installed	l2/composition-cohort/CompositionCohort.cfg	SealUsesReceivedReply
 l2/composition-cohort/composition-cohort.mutants.mjs:replace content with fallback on blocked deferred work	l2/composition-cohort/CompositionCohort.cfg	SelectedViewAndOwner
 l2/composition-cohort/composition-cohort.mutants.mjs:report submitted IDs as applied instead of the selected receipts	l2/composition-cohort/CompositionCohort.cfg	AppliedReceiptsAndResult
 l2/composition-cohort/composition-cohort.mutants.mjs:resume paused cohort despite urgent arrival	l2/composition-cohort/CompositionCohort.cfg	WorkClassAndPreemption
+l2/composition-cohort/composition-cohort.mutants.mjs:rewrite an earlier pending observation at publication	l2/composition-cohort/CompositionCohort.alt.cfg	SealUsesReceivedReply
 l2/composition-cohort/composition-cohort.mutants.mjs:seal an invented reply for a ticket that received none	l2/composition-cohort/CompositionCohort.cfg	SealUsesReceivedReply
 l2/composition-cohort/composition-cohort.mutants.mjs:show a queue receipt as a result without a sealed reply	l2/composition-cohort/CompositionCohort.cfg	AppliedReceiptsAndResult
 l2/composition-cohort/composition-cohort.mutants.mjs:truncate the first deferred cut before losing the ticket to sync	l2/composition-cohort/CompositionCohort.alt.cfg	CaptureUsesSubmissionCut
+l2/composition-cohort/composition-cohort.mutants.mjs:use the smallest selected ID as the cohort result	l2/composition-cohort/CompositionCohort.alt.cfg	SelectedViewAndOwner
 l2/composition-commit/composition-commit.mutants.mjs:EF skips the effect window on same-target retention	l2/composition-commit/CompositionCommit.cfg	EffectAttachment
 l2/composition-commit/composition-commit.mutants.mjs:EI forgets passive debt at deletion Begin	l2/composition-commit/CompositionCommit.cfg	EffectDebt
 l2/composition-commit/composition-commit.mutants.mjs:EL leaves the deleted ref attached through mutation	l2/composition-commit/CompositionCommit.cfg	EffectDetach
@@ -324,6 +327,9 @@ l2/composition-store/store-composition.mutants.mjs:StoreReplay omits the gap wri
 l2/composition-store/store-composition.mutants.mjs:cut-drop-layout	l2/composition-store/StoreCut.cfg	RootSteps
 l2/composition-store/store-composition.mutants.mjs:cut-drop-passive	l2/composition-store/StoreCut.cfg	RootSteps
 l2/composition-store/store-composition.mutants.mjs:cut-optional-early-exit	l2/composition-store/StoreCut.cfg	SampledAndReviewed
+l2/composition-store/store-composition.mutants.mjs:cut-review-first-slot-only	l2/composition-store/StoreCut.cfg	SampledAndReviewed
+l2/composition-store/store-composition.mutants.mjs:cut-rewind-source-during-review	l2/composition-store/StoreCut.cfg	SampledAndReviewed
+l2/composition-store/store-composition.mutants.mjs:cut-rewrite-earlier-read	l2/composition-store/StoreCut.cfg	SampledAndReviewed
 l2/composition-store/store-composition.mutants.mjs:cut-stop-after-one	l2/composition-store/StoreCut.cfg	StoreCutEnabled
 l2/composition-store/store-composition.mutants.mjs:cut-stop-after-submit	l2/composition-store/StoreCut.cfg	StoreCutEnabled
 l2/composition-store/store-composition.mutants.mjs:drop-changed-refresh	l2/composition-store/StoreReplay.cfg	RefreshHandoff
@@ -335,7 +341,11 @@ l2/composition-store/store-composition.mutants.mjs:offer-three-to-root	l2/compos
 l2/composition-store/store-composition.mutants.mjs:omit-paint-service	l2/composition-store/StoreCut.cfg	CutServiced
 l2/composition-store/store-composition.mutants.mjs:omit-replay-write-supply	l2/composition-store/StoreReplay.cfg	ReplayServiced
 l2/composition-store/store-composition.mutants.mjs:replay-drop-second-mount-reader	l2/composition-store/StoreReplay.cfg	ReplayPublications
+l2/composition-store/store-composition.mutants.mjs:replay-extra-source-choice	l2/composition-store/StoreReplay.alt.cfg	ReplayObservations
 l2/composition-store/store-composition.mutants.mjs:replay-fabricate-mount-token	l2/composition-store/StoreReplay.cfg	ReplayPublications
+l2/composition-store/store-composition.mutants.mjs:replay-overwrite-at-second-setup	l2/composition-store/StoreReplay.cfg	ReplayObservations
+l2/composition-store/store-composition.mutants.mjs:replay-report-one-nonstrict-render	l2/composition-store/StoreReplay.cfg	ReplayBatch
+l2/composition-store/store-composition.mutants.mjs:replay-retag-store-as-effect	l2/composition-store/StoreReplay.cfg	RefreshHandoff
 l2/composition-store/store-composition.mutants.mjs:replay-skip-mount-publication	l2/composition-store/StoreReplay.cfg	StoreReplayEnabled
 l2/composition-store/store-composition.mutants.mjs:replay-stale-coherent-pair	l2/composition-store/StoreReplay.alt.cfg	ReplayBatch
 l2/composition-store/store-composition.mutants.mjs:skip-mutation-generation	l2/composition-store/StoreCut.cfg	BatchOnMutation
