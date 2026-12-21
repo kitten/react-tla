@@ -248,6 +248,7 @@ describe('caller-owned mutants', () => {
     expect(mutantVerdict([good, live, { ...good }], 'Live', 'PROPERTY').pass).toBe(true);
     const unnamed = { ...live, output: live.output.replace('property Live was', 'properties were') };
     expect(mutantVerdict(unnamed, 'Live', 'PROPERTY').pass).toBe(true);
+    expect(mutantVerdict({...unnamed, config: 'PROPERTY Other'}, 'Live', 'PROPERTY').pass).toBe(false);
     expect(mutantVerdict([good, unnamed, { ...good }], 'Live', 'PROPERTY').pass).toBe(false);
   });
 

@@ -321,7 +321,9 @@ also checks the target and complement against the pristine selection,
 including sections. Both mutant runs must use the same model, dependency
 contents and configuration apart from property selection. The caller
 selects the properties and preserves the inputs, including when grading
-external diagnostics without file metadata.
+external diagnostics without file metadata. In that case, attach
+`run.config` to check the declared selection. This comparison cannot
+authenticate the supplied configuration or the model files.
 Both passing runs must finish with reachable states and an empty queue.
 The middle run must finish with a trace and only the named violation
 (12 for an invariant, 13 for an action or temporal property).
@@ -528,6 +530,8 @@ remain open.
    alternate run and requires a single selection per fault. Supplying
    another config cannot override those checks. Copies and external
    diagnostics rely on the caller to preserve the original configs.
+   For these results the grader checks fault selections when the caller
+   provides `run.config`.
    Supply at least one multi-state reachability witness (exit `12`, trace longer
    than one state) per model so vacuous or one-state models cannot pass.
    Name a separate invariant for the unreachable-state assertion on the

@@ -285,7 +285,7 @@ function isolatedVerdict(runs, property, section) {
     return { pass: false, expected: 'a named violation of ' + property + ' alone with a trace' };
   }
   if (!clean(complement)) return { pass: false, expected: 'all remaining properties to pass on the mutant' };
-  const expected = isolationMismatch(runs, property, section);
+  const expected = isolationMismatch(runs, property, section, controlSelection);
   if (expected) return { pass: false, expected };
   return { pass: true };
 }
@@ -497,9 +497,15 @@ function consumerBoundary(options, reasons, effectiveConfig) {
   return claim;
 }
 
+function controlSelection(run) {
+  const checked = checkedSelection(run);
+  if (checked || !run || !Object.hasOwn(run, 'config') || run.config === undefined) return checked;
+  return new Map(parsePristineConfig(run.config, [], 'control.config'));
+}
+
 function faultViolation(run, reasons) {
   const violation = parseViolation(run);
-  const checked = checkedSelection(run);
+  const checked = controlSelection(run);
   if (violation && checked &&
       (checked.size !== 1 || checked.get(violation.property) !== violation.section)) {
     reasons?.push(`fault config must select only ${violation.property} as ${violation.section}`);
@@ -526,7 +532,7 @@ function completeWordControls({runs, verdict, rows, cursor, cursorStart}) {
     if (!faults.has(fault.property)) faults.set(fault.property, fault);
   }
   const seen = new Set([accepted.property]);
-  const checked = checkedSelection(runs.pristine);
+  const checked = controlSelection(runs.pristine);
   for (const property of properties) {
     if (typeof property?.name !== 'string' || !/^\w+$/.test(property.name) || seen.has(property.name)) return false;
     seen.add(property.name);
@@ -819,7 +825,7 @@ export function mutantVerdict(result, property, section) {
       : /^Error: Action property line [1-9]\d*, col [1-9]\d* to line [1-9]\d*, col [1-9]\d* of module \w+ is violated\.$/.test(first)
         ? 'Action property' : null;
     if (kind) {
-      const checked = checkedSelection(result);
+      const checked = controlSelection(result);
       if (checked && (checked.size !== 1 || checked.get(property) !== section))
         return { pass: false, expected: 'an unnamed violation requires a config selecting only ' + property };
       run = { ...result, output: result.output.replace(first, 'Error: ' + kind + ' ' + property + ' is violated.') };

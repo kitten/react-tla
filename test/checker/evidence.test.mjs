@@ -177,6 +177,9 @@ Reach == x
     expect(grade({pristine: unchecked, pristineConfig: 'INVARIANT Safe'}).pass).toBe(false);
     expect(grade({alternates: [unchecked]}).expected).toContain('alternates[0] checked config');
     expect(multi.status).toBe(12);
+    const copied = {...multi, config: 'INVARIANTS Safe Other'};
+    expect(grade({faults: [copied]}).pass).toBe(false);
+    expect(grade({faults: [{...fault, config: 'INVARIANT Safe'}]}).pass).toBe(true);
     for (const faults of [[multi], [{run: multi}], {Safe: multi}]) {
       expect(grade({faults}).expected).toContain('only Safe');
     }
@@ -202,6 +205,12 @@ Third == TRUE
     const complement = run('remaining', 'x', 'INVARIANTS Third Other');
     const grade = (rest, fault = target) => mutantVerdict([pristine, fault, rest], 'Safe', 'INVARIANT');
     expect(grade(complement).pass).toBe(true);
+    const copy = {...pristine, config: readConfig('INVARIANTS Safe Other Third')};
+    const copiedGrade = config => mutantVerdict([copy, {...target, config: 'INVARIANT Safe'},
+      {...complement, config}], 'Safe', 'INVARIANT');
+    expect(copiedGrade('INVARIANT Other').pass).toBe(false);
+    expect(copiedGrade('INVARIANTS Other Third').pass).toBe(true);
+    expect(copy.config.properties.has('Safe')).toBe(true);
     expect(grade(complement, run('multi', 'x', 'INVARIANTS Safe Other')).pass).toBe(false);
     for (const rest of [
       run('none', 'x', ''),

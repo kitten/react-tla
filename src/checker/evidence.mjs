@@ -79,10 +79,10 @@ export function checkedSelection(run) {
   return files && new Map(Object.entries(files.properties));
 }
 
-export function isolationMismatch([pristine, target, complement], property, section) {
-  const all = checkedSelection(pristine);
-  const only = checkedSelection(target);
-  const rest = checkedSelection(complement);
+export function isolationMismatch([pristine, target, complement], property, section, selection) {
+  const all = selection(pristine);
+  const only = selection(target);
+  const rest = selection(complement);
   if (all && (all.size < 2 || all.get(property) !== section))
     return 'pristine selection to include the target and an independent property';
   if (only && (only.size !== 1 || only.get(property) !== section))
