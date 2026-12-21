@@ -23,6 +23,24 @@ function alterReplay(file, before, after, entry) {
 
 const variant = "{source:'release', mode:'development', hostMode:'mutation'}";
 test.each([
+  ['missing', 'null', 'Expected a callable updated Effect Event'],
+  ['stale', '() => 1', 'Updated Effect Event must call the published body'],
+])('a %s updated Effect Event fails even when the retained wrapper works', (_, replacement, message) => {
+  const run = alterReplay('l1/effect-event/conformance', 'latest = event;',
+    `latest = value === 2 ? ${replacement} : event;`, 'await observeEffectEvent(' + variant + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain(message);
+});
+
+test('Effect Event rejects duplicate update insertions', () => {
+  const call = 'insertions.push([value, original()]);';
+  const run = alterReplay('l1/effect-event/conformance', call, call + ' if (value === 2) ' + call,
+    'await observeEffectEvent(' + variant + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Expected one Effect Event insertion per commit');
+});
+
+test.each([
   ['copied local host', 'input === result || result.type !== "local" ? result : {...result}', 'local'],
   ['stale Fragment', 'input.type === null ? input : result', 'Fragment'],
 ])('reflection rejects a %s handle at revision two', (_, change, kind) => {

@@ -55,8 +55,9 @@ TLA tree/l1/effect-event/EffectEvent.tla#Invocation
 `Prepare` increases the attempt number and `Publish` copies it to the
 published wrapper token. `WrapperPublication` bounds that token by the
 publication and attempt numbers and equates it to the attempt at layout.
-The replay separately compares two JavaScript wrapper references and calls
-the original after publication. The token has no identity for a returned
+The replay checks one insertion per commit and calls both the retained
+and the newly published wrapper after the update. Both distinct functions
+must dispatch to body 2. The token has no identity for a returned
 wrapper from an abandoned attempt.
 
 TLA tree/l1/effect-event/EffectEvent.tla#WrapperPublication

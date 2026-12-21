@@ -49,7 +49,8 @@ export async function observeEffectEvent(variant) {
   const {createElement: h, useEffectEvent, useInsertionEffect, Suspense, use} = react;
   let release;
   const blocker = new Promise(resolve => {release = resolve;});
-  let original, latest, insertion;
+  let original, latest;
+  const insertions = [];
   const renderCalls = [];
   const observed = [];
   function HostChild({value}) {
@@ -69,7 +70,7 @@ export async function observeEffectEvent(variant) {
     useInsertionEffect(() => {
       original ??= event;
       latest = event;
-      insertion = original();
+      insertions.push([value, original()]);
     }, [value]);
     return h(HostChild, {value});
   }
@@ -77,12 +78,14 @@ export async function observeEffectEvent(variant) {
     h(Suspense, {fallback: null}, h(Subject, {value})), root, null, null);
   render(1);
   flush();
+  assert.deepEqual(insertions, [[1, 1]]);
   assert.equal(original(), 1);
   react.startTransition(() => render(2));
   flush();
   await new Promise(resolve => setImmediate(resolve));
   flush();
   assert.ok(renderCalls.length > 0, 'Expected an invocation during the suspended render');
+  assert.deepEqual(insertions, [[1, 1]]);
   const beforeCommit = original();
   release();
   await new Promise(resolve => setImmediate(resolve));
@@ -90,6 +93,10 @@ export async function observeEffectEvent(variant) {
   for (const error of renderCalls) {
     assert.match(error?.message ?? '', /useEffectEvent can't be called during rendering|Minified React error #440\b/);
   }
+  assert.deepEqual(insertions, [[1, 1], [2, 2]], 'Expected one Effect Event insertion per commit');
+  assert.equal(typeof latest, 'function', 'Expected a callable updated Effect Event');
+  assert.equal(latest(), 2, 'Updated Effect Event must call the published body');
+  const insertion = insertions[1][1];
   observed.push({duringRender: 'throw', beforeCommit, insertion, afterCommit: original(), freshWrapper: latest !== original});
   for (const entry of observed) {
     assert.ok(await accepts(entry), `EffectEvent trace rejected ${JSON.stringify(entry)}`);
