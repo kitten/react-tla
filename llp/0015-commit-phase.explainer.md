@@ -64,8 +64,9 @@ contract accepts ordered lists of distinct node IDs from `NodeIds`.
 With explicit bounds, `MaxTreeSize` bounds only the lengths enumerated in the checked
 relation. A separate caller check uses four IDs with a size bound of
 three. It checks that a direct call accepts all four distinct IDs,
-rejects foreign or repeated IDs, and leaves the checked enumeration
-within the size bound.
+rejects foreign or repeated IDs and a gap in the list indices, and leaves
+the checked enumeration within the size bound. Distinct valid IDs
+at indices 1 and 3 alone cannot serve as an ordered sequence.
 The concrete fixture machine stores a count and three slots, padding
 unused slots with `none`. Refinement drops the padding and maps the
 fixture labels to model values in order.

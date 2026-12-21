@@ -30,6 +30,7 @@ Begin(nodes, hasPassive) ==
   /\ phase = "idle"
   /\ commits = layouts
   /\ owed = 0
+  /\ DOMAIN nodes = 1..Cardinality(DOMAIN nodes)
   /\ TreeOk(nodes)
   /\ phase' = "before-mutation"
   /\ commits' = commits + 1

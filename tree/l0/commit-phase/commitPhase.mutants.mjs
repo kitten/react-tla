@@ -1,4 +1,12 @@
 export default [
+  {
+    name: 'accept a caller tree with a missing index',
+    file: 'CommitPhaseContract.tla',
+    find: '  /\\ DOMAIN nodes = 1..Cardinality(DOMAIN nodes)\n',
+    replace: '',
+    module: 'CommitPhaseContractCaller.tla',
+    property: 'CallerTreeAccepted',
+  },
   {name: 'truncate only the direct caller tree', file: 'CommitPhaseContract.tla',
     module: 'CommitPhaseContractCaller.tla', property: 'CallerTreeAccepted',
     find: "tree' = nodes", replace: "tree' = IF Len(nodes) > MaxTreeSize THEN <<>> ELSE nodes"},
