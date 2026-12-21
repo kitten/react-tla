@@ -126,6 +126,24 @@ describe('verdicts', () => {
     expect(grade(initial + '\n/\\ x = 1\n/\\ y = 2\nFinished in 00s')).toBe(true);
   });
 
+  test('a temporal counterexample can end an incremental search with work queued', () => {
+    const lines = [
+      'Checking temporal properties for the current state space with 65536 total distinct states at (2026-12-21 03:34:44)',
+      'Error: Temporal property Service was violated.',
+      'Error: The following behavior constitutes a counter-example:',
+      'State 1: <Initial predicate>', 'x = 0', 'State 2: Stuttering',
+      'Finished checking temporal properties in 00s at 2026-12-21 03:34:44',
+      '182319 states generated, 72566 distinct states found, 7030 states left on queue.', 'Finished in 00s',
+    ];
+    const grade = output => mutantVerdict({status: 13, output}, 'Service', 'PROPERTY').pass;
+    const good = lines.join('\n');
+    expect(grade(good)).toBe(true);
+    for (const bad of [good.replace('current', 'complete'), good.replace('65536', '99999'),
+      good.replace(lines[6], ''), good.replace(lines[0], lines[0] + '\n' + lines[6])]) {
+      expect(grade(bad)).toBe(false);
+    }
+  });
+
   test('an unnamed property violation counts only for a PROPERTY section', () => {
     const output = ['Error: Temporal properties were violated.',
       'Error: The following behavior constitutes a counter-example:', 'State 1: <Initial predicate>', 'x = 1',

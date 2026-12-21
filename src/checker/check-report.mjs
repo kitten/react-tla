@@ -366,7 +366,16 @@ export function parseViolation(run) {
   const [generated, distinct, queued] = summary.slice(1).map(number);
   if (!summary.slice(1).every(text => /^(?:0|[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)$/.test(text)) ||
       ![generated, distinct, queued].every(Number.isSafeInteger) || distinct < 1 ||
-      generated < distinct || queued > distinct || (temporal && queued !== 0)) return null;
+      generated < distinct || queued > distinct) return null;
+  if (temporal && queued !== 0) {
+    // Everystate periodically checks a partial graph. A completed lasso
+    // found there is sufficient to refute liveness even with work queued.
+    const before = run.output.slice(0, run.output.indexOf(errors[0])).trimEnd();
+    const partial = /(?:^|\n)Checking temporal properties for the current state space with ([1-9]\d*) total distinct states at \([^)]+\)$/.exec(before);
+    const after = run.output.slice(run.output.lastIndexOf('\nState '), summary.index);
+    if (!partial || Number(partial[1]) > distinct ||
+        !/^Finished checking temporal properties in .+$/m.test(after)) return null;
+  }
   const states = traceStateCount(run.output, banner, temporal);
   if (states < (temporal ? 1 : 2) || generated < states) return null;
   // A failing action may return to an already visited state. That final edge
