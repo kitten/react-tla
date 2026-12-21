@@ -24,6 +24,14 @@ Drawing == phase \in {"mounted", "updated", "removed"}
 
 \* @ref LLP 0425#b1
 SurfaceDrawing ==
+  /\ phase \in {"start","mounted","updated","removed","unmounted"}
+  /\ (phase = "start" => result = <<>>)
+  /\ (ENABLED Next) = (phase # "unmounted")
+  /\ LET successor == CASE phase = "start" -> "mounted"
+                         [] phase = "mounted" -> "updated"
+                         [] phase = "updated" -> "removed"
+                         [] OTHER -> "unmounted"
+     IN ~ENABLED (Next /\ phase' # successor)
   /\ Drawing =>
        /\ result.same /\ result.height = "60"
        /\ IF phase = "mounted"

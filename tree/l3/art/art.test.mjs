@@ -10,6 +10,6 @@ for (const source of ['main', 'release']) {
     });
     const {traces, rejected} = JSON.parse(output);
     expect(traces).toHaveLength(1);
-    expect(rejected).toBe(3);
+    expect(rejected).toBe(4);
   }, 30000);
 }

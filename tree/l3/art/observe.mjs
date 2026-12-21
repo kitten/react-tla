@@ -46,19 +46,24 @@ function draw(step) {
 try {
   draw(0);
   const surface = container.firstChild;
-  const path = surface.querySelector('path');
+  const [path, sibling] = surface.querySelectorAll('path');
+  assert(sibling);
   const original = ref.current;
   const press = () => path.dispatchEvent(new window.MouseEvent('click', {bubbles: true}));
   function read(phase) {
     press();
     assert.equal(container.firstChild, surface);
+    const paths = surface.querySelectorAll('path');
+    assert.equal(paths.length, 2);
+    assert.equal(paths[phase === 'mounted' ? 1 : 0], sibling);
+    assert.equal(sibling.getAttribute('d'), 'M1,1L3,3');
     const gradientNode = surface.querySelector('linearGradient');
     if (gradientNode) {
       assert.equal(path.getAttribute('fill'), 'url(#' + gradientNode.id + ')');
       assert.equal(gradientNode.querySelectorAll('stop').length, 2);
     }
     record(phase, {width: surface.getAttribute('width'), height: surface.getAttribute('height'),
-      same: ref.current === original, position: [...surface.querySelectorAll('path')].indexOf(path),
+      same: ref.current === original, position: [...paths].indexOf(path),
       path: path.getAttribute('d'), transform: path.getAttribute('transform'),
       fill: path.getAttribute('fill').startsWith('url(') ? 'gradient' : path.getAttribute('fill'),
       resources: surface.querySelectorAll('linearGradient').length, calls: calls.splice(0)});
@@ -77,6 +82,7 @@ try {
       Object.assign(bad[index].state.result, change);
       return bad;
     });
+  rejects.push(trace.filter(({state}) => state.phase !== 'updated'));
   checkObservations('l3/art/ARTSurface', [trace], {rejects});
   console.log(JSON.stringify({source, mode, traces: [trace], rejected: rejects.length}));
 } finally {
