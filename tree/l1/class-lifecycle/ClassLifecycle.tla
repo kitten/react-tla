@@ -196,6 +196,14 @@ EffectOrder ==
 
 \* @ref LLP 0312#b4
 PublicationEnabled ==
+  /\ (stage = "idle" /\ remaining > 0 /\ follow = "none" =>
+       \A name \in Cases :
+         LET cmd == ExamplesFor(name)
+         IN ((cmd.op = "mount") = ~instance.mount /\
+             (~instance.mount \/ cmd.op = "unmount" \/
+               (cmd.derived = instance.derived /\ cmd.legacy = instance.legacy))) =>
+              ENABLED (Tick /\ stage' = "rendered" /\ work'.cmd = cmd))
+  /\ (stage = "rendered" => ENABLED (Tick /\ window' = "mutation"))
   /\ (window = "mutation" => ENABLED (Tick /\ window' = "layout" /\ screen' = ticket))
   /\ (window = "layout" => ENABLED (Tick /\ window' = "idle"))
 

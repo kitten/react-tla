@@ -95,6 +95,16 @@ Candidate == ticket.values[1]
 
 \* @ref LLP 0044#b1
 PublicationEnabled ==
+  /\ (window = "idle" /\ work = "none" =>
+       \A v \in Values \ {Visible.value}, id \in Identities :
+         ENABLED Start("urgent", v, id, {}))
+  /\ (window = "idle" =>
+       \A token \in waiting : (token # "action-two" \/ "action-one" \notin waiting) => ENABLED Settle(token))
+  /\ (window = "idle" /\ work = "none" /\ Visible = PublicFrames!Empty =>
+       \A id \in Identities : ENABLED Mount(id))
+  /\ (window = "idle" /\ pinged /\ Ready => ENABLED (Next /\ window' = "mutation" /\ ticketKind' = "result"))
+  /\ (window = "idle" /\ pinged /\ PrimaryBlocked /\ ~B!Protected(work, Visible) /\ Visible.view # "fallback" =>
+       ENABLED (Next /\ window' = "mutation" /\ ticketKind' = "fallback"))
   /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
   /\ (window = "layout" => ENABLED (Next /\ window' = "idle"))
 

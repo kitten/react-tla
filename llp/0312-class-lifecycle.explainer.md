@@ -73,6 +73,9 @@ unchanged. The mutation publishes the whole selected host projection
 and advances the model's published instance record. The fixed class
 lifetime uses one keyed child in the reconciler's public frame.
 
+The model checks each eligible example command and requires a rendered
+attempt to have a sealing step even when discard is also possible.
+
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. The check establishes enabledness.
 Eventual service requires a scheduling premise.

@@ -35,6 +35,9 @@ be able to capture the current screen as the old value.
 The replay independently samples before and
 after the host's update callback and checks no capture on sync mount.
 
+When a scope can start, each mode and destination is available. Every
+open scope can seal independently of further type additions.
+
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. The check establishes enabledness.
 Eventual service requires a scheduling premise.

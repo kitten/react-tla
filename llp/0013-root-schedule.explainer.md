@@ -305,6 +305,11 @@ Checked profiles:
 - `RootScheduleWorkLoopComposition.alt.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = TRUE`): 3,174 generated, 1,797 distinct states.
 
 TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#SyncPreemptsBeforeCallback
+
+Each allowed lane and transition claim can submit an update while the
+root is available and below its offer limit. A scheduled node with no
+pending microtask can install its task or begin its callback.
+
 A running callback can commit, a ready microtask can run and publish
 when a flush is due, and layout can settle. The check establishes
 enabledness. Eventual service requires a scheduling premise.

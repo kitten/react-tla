@@ -43,6 +43,10 @@ the outer provider. A shadowing provider, by contrast, owns the readings
 beneath it. Context publication must agree with the host ticket on the
 mutation step.
 
+The model checks topology placement, each bounded provider offer,
+capture of outstanding lanes and admission of a mount or captured
+update.
+
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. The check establishes enabledness.
 Eventual service requires a scheduling premise.

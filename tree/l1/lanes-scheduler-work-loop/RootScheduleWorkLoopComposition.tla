@@ -158,6 +158,11 @@ SyncPreemptsInFlightYield ==
 
 \* @ref LLP 0013#b9
 PublicationEnabled ==
+  /\ (phase = "settled" /\ microtasks = 0 /\ callback = "none" /\ ~slicing /\ schedule[Root].node # 0 =>
+       IF task[RootTask].place = "free" THEN ENABLED InstallTask ELSE ENABLED BeginCallback)
+  /\ (Len(submitted) < MaxOffers /\ phase = "settled" /\ callback = "none" /\ ~slicing =>
+       \A lane \in {"sync", "ordinary", "concurrent"},
+          claim \in (IF ExperimentalCutoff THEN BOOLEAN ELSE {FALSE}) : ENABLED Update(lane, claim))
   /\ (callback = Root =>
         ENABLED (Next /\ phase' = "layout" /\ visible'.id = visible.id + 1))
   /\ (microtasks # 0 /\ callback = "none" /\ ~slicing /\ phase = "settled" =>

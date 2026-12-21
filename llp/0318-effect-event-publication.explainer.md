@@ -22,6 +22,10 @@ mutation walk installs the event payload before the same component's
 insertion effects. The replay invokes the retained wrapper from insertion
 setup on the update that resolves.
 
+The model checks admission for each implementation while the attempt
+budget permits it. A proposal can seal even when cancellation is
+available.
+
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. The check establishes enabledness.
 Eventual service requires a scheduling premise.

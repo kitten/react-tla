@@ -112,6 +112,11 @@ Checked profiles:
 - `ErrorBoundariesReconcilerComposition.cfg` (`MaxDepth = 2`, `MaxEpisodes = 2`, `Values = {1}`): 10,801 generated, 6,589 distinct states.
 - `ErrorBoundariesReconcilerComposition.alt.cfg` (`MaxDepth = 3`, `MaxEpisodes = 2`, `Values = {1, 2}`): 121,237 generated, 67,213 distinct states.
 
+The model checks each fault input, the capture and retry steps, and
+admission of the resulting failure or recovery. An idle fallback below
+the episode limit can take either reset choice with each configured
+value.
+
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. An owed passive step can return to idle.
 The check establishes enabledness. Eventual service requires a

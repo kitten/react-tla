@@ -22,6 +22,9 @@ post-commit notifications. The disabled mode logs the passive effect
 alone. The pin and release's ordinary production builds exercise that
 disabled observation.
 
+While the window is idle and budget remains, each configured profiling
+mode and duration can open a matching commit.
+
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. An owed passive step can return to idle.
 The check establishes enabledness. Eventual service requires a

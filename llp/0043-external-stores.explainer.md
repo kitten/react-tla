@@ -56,6 +56,10 @@ consumes the ticket and acknowledges the selected ledger prefix in one step. A
 write after publication but before first subscription can require repair
 without changing what was already committed.
 
+The model checks deferred dispatch, start and reads of the current
+version. A pending sync request or a completed pair of deferred reads
+can open a commit in the idle window.
+
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. An owed passive step can return to idle.
 The check establishes enabledness. Eventual service requires a

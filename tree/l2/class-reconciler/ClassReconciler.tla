@@ -79,6 +79,13 @@ RepreparedFrame ==
 
 \* @ref LLP 0314#b3
 PublicationEnabled ==
+  /\ (window = "idle" /\ ~candidate.ready /\ layout = <<>> =>
+       \A classes \in {{"sync"}, {"sync", "defer"}} :
+         (\E i \in DOMAIN requests \ acknowledged : requests[i].classes \cap classes # {}) =>
+           ENABLED PrepareClass(classes))
+  /\ (Len(requests) < MaxCalls =>
+       \A k \in Kinds, a \in Args, c \in {"sync", "defer"} : ENABLED OfferClass(k, "x", a, c, TRUE))
+  /\ (window = "idle" /\ candidate.ready => ENABLED (ComposeNext /\ window' = "mutation"))
   /\ (window = "mutation" => ENABLED (ComposeNext /\ window' = "layout" /\ screen' = ticket))
   /\ (window = "layout" => ENABLED (ComposeNext /\ window' = "idle"))
 

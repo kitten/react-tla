@@ -255,6 +255,15 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0070#b5
 PublicationEnabled ==
+  /\ (hasPending /\ window = "idle" /\ ~ReadyToCommit =>
+       IF Unallocated # {} THEN ENABLED AllocateHost
+       ELSE IF Mode = "mutation" THEN ENABLED FinalizeDomHost
+       ELSE IF noopHost.stage = "none" THEN ENABLED StartPersistenceSet
+       ELSE IF appendPos <= Len(TargetTokens) THEN ENABLED AppendPersistenceChild
+       ELSE ENABLED SealPersistenceCandidate)
+  /\ (~hasPending /\ window = "idle" /\ phase = "settled" /\ commits < MaxCommits =>
+       \A req \in Inputs : ENABLED Submit(req))
+  /\ (ReadyToCommit => ENABLED (Next /\ window' = "mutation"))
   /\ (window = "mutation" =>
         IF HostCommitDone THEN ENABLED (Next /\ window' = "layout" /\ screen' = ticket)
         ELSE IF Mode = "persistence" THEN ENABLED (Next /\ host'.stage = "none")

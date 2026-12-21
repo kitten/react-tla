@@ -43,6 +43,9 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0321#b1
 PublicationEnabled ==
+  /\ (window = "idle" /\ left > 0 =>
+       \A mode \in Modes, duration \in Durations :
+         ENABLED (Next /\ window' = "mutation" /\ enabled' = mode /\ cost' = duration))
   /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
   /\ (window = "layout" => ENABLED (Next /\ window' \in {"idle", "passive"}))
   /\ (window = "passive" => ENABLED (Next /\ window' = "idle"))

@@ -71,6 +71,10 @@ TypeOrder ==
 
 \* @ref LLP 0323#b2
 PublicationEnabled ==
+  /\ (window = "idle" /\ kind = "none" /\ remaining > 0 =>
+       \A mode \in {"sync", "transition"}, v \in Work :
+         ENABLED (Next /\ kind' = mode /\ destination' = v))
+  /\ (window = "idle" /\ kind # "none" => ENABLED (Next /\ window' = "mutation"))
   /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
   /\ (window = "layout" => ENABLED (Next /\ window' = "idle"))
 

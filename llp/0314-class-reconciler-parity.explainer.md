@@ -48,6 +48,10 @@ cutoff and is restricted to the idle window before sealing.
 The render/commit and reconciler frames advance together. The
 published host cell contains the class state at the same publication.
 
+Each bounded class offer can reach the root. Every selection covering
+outstanding work can prepare a candidate when the queue is free. A ready
+candidate can seal while the window is idle.
+
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. The check establishes enabledness.
 Eventual service requires a scheduling premise.

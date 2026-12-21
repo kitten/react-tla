@@ -124,6 +124,12 @@ UntrackedCovered ==
 
 \* @ref LLP 0043#b3
 PublicationEnabled ==
+  /\ (Len(submitted) < MaxUpdates => \A lane \in Deferred : ENABLED Dispatch(lane))
+  /\ (window = "idle" /\ attempt = "none" =>
+       \A lane \in Deferred : PendingDeferred(lane) => ENABLED Start(lane))
+  /\ (window = "idle" /\ attempt = "deferred" /\ Len(samples) < 2 => ENABLED Read(version))
+  /\ (window = "idle" /\ (PendingSync \/ (attempt = "deferred" /\ Len(samples) = 2)) =>
+       ENABLED (Next /\ window' = "mutation"))
   /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
   /\ (window = "layout" => ENABLED (Next /\ window' \in {"idle", "passive"}))
   /\ (window = "passive" => ENABLED (Next /\ window' = "idle"))
