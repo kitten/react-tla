@@ -170,11 +170,13 @@ Settlement(c) ==
 (* @ref LLP 0108#b3
    @invariant INV-OBSERVATION *)
 Observed ==
+  /\ ~ENABLED (Next /\ ~(cut \subseteq cut'))
   /\ ~ENABLED (Next /\ \E c \in Channels: ~Settlement(c))
   /\ \A c \in Channels:
        (ENABLED (Next /\ c \in waiting' \ waiting)) =
          (c \notin waiting /\ answer[c] \in {"none", "item"})
   /\ \A c \in Streams:
+       /\ ~ENABLED (Next /\ effect'[c] < effect[c])
        /\ (effect[c] < grant[c] =>
              ENABLED (Next /\ effect'[c] = effect[c] + 1))
        /\ (ENABLED (Next /\ c \in cut' \ cut)) =

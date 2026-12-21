@@ -63,7 +63,9 @@ the unread queue until drained. Failure preserves fulfilled reads,
 discards the unread queue and rejects the next serviced request, whether
 pending or late. A reader cancel after successful local close with
 unread items discards locally and no further item may be read. It does
-not change the successful producer fact or send a request abort. The
+not change the successful producer fact or send a request abort.
+Cancellation remains in the discard set on every later step, including
+a fresh demand that would otherwise revive the unread queue. The
 projection stops at the first observed terminal, and covers one
 outstanding stream read and a single task subscription per site.
 At every cut the next demand must be possible exactly when no request
@@ -817,7 +819,9 @@ The model checker runs main and alt and the mutants in the
 [lifecycle registry](../tree/l4/flight-lifecycle/flight-lifecycle.mutants.mjs).
 The controls also reject gating production on demand, disabling
 close after complete delivery, rewriting a certificate at production,
-requiring close before grant or application, and disabling cancel.
+requiring close before grant or application, disabling cancel and
+clearing cancellation on the next demand. Applied occurrences also
+remain applied, so demand cannot roll back a failure and read an item.
 Deliver a stream item before close to exercise grant and application,
 then apply its successful terminal without reading to enable cancel.
 The registry rejects suppressing demand after close and consuming
