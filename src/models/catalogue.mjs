@@ -3,7 +3,7 @@ import { copyFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { tlaTraceValue, withScratch } from '../../kit/host-replay.mjs';
 import { deriveTraceTypes } from '../../harness/trace/trace-types.mjs';
-import { completed, headline, modelVerdict } from '../checker/check-report.mjs';
+import { completed, headline, modelVerdict, stateCounts } from '../checker/check-report.mjs';
 import { checkModuleAsync } from '../checker/checker.mjs';
 import { read, readConfig } from '../checker/specs.mjs';
 import { acceptsObservations, model, root } from './assets.mjs';
@@ -116,7 +116,7 @@ function bind(dir, row, input, config) {
   return { config, entry };
 }
 
-export function gradeModel(result, expected) {
+export function gradeModel(result, expected, search) {
   const { status, output } = result;
   const counts = [...output.matchAll(/([\d,]+) distinct states found, ([\d,]+) states left on queue/g)].at(-1);
   const states = counts ? Number(counts[1].replaceAll(',', '')) : undefined;
@@ -129,7 +129,10 @@ export function gradeModel(result, expected) {
   const engine = first === 'Error: error ' + diagnostic ||
     (first === 'Error: TLC threw an unexpected exception.' && output.split('\n').includes(': ' + diagnostic));
   const kind = expected === 'Drains' ? 'Temporal property' : 'Invariant';
-  const matched = expected === 'pass' ? modelVerdict(result).pass
+  const measured = stateCounts(output);
+  const coverage = search === undefined ||
+    (search?.generated === measured.generated && search?.distinct === measured.distinct);
+  const matched = expected === 'pass' ? coverage && modelVerdict(result).pass
     : expected === 'diagnostic' ? failed && status === 75 && engine
     : failed && evidence && status === (kind === 'Invariant' ? 12 : 13) && failure?.[1] === kind && violation === expected;
   const verdict = !matched ? 'unexpected' : expected === 'pass' ? 'passed' : expected === 'diagnostic' ? 'engine-diagnostic'
@@ -171,7 +174,11 @@ export async function runModel(key, options = {}) {
     writeFileSync(join(dir, 'Check.cfg'), config);
     return checkModuleAsync(bound.entry + '.tla', 'Check.cfg', dir, 1);
   });
-  return { ...gradeModel(result, expected), module: row.module, profile: row.path, properties,
+  // Passing replay fixtures have a fixed shape. Require their entire recorded
+  // search even for caller-supplied observations with that same shape.
+  const replay = input && input.kind !== 'bounded' && expected === 'pass';
+  if (replay && !input.search) throw new Error('Missing replay counts for ' + name);
+  return { ...gradeModel(result, expected, replay ? input.search : undefined), module: row.module, profile: row.path, properties,
     origin: supplied ? 'supplied' : input ? 'fixture' : 'model', fixture: input?.path };
 }
 

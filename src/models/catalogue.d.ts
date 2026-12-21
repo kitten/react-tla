@@ -5,6 +5,7 @@ export type ModelRole = 'ordinary' | 'addon' | 'helper' | 'trace' | 'manual' | '
 export interface FixtureDescriptor {
   kind: 'witness' | 'literal' | 'session' | 'joint' | 'module' | 'bounded';
   runner: string;
+  search?: { generated: number; distinct: number };
   inputs: string[];
   sha256: string;
   source: string;
@@ -68,7 +69,7 @@ export function modelCatalogue(): ModelAsset[];
 export function findModels(key: string): ModelAsset[];
 export function resolveModel(key: string): string;
 export function modelFixture(key: string): ModelFixture;
-export function gradeModel(result: CheckModuleResult, expected: string): ModelGrade;
+export function gradeModel(result: CheckModuleResult, expected: string, search?: FixtureDescriptor['search']): ModelGrade;
 export function runModel(key: string, options?: ModelOptions): Promise<ModelResult>;
 
 export interface IncidentCapture {

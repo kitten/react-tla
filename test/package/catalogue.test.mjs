@@ -133,3 +133,19 @@ test('catalogue violations must match the first diagnostic, kind and checker exi
   expect(gradeModel({ status: 75, output: 'Error: unrelated\nx = "identifier microtasks is either undefined or not an operator"' },
     'diagnostic').matched).toBe(false);
 });
+
+test('catalogue replay checks the entire recorded search for every passing trace shape', async () => {
+  const entries = modelCatalogue().filter(row => row.expected === 'pass' && row.fixture && row.fixture.kind !== 'bounded');
+  for (const row of entries) {
+    const { generated, distinct } = row.fixture.search;
+    expect(generated).toBeGreaterThanOrEqual(distinct);
+    expect(distinct).toBeGreaterThan(0);
+  }
+  const result = await runModel('TraceFlightServer');
+  const { search } = modelFixture('TraceFlightServer');
+  // Four indexed words, including two equal words, plus 23 events.
+  expect(search).toEqual({ generated: 27, distinct: 27 });
+  expect(gradeModel(result, 'pass', search).matched).toBe(true);
+  for (const shortened of [{ generated: 26, distinct: 26 }, { generated: 28, distinct: 27 }])
+    expect(gradeModel(result, 'pass', shortened).matched).toBe(false);
+});

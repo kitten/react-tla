@@ -8,7 +8,11 @@
     "mode": "development",
     "runner": "tree/l5/library-contracts/check.mjs",
     "sha256": "79334ab2ba70ae522aa856ff9deef8b75ce5c32bc58b9cbaf8b07e9b9ca74e17",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 19,
+      "distinct": 19
+    }
   },
   "DevToolsHookTrace": {
     "expected": "pass",
@@ -19,7 +23,11 @@
     "mode": "development",
     "runner": "tree/addons/devtools/check-traces.mjs",
     "sha256": "c26f7d1557063b9b768795970eb8d477130e25effe85a53b2fd3c28238ccc686",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 17,
+      "distinct": 17
+    }
   },
   "FlightErrorDataBound": {
     "expected": "pass",
@@ -65,7 +73,11 @@
     "kind": "module",
     "runner": "kit/replay/word-guards.mjs",
     "sha256": "e210bc758be3c6c4ea145f0427e138af79fc0505937abcfe99a6971b855f73a5",
-    "source": "model fixture"
+    "source": "model fixture",
+    "search": {
+      "generated": 60,
+      "distinct": 60
+    }
   },
   "GeneratedRefsInput": {
     "expected": "pass",
@@ -75,7 +87,11 @@
     "kind": "module",
     "runner": "kit/replay/word-guards.mjs",
     "sha256": "0d272650e20ef865997928b23e71c2d0e37501af28bdad3752ab1c7937dcf58c",
-    "source": "model fixture"
+    "source": "model fixture",
+    "search": {
+      "generated": 473,
+      "distinct": 473
+    }
   },
   "GeneratedScheduleInput": {
     "expected": "pass",
@@ -85,7 +101,11 @@
     "kind": "module",
     "runner": "kit/replay/word-guards.mjs",
     "sha256": "5e9c81fb5abe9ae9ca7e3d6506461b3b6a59058403f13d3e727122ebeebe2273",
-    "source": "model fixture"
+    "source": "model fixture",
+    "search": {
+      "generated": 413,
+      "distinct": 413
+    }
   },
   "HostCommit": {
     "expected": "NeverAccepted",
@@ -165,7 +185,11 @@
     "mode": "development",
     "runner": "tree/l5/library-contracts/check.mjs",
     "sha256": "a63d3a079493d9748e770bb45cd51783a999b304fd9ce30932118cce57d67e88",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 18,
+      "distinct": 18
+    }
   },
   "TraceActionResult": {
     "expected": "pass",
@@ -176,7 +200,11 @@
     "mode": "development",
     "runner": "conformance/flight/cases/replies/action-result.mjs",
     "sha256": "103bf6d17879ddeac13c59c957a9410005f0b26e24460f16e3617c3c1f2508ae",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 300,
+      "distinct": 300
+    }
   },
   "TraceAttachment": {
     "expected": "pass",
@@ -187,7 +215,11 @@
     "mode": "development",
     "runner": "tree/addons/devtools/attachments.mjs",
     "sha256": "7d63edef6e8a84a8f52a35b2012877229451a53317f2b9a9b014ebbf9e619bc5",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 15,
+      "distinct": 15
+    }
   },
   "TraceBackendSession": {
     "expected": "pass",
@@ -198,7 +230,11 @@
     "mode": "development",
     "runner": "tree/addons/devtools/session.mjs",
     "sha256": "d024a6ba6abe4e8192835112758c3f2a943e56ad43d5c9c3a9bf8d2d9fcdc622",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 10,
+      "distinct": 10
+    }
   },
   "TraceCaptureOverlap": {
     "expected": "pass",
@@ -209,7 +245,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/capture/capture-overlap.mjs",
     "sha256": "de991ca3329f034fa6cb39055a35501cd785957e35554a1f7b161fa8058a0414",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 128,
+      "distinct": 64
+    }
   },
   "TraceContext": {
     "expected": "NeverAccepted",
@@ -296,7 +336,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/values/date-keys.mjs",
     "sha256": "6a2fba3d6d63d49fe01743d8cec479bda536469e36dbe848df240d2d61f067a6",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 16,
+      "distinct": 8
+    }
   },
   "TraceDevelopmentSource": {
     "expected": "pass",
@@ -307,7 +351,11 @@
     "mode": "development",
     "runner": "conformance/flight/cases/split-stream/development-source.mjs",
     "sha256": "2241ef5d0c35338f5858f4e6bf05e35d7d6b130b02a6d1f1649d901f0a12c55f",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 64,
+      "distinct": 32
+    }
   },
   "TraceEffects": {
     "expected": "NeverAccepted",
@@ -339,7 +387,11 @@
     "mode": "development",
     "runner": "tree/addons/devtools/extension.mjs",
     "sha256": "962db19152e8e816fc3037e0b460447bb8ebc809a02268b483b75495c3aaebdc",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 8,
+      "distinct": 8
+    }
   },
   "TraceExternalStores": {
     "expected": "NeverAccepted",
@@ -383,7 +435,11 @@
     "mode": "development",
     "runner": "conformance/flight/cases/sessions/client.mjs",
     "sha256": "3de479a92ebf5d29a4f5a43decbdb795e4a20cf67e6f64702f7ffbb50452590f",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "search": {
+      "generated": 36,
+      "distinct": 36
+    }
   },
   "TraceFlightServer": {
     "expected": "pass",
@@ -394,7 +450,11 @@
     "mode": "development",
     "runner": "conformance/flight/cases/sessions/server.mjs",
     "sha256": "3806e3eb0e664c3eda53a39702bd29af7bedbfe2fb7f34e97fd42f85da69e227",
-    "source": "19.3.1"
+    "source": "19.3.1",
+    "search": {
+      "generated": 27,
+      "distinct": 27
+    }
   },
   "TraceFlightWire": {
     "expected": "pass",
@@ -405,7 +465,11 @@
     "mode": "development",
     "runner": "conformance/flight/cases/values/wire.mjs",
     "sha256": "cdfa76a91d32cca6374305c17faa2710f099d7f2818638c9db4fdf1e3e1982dd",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 66,
+      "distinct": 66
+    }
   },
   "TraceFlushCut": {
     "expected": "pass",
@@ -416,7 +480,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/transport/flush-source.mjs",
     "sha256": "a53f91e19f659d17dc180ccc85cf04451d1b9160376a3f58aaa50a0674922596",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 14,
+      "distinct": 7
+    }
   },
   "TraceFusebox": {
     "expected": "pass",
@@ -427,7 +495,11 @@
     "mode": "development",
     "runner": "tree/addons/devtools/fusebox.mjs",
     "sha256": "d55295899b1146913e053a0e6cc810b3adf765aac80eff8dc04fd72bfb1f430d",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 6,
+      "distinct": 3
+    }
   },
   "TraceHintOwners": {
     "expected": "pass",
@@ -438,7 +510,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/iterators/hint-owners.mjs",
     "sha256": "1faca0b40dfa3c1e29fccdeed40fa77dd66fd16e87473a749304ec766cbcdec2",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 64,
+      "distinct": 32
+    }
   },
   "TraceHookSteps": {
     "expected": "pass",
@@ -448,7 +524,11 @@
     "kind": "witness",
     "runner": "tree/addons/devtools/steps.mjs",
     "sha256": "5cb9b832580d987ab387e9c12bfc26133e25686f9b01eb600d15c48d4ac5311f",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 146,
+      "distinct": 73
+    }
   },
   "TraceHostTargets": {
     "expected": "pass",
@@ -459,7 +539,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/host/host-targets.mjs",
     "sha256": "9f686104b323a21b2d8c1b4c9dd755187b8b108d3a8ef55601b4d4f8034da3d2",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 16,
+      "distinct": 8
+    }
   },
   "TraceHydration": {
     "expected": "NeverAccepted",
@@ -481,7 +565,11 @@
     "mode": "development",
     "runner": "tree/addons/devtools/inline.mjs",
     "sha256": "963f2222ca352ae37861bc16786f52bea83720030b986d4785473c9051cdf0d3",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 4,
+      "distinct": 2
+    }
   },
   "TraceJointDrains": {
     "expected": "pass",
@@ -492,7 +580,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/iterators/joint-drains.mjs",
     "sha256": "8c395c8a1f9293cd79403f3680f71a19754fb59b2689fe3609928e1d759d7e0d",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 360,
+      "distinct": 180
+    }
   },
   "TraceLanes": {
     "expected": "NeverAccepted",
@@ -513,7 +605,11 @@
     "mode": "development",
     "runner": "tree/addons/devtools/launcher.mjs",
     "sha256": "9f2aa5f9dd9cb424048862f4af348d6521f215d7b4cb8c830397ce72df1690cd",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 2,
+      "distinct": 2
+    }
   },
   "TraceLengthFrame": {
     "expected": "pass",
@@ -524,7 +620,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/values/length-frame-source.mjs",
     "sha256": "29a4926edc225565b8905440f4f179fb578c5c7a1bd7a747f29f7367f2451a8f",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 128,
+      "distinct": 64
+    }
   },
   "TraceLengthProjection": {
     "expected": "pass",
@@ -535,7 +635,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/values/length-projection.mjs",
     "sha256": "e2a5998dbad99aabac4f89fdd6ff33f9da46fef793a17d6f29fa7f69c339e74e",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 64,
+      "distinct": 32
+    }
   },
   "TraceMixedBlobs": {
     "expected": "pass",
@@ -546,7 +650,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/iterators/mixed-blobs.mjs",
     "sha256": "4b94de293fac9da7935bfe6e9dbbea676a4fc3b043123c7cd54344693a642855",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 32,
+      "distinct": 16
+    }
   },
   "TraceMixedCallbacks": {
     "expected": "pass",
@@ -557,7 +665,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/iterators/mixed-callbacks.mjs",
     "sha256": "bb324d5c1ba2c21217514bc17e30177c4cdd5c21a9cafd00ae9a586fa28fc946",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 12,
+      "distinct": 6
+    }
   },
   "TraceMixedWindows": {
     "expected": "pass",
@@ -568,7 +680,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/values/binary-mixed.mjs",
     "sha256": "586c6bbe7b8be2703e8bf76633a48ca1389e5da94429dfefdb763072e4a7af17",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 156,
+      "distinct": 78
+    }
   },
   "TraceNativeCuts": {
     "expected": "pass",
@@ -579,7 +695,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/values/native-cuts.mjs",
     "sha256": "8499b55e66a5944c0ae8a2a588f3673e7a506289bb4757e812818450d2e4df2a",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 1414,
+      "distinct": 707
+    }
   },
   "TraceNoop": {
     "expected": "NeverAccepted",
@@ -601,7 +721,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/values/ordinary-source.mjs",
     "sha256": "bf0039bbf2a890664f29e2329928f91c8dd4fa988c5232c2849e0810e8a1f41d",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 16,
+      "distinct": 8
+    }
   },
   "TraceOutlineOrders": {
     "expected": "pass",
@@ -612,7 +736,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/values/outline-orders.mjs",
     "sha256": "1cece1ae10eebd755d57065c680bd1faa8b67ab689c1966df7c2b9a1e463b5a8",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 36,
+      "distinct": 18
+    }
   },
   "TraceProducerWord": {
     "expected": "pass",
@@ -623,7 +751,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/transport/flush-source.mjs",
     "sha256": "4b100b393402a00c43d95502fdf7862f5f2b027d519f2e8cf94fca56c322c0d1",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 12,
+      "distinct": 12
+    }
   },
   "TracePublicationSource": {
     "expected": "pass",
@@ -634,7 +766,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/iterators/publication-source.mjs",
     "sha256": "478eb2326ed8a5bf4d4cff81704db4a3299c35c21c1bb4c329dd5aab0c20503d",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 56,
+      "distinct": 28
+    }
   },
   "TraceReconciler": {
     "expected": "NeverAccepted",
@@ -666,7 +802,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/iterators/rejection-cuts.mjs",
     "sha256": "74ae279023e6baf3f35b28d6402bf8dd232f1b3aa12a1d487429286a765da8b5",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 60,
+      "distinct": 30
+    }
   },
   "TraceRenderService": {
     "expected": "pass",
@@ -677,7 +817,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/host/render-service.mjs",
     "sha256": "f310f88625561606e3aa1e5be025c20d297f4dc7755d6e634d2fd5419e3f931e",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 32,
+      "distinct": 16
+    }
   },
   "TraceScalarSource": {
     "expected": "pass",
@@ -688,7 +832,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/transport/scalar-source.mjs",
     "sha256": "f3e636dbf2e31c0712b6483cad954021a7702c7fbc814c2a26c39cb45ca2129c",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 12,
+      "distinct": 6
+    }
   },
   "TraceSharedPromise": {
     "expected": "pass",
@@ -699,7 +847,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/iterators/shared-promises.mjs",
     "sha256": "cbd5a8f1488f88439f6bce7c6742c26178e605c2bb6a8455679b2e949e43e8bc",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 64,
+      "distinct": 64
+    }
   },
   "TraceShell": {
     "expected": "pass",
@@ -710,7 +862,11 @@
     "mode": "development",
     "runner": "tree/addons/devtools/shell.mjs",
     "sha256": "9f772abbf520b7d1b484332ca42c39855115658f45233454a0da953b0a7ba0af",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 2,
+      "distinct": 2
+    }
   },
   "TraceSocket": {
     "expected": "pass",
@@ -721,7 +877,11 @@
     "mode": "development",
     "runner": "tree/addons/devtools/socket.mjs",
     "sha256": "4ed0e7b77724398c731e86c7b313897fb7334555aa6731e822128eed572fbf1a",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 2,
+      "distinct": 2
+    }
   },
   "TraceSplitSource": {
     "expected": "pass",
@@ -732,7 +892,11 @@
     "mode": "development",
     "runner": "conformance/flight/cases/split-stream/split-source.mjs",
     "sha256": "29c43a64e0640e2f2d2fa6bdadfb185dbc0c908394d59b19cdadabe64245164e",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 240,
+      "distinct": 120
+    }
   },
   "TraceStarvation": {
     "expected": "NeverAccepted",
@@ -754,7 +918,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/iterators/surplus-source.mjs",
     "sha256": "b3beadd7d5e82ab7d0e830bd3eb1679222f6973c976b861f01576651f9fb47bb",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 240,
+      "distinct": 120
+    }
   },
   "TraceSuspenseTransitions": {
     "expected": "NeverAccepted",
@@ -776,7 +944,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/iterators/sync-drains.mjs",
     "sha256": "d1d293b86af2f553e1cbb0115855f4eacf7f5a16e5566b28fda6ca4703a0a11a",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 112,
+      "distinct": 56
+    }
   },
   "TraceTestHost": {
     "expected": "NeverAccepted",
@@ -798,7 +970,11 @@
     "mode": "development",
     "runner": "tree/addons/devtools/discovery.mjs",
     "sha256": "ec3e3a752bc0e810901d42ff4c438451f22e9589c73232cda74d9c860bb8664d",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 7,
+      "distinct": 7
+    }
   },
   "TraceUpdateQueue": {
     "expected": "NeverAccepted",
@@ -832,7 +1008,11 @@
     "mode": "production",
     "runner": "conformance/flight/cases/values/value-arrival.mjs",
     "sha256": "524169d819f4efadf2587768dd8b3c2ce350e034b6dff6abc2d1faed2e320b82",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 128,
+      "distinct": 64
+    }
   },
   "TraceWaitingHead": {
     "expected": "pass",
@@ -843,6 +1023,10 @@
     "mode": "production",
     "runner": "conformance/flight/cases/iterators/waiting-head.mjs",
     "sha256": "01be5a3fc5826a8c1294d86276412b0a420fd889ebcc369f8d285da213ef1a1b",
-    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    "source": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+    "search": {
+      "generated": 120,
+      "distinct": 60
+    }
   }
 }

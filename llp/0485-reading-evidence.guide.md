@@ -82,7 +82,11 @@ state and one successor per step for every input word, including hidden
 wire steps. Count client and server fixtures by index and wire words by
 set membership. Live DevTools hook, selector store and cache router
 replays have one initial state followed by one state per supplied row.
-A drained search that stops at a proper prefix fails.
+A drained search that stops at a proper prefix fails. In the installed
+catalogue, passing trace fixtures carry both generated and distinct state
+counts beside their input digest. The same bounds apply to same-shape
+replacement observations. A witness by counterexample stops on acceptance
+and uses the named violation instead.
 
 When rendering observations as TLA+ literals, the shared replay helpers
 reject unpaired UTF-16 surrogates and ASCII controls other than line feed,
