@@ -93,11 +93,14 @@ export async function checkCommitScript(steps, trace) {
   const script = expected.flat();
   let index = 0;
   let phases = [];
-  const ready = trace.findLastIndex((event) => event.event === 'host:commit-phase' && event.phase === 'ready');
-  if (ready < 0) return { accepted: false };
+  const ready = trace.findIndex((event) => event.event === 'host:commit-phase' && event.phase === 'ready');
+  if (ready < 0 || trace.slice(0, ready).some(event => event.event === 'host:commit-view')) {
+    return { accepted: false };
+  }
   for (const event of trace.slice(ready + 1)) {
     if (event.event === 'host:commit-phase') phases.push(event.phase);
     if (event.event === 'host:commit-view') {
+      if (event.op === 'pause' && event.pending !== 1) return { accepted: false };
       const observed = expected[index];
       if (!observed || event.op !== steps[index].op || observed.length !== phases.length ||
           !observed.every((phase, i) => phase === phases[i])) return { accepted: false };

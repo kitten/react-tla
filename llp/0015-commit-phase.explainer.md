@@ -232,7 +232,10 @@ The host trace is checked by `HostCommit`:
 model rejects a second prepare while the passive flush is still owed
 (B4, passive-list closure). `pause` leaves that passive task queued
 (`unstable_hasPendingWork` is still true, and the phase list has stopped
-at layout). The next discrete update flushes the owed passive before
+at layout). The kit requires the observed `pending: 1` on that step.
+A single ready marker separates mount phases from the script. Every
+step view must follow it. Another marker cannot discard a prefix.
+The next discrete update flushes the owed passive before
 the next prepare.
 
 The raw checker rejects the empty trace and defaults

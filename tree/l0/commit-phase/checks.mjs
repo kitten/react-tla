@@ -91,9 +91,12 @@ assert.equal((await checkCommitScript(script, [...ready, ...oneCommit, ...oneCom
 assert.equal((await checkCommitScript(script, [...ready, ...oneCommit])).accepted, false);
 assert.equal((await checkCommitScript(script, [...ready, ...oneCommit, view('again')])).accepted, false);
 const pause = [{ op: 'begin', lane: 'concurrent' }, { op: 'pause' }];
-assert.equal((await checkCommitScript(
-  pause, [...ready, view('begin'), ...phases(...full.slice(0, 5)), view('pause')],
-)).accepted, true);
+const paused = [...ready, view('begin'), ...phases(...full.slice(0, 5)), { ...view('pause'), pending: 1 }];
+assert.equal((await checkCommitScript(pause, paused)).accepted, true);
+for (const invalid of [paused.with(-1, view('pause')), paused.with(-1, { ...view('pause'), pending: 0 }),
+  [...paused, ...paused], [view('begin'), ...paused]]) {
+  assert.equal((await checkCommitScript(pause, invalid)).accepted, false);
+}
 assert.deepEqual(await checkCommitScript([{ op: 'begin', lane: 'concurrent' }], [...ready, view('begin')]), {
   accepted: false, stutter: true,
 });
