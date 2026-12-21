@@ -514,7 +514,10 @@ remain open.
    alone and require a trace that violates it. Even when one mutant breaks
    two properties, supply one fault run per property.
    Supply at least one multi-state reachability witness (exit `12`, trace longer
-   than one state) per model so vacuous or one-state models cannot pass. See
+   than one state) per model so vacuous or one-state models cannot pass.
+   Name a separate invariant for the unreachable-state assertion on the
+   pristine model. Violating a claimed property on a planted fault cannot
+   witness reachability on the pristine model. See
    [Isolate a caller's mutant](#isolate-a-callers-mutant). A detected fault
    shows sensitivity to that fault at this bound. It cannot show that the
    property is strong enough. For example, a range check can catch overflow

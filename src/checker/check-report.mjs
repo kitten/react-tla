@@ -577,6 +577,8 @@ export function consumerVerdict(options = {}) {
         reasons.push(`witness run ${index} did not exit 12 with an invariant violation trace`);
       } else if (expectedName !== undefined && violation.property !== expectedName) {
         reasons.push(`witness run ${index} violated ${violation.property}, expected ${expectedName}`);
+      } else if (faultSections.has(violation.property)) {
+        reasons.push(`witness run ${index} violates claimed property ${violation.property}. Supply a separate reachability invariant on the pristine model.`);
       } else if (violation.states <= 1) {
         reasons.push(`witness run ${index} (${violation.property}) trace has only ${violation.states} state, need more than 1`);
       } else {

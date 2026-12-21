@@ -775,6 +775,15 @@ NeverDrained == value # <<1, 2>>
         states: { generated: 3, distinct: 3 },
       });
 
+      for (const reused of [faultSafe, {...faultSafe}, checkModule(faultModel, faultSafeCfg, dir)]) {
+        const unobserved = consumerVerdict({
+          modelFiles: [model], pristine, pristineConfig: pristineCfg,
+          properties: ['Safe'], faults: {Safe: faultSafe}, witnesses: [{name: 'Safe', run: reused}],
+        });
+        expect(unobserved.pass).toBe(false);
+        expect(unobserved.expected).toContain('separate reachability invariant');
+      }
+
       const reusedFault = consumerVerdict({
         modelFiles: [model],
         pristine,
