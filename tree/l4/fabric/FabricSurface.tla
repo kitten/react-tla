@@ -76,6 +76,7 @@ DraftWellFormed ==
   /\ (ENABLED Prepare) = (draft = NoDraft /\ Len(revisions) < MaxRevisions)
   /\ (draft = NoDraft /\ Len(revisions) < MaxRevisions =>
        \A children \in UNION {[1..n -> Tags] : n \in 0..Cardinality(Tags)} :
+         /\ (Cardinality({children[i] : i \in DOMAIN children}) = Len(children)) = Snapshot(children)
          /\ (ENABLED PrepareChildren(children)) = Snapshot(children)
          /\ (Snapshot(children) =>
               ENABLED (Next /\ draft'.active /\ draft'.children = children))

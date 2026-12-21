@@ -1,6 +1,10 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  { name: 'fabric-trades-singleton-for-duplicate', file: 'FabricSurfaceContract.tla',
+    config: 'FabricSurface.cfg', property: 'DraftWellFormed',
+    find: '  /\\ \\A i, j \\in 1..Len(children) : i # j => children[i] # children[j]',
+    replace: '  /\\ IF children = <<"b","b">> THEN TRUE ELSE children # <<"b">> /\\ (\\A i, j \\in 1..Len(children) : i # j => children[i] # children[j])' },
   { name: 'fabric-drop-child-at-pending-offer', file, property: 'DraftWellFormed',
     find: 'children \\in Children : PrepareChildren(children)',
     replace: 'children \\in Children : PrepareChildren(IF pending = 1 /\\ children = <<"a">> THEN <<>> ELSE children)' },

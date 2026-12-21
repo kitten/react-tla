@@ -22,7 +22,11 @@ including at another position. Preparing a draft already requires this
 shape. At every free slot the explorer must admit each valid ordered
 draft and preserve the supplied order. Swapping the two children at
 preparation reaches the same set of snapshots and the same 9,126 states.
-The independent input check rejects that permutation.
+The independent input check rejects that permutation. For every word
+over the tag alphabet up to the number of tags, the cardinality of its
+set of children independently decides uniqueness. Trading the valid
+singleton `b` for the duplicate pair `b,b` otherwise preserves both graph
+counts and evades the library's duplicate-`a` example.
 
 TLA tree/l4/fabric/FabricSurface.tla#DraftWellFormed
 
