@@ -103,8 +103,9 @@ Invocation ==
   \A f \in Forms :
     LET req == requests[f] IN
       /\ IF req.phase = "idle" THEN
-           \A data \in Data : ENABLED (Next /\ requests'[f].phase = "submitted"
-                                            /\ requests'[f].data = data)
+           \A data \in {"first entry", "second entry"} :
+             ENABLED (Next /\ requests'[f].phase = "submitted"
+                           /\ requests'[f].data = data)
          ELSE ~ENABLED (Next /\ requests'[f].data # req.data)
       /\ (req.phase \in {"invoked", "settled", "rendered"} =>
            /\ req.call.reference = Reference
@@ -133,10 +134,14 @@ PostbackState ==
 MatchingReuse ==
   \A f \in Forms :
     LET req == requests[f] IN
-      req.phase = "rendered" =>
-        req.shown[f] =
-          IF authored[f].stateful /\ req.variant = "same"
-          THEN Result(f, req.data) ELSE InitialValue(f)
+      /\ (req.phase = "settled" =>
+           \A variant \in {"same", "different key", "different action", "different arity"} :
+             ENABLED (Next /\ requests'[f].phase = "rendered"
+                           /\ requests'[f].variant = variant))
+      /\ (req.phase = "rendered" =>
+           req.shown[f] =
+             IF authored[f].stateful /\ req.variant = "same"
+             THEN Result(f, req.data) ELSE InitialValue(f))
 
 (* @ref LLP 0297#b5 @invariant INV-FORMISOLATION *)
 Isolated ==

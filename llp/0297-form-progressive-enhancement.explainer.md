@@ -47,6 +47,8 @@ when the form key, action identity and original bound arity match. A
 permalink supplies the key when present. Otherwise the key denotes the
 component key path and hook index. An authored destination variant with a
 different key, action identity or arity renders its initial value.
+Each settled response must admit all four destination variants, even
+when the other submission has already finished.
 TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#MatchingReuse.
 
 ### B5: A distinct form keeps its own state
@@ -114,7 +116,8 @@ Run `react-tla check --only FormProgressiveEnhancement --workers 1` with
 workspace dependencies installed. The baseline passed with 3,600 distinct states in Everystate 0.4.7.
 The current profile also checks a lost input choice and a rewrite of the
 recorded data together with the invocation. Both changes used to pass
-the argument comparison alone. All fourteen named faults produce their
+the argument comparison alone. A separate control removes all three
+mismatches from the driver. All fifteen named faults produce their
 expected property violations.
 They cover argument and payload loss, submission and render URLs,
 result association, postback arity, plain-action postback, result loss,

@@ -20,6 +20,8 @@ export default [
     find: 'Len(req.call.args) - 2', replace: 'Len(req.call.args) - 1' },
   { name: 'form-reuses-plain-result', file, property: 'PostbackState',
     find: 'IF authored[f].stateful THEN packet ELSE NoState', replace: 'packet' },
+  { name: 'form-only-renders-matching-destinations', file, property: 'MatchingReuse',
+    find: '\\E variant \\in Variants', replace: '\\E variant \\in {"same"}' },
   { name: 'form-loses-action-result', file, property: 'MatchingReuse',
     find: 'THEN req.postback.value ELSE InitialValue(g)', replace: 'THEN InitialValue(g) ELSE InitialValue(g)' },
   { name: 'form-ignores-key', file, property: 'Isolated',
