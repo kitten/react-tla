@@ -438,8 +438,9 @@ counterexample in a native or WebAssembly log, including its finish
 marker. A later checker error invalidates that diagnostic even if its
 cursor values already covered every row.
 
-A native passing search has no counterexample frames. Its depth fits the
-distinct state count. If it announces temporal branches, it must finish
+Neither a native nor a WebAssembly passing search contains a counterexample
+frame or loop marker. A standalone `Stuttering` after the summary also
+invalidates a pass. The native search depth fits the distinct state count. If it announces temporal branches, it must finish
 the complete graph check with the corresponding total before declaring
 success. A native liveness violation likewise requires a recorded check.
 

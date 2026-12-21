@@ -98,7 +98,7 @@ export function finalReplayCounts(output) {
   const generated = Number(last[1].replaceAll(',', ''));
   const distinct = Number(last[2].replaceAll(',', ''));
   if (!Number.isSafeInteger(generated) || !Number.isSafeInteger(distinct)) return null;
-  if (/^(?:State |Back to state |(?:\/\\ )?\w+ = )/m.test(output)) return null;
+  if (/^(?:State\b|Back to state\b|Stuttering\b|(?:\/\\ )?\w+ = )/m.test(output)) return null;
   const native = /^TLC2 Version .*everystate /m.test(output);
   const depths = [...output.matchAll(/^The depth of the complete state graph search is (.+)$/gm)];
   if (depths.length > 1 || (native && !depths.length)) return null;

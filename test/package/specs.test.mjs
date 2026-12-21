@@ -373,6 +373,7 @@ Init == cursor = 0 /\ x = FALSE
 Both == cursor = 0 /\ x \in {FALSE, TRUE}
 Step == x' = ~x /\ UNCHANGED cursor
 Idle == UNCHANGED <<cursor, x>>
+TypeOK == cursor = 0
 NeverAccepted == cursor # 0
 Second == ~x
 Live == <>x
@@ -381,6 +382,11 @@ Stay == <>[]x \/ <>[]~x`);
     writeFileSync(join(tree(), 'Probe.cfg'), 'INIT ' + init + ' NEXT ' + next + ' CHECK_DEADLOCK FALSE ' + selection);
     return checkModule('Probe.tla', 'Probe.cfg', tree());
   };
+  const clean = check('Init', 'Step', 'INVARIANT TypeOK');
+  expect(modelVerdict(clean).pass, clean.output).toBe(true);
+  for (const marker of ['Stuttering', 'Back to state 1', 'State 1: Stuttering', 'Back to state']) {
+    expect(modelVerdict({...clean, output: clean.output + '\n' + marker}).pass).toBe(false);
+  }
   const initial = check('Init', 'Step', 'INVARIANT NeverAccepted');
   expect(reachedTraceAcceptance(initial, { rows: 0 }), initial.output).toBe(true);
   const second = check('Both', 'Step', 'INVARIANT Second');
