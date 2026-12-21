@@ -151,7 +151,7 @@ roots are outside these runtime observations.
 
 ## R-118
 
-Fabric, finite verification. FINITE DOM EVENT ADMISSION AND FLUSHING. Everystate
+FINITE DOM EVENT ADMISSION AND FLUSHING. Everystate
 0.4.7 exhausted 12,609 primary, 535 alternate and five fixed caller
 states for LLP 0309. The primary checks up to three admitted requests,
 the alternate two, with the configured event kinds and ambient

@@ -158,7 +158,7 @@ queued service against this handoff.
 
 ## R-119
 
-Fabric, finite verification. FINITE DOM HYDRATION EVENT HANDOFF. Everystate 0.4.7
+FINITE DOM HYDRATION EVENT HANDOFF. Everystate 0.4.7
 exhausted 886 primary, 98 alternate and five fixed caller states
 for LLP 0310. The primary checks up to three events in the mouse
 and click profile for one committed Suspense target and one container.
