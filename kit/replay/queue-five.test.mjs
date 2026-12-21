@@ -71,11 +71,36 @@ for (const hostMode of ['mutation', 'persistence']) {
   });
 }
 
+const finalCases = readFileSync(new URL('../../conformance/queue-five-final.tsv', import.meta.url), 'utf8')
+  .trimEnd().split('\n').slice(1).flatMap(line => {
+    const [word, main, release, positions] = line.split('\t');
+    return positions.split(',').map(Number).map(position => ({
+      sequence: word.split('/'), position, main: JSON.parse(main), release: JSON.parse(release),
+    }));
+  });
+
+test('the complete five-operation sweep retains every changed final value on both hosts', async () => {
+  expect(finalCases).toHaveLength(636);
+  expect(new Set(finalCases.map(wordKey)).size).toBe(636);
+  expect(new Set(finalCases.map(c => c.sequence.join('/'))).size).toBe(114);
+  expect(finalCases.every(c => c.sequence.length === 5 && c.main.at(-1) !== c.release.at(-1))).toBe(true);
+  for (const source of ['main', 'release']) for (const mode of ['production', 'development']) {
+    for (const hostMode of ['mutation', 'persistence']) {
+      const observed = [];
+      for await (const {events} of replay({ source, mode, hostMode }, finalCases, 1)) {
+        observed.push(events.filter(e => e.event === 'host:queue-publication').map(e => e.value));
+      }
+      expect(observed).toEqual(finalCases.map(c => c[source]));
+    }
+  }
+});
+
 test('R-423 follows identity retirement independently of lane removal', () =>
   withScratch('queue-retirement-', async dir => {
     const original = readFileSync('.react/source/build/node_modules/react-reconciler/cjs/react-reconciler.production.js', 'utf8');
     const mutatedBundle = join(dir, 'reconciler.js');
     const cases = Array.from({length: 10}, (_, position) => ({position, steps: stepsFor(adjustmentWord)}));
+    cases.push(...finalCases.map(c => ({position: c.position, steps: stepsFor(c.sequence)})));
     for (const retain of [false, true]) for (const clear of [false, true]) {
       let code = original;
       for (const [apply, pattern, replacement] of [
@@ -92,7 +117,10 @@ test('R-423 follows identity retirement independently of lane removal', () =>
         if (event.event === 'host:queue-case') words.push([]);
         if (event.event === 'host:queue-publication') words.at(-1).push(event.value);
       }
-      expect(words).toEqual(cases.map(c => c.position === position ? expected(retain) : ['', '1', '3']));
+      expect(words).toEqual([
+        ...cases.slice(0, 10).map(c => c.position === position ? expected(retain) : ['', '1', '3']),
+        ...finalCases.map(c => retain ? c.release : c.main),
+      ]);
     }
   }));
 

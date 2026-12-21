@@ -650,13 +650,14 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     for (const path of filesUnder(join(repoRoot, directory))) {
       const file = relative(repoRoot, path).replaceAll('\\', '/');
       if (file.startsWith('llp/private/') || file === 'llp/composition/tlc/run.sh') continue;
-      if (directory === 'conformance' && !/^conformance\/([^/]+-bound-evidence\.ndjson|[^/]+-index\.md|allowed\.public\.json|bound-table\.tsv|queue-five\.tsv|flight\/flight-collection-row-boundary\/.*)$/.test(file)) continue;
+      if (directory === 'conformance' && !/^conformance\/([^/]+-bound-evidence\.ndjson|[^/]+-index\.md|allowed\.public\.json|bound-table\.tsv|queue-five(?:-final)?\.tsv|flight\/flight-collection-row-boundary\/.*)$/.test(file)) continue;
       if (directory === 'llp' || /\.(tla|cfg|ts|mutants\.mjs|ndjson|tsv|md|json)$/.test(file)) {
         expect(contents.has('package/' + file), file).toBe(true);
       }
     }
   }
   expect(tarEntries).toContain('package/conformance/queue-five.tsv');
+  expect(tarEntries).toContain('package/conformance/queue-five-final.tsv');
   expect(tarEntries).toContain('package/llp/dependency-audit.tsv');
   expect(tarEntries.some(f => f.startsWith('package/docs/'))).toBe(false);
   expect(tarEntries.some(f => f.startsWith('package/conformance/reports/'))).toBe(false);

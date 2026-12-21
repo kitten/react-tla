@@ -273,8 +273,9 @@ production sweep of that alphabet checked 111,111 words
 with zero mismatches. The committed reports cover the four-operation per-change gate.
 The scheduled gate selects five operations and uses the same
 publication comparator. That exploratory run can fail on differences
-outside the four-operation allow-list. The broad five-operation search
-was retired before exhaustion. R-407 and R-423 describe separate samples.
+outside the four-operation allow-list. R-407 and R-423 describe the initial
+samples. The [completed sweep](#complete-five-operation-comparison)
+below covers the entire current alphabet at this bound.
 The contract takes work selection as an input. It does not prescribe
 identical intermediate scheduling across builds.
 
@@ -1016,8 +1017,8 @@ reproduced all 3,029 release arrays. These controlled changes localize
 the effect. They do not equate the implementations. See [the release comparison](#r-158).
 
 The focused test runs one representative of each shape and control
-on both builds in development and production. The broad five-operation
-search is retired here. It provides no exhaustive result at five.
+on both builds in development and production. The original partial
+search stopped here. The completed comparison below is a separate run.
 Likewise, increasing the length of the scripted linked queue word
 without varying its ordering establishes neither a cutoff nor runtime
 selection. Retain the [checked joint configurations](0461-composition-queue.explainer.md)
@@ -1080,3 +1081,40 @@ production mutation host, keeping the completed identity on the pinned
 queue reproduced all 50 release arrays. Changing lane removal alone
 reproduced none. These differences remain outside the four-operation
 allowance. A repeated final frame alone cannot explain them.
+
+### Complete five-operation comparison
+
+The fifteen-symbol generator enumerated all 813,616 words of lengths
+zero through five. Each word with a deferred operation ran at all ten
+transition positions. An independent base-fifteen index checked the
+order, position and count of all 7,538,290 cases per configuration.
+Development and production on the mutation and persistence hosts
+agreed within each build on every publication history, calculation
+count and trace verdict. That gives 60,306,320 executions. Each
+individual history passed the trace model. Per configuration the pin
+recorded 23,437,575 calculations and 19.3.1 recorded 8,804,705.
+
+Comparing publication arrays before minimization gave 15,304 differences
+per release configuration, reduced to 3,525 witnesses. For each input
+the unmodified production mutation pin reproduced the main array.
+The following counts split the differences by which single change
+from R-407 reproduced the full release array. Applying both changes
+also reproduced the release array in every case.
+
+| Length and release observation | Retain completed queue | Remove lanes unconditionally |
+| --- | ---: | ---: |
+| Four, one trailing copy | 300 | 82 |
+| Five, one trailing copy | 9,278 | 3,266 |
+| Five, two trailing copies | 0 | 2 |
+| Five, duplicate before a later value | 1,588 | 90 |
+| Five, extra intermediate value | 0 | 60 |
+| Five, different intermediate value | 0 | 2 |
+| Five, different final value | 636 | 0 |
+
+The [final-value cases](../conformance/queue-five-final.tsv) record
+114 distinct words in 142 groups with exact histories and positions.
+The focused replay checks all 636 cases in all eight configurations
+and repeats the four production controls. R-423 covers this mechanism.
+The per-change gate still permits only the 382 registered four-operation
+differences. The scheduled comparison reports the additional 14,922
+differences as failures. None of those extra cases expands the allowance.
