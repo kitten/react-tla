@@ -77,7 +77,9 @@ The caller must present the five-child request, remove its children and
 remount the original first key with a new token. Each step must be the
 next request, publication, layout, passive flush or final paint. The
 driver stops after painting the third frame. The empty middle frame
-must retain every retired token.
+must retain every retired token. The caller compares the retired set to
+its own five submitted tokens after removal and again after remount.
+This check needs only the public state and the caller's inputs.
 
 TLA tree/l2/reconciler/ReconcilerCaller.tla#CallerEnabled
 TLA tree/l2/reconciler/ReconcilerCaller.tla#RejectsDuplicateRequestKeys

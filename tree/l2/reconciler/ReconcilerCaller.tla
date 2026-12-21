@@ -48,7 +48,7 @@ CallerEnabled ==
   /\ painted \in {0, 3}
   /\ (ENABLED Next) = (painted = 0)
   /\ ~ENABLED (Next /\ ~ExpectedStep)
-  /\ (visible.id >= 2 => retired = P!Names(Frames[1].children))
+  /\ (visible.id >= 2 => retired = {Tokens[i] : i \in DOMAIN Tokens})
   /\ (painted = 3 => visible = Frames[3] /\ attached = {"new-t"})
 
 \* @ref LLP 0060#b1
