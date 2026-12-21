@@ -812,6 +812,28 @@ test.each(["A_pending' # B_pending'", "~(A_pending' = B_pending')", "left' /= ri
   },
 );
 
+test.each([
+  ["A_pending' # B_pending'", "B_pending' # A_pending'"],
+  ["A_pending' /= B_pending'", "~(B_pending' = A_pending')"],
+  ["~(A_pending' = B_pending')", "B_pending' # A_pending'"],
+  ["A_Sync \\notin A_pending'", "~(A_Sync \\in A_pending')"],
+])('storing %s assumes the equivalent Boolean result %s', async (stored, equivalent) => {
+  const x = paired();
+  delete x.invariants;
+  x.state.flag = 'FALSE';
+  x.steps.Pair.set.flag = stored;
+  x.steps.Pair.bindings = { Same: "flag' = (" + equivalent + ')' };
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.set.flag'] }],
+  });
+  x.steps.Pair.bindings = { Selected: equivalent };
+  expect(await checkIntegration(x)).toMatchObject({
+    claims: [{ assumedBy: [] }],
+  });
+});
+
 test('an output filter does not assume the same relation on the input', async () => {
   const x = paired();
   delete x.invariants;

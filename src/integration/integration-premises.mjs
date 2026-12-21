@@ -144,6 +144,13 @@ function overlap(premises, assertion, variables, section) {
     comparisons.push([result, op, ...args]);
     return result;
   }
+  // Keep equivalent negative predicates equal even when a caller stores
+  // their result without asserting either truth value.
+  function negate(value) {
+    const result = application('Apply', '~', [value]);
+    negations.push([result, value]);
+    return result;
+  }
   function operatorArgument(arg, env) {
     if (arg.kind === 'Lambda') {
       const params = arg.params.map(name => ({ name }));
@@ -247,16 +254,14 @@ function overlap(premises, assertion, variables, section) {
       );
       if (name === '-.' && typeof args[0].key === 'number') return literal('Number', -args[0].key);
       if (name === '=' || name === '\\subseteq') return predicate(comparison(name, args));
-      const result = application(node.kind, name, args);
-      if (name === '#') negations.push([result, comparison('=', args)]);
-      if (name === '\\in') memberships.push([result, ...args]);
-      if (name === '~') negations.push([result, args[0]]);
-      if (name === '\\notin') {
+      if (name === '#') return predicate(negate(comparison('=', args)));
+      if (name === '~') return predicate(negate(args[0]));
+      if (name === '\\in' || name === '\\notin') {
         const positive = application(node.kind, '\\in', args);
         memberships.push([positive, ...args]);
-        negations.push([result, positive]);
+        return predicate(name === '\\in' ? positive : negate(positive));
       }
-      return predicate(result);
+      return predicate(application(node.kind, name, args));
     }
     if (node.kind === 'Number' || node.kind === 'String') return literal(node.kind, node.value);
     if (node.kind === 'Product') return application(node.kind, null, node.factors.map(child));
