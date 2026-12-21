@@ -517,14 +517,14 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | [R-233](0409-reconciler-priority.explainer.md#r-233) | Three priority scopes, return or throw, and explicit flushes through removal. | 36 distinct states and eight caught mutants. Both builds agree in both modes. | BOUNDED |
 | [R-234](0410-element-inputs.explainer.md#r-234) | Default props, descriptor choices, server JSX and optimistic sibling keys. | 364, 260 and 32 distinct states. Nine mutants and 72 rejected trace changes. | BOUNDED |
 | [R-240](0411-flight-observations.explainer.md#r-240) | Reference, string, bigint and binary taint in overlapping Node requests. | 28 distinct states. Two owners exercise retention and final release. | BOUNDED |
-| [R-243](0411-flight-observations.explainer.md#r-243) | Node and browser console replay and side channel attachment. | 80 distinct states and four mutants. Both adapters receive the delayed debug input in development. | BOUNDED |
+| [R-243](0411-flight-observations.explainer.md#r-243) | Node and browser console replay and side channel attachment. | 80 distinct states and six mutants. Both adapters receive the delayed debug input in development. | BOUNDED |
 | [R-244](0412-native-sequence.explainer.md#r-244) | Two native Flight sequence shapes and their ordered certificates. | 588 distinct states per model and seven mutants, including a temporal service failure. | BOUNDED |
-| [R-248](0414-hydration-entry.explainer.md#r-248) | Direct hydration calls and reconciler constants and reflection. | 112 and 14 distinct states, seven mutants. | BOUNDED |
+| [R-248](0414-hydration-entry.explainer.md#r-248) | Direct hydration calls and reconciler constants and reflection. | 112 and 14 distinct states, fifteen mutants. | BOUNDED |
 | [R-251](0415-fb-client.explainer.md#r-251) | Classic and modern FB host lookup, event handles and priority scopes. | 48 FBClient states, 1,584 RootFlush states and seven mutants. | BOUNDED |
 | [R-256](0416-fragment-browser.explainer.md#r-256) | Fragment ref lifetime, native events, focus, geometry and observation in Chromium. | Six states, four mutants and five samples through full unmount. | BOUNDED |
-| [R-257](0417-browser-events.explainer.md#r-257) | Tracked browser edits, drag suppression, composition, sibling crossing and submit. | 16 distinct states and three mutants. | BOUNDED |
-| [R-258](0417-browser-events.explainer.md#r-258) | Retained hydration event commitment and replay service through the abstract handoff. | 36 primary and 18 alternate states per model. Five mutants. | BOUNDED |
-| [R-260](0418-animated-host.explainer.md#r-260) | Nested CSS transition captures, FB aliases and custom gesture timeline releases. | 18 primary states and eight alternate states. Six mutants and twelve Chromium traces. | BOUNDED |
+| [R-257](0417-browser-events.explainer.md#r-257) | Tracked browser edits, drag suppression, composition, sibling crossing and submit. | 16 distinct states and six mutants. | BOUNDED |
+| [R-258](0417-browser-events.explainer.md#r-258) | Retained hydration event commitment and replay service through the abstract handoff. | 36 primary and 18 alternate states per model. Seven mutants. | BOUNDED |
+| [R-260](0418-animated-host.explainer.md#r-260) | Nested CSS transition captures, FB aliases and custom gesture timeline releases. | 18 primary states and eight alternate states. Nine mutants and twelve Chromium traces. | BOUNDED |
 | [R-266](0419-child-paths.explainer.md#r-266) | Child traversal, mapped key composition and deferred reads. | 56 distinct states and four mutants. B1 also gives the finite tree induction. | BOUNDED |
 | [R-274](0420-legacy-html.explainer.md#r-274) | Legacy string and static HTML output across four server wrappers. | 80 distinct states with completion and Suspense fallback controls. | BOUNDED |
 | [R-275](0421-fizz-platforms.explainer.md#r-275) | Public streaming and resume options on Node, Bun, browser and edge. | 36 distinct states, twelve traces per source and mode. | BOUNDED |
@@ -532,22 +532,22 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | [R-279](0423-markup.explainer.md#r-279) | HTML-only host props and completion through the two markup entries. | 18 distinct states with rejection and successful output. | BOUNDED |
 | [R-287](0424-fabric-compat.explainer.md#r-287) | Fabric public identity over a clone, command dispatch and surface restart. | 12 distinct states, three mutants and four runtime profiles. | BOUNDED |
 | [R-289](0425-art-surface.explainer.md#r-289) | ART SVG rendering, fill resources and click delivery. | Five states, three mutants and matching observations in both modes. | BOUNDED |
-| [R-290](0426-test-output.explainer.md#r-290) | Noop output inspection, test instance traversal and matcher results. | Five distinct states. Three mutants. | BOUNDED |
-| [R-293](0427-test-utils.explainer.md#r-293) | Test dispatch, task assertions and waitForSuspense. | Six states and three mutants across five traces per build and mode. | BOUNDED |
+| [R-290](0426-test-output.explainer.md#r-290) | Noop output inspection, test instance traversal and matcher results. | Five distinct states. Seven mutants. | BOUNDED |
+| [R-293](0427-test-utils.explainer.md#r-293) | Test dispatch, task assertions and waitForSuspense. | Six states and eight mutants and five traces per build and mode. | BOUNDED |
 | [R-301](0428-resources-and-types.explainer.md#r-301) | Resource read gating, shared pending work and global cache eviction. | 16 states and two resource traces per mode. | BOUNDED |
-| [R-303](0428-resources-and-types.explainer.md#r-303) | Element categories and admissible types. | 63 states, two mutants and 24 traces per build and mode. | BOUNDED |
-| [R-304](0429-refresh-families.explainer.md#r-304) | Refresh family classification and transformed edits. | 22 states and three mutants. Nine development traces and one production trace per source. | BOUNDED |
+| [R-303](0428-resources-and-types.explainer.md#r-303) | Element categories and admissible types. | 63 states, six mutants and 24 traces per build and mode. | BOUNDED |
+| [R-304](0429-refresh-families.explainer.md#r-304) | Refresh family classification and transformed edits. | 22 states and five mutants. Nine development traces and one production trace per source. | BOUNDED |
 | [R-306](0430-scheduler-hosts.explainer.md#r-306) | PostTask signal reuse, native scheduler selection and mock control operations. | 40, six and seven states with thirteen traces per source and mode. | BOUNDED |
 | [R-308](0431-store-adapters.explainer.md#r-308) | Subscription, external store shims and selector identity. | 34 and 24 states and twelve traces per build and mode. | BOUNDED |
-| [R-309](0431-store-adapters.explainer.md#r-309) | SameValue comparison, DOM environment and feature forks. | 18 states and two mutants. Each mode checks five pin traces and a public release control. | BOUNDED |
+| [R-309](0431-store-adapters.explainer.md#r-309) | SameValue comparison, DOM environment and feature forks. | 18 states and five mutants. Each mode checks five pin traces and a public release control. | BOUNDED |
 | [R-316](0432-private-entries.explainer.md#r-316) | LegacyHidden, Scope, SuspenseList and transition tracing. | 47 primary and five alternate states, with nine mutants. | BOUNDED |
 | [R-318](0433-id-dispatch.explainer.md#r-318) | ID allocation through render-phase retry, remount, Flight requests and inspection. | 19 states, five mutants and fourteen runtime traces. | BOUNDED |
 | [R-321](0434-memo-attempts.explainer.md#r-321) | Dependency shape, strict replay, suspension, refresh and comparator outcomes. | 29 states in each configuration, ten mutants and 40 traces. | BOUNDED |
-| [R-325](0435-act-continuations.explainer.md#r-325) | Overlapping scopes, error identity, missing await and suspension continuations. | 23 primary and two alternate states with seven mutants. | BOUNDED |
-| [R-331](0436-compiler-lint.explainer.md#r-331) | Compiler diagnostic mapping and hook lint integration. | Three states and two mutants with runtime output controls. | BOUNDED |
-| [R-333](0437-compiler-health.explainer.md#r-333) | Project scan with a filtered test and a component with an invalid hook. | Four states and one mutant across three scans per build. | BOUNDED |
-| [R-335](0438-compiler-tools.explainer.md#r-335) | Editor document exchange and compiler tool transport. | Four states and two mutants with generated modules executed against both React builds. | BOUNDED |
-| [R-339](0439-compiler-snap.explainer.md#r-339) | Snapshot transformation, comparison and fixture reporting. | Three states and two mutants, with generated code run on both React builds. | BOUNDED |
+| [R-325](0435-act-continuations.explainer.md#r-325) | Overlapping scopes, error identity, missing await and suspension continuations. | 23 primary and two alternate states with seventeen mutants. | BOUNDED |
+| [R-331](0436-compiler-lint.explainer.md#r-331) | Compiler diagnostic mapping and hook lint integration. | Three states and five mutants with runtime output controls. | BOUNDED |
+| [R-333](0437-compiler-health.explainer.md#r-333) | Project scan with a filtered test and a component with an invalid hook. | Four states and five mutants and three scans per build. | BOUNDED |
+| [R-335](0438-compiler-tools.explainer.md#r-335) | Editor document exchange and compiler tool transport. | Four states and six mutants with generated modules executed against both React builds. | BOUNDED |
+| [R-339](0439-compiler-snap.explainer.md#r-339) | Snapshot transformation, comparison and fixture reporting. | Three states and five mutants, with generated code run on both React builds. | BOUNDED |
 | [R-346](0440-plugin-entry.explainer.md#r-346) | Two compiler plugins, generated cache reuse and React package selection. | 48 transform states and 12 package states, five mutants. | BOUNDED |
 | [R-350](0441-compiler-helpers.explainer.md#r-350) | Compiler compatibility, guard control, diagnostics and read-only tracking. | Twelve states and four mutants across native and fallback storage. | BOUNDED |
 | [R-354](0442-child-lifetime.explainer.md#r-354) | Local slot and parent matching. | Named short histories and a two-slot array comparison. | BOUNDED |

@@ -116,7 +116,7 @@ production at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React
 ## R-257
 
 Checked bound. Sixteen distinct states exhaust the cyclic
-binary edit relation and the separate ten-step sequence. Three mutants
+binary edit relation and the separate ten-step sequence. Six mutants
 fail. Each browser process accepts nine traces and rejects nine changes
 to change presence, edit order or crossing order. Runtime credit is
 limited to the named histories.
@@ -124,7 +124,8 @@ limited to the named histories.
 ## R-258
 
 Checked bound. Both the scheduler and the bridge exhaust
-36 primary and 18 alternate states. Five mutants fail. Each public run
+36 primary and 18 alternate states. Five scheduler mutants and two
+bridge mutants fail. Each public run
 and each of the two additional pinned probes accepts two traces and
 rejects swapped service order and a spurious replay after clearance.
 The two mouse inputs expose replacement and clearance. The single
