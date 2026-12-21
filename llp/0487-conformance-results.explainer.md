@@ -127,8 +127,11 @@ after worker transfer. A passing result cannot carry a failure diagnostic. A
 complete scheduled grade requires the original worker result. Compare
 that result with the row before accepting the totals, excluding only
 the subsequent cross-build replays that receive separate checks.
-There is no committed five-operation baseline. A serialized copy can
-describe that run but cannot independently establish its totals.
+The [completed sweep](0010-update-queue.explainer.md#complete-five-operation-comparison)
+records 813,616 words and 7,538,290 positions per configuration, with
+23,437,575 main and 8,804,705 release calculations. Check these totals
+even for a selected five-operation row. The committed counts and
+final-value examples do not supply all the original worker observations.
 
 Retain the actual pre-comparison results of the two
 R-407 examples and the R-423 word in LLP 0010. Across all four mode and
