@@ -11,7 +11,7 @@ Snap(s) == [count |-> s.count, attached |-> SetOf(s.attached), unsupported |-> s
              roots |-> [i \in 1..2 |-> SetOf(s.roots[i])]]
 S(i) == Snap(Nodes[i].state)
 Steps == Nodes[idx].steps
-Sent(d) == IF d=H!NoDispatch THEN <<>> ELSE <<d>>
+Sent(d) == IF H!Silent(d) THEN <<>> ELSE <<d>>
 Actual(os) == [i \in DOMAIN os |-> [os[i] EXCEPT !.members=SetOf(@)]]
 
 \* @ref LLP 0328#b19

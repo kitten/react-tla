@@ -74,6 +74,8 @@ Membership ==
          (IF input.kind = "commit" /\ input.id = id /\ input.item = root
           THEN input.flag ELSE root \in prior.roots[id])
 
+Silent(d) == d.kind = "none" /\ d.id = 0 /\ d.item = "" /\ d.members = {}
+
 \* @ref LLP 0328#b3 @invariant INV-DEVTOOLSROUTING
 Routing ==
   /\ (left > 0 =>
@@ -82,5 +84,5 @@ Routing ==
   /\ IF input.kind \in {"commit", "unmount", "post"} /\ input.id \in prior.attached
      THEN /\ dispatch.kind = input.kind /\ dispatch.id = input.id
           /\ dispatch.item = input.item /\ dispatch.members = state.roots[input.id]
-     ELSE dispatch = NoDispatch
+     ELSE Silent(dispatch)
 ====

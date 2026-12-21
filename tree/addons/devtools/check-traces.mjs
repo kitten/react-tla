@@ -25,7 +25,7 @@ function check(rows, roots, scratch, mode, profile) {
       unsupported: atom(state.unsupported),
       roots: `(1 :> ${set(state.roots[0])} @@ 2 :> ${set(state.roots[1])})`,
     }),
-    dispatch: dispatch ? record({ ...fields(dispatch), members: set(dispatch.members) }) : 'NoDispatch',
+    dispatch: dispatch ? record({ ...fields(dispatch), members: set(dispatch.members) }) : '[kind |-> "none", id |-> 0, item |-> "", members |-> {}]',
   }));
   writeFileSync(join(scratch, 'HookReplay.tla'), [
     '---- MODULE HookReplay ----',

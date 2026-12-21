@@ -49,7 +49,10 @@ TLA tree/addons/devtools/DevToolsHook.tla#Membership
 For commit, fiber unmount and post-commit, an attachment under the
 received ID yields one dispatch record with that ID, the received kind
 and payload token, and the resulting root membership for that renderer.
-All other cases yield `NoDispatch`. The model records membership after
+All other cases yield `NoDispatch`. The routing check, trace replay and
+outgoing-call comparison recognize silence by its fields independently
+of that constructor. The kind is `none`, the ID is zero and both the
+payload and membership are empty. The model records membership after
 applying the operation, including removal on a deletion commit.
 With budget remaining, both unmount and post-commit are available
 for each registered ID and token, including unattached renderers.

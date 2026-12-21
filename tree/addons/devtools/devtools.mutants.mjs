@@ -1,5 +1,8 @@
 const file = 'DevToolsHook.tla';
 export default [
+  { name: 'devtools-fabricates-a-silent-commit', file, property: 'Routing',
+    find: 'NoDispatch == [kind |-> "none", id |-> 0, item |-> "", members |-> {}]',
+    replace: 'NoDispatch == [kind |-> "commit", id |-> 1, item |-> "a", members |-> {"a"}]' },
   { name: 'devtools-inject-adds-unconfigured-root', file, property: 'Membership', config: 'DevToolsHook.alt.cfg',
     find: '!.count = e.id,', replace: '!.count = e.id, !.roots[e.id] = {""},' },
   { name: 'devtools-initially-unsupported', file, property: 'Registration',

@@ -13,6 +13,7 @@ TraceSpec == TraceInit /\ [][TraceNext]_traceVars
 
 \* @ref LLP 0328#b5 @invariant INV-DEVTOOLSREPLAY
 Replay ==
+  /\ Routing
   /\ (cursor < Len(Word) => ENABLED TraceNext)
   /\ (cursor > 0 =>
        /\ Word[cursor].state = state
