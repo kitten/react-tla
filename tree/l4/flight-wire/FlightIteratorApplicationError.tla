@@ -9,7 +9,7 @@ Second == <<"fulfilled", FALSE, "second">>
 Done == <<"fulfilled", TRUE, "undefined">>
 Reason == "ordered-terminal-application-error"
 Reject(reason) == <<"rejected", reason>>
-Tail == "independent tail"
+TailValue == "independent tail"
 CallCount == IF Reserved THEN 5 ELSE 4
 
 Init ==
@@ -50,10 +50,10 @@ Observe ==
 FulfillTail ==
   /\ s.tail = ""
   /\ IF Reserved THEN Len(s.observed) = 4 ELSE Len(s.observed) = 2
-  /\ s' = [s EXCEPT !.tail = Tail]
+  /\ s' = [s EXCEPT !.tail = TailValue]
 
 End ==
-  /\ s.error /\ s.tail = Tail /\ ~s.eof
+  /\ s.error /\ s.tail = TailValue /\ ~s.eof
   /\ s' = [s EXCEPT !.eof = TRUE]
 
 Next == Call \/ ReceiveItem \/ ReceiveError \/ Observe \/ FulfillTail \/ End
@@ -97,8 +97,8 @@ UnreservedCalls ==
 
 \* @ref LLP 0284#b4
 SilentEnd == [][~s.eof /\ s.eof' =>
-  (s.error /\ s.tail = Tail /\ s' = [s EXCEPT !.eof = TRUE])]_s
+  (s.error /\ s.tail = TailValue /\ s' = [s EXCEPT !.eof = TRUE])]_s
 
 \* @ref LLP 0284#b5
-Complete == <>(s.eof /\ s.tail = Tail /\ Len(s.observed) = (IF Reserved THEN 5 ELSE 4))
+Complete == <>(s.eof /\ s.tail = TailValue /\ Len(s.observed) = (IF Reserved THEN 5 ELSE 4))
 ====

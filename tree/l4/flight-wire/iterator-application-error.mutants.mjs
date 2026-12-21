@@ -18,8 +18,8 @@ export default [
     property: 'UnreservedCalls', find: 'Append(@, s.slots[i])',
     replace: 'Append(@, IF i = 3 THEN Done ELSE s.slots[i])' },
   { ...unreserved, name: 'iterator-error-eof-before-e',
-    property: 'SilentEnd', find: 's.error /\\ s.tail = Tail /\\ ~s.eof',
-    replace: 's.tail = Tail /\\ ~s.eof' },
+    property: 'SilentEnd', find: 's.error /\\ s.tail = TailValue /\\ ~s.eof',
+    replace: 's.tail = TailValue /\\ ~s.eof' },
   { ...reserved, name: 'iterator-error-omits-final-call',
     property: 'Complete', find: 'IF Reserved THEN 5 ELSE 4\n', replace: 'IF Reserved THEN 4 ELSE 4\n' },
 ];

@@ -13,7 +13,7 @@ Debug == E("end1",0,0,FALSE)
 Prefix == <<F(1,1,FALSE),F(1,0,TRUE),F(IF R.large THEN 4 ELSE 2,5,TRUE)>>
 H == IF R.halt THEN <<E("halt",IF Stop THEN 1 ELSE 0,1,FALSE)>> ELSE <<>>
 D == IF R.delay THEN 0 ELSE 1
-Tail == IF Stop THEN
+TransportSuffix == IF Stop THEN
  H \o (IF R.delay THEN <<F(1,1,FALSE)>> ELSE <<>>) \o
  <<E("drain0",1,D,FALSE),F(1,D,TRUE),E("end1",0,0,TRUE),<<"end0",0,0,TRUE,FALSE>>>>
  ELSE <<Main>> \o H \o (IF R.pressure=2 THEN <<E("drain1",0,1,FALSE)>> ELSE <<>>) \o
@@ -48,5 +48,5 @@ LateValue ==
 HaltRead == R.halt => R.status="halted" /\ R.callbacks= <<>>
 
 \* @ref LLP 0123#b6
-DrainOrder == SubSeq(R.transport,4,Len(R.transport))=Tail
+DrainOrder == SubSeq(R.transport,4,Len(R.transport))=TransportSuffix
 ====
