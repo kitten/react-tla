@@ -17,10 +17,15 @@ Next ==
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0431#b4
-OwnValues == step > 0 => matches = <<TRUE,FALSE,FALSE,FALSE,TRUE,FALSE>>
+OwnValues ==
+  /\ (ENABLED Next) = (step < 2)
+  /\ ~ENABLED (Next /\ (step' # step + 1 \/ direct' # direct \/ experiment' # experiment
+                          \/ polyfill' # polyfill))
+  /\ (polyfill => direct)
+  /\ matches = (IF step = 0 THEN <<>> ELSE <<TRUE,FALSE,FALSE,FALSE,TRUE,FALSE>>)
 \* @ref LLP 0431#b5
 EnvironmentFork ==
-  step = 2 =>
-    /\ flags = (IF experiment THEN <<TRUE,TRUE,FALSE>> ELSE <<TRUE,FALSE,FALSE>>)
-    /\ (direct => dom = <<FALSE,TRUE>> /\ native = <<TRUE,FALSE,FALSE>>)
+  /\ flags = (IF step = 2 THEN <<TRUE,experiment,FALSE>> ELSE <<>>)
+  /\ dom = (IF direct /\ step = 2 THEN <<FALSE,TRUE>> ELSE <<>>)
+  /\ native = (IF step # 2 \/ ~direct THEN <<>> ELSE <<TRUE,FALSE,FALSE>>)
 ====

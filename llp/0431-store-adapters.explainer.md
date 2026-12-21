@@ -111,7 +111,9 @@ uses `use-subscription@1.13.0` and `use-sync-external-store@1.7.0`.
 
 SharedHelpers runs the pinned standalone modules through the checkout's
 Hermes parser, Flow stripping and CommonJS transform. It crosses two
-channel settings and two Object.is configurations. The separate public
+channel settings and two Object.is configurations.
+A trace keeps its channel, entry and comparator choice. Only the direct
+entry supplies DOM and native fork observations at the second step. The separate public
 probes on each source observe memo render counts and capability presence
 through the actual packages.
 

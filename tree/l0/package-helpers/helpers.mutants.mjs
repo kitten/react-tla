@@ -4,6 +4,10 @@ const refresh = 'RefreshFamilies.tla';
 const store = 'StoreAdapters.tla';
 const shared = 'SharedHelpers.tla';
 export default [
+  {file: 'SharedHelpers.tla', name: 'shared-invents-public-dom', property: 'EnvironmentFork',
+    find: "dom' = IF direct /\\ step = 1", replace: "dom' = IF step = 1"},
+  {file: 'SharedHelpers.tla', name: 'shared-changes-polyfill', property: 'OwnValues',
+    find: "UNCHANGED <<direct,experiment,polyfill>>", replace: "UNCHANGED <<direct,experiment>> /\\ polyfill' = IF direct THEN ~polyfill ELSE FALSE"},
   {file: 'RefreshFamilies.tla', name: 'refresh-decides-before-edit', property: 'TransformState',
     find: "mounted /\\ n = 1 -> \"\"", replace: "mounted /\\ n = 1 -> \"keep\""},
   {file: 'RefreshFamilies.tla', name: 'refresh-changes-edit', property: 'FamilyPolicy',
