@@ -82,6 +82,10 @@ The ticket must use the next root publication ID. Otherwise the host
 and root could require different IDs for their shared paint step.
 Both while passive work is owed and at idle, an unpainted frame must
 admit joint paint of its visible ID without advancing the local operation.
+A second render or replay step must leave both contract states unchanged,
+including the painted ID. A separate paint remains possible between steps.
+The negative control adds a joint paint choice to replay while keeping the
+standalone paint and ordinary replay choices available.
 The check establishes enabledness. Eventual service requires a
 scheduling premise.
 

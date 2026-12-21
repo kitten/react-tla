@@ -207,9 +207,9 @@ StrictModeContractAgrees == SM!Allows(smObs)
 
 \* @ref LLP 0024#b4
 DoubleRenderAndReplayAddNoPublication ==
-  [][(pc \in {"render-2", "replay-layout-clean", "replay-passive-clean",
+  [][(pc' # pc /\ pc \in {"render-2", "replay-layout-clean", "replay-passive-clean",
               "replay-layout-setup", "replay-passive-setup"}) =>
-       UNCHANGED <<screen, visible, attached, retired>>]_vars
+       UNCHANGED <<rv, rcv>>]_vars
 
 AfterEffects == IF dev /\ strict /\ op = "mount" THEN "replay-layout-clean" ELSE "complete"
 CompletedObservation ==
@@ -217,7 +217,7 @@ CompletedObservation ==
            PassiveList(op, prevVal, val, hasPassive), trace, SM!NoWindow)
 
 OperationTurn ==
-  /\ UNCHANGED <<dev, strict, hasLayout, hasPassive>>
+  /\ UNCHANGED <<dev, strict, hasLayout, hasPassive, painted>>
   /\ IF pc = "complete" THEN smObs' = CompletedObservation /\ UNCHANGED trace
      ELSE UNCHANGED smObs
   /\ IF pc = "idle"

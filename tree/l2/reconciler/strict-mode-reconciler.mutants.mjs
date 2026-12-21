@@ -1,4 +1,14 @@
+const bothBounds = (name, property, find, replace) => ['', '.alt'].map(suffix => ({
+  name: name + (suffix ? ' at alternate bound' : ''),
+  file: 'StrictModeReconcilerComposition.tla',
+  config: 'StrictModeReconcilerComposition' + suffix + '.cfg',
+  property, find, replace,
+}));
+
 export default [
+  ...bothBounds('Strict Mode allows replay to paint in the same turn', 'DoubleRenderAndReplayAddNoPublication',
+    'rv, requests, visible, attached, phase, callbacks, retired>>\n\nComplete ==',
+    'requests, visible, attached, phase, callbacks, retired>>\n  /\\ (UNCHANGED rv \\/ (C!Paint /\\ RC!Paint))\n\nComplete =='),
   {
     name: 'Strict Mode skips the next root publication ID',
     file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
