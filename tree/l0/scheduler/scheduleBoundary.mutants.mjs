@@ -1,5 +1,19 @@
 export default [
   {
+    name: 'lose the rest of the queue on dispatch',
+    file: 'ScheduleBoundary.tla',
+    find: "queued' = queued \\ {task}",
+    replace: "queued' = {}",
+    property: 'EarliestRuns',
+  },
+  {
+    name: 'reset task expiration on dispatch',
+    file: 'ScheduleBoundary.tla',
+    find: "running' = {task}",
+    replace: "running' = {[task EXCEPT !.expiration = 0]}",
+    property: 'EarliestRuns',
+  },
+  {
     name: 'omit scheduler boundary FlushSync',
     file: 'ScheduleBoundary.tla',
     find: '  \\/ FlushSync\n',
@@ -11,7 +25,7 @@ export default [
     file: 'ScheduleBoundary.tla',
     find: '  \\/ Start\n',
     replace: '',
-    property: 'SyncBlocksStart',
+    property: 'EarliestRuns',
   },
   {
     name: 'omit scheduler boundary MarkSync',

@@ -110,8 +110,8 @@ Next ==
 SyncBlocksStart ==
   /\ (syncPending => ~ENABLED Start)
   /\ (~syncPending => ENABLED (Next /\ syncPending'))
-  /\ (running = {} /\ syncPending => ENABLED (Next /\ FlushSync /\ ~syncPending'))
-  /\ (running = {} /\ ~syncPending /\ queued # {} => ENABLED (Next /\ Start))
+  /\ (running = {} /\ syncPending => ENABLED (Next /\ FlushSync /\ ~syncPending'
+       /\ UNCHANGED <<queued, running, now, hostYield>>))
   /\ (running = {} => \A id \in TaskIds, p \in Priorities :
        (\A t \in queued : t.id # id) =>
          ENABLED (Next /\ Schedule(id, p) /\
@@ -129,7 +129,12 @@ ExpiredDoesNotYield ==
 
 (* @ref LLP 0005#b5 @source DERIVED *)
 EarliestRuns ==
-  running = {} \/ \A task \in queued : Expiration(running) <= task.expiration
+  /\ (running = {} \/ \A task \in queued : Expiration(running) <= task.expiration)
+  /\ (running = {} /\ ~syncPending /\ queued # {} =>
+       ENABLED (Next /\ Start /\ UNCHANGED <<now, syncPending, hostYield>>
+                /\ \E t \in queued :
+                     /\ running' = {t} /\ queued' = queued \ {t}
+                     /\ \A other \in queued : t.expiration <= other.expiration))
 
 (* @ref LLP 0005#b5 @source DERIVED *)
 ContinuationKeepsExpiration ==
@@ -138,6 +143,7 @@ ContinuationKeepsExpiration ==
   /\ (running # {} =>
        /\ ENABLED (Next /\ Finish /\ queued' = queued /\ running' = {})
        /\ ENABLED (Next /\ Continue /\ queued' = queued \cup running /\ running' = {}
-                   /\ checkingContinue'))
+                   /\ checkingContinue' /\ rememberedExpiration' = Expiration(running)
+                   /\ \E t \in running : rememberedId' = t.id))
 
 ====

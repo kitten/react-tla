@@ -70,7 +70,9 @@ set, so sync priority applies to the root choice. Both profiles check every
 configured request and every eligible root with each possible deferred
 entanglement. The action and `Next` must share a step with the expected
 selected batch and remaining pending set. This includes sync at full
-capacity. The class abstraction allows a caller to join nonpending
+capacity. The check also excludes illegal roots for every entanglement
+and rejects driver steps that neither request one class nor remove
+exactly the selected batch. The class abstraction allows a caller to join nonpending
 deferred classes. The stricter reservation rules belong to the caller.
 
 TLA tree/l0/lanes/LaneSelection.tla#LaterDeferredRemainsEligible
@@ -81,7 +83,9 @@ TLA tree/l0/lanes/LaneSelection.tla#PendingRootCanBeSelected
 ### B5: scheduler tasks and root sync flush meet at one boundary
 
 At the modeled boundary, a pending sync flush blocks task start. Otherwise
-the scheduler chooses a queued task of minimum expiration. When the host
+the scheduler chooses a queued task of minimum expiration. Dispatch moves
+exactly that record into the running slot and removes only that record
+from the queue. A sync flush leaves scheduler tasks unchanged. When the host
 requests a yield, the boundary permits the modeled `Yield` before
 expiration. A callback can return a continuation even after expiration.
 React then yields back to the host with the same task expiration, which
