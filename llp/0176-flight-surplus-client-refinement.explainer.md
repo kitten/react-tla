@@ -1023,7 +1023,11 @@ both versions of the in-process proof manager.
 The bundled SMT solver in 0.0.22 raised an internal instantiation-set
 error on the no-writer blocks, record client, text client, text join and
 yield client proofs. For those five modules the command selects external
-Z3 for SMT work. The other 21 use the bundled solver. The replay leaves
+Z3 for SMT work. The 0.0.22 external solver interface accepts an
+output line beginning with `unsat` even after a nonzero exit. The replay
+forwards only an exact solver response from a successful process.
+A conflicting result or additional diagnostic invalidates that attempt.
+The other 21 use the bundled solver. The replay leaves
 the hypotheses and theorem statements intact. A solver exception, a
 successful parse or a summary alone cannot supply a positive result.
 

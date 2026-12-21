@@ -6,6 +6,7 @@ import { readFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSyn
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { z3Command } from './proof-backend.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const cli = join(root, 'node_modules/tla-ts/dist/cli.js');
@@ -80,7 +81,7 @@ async function verify(name) {
   const summary = await check(['--summary']);
   const count = expected[name];
   assert.equal(Number(/obligations_count = (\d+)/.exec(summary)?.[1]), count, name);
-  const solver = external.has(name) ? ['--solver', 'exec z3 -T:5 "$file"'] : [];
+  const solver = external.has(name) ? ['--solver', z3Command] : [];
   const result = await check(['--threads', '3', ...solver]);
   assert.equal(Number(/^\[INFO\]: All (\d+) obligations? proved\.$/m.exec(result)?.[1]), count, name);
   console.log('PASS', name, count, solver.length ? 'external Z3' : 'bundled solver');
