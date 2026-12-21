@@ -37,14 +37,46 @@ function queueObservations(row, fixture) {
   });
 }
 
+const record = value => value !== null && typeof value === 'object' && !Array.isArray(value) &&
+  Object.keys(value).length > 0;
+const populated = value => Array.isArray(value) && value.length > 0;
+const stepFields = new Map([
+  ['concurrent-updates', ['op', 'before', 'after', 'more', 'publications', 'reads']],
+  ['effects-refs', ['log']], ['render-commit', ['op', 'before', 'after', 'log', 'pending']],
+  ['activity', ['step', 'view', 'publications', 'layout', 'passive', 'rendered']],
+  ['child-reconcile', ['before', 'requested', 'visible', 'began', 'ended']],
+  ['error-boundaries', ['step', 'view', 'notification']],
+]);
+const receiptFields = new Map([
+  ['suspense', ['views', 'layouts', 'publications']], ['transitions', ['views', 'publications', 'calls']],
+  ['suspense-transitions', ['steps']], ['context-propagation', ['steps']], ['external-stores', ['steps']],
+  ['lanes-scheduler-work-loop', ['steps', 'publications', 'renders']], ['reconciler', ['publications']],
+  ['noop', ['calls', 'timeline', 'endpoints']], ['fizz', ['word', 'milestones']],
+  ['external-store', ['reads', 'publications', 'listeners', 'writes']],
+  ...['dom-singletons', 'dom-host', 'dom-resources', 'hydration', 'test-renderer', 'fizz-hydration']
+    .map(area => [area, ['snapshots']]),
+]);
+
+function driverEvidence(area, observed) {
+  const fields = stepFields.get(area);
+  if (fields) return populated(observed) && observed.every(item =>
+    record(item) && fields.every(field => Object.hasOwn(item, field)));
+  const required = receiptFields.get(area);
+  if (required) return record(observed) && required.every(field => Array.isArray(observed[field])) &&
+    populated(observed[required[0]]);
+  return record(observed) || (populated(observed) && observed.every(record));
+}
+
 function validEvidence(row, versions) {
   const [area, id] = row.id.split('/');
   if (row.level !== 'MUST' || row.status === 'INFO') return false;
+  if (id !== 'generated' && (row.mismatches !== undefined || row.counterexamples !== undefined)) return false;
   if (area === 'update-queue' && id === 'retain-render-adjustments') {
     return isDeepStrictEqual(row.publications, queue.find(f => f.id === 'isolated-adjustment-retention').expected);
   }
   if (row.status !== 'PASS' || id === 'generated') return true;
-  if (row.finding !== undefined || row.counterexamples !== undefined) return false;
+  const expectedRuling = area === 'external-store' && id === 'silent-between-readers-r001' ? 'R-001' : undefined;
+  if (row.finding !== undefined || row.ruling !== expectedRuling) return false;
   if (traceOnly.has(area)) return true;
   switch (area) {
     case 'empty-root':
@@ -60,7 +92,7 @@ function validEvidence(row, versions) {
     case 'dom-events': return domSummaries.has(id) &&
       row.observed === `PASS ${row.source}/${row.mode}: ${domSummaries.get(id)}`;
     case 'strict-mode': return strictModeEvidence(row, id);
-    default: return row.observed !== null && typeof row.observed === 'object' && Object.keys(row.observed).length > 0;
+    default: return driverEvidence(area, row.observed);
   }
 }
 
