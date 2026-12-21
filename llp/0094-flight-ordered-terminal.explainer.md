@@ -368,11 +368,20 @@ The standalone checker tests sensitivity to skipping a predecessor, premature st
 premature return, EOF acting as close, item retention on stream error,
 and rejection of future unreserved iterator calls.
 
-The model checker runs main and alt and the three mutants in
+The model checker runs main and alt and terminal controls in
 `tree/l4/flight-wire/ordered-terminal.mutants.mjs`. Two make the EOF
 close and error retention controls unconditional in alt. They violate
-`EndIsSilent` and `DiscardIsFinal`. The third ends before every needed
+`EndIsSilent` and `DiscardIsFinal`. Another ends before every needed
 terminal is ready and violates `OnlyLocalTerminal`.
+
+The iterator check fixes the rejection frontier on the receiving step and
+preserves it on later calls. Its result table is independent of the
+settlement action. Rejecting every extra call used to keep the same
+1,050 and 3,664 distinct states while changing the observed result.
+Separate controls alter that result, omit reserved rejections, drop
+extra calls and prevent an eligible extra slot from settling. At each
+state every called, received and ready slot can settle separately. This
+checks availability without requiring fairness.
 
 Run the current standalone model checker from the current repository checkout:
 

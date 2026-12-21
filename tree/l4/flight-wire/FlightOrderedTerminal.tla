@@ -123,14 +123,39 @@ StreamPrefix ==
     /\ (readEnd # "none" => readEnd = stopped /\ demand = delivered + 1)
     /\ (readEnd = "close" /\ ~cancelled => delivered = Items)
 
+\* A terminal error covers the reserved suffix at dispatch. In particular
+\* a later call cannot move this frontier or change a settled slot.
+FrontierStep ==
+  /\ demand' \in demand..(demand + 1)
+  /\ errorThrough' =
+       (IF ending = "error" /\ received = Items /\ received' = Terminal
+        THEN IF demand > Items THEN demand ELSE Terminal
+        ELSE errorThrough)
+  /\ \A i \in Slots: observed[i] # "pending" => observed'[i] = observed[i]
+
+\* Compute the expectation independently of the decoder's IteratorValue.
+SlotResult(i) ==
+  CASE i <= Items -> "item"
+    [] ending = "error" -> IF i > errorThrough THEN "done" ELSE "error"
+    [] i = Items + 1 -> "result"
+    [] OTHER -> "done"
+
+CanObserve(i) ==
+  /\ demand >= i
+  /\ IF i <= Items THEN received >= i /\ i \in ready
+     ELSE received = Terminal /\
+          (ending = "error" \/ i > Terminal \/ Terminal \in ready)
+
 \* @ref LLP 0094#b2 @invariant INV-ITERATORSLOTS
 IteratorSlots ==
   kind = "iterator" =>
-    \A i \in Slots:
-      observed[i] # "pending" =>
-        /\ i <= demand /\ received >= MinOrdinal(i)
-        /\ i \in Needed => i \in ready
-        /\ observed[i] = IteratorValue(i)
+    /\ demand \in 0..(Items + 3)
+    /\ (ENABLED (Next /\ demand' = demand + 1)) = (demand < Items + 3)
+    /\ ~ENABLED (Next /\ ~FrontierStep)
+    /\ \A i \in Slots:
+         IF observed[i] = "pending"
+         THEN (ENABLED (Next /\ observed'[i] # "pending")) = CanObserve(i)
+         ELSE CanObserve(i) /\ observed[i] = SlotResult(i)
 
 \* Safety only: neither this invariant nor EndIsSilent requires eventual end.
 \* @ref LLP 0094#b3
