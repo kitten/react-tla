@@ -4,6 +4,10 @@ const fault = (name, property, find, replace, wider = false) => ({
 });
 
 export default [
+  fault('private cursor leaves the bit domain', 'PrivateFrame',
+    '[cursor EXCEPT ![i] = 1 - @]', '[cursor EXCEPT ![i] = 2 - @]'),
+  fault('deliver to a nonbinary cursor', 'AtomicDelivery',
+    'IF i \\in members THEN 1 - cursor[i]', 'IF i \\in members THEN 3 - cursor[i]', true),
   {
     name: "stage a token without recording intent",
     property: "ProjectionKernelEnabled",

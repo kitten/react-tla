@@ -67,7 +67,11 @@ agreed value. Treating two such writes as unrelated cells is unsound.
 ### B1: Account for every private consumption
 
 A port is one projection. A cell encodes one observed result. A cursor
-bit toggles on each local consumption, even a repeated result. The bit
+bit toggles on each local consumption, even a repeated result.
+Start open with all cells one, cursors and receipts zero and no staged
+input. Require the exact binary complement on private consumption and
+on shared delivery. Merely changing a cursor allows it to leave the bit
+domain while preserving both state counts. The bit
 is an edge marker. It cannot reconstruct an input count or distinguish
 two hidden consumptions in one turn. Supply one event per local turn.
 With unchanged staging and publication status, every nonstutter must
@@ -274,7 +278,9 @@ The primary visits 704 distinct states and the alternate 15,488.
 [Controls](../tree/l2/projection-kernel/projection-kernel.mutants.mjs)
 exercise extra private input consumption, writes after freeze, a changed
 reader sample, partial delivery, a stale value, a missing owner, two
-ticket faults and omitted fairness. To reproduce reachability, add
+ticket faults, nonbinary private and shared cursors and omitted fairness.
+Starting with a token already reserved for every member also violates
+the opening condition of PrivateFrame. To reproduce reachability, add
 `NoWitness == ~(predicate)` to a scratch copy, check it as the only
 invariant under Spec with deadlock checking disabled and require its
 named violation. The following predicates all have witnesses.

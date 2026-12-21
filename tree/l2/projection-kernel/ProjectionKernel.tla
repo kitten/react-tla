@@ -52,11 +52,13 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(Publish)
 
 \* @ref LLP 0480#b1
 PrivateFrame ==
-  [][(UNCHANGED <<intent, closed>>) =>
+  /\ ~closed /\ intent = Empty /\ receipt = Empty /\ cursor = Empty
+  /\ cell = [i \in Ports |-> 1]
+  /\ [][(UNCHANGED <<intent, closed>>) =>
        /\ UNCHANGED <<members, writers, receipt>>
        /\ \E i \in Ports :
             /\ intent[i] = 0
-            /\ cursor'[i] # cursor[i]
+            /\ cursor'[i] = 1 - cursor[i]
             /\ \A j \in Ports \ {i} :
                  /\ cursor'[j] = cursor[j]
                  /\ cell'[j] = cell[j]
@@ -81,7 +83,7 @@ AtomicDelivery ==
             IF i \in members
             THEN /\ intent[i] \in Tokens
                  /\ cell'[i] = intent[i]
-                 /\ cursor'[i] # cursor[i]
+                 /\ cursor'[i] = 1 - cursor[i]
             ELSE /\ cell'[i] = cell[i]
                  /\ cursor'[i] = cursor[i]
     ]_vars
@@ -97,7 +99,7 @@ PublicationService == Ready ~> closed
 ProjectionKernelEnabled ==
   /\ \A i \in Ports :
        intent[i] = 0 =>
-         /\ \A v \in Tokens : ENABLED (Private(i, v) /\ Next /\ cell'[i] = v /\ cursor'[i] # cursor[i])
+         /\ \A v \in Tokens : ENABLED (Private(i, v) /\ Next /\ cell'[i] = v /\ cursor'[i] = 1 - cursor[i])
          /\ i \in members =>
               \A v \in (IF i \in writers THEN Tokens ELSE {cell[i]}) :
                 ENABLED (Stage(i, v) /\ Next /\ intent'[i] = v)
