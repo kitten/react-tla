@@ -12,6 +12,7 @@ function project(rows, order) {
   const expected = {
     suspended: ['frame', 'navigate', 'peek', 'frame', 'drained', 'settle', 'frame', 'drained'],
     prefetched: ['frame', 'settle', 'drained', 'navigate', 'peek', 'frame', 'frame', 'drained'],
+    'batched-return': ['frame', 'navigate', 'peek', 'navigate', 'peek', 'frame', 'frame', 'drained'],
     return: ['frame', 'navigate', 'peek', 'frame', 'drained', 'navigate', 'peek', 'frame', 'drained'],
   }[order];
   expect(rows.map(row => row.kind)).toEqual(expected);
@@ -24,7 +25,7 @@ function project(rows, order) {
     }
     if (row.kind === 'frame') screen = row.screen;
     else {
-      expect(row.route).toBe(order === 'return' && wanted === 2 ? 1 : 2);
+      expect(row.route).toBe((order === 'return' || order === 'batched-return') && wanted === 2 ? 1 : 2);
       if (row.kind === 'navigate') wanted = row.route;
       else cache = [11, 12];
     }
@@ -37,18 +38,29 @@ function project(rows, order) {
 for (const source of ['main', 'release']) for (const mode of ['development', 'production']) {
   for (const host of ['mutation', 'persistence']) {
     test(`two-route cache ${source} ${mode} ${host}`, () => {
-      for (const order of ['suspended', 'prefetched', 'return']) {
+      for (const order of ['suspended', 'prefetched', 'return', 'batched-return']) {
         const rows = JSON.parse(execFileSync(process.execPath, [replay, mode, host, 'router', order, source]));
         const trace = project(rows, order);
         const pending = trace.findIndex(row => row.state.screen?.pending);
-        expect(pending).toBe(order === 'prefetched' ? 4 : 3);
-        const rejects = [{ value: 12 }, { pending: false }, { view: 'fallback' }].map(change => {
+        const batched = order === 'batched-return';
+        expect(pending).toBe(order === 'prefetched' || batched ? 4 : 3);
+        const changes = [{ value: 12 }, { view: 'fallback' }];
+        // At home a clear indicator can itself complete the return. Once
+        // complete, a new pending frame would require another navigation.
+        if (!batched) changes.push({ pending: false });
+        const rejects = changes.map(change => {
           const bad = structuredClone(trace);
           bad[pending].state.screen = { ...bad[pending].state.screen, ...change };
           return bad;
         });
+        if (batched) {
+          const reversed = structuredClone(trace);
+          reversed[pending].state.screen.pending = false;
+          reversed.at(-1).state.screen.pending = true;
+          rejects.push(reversed);
+        }
         const stale = structuredClone(trace);
-        const obsolete = order === 'return' ? 2 : 1;
+        const obsolete = trace.at(-1).state.wanted === 1 ? 2 : 1;
         stale.at(-1).state.screen = { view: 'content', route: obsolete, value: obsolete + 10, pending: false };
         rejects.push(stale);
         checkObservations('l5/library-contracts/CacheRouter', [trace], {

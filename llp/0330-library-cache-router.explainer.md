@@ -55,18 +55,20 @@ TLA tree/l5/library-contracts/CacheRouter.tla#KeepRevealed
 
 ### B4: An incomplete publication with outstanding route work shows pending
 
-`Present` represents started work by `{wanted}` when `wanted` differs
-from the displayed route, and by the empty set otherwise. An incomplete
-publication leaves this set unfinished. If it is nonempty, `Pending`
-requires that it be shown and `waitingFrame` records that the guard
-applied. This also admits a pending publication for a ready destination
-that has yet to reveal. Navigation and settlement leave the screen
-unchanged and clear the publication marker. A frame can therefore still
-show pending false just after navigation or pending true after settlement.
-A completed publication clears pending through `Allows`. With budget
-left and an outstanding route, `Next` must also permit the pending frame
-retaining the current content and marking that publication as waiting.
-This availability check applies even when the target is already ready.
+`Navigate` sets `navigating` and only a completed publication clears it.
+`Present` supplies `{wanted}` as the started set while navigating and the
+empty set otherwise. An incomplete publication leaves that set unfinished.
+If it is nonempty, `Pending` requires that it be shown and `waitingFrame`
+records that the guard applied. With no navigation outstanding a pending
+frame is inadmissible.
+
+Navigation and cache settlement leave the screen unchanged and clear
+the publication markers. The screen may still show pending false after
+navigation or pending true after settlement. With budget left and a
+navigation outstanding, `Next` must permit a pending frame retaining the
+current content. This applies even when the destination is ready or
+two consecutive navigations return to the displayed route before React
+publishes. A completed publication clears pending through `Allows`.
 
 TLA tree/l5/library-contracts/CacheRouter.tla#PendingUntilReveal
 
@@ -106,7 +108,10 @@ TLA tree/l5/library-contracts/CacheRouterTrace.tla#ReplayRouter
 - B3 uses the frame relation of @ref LLP 0044#b5.
 - B4 uses the publication relation of @ref LLP 0021#b2 with the frame
   relation of @ref LLP 0044#b5. The router supplies its own started and
-  unfinished sets.
+  unfinished sets. The Hook dispatches the optimistic pending update
+  before the callback and enqueues the finished state separately.
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:3269@bd1b10d8245d`
+  and `Source packages/react-reconciler/src/ReactFiberHooks.js:3313@bd1b10d8245d`.
 - B5 is a model-derived availability check.
 - B6 uses the [library fixture](../tree/l5/library-contracts/replay.mjs) at
   the [React pin](../react.sha). It records authored navigation,
@@ -136,7 +141,8 @@ destinations without returning to the displayed route.
 
 ## Boundary contract
 
-The router authors the route setter inside the transition callback and
+The router only navigates to a route distinct from its latest intent.
+It authors the route setter inside the transition callback and
 owns intent, cache key and payload selection. Settlement can change
 readiness independently of publication. The model has one immutable
 successful result per route and supplies a fixed boundary identity to the
@@ -168,8 +174,8 @@ only after the first content publication.
 
 | Profile | Bounds | Distinct states |
 | --- | --- | ---: |
-| `CacheRouter.cfg` | Routes `{1,2,3}`, up to eight navigation, settlement or publication steps | 635 |
-| `CacheRouter.alt.cfg` | Routes `{1,2}`, up to five navigation, settlement or publication steps | 51 |
+| `CacheRouter.cfg` | Routes `{1,2,3}`, up to eight navigation, settlement or publication steps | 692 |
+| `CacheRouter.alt.cfg` | Routes `{1,2}`, up to five navigation, settlement or publication steps | 56 |
 | `CacheRouterCaller.cfg` | Routes `{1,2}`, zero explorer budget, five caller steps | 6 |
 
 The counts match the [library contract evidence](../conformance/library-contracts-bound-evidence.ndjson)
@@ -189,18 +195,22 @@ navigation and one settlement. Peeks and drains must agree with the
 latest frame and consume no model steps.
 
 A third order navigates back to route 1 while route 2 is unresolved.
-The retained page clears its pending indicator on the fifth step.
-At this point `started` is empty. The entire waiting condition must be
-the right-hand side of the marker assignment. An unparenthesized
-`waitingFrame' = ~complete /\ started # {}` instead requires outstanding
-work even for a completed publication. That fault blocks this final frame
-and reduces the alternate to 27 distinct states.
+A fourth order, `batched-return`, issues both navigations before draining.
+Both reach route 1 with pending false on the fifth step. In the batched
+case both peeks show pending false, then the fourth step publishes
+route 1 with value 11 and pending true. The release replay also checks
+this word through `CacheRouterTrace` and rejects another pending frame
+after the completed return.
 
-The alternate reaches 51 distinct states on everystate 0.4.13 and
-Java TLC. Each schedule rejects swapping in value 12 while
-route 1 remains visible, clearing pending early, replacing the retained
-page with fallback or completing on the wrong route. All four
-invariants have faults checked at this bound.
+All four schedules reject swapping in value 12 while route 1 remains
+visible, replacing the retained page with fallback or completing on the
+wrong route. The first three reject clearing pending before the return
+or reveal. The batched case instead rejects reversing the pending
+and completed frames. The completed home frame on its own would be
+admissible because home is ready. Both bounds catch a mutation that
+uses route inequality to identify started work. They also catch the
+unparenthesized assignment `waitingFrame' = ~complete /\ started # {}`,
+which would require outstanding work even for the first publication.
 
 The source suite `pnpm check libraries` uses the [pinned React build](0485-reading-evidence.guide.md#build-provenance)
 for the profiles, public import check,
@@ -240,6 +250,13 @@ waiting publication. LLP 0330 and the TLA predicate now attach the
 pending requirement to a waiting publication. The pre-drain peek stays
 in the replay. The weakened-pending contract control fails the corrected
 property.
+
+The original projection also treated equality of the latest destination
+and the displayed route as evidence that no work remained. On both
+builds, navigating to 2 and back to 1 before draining publishes a
+pending home frame. The old model rejected this fourth action in the
+five-step alternate profile. Tracking navigation until completion
+preserves the distinction between this frame and an idle home screen.
 
 ## R-164
 

@@ -11,13 +11,13 @@ Receive(e) ==
     [] e.kind = "frame" -> Present(e.screen)
     [] e.kind = "peek" ->
          /\ e.screen = screen
-         /\ UNCHANGED <<wanted, cache, screen, revealed, waitingFrame, previous>>
+         /\ UNCHANGED <<wanted, navigating, cache, screen, revealed, waitingFrame, previous>>
     [] e.kind = "drained" ->
          /\ e.screen = screen
          /\ IF cache[wanted] = Missing
             THEN screen.view = "content" /\ screen.pending
             ELSE screen = Frame("content", wanted, cache[wanted], FALSE)
-         /\ UNCHANGED <<wanted, cache, screen, revealed, waitingFrame, previous>>
+         /\ UNCHANGED <<wanted, navigating, cache, screen, revealed, waitingFrame, previous>>
     [] OTHER -> FALSE
 
 TraceNext ==

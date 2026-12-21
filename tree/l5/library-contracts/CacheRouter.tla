@@ -2,8 +2,8 @@
 EXTENDS Naturals
 \* React bd1b10d8245d: public useTransition and Suspense observations.
 CONSTANTS Budget, Routes
-VARIABLES wanted, cache, screen, revealed, waitingFrame, previous, left
-vars == <<wanted, cache, screen, revealed, waitingFrame, previous, left>>
+VARIABLES wanted, navigating, cache, screen, revealed, waitingFrame, previous, left
+vars == <<wanted, navigating, cache, screen, revealed, waitingFrame, previous, left>>
 Boundary == INSTANCE SuspenseContract
   WITH Identities <- {1}, observation <- screen
 Transition == INSTANCE TransitionsContract
@@ -21,7 +21,7 @@ PublicFrame(frame) ==
               frame.value, frame.pending, 0, 10, 10, FALSE)
 
 Init ==
-  /\ wanted = Home
+  /\ wanted = Home /\ navigating = FALSE
   /\ cache = [route \in Routes |-> IF route = Home THEN Home + 10 ELSE Missing]
   /\ screen = Frame("empty", 0, Missing, FALSE) /\ previous = screen
   /\ revealed = FALSE /\ waitingFrame = FALSE /\ left = Budget
@@ -29,7 +29,7 @@ Init ==
 Navigate(route) ==
   /\ screen.view = "content"
   /\ route \in Routes /\ route # wanted
-  /\ wanted' = route
+  /\ wanted' = route /\ navigating' = TRUE
   /\ revealed' = FALSE /\ waitingFrame' = FALSE
   /\ UNCHANGED <<cache, screen, previous>>
 
@@ -37,14 +37,14 @@ Settle(route) ==
   /\ route \in Routes /\ cache[route] = Missing
   /\ cache' = [cache EXCEPT ![route] = route + 10]
   /\ revealed' = FALSE /\ waitingFrame' = FALSE
-  /\ UNCHANGED <<wanted, screen, previous>>
+  /\ UNCHANGED <<wanted, navigating, screen, previous>>
 
 Present(view) ==
   LET complete == view.view = "content" /\ ~view.pending
                    /\ (view.route # screen.route \/ view.route = wanted)
       presentation == PublicFrame(view)
       before == PublicFrame(screen)
-      started == IF wanted = screen.route THEN {} ELSE {wanted}
+      started == IF navigating THEN {wanted} ELSE {}
       shown == IF view.pending THEN started ELSE {}
   IN /\ Frames!Allows(before, presentation, "transition", complete)
      /\ (view.pending => started # {})
@@ -60,6 +60,7 @@ Present(view) ==
         ELSE view.route = screen.route
      /\ screen' = view /\ previous' = screen /\ revealed' = complete
      /\ waitingFrame' = (~complete /\ started # {})
+     /\ navigating' = (navigating /\ ~complete)
      /\ UNCHANGED <<wanted, cache>>
 
 Presentations ==
@@ -81,19 +82,19 @@ CacheCorrespondence ==
   /\ (left > 0 =>
        \A r \in Routes : cache[r] = Missing =>
          ENABLED (Settle(r) /\ BudgetedStep /\ cache' = [cache EXCEPT ![r] = r + 10] /\
-                  UNCHANGED <<wanted, screen, previous>> /\ ~revealed' /\ ~waitingFrame'))
+                  UNCHANGED <<wanted, navigating, screen, previous>> /\ ~revealed' /\ ~waitingFrame'))
 
 \* @ref LLP 0330#b2
 LatestAtReveal ==
   /\ (revealed => screen.route = wanted)
   /\ (left > 0 /\ screen.view = "content" =>
        \A r \in Routes \ {wanted} :
-         ENABLED (Navigate(r) /\ BudgetedStep /\ wanted' = r /\ UNCHANGED <<cache, screen, previous>> /\
+         ENABLED (Navigate(r) /\ BudgetedStep /\ wanted' = r /\ navigating' /\ UNCHANGED <<cache, screen, previous>> /\
                   ~revealed' /\ ~waitingFrame'))
   /\ (left > 0 /\ cache[wanted] # Missing =>
        LET ready == Frame("content", wanted, cache[wanted], FALSE)
        IN ENABLED (Present(ready) /\ BudgetedStep /\ screen' = ready /\ previous' = screen /\
-                   revealed' /\ ~waitingFrame'))
+                   revealed' /\ ~waitingFrame' /\ ~navigating'))
 
 \* @ref LLP 0330#b3
 KeepRevealed == previous.view = "content" => screen.view = "content"
@@ -101,8 +102,8 @@ KeepRevealed == previous.view = "content" => screen.view = "content"
 \* @ref LLP 0330#b4
 PendingUntilReveal ==
   /\ (waitingFrame => screen.pending)
-  /\ (left > 0 /\ screen.view = "content" /\ screen.route # wanted =>
+  /\ (left > 0 /\ navigating =>
        LET pending == [screen EXCEPT !.pending = TRUE]
        IN ENABLED (Present(pending) /\ BudgetedStep /\ screen' = pending /\ previous' = screen /\
-                   waitingFrame' /\ ~revealed'))
+                   navigating' /\ waitingFrame' /\ ~revealed'))
 ====

@@ -336,6 +336,19 @@ describe('library replay helper', () => {
     }
   });
 
+  test('a batched return may show pending until the home route completes', () => {
+    const rows = JSON.parse(execFileSync(process.execPath, [
+      join(library, 'replay.mjs'), 'production', 'mutation', 'router', 'batched-return', 'release',
+    ]));
+    const options = {model: 'CacheRouterTrace', config: join(library, 'CacheRouterTrace.trace.cfg'), rows};
+    const replay = replaySelector(options);
+    expect(replay.accepted, replay.reason).toBe(true);
+    const frames = rows.filter(row => row.kind === 'frame');
+    expect(frames.map(row => row.screen.pending)).toEqual([false, true, false]);
+    rows.splice(-1, 0, ...structuredClone(frames.slice(1)));
+    expect(replaySelector(options)).toMatchObject({accepted: false, status: 12});
+  });
+
   test('the router fixture must reach its drain and retain the configured replay check', () => {
     const screen = {view: 'content', route: 1, value: 11, pending: false};
     const rows = [{kind: 'frame', screen}, {kind: 'drained', screen}];

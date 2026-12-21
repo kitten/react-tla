@@ -344,15 +344,18 @@ selector package remains outside this profile under R-152.
 compiler, finite verification. Everystate 0.4.7 exhausted 110 and 24 distinct states for
 the selector store, and 465 and 27 for the original cache router.
 After correcting the [waiting marker assignment](0330-library-cache-router.explainer.md#verification-and-completion),
-everystate 0.4.13 reaches 635 and 51 cache router states. The first
+everystate 0.4.13 reached 635 and 51 cache router states. Tracking
+navigation through a batched return increases those counts to 692
+and 56 on the same checker. The first
 store profile uses four settings values and five actions. The alternate
 uses three values and three actions. The router profiles use three
 routes and eight actions, and two routes and five actions. The
 zero-exploration callers exhaust three and six distinct states. Their
-fixed operations must be enabled. Eleven model or public-contract faults
-fail their named properties. Three of those faults also fail under
-[the two-route profile](0330-library-cache-router.explainer.md#verification-and-completion),
-including changing retained data in an incomplete router publication. The pinned replay credits four 17-event
+fixed operations must be enabled. The library suite checks 44 model and
+public-contract mutants across the profiles. The
+[two-route controls](0330-library-cache-router.explainer.md#verification-and-completion)
+include changing retained data in an incomplete router publication and
+forgetting a batched return. The pinned replay credits four 17-event
 selector words and eight 18-event router words and rejects the four
 altered traces. The alternate and zero-budget checks exercise changes
 to the finite profile. They do not establish a cutoff for arbitrary
