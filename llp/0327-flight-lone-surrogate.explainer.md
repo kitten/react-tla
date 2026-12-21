@@ -45,7 +45,10 @@ and 1,024 (ASCII). The alternate allows one observation of either
 long surrogate case. The caller starts at zero budget with an empty
 exploration case set and can still observe the long lone unit.
 `CallerRecovery` checks enabledness initially and validates the route
-and decoded class after the action. The model abstracts UTF-8 and JSON
+and decoded class after the action. Each observation in the explorer must
+spend one turn, and every configured case must remain available until
+the bound. Expected classes come from the authored case names. The
+caller must select the long case, preserve zero budget and stop. The model abstracts UTF-8 and JSON
 encoding as route and class functions. The public replay compares full
 strings through the encoder and decoder. Arbitrary malformed sequences
 and debug payloads remain outside the checked bound.
@@ -57,7 +60,7 @@ and the checked profiles.
 
 ## Verification and completion
 
-Run the main, alternate and caller profiles and their three fault
+Run the main, alternate and caller profiles and their fault
 controls:
 
 ```sh
@@ -101,7 +104,7 @@ difference is asserted explicitly in `src/flight/pin-refresh.mjs`.
 LLP 0327 checks one nested string over the four authored profiles
 through two observations, the two long-text alternate cases through
 one observation, and a zero-budget caller. Everystate exhaustion
-reaches 9, 3, and 2 distinct states respectively. The three faults
-check the lossy route, the valid text route, and caller availability.
+reaches 9, 3, and 2 distinct states respectively. The faults check the lossy route,
+the valid text route, case selection, remaining budget and caller service.
 Arbitrary string lengths, arbitrary malformed inputs, and debug-side
 emission are outside this checked bound.

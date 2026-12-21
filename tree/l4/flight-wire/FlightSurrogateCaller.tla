@@ -5,5 +5,10 @@ CallerSpec == Init /\ [][CallerNext]_vars
 
 \* @ref LLP 0327#b3
 CallerRecovery ==
-  IF name = "none" THEN ENABLED CallerNext ELSE route = "json" /\ decoded = "lone"
+  /\ left = 0
+  /\ IF name = "none"
+     THEN /\ ENABLED CallerNext
+          /\ ~ENABLED (CallerNext /\ (left' # 0 \/ name' # "large-lone"))
+     ELSE /\ name = "large-lone" /\ route = "json" /\ decoded = "lone"
+          /\ ~ENABLED CallerNext
 ====

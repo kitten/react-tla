@@ -19,11 +19,23 @@ Observe(caseName) ==
 Next == /\ left > 0 /\ left' = left - 1 /\ \E caseName \in Cases: Observe(caseName)
 Spec == Init /\ [][Next]_vars
 
+LoneCases == {"short-lone", "large-lone"}
+TextCases == {"large-pair", "large-ascii"}
+ExpectedTail(n) == IF n \in LoneCases THEN "lone" ELSE IF n = "large-pair" THEN "paired" ELSE "ascii"
+
 \* @ref LLP 0327#b1
 PreserveCodeUnitClass ==
-  name # "none" => decoded = Input(name).tail
+  /\ Cases \subseteq LoneCases \cup TextCases
+  /\ left \in 0..Budget
+  /\ IF left = Budget THEN name = "none" /\ route = "none" /\ decoded = "none"
+     ELSE name \in Cases /\ decoded = ExpectedTail(name)
+  /\ IF left = 0 THEN ~ENABLED Next
+     ELSE /\ \A n \in Cases :
+                ENABLED (Observe(n) /\ Next /\ name' = n /\ left' = left - 1)
+          /\ ~ENABLED (Next /\ (left' # left - 1 \/ name' \notin Cases))
 
 \* @ref LLP 0327#b2
 PreserveTextRoute ==
-  name \in {"large-pair", "large-ascii"} => route = "text"
+  /\ (name \in TextCases => route = "text")
+  /\ (name \in LoneCases => route = "json")
 ====
