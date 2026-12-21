@@ -12,7 +12,7 @@ import {
 import { finishSlices, profileCuts, rows, sliceEdges } from '../../src/flight/shared/production-replay.mjs';
 import {
   assertListedViolation, checkBound, checkConformance, checkDemandTrace, checkedTraceOutput,
-  checkReplayLog, everystateArgs, failureReport, headline, modelVerdict,
+  checkReplayLog, checkVersion, everystateArgs, failureReport, headline, modelVerdict,
   mutantVerdict, namedViolation, pool, reportProfile, stageProfile, stateCounts,
 } from '../../src/checker/check-report.mjs';
 
@@ -636,6 +636,21 @@ test('conformance binds the verdict to every observation and the checked module'
       bad.replace('2 of 2', '3 of 2'), bad + '\n' + ok]) expect(() => run(20, output)).toThrow();
     expect(() => run(0, ok, trace.slice(0, 1))).toThrow('Trace file differs');
     expect(() => run(0, ok, [trace[0], {action: 'Skip'}])).toThrow('Trace file differs');
+  });
+});
+
+test('a version banner cannot mask a failed or incomplete everystate invocation', () => {
+  withScratch('checker-version-', dir => {
+    const native = join(everystatePackage, 'native', process.platform + '-' + process.arch,
+      process.platform === 'win32' ? 'everystate.exe' : 'everystate');
+    checkVersion(native);
+    expect(() => checkVersion(native, {maxBuffer: 48})).toThrow();
+    expect(() => checkVersion(join(dir, 'missing'))).toThrow();
+    const probe = join(dir, process.platform === 'win32' ? 'bad.cmd' : 'bad');
+    writeFileSync(probe, process.platform === 'win32'
+      ? '@echo everystate 0.4.13 mock\r\n@exit /b 9\r\n'
+      : '#!/bin/sh\necho "everystate 0.4.13 mock"\nexit 9\n', {mode: 0o755});
+    expect(() => checkVersion(probe, {shell: process.platform === 'win32'})).toThrow('Failed everystate version check');
   });
 });
 

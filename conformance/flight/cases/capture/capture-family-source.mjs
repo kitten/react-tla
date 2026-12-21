@@ -1,7 +1,6 @@
 // LLP 0192 B1 and LLP 0193 B1. The production capture runs in a react-server subprocess.
 import assert from 'node:assert/strict';
-import { checkedTraceOutput, spawnConformance, writeTrace } from '../../../../src/checker/check-report.mjs';
-import { spawnSync } from 'node:child_process';
+import { checkVersion, checkedTraceOutput, spawnConformance, writeTrace } from '../../../../src/checker/check-report.mjs';
 import { captureServerJSON } from '../../../../src/flight/shared/production-replay.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -367,7 +366,7 @@ async function checkPressure() {
   const reports = resolve(out);
   const bin = resolve(checker);
   const model = fileURLToPath(new URL('../../../../tree/l4/flight-wire/FlightCaptureRootPressure.tla', import.meta.url));
-  assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.13 /);
+  checkVersion(bin, { timeout: 3000 });
   mkdirSync(reports);
   const hashes = Object.fromEntries(['server','client'].map(role => [role,
     flightFileHash(bundle(role))]));
@@ -475,7 +474,7 @@ if (child === 'pressure') {
     assert(remaining > 0, 'capture-family source check exceeded two minutes');
     return Math.min(limit, remaining);
   }
-  assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.13 /);
+  checkVersion(bin, { timeout: 3000 });
   const hashes = Object.fromEntries(['server','client'].map(role => [role,
     flightFileHash(bundle(role))]));
   writeFileSync(join(out, 'pin.json'), JSON.stringify({ pin, ...hashes }, null, 2) + '\n');

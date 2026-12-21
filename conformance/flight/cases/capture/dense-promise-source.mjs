@@ -1,7 +1,6 @@
 // LLP 0188 B1. Observe the pinned server and replay its actual bytes to the pinned reader.
 import assert from 'node:assert/strict';
-import { checkedTraceOutput, spawnConformance, writeTrace } from '../../../../src/checker/check-report.mjs';
-import { spawnSync } from 'node:child_process';
+import { checkVersion, checkedTraceOutput, spawnConformance, writeTrace } from '../../../../src/checker/check-report.mjs';
 import { captureServerJSON } from '../../../../src/flight/shared/production-replay.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -299,7 +298,7 @@ if (captureMode) {
   const model = fileURLToPath(new URL('../../../../tree/l4/flight-wire/FlightDensePromise.tla', import.meta.url));
   const cfg = model.replace(/\.tla$/, '.cfg');
   const bin = resolve(checker);
-  assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.13 /);
+  checkVersion(bin, { timeout: 3000 });
   function conform(label, trace, rejectedAction) {
     const file = resolve(reports, label + '.jsonl');
     writeTrace(file, trace);

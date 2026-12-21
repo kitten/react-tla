@@ -139,6 +139,9 @@ export function checkedTraceOutput(file, result, expected, diagnostic) {
 
 export function checkVersion(bin, options) {
   const result = spawnSync(bin, ['-h'], { encoding: 'utf8', ...options });
+  assert.ifError(result.error);
+  assert.equal(result.signal, null, 'Interrupted everystate version check');
+  assert.equal(result.status, 0, 'Failed everystate version check: ' + result.stderr);
   assert.match(result.stdout, /^everystate 0\.4\.13 /);
 }
 
