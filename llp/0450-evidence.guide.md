@@ -45,7 +45,8 @@ bounds, encoded word digest, observed properties, projection, React version,
 package revision, input labels and declared artifact where available.
 The bounds comparison ignores property selection, line comments, nested
 block comments and whitespace between tokens. A directive can share a
-line with another directive. Quoted strings retain their contents. A [joint profile](0458-joint-profiles.guide.md)
+line with another directive. For example, `N={1,2}` and `N = { 1, 2 }`
+describe one bound. Quoted strings retain their contents. A [joint profile](0458-joint-profiles.guide.md)
 also binds a constant in the generated TLA module. Count that exact
 substitution with the configuration. When comparing model sources,
 retain every dependency digest and the caller's full observation suffix.

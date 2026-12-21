@@ -15,7 +15,7 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 
 function normalizedConfig(text) {
   // Preserve spaces inside string constants.
-  return (text.match(/"(?:[^"\\]|\\.)*"|\\\*[^\n]*|[^\s"\\]+|\\/g) ?? [])
+  return (text.match(/"(?:[^"\\]|\\.)*"|\\\*[^\n]*|\w+|<-|\S/g) ?? [])
     .filter(part => !part.startsWith('\\*')).join(' ');
 }
 

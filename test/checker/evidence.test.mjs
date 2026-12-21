@@ -215,3 +215,28 @@ Third == TRUE
     }
   });
 });
+
+test('spacing around constant assignments and sets cannot inflate the bound count', () => {
+  withScratch('bounds-', dir => {
+    const run = (name, binding) => {
+      const home = join(dir, name);
+      const config = 'INIT Init NEXT Next CONSTANT ' + binding + ' INVARIANT Safe';
+      stageProfile(home, 'Bound', `---- MODULE Bound ----
+CONSTANT N
+VARIABLE x
+Init == x = N
+Next == x' = N
+Safe == TRUE
+====`, config);
+      const result = checkModule('Bound.tla', 'Bound.cfg', home);
+      expect(result.status, result.output).toBe(0);
+      result.config = config;
+      return result;
+    };
+    const pristine = run('first', 'N={"a b","c"}');
+    const alternates = [run('same', 'N = { "a b", "c" }'), run('different', 'N={"a  b","c"}')];
+    const report = correspondence({pristine, alternates}, ['Safe'], null, null, pristine.config);
+    expect(report.distinctBounds).toBe(2);
+    expect(report.warnings).toEqual(['Duplicate profile bounds 2 and 1']);
+  });
+});
