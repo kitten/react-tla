@@ -2,32 +2,60 @@ import { expect, test } from 'vitest';
 import { checkClientCapture, checkServerCapture, checkWireCapture } from '../../src/flight/shared/replay-fixtures.mjs';
 
 function wireCapture() {
-  const step = (kind, slot) => ({ kind, slot, closed: kind === 'end', branches: [{}, {}], stages: [0, 0, 0] });
+  const step = (kind, slot) => ({ kind, slot, closed: kind === 'end', branches: [{}, {}], label: '' });
   const row = slot => [...Array.from({ length: 3 }, () => step('fragment', slot)), step('feed', slot)];
   const root = () => [...row(0), step('demand', 1), step('demand', 2)];
   const read = step('root', 0);
   const end = step('end', 0);
-  return {
-    target: 'pin', mode: 'production', authored: ['$🍐', 'left', '$right'],
+  const capture = {
+    target: 'release', mode: 'production', authored: ['$🍐', 'left', '$right'],
     observations: [
       { name: 'live-root-left-right', steps: [read, ...root(), ...row(1), ...row(2), end] },
       { name: 'root-right-left', steps: [read, ...root(), ...row(2), ...row(1), end] },
       { name: 'right-root-left', steps: [read, ...row(2), ...root(), ...row(1), end] },
     ],
   };
+  for (const { steps } of capture.observations) {
+    const root = steps.findIndex(s => s.kind === 'feed' && s.slot === 0);
+    for (const s of steps.slice(root)) s.label = '$🍐';
+  }
+  return capture;
 }
 
+test('wire stages reflect delivery even when a retained child initializes early', () => {
+  const capture = wireCapture();
+  capture.target = 'pin';
+  capture.mode = 'development';
+  for (const row of capture.observations) {
+    let stages = ['pending', 'absent', 'absent'];
+    row.steps = row.steps.map(s => {
+      if (s.kind === 'feed') {
+        stages[s.slot] = 'fulfilled';
+        if (s.slot === 0) stages = stages.map(stage => stage === 'absent' ? 'pending' : stage);
+      }
+      return { ...s, stages: [...stages] };
+    });
+  }
+  const check = () => checkWireCapture(capture, 'pin', 'development', 'forward');
+  for (const step of capture.observations[2].steps.slice(1, 4)) step.stages[2] = 'pending';
+  check();
+  capture.observations[2].steps[4].stages[2] = 'resolved_model';
+  check();
+  capture.observations[2].steps[4].stages[2] = 'absent';
+  expect(check).toThrow();
+});
+
 test('wire replay requires both buffered schedules and all three fragments for each row', () => {
-  const check = capture => checkWireCapture(capture, 'pin', 'production', 'forward');
+  const check = capture => checkWireCapture(capture, 'release', 'production', 'forward');
   check(wireCapture());
-  expect(() => checkWireCapture(wireCapture(), 'pin', 'production', 'reverse')).toThrow();
+  expect(() => checkWireCapture(wireCapture(), 'release', 'production', 'reverse')).toThrow();
   for (const change of [
     rows => rows.splice(1),
     rows => { rows[2].steps = rows[1].steps; },
     rows => rows[1].steps.splice(2, 1),
     rows => { rows[2].steps[1].slot = 1; },
     rows => { rows[0].steps[0].closed = 0; },
-    rows => { rows[1].steps[1].stages.pop(); },
+    rows => { rows[1].steps.at(-1).label = '$pear'; },
   ]) {
     const capture = wireCapture();
     change(capture.observations);

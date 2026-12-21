@@ -175,7 +175,11 @@ publications before input. Before reducing the replay words to a set,
 the launcher verifies the build, mode and all three schedules. It requires
 the three fragment checkpoints before each feed, the two demands after
 the root feed and the final end in the intended order. This catches a
-schedule or fragment lost consistently in every build. The renderer and stage assertions run in the
+schedule or fragment lost consistently in every build. The launcher
+checks the original label before symbolic renaming. It also checks
+the three pinned stages at each checkpoint, allowing the retained child
+to initialize early under profiling. A development debug attachment can
+already leave the pre-root child pending at its first fragment. The renderer and stage assertions run in the
 harness. The replay observation consists of the root result kind, label,
 branch results and closed flag.
 

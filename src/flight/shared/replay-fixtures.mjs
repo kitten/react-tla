@@ -17,10 +17,27 @@ export function checkWireCapture(capture, target, mode, order) {
     }
     expected.push(['end', 0]);
     assert.deepEqual(steps.map(s => [s.kind, s.slot]), expected, name);
+    const delivered = new Set();
     for (const step of steps) {
+      if (step.kind === 'feed') delivered.add(step.slot);
+      // The TLA+ projection renames the Unicode label to "$pear".
+      assert.equal(step.label, delivered.has(0) ? capture.authored[0] : '', name);
       assert.equal(typeof step.closed, 'boolean', name);
       assert.equal(step.branches.length, 2, name);
-      if (target === 'pin') assert.equal(step.stages.length, 3, name);
+      if (target === 'pin') {
+        assert.equal(step.stages.length, 3, name);
+        for (const slot of [0, 1, 2]) {
+          const observed = step.stages[slot];
+          if (delivered.has(0)) assert.equal(observed, delivered.has(slot) ? 'fulfilled' : 'pending', name);
+          // Profiling can initialize a retained child before its first root read.
+          else if (delivered.has(slot)) {
+            assert(observed === 'resolved_model' || (mode === 'development' && observed === 'fulfilled'), name);
+          } else if (mode === 'development' && step.kind === 'fragment' && step.slot === slot && slot !== 0) {
+            // The preceding debug attachment can already reserve the data chunk.
+            assert(observed === 'absent' || observed === 'pending', name);
+          } else assert.equal(observed, slot === 0 ? 'pending' : 'absent', name);
+        }
+      }
     }
   }
 }
