@@ -64,6 +64,8 @@ Registration ==
 
 \* @ref LLP 0328#b2 @invariant INV-DEVTOOLSMEMBERSHIP
 Membership ==
+  /\ DOMAIN state.roots = 1..MaxRenderers
+  /\ \A id \in 1..MaxRenderers : state.roots[id] \subseteq Roots
   /\ (left > 0 =>
        \A id \in 1..state.count, root \in Roots, mounted \in BOOLEAN :
          ENABLED (Next /\ prior' = state /\ input' = Event("commit", id, root, mounted) /\ left' = left - 1))

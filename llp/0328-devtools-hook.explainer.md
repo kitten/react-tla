@@ -31,6 +31,9 @@ TLA tree/addons/devtools/DevToolsHook.tla#Registration
 
 ### B2: Index the roots in the commit notification
 
+The root index contains exactly the configured renderer slots, and each
+slot contains only configured root tokens. In particular, registration
+cannot insert an unconfigured token that the membership loop would miss.
 For the notified renderer and root token, a commit sets membership to
 the supplied mount bit. It preserves every other indexed pair. All
 other inputs preserve membership. The rule applies to both attached

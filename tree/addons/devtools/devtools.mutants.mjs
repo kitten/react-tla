@@ -1,5 +1,7 @@
 const file = 'DevToolsHook.tla';
 export default [
+  { name: 'devtools-inject-adds-unconfigured-root', file, property: 'Membership', config: 'DevToolsHook.alt.cfg',
+    find: '!.count = e.id,', replace: '!.count = e.id, !.roots[e.id] = {""},' },
   { name: 'devtools-initially-unsupported', file, property: 'Registration',
     find: 'unsupported |-> FALSE', replace: 'unsupported |-> TRUE' },
   { name: 'devtools-rewrite-previous-roots', file, property: 'Registration',
