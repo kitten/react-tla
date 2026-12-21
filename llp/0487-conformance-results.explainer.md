@@ -553,6 +553,16 @@ states. A first failing invariant instead ends at a fresh state.
 That state fails before enqueueing. The pending queue must therefore
 exclude all trace states for an invariant and at least the preceding
 states for an action.
+
+A state or action constraint can exclude the last successor from
+the graph even though the engine checks it for a violation. For
+example, incrementing from zero through five with a bound of four can
+fail at five with six generations and only five distinct graph states.
+The exception requires a constraint in the configuration recorded by
+the checker and a spare generation beyond earlier duplicates and
+filtered states. Only the final target may then lie outside the graph.
+A copied transcript alone supplies no evidence for this exception.
+
 Numbered states and loop markers must fall between the diagnostic
 banner and the end of that trace. Reject incomplete markers such as a
 bare `State` or `Back to state` even after a valid trace. A temporal counterexample closes
