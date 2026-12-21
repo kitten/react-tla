@@ -138,6 +138,12 @@ order at the forced publication. Positions 8 and 12 check the bailout
 state, host and callback followed by the forced host and event kinds.
 `CallerProgress` checks that each prescribed next action is enabled.
 
+The caller checks the operation and phase at every position, including
+the forced update's snapshot of the vetoed state and unchanged host.
+A context update can render the same values and callback kinds, but it
+does not exercise a force request. The final update callback must receive
+the recorded snapshot and the new host value.
+
 TLA tree/l1/class-lifecycle/ClassLifecycleCaller.tla#CallerProgress
 TLA tree/l1/class-lifecycle/ClassLifecycleCaller.tla#CallerObserves
 
@@ -217,8 +223,8 @@ package, finite verification. FINITE CLASS PREPARATION, LIFECYCLE AND FOLLOW-UP.
 The main lifecycle profile admits three attempts and the alternate
 two. The configs fix the command alphabet and cover one class
 lifetime, including mount, update and removal. Everystate exhausted
-276 primary, 66 alternate and 13 zero-budget caller states. Nine
-isolated mutants were rejected. Six lifecycle words replay on each
+276 primary, 66 alternate and 13 zero-budget caller states. The named
+mutants were rejected. Six lifecycle words replay on each
 of the eight build, mode and host variants. The snapshot control
 changes the observed snapshot and fails replay.
 

@@ -1,6 +1,10 @@
 const file = 'ClassLifecycle.tla';
 const caller = 'ClassLifecycleCaller.tla';
 export default [
+  {name: 'class-lifecycle-caller-replaces-force', file: 'ClassLifecycleCaller.tla', property: 'CallerObserves',
+    find: "Offer(ExamplesFor(\"force\"))", replace: "Offer(ExamplesFor(\"context\"))"},
+  {name: 'class-lifecycle-caller-can-skip-a-turn', file: 'ClassLifecycleCaller.tla', property: 'CallerProgress',
+    find: "position' = position + 1", replace: "position' \\in {position+1, position+2}"},
   ...['Discard', 'Follow'].map(action => ({
     name: `ClassLifecycle stalls ${action}`,
     file: 'ClassLifecycle.tla', property: action === 'Follow' ? 'FollowUp' : 'PublicationEnabled',
