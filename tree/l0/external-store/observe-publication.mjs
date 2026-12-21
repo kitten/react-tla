@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import {checkTraceCursor} from '../../../kit/replay-validation.mjs';
 import {readFileSync} from 'node:fs';
-import {modelTraceAccepted, tlaTraceValue} from '../../../kit/host-replay.mjs';
+import {tlaTraceValue} from '../../../kit/host-replay.mjs';
 import {check} from '../../../src/models/engine/model-check.mjs';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
 import {assertPinnedReactHead} from '../../../src/models/replay/check-observations.mjs';
@@ -160,7 +161,9 @@ NeverAccepted == cursor < ${word.length}
     config: 'INIT Init\nNEXT Next\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
     loadModule: name => modules[name],
   });
-  return modelTraceAccepted(result);
+  if (result.status === 'success') return false;
+  checkTraceCursor(result, { rows: word.length, start: 0 });
+  return true;
 }
 
 const reports = {};

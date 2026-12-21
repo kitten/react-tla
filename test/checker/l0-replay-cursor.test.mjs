@@ -1,0 +1,34 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { withScratch } from '../../kit/host-replay.mjs';
+
+// Run an altered copy against the original driver's TLA inputs and React host.
+function runAltered(file, before, after, entry = '') {
+  const url = new URL('../../tree/l0/' + file + '.mjs', import.meta.url);
+  const source = readFileSync(url, 'utf8');
+  expect(source.split(before)).toHaveLength(2);
+  const altered = source.replace(before, after)
+    .replaceAll('import.meta.url', JSON.stringify(url.href))
+    .replace(/from '(\.\.?\/[^']+)'/g, (_, path) => "from '" + new URL(path, url).href + "'");
+  return withScratch('early-replay-', scratch => {
+    const script = join(scratch, 'probe.mjs');
+    writeFileSync(script, altered + '\n' + entry);
+    return spawnSync(process.execPath, [script, 'release', 'production'], {
+      encoding: 'utf8', env: { ...process.env, NODE_ENV: 'production' },
+    });
+  });
+}
+
+const host = "{source:'release', mode:'production', hostMode:'mutation'}";
+test.each([
+  ['class-queue/conformance', 'NeverAccepted == pos <', 'NeverAccepted == pos + 1 <', 'await observeQueue(' + host + ');'],
+  ['compiler-cache/conformance', 'NeverAccepted == pos <', 'NeverAccepted == pos + 1 <', 'await observeCompilerCache(' + host + ');'],
+  ['external-store/observe-publication', 'NeverAccepted == cursor <', 'NeverAccepted == cursor + 1 <'],
+  ['suspense/observe-attempts', '~(cursor = 13', 'cursor # 12 /\\ ~(cursor = 13'],
+])('%s rejects a premature acceptance witness', (file, before, after, entry) => {
+  const run = runAltered(file, before, after, entry);
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Incomplete acceptance trace:');
+}, 20000);

@@ -134,7 +134,9 @@ StoreTransitionTicket checks protection, fresh reads and ticket ownership.
 The primary profiles use two blockers, the alternates one. The runtime
 word records mount, suspension, first wake, final wake after a silent
 write, a later notification and removal. It preserves quiet turns,
-repeated fallback commits and the final removal. There are two readers,
+repeated fallback commits and the final removal. The store ticket
+replay must advance from zero through all thirteen actions including
+refresh. Its last state also checks the removal. There are two readers,
 one boundary and one root. Writes during an arbitrary host callback,
 nested pending transitions and service fairness remain separate questions.
 

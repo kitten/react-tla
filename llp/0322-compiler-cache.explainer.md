@@ -118,7 +118,8 @@ a suspended attempt and its sync replacement, and checks published
 host results 30, 30 and 40. The replay rejects a replacement that reads
 the suspended attempt's speculative first row. That fixed replay has
 three attempts and drives the actions directly with zero explorer
-budget.
+budget. The acceptance trace must advance from position zero through
+all twelve actions, including the final commit.
 
 <!-- Ruling records -->
 

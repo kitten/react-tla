@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import { readFileSync } from 'node:fs';
 import { setImmediate } from 'node:timers/promises';
 import { makeSuspenseTransitionsFixture } from '../../l1/suspense-transitions/drive.mjs';
@@ -286,8 +287,11 @@ NeverAccepted ==
        THEN <<Initial, Final, NoPrimary("empty")>>
        ELSE <<Initial, Turns[2], Turns[3], Final, NoPrimary("empty")>>))
 ====`;
-  return modelTraceAccepted(await check({source:trace,loadModule,
-    config:'INIT TraceInit\nNEXT TraceStep\nCONSTANT MaxBlockers = 2\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE'}));
+  const result = await check({source:trace,loadModule,
+    config:'INIT TraceInit\nNEXT TraceStep\nCONSTANT MaxBlockers = 2\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE'});
+  if (result.status === 'success') return false;
+  checkTraceCursor(result, { rows: 13, start: 0 });
+  return true;
 }
 
 // @ref LLP 0448#b3

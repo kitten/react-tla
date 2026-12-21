@@ -98,7 +98,9 @@ The last schedule keeps the previous text before delivery and requests
 a fresh read after delivery. In these isolated schedules the request
 or retry is witnessed by the following reader render. The fixture checks
 each getter call, subscription edge and publication before replaying
-these events in order. No scheduling deadline is inferred.
+these events in order. A successful replay must visit each cursor
+position from zero through the last offer, including detach. No
+scheduling deadline is inferred.
 
 ## Rulings
 

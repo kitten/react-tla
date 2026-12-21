@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {checkTraceCursor} from '../../../kit/replay-validation.mjs';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
@@ -32,9 +33,9 @@ NeverAccepted == pos < ${actions.length}
     config: 'SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 Inputs = {} SlotCount = 0 Policies = {}\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
     loadModule: name => name === 'CompilerCache' ? tla : undefined,
   });
-  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') return true;
-  assert.equal(result.status, 'success', result.failure?.message);
-  return false;
+  if (result.status === 'success') return false;
+  checkTraceCursor(result, { rows: actions.length, start: 0, cursor: 'pos' });
+  return true;
 }
 
 export async function observeCompilerCache(variant) {

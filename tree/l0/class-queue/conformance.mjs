@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import { readFileSync } from 'node:fs';
 import { classHost } from '../../../harness/adapter/class-host.mjs';
 import { check } from '../../../src/models/engine/model-check.mjs';
@@ -55,9 +56,9 @@ ReplaySpec == ReplayInit /\\ [][ReplayNext]_<<${composed ? 'classVars' : 'vars'}
 NeverAccepted == pos < ${actions.length}
 ====`;
   const result = await check({source, config, loadModule: name => modules[name]});
-  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') return true;
-  assert.equal(result.status, 'success', result.failure?.message);
-  return false;
+  if (result.status === 'success') return false;
+  checkTraceCursor(result, { rows: actions.length, start: 0, cursor: 'pos' });
+  return true;
 }
 
 function fixture(variant) {

@@ -183,8 +183,9 @@ and `persistence`. The six shared words check rebase, interruption,
 object replacement, functional replacement, same-scan submission
 and a null updater result. The runner checks exact published state and
 callback sequences, and rejects a duplicated callback history.
-It accepts a word when the deliberately false end condition is
-reached. Its steps call imported actions directly with zero explorer
+Both the queue replay and its composition require a witness starting
+at position zero and advancing once for every scripted action. The
+composition counts sealing and mutation as separate actions. Its steps call imported actions directly with zero explorer
 budget and fixture arguments, including arguments outside the configs.
 The checked-in current-pin reports ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/reports/grey-box-bd1b10d8245d-development.json`)
 and release reports ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `conformance/reports/black-box-19.3.1-development.json`)
