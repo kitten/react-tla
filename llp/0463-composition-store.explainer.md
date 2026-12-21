@@ -164,6 +164,8 @@ current source also takes the blocking path if either sample is stale.
 The blocking path reads both getters at the gate with no write
 interleaved. The fast path uses the saved samples. Mutation consumes
 that ticket with the source fenced from the gate through publication.
+A source change is a separate bounded increment in the read, review
+or seal phase. The service turn itself cannot change the source.
 These scheduling premises concern who can write and when. The
 publication comparison checks the resulting two actual values against
 the independent source at Mutation.
@@ -469,7 +471,7 @@ publication. R-397 continues to rule on acceptance by literal R.
 
 The focused test ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/composition-store.test.mjs`) checks both
 configurations of each model, including the existing hydration witness.
-It checks 35 negative controls. Suppressing submission service or the
+It checks 36 negative controls. Suppressing submission service or the
 mount publication fails at the initial state. The two wrong-width root
 offers and both stale pairs still satisfy O. For the replay pair the test
 isolates the direct O rule and separately confirms that the stronger

@@ -4,6 +4,9 @@ const fault = (model, name, property, find, replace, alternate = false) => ({
 });
 
 export default [
+  fault('StoreCut', 'cut-rewind-source-during-review', 'SampledAndReviewed',
+    'UNCHANGED <<version, samples, requests, commit>>',
+    "version' = 0 /\\ UNCHANGED <<samples, requests, commit>>"),
   fault('StoreCut', 'cut-rewrite-earlier-read', 'SampledAndReviewed',
     'Work!Save(Getter(Len(samples) + 1), TRUE)',
     "samples' = Append([i \\in DOMAIN samples |-> [samples[i] EXCEPT !.value = Token]], " +
@@ -74,7 +77,8 @@ export default [
   fault('StoreCut', 'trust-review-at-seal', 'PublicationFresh',
     'review.retry \\/ (\\E i \\in DOMAIN samples : samples[i].value # Token)', 'review.retry'),
   fault('StoreCut', 'write-after-seal', 'PublicationFresh',
-    'step \\in {"read", "review", "seal"}', 'step \\in {"read", "review", "seal", "mutation"}', true),
+    'Write ==\n  /\\ step \\in {"read", "review", "seal"}',
+    'Write ==\n  /\\ step \\in {"read", "review", "seal", "mutation"}', true),
   fault('StoreCut', 'offer-singleton-to-root', 'RootSteps',
     'W!Begin(Batch(values))', 'W!Begin(Batch(<<values[1]>>))'),
   fault('StoreCut', 'offer-three-to-root', 'RootSteps',

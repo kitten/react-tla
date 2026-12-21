@@ -109,6 +109,10 @@ CutTurn ==
 \* @ref LLP 0463#b3
 SampledAndReviewed == [][
   /\ (Write \/ Paint \/ CutTurn)
+  /\ (version' # version =>
+       /\ step \in {"read", "review", "seal"} /\ version < LastVersion
+       /\ version' = version + 1
+       /\ UNCHANGED <<step, samples, review, requests, commit>>)
   /\ IF step = "read" /\ Len(samples') = Len(samples) + 1
      THEN LET row == samples'[Len(samples')] IN
           /\ samples' = Append(samples, row)
