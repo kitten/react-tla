@@ -15,6 +15,11 @@ deliveries and logical listener paths. Applies the installations of
 <a id="b1"></a>
 ### B1: Run listeners in logical phase order
 
+Every configured topology must start independently with no stop,
+native stop and synthetic stop. Test the complete empty initial record
+against `Init` for each pair. Removing native stop used to leave 95
+distinct states that still satisfied the remaining obligations.
+
 A wrapper takes the logical path associated with its matched container.
 Capture runs from the outermost handler to the target, and bubble
 runs from the target outward. A non-delegated scroll bubble delivery
@@ -182,7 +187,7 @@ most four native wrappers and at most two handlers per wrapper.
 The alternate uses the ordinary and portal routes. The caller
 runs the portal route with an empty explorer alphabet. It checks progress,
 the enabled wrapper or handler action, phase order, root isolation, event
-lifetime and the final listener sequence. The checks rejected eleven
+lifetime and the final listener sequence. The checks rejected twelve
 primary, one alternate and three caller mutants.
 
 Fifteen per-build dispatch traces in pinned and release development

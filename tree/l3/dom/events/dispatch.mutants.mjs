@@ -1,6 +1,8 @@
 const file = 'DOMDispatch.tla';
 const contract = 'DOMDispatchContract.tla';
 export default [
+  {name: 'dom-dispatch-no-native-stop', file, property: 'PhaseOrder',
+    find: 'stop \\in {"none", "native", "synthetic"}', replace: 'stop \\in {"none", "synthetic"}'},
   {name: 'dom-dispatch-caller-can-stall', file: 'DOMDispatchCaller.tla', property: 'CallerProgress',
     find: "CallerNext == Next", replace: "CallerNext == Next \\/ UNCHANGED vars"},
   {name: 'dom-dispatch-caller-plain-route', file: 'DOMDispatchCaller.tla', property: 'CallerProgress',

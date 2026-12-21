@@ -99,6 +99,10 @@ DispatchStep ==
 
 \* @ref LLP 0308#b1
 PhaseOrder ==
+  /\ \A t \in Cases, s \in {"none","native","synthetic"} :
+       ENABLED (topology' = t /\ stop' = s /\ index' = 0 /\ queue' = <<>>
+                /\ log' = <<>> /\ live' = FALSE /\ currentTarget' = "" /\ retained' = <<>>
+                /\ nativeStop' = 0 /\ syntheticStop' = FALSE /\ Init')
   /\ (ENABLED Next) = (live \/ (nativeStop = 0 /\ index < Len(Wrappers)))
   /\ ~ENABLED (Next /\ ~DispatchStep)
   /\ \A i \in 1..Len(Wrappers):
