@@ -533,7 +533,14 @@ and reports the initial queue, with every distinct state still waiting.
 The failing initial state can follow earlier initial states that passed.
 In temporal counterexamples the bridge uses a standalone `Stuttering`
 or `Back to state N` marker. Check that N refers to a frame in the
-reported trace. Neither marker adds a state.
+reported trace. Neither marker adds a state. Lasso frames can revisit the same state.
+A lower bound on distinct states comes from the different valuations of
+bindings printed as scalars or tuples of scalars throughout the trace.
+Ignore binding order and whitespace outside strings. Exclude columns
+that can have different renderings, such as a range and its enumerated
+set. Temporal valuations must fit the explored graph outside the queue.
+The last target of an action can already be queued, so its distinct
+valuations must fit the entire graph.
 A later safety failure reports numbered states, then the generated,
 distinct and queued counts. Its search may stop with work queued.
 A failed action can close an edge to a visited state. For example,
