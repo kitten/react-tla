@@ -112,7 +112,9 @@ RefreshHandoff ==
     /\ installed # version /\ K!Allows(mount)
     /\ refresh.kind = "refresh" /\ refresh.before = installed /\ refresh.current = version
     /\ N!GoodRefresh(refresh) /\ refresh.requested
-    /\ mount.replayWindow.value = version
+    /\ mount.value = installed
+    /\ mount.replayWindow = K!Window("store", "seen", version)
+    /\ (step = "update-read" => mount.trace = trace)
 
 \* @ref LLP 0463#b2 @invariant INV-LISTENER
 ListenerOwnership ==
@@ -134,6 +136,7 @@ ReplayObservations == [][
   /\ IF step = "gap" THEN version' \in Written /\ version' # version
                      ELSE UNCHANGED version
   /\ (step # "mount-publish" => UNCHANGED installed)
+  /\ (step # "refresh" => UNCHANGED <<mount, refresh>>)
   /\ (step \in {"mount-read", "update-read"} /\ step' # step =>
       /\ DOMAIN samples' = 1..2
       /\ \A i \in 1..2 : N!Reads(version, samples'[i]))

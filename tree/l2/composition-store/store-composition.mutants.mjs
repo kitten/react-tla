@@ -4,6 +4,8 @@ const fault = (model, name, property, find, replace, alternate = false) => ({
 });
 
 export default [
+  fault('StoreReplay', 'replay-retag-store-as-effect', 'RefreshHandoff',
+    'K!Window("store", IF requested', 'K!Window("effect", IF requested'),
   fault('StoreReplay', 'replay-overwrite-at-second-setup', 'ReplayObservations',
     'UNCHANGED <<readers, atWrite, refresh, mount>>\n\nRefresh ==',
     'version\' = "rewritten" /\\ UNCHANGED <<samples, batch, installed, atWrite, refresh, mount>>\n\nRefresh =='),
