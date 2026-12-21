@@ -44,21 +44,30 @@ function observedClasses(trace) {
     return classes.sort();
   };
   const requests = new Map();
-  for (const { event, queued } of trace) {
-    if (event !== 'react:queue-render') continue;
-    for (const [id, lane] of JSON.parse(queued)) {
+  const queues = new Map();
+  for (const row of trace) {
+    if (row.event !== 'react:queue-render') continue;
+    const entries = JSON.parse(row.queued);
+    if (!Array.isArray(entries)) throw new Error('Invalid queue entries');
+    queues.set(row, entries);
+    for (const entry of entries) {
+      if (!Array.isArray(entry) || entry.length !== 4) throw new Error('Invalid queue entry');
+      const [id, lane, eager, state] = entry;
+      if (typeof eager !== 'boolean' || (eager ? typeof state !== 'string' : state !== null)) {
+        throw new Error('Invalid queue eager state');
+      }
       if (lane === 0) continue;
       const cls = laneClass(lane);
       if (requests.has(id) && requests.get(id) !== cls) throw new Error('Queue request changed lanes');
       requests.set(id, cls);
     }
   }
-  return { laneClass, includedClasses, requests };
+  return { laneClass, includedClasses, requests, queues };
 }
 
 function project(trace, greyBox, development) {
   const steps = [];
-  const { laneClass, includedClasses, requests } = observedClasses(trace);
+  const { laneClass, includedClasses, requests, queues } = observedClasses(trace);
   const observations = { renders: 0, commits: 0, roots: 0, profilerCommits: 0 };
   let mounted = false, initialPublication = false, initialRun = false;
   let renderLanes, commitLanes, rootState, publication, hookClasses, hookRootLanes;
@@ -77,7 +86,10 @@ function project(trace, greyBox, development) {
     callLabels.push(label);
     return id;
   };
-  const valueOf = (value) => Array.from(value, Number);
+  const valueOf = (value) => {
+    if (typeof value !== 'string' || /[^0-9]/.test(value)) throw new Error('Invalid queue value');
+    return Array.from(value, Number);
+  };
   for (const [index, { event, ...data }] of trace.entries()) {
     if (!greyBox && event.startsWith('react:')) throw new Error('Unexpected release instrumentation');
     if (commitLanes !== undefined && (event === 'react:commit' || event === 'react:render-start' ||
@@ -153,7 +165,7 @@ function project(trace, greyBox, development) {
         checkRenderMask(renderLanes);
         if ((data.classes & renderLanes) !== renderLanes) throw new Error('Hook omitted a root render lane');
         hookRootLanes = renderLanes;
-        const queued = JSON.parse(data.queued).map(([id, lane, eager, state]) =>
+        const queued = queues.get(trace[index]).map(([id, lane, eager, state]) =>
           [seenCall(id), laneClass(lane), eager, eager ? valueOf(state) : []]);
         if (queued.length) observedCalculations++;
         steps.push({ op: 'render', classes: hookClasses, value: valueOf(data.base), queued });

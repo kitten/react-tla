@@ -147,6 +147,9 @@ TLA tree/l0/update-queue/UpdateQueueRefinement.tla#RefinesPublicContract
 The kit owns the input sequence and checks the host publications
 and drain observations. Main also constrains the model with the observed
 queue contents, eager values, base state, and render and commit priorities.
+Each captured queue entry contains the call ID, lane, eager flag and
+state. The state is a string of fixture digits when eager and null
+otherwise. Check these fields before converting labels or caching results.
 A commit without a host publication must preserve the host value. It can
 still consume requests when the component rendered. A yield marker records
 the end of a scheduler window, which can follow a silent commit.

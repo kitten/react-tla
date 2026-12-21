@@ -242,6 +242,27 @@ test('queue hook reads belong to one root entry before commit', async () => {
   }
 });
 
+test('queue state projection checks every tuple before normalization', async () => {
+  const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
+  const check = makeTraceChecker();
+  for (const [sequence, field, value, reason] of [
+    [['deferred-identity', 'urgent'], 3, 7, /eager state/],
+    [['deferred-identity', 'urgent'], 3, [], /eager state/],
+    [['deferred-identity', 'urgent'], 3, ' ', /queue value/],
+    [['urgent', 'urgent'], 3, '9', /eager state/],
+    [['urgent', 'urgent'], 4, true, /queue entry/],
+  ]) {
+    const [{ events }] = await Array.fromAsync(replay(variant, [{ sequence, position: 0 }], 1));
+    expect((await check(events, variant)).accepted).toBe(true);
+    const row = events.find(e => e.event === 'react:queue-render');
+    const entries = JSON.parse(row.queued);
+    entries[sequence[0] === 'urgent' ? 1 : 0][field] = value;
+    row.queued = JSON.stringify(entries);
+    expect(() => checkQueue(events, variant)).toThrow(reason);
+    expect(await check(events, variant)).toMatchObject({ accepted: false, finding: expect.stringMatching(reason) });
+  }
+});
+
 test('a grey-box queue cannot relabel a request or erase the root selection', async () => {
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
   const [{ events }] = await Array.fromAsync(replay(variant, [{
