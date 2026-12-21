@@ -2,7 +2,15 @@ import { execFileSync } from 'node:child_process';
 import { fixtures } from '../../tree/l0/root-schedule/drive.mjs';
 import { release, resolveReleaseRequire } from '../../harness/adapter/load-react.mjs';
 
-const gestureFixtures = new Set(fixtures.filter(({ gesture }) => gesture).map(({ id }) => id));
+export function requiresGesture(fixture) {
+  const usesGesture = fixture.steps.some(step => step.op === 'update' && step.lane === 'gesture');
+  if (Boolean(fixture.gesture) !== usesGesture || (usesGesture && fixture.gestureHost === false)) {
+    throw new Error('Invalid gesture prerequisite for ' + fixture.id);
+  }
+  return usesGesture;
+}
+
+const gestureFixtures = new Set(fixtures.filter(requiresGesture).map(({ id }) => id));
 
 export const gestureEntry = 'react.unstable_startGestureTransition';
 export const gestureSkipReason = `Release ${release.react} has no gesture entry`;
@@ -26,12 +34,18 @@ export function hasGestureEntry({ mode }) {
   return observed.get(mode);
 }
 
-export function permitsSkip(check, hasEntry = hasGestureEntry) {
-  const { id, source, mode, hostMode, capability, reason } = check;
+export function missingGesture(check, hasEntry = hasGestureEntry) {
+  const { id, source, mode, hostMode } = check;
   const [leaf, fixture] = id.split('/');
   return leaf === 'root-schedule' && gestureFixtures.has(fixture) &&
     id === `${leaf}/${fixture}/${source}/${mode}/${hostMode}` &&
     source === 'release' && ['development', 'production'].includes(mode) &&
-    ['mutation', 'persistence'].includes(hostMode) &&
-    capability === gestureEntry && reason === gestureSkipReason && !hasEntry(check);
+    ['mutation', 'persistence'].includes(hostMode) && hasEntry(check) === false;
+}
+
+const skipFields = new Set(['id', 'sourceTag', 'level', 'source', 'mode', 'hostMode', 'status', 'capability', 'reason']);
+
+export function permitsSkip(check, hasEntry) {
+  return check.capability === gestureEntry && check.reason === gestureSkipReason &&
+    Object.keys(check).every(key => skipFields.has(key)) && missingGesture(check, hasEntry);
 }

@@ -1,4 +1,4 @@
-import { permitsSkip } from '../replay/capabilities.mjs';
+import { missingGesture, permitsSkip } from '../replay/capabilities.mjs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { loadLLPs } from '../../src/reference/verification/llps.mjs';
@@ -191,7 +191,10 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       if (!permitsSkip(check, hasEntry)) unexpected.push(id);
       continue;
     }
-    if (status !== 'FAIL') continue;
+    if (status !== 'FAIL') {
+      if (missingGesture(check, hasEntry)) unexpected.push(id);
+      continue;
+    }
     if (id.startsWith('update-queue/generated/')) {
       const variant = variantKey(check);
       const unmatched = (counterexamples ?? []).filter((witness) => {

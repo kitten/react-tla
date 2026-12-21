@@ -33,3 +33,15 @@ test('gesture availability uses the adapter’s React in each mode and rejects b
     }
   });
 });
+
+test('gesture declarations agree with the update steps, including ordinary gesture-host work', async () => {
+  const { requiresGesture } = await import('./capabilities.mjs');
+  const ordinary = { id: 'ordinary', gestureHost: true, steps: [{ op: 'update', lane: 'sync' }] };
+  const gesture = { id: 'gesture', gesture: true, steps: [{ op: 'update', lane: 'gesture' }] };
+  expect(requiresGesture(ordinary)).toBe(false);
+  expect(requiresGesture(gesture)).toBe(true);
+  for (const fixture of [
+    { ...ordinary, gesture: true }, { ...gesture, gesture: false }, { ...gesture, gestureHost: false },
+    { ...gesture, steps: [{ op: 'flush', lane: 'gesture' }] },
+  ]) expect(() => requiresGesture(fixture)).toThrow(/Invalid gesture prerequisite/);
+});

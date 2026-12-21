@@ -41,8 +41,12 @@ gesture entry in the selected mode. Probe the same React module that the
 adapter resolves, including its harness dependency when present. The
 package and runtime versions must match the declared release. A broken
 load, malformed export or failed probe is a check error. An available
-gesture entry requires a replay. The skip row includes the capability
-and reason. A skip cannot consume an allow-list entry. A full run reports malformed
+gesture entry requires a replay. Each declared gesture fixture must
+contain a gesture update. Merely using the gesture host does not qualify.
+Without that entry, a gesture observation cannot pass, including when
+grading saved results. A skip retains only the check identity, status,
+capability and reason. It cannot carry a finding or observed values,
+or consume an allow-list entry. A full run reports malformed
 fixture exception IDs even if no check used them.
 
 A fixture exception ID names the leaf, fixture, build source, build mode,

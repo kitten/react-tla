@@ -402,3 +402,24 @@ test('a late staging error leaves all committed report bytes intact', async () =
     expect(JSON.parse(read()[0])).toEqual(reports[0]);
   });
 });
+
+test('a release gesture without its entry cannot become a saved pass or conceal an observation', async () => {
+  const file = new URL('../../conformance/reports/black-box-19.3.1-development.json', import.meta.url);
+  const { build, grading, checks } = JSON.parse(readFileSync(file));
+  const skipped = checks.find(row => row.status === 'SKIP');
+  const { source, mode, hostMode, capability, reason, ...identity } = skipped;
+  const pass = { ...identity, source, mode, hostMode, status: 'PASS' };
+  const assess = async (row, available) => {
+    const options = { reports: [{ build, grading, checks: [row] }], variants: [{ source, mode, hostMode }],
+      complete: false, hasEntry: () => available };
+    const result = await evaluateGate([row], options, [{ build, grading, checks: [skipped] }]);
+    return result.unexpected;
+  };
+  expect(await assess(skipped, false)).toEqual([]);
+  expect(await assess(skipped, undefined)).toEqual([skipped.id]);
+  expect(await assess(pass, true)).toEqual([]);
+  for (const row of [pass, { ...pass, capability, reason }, { ...skipped, walks: [] },
+    { ...skipped, finding: 'adapter failed' }, { ...skipped, ruling: 'R-002' }]) {
+    expect(await assess(row, false)).toEqual([skipped.id]);
+  }
+});
