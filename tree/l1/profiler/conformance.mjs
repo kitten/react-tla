@@ -49,18 +49,21 @@ export async function observeProfiler(variant) {
     useEffect(() => {seen.push(['effect']);}, [value]);
     return h('item', {value});
   }
-  const callback = (kind, value) => (id, phase, ...timing) => {
+  const callback = (kind, value, start) => (id, phase, ...timing) => {
     assert.equal(id, 'profile');
     assert.equal(host.container.children[0].type, 'item');
     assert.equal(host.container.children[0].props.value, value);
-    assert.ok(timing.every(time => Number.isFinite(time) && time >= 0));
-    if (kind === 'render') assert.ok(timing[2] <= timing[3]);
+    // Only Subject advances the mock clock. Layout and passive work take no ticks.
+    const commit = start + 1;
+    assert.deepEqual(timing, kind === 'render' ? [1, 1, start, commit] : [0, commit],
+      `Unexpected ${kind} timing for Profiler revision ${value}`);
     seen.push([kind, phase, timing[0]]);
   };
   const observations = [];
   for (const value of [1, 2]) {
-    const props = {id: 'profile', onRender: callback('render', value), onCommit: callback('commit', value),
-      onPostCommit: callback('post', value)};
+    const start = scheduler.unstable_now();
+    const props = {id: 'profile', onRender: callback('render', value, start), onCommit: callback('commit', value, start),
+      onPostCommit: callback('post', value, start)};
     reconciler.updateContainer(h(Profiler, props, h(Subject, {value})), root, null, null);
     flush();
     const frame = seen.splice(0);

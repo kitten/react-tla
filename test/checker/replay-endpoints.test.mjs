@@ -41,6 +41,18 @@ test('Effect Event rejects duplicate update insertions', () => {
 });
 
 test.each([
+  ['render', 'timing[1] = 0'],
+  ['commit', 'timing.length = 0'],
+  ['post', 'timing[1] = 999'],
+])('Profiler rejects incorrect %s timing even with intact callback order', (kind, change) => {
+  const call = "assert.equal(id, 'profile');";
+  const run = alterReplay('l1/profiler/conformance', call, `${call} if (kind === '${kind}') ${change};`,
+    'await observeProfiler(' + variant + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Unexpected ' + kind + ' timing for Profiler revision 1');
+});
+
+test.each([
   ['copied local host', 'input === result || result.type !== "local" ? result : {...result}', 'local'],
   ['stale Fragment', 'input.type === null ? input : result', 'Fragment'],
 ])('reflection rejects a %s handle at revision two', (_, change, kind) => {

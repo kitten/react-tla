@@ -116,8 +116,10 @@ timing and caller failures. With the
 `development` and `production` (matching `NODE_ENV`), and
 `mutation` and `persistence`. The mock clock advances by one during
 render. The development fixture checks the published host value at
-each callback, finite nonnegative timings, start at or before commit
-for `onRender`, positive render duration, phases and order. Production
+each callback, phases, order and the full timing argument lists.
+The render starts at the sampled mock clock and has actual and base
+duration 1. Layout and passive work take zero ticks. All three callbacks
+must report the same commit time, one tick after the start. Production
 checks the passive-effect log without profiling notifications. The
 replay rejects a control with an extra post-commit notification.
 
