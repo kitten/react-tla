@@ -136,6 +136,12 @@ through its fair group and the actual driver. Every unfinished state
 must also have a changing step. Fairness alone can exclude a stalled
 suffix when the fair group remains enabled outside the driver.
 
+The state before the turn determines eligibility. In particular a live
+reply may also arrive before a first publication that could have shown
+fallback. A stale reply may arrive while a later ticket exists. When
+passive work is owed, the driver must retain both passive and paint
+choices.
+
 TLA tree/l2/composition-cohort/CompositionCohort.tla#CompositionCohortEnabled
 
 TLA tree/l2/composition-cohort/CompositionCohort.tla#Serviced

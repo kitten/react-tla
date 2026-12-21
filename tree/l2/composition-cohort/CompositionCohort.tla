@@ -290,17 +290,30 @@ Serviced == <>Drained
 \* @ref LLP 0475#b5
 CompositionCohortEnabled ==
   /\ Drained \/ ENABLED (Next /\ vars' # vars)
-  /\ ENABLED Issue => ENABLED (Issue /\ Arrivals /\ Next)
-  /\ ENABLED PermitYield => ENABLED (PermitYield /\ Host /\ Next)
-  /\ ENABLED Start => ENABLED (Start /\ Host /\ Next)
-  /\ ENABLED Restart => ENABLED (Restart /\ Host /\ Next)
-  /\ ENABLED Walk => ENABLED (Walk /\ Host /\ Next)
-  /\ ENABLED Pause => ENABLED (Pause /\ Host /\ Next)
-  /\ ENABLED Resume => ENABLED (Resume /\ Host /\ Next)
-  /\ ENABLED Seal => ENABLED (Seal /\ Host /\ Next)
-  /\ ENABLED Publish => ENABLED (Publish /\ Host /\ Next)
-  /\ ENABLED CommitTail => ENABLED (CommitTail /\ Host /\ Next)
-  /\ ENABLED CurrentReply => ENABLED (CurrentReply /\ Replies /\ Next)
-  /\ ENABLED StaleReply => ENABLED (StaleReply /\ Replies /\ Next)
+  /\ (Len(queue) = 0
+      \/ (Len(queue) \in 1..(Urgent - 2) /\ Rest /\ 1 \in completed)
+      \/ (FirstDeferred /\ phase = ArrivalPhase)) => ENABLED (Issue /\ Arrivals /\ Next)
+  /\ ~yieldFlag /\ phase # "paused" /\ 1 \in completed =>
+       ENABLED (PermitYield /\ Host /\ Next)
+  /\ Rest /\ slot = NoSlot /\ (Len(queue) = 1 \/ (yieldFlag /\ Len(queue) >= Urgent - 1)) =>
+       \A lane \in LanePick : ENABLED (Start /\ Host /\ Next /\ renderClass' = lane)
+  /\ Preempt =>
+       \A lane \in LanePick : ENABLED (Restart /\ Host /\ Next /\ renderClass' = lane)
+  /\ phase = "open" /\ begun < span /\ (slot.paused \/ ~FirstDeferred \/ begun = 0) =>
+       ENABLED (Walk /\ Host /\ Next)
+  /\ phase = "open" /\ begun = 1 /\ FirstDeferred /\ ~slot.paused =>
+       ENABLED (Pause /\ Host /\ Next)
+  /\ phase = "paused" /\ arrival = "sealed" /\ ~Preempt =>
+       ENABLED (Resume /\ Host /\ Next)
+  /\ phase = "open" /\ begun = span /\ (slot.reply # NoReply \/ ~NeedsReply) =>
+       ENABLED (Seal /\ Host /\ Next)
+  /\ ~FirstDeferred /\ slot.seal # NoSeal => ENABLED (Publish /\ Host /\ Next)
+  /\ rootPhase = "layout" => ENABLED (CommitTail /\ Host /\ Next /\ rootPhase' # "layout")
+  /\ rootPhase = "passive" => ENABLED (CommitTail /\ Host /\ Next /\ rootPhase' = "settled")
+  /\ painted < visible.id /\ rootPhase # "layout" =>
+       ENABLED (CommitTail /\ Host /\ Next /\ painted' = visible.id)
+  /\ slot # NoSlot /\ slot.reply = NoReply /\ slot.seal = NoSeal /\
+       (arrival # "paused" \/ ~FirstDeferred) => ENABLED (CurrentReply /\ Replies /\ Next)
+  /\ ~staleDelivered /\ dropped # NoReply => ENABLED (StaleReply /\ Replies /\ Next)
 
 ====

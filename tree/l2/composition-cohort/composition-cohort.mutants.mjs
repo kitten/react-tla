@@ -6,6 +6,27 @@ const change = (name, property, find, replace, alternate = false) => ({
 
 export default [
   {
+    name: "CompositionCohort delays live replies until mandatory",
+    file: "CompositionCohort.tla",
+    property: "CompositionCohortEnabled",
+    find: "CurrentReply ==",
+    replace: "CurrentReply ==\n  /\\ NeedsReply",
+  },
+  {
+    name: "CompositionCohort forbids paint before passive work",
+    file: "CompositionCohort.tla",
+    property: "CompositionCohortEnabled",
+    find: "\\/ R!Paint",
+    replace: "\\/ (rootPhase = \"settled\" /\\ R!Paint)",
+  },
+  {
+    name: "CompositionCohort holds stale replies until the live ticket is gone",
+    file: "CompositionCohort.tla",
+    property: "CompositionCohortEnabled",
+    find: "StaleReply ==",
+    replace: "StaleReply ==\n  /\\ slot = NoSlot",
+  },
+  {
     name: "CompositionCohort omits arrivals",
     file: "CompositionCohort.tla",
     property: "CompositionCohortEnabled",
