@@ -72,8 +72,26 @@ ReadTerminal ==
 Next == Fragment \/ ReceiveTerminal \/ End \/ Call \/ ReadBytes \/ ReadTerminal
 Spec == Init /\ [][Next]_vars
 
+\* A descriptor retains its full capacity and minimum until the call
+\* settles. This oracle does not use Available, FillReady or Min.
+Idle == <<0, 0>>
+CanFill == request # Idle /\ Len(queued) >= request[2]
+CanFinish == request # Idle /\ terminal # "none" /\ queued = <<>>
+Descriptors == {<<c, m>> : c \in Capacities, m \in Capacities \cup {1}}
+ValidCalls == {r \in Descriptors : r[2] = 1 \/ r[2] = r[1]}
+
+ReadChoices ==
+  /\ request \in ValidCalls \cup {Idle}
+  /\ (result # "none" => request = Idle /\ result = terminal)
+  /\ \A r \in ValidCalls:
+       (ENABLED (Next /\ request' = r /\ request' # request)) =
+         (request = Idle /\ result = "none")
+  /\ (ENABLED (Next /\ seen' # seen)) = CanFill
+  /\ (ENABLED (Next /\ result' # result)) = CanFinish
+
 \* @ref LLP 0094#b5 @invariant INV-BYTEPREFIX
 BytePrefix ==
+  /\ ReadChoices
   /\ seen = SubSeq(Payload, 1, Len(seen))
   /\ Len(seen) <= offset
   /\ (IF terminal = "error" THEN queued = <<>>
@@ -83,7 +101,13 @@ BytePrefix ==
 
 \* @ref LLP 0094#b6
 QueueFill ==
-  [][seen' # seen => request[2] > 0 /\ Available >= request[2] /\
-                     Len(seen') - Len(seen) = Available]_vars
+  [][ /\ (seen' # seen =>
+             /\ CanFill /\ request' = Idle
+             /\ Len(seen') - Len(seen) =
+                  (IF request[1] <= Len(queued) THEN request[1] ELSE Len(queued)))
+      /\ (result' # result => CanFinish /\ result' = terminal)
+      /\ (request # Idle /\ request' # request =>
+            request' = Idle /\ (seen' # seen \/ result' # result))
+    ]_vars
 
 ====

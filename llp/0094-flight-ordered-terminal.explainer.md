@@ -458,10 +458,15 @@ and a byte-valued object-stream control. The release reports
 are public contract checks, not evidence that it dispatches partial
 rows. The standalone model driver rejects dropping a partial fragment
 and artificially limiting a BYOB fill to the head enqueue.
-The model checker runs main and alt and the mutant in
-`tree/l4/flight-wire/byte-stream.mutants.mjs`. In alt it fills only
+The model checker runs main and alt and the controls in
+`tree/l4/flight-wire/byte-stream.mutants.mjs`. In alt one control fills only
 the requested minimum when more bytes are available and violates
-`QueueFill`. The head-enqueue control needs two source changes, so it
+`QueueFill`. The fill check derives the bound from the pending view
+and the queue, independently of the decoder's available-byte calculation.
+Returning the entire queue past capacity formerly passed with the same
+212 and 436 distinct states. The controls also remove exact-minimum
+service, omit full-view calls or drop terminal results.
+The head-enqueue control needs two source changes, so it
 runs only in the standalone driver.
 
 Remaining obligations include lifting the tail proviso or specifying its
