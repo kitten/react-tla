@@ -44,7 +44,8 @@ steps are these:
 with `RefHasDefs = TRUE`. A record writer with `RefHasDefs = FALSE`
 has no references outside `CR`.
 
-`Dispatch` appends the next pushed row `pw[Len(drows) + 1]` to `drows`
+The producer action has a separate name from the inherited client
+operator `Dispatch(r)`. `DispatchPushedRow` appends the next pushed row `pw[Len(drows) + 1]` to `drows`
 and runs `DispatchStep` of `FlightSurplusClient`. It is enabled only
 when `Idle` holds (P4 of LLP 0155 B1). The client steps `ClientNext` do
 not change `drows` or the producer. Producer steps do not change the
@@ -162,7 +163,7 @@ The writer reference constants of each family:
 
 Each pair meets `WriterConsts`: `U` is not in `RetIdSet`, and
 `RetIdSet` is nonempty because `RetP ≥ 1`. Each composition makes a
-Read wait for `Idle` (`Lift` or `CLift`), as `Dispatch` does.
+Read wait for `Idle` (`Lift` or `CLift`), as `DispatchPushedRow` does.
 
 The map needs two facts that are not checked for every size:
 

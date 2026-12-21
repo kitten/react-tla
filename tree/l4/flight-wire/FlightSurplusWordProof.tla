@@ -88,13 +88,13 @@ PClose ==
 Producer == PFree \/ PItem \/ PWriter \/ PClose
 
 \* The client dispatches the next pushed row, in push order, only when Idle.
-Dispatch ==
+DispatchPushedRow ==
   /\ Idle /\ Len(drows) < Len(pw)
   /\ drows' = Append(drows, pw[Len(drows) + 1])
   /\ DispatchStep
   /\ UNCHANGED pvars
 PCInit == PInit /\ CInit
-PCNext == (Producer /\ UNCHANGED cvars) \/ Dispatch \/ (ClientNext /\ UNCHANGED <<drows, pvars>>)
+PCNext == (Producer /\ UNCHANGED cvars) \/ DispatchPushedRow \/ (ClientNext /\ UNCHANGED <<drows, pvars>>)
 PCSpec == PCInit /\ [][PCNext]_allvars
 
 THEOREM PInitR == ASSUME ClientConsts, PCInit PROVE PInv /\ CInit
@@ -276,16 +276,16 @@ THEOREM CloseR == ASSUME ClientConsts, WriterConsts, PInv, PClose, UNCHANGED cva
 <1> QED BY <1>1, CloseStep DEF PClose, PInv
 
 \* A dispatch is Input of FlightSurplusClientProof.
-THEOREM DispatchR == ASSUME ClientConsts, PInv, Dispatch PROVE PInv' /\ Input
-<1>0 InvOf(pw, pit, pwd, pdone, drows) /\ Len(drows) < Len(pw) BY DEF PInv, Dispatch
+THEOREM DispatchR == ASSUME ClientConsts, PInv, DispatchPushedRow PROVE PInv' /\ Input
+<1>0 InvOf(pw, pit, pwd, pdone, drows) /\ Len(drows) < Len(pw) BY DEF PInv, DispatchPushedRow
 <1>1 /\ pw[Len(drows) + 1] \in RowT /\ WordNextOn(drows, pw[Len(drows) + 1])
      /\ InvOf(pw, pit, pwd, pdone, Append(drows, pw[Len(drows) + 1]))
   BY <1>0, DispatchNext
 <1>2 WordNext(pw[Len(drows) + 1])
   <2>1 SRows = ItemsOf(drows) BY SRowsDef
   <2> QED BY <1>1, <2>1 DEF WordNext, WordNextOn
-<1>3 Input BY <1>1, <1>2 DEF Dispatch, Input
-<1>4 PInv' BY <1>1 DEF Dispatch, PInv, pvars
+<1>3 Input BY <1>1, <1>2 DEF DispatchPushedRow, Input
+<1>4 PInv' BY <1>1 DEF DispatchPushedRow, PInv, pvars
 <1> QED BY <1>3, <1>4
 
 THEOREM ClientStepR == ASSUME PInv, UNCHANGED <<drows, pvars>> PROVE PInv'
@@ -297,7 +297,7 @@ THEOREM PStepR == ASSUME ClientConsts, WriterConsts, PInv, [PCNext]_allvars
 <1>2 CASE PItem /\ UNCHANGED cvars BY <1>2, ItemR
 <1>3 CASE PWriter /\ UNCHANGED cvars BY <1>3, WriterR
 <1>4 CASE PClose /\ UNCHANGED cvars BY <1>4, CloseR
-<1>5 CASE Dispatch BY <1>5, DispatchR DEF CNext
+<1>5 CASE DispatchPushedRow BY <1>5, DispatchR DEF CNext
 <1>6 CASE ClientNext /\ UNCHANGED <<drows, pvars>> BY <1>6, ClientStepR DEF CNext
 <1>7 CASE UNCHANGED allvars
   <2>1 UNCHANGED <<drows, pvars>> /\ UNCHANGED cvars BY <1>7 DEF allvars, cvars
