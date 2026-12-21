@@ -237,6 +237,7 @@ export function runWorker(script, label, workerData) {
     worker.once('error', reject);
     worker.once('exit', code => {
       if (code !== 0) reject(new Error(`${label} exited with status ${code}`));
+      else reject(new Error(`${label} exited without a result`));
     });
   });
 }

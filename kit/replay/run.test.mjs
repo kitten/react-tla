@@ -113,6 +113,7 @@ test('a dispatch worker keeps its first outcome and labels an exit without a res
     process.exit(7);
   `)).resolves.toEqual([42, []]);
   await expect(dispatch('throw new Error("worker failed")')).rejects.toThrow('worker failed');
+  await expect(dispatch('process.exit(0)')).rejects.toThrow('Pair worker exited without a result');
   await expect(dispatch('process.exit(7)')).rejects.toThrow('Pair worker exited with status 7');
 });
 
