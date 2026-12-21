@@ -2,6 +2,14 @@ const change = (name, property, find, replace) =>
   ({ file: 'CompositionResource.tla', name, property, find, replace });
 
 const mutants = [
+  change('resource can enter urgent retry without reviewing a stale pair', 'StoreUrgency',
+    String.raw`\/ Write \/ Notify \/ Host`,
+    String.raw`\/ Write \/ Notify \/ Host
+  \/ (job.phase = "active" /\ ~retried /\ retried' = TRUE /\
+      UNCHANGED <<job, oldWake, visible, fault, storeVars, notified, published>>)`),
+  change('resource retry can keep a stale sample', 'StoreUrgency',
+    String.raw`Store!Clear /\ retried' = TRUE`,
+    String.raw`(Store!Clear \/ (samples' = <<samples[1]>> /\ UNCHANGED <<version, listening>>)) /\ retried' = TRUE`),
   change('resource write rewrites earlier samples', 'StoreUrgency',
     'Store!Write("v1")',
     String.raw`version' = "v1" /\ UNCHANGED listening

@@ -202,7 +202,9 @@ FaultSeparate ==
 
 \* @ref LLP 0464#b4
 StoreUrgency ==
-  [][ /\ (notified' # notified => listening /\ N!Request("v0", version, notified'))
+  [][ /\ (notified' # notified =>
+           /\ ~notified /\ notified' /\ listening /\ N!Request("v0", version, notified')
+           /\ UNCHANGED <<job, oldWake, visible, fault, storeVars, retried, published>>)
       /\ (job.phase = "active" /\ ~SameTicket => samples' = <<>>)
       /\ (version' # version =>
            /\ version = "v0" /\ version' = "v1"
@@ -214,8 +216,10 @@ StoreUrgency ==
               IN /\ samples' = Append(samples, read)
                  /\ read.registered /\ N!Reads(version, read.value)
            /\ UNCHANGED <<job, oldWake, visible, fault, version, listening, notified, retried, published>>)
-      /\ (SameTicket /\ Len(samples') < Len(samples) =>
-           retried' /\ N!Review(Store!ReviewSet, TRUE))
+      /\ (retried' # retried \/ (SameTicket /\ Len(samples') < Len(samples)) =>
+           /\ ~retried /\ retried' /\ Ready /\ Paired /\ N!Review(Store!ReviewSet, TRUE)
+           /\ samples' = <<>>
+           /\ UNCHANGED <<job, oldWake, visible, fault, version, listening, notified, published>>)
       /\ (WaitStep =>
            /\ job'.waitedAs = (IF notified \/ retried THEN "urgent" ELSE job.origin)
            /\ (notified \/ retried => visible'.view = "fallback"))

@@ -84,6 +84,9 @@ original urgent or transition classification. A write before delivery may
 leave the old content protected. If the store subsequently interrupts a
 blocked turn, that turn shows fallback. A stale review clears both slots and
 the blocking retry reads both again before a successful publication.
+Only review of a stale pair on a fulfilled ticket can enter retry.
+This turn must clear both slots and preserve the notification flag.
+Notification itself neither discards the samples nor starts retry.
 
 TLA tree/l2/composition-resource/CompositionResource.tla#StoreUrgency
 
