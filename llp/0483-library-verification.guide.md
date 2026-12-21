@@ -320,6 +320,8 @@ the verdicts. The caller selects the properties and preserves the inputs.
 Both passing runs must finish with reachable states and an empty queue.
 The middle run must finish with a trace and only the named violation
 (12 for an invariant, 13 for an action or temporal property).
+A trace needs consecutive state numbers and a state binding for each
+concrete state. A final temporal stutter contributes no additional state.
 An execution error, unnamed violation or failing complement gives no
 isolation credit. The workspace suite still grades its existing mutants
 one result at a time.

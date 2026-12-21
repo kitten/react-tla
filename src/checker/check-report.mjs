@@ -276,15 +276,8 @@ function isolatedVerdict(runs, property, section) {
   }
   if (!clean(pristine)) return { pass: false, expected: 'pristine model to pass' };
 
-  const errors = finished(target) ? target.output.match(/^[ \t]*Error:.*$/gm) ?? [] : [];
-  const violation = errors[0]?.match(/^Error: (Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated\.$/);
-  const invariant = violation?.[1] === 'Invariant';
-  const trace = violation?.[1] === 'Temporal property'
-    ? 'Error: The following behavior constitutes a counter-example:'
-    : 'Error: The behavior up to this point is:';
-  if (!violation || violation[2] !== property || section !== (invariant ? 'INVARIANT' : 'PROPERTY') ||
-      target.status !== (invariant ? 12 : 13) || errors.length !== 2 || errors[1] !== trace ||
-      !/^State 1:/m.test(target.output) || completed.test(target.output)) {
+  const violation = finished(target) && parseViolation(target);
+  if (!violation || violation.property !== property || violation.section !== section) {
     return { pass: false, expected: 'a named violation of ' + property + ' alone with a trace' };
   }
   if (!clean(complement)) return { pass: false, expected: 'all remaining properties to pass on the mutant' };
@@ -303,13 +296,24 @@ function finalCountsDrained(output) {
 const consumerPristineClean = run => finishedRun(run) && modelVerdict(run).pass &&
   completed.test(run.output) && finalCountsDrained(run.output) && !/^\s*Error:/m.test(run.output);
 
-function traceStateCount(output, banner) {
-  const start = output.indexOf(banner);
-  if (start < 0) return 0;
-  const tail = output.slice(start + banner.length);
-  const numbers = [...tail.matchAll(/^State (\d+):(?!\s*Stuttering\b)/gm)].map(match => Number(match[1]));
-  if (!numbers.length || numbers.some((value, index) => value !== index + 1)) return 0;
-  return numbers.length;
+const stateBinding = /^(?:\/\\ )?\w+ = \S/;
+
+function traceStateCount(output, banner, temporal) {
+  const lines = output.slice(output.indexOf(banner) + banner.length).split(/\r?\n/);
+  let count = 0;
+  let stuttering = false;
+  for (const [index, line] of lines.entries()) {
+    if (!line.startsWith('State ')) continue;
+    const state = /^State ([1-9]\d*): (.+)$/.exec(line);
+    if (!state || Number(state[1]) !== count + 1 || stuttering) return 0;
+    if (temporal && state[2] === 'Stuttering') {
+      stuttering = true;
+      continue;
+    }
+    if (!stateBinding.test(lines[index + 1] ?? '')) return 0;
+    count++;
+  }
+  return count;
 }
 
 function parseViolation(run) {
@@ -318,9 +322,11 @@ function parseViolation(run) {
   const errors = run.output.match(/^[ \t]*Error:.*$/gm) ?? [];
   if (errors.length === 1 && run.status === 12) {
     const initial = errors[0].match(/^Error: Invariant (\w+(?:!\w+)*) is violated by the initial state:$/);
-    if (initial) return { kind: 'Invariant', property: initial[1], section: 'INVARIANT', status: 12, states: 1 };
+    if (initial && stateBinding.test(run.output.slice(run.output.indexOf(errors[0]) + errors[0].length).split(/\r?\n/)[1] ?? ''))
+      return { kind: 'Invariant', property: initial[1], section: 'INVARIANT', status: 12, states: 1 };
   }
-  if (!(stateCounts(run.output).distinct > 0)) return null;
+  const { generated, distinct } = stateCounts(run.output);
+  if (!Number.isSafeInteger(generated) || !Number.isSafeInteger(distinct) || distinct < 1 || generated < distinct) return null;
   const match = errors[0]?.match(/^Error: (Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated\.$/);
   if (!match) return null;
   const [, kind, property] = match;
@@ -329,7 +335,7 @@ function parseViolation(run) {
     ? 'Error: The following behavior constitutes a counter-example:'
     : 'Error: The behavior up to this point is:';
   if (run.status !== (invariant ? 12 : 13) || errors.length !== 2 || errors[1] !== banner) return null;
-  const states = traceStateCount(run.output, banner);
+  const states = traceStateCount(run.output, banner, kind === 'Temporal property');
   if (states < 1) return null;
   return { kind, property, section: invariant ? 'INVARIANT' : 'PROPERTY', status: run.status, states };
 }

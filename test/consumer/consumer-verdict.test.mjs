@@ -933,10 +933,15 @@ NeverDrained == value # <<1, 2>>
     }
   });
 
-  test('isolatedVerdict keeps db9dd5cd behaviour on synthetic trace shapes', () => {
+  test('isolated and consumer verdicts require ordered state bindings after the violation banner', () => {
     const good = makePristine(4);
     const baseTail = '3 states generated, 3 distinct states found, 1 states left on queue.\nFinished in 00s';
+    const valid = makeViolation('NotifyOK');
     const shapes = [
+      {...valid, output: valid.output.replace('x = 1', '')},
+      {...valid, output: valid.output.replace('x = 0', 'x = ')},
+      {...valid, output: valid.output.replace('3 states generated', '1 states generated')},
+      {status: 12, output: 'Error: Invariant NotifyOK is violated by the initial state:\nFinished in 00s'},
       {
         status: 12,
         output: [
@@ -968,7 +973,7 @@ NeverDrained == value # <<1, 2>>
     ];
     const validWitness = makeViolation('Witness', { states: 2 });
     for (const target of shapes) {
-      expect(mutantVerdict([good, target, { ...good }], 'NotifyOK', 'INVARIANT').pass).toBe(true);
+      expect(mutantVerdict([good, target, { ...good }], 'NotifyOK', 'INVARIANT').pass).toBe(false);
       const verdict = gradeSynthetic({
         pristine: good,
         properties: ['NotifyOK'],

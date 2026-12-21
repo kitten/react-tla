@@ -98,7 +98,7 @@ describe('caller-owned mutants', () => {
     output: [
       'Error: Invariant NotifyOK is violated.',
       'Error: The behavior up to this point is:',
-      'State 1: <Initial predicate>',
+      'State 1: <Initial predicate>', 'x = 0',
       '3 states generated, 3 distinct states found, 1 states left on queue.',
       'Finished in 00s',
     ].join('\n'),
@@ -800,7 +800,7 @@ test('action diagnostics match the entire qualified name', () => {
   const target = { status: 13, output: [
     'Error: Action property Panel!Events!RequestAdmission is violated.',
     'Error: The behavior up to this point is:',
-    'State 1: <Initial predicate>', 'State 2: <Advance>',
+    'State 1: <Initial predicate>', 'x = 0', 'State 2: <Advance>', 'x = 1',
     '2 states generated, 2 distinct states found, 0 states left on queue.', 'Finished in 00s',
   ].join('\n') };
   for (const runs of [target, [good, target, { ...good }]]) {
