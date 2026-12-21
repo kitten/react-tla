@@ -10,6 +10,27 @@ const progress = (name, find, replace) =>
 
 export default [
   {
+    name: "scheduler close leaves arrivals open",
+    property: "SchedulerProgressEnabled",
+    find: "open' = FALSE",
+    replace: "open' = open",
+    file: "SchedulerProgress.tla",
+  },
+  {
+    name: "scheduler arrival leaves sync clear",
+    property: "SchedulerProgressEnabled",
+    find: "sync' = TRUE",
+    replace: "sync' = sync",
+    file: "SchedulerProgress.tla",
+  },
+  {
+    name: "scheduler settlement leaves work blocked",
+    property: "SchedulerProgressEnabled",
+    find: "settled' = TRUE",
+    replace: "settled' = settled",
+    file: "SchedulerProgress.tla",
+  },
+  {
     name: "SchedulerProgress drops clock turns",
     file: "SchedulerProgress.tla",
     property: "SchedulerProgressEnabled",

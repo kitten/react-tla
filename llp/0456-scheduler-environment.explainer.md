@@ -134,7 +134,11 @@ The bounded driver must offer arrival and closure while eligible,
 settlement, delivery, clock ticks up to the horizon, each scheduler
 start permitted by the ordered queue, and host service. Fairness of a
 named turn alone could exclude every execution waiting for a missing
-driver branch. Removing the clock used to leave 48 passing states.
+driver branch. Each witness must reach its intended outcome. In
+particular arrivals set sync, closure disables arrivals and settlement
+unblocks delivery. Leaving settlement unchanged once admitted a
+24-state prefix while the eventual settlement premise excluded every
+execution. Removing the clock used to leave 48 passing states.
 
 TLA tree/l0/scheduler/SchedulerProgress.tla#SchedulerProgressEnabled
 
