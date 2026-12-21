@@ -186,6 +186,10 @@ witnesses exist. The check follows equality through nested record and
 tuple fields, caller assignments, literal projections and local `LET`
 aliases. A literal index may come from a local name, an operator parameter
 or a caller assignment in the same premise group (initialization or one step).
+The check compares state invariants with both the input and the output
+of a step. Within a binding it keeps these states distinct. For example,
+`UNCHANGED A_selected` and `A_selected' = A_selected` both assume a
+binding written as `A_selected = A_selected'`.
 Comparing two records that contain the pending sets still
 assumes that their corresponding fields agree. In the other direction,
 assuming equality for every field of two explicit records or tuples of
@@ -199,8 +203,9 @@ For explicit sets, order and repeated members do not matter. An equality
 with a singleton fixes each enumerated member to its sole value. Two
 larger equal sets imply no correspondence by position.
 Equal inputs assume equal results of the same operator, including
-membership tests. Equality also suffices for a subset claim. Neither a
-matching membership result nor a subset premise forces equal inputs.
+membership tests. A membership or subset filter assumes the matching
+predicate. Equality also suffices for a subset claim. Neither a matching
+membership result nor a subset premise forces equal inputs.
 
 This is a conservative syntactic check. It can flag equalities in
 alternatives or at different times. It cannot decide arbitrary TLA+

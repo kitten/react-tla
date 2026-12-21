@@ -8,7 +8,7 @@ function parse(text) {
 
 // A conservative overlap check, not a decision procedure for implication.
 // The same projection of equal records must agree, including through aliases.
-function overlap(premises, assertion) {
+function overlap(premises, assertion, variables, section) {
   const symbols = new Map();
   let serial = 0;
   const fresh = () => ({ id: serial++, fields: new Map() });
@@ -35,7 +35,7 @@ function overlap(premises, assertion) {
     b.parent = a;
     if (a.classKey === undefined) a.classKey = b.classKey;
     else if (b.classKey !== undefined && a.classKey !== b.classKey) a.classKey = null;
-    // Ignoring primes can make an update such as history' = <<history>>
+    // A self-referential premise such as history = <<history>> can be
     // cyclic. Merge existing edges only, never allocate new projections here.
     for (const [key, child] of b.fields) {
       const fields = root(a).fields;
@@ -108,28 +108,66 @@ function overlap(premises, assertion) {
   const matches = [];
   const equalities = [];
   const subsets = [];
-  function visit(node, env = new Map()) {
+  const predicates = new Set(['\\subseteq', '\\in', '\\notin', '#', '<', '>', '<=', '>=']);
+  function visit(node, env = new Map(), next = false, asserted = false) {
     if (!node || typeof node !== 'object') return fresh();
-    if (node.kind === 'Prime') return visit(node.expression, env);
+    const child = x => visit(x, env, next);
+    if (node.kind === 'Prime') return visit(node.expression, env, true, asserted);
+    if (node.kind === 'Unchanged') {
+      const args = [child(node.expression), visit(node.expression, env, true)];
+      equalities.push(args);
+      return application('Apply', '=', args);
+    }
+    if (node.kind === 'If')
+      return application(
+        node.kind,
+        null,
+        [node.condition, node.consequent, node.alternative].map(child),
+      );
+    if (node.kind === 'And' || node.kind === 'Or')
+      return application(
+        node.kind,
+        null,
+        node.operands.map(x => visit(x, env, next, asserted && node.kind === 'And')),
+      );
+    if (node.kind === 'Always') return visit(node.expression, env, next, asserted);
     if (node.kind === 'Let') {
       const scope = new Map(env);
       for (const def of node.definitions) scope.set(def.name, { def, scope: new Map(scope) });
-      return visit(node.body, scope);
+      return visit(node.body, scope, next, asserted);
     }
     if (node.kind === 'Identifier' || node.kind === 'Apply') {
       const name = node.name ?? node.operator;
       if (env.has(name)) {
         const { value, def, scope } = env.get(name);
-        if (value) return value;
+        if (value) return value(next, asserted);
         const local = new Map(scope);
-        def.params.forEach(({ name }, i) => local.set(name, { value: visit(node.args?.[i], env) }));
-        return visit(def.body, local);
+        // A local operator may prime its argument. Expand at the use
+        // site, sharing repeated references within each context.
+        def.params.forEach(({ name }, i) => {
+          const values = new Map();
+          local.set(name, {
+            value(time, positive) {
+              const key = `${time}/${positive}`;
+              if (!values.has(key)) values.set(key, visit(node.args?.[i], env, time, positive));
+              return values.get(key);
+            },
+          });
+        });
+        return visit(def.body, local, next, asserted);
       }
-      if (node.kind === 'Identifier') return term(node.kind, name);
-      const args = node.args.map(x => visit(x, env));
+      if (node.kind === 'Identifier')
+        return term(node.kind, next && variables.has(name) ? name + "'" : name);
+      const args = node.args.map((x, i) =>
+        visit(x, env, next, asserted && node.operator === '=>' && i === 1),
+      );
       if (node.operator === '=') equalities.push(args);
       if (node.operator === '\\subseteq') subsets.push(args);
-      return application(node.kind, name, args);
+      const result = application(node.kind, name, args);
+      // A predicate used as a filter is true. Comparing two predicate
+      // results does not assert either of them or equate their arguments.
+      if (asserted && predicates.has(name)) equalities.push([result, term('Identifier', 'TRUE')]);
+      return result;
     }
     if (node.kind === 'Number' || node.kind === 'String') {
       const literal = term(node.kind, node.value);
@@ -139,15 +177,17 @@ function overlap(premises, assertion) {
     }
     if (node.kind === 'SetEnumeration') {
       const value = fresh();
-      sets.push({ value, elements: node.elements.map(item => visit(item, env)) });
+      sets.push({ value, elements: node.elements.map(child) });
       return value;
     }
-    if (node.kind === 'FieldAccess') return project(visit(node.record, env), node.field);
-    if (node.kind === 'FunctionApplication' && node.args.length === 1) {
-      const object = visit(node.function, env);
+    if (node.kind === 'FieldAccess') return project(child(node.record), node.field);
+    if (node.kind === 'FunctionApplication') {
+      if (node.args.length !== 1)
+        return application(node.kind, null, [node.function, ...node.args].map(child));
+      const object = child(node.function);
       // Resolve LET names and parameters first. An unknown index must not
       // collapse two unrelated projections onto the same field.
-      const index = visit(node.args[0], env);
+      const index = child(node.args[0]);
       if (index.key !== undefined) return project(object, index.key);
       const value = application(node.kind, null, [object, index]);
       projections.push({ value, object, index });
@@ -155,9 +195,9 @@ function overlap(premises, assertion) {
     }
     const value = fresh();
     if (node.kind === 'Record') {
-      for (const field of node.fields) value.fields.set(field.name, visit(field.value, env));
+      for (const field of node.fields) value.fields.set(field.name, child(field.value));
     } else if (node.kind === 'Tuple') {
-      node.elements.forEach((element, i) => value.fields.set(i + 1, visit(element, env)));
+      node.elements.forEach((element, i) => value.fields.set(i + 1, child(element)));
     } else if (
       node.kind === 'FunctionConstruction' &&
       node.bounds.length === 1 &&
@@ -167,19 +207,19 @@ function overlap(premises, assertion) {
       // Evaluate the syntax at each explicit key. Empty domains impose
       // no equality on their bodies, and a bound key can index a tuple.
       const { pattern, set } = node.bounds[0];
-      const keys = set.elements.map(element => visit(element, env));
+      const keys = set.elements.map(child);
       if (keys.some(k => k.key === undefined)) {
-        visit(node.body, env);
+        child(node.body);
         return value;
       }
       for (const key of keys) {
         if (value.fields.has(key.key)) continue;
-        const local = new Map(env).set(pattern.name, { value: key });
-        value.fields.set(key.key, visit(node.body, local));
+        const local = new Map(env).set(pattern.name, { value: () => key });
+        value.fields.set(key.key, visit(node.body, local, next));
       }
     } else {
       for (const child of Object.values(node))
-        if (child && typeof child === 'object') visit(child, env);
+        if (child && typeof child === 'object') visit(child, env, next);
       return value;
     }
     // Tuples and records are functions with numeric and string keys.
@@ -189,13 +229,16 @@ function overlap(premises, assertion) {
     constructors.push({ value, kind: 'Function', parts });
     return value;
   }
-  visit(assertion);
+  // A state formula applies on both sides of a step. A binding instead
+  // relates two distinct states, even when it compares the same variable.
+  visit(assertion, new Map(), false, true);
+  if (section !== 'BINDING') visit(assertion, new Map(), true, true);
   closeEqualities();
   // Equality suffices for a subset claim, but a subset premise must
   // never merge its operands.
   const claims = [...equalities.splice(0), ...subsets];
   for (const { node, path } of premises) {
-    visit(node);
+    visit(node, new Map(), false, true);
     const before = claims.map(([a, b]) => root(a) === root(b));
     for (const [a, b] of equalities.splice(0)) unify(a, b);
     closeEqualities();
@@ -204,7 +247,7 @@ function overlap(premises, assertion) {
   return matches;
 }
 
-export function coupling(request, joint) {
+export function coupling(request, joint, variables) {
   const premises = {};
   const groups = [];
   function group(name, values) {
@@ -235,7 +278,7 @@ export function coupling(request, joint) {
   }
   const claims = assertions.map(([section, name, formula]) => {
     const node = parse(formula);
-    const assumedBy = groups.flatMap(terms => overlap(terms, node));
+    const assumedBy = groups.flatMap(terms => overlap(terms, node, variables, section));
     for (const { path } of groups.flat())
       if (premises[path].trim() === formula.trim() && !assumedBy.includes(path))
         assumedBy.push(path);

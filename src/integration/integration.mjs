@@ -229,7 +229,7 @@ export function buildIntegration(request) {
     pairs: structuredClone(pairs),
     required,
     runs,
-    ...coupling(request, joint),
+    ...coupling(request, joint, new Set(variables)),
   };
   const product = { ...input, evidence: evidence(input, request, probes, runs) };
   // Keep the original declarations and check directives for setup validation.

@@ -573,3 +573,72 @@ test('equality on an empty function domain does not assume equal bodies', async 
     claims: [{ assumedBy: [] }],
   });
 });
+
+test.each([
+  "A_selected' = A_selected",
+  'UNCHANGED A_selected',
+  "LET Stable(v) == v' = v IN Stable(A_selected)",
+  "LET Value == [s |-> A_selected] IN Value' = Value",
+])('a binding that preserves state can be assumed by %s', async where => {
+  const x = paired();
+  delete x.invariants;
+  x.state = { stage: '0' };
+  x.steps.Offer = {
+    when: 'stage = 0',
+    advance: { A: 'A!Request(A_Sync)', B: true },
+    set: { stage: '1' },
+  };
+  x.steps.Pair = {
+    when: 'stage = 1',
+    advance: { A: true, B: true },
+    set: { stage: '2' },
+    where,
+    bindings: { Stable: "A_selected = A_selected'" },
+  };
+  x.terminal = 'stage = 2';
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    missing: [],
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  delete x.steps.Pair.where;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Binding_Pair_Stable' },
+    claims: [{ assumedBy: [] }],
+  });
+});
+
+test.each([
+  ["A_pending' \\subseteq B_pending'", 'A_pending \\subseteq B_pending'],
+  ["LET Has(x) == A_Sync \\in x IN Has(A_pending')", 'done => A_Sync \\in A_pending'],
+  ["A_Sync \\notin A_pending'", 'A_Sync \\notin A_pending'],
+  ["A_pending' = B_pending'", '(IF done THEN A_pending ELSE {}) = (IF done THEN B_pending ELSE {})'],
+])('a step filter assumes the corresponding state predicate %s', async (where, claim) => {
+  const x = paired();
+  x.steps.Pair.where = where;
+  x.invariants.Agree = claim;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    missing: [],
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  delete x.steps.Pair.where;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Agree' },
+  });
+});
+
+test('an output filter does not assume the same relation on the input', async () => {
+  const x = paired();
+  delete x.invariants;
+  x.steps.Pair.where = "A_pending' = B_pending'";
+  x.steps.Pair.bindings = { Input: 'A_pending = B_pending' };
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: true,
+    claims: [{ assumedBy: [] }],
+  });
+});
