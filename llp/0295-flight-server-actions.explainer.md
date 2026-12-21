@@ -24,6 +24,10 @@ TLA tree/l4/flight-server-actions/FlightServerActions.tla#ReplyCorrelated
 A caller selects a handler from its allowed set. Handling a request
 records the selected handler and argument once in that invocation's
 effect log. A delivered invocation has exactly one such effect.
+Every empty slot must accept each permitted request without changing any
+other slot. Check the permissions independently of the issuance guard,
+and check invocation and same-slot delivery through the actual driver
+before relying on B4 fairness.
 TLA tree/l4/flight-server-actions/FlightServerActions.tla#AuthorizedEffect
 
 ### B3: Keep concurrent results coherent
@@ -92,10 +96,12 @@ failure, cancellation and retry are outside this slice.
 
 ## Verification and completion
 
-The recorded model and its named controls used Everystate 0.4.7. Crossed reply, duplicate effect, wrong result, unfair
+The original five controls used Everystate 0.4.7. Crossed reply, duplicate effect, wrong result, unfair
 delivery and forgotten settlement each target their corresponding check.
 
     react-tla check --only FlightServerActions
 
-Everystate exhausted 1,183 distinct states. All five controls triggered
+Everystate 0.4.13 exhausted 1,183 distinct states. Additional controls remove
+the second argument, admit flip for B, suppress invocation or delivery,
+and reverse the handler results. All ten controls triggered
 their designated checks. LLP references and property pairing passed.

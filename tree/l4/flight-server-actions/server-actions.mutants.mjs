@@ -1,4 +1,4 @@
-export default [
+const faults = [
   ['crossed reply', 'ReplyCorrelated'],
   ['duplicate effect', 'AuthorizedEffect'],
   ['forget reply', 'StableSettlement'],
@@ -11,3 +11,16 @@ export default [
   replace: property === 'IssuedCallDelivered' ? 'FALSE' : 'TRUE',
   property,
 }));
+
+export default [
+  ...faults,
+  ...[
+    ['exclude-second-argument', 'arg \\in Arguments:', 'arg \\in {0}:'],
+    ['let-b-flip', 'ELSE {"echo"}', 'ELSE Handlers'],
+    ['skip-invocation', 'Calls: Invoke(call)', 'Calls: FALSE'],
+    ['skip-delivery', 'Calls: Deliver(call, origin)', 'Calls: FALSE'],
+    ['flip-echo', 'THEN arg ELSE 1 - arg', 'THEN 1 - arg ELSE arg', 'CoherentResult'],
+  ].map(([name, find, replace, property = 'AuthorizedEffect']) => ({
+    name: 'server-actions-' + name, file: 'FlightServerActions.tla', find, replace, property,
+  })),
+];

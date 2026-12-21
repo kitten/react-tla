@@ -70,10 +70,19 @@ ReplyCorrelated ==
 \* @ref LLP 0295#b2 @invariant INV-ACTIONEFFECT
 AuthorizedEffect ==
   \A call \in Calls:
+    /\ (requests[call] = <<>> =>
+         \A h \in (IF call = "b1" THEN {"echo"} ELSE {"echo", "flip"}), arg \in {0, 1} :
+           ENABLED (Next /\ requests' = [requests EXCEPT ![call] = <<h, arg>>]
+                         /\ UNCHANGED <<effects, replies>>))
+    /\ (requests[call] # <<>> =>
+         /\ requests[call][1] \in (IF call = "b1" THEN {"echo"} ELSE {"echo", "flip"})
+         /\ requests[call][2] \in {0, 1}
+         /\ (effects[call] = <<>> => ENABLED (Next /\ Invoke(call))))
+    /\ (effects[call] # <<>> /\ replies[call] = <<>> =>
+         ENABLED (Next /\ Deliver(call, call)))
     /\ Len(effects[call]) <= 1
     /\ effects[call] # <<>> =>
          /\ requests[call] # <<>>
-         /\ requests[call][1] \in Allowed(Caller(call))
          /\ effects[call][1] = requests[call]
     /\ replies[call] # <<>> => Len(effects[call]) = 1
 
@@ -82,7 +91,8 @@ CoherentResult ==
   \A call \in Calls:
     /\ replies[call] # <<>>
     /\ requests[call] # <<>>
-    => replies[call][2] = Result(requests[call][1], requests[call][2])
+    => replies[call][2] = (IF requests[call][1] = "echo" THEN requests[call][2]
+                           ELSE IF requests[call][2] = 0 THEN 1 ELSE 0)
 
 \* @ref LLP 0295#b4
 IssuedCallDelivered ==
