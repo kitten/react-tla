@@ -123,6 +123,11 @@ phase and policy. Require the urgent `b` frame, the replacement frame,
 then for nonempty queries the preview and the settlement frame. Compare
 the displayed ID, result, preview and query text in every slot. Bind
 the current values to the last frame, including across silent turns.
+Match the callback prefix at each turn. The pending view shows zero,
+both successful callbacks return the final request ID, and the terminal
+view shows that result. The failing path reports `error`. Require
+the reply marker to remain absent until the chosen early or late turn
+and the form reset to wait for successful settlement.
 The drained check observes the final result, stop or
 success of the cohort, stale reply position and reset count. The
 library owns debounce, cancellation, cache and error policy, network
@@ -222,7 +227,7 @@ not discharge a scheduling premise.
 ## R-378
 
 INTENDED for the checked QueueSearch cuts. The one- and two-call bounds
-reach 1,036 and 1,084 distinct states. Seventeen mutants fail, including
+reach 1,036 and 1,084 distinct states. Twenty-three mutants fail, including
 a lost class, a canceled publication, a continued failed Action, an
 incorrectly retained preview, a text-based stale reply and each missing service
 assumption. The pin and React 19.3.1 in production and development

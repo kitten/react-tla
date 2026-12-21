@@ -239,8 +239,25 @@ ExpectedFrame(i) ==
   IN IF i = 1 THEN <<Urgent,0,0,"b">>
      ELSE <<Final,result,IF i = 3 THEN Final ELSE result,label>>
 
+\* ActionWord checks seriality. This caller also fixes the result of
+\* each callback and the observed views before and after settlement.
+ExpectedEvents ==
+  LET started == <<C!Start(Final, 0), C!View(TRUE, 0)>>
+      second == started \o <<C!Resolve(Final, Final), C!Start(Final+1, Final)>>
+  IN CASE FrameCount < 3 -> <<>>
+       [] app.phase = "preview" -> started
+       [] app.phase = "second" -> second
+       [] policy = "failed" -> Append(started, C!Reject(Final, "error"))
+       [] OTHER -> second \o <<C!Resolve(Final+1, Final), C!View(FALSE, Final)>>
+ReplyCut ==
+  IF early THEN IF app.phase \in {"ready","preview","second","drained"} THEN 2 ELSE 0
+  ELSE IF Complete THEN FrameCount ELSE 0
+
 \* @ref LLP 0449#b3
 EveryFrame ==
+  /\ app.events = ExpectedEvents
+  /\ app.replyAt = ReplyCut
+  /\ (FrameCount < 4 => app.resets = 0)
   /\ app.frames = [i \in 1..FrameCount |-> ExpectedFrame(i)]
   /\ (FrameCount > 0 => LET last == app.frames[FrameCount] IN
         <<app.current,app.result,app.preview>> = <<last[1],last[2],last[3]>>)
