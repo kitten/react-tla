@@ -1042,8 +1042,10 @@ The external runs use a fixed Z3 work limit of 1,000,000 units on
 both original and edited inputs. An `unknown` still permits fallback.
 Repeat that query with Z3 statistics. The repeat must return
 `unknown` with one of the observed reasons `canceled`, `push canceled`
-or `max. resource limit exceeded` and exactly one `rlimit-count` of at
-least 1,000,000. Any other response disqualifies the stage. The
+or `max. resource limit exceeded` and exactly one integer `rlimit-count`
+of at least 1,000,000. Check every statistic as a number. Count all
+work-limit fields, including decimal repeats, before accepting the
+single integer. Any other response disqualifies the stage. The
 positive proof must discharge every obligation at that same budget.
 The control measures loss of provability under these settings and
 does not establish that the edited statement is false.

@@ -14,9 +14,12 @@ export function checkBackend(cwd) {
   if (existsSync(join(cwd, 'solver-failed'))) throw new Error('External proof solver failed or returned malformed output');
   for (const file of readdirSync(cwd).filter(name => name.startsWith('solver-reason.'))) {
     const raw = readFileSync(join(cwd, file), 'utf8');
-    const match = /^unknown\n\(:reason-unknown "(?:canceled|push canceled|max\. resource limit exceeded)"\)\n\((:[\w.-]+ +[\d.]+(?:\n :[\w.-]+ +[\d.]+)*)\)\n$/.exec(raw);
-    const counts = match && [...match[1].matchAll(/(?:^|\n ):rlimit-count +(\d+)(?=\n|$)/g)];
-    if (counts?.length !== 1 || !Number.isSafeInteger(Number(counts[0][1])) || Number(counts[0][1]) < 1_000_000) {
+    const match = /^unknown\n\(:reason-unknown "(?:canceled|push canceled|max\. resource limit exceeded)"\)\n\(([^()]*)\)\n$/.exec(raw);
+    const stats = match?.[1].split('\n ') ?? [];
+    const counts = stats.filter(line => line.startsWith(':rlimit-count '));
+    const count = Number(/^:rlimit-count +(\d+)$/.exec(counts[0])?.[1]);
+    if (stats.some(line => !/^:[\w.-]+ +\d+(?:\.\d+)?$/.test(line)) ||
+        counts.length !== 1 || !Number.isSafeInteger(count) || count < 1_000_000) {
       throw new Error('External proof solver did not confirm its resource limit');
     }
   }

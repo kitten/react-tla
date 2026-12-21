@@ -60,8 +60,11 @@ test('the external prover forwards only an unambiguous answer from a successful 
     };
     const budget = 'printf \'unknown\\n(:reason-unknown "canceled")\\n(:rlimit-count 1000000)\\n\'';
     repeat(budget);
+    repeat(budget.replace('1000000', '1000001\\n :time 0.11'));
     expect(() => checkBackend(dir)).not.toThrow();
     for (const answer of ['echo timeout', 'echo unknown', 'echo sat', 'echo unsat', budget + '; echo error >&2',
+      budget.replace('1000000', '1000000\\n :rlimit-count 0.0'), budget.replace('1000000', '1000000.0'),
+      budget.replace('1000000', '1000000\\n :time ..'), budget.replace('1000000', '1000000\\n :rlimit-count 5'),
       budget.replace('1000000', '999999'), budget.replace('canceled', 'timeout')]) {
       repeat(answer);
       expect(() => checkBackend(dir)).toThrow(/resource limit/);
