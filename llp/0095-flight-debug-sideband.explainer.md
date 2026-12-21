@@ -31,7 +31,9 @@ and debug endpoints, in either order. The call only closes a still-retained
 response. The pin can return without a state transition after GC. Without it only main
 end is counted. Production neither writes nor listens to the debug endpoint
 in the checked profile, even if the option is supplied. End of an endpoint
-is not itself a value or diagnostic publication.
+is not itself a value or diagnostic publication. The explorer must
+allow each eligible end separately, then allow close as soon as all
+required endpoints have ended.
 
 ### B2: Wait for eligible dependencies, not for the second end
 
@@ -47,7 +49,9 @@ each also has its own prerequisites in the abstract graph. Either can
 publish while the other's exclusive prerequisite is still pending. Turning
 off replay suppresses the diagnostic effect and does not drop the value's
 debug wait.
-Neither publication requires transport end. Dropping an eligible diagnostic
+Neither publication requires transport end. The driver must admit each
+pending main row, each remaining debug row and each dependency resolution
+whose parents are ready, alongside any eligible publication. Dropping an eligible diagnostic
 dependency preserves the application projection in this scope, not the
 metadata, timing, or console history.
 

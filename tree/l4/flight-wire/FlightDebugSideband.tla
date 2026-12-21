@@ -98,7 +98,9 @@ Spec == Init /\ [][Next]_vars
 EndpointClose ==
   /\ sideEnd => Paired
   /\ closeCalled => EndThreshold
-  /\ (EndThreshold /\ ~closeCalled) => ENABLED CallClose
+  /\ (~mainEnd /\ main = 2 /\ (profile # "inline" \/ received = Input) => ENABLED (EndMain /\ Next))
+  /\ (Paired /\ ~sideEnd /\ received = Input => ENABLED (EndSide /\ Next))
+  /\ (EndThreshold /\ ~closeCalled) => ENABLED (CallClose /\ Next)
 
 \* @ref LLP 0095#b2 @invariant INV-SIDEBAND
 Publication ==
@@ -110,8 +112,12 @@ Publication ==
 
 \* @ref LLP 0095#b2
 Independent ==
-  /\ (~value /\ ValueReady) => ENABLED PublishValue
-  /\ (~notice /\ NoticeReady) => ENABLED PublishNotice
+  /\ (main < 2 => ENABLED (MainRow /\ Next))
+  /\ \A row \in Input \ received : ENABLED (Next /\ received' = received \cup {row})
+  /\ \A row \in (received \cap (ValueGraph \cup NoticeGraph)) \ ready :
+       Parents(row) \subseteq ready => ENABLED (Next /\ ready' = ready \cup {row})
+  /\ (~value /\ ValueReady) => ENABLED (PublishValue /\ Next)
+  /\ (~notice /\ NoticeReady) => ENABLED (PublishNotice /\ Next)
 
 \* Negated witnesses, checked separately by expecting a counterexample.
 \* @ref LLP 0095#b2
