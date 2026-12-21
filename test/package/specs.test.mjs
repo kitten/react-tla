@@ -1109,6 +1109,10 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   }, null, 2));
   writeFileSync(join(consumer, 'types-check.ts'), [
     ...importsTs,
+    `import { report, type ReportEntry } from '@0no-co/react-tla/report';`,
+    `import { evaluateGate } from '@0no-co/react-tla/gate';`,
+    `declare const inventory: readonly ReportEntry[];`,
+    `report([]).then(job => evaluateGate(job.checks, {reports: job.reports, variants: job.variants}, inventory));`,
     `import { listRulings, type Ruling } from '@0no-co/react-tla';`,
     `import { listRulings as focused, type RulingStatus } from '@0no-co/react-tla/explain';`,
     `const recorded: Ruling[] = listRulings({category: 'MODEL-ERROR'});`,

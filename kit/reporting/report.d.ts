@@ -8,12 +8,12 @@ export interface QueueFixture {
   [key: string]: unknown;
 }
 
-export interface ReportEntry {
+export type ReportEntry = {
   build: Record<string, unknown>;
   grading: 'standard' | 'strict';
   projection?: 'drained';
   checks: CheckRow[];
-}
+};
 
 export interface ReportSummary {
   verdict: 'checked at bounds' | 'FAIL' | 'no checks run';
