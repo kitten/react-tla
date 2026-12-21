@@ -17,9 +17,10 @@ scope that schedules no work. Scheduled gesture work uses
 ### B1: Keep transition types in first-admission order
 
 Within the checked transition scope, `Add` appends a type on its first
-occurrence. `TypeOrder` compares the transported sequence with the
-collected sequence, which has the same deduplication rule. In the
-fixture, the DOM host receives `forward, selected` after calls with
+occurrence. `TypeOrder` compares the transported and collected lists.
+For each allowed input it also checks that the next list leaves
+an existing type in place and appends a new type once.
+In the fixture, the DOM host receives `forward, selected` after calls with
 `forward, forward, selected`.
 
 TLA tree/l3/view-transition/ViewTransitionCommit.tla#TypeOrder
@@ -29,8 +30,9 @@ TLA tree/l3/view-transition/ViewTransitionCommit.tla#TypeOrder
 `PublishedCapture` requires a blank capture before mutation and in
 the layout window of a sync commit. For transition layout it compares
 the captured destination with the published screen and the captured
-types with the collected sequence. `Mutate` sets the old value from
-the pre-mutation screen. The replay independently samples before and
+types with the collected sequence. The transition mutation must
+be able to capture the current screen as the old value.
+The replay independently samples before and
 after the host's update callback and checks no capture on sync mount.
 
 Every sealed ticket admits a step that publishes that ticket and opens
@@ -43,9 +45,9 @@ TLA tree/l3/view-transition/ViewTransitionCommit.tla#PublicationEnabled
 ### B3: Report enter and exit when the boundary changes presence
 
 `Finish` produces enter on an empty-to-nonempty transition and exit
-on a nonempty-to-empty transition. `CallbackPhase` requires a non-idle
-window to have no callback and constrains the direction of any
-reported enter or exit. Its implications permit an absent callback.
+on a nonempty-to-empty transition. `CallbackPhase` forbids callbacks
+before completion. At idle it requires the matching callback for
+each direction of presence change and checks the published value.
 The replay polls for both callbacks with the mock host; it covers an
 unpaired boundary in the viewport with default transition classes.
 
@@ -119,7 +121,7 @@ react-tla check --only ViewTransitionCommit --only ViewTransitionCommit.alt --on
 NODE_ENV=development node kit/replay/core-api.mjs view-transition main development mutation
 ```
 
-The selectors include six model mutants for duplicate types, sync
+The selectors include publication refusals and mutants for duplicate types, sync
 capture, callback direction, missing support and caller faults. With
 the [pinned build](0485-reading-evidence.guide.md#build-provenance), replay `main` and
 `release`, `development` and `production` (matching `NODE_ENV`),

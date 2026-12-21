@@ -1,6 +1,15 @@
 const file = 'ViewTransitionCommit.tla';
 const caller = 'ViewTransitionCommitCaller.tla';
 export default [
+  {name: 'ViewTransitionCommit-drop-exit', file, property: 'CallbackPhase',
+    find: 'THEN "exit" ELSE',
+    replace: 'THEN "none" ELSE'},
+  {name: 'ViewTransitionCommit-lose-prior-content', file, property: 'PublishedCapture',
+    find: 'before |-> Current',
+    replace: 'before |-> ""'},
+  {name: 'ViewTransitionCommit-forget-forward-after-selected', file, property: 'TypeOrder',
+    find: '  /\\ types\' = IF type \\in {types[i] : i \\in DOMAIN types} THEN types ELSE Append(types, type)\n  /\\ collected\' = IF type \\in {collected[i] : i \\in DOMAIN collected} THEN collected ELSE Append(collected, type)',
+    replace: '  /\\ IF type = "forward" /\\ types = <<"selected">> THEN UNCHANGED <<types, collected>>\n     ELSE /\\ types\' = IF type \\in {types[i] : i \\in DOMAIN types} THEN types ELSE Append(types, type)\n          /\\ collected\' = IF type \\in {collected[i] : i \\in DOMAIN collected} THEN collected ELSE Append(collected, type)'},
   {name: 'view-duplicates-transition-type', file, property: 'TypeOrder',
     find: 'IF type \\in {types[i] : i \\in DOMAIN types} THEN types ELSE Append(types, type)',
     replace: 'Append(types, type)'},

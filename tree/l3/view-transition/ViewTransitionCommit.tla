@@ -62,7 +62,12 @@ Next ==
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0323#b1
-TypeOrder == types = collected
+TypeOrder ==
+  /\ types = collected
+  /\ (window = "idle" /\ kind = "transition" =>
+       \A t \in Types :
+         ENABLED (Add(t) /\ types' =
+           (IF \E i \in DOMAIN types : types[i] = t THEN types ELSE Append(types, t))))
 
 \* @ref LLP 0323#b2
 PublicationEnabled ==
@@ -71,7 +76,9 @@ PublicationEnabled ==
 
 \* @ref LLP 0323#b2
 PublishedCapture ==
-  /\ (window = "mutation" => capture = Blank)
+  /\ (window = "mutation" =>
+       /\ capture = Blank
+       /\ (kind = "transition" => ENABLED (Mutate /\ capture'.before = Current)))
   /\ (window = "layout" /\ kind = "sync" => capture = Blank)
   /\ (window = "layout" /\ kind = "transition" =>
        capture.after = Current /\ capture.types = collected)
@@ -79,8 +86,10 @@ PublishedCapture ==
 \* @ref LLP 0323#b3
 CallbackPhase ==
   /\ (window # "idle" => callback = "none")
-  /\ (callback = "enter" => capture.before = "" /\ Current # "")
-  /\ (callback = "exit" => capture.before # "" /\ Current = "")
+  /\ (window = "idle" =>
+       /\ (callback = "enter") = (capture.before = "" /\ capture.after # "")
+       /\ (callback = "exit") = (capture.before # "" /\ capture.after = "")
+       /\ (callback # "none" => capture.after = Current))
 
 \* @ref LLP 0323#b4
 GestureAdmission == IF GestureSupport THEN gesture # "missing" ELSE gesture \in {"none", "missing"}
