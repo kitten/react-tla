@@ -94,10 +94,35 @@ StableMultiSlots ==
 
 \* @ref LLP 0093#b16
 NoStrandedMulti ==
-  (s.demand /\ s.retained = Rows /\ ~Runnable(s)) =>
-    Ready(s,Root) /\ Missing(s) = {}
+  /\ \A i \in Rows \ s.retained :
+       ~Runnable(s) => ENABLED (Receive(s,i,s') /\ Next /\ s'.retained = {i} \cup s.retained)
+  /\ ~Runnable(s) /\ ~s.demand => ENABLED (Demand(s,s') /\ Next /\ s'.demand)
+  /\ \A i \in Rows : CanParse(s,i) =>
+       ENABLED (Parse(s,i,s') /\ Next /\ i \in s'.parsed)
+  /\ s.parsed \subseteq s.retained
+  /\ s.parsed # {} => s.demand
+  /\ ~ENABLED (Next /\ (s'.demand # s.demand \/ s'.retained # s.retained)
+       /\ ~(~Runnable(s) /\ (
+             \/ (~s.demand /\ s' = [s EXCEPT !.demand = TRUE])
+             \/ \E i \in Rows \ s.retained : s' = [s EXCEPT !.retained = {i} \cup s.retained])))
+  /\ ~ENABLED (Next /\ (IF s' = s THEN probes' + 1 # probes \/ probes = 0
+                        ELSE probes' # probes \/ ~Offer(s,s')))
+  /\ \A e \in s.batch :
+       ENABLED (Classify(s,e,s') /\ Next /\ e \notin s'.batch)
+  /\ \A e \in Edges : CanWake(s,e) =>
+       ENABLED (Wake(s,e,s') /\ Next /\ e \notin s'.attached)
+  /\ Ready(s,Root) /\ ~Runnable(s) =>
+       /\ ~s.noticed => ENABLED (Notice(s,s') /\ Next /\ s'.noticed)
+       /\ ~s.final /\ s.retained = Rows => ENABLED (Observe(s,s') /\ Next /\ s'.final)
+  /\ ~s.final \/ ~s.noticed => ENABLED (Next /\ s' # s)
+  /\ (s.demand /\ s.retained = Rows /\ ~Runnable(s)) =>
+       Ready(s,Root) /\ Missing(s) = {}
 
 \* @ref LLP 0093#b16
 MultiObservation ==
-  (s.final \/ (s.noticed /\ SideOwner = 0)) => s.slots = Authored
+  /\ ~ENABLED (Next /\ ~s.noticed /\ s'.noticed /\
+               (~Ready(s,Root) \/ Runnable(s) \/ s' # [s EXCEPT !.noticed = TRUE]))
+  /\ ~ENABLED (Next /\ ~s.final /\ s'.final /\
+               (~Ready(s,Root) \/ Runnable(s) \/ s.retained # Rows \/ s' # [s EXCEPT !.final = TRUE]))
+  /\ (s.final \/ (s.noticed /\ SideOwner = 0)) => s.slots = Authored
 =============================================================================

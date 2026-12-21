@@ -299,6 +299,13 @@ not cross a backpatch slot. On completion all slots match the authored
 locations, including the closing inline alias. The root observation
 is taken after the synchronous decoder work drains, not from a
 reentrant listener on an individual chunk.
+In B14–B16 each permitted receipt, demand, parse, individual cut or
+wake, and observation must be selectable through the actual driver.
+Each arrival adds one row and cannot also take demand. Input during a
+synchronous drain is excluded in B15 and B16. A probe cannot substitute
+for unfinished work. Observation requires
+a quiescent ready root and changes only its own flag. B16 checks both
+the root notice and the final observation independently.
 
 TLA tree/l4/flight-wire/FlightWireCycle.tla#StableSlots
 TLA tree/l4/flight-wire/FlightWireCycle.tla#CompletedRing
@@ -1091,7 +1098,7 @@ decode as the other's oracle. With explicit bounds the cfg chooses ring size and
 optional stuttering probes. The caller relation `Offer` has no fuel
 parameter. The alternate runs a longer ring with zero probe budget.
 The negative controls select a hole, change an allocation, publish
-before drain, and disable cycle cutting. They edit only the abstraction.
+before drain, suppress caller choices and disable cycle cutting. They edit only the abstraction.
 
 #### Root-branched row cycles
 
@@ -1192,7 +1199,7 @@ the drain and the Promise job. The safety spec does not assert
 liveness under infinite stuttering. Explicit configuration leaves ring size, side count
 and optional stuttering probes in the configs, with zero probes in
 the alternate. Mutants alter the allocation, ignore external waits,
-observe before the drain or suppress the cut. They are abstract
+observe before the drain, drop caller choices or suppress the cut. They are abstract
 negative controls, not alternative wire payloads.
 [Runtime evidence](0093-flight-wire.explainer.md#cyclic-decoder-schedules) checks the
 original producer orders and separately replays legal orders of
@@ -1538,7 +1545,7 @@ specification. With explicit bounds the cfg sets the petal count, side owner and
 optional probe budget. The alternate adds a third petal and an off-root
 side row with zero probes. `Offer` has no budget parameter. The mutants
 install an uncut returning wait, select a wrong shell, drop a deferred
-reattachment, skip count payment and notify before the drain.
+reattachment, skip count payment, drop caller choices and notify before the drain.
 [Runtime evidence](0093-flight-wire.explainer.md#multi-cycle-controls) separately
 checks actual producer bytes and legal logical-row delivery schedules.
 

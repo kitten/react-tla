@@ -74,10 +74,30 @@ PartialDrain ==
 
 \* @ref LLP 0093#b15
 CompletedBranch ==
-  s.observed => s.slots = Authored
+  /\ ~ENABLED (Next /\ ~s.observed /\ s'.observed /\
+               (~Ready(s,Root) \/ Runnable(s) \/ s' # [s EXCEPT !.observed = TRUE]))
+  /\ s.observed => s.slots = Authored
 
 \* @ref LLP 0093#b15
 NoStrandedBranch ==
-  (s.demand /\ s.retained = Rows /\ ~Runnable(s)) =>
-    Ready(s,Root) /\ s.slots = Authored
+  /\ \A i \in Rows \ s.retained :
+       ~Runnable(s) => ENABLED (Receive(s,i,s') /\ Next /\ s'.retained = {i} \cup s.retained)
+  /\ ~Runnable(s) /\ ~s.demand => ENABLED (Demand(s,s') /\ Next /\ s'.demand)
+  /\ \A i \in Rows : CanParse(s,i) =>
+       ENABLED (Parse(s,i,s') /\ Next /\ i \in s'.parsed)
+  /\ s.parsed \subseteq s.retained
+  /\ s.parsed # {} => s.demand
+  /\ ~ENABLED (Next /\ (s'.demand # s.demand \/ s'.retained # s.retained)
+       /\ ~(~Runnable(s) /\ (
+             \/ (~s.demand /\ s' = [s EXCEPT !.demand = TRUE])
+             \/ \E i \in Rows \ s.retained : s' = [s EXCEPT !.retained = {i} \cup s.retained])))
+  /\ ~ENABLED (Next /\ (IF s' = s THEN probes' + 1 # probes \/ probes = 0
+                        ELSE probes' # probes \/ ~Offer(s,s')))
+  /\ \A i \in Edges : CanPatch(s,i) =>
+       ENABLED (Patch(s,i,s') /\ Next /\ s'.slots[i] # s.slots[i])
+  /\ Ready(s,Root) /\ ~s.observed /\ ~Runnable(s) =>
+       ENABLED (Observe(s,s') /\ Next /\ s'.observed)
+  /\ ~s.observed => ENABLED (Next /\ s' # s)
+  /\ (s.demand /\ s.retained = Rows /\ ~Runnable(s)) =>
+       Ready(s,Root) /\ s.slots = Authored
 =============================================================================
