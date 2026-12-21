@@ -1,6 +1,8 @@
 const file = 'StoreBoundary.tla';
 const terminal = 'IF Failure THEN "error" ELSE "content"';
 export default [
+  {name: 'suspense-omit-rejection-drain', file, property: 'Drained',
+    find: "step = 0 /\\ step' = 1", replace: "step = 0 /\\ ~Failure /\\ step' = 1"},
   ...['zero', 'false', 'empty-string', 'null', 'ready', 'rejection'].map((name, index) => ({
     name: 'suspense-hangs-' + name, file, property: 'OutcomeAgrees',
     find: terminal, replace: `IF i = ${index + 1} THEN "fallback" ELSE ${terminal}`,

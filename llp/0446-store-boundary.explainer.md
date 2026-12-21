@@ -84,6 +84,8 @@ or the text after a replay write. Each must fail its named property.
 ## Model
 
 The six cases use two steps each, a fallback and a settled screen.
+Each fallback must admit the settlement step for that same case,
+including the rejected read.
 Five fulfillments and one rejection exercise one suspended read. In
 the joint check a separate store version selects the expected text.
 The replay captures each real resource in a fresh root. Altered rows
@@ -110,7 +112,7 @@ version to the store's string exception marker and left Boolean initial
 values unassigned. Both were modelling errors. Bind the initial flags
 explicitly and encode the equality test as comparable old and new
 tokens for the request predicate. The profile explores 12 distinct
-states with 12 planted faults. The 24 runtime outcomes cover both modes
+states with 13 planted faults. The 24 runtime outcomes cover both modes
 of both builds. Each rejects an altered view, report and payload.
 
 All three archived examples in the [library guide](0483-library-verification.guide.md)

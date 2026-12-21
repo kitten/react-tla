@@ -25,8 +25,11 @@ Status == IF step = 0 THEN "pending" ELSE IF Failure THEN "rejected" ELSE "fulfi
 OutcomeAgrees == Joint!Settled(Status, Project(i), view, payload, caught)
 
 \* @ref LLP 0446#b2
-Drained == step = 1 =>
-  Joint!Publication(Status, Project(i), view, payload, caught, pending, i, version, Project(i), Project)
+Drained ==
+  /\ (step = 0 => ENABLED (Next /\ step' = 1 /\ UNCHANGED i))
+  /\ ~ENABLED (Next /\ (step' # 1 \/ i' # i))
+  /\ step = 1 =>
+       Joint!Publication(Status, Project(i), view, payload, caught, pending, i, version, Project(i), Project)
 
 Mount == Strict!Event(TRUE, TRUE, "mount", 0, <<>>, <<<<"setup", "store">>>>,
     <<<<"render",0>>, <<"render",0>>, <<"publish",0>>, <<"setup","store">>,
