@@ -39,7 +39,7 @@ import { checkScheduleTrace, onGestureHost } from '../../tree/l0/root-schedule/h
 import { fixtures as contextFixtures } from '../../tree/l0/context/drive.mjs';
 import { fixtures as schedulerFixtures, replay as replayScheduler } from '../../tree/l0/scheduler/drive.mjs';
 import { gradeSchedulerWords, schedulerGrammar, schedulerAlphabet, schedulerBound } from '../../tree/l0/scheduler/generated.mjs';
-import { checkRenderTrace, renderOutsideBound, renderViews } from '../../tree/l0/render-phase/host-trace.mjs';
+import { checkRenderScript, renderOutsideBound } from '../../tree/l0/render-phase/host-trace.mjs';
 import { commitAlphabet, commitWord, commitWordBound } from '../../tree/l0/commit-phase/generated.mjs';
 import { checkCommitScript, commitOutsideBound } from '../../tree/l0/commit-phase/host-trace.mjs';
 import { fixtures as effectFixtures } from '../../tree/l0/effects/drive.mjs';
@@ -553,7 +553,7 @@ function viewsOf(trace, name) {
 }
 
 async function hostModel(leaf, trace, fixture) {
-  if (leaf === 'render-phase') return checkRenderTrace(renderViews(trace));
+  if (leaf === 'render-phase') return checkRenderScript(fixture.steps, trace);
   if (leaf === 'commit-phase') return checkCommitScript(fixture.steps, trace);
   return { accepted: true };
 }

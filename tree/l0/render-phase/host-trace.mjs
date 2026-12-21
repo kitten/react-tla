@@ -30,6 +30,27 @@ export const renderOutsideBound = { constant: 'MaxAttempts', value: 2 };
 
 const chain = [3, 2, 1];
 
+export async function checkRenderScript(steps, trace) {
+  const views = renderViews(trace);
+  let cursor = 0;
+  for (const { op } of steps) {
+    let inputs;
+    switch (op) {
+      case 'drain':
+      case 'complete': inputs = ['flush']; break;
+      case 'begin':
+      case 'restart': inputs = ['sync', 'flush']; break;
+      case 'yield': inputs = ['slice']; break;
+      case 'unwind': inputs = ['throw']; break;
+      default: return { accepted: false };
+    }
+    for (const input of inputs) {
+      if (views[cursor++]?.input !== input) return { accepted: false };
+    }
+  }
+  return cursor === views.length ? checkRenderTrace(views) : { accepted: false };
+}
+
 export function renderScript(views) {
   const steps = [];
   let attempt = 0;

@@ -110,7 +110,11 @@ set. The gate also replays the host fixtures and checks those views with `HostRe
 The acceptance trace advances from zero through every projected step.
 The host checker consumes observed component entries, scheduler work and
 host publication. The supplied priority and scheduler budget constrain the
-projection. Fixture command names do not select walk actions. Each logged
+projection. Before checking the walk, match the entire sequence of host
+inputs to the requested commands. Begin and restart each require sync
+then flush, yield requires a slice, complete and drain require a flush,
+and unwind requires a throw. This check includes suffixes beyond the
+checked walk. Fixture command names do not select walk actions. Each logged
 component selects one begin, and `HostRender` checks its position against
 the model's cursor. The observed chain has three components followed by
 an unlogged host leaf. Whole-tree publication selects the host leaf's
