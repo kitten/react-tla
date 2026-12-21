@@ -1,5 +1,12 @@
 const file = 'FlightIteratorService.tla';
 export default [
+  { name: 'iterator-service-preissued-call', file,
+    find: 'issued = 0\n  /\\ results =',
+    replace: 'issued = 1\n  /\\ results =',
+    property: 'Ownership' },
+  { name: 'iterator-service-preloaded-writer', file, config: 'FlightIteratorService.alt.cfg',
+    find: 'Init ==\n  /\\ received = {}', replace: 'Init ==\n  /\\ received = {Items + 2}',
+    property: 'Ownership' },
   { name: 'iterator-service-receipt-invents-call', file: 'FlightIteratorService.tla',
     find: "UNCHANGED <<committed, issued, results, observed, ended>>",
     replace: "issued' = IF i = Return /\\ issued = 0 THEN 1 ELSE issued\n  /\\ UNCHANGED <<committed, results, observed, ended>>", property: 'Ownership' },

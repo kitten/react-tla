@@ -104,6 +104,10 @@ OneStep ==
 
 \* @ref LLP 0110#b1 @invariant INV-ITERATORSERVICEOWNERS
 Ownership ==
+  /\ (Init =>
+        /\ received = {} /\ committed = {} /\ issued = 0 /\ assigned = 0
+        /\ observed = <<>> /\ ~ended
+        /\ results = [i \in Calls |-> <<FALSE, 0>>])
   /\ Calls = 1..(Items + 1 + Extras)
   /\ Slots = 1..(Items + 1)
   /\ Sites = 1..(Items + 1 + Writers)

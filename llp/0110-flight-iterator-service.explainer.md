@@ -25,7 +25,10 @@ Node webpack pin, not a producer eligibility test for arbitrary authored data.
 
 TLA tree/l4/flight-wire/FlightIteratorService.tla#Ownership
 
-Fix one installed single-shot handle. Number successful yields
+Fix one installed single-shot handle. At installation no call has been
+issued and no slot or writer has arrived. The check rejects starting
+with a reservation or writer already present, even though each resulting
+state could be reached later by a legitimate first step. Number successful yields
 `1..n` and the sole local C as `t = n+1`, also when `n = 0`.
 Number valid calls by invocation, independently of item receipt or
 settlement. An early call reserves its slot and a late call selects
