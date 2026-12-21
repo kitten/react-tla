@@ -1,4 +1,10 @@
 export default [
+  ...['StartOp(nextOp, nextVal)', 'RenderCall1', 'RenderCall2', 'Complete', 'StrictReplay'].map(action => ({
+    name: `StrictModeReconcilerComposition stalls ${action}`,
+    file: 'StrictModeReconcilerComposition.tla', property: 'PublicationEnabled',
+    find: `\n${action} ==`,
+    replace: `\n${action} == UNCHANGED vars\nDisabled${action} ==`,
+  })),
   {
     name: 'Strict Mode omits second development render body call',
     file: 'StrictModeReconcilerComposition.tla',

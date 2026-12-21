@@ -82,6 +82,10 @@ The check establishes enabledness. Eventual service requires a
 scheduling premise.
 
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#StrictModeContractAgrees
+Each admitted operation records its kind and value and leaves idle.
+Each render adds a trace entry, replay advances its phase and completion
+returns to idle with one more operation counted.
+
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#PublicationEnabled
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#DoubleRenderAndReplayAddNoPublication
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#RefinesRenderCommitAndReconciler
