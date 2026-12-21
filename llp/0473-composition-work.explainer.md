@@ -165,7 +165,17 @@ TLA tree/l2/composition-work/CompositionWork.tla#NoticeRouting
 ### B6: Check available service separately from safety
 
 `EnabledTurns` checks the pending class set against all three kinds
-of owner demand and the parent visit. It checks placement, a closing
+of owner demand and the parent visit. With input budget left after
+placement, it also checks each dispatch class and its next serial,
+both provider tokens, the parent visit and both listener destinations.
+These choices must survive an open ticket. A store write must change
+the live token and remain available except during a sync ticket.
+The checks use `Next` with the expected change for each actor. Removing
+all inputs otherwise leaves only placement and makes every reservation
+check vacuous. Controls omit dispatch, substitute a provider token,
+block a late parent, omit foreign delivery or allow a sync-window write.
+
+The service check also covers placement, a closing
 step for every captured cut and an opening step for every leader and
 render set selected by the current allocation order through `Next`. `BailoutOffered` checks that `Next`
 can open a skipped sync parent visit, including with deferred hook work

@@ -250,6 +250,21 @@ NoticeRouting ==
                  /\ UNCHANGED <<served, queue>>)
     ]_vars
 
+\* Require each actor to remain available even with a sealed ticket.
+\* Observable changes distinguish the selected input from idle turns.
+InputsOffered ==
+  placed /\ used < MaxInputs =>
+    /\ \A lane \in Classes :
+         ENABLED (Submit(lane) /\ Next /\ used' = used + 1 /\
+                  requests' = Append(requests, Q!Entry([id |-> used + 1], <<>>, {lane})))
+    /\ \A token \in {0, 1} :
+         ENABLED (OfferProvider(token) /\ Next /\ used' = used + 1 /\
+                  offered'.provider = offered.provider + 1 /\ offered'.token = token)
+    /\ ENABLED (OfferParent /\ Next /\ used' = used + 1 /\ offered'.parent = offered.parent + 1)
+    /\ \A recipient \in {"owner", "other listener"} :
+         ENABLED (Deliver(recipient) /\ Next /\ used' = used + 1 /\ delivery' = recipient)
+    /\ (ENABLED (WriteStore /\ Next /\ used' = used + 1 /\ live' # live)) = (ticket.root # Sync)
+
 \* @ref LLP 0473#b6
 EnabledTurns ==
   LET expected == {lane \in Classes :
@@ -257,7 +272,8 @@ EnabledTurns ==
          \/ lane = Sync /\ (offered.notice > served.notice \/ offered.parent > served.parent)
          \/ \E i \in DOMAIN requests :
               requests[i].id \notin acknowledged /\ lane \in requests[i].classes}
-  IN /\ Pending = expected
+  IN /\ InputsOffered
+     /\ Pending = expected
      /\ IF ~placed THEN ENABLED (Next /\ placed')
         ELSE IF ticket.cut > 0 THEN ENABLED (Next /\ Closing /\ UNCHANGED used)
         ELSE \A root \in Leaders(expected) :

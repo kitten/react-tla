@@ -15,6 +15,16 @@ const lateProvider = (name, property) => fault(name, property,
   '  /\\ UNCHANGED <<live, served, visibleStore, commits, queue, context, observation>>');
 
 export default [
+  fault('composition-omit-queue-input', 'EnabledTurns',
+    '\\/ \\E lane \\in Classes : Submit(lane)', '\\/ FALSE'),
+  fault('composition-lose-provider-token', 'EnabledTurns',
+    '!.provider = @ + 1, !.token = token', '!.provider = @ + 1, !.token = 0'),
+  fault('composition-block-post-cut-parent', 'EnabledTurns',
+    '\\/ OfferParent \\/ WriteStore', '\\/ (ticket.cut = 0 /\\ OfferParent) \\/ WriteStore'),
+  fault('composition-omit-foreign-delivery', 'EnabledTurns',
+    '\\/ \\E to \\in {"owner", "other listener"} : Deliver(to)', '\\/ Deliver("owner")'),
+  fault('composition-write-during-sync', 'EnabledTurns',
+    '  /\\ ticket.root # Sync\n  /\\ live', '  /\\ TRUE\n  /\\ live'),
   fault('composition-serve-parent-beyond-cut', 'ContextQueueFrame',
     "                /\\ served' = ticket.served",
     "                /\\ served' = [ticket.served EXCEPT !.parent = offered.parent]"),
