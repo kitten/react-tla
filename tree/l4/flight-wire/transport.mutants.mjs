@@ -3,6 +3,15 @@ const mapping = { file: 'FlightTransportRefinement.tla', property: 'TransportRef
 
 export default [
   ...['', '.alt'].flatMap(suffix => [
+    ...[
+      ['public', '../../../public/contracts/FlightTransportContract.tla'],
+      ['wire', 'FlightWireContract.tla'],
+    ].map(([side, file]) => ({
+      ...mapping, file, name: 'transport-' + side + '-extra-publication' + suffix,
+      config: 'FlightTransportRefinement' + suffix + '.cfg',
+      find: 't = Apply(s,e)',
+      replace: '(t = Apply(s,e) \\/ (e = Publish(0) /\\ Enabled(s,Publish(1)) /\\ t = Apply(s,Publish(1))))',
+    })),
     { ...panel, name: 'panel-postpones-root-to-end' + suffix,
       config: 'FlightPanelCaller' + suffix + '.cfg',
       find: 'Next == \\E e \\in T!Alphabet :',

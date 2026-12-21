@@ -101,7 +101,10 @@ own width. Run `react-tla check --only FlightPanelCaller` for the
 two-panel example or select `FlightPanelCaller.alt` for one branch.
 [TransportRefinement](../tree/l4/flight-wire/FlightTransportRefinement.tla)
 compares the initial state, enabled events, next observations, readiness and
-completion to the wire model at both bounds above. Its mapping reads private
+completion to the wire model at both bounds above. Check all offered
+successors for each event on both sides. An extra successor for another
+publication is invalid even when the correct publication is also offered
+and the reachable state set is unchanged. Its mapping reads private
 state. Library callers use only the public event relation and observations.
 
 | Webpack Node entry | Observation | Limit |

@@ -24,4 +24,10 @@ TransportRefinement ==
        /\ Enabled(wire,e) = T!Enabled(p,e)
        /\ (T!Enabled(p,e) /\ events < ExplorerBudget => ENABLED (Offer(wire,e,wire') /\ Next))
        /\ (Enabled(wire,e) => T!Offer(p,e,Project(Apply(wire,e))))
+       \* Bind the offered successor before comparing it. Testing only the
+       \* expected successor would admit an additional wrong event outcome.
+       /\ ~ENABLED (T!Offer(p,e,wire') /\
+            IF Enabled(wire,e) THEN wire' # Project(Apply(wire,e)) ELSE TRUE)
+       /\ ~ENABLED (Offer(wire,e,wire') /\
+            IF T!Enabled(p,e) THEN wire' # Apply(wire,e) ELSE TRUE)
 ====
