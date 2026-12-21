@@ -43,6 +43,7 @@ Observed(input, ids) ==
 
 \* @ref LLP 0319#b5
 RetainedIds ==
+  /\ (Init => phase = "server")
   /\ \A pair \in Supplied, d \in BOOLEAN :
        ENABLED (server' = pair[1] /\ client' = pair[2] /\ development' = d /\ phase' = "server"
                 /\ attributes' = [i \in 1..2 |-> <<pair[1].prefix, pair[1].word[i]>>]

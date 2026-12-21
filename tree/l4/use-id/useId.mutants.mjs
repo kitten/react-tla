@@ -1,6 +1,15 @@
 const file = 'UseId.tla';
 const caller = 'UseIdCaller.tla';
 export default [
+  {name: 'id-hydration-also-starts-at-layout', file: 'UseIdHydration.tla', property: 'RetainedIds',
+    find: 'Init ==\n', replace: [
+      'ExtraStart ==',
+      '     /\\ Inputs(server, client, development) /\\ server = client /\\ phase = "layout"',
+      '     /\\ attributes = Tokens(server) /\\ hooks = attributes /\\ retained = <<TRUE,TRUE>>',
+      '     /\\ warnings = 0 /\\ recoveries = 0',
+      'Init == ExtraStart \\/',
+      '',
+    ].join('\n')},
   {name: 'id-hydration-drop-production', file: 'UseIdHydration.tla', property: 'RetainedIds',
     find: 'Inputs(server, client, development)', replace: 'Inputs(server, client, development) /\\ development'},
   {name: 'id-hydration-drop-mismatch-warnings', file: 'UseIdHydration.tla', property: 'RetainedIds',
