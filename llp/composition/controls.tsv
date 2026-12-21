@@ -214,6 +214,8 @@ l2/composition-resource/composition-resource.mutants.mjs:resource also starts in
 l2/composition-resource/composition-resource.mutants.mjs:resource also starts in a terminal state at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource appends an unregistered reader to a coherent batch	l2/composition-resource/CompositionResource.cfg	CommonSample
 l2/composition-resource/composition-resource.mutants.mjs:resource appends an unregistered reader to a coherent batch at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CommonSample
+l2/composition-resource/composition-resource.mutants.mjs:resource can enter urgent retry without reviewing a stale pair	l2/composition-resource/CompositionResource.cfg	StoreUrgency
+l2/composition-resource/composition-resource.mutants.mjs:resource can enter urgent retry without reviewing a stale pair at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	StoreUrgency
 l2/composition-resource/composition-resource.mutants.mjs:resource clears Action pending before its result	l2/composition-resource/CompositionResource.cfg	PendingFlags
 l2/composition-resource/composition-resource.mutants.mjs:resource clears Action pending before its result at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	PendingFlags
 l2/composition-resource/composition-resource.mutants.mjs:resource clears pending with an outstanding cohort	l2/composition-resource/CompositionResource.cfg	PendingFlags
@@ -248,12 +250,18 @@ l2/composition-resource/composition-resource.mutants.mjs:resource replacement re
 l2/composition-resource/composition-resource.mutants.mjs:resource replacement retains prior waiting mode at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource replaces protected content with fallback	l2/composition-resource/CompositionResource.cfg	ReadyView
 l2/composition-resource/composition-resource.mutants.mjs:resource replaces protected content with fallback at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	ReadyView
+l2/composition-resource/composition-resource.mutants.mjs:resource retry can keep a stale sample	l2/composition-resource/CompositionResource.cfg	StoreUrgency
+l2/composition-resource/composition-resource.mutants.mjs:resource retry can keep a stale sample at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	StoreUrgency
+l2/composition-resource/composition-resource.mutants.mjs:resource second read can also refresh the first sample	l2/composition-resource/CompositionResource.cfg	StoreUrgency
+l2/composition-resource/composition-resource.mutants.mjs:resource second read can also refresh the first sample at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	StoreUrgency
 l2/composition-resource/composition-resource.mutants.mjs:resource settlement permits another handler path	l2/composition-resource/CompositionResource.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource settlement permits another handler path at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource settlement permits promoting work to an Action	l2/composition-resource/CompositionResource.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource settlement permits promoting work to an Action at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource starts a successor Action after failure	l2/composition-resource/CompositionResource.cfg	RejectedAction
 l2/composition-resource/composition-resource.mutants.mjs:resource starts a successor Action after failure at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	RejectedAction
+l2/composition-resource/composition-resource.mutants.mjs:resource write rewrites earlier samples	l2/composition-resource/CompositionResource.cfg	StoreUrgency
+l2/composition-resource/composition-resource.mutants.mjs:resource write rewrites earlier samples at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	StoreUrgency
 l2/composition-root/RootComposition.mutants.mjs:attach a valid incoming name at publication	l2/composition-root/RootComposition.cfg	AttachmentTiming
 l2/composition-root/RootComposition.mutants.mjs:attach a valid incoming name at publication (alternate)	l2/composition-root/RootComposition.alt.cfg	AttachmentTiming
 l2/composition-root/RootComposition.mutants.mjs:attach the discarded proposal	l2/composition-root/RootComposition.cfg	PublicationOwners
