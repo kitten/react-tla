@@ -182,6 +182,28 @@ for (const mode of ['development', 'production']) for (const hostMode of ['mutat
   });
 }
 
+test.each(['main', 'release'])('%s rechecks raw queue events before reusing a result', async source => {
+  const variant = { source, mode: 'production', hostMode: 'mutation' };
+  const [{ events }] = await Array.fromAsync(replay(variant, [{ sequence: ['urgent'], position: null }], 1));
+  const warm = makeTraceChecker();
+  expect((await warm(events, variant)).accepted).toBe(true);
+  expect((await warm(events.map(e => ({ ...e, seq: e.seq + 20 })), variant)).accepted).toBe(true);
+  const phase = events.findIndex(e => e.event === 'host:commit-phase');
+  const end = events.findIndex(e => e.event === 'host:commit-end');
+  expect(phase).toBeGreaterThan(0);
+  expect(end).toBeGreaterThan(0);
+  for (const bad of [
+    events.concat({ event: 'constructor' }),
+    events.concat({ event: '__proto__' }),
+    events.with(phase, { ...events[phase], phase: '\u0000' }),
+    events.with(end, { ...events[end], childCount: 2 ** 31 }),
+    events.with(end, { ...events[end], seq: events[end].seq + 1 }),
+  ]) {
+    expect(() => checkQueue(bad, variant)).toThrow();
+    for (const check of [warm, makeTraceChecker()]) expect((await check(bad, variant)).accepted).toBe(false);
+  }
+});
+
 test('cached release normalization cannot erase a yield while idle', async () => {
   const variant = { source: 'release', mode: 'production', hostMode: 'mutation' };
   const [{ events }] = await Array.fromAsync(replay(variant, [{ sequence: ['urgent'], position: null }], 1));

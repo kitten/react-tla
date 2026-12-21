@@ -65,7 +65,7 @@ function observedClasses(trace) {
   return { laneClass, includedClasses, requests, queues };
 }
 
-function project(trace, greyBox, development) {
+function project(trace, greyBox, development, fields = loadTraceTypes().json) {
   const steps = [];
   const { laneClass, includedClasses, requests, queues } = observedClasses(trace);
   const observations = { renders: 0, commits: 0, roots: 0, profilerCommits: 0 };
@@ -218,6 +218,7 @@ function project(trace, greyBox, development) {
       (development && observations.profilerCommits !== observations.commits))) {
     throw new Error('Missing queue, DevTools or profiler observations');
   }
+  checkSchema(trace, fields);
   return { steps, observations, callLabels, observedCalculations };
 }
 
@@ -304,18 +305,29 @@ function normalize(steps, callLabels, greyBox) {
 }
 
 function checkSchema(trace, fields) {
+  // Splitting a batch preserves the original sequence numbers. The first
+  // event can have an offset, but subsequent events must be consecutive.
+  let next = trace[0]?.seq;
   for (const event of trace) {
-    const schema = fields[event.event];
-    if (!schema || Object.keys(event).length !== Object.keys(schema).length + 1) {
-      throw new Error(`Unexpected trace record: ${event.event}`);
+    const name = event.event;
+    const schema = typeof name === 'string' && Object.hasOwn(fields, name) && fields[name];
+    const keys = Object.keys(event);
+    if (!schema || Array.isArray(event) || keys.length !== Object.keys(schema).length + 1 ||
+        keys.some(key => key !== 'event' && !Object.hasOwn(schema, key))) {
+      throw new Error(`Unexpected trace record: ${name}`);
     }
     for (const [field, type] of Object.entries(schema)) {
       const value = event[field];
-      if (typeof value !== type || (type === 'number' && !Number.isSafeInteger(value)) ||
-          (field === 'seq' && value < 0)) {
-        throw new Error(`Invalid trace field: ${event.event}.${field}`);
+      if (typeof value !== type ||
+          (type === 'number' && (!Number.isInteger(value) || value < 0 || value > 0x7fffffff)) ||
+          (field === 'seq' && value !== next)) {
+        throw new Error(`Invalid trace field: ${name}.${field}`);
       }
+      // A cache hit bypasses RawEvents serialization. Use the same literal
+      // check for control characters and unmatched UTF-16 surrogates.
+      if (type === 'string' && /[^ -~]/.test(value)) tla(value);
     }
+    next++;
   }
 }
 
@@ -333,8 +345,7 @@ export function makeTraceChecker({
     const greyBox = variant.source === 'main';
     const publications = trace.filter(({ event }) => event === 'host:queue-publication').map(({ value }) => value);
     try {
-      checkSchema(trace, fields);
-      const projected = project(trace, greyBox, variant.mode === 'development');
+      const projected = project(trace, greyBox, variant.mode === 'development', fields);
       const { steps, callLabels } = normalize(projected.steps, projected.callLabels, greyBox);
       const signature = JSON.stringify([greyBox, steps, callLabels]);
       if (cache.has(signature)) return { accepted: cache.get(signature), publications, observedCalculations: projected.observedCalculations };

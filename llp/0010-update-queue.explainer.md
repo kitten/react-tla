@@ -195,7 +195,12 @@ multiple calls. Fixture labels identify the displayed effects on the host.
 Replay uses the number of observed setter calls to bound the hook
 actions and public submissions. [R-406](#r-406) explains the
 positive lower limit on the trace config. The trace checker validates the schema and requires one
-behavior to consume the trace in full. Reaching the endpoint violates
+behavior to consume the trace in full. Before reusing a checked projection,
+require each raw event to name a registered record with exactly its own
+fields. The numeric trace literals in this queue module range from zero
+through 2,147,483,647. Strings must be representable by the same TLA+
+writer as a fresh check. Splitting the batch keeps the original sequence
+offset and consecutive event numbers. Reaching the endpoint violates
 `NeverAccepted` and counts as acceptance. The checker verifies the path
 starts at zero and reaches the requested goal one row at a time, allowing
 hidden work to keep the cursor unchanged. A diagnostic prefix search uses
