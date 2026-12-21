@@ -670,7 +670,8 @@ export function auditPublicBoundary(target = library, options = {}) {
 
 // Retain the exact caller text read by the audit for the in-process grader.
 export function auditConsumerBoundary(target, options) {
-  const { boundary, files, sources, dependencies, localSources, referencingLocalModules } = scanPublicBoundary(target);
+  const { boundary, files, sources, dependencies, localSources, referencingLocalModules } =
+    scanPublicBoundary(target);
   const declared = normalizeDeclaredPremises(options?.declaredPremises);
   const requiredPremises = [];
   const missingWindowModules = new Set();
