@@ -83,7 +83,9 @@ TLA tree/l4/fizz-hydration/FizzHydrationCaller.tla#CallerProgress
 The paired replay checks every observed Fizz instruction in stream order,
 including multiple instructions in a single script. Each instruction must
 use the opening's original boundary address, and a publication must name
-its preceding payload. Finding the expected node does not establish that
+its preceding payload. Reject even helper-only batches between prelude
+end and continuation or after transport end, before projecting script
+calls. Finding the expected node does not establish that
 the wire word is valid. The observed word must be consumed in full. The
 stream must have ended, all output must have been received, and both
 regions must have settled and delivered the intended interactions.

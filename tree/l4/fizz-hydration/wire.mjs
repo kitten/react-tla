@@ -8,15 +8,22 @@ const disposition = kind => ({side:'server',kind,regions:['late']});
 
 export function projectPair(word) {
   let boundary, pending;
+  let writable = true;
   const usedPayloads = new Set();
   const projected = [];
   for (const event of word) {
     if (event.side !== 'wire') {
       assert.ok(event.side !== 'server' || !['opening','content','handoff'].includes(event.kind),
         'Paired stream output must come from observed bytes');
+      if (event.side === 'server') {
+        if (event.kind === 'saved' || event.kind === 'end' || event.kind === 'failure') writable = false;
+        if (event.kind === 'continue') writable = true;
+      }
       projected.push(event);
       continue;
     }
+    // Helper-only scripts produce no logical event for the TLA+ replay.
+    assert.ok(writable,'Paired bytes outside the writable stream phase');
     let {bytes} = event;
     assert.ok(typeof bytes === 'string' && bytes.length,'Missing paired stream bytes');
     if (boundary === undefined) {

@@ -27,6 +27,13 @@ await withScratch('rtla-pair-mutant-', async scratch => {
       const noSelection = live.word.filter(e => e.kind !== 'select');
       assert.equal(await replayPair(fixture,noSelection),true);
       await assert.rejects(verifyPair(source,fixture,{...live,word:noSelection}),/late selection/);
+      for (const kind of ['saved','end']) {
+        const extra = [...observed.word];
+        const index = extra.findIndex(e => e.side === 'server' && e.kind === kind);
+        assert.ok(index >= 0);
+        extra.splice(index + 1,0,{side:'wire',bytes:'<script>$RB=[]</script>'});
+        assert.throws(() => projectPair(extra),/outside the writable stream phase/);
+      }
       const publication = '$RC("B:0","S:0")';
       let insertions = 0;
       const word = observed.word.map(event => event.side !== 'wire' ? event : {
