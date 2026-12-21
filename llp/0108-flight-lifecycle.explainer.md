@@ -27,7 +27,9 @@ values and producer outcomes before comparing schedules. The model uses
 the site as an opaque payload token. A task can succeed, fail or be
 aborted. A stream producer can complete normally or fail after a finite
 prefix. The chosen item count in a failing stream certifies only that
-prefix, not unread application input. A prepared fact is immutable.
+prefix, not unread application input. The outcome certificate stays fixed
+on every step, including preparation. Each channel can prepare its next
+site and publish its next prepared site independently of demand.
 Publishing it does not give ownership to a reference, and a shared
 physical error need not mean a shared cancellation site.
 
@@ -42,7 +44,10 @@ this complete-input abstraction requires delivery of every certified
 site and changes only transport state. For a stream, receive of a
 terminal is not its effect. For a task, retaining a result is not
 observing it. Neither local effect nor late demand needs an open
-transport. An incomplete response is outside this close rule, not a
+transport. Each outstanding publication prefix admits its next receipt.
+For every channel with received but ungranted sites the next grant is
+available even before close. Complete receipt enables close independently
+of demand, grant and service. An incomplete response is outside this close rule, not a
 successful drain or a producer error.
 
 ### B3: Failure, successful drain and local cancellation are different
@@ -61,6 +66,14 @@ unread items discards locally and no further item may be read. It does
 not change the successful producer fact or send a request abort. The
 projection stops at the first observed terminal, and covers one
 outstanding stream read and a single task subscription per site.
+At every cut the next demand must be possible exactly when no request
+is pending and no terminal answer has been observed on that channel.
+Removing a pending request requires an owed result. Item service extends
+the observed prefix by one site even when the previous answer was also
+an item. Steps without service preserve that channel's answers and reads.
+A granted stream occurrence can be applied before or after close.
+An uncancelled reader with unread items and no pending request can
+cancel after local success.
 
 ### B4: Owed reads need service
 
@@ -800,8 +813,17 @@ out-of-order delivery, premature close, draining discarded data,
 removing Serve fairness, EOF applying local effects and a producer
 error returning done. The controls mutate the abstract relation only.
 
-The model checker runs main and alt and the seven mutants in the
+The model checker runs main and alt and the mutants in the
 [lifecycle registry](../tree/l4/flight-lifecycle/flight-lifecycle.mutants.mjs).
+The controls also reject gating production on demand, disabling
+close after complete delivery, rewriting a certificate at production,
+requiring close before grant or application, and disabling cancel.
+Deliver a stream item before close to exercise grant and application,
+then apply its successful terminal without reading to enable cancel.
+The registry rejects suppressing demand after close and consuming
+a pending request without recording its answer. For the former, deliver
+all sites and close before first demand. For the latter, demand a task,
+deliver it, grant it and serve it.
 The registry enables foreign ownership, LIFO delivery and error-as-done
 unconditionally to check `Owned`, `Delivered` and `Observed`.
 Unconditional draining of discarded data checks `DiscardFreezes`.
@@ -870,7 +892,7 @@ no qualified pass.
 
 ## Lifecycle controls
 
-`pnpm --config.verify-deps-before-run=false --offline check --only FlightLifecycle --only FlightLifecycle.alt --jobs 8 --workers 1 --timings` passed both baselines and reported the expected violation for each registry mutant with everystate 0.4.7. The main config explored 7,824 distinct states and the alternate explored 26,220.
+`pnpm --config.verify-deps-before-run=false --offline check --only FlightLifecycle --only FlightLifecycle.alt --jobs 8 --workers 1 --timings` passed both baselines and reported the expected violation for the seven controls below with everystate 0.4.7. The main config explored 7,824 distinct states and the alternate explored 26,220.
 
 | Property | Registry mutant | Config |
 | --- | --- | --- |

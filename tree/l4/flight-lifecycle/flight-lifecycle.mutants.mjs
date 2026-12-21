@@ -1,6 +1,23 @@
 const file = 'FlightLifecycle.tla';
 const alt = 'FlightLifecycle.alt.cfg';
 export default [
+  { name: 'flight-lifecycle-produce-on-demand', file,
+    find: 'Produce(c) ==', replace: 'Produce(c) == /\\ c \\in waiting', property: 'Owned' },
+  { name: 'flight-lifecycle-no-close', file,
+    find: 'Close ==', replace: 'Close == /\\ FALSE', property: 'Delivered' },
+  { name: 'flight-lifecycle-rewrite-outcome', file,
+    find: '/\\ UNCHANGED <<cert, pub, recv',
+    replace: "/\\ cert' = [cert EXCEPT ![c] = \"ok\"] /\\ UNCHANGED <<pub, recv", property: 'Owned' },
+  { name: 'flight-lifecycle-grant-after-close', file,
+    find: 'Grant(c) ==', replace: 'Grant(c) == /\\ closed', property: 'Delivered' },
+  { name: 'flight-lifecycle-apply-after-close', file,
+    find: 'Apply(c) ==', replace: 'Apply(c) == /\\ closed', property: 'Observed' },
+  { name: 'flight-lifecycle-block-cancel', file,
+    find: 'Cancel(c) ==', replace: 'Cancel(c) == /\\ FALSE', property: 'Observed' },
+  { name: 'flight-lifecycle-drop-answer', file,
+    find: "answer' = [answer EXCEPT ![c] = result]", replace: "answer' = answer", property: 'Observed' },
+  { name: 'flight-lifecycle-block-late-demand', file,
+    find: 'Demand(c) ==', replace: 'Demand(c) == /\\ ~closed', property: 'Observed' },
   { name: 'flight-lifecycle-foreign-owner', file,
     find: 'Fault = "foreign" /\\ i = 1', replace: 'i = 1', property: 'Owned' },
   { name: 'flight-lifecycle-lifo-delivery', file,

@@ -126,24 +126,59 @@ Serviced == Spec /\ (\A c \in Channels: WF_vars(Grant(c)))
 (* @ref LLP 0108#b1
    @invariant INV-OWNER *)
 Owned ==
+  /\ ~ENABLED (Next /\ cert' # cert)
   /\ \A c \in Channels:
        LET q == For(pub, c)
-       IN /\ Len(q) <= made[c]
+       IN /\ (made[c] < Last(c) => ENABLED (Next /\ made'[c] = made[c] + 1))
+          /\ (Len(q) < made[c] =>
+               ENABLED (Next /\ pub' = Append(pub, Event(c, Len(q) + 1, cert[c]))))
+          /\ Len(q) <= made[c]
           /\ \A i \in 1..Len(q): q[i] = Event(c, i, cert[c])
   /\ \A e \in Entries(pub): <<e[1], e[2]>> \in Sites
 
 (* @ref LLP 0108#b2
    @invariant INV-DELIVERY *)
 Delivered ==
+  /\ (Len(recv) < Len(pub) =>
+       ENABLED (Next /\ recv' = SubSeq(pub, 1, Len(recv) + 1)))
+  /\ (~closed /\ recv = pub /\ (\A c \in Channels: Len(For(pub, c)) = Last(c)) =>
+       ENABLED (Next /\ closed'))
+  /\ \A c \in Channels:
+       grant[c] < Len(For(recv, c)) =>
+         ENABLED (Next /\ grant'[c] = grant[c] + 1)
   /\ Len(recv) <= Len(pub)
   /\ recv = SubSeq(pub, 1, Len(recv))
   /\ \A c \in Channels: grant[c] <= Len(For(recv, c))
   /\ closed => /\ recv = pub
                /\ \A c \in Channels: Len(For(recv, c)) = Last(c)
 
+\* Service consumes one pending request. The retained answer alone cannot
+\* distinguish successive item reads, so check the prefix change as well.
+Settlement(c) ==
+  IF c \in waiting \ waiting'
+    THEN /\ Owed(c)
+         /\ IF c \in Tasks
+              THEN answer'[c] = (IF cert[c] = "ok" THEN "value" ELSE "reject")
+              ELSE IF answer'[c] = "item"
+                THEN /\ Available(c)
+                     /\ reads'[c] = Append(reads[c], Event(c, Len(reads[c]) + 1, cert[c]))
+                ELSE /\ answer'[c] \in {"done", "reject"}
+                     /\ reads'[c] = reads[c]
+    ELSE /\ answer'[c] = answer[c]
+         /\ reads'[c] = reads[c]
+
 (* @ref LLP 0108#b3
    @invariant INV-OBSERVATION *)
 Observed ==
+  /\ ~ENABLED (Next /\ \E c \in Channels: ~Settlement(c))
+  /\ \A c \in Channels:
+       (ENABLED (Next /\ c \in waiting' \ waiting)) =
+         (c \notin waiting /\ answer[c] \in {"none", "item"})
+  /\ \A c \in Streams:
+       /\ (effect[c] < grant[c] =>
+             ENABLED (Next /\ effect'[c] = effect[c] + 1))
+       /\ (ENABLED (Next /\ c \in cut' \ cut)) =
+            (Local(c) = "ok" /\ c \notin cut \cup waiting /\ Available(c))
   /\ \A c \in Tasks:
        answer[c] # "none" =>
          Len(For(recv, c)) = 1 /\ answer[c] = TaskAnswer(cert[c])
