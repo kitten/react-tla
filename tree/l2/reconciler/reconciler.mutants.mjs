@@ -7,6 +7,10 @@ const contract = (name, property, find, replace, config, module) =>
 const uniqueKeysGuard = '  /\\ Cardinality({request.children[i][1] : i \\in DOMAIN request.children}) = Len(request.children)\n';
 
 export default [
+  {name: 'reconciler-caller-changes-remounted-key', file: 'ReconcilerCaller.tla', property: 'CallerEnabled',
+    find: "[context |-> 17, children |-> <<A>>]", replace: "[context |-> 17, children |-> <<<<\"z\", \"caller-kind\">>>>]"},
+  {name: 'reconciler-caller-allows-stalling', file: 'ReconcilerCaller.tla', property: 'CallerEnabled',
+    find: "Next ==\n  \\/ (phase = \"settled\"", replace: "Next ==\n  \\/ UNCHANGED <<requests, visible, attached, phase, callbacks, painted, retired>>\n  \\/ (phase = \"settled\""},
   composition('omit-branch-mount-obligations', 'EffectsOrdered',
     'begins == ~T!EffectBranch(Visible) /\\ T!EffectBranch(frame)', 'begins == FALSE'),
   composition('omit-branch-removal-obligations', 'EffectsOrdered',

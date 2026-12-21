@@ -29,14 +29,27 @@ Next ==
 
 Init == P!Init
 
+ExpectedStep ==
+  CASE phase = "layout" -> P!Layout(<<>>, TRUE)
+    [] phase = "passive" -> P!Passive(<<>>)
+    [] visible.id = 3 -> P!Paint
+    [] Len(requests) = visible.id -> P!Request(Inputs[visible.id+1])
+    [] OTHER -> P!Publication(Frames[visible.id+1], <<>>)
+
 \* @ref LLP 0060#b1
 RejectsDuplicateRequestKeys ==
   ~ENABLED P!Request([context |-> 17, children |-> <<<<"a", "item">>, <<"a", "replacement">>>>])
 
 \* @ref LLP 0060#b1
 CallerEnabled ==
-  (painted = 0 => ENABLED Next) /\
-  (painted = 3 => visible = Frames[3] /\ attached = {"new-t"})
+  /\ Len(Inputs) = 3 /\ Len(Inputs[1].children) = 5
+  /\ Inputs[1].children[1] = <<"a", "caller-kind">> /\ Tokens[1] = "t"
+  /\ Inputs[2].children = <<>> /\ Inputs[3].children = <<Inputs[1].children[1]>>
+  /\ painted \in {0, 3}
+  /\ (ENABLED Next) = (painted = 0)
+  /\ ~ENABLED (Next /\ ~ExpectedStep)
+  /\ (visible.id >= 2 => retired = P!Names(Frames[1].children))
+  /\ (painted = 3 => visible = Frames[3] /\ attached = {"new-t"})
 
 \* @ref LLP 0060#b1
 RejectsMissingReads ==
