@@ -264,8 +264,25 @@ Atomic ==
       /\ (work.stage \in {"running", "paused"} => UNCHANGED <<screen, events, attached>>)
     ]_vars
 
+\* Derive obligations from the previous and candidate trees without Plan or Pair.
+RequiredCallbacks ==
+  LET candidate == ticket.values[1]
+      hasBranch(frame) == <<"a", "item">> \in T!Member(T!Descriptions(frame.children))
+      old == hasBranch(Visible)
+      new == hasBranch(candidate)
+      changed == candidate.context # Visible.context
+      removed == IF old /\ ~new THEN <<5, 6>> ELSE <<>>
+      added == IF new /\ ~old THEN <<6, 5>> ELSE <<>>
+      clean == removed \o (IF Visible.id # 0 /\ changed THEN <<4, 3>> ELSE <<>>)
+      setup == added \o (IF Visible.id = 0 \/ changed THEN <<4, 3>> ELSE <<>>)
+      log(nodes, k) == [i \in DOMAIN nodes |-> [node |-> nodes[i], slot |-> 1, kind |-> k]]
+  IN /\ ticket.effects.mutation = log(clean, "layout-clean")
+     /\ ticket.effects.layout = log(setup, "layout-setup")
+     /\ ticket.effects.passive = log(clean, "passive-clean") \o log(setup, "passive-setup")
+
 \* @ref LLP 0060#b7 @invariant INV-EFFECTS
 EffectsOrdered ==
+  /\ (window = "mutation" => RequiredCallbacks)
   /\ (window = "layout" => painted < screen.id)
   /\ \A i,j \in DOMAIN events :
        (i < j /\ events[i].kind = "passive-setup") => events[j].kind = "passive-setup"

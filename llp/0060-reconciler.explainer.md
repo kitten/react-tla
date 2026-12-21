@@ -165,7 +165,12 @@ Mutation cleanup precedes layout setup. Layout precedes paint. Obligations
 are fixed with the candidate and the passive batch cannot be overtaken.
 Live effects run child first. The deleted branch cleans parent first,
 before the surviving spine in this tree. A batch where only receipts change
-does not rerun effects with unchanged dependencies.
+does not rerun effects with unchanged dependencies. Before mutation
+the check derives the full callback lists from the two trees. Presence
+of the keyed item controls branch nodes 5 and 6. Initial mount or a
+changed context schedules spine setups 4 and 3, with prior cleanups on
+a change. Checking these lists independently of the plan constructor
+catches missing callbacks even if the published log matches the plan.
 
 TLA tree/l2/reconciler/Reconciler.tla#EffectsOrdered
 TLA tree/l2/reconciler/Reconciler.tla#EffectWindows

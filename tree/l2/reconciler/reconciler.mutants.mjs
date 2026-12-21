@@ -7,6 +7,14 @@ const contract = (name, property, find, replace, config, module) =>
 const uniqueKeysGuard = '  /\\ Cardinality({request.children[i][1] : i \\in DOMAIN request.children}) = Len(request.children)\n';
 
 export default [
+  composition('omit-branch-mount-obligations', 'EffectsOrdered',
+    'begins == ~T!EffectBranch(Visible) /\\ T!EffectBranch(frame)', 'begins == FALSE'),
+  composition('omit-branch-removal-obligations', 'EffectsOrdered',
+    'ends == T!EffectBranch(Visible) /\\ ~T!EffectBranch(frame)', 'ends == FALSE'),
+  composition('omit-spine-dependency-obligations', 'EffectsOrdered',
+    'changesContext == Visible.id = 0 \\/ Visible.context # frame.context', 'changesContext == FALSE'),
+  composition('rerun-unchanged-dependencies', 'EffectsOrdered',
+    'changesContext == Visible.id = 0 \\/ Visible.context # frame.context', 'changesContext == TRUE'),
   composition('pause-without-saving-the-walk', 'ReconcilerEnabled', 'W!Pause', 'UNCHANGED work'),
   composition('spend-all-changes-on-first-notification', 'ReconcilerEnabled',
     "T!Notify(version) /\\ changes' = changes + 1", "T!Notify(version) /\\ changes' = MaxChanges"),
