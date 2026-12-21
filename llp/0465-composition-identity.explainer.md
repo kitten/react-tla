@@ -167,7 +167,9 @@ only on publication. Between publications the transition projection stutters.
 The driver must admit each eligible ordering of the next submission,
 the current work turn, layout or passive cleanup, paint and each
 registered wake. A different wake cannot witness delivery of the
-selected registration. Without the `Next` check, removing host service
+selected registration. Each order must add its own request and offer
+work. Processing changes work status, commit service advances phase,
+paint records the frame and delivery consumes the selected wake. Without the `Next` check, removing host service
 left two states and removed the executions needed to assess drain.
 
 TLA tree/l2/composition-identity/CompositionIdentity.tla#ServiceEnabled

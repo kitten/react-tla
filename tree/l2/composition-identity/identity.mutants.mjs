@@ -8,6 +8,13 @@ const fault = (property, name, find, replace) => ({
 
 export default [
   {
+    name: "identity accepts input without appending the requested order",
+    property: "ServiceEnabled",
+    find: "R!Request(Input(Latest+1, reverse))",
+    replace: "IF Latest = 0 THEN R!Request(Input(Latest+1, reverse)) ELSE UNCHANGED root",
+    file: "CompositionIdentity.tla",
+  },
+  {
     name: "CompositionIdentity omits the host",
     file: "CompositionIdentity.tla",
     property: "ServiceEnabled",
