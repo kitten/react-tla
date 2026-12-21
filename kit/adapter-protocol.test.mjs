@@ -179,6 +179,51 @@ describe('language-neutral NDJSON adapter execution and version match rule', () 
     });
   });
 
+  test('a valid queue trace must arrive in the replies to the corresponding commands', async () => {
+    await withTempDir(async dir => {
+      const fixture = queueFixtures.find(f => f.id === 'render-adjustment');
+      const work = value => [['run'], ['publication', { value }], ['drain', { value }]];
+      const adjusted = work('1');
+      adjusted.splice(1, 0, ['adjustment', { id: 1, label: 1 }]);
+      const request = [['request', { id: 2, label: 2, priority: 'sync', kind: 'append' }]];
+      const replies = [[], work(''), [], adjusted, request, work('12')];
+      const assess = async windows => {
+        const file = join(dir, 'windows.mjs');
+        writeFileSync(file, `
+          import { createInterface } from 'node:readline';
+          const [source, mode, hostMode] = process.argv.slice(2);
+          const windows = ${JSON.stringify(windows)};
+          const send = value => console.log(JSON.stringify(value));
+          let seq = 0;
+          for await (const line of createInterface({ input: process.stdin })) {
+            const { op } = JSON.parse(line);
+            if (op === 'hello') {
+              send({ op: 'ready', protocol: 1, source, mode, hostMode, version: '19.3.1', events: 'ndjson' });
+              continue;
+            }
+            for (const [name, fields] of windows.shift()) {
+              send({ op: 'event', event: 'host:queue-' + name, seq: seq++, fields });
+            }
+            send({ op: op === 'mount' ? 'mounted' : 'stepped' });
+          }
+        `);
+        return (await gradeFixture(variant, fixture, true, pathToFileURL(file)))[0];
+      };
+      expect((await assess(replies)).status).toBe('PASS');
+      for (const windows of [
+        [replies.flat(), [], [], [], [], []],
+        [[], work(''), [], [...adjusted, ...request], [], work('12')],
+        [[], work(''), [], adjusted, [], [...request, ...work('12')]],
+        [[], [...work(''), ...adjusted], [], [], request, work('12')],
+      ]) {
+        expect(windows.flat()).toEqual(replies.flat());
+        expect(await assess(windows)).toMatchObject({
+          status: 'FAIL', finding: expect.stringContaining('Unexpected queue observations'),
+        });
+      }
+    });
+  });
+
   test('keeps the exact React version match rule and --adapter-version / expectedVersion', async () => {
     await withTempDir(async (dir) => {
       const customFile = writeShellAdapter(dir, 'custom.sh', { version: '19.4.0' });

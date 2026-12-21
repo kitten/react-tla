@@ -18,6 +18,24 @@ export const releaseAdapterLeaves = Object.freeze([
 ]);
 const releaseLeafSet = new Set(releaseAdapterLeaves);
 
+// NDJSON provides a command boundary in addition to the trace's own markers.
+function checkQueueReply(op, events) {
+  const queue = events.filter(e => e.event.startsWith('host:queue-'));
+  const invalid = () => { throw new Error(`Unexpected queue observations for ${op} reply`); };
+  if (op === 'update') {
+    if (queue.pop()?.event !== 'host:queue-request') invalid();
+    // Changing transition groups can first run work to a yield.
+    if (!queue.length) return;
+  } else if (!['drain', 'yield', 'commit'].includes(op)) {
+    if (queue.length) invalid();
+    return;
+  }
+  const end = op === 'drain' ? 'host:queue-drain' : 'host:queue-yield';
+  if (queue.pop()?.event !== end) invalid();
+  if (queue[0]?.event === 'host:queue-run') queue.shift();
+  if (queue.some(e => e.event !== 'host:queue-adjustment' && e.event !== 'host:queue-publication')) invalid();
+}
+
 function checkObservations(trace, leaf, fixture, leafCases, cases, localAdapter) {
   let index = 0, open = false, views = [];
   const drain = { op: 'drain' };
@@ -164,6 +182,7 @@ export async function run({
   const ndjsonEvents = [];
 
   async function exchange(request, expected) {
+    const firstEvent = ndjsonEvents.length;
     child.stdin.write(JSON.stringify(request) + '\n');
     while (true) {
       const response = await lines.next();
@@ -184,6 +203,7 @@ export async function run({
           (expected === 'idle' && !Number.isSafeInteger(message.childCount))) {
         throw new Error(`Expected ${expected}, received ${response.value}`);
       }
+      if (ndjsonMode && fixture && !leaf) checkQueueReply(request.op, ndjsonEvents.slice(firstEvent));
       return message;
     }
   }

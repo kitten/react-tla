@@ -108,7 +108,13 @@ The kit passes `release`, mode and host mode as arguments and sends
 `{"op":"hello","protocol":1}`. Reply with `op: "ready"`, `protocol: 1`,
 `source`, `mode`, `hostMode`, `version: "sequential-1"` and `events: "ndjson"`.
 Reply `mounted` to `mount`. For the initial drain and each subsequent step,
-write observations on stdout before replying `{"op":"stepped"}`. Use one
+write observations on stdout before replying `{"op":"stepped"}`.
+The kit checks each interactive NDJSON queue reply separately. Emit the
+request during its update and finish each run in the command that started
+it. A transition group change may run to a yield before its request.
+Neither a future request sent during mount nor a request buffered until a
+later drain counts, even if concatenating all replies gives a valid trace.
+Use one
 JSON object per line, for example
 `{"op":"event","event":"host:queue-run","seq":0}`. Increment `seq` across
 the session, starting at zero. Put payloads in `fields`. The
