@@ -564,7 +564,9 @@ remain open.
    witnesses have recorded files, at least one witness must use the same
    module, imported sources and configuration apart from property selection.
    Define the invariant in the pristine module or append its single-line
-   definition immediately before the closing delimiter. Additional focused
+   definition immediately before the outer closing delimiter. The definition
+   may be indented. All other bytes must match, including the delimiter,
+   any epilogue and the original line endings. Additional focused
    witnesses may use driver modules. For copies and external diagnostics
    the caller must verify the model and bound. See
    [Isolate a caller's mutant](#isolate-a-callers-mutant). A detected fault

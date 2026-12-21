@@ -4,6 +4,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {existsSync, readFileSync} from 'node:fs';
 import {basename, delimiter, dirname, join, resolve} from 'node:path';
 import {jointBinding} from '../composition/joint-profiles.mjs';
+import {moduleCode} from '../contracts/module-code.mjs';
 
 // @ref LLP 0450#b1
 // Metadata lives on the actual invocation. A copied result cannot attest to the files checked.
@@ -31,6 +32,21 @@ export function moduleSearch(tla, cwd, libraries) {
   return name => dirs.map(dir => join(dir, name + '.tla')).find(path => existsSync(path));
 }
 
+function withoutWitness(source) {
+  const start = source.search(/-{4,}\s*MODULE\b/);
+  if (start < 0) return;
+  // The outer footer can precede an epilogue. Locate its line in the
+  // code, then remove just the assertion from the original bytes.
+  const body = source.slice(start);
+  const code = moduleCode(body).split('\n');
+  const extra = /^[ \t]*(\w+)[ \t]*==/.exec(code.at(-2) ?? '');
+  if (!extra) return;
+  const lines = body.split('\n');
+  if (!/^[ \t]*={4,}/.test(lines[code.length - 1])) return;
+  lines.splice(code.length - 2, 1);
+  return {property: extra[1], digest: hash(source.slice(0, start) + lines.join('\n'))};
+}
+
 export function checkedFiles(tla, config, cwd, libraries, imports, readInput = readFileSync) {
   try {
     const find = moduleSearch(tla, cwd, libraries);
@@ -45,10 +61,7 @@ export function checkedFiles(tla, config, cwd, libraries, imports, readInput = r
       if (path === root) {
         // A caller may append a reachability assertion immediately before
         // the closing delimiter without modifying the model it observes.
-        const extra = /\n(\w+)[ \t]*==[^\r\n]*\r?\n(={4,}\s*)$/.exec(source);
-        if (extra) witnessBase = {
-          property: extra[1], digest: hash(source.slice(0, extra.index + 1) + extra[2]),
-        };
+        witnessBase = withoutWitness(source);
         const binding = jointBinding(basename(path, '.tla'), source);
         if (binding) joint = {group: binding.group, bound: binding.bound, observations: hash(binding.suffix)};
       }

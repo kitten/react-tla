@@ -358,3 +358,37 @@ ${property === 'Reach' ? 'Reach == x\n' : ''}====`,
       expect(grade(different, witness).pass).toBe(true);
     }
   }));
+
+test('an appended witness preserves the outer delimiter, epilogue and surrounding model', () =>
+  withScratch('witness-footer-', dir => {
+    const run = (label, property, {extra = '', tail = 'unchanged', safe = 'TRUE'} = {}) => {
+      const home = join(dir, label);
+      const source = `---- MODULE Caller ----
+---- MODULE Inner ----
+K == TRUE
+====
+VARIABLE x
+Init == x = TRUE
+Next == x' = ~x
+Safe == ${safe}
+${extra}  ====
+\\* ${tail}
+====`;
+      stageProfile(home, 'Caller', source.replaceAll('\n', '\r\n'), 'INIT Init NEXT Next INVARIANT ' + property);
+      return checkModule('Caller.tla', 'Caller.cfg', home);
+    };
+    const pristine = run('base', 'Safe');
+    const fault = run('fault', 'Safe', {safe: 'x'});
+    const grade = witness => {
+      expect(witness.status, witness.output).toBe(12);
+      return consumerVerdict({pristine, properties: ['Safe'], faults: [fault],
+        witnesses: [witness], skipBoundaryAudit: true});
+    };
+    const extra = '  Reach == x \\* ====\n';
+    expect(grade(run('reach', 'Reach', {extra})).pass).toBe(true);
+    for (const [label, edit] of Object.entries({
+      epilogue: {tail: 'changed'}, model: {safe: 'x'}, duplicate: {extra: 'More == TRUE\n' + extra},
+    })) {
+      expect(grade(run(label, 'Reach', {extra, ...edit})).expected).toContain('pristine model');
+    }
+  }));
