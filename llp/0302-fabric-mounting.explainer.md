@@ -15,11 +15,13 @@ delegate, and ordered transaction application by the host.
 <a id="b1"></a>
 ### B1: Keep the newest eligible offer
 
-Publication records a revision as eligible for an offer. The offers can
-arrive in a different order. When the model has a pending revision,
-`OfferedRevision` requires it to be a published revision above the pulled
-base and at least as new as every already offered revision above that
-base. The predicate is conditional on a nonzero pending revision.
+Each publication adds its revision to the outstanding offers. Offers
+may arrive in any order. Every outstanding revision can arrive without
+consuming any other one. Subtract those still outstanding from the
+published revision numbers and remove revisions at or below the pulled
+base. The pending revision must equal the maximum of this set, or zero
+exactly when the set is empty. A check conditional on nonzero pending
+previously missed dropping every arriving offer.
 
 TLA tree/l4/fabric/FabricSurface.tla#OfferedRevision
 

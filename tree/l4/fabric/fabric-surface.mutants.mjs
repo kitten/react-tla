@@ -1,6 +1,12 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  { name: 'fabric-drop-offer', file, property: 'OfferedRevision',
+    find: "pending' = Newest(pulled, pending, revision)", replace: "pending' = 0" },
+  { name: 'fabric-publish-without-offer', file, property: 'OfferedRevision',
+    find: "offers' = offers \\cup {Len(revisions) + 1}", replace: "offers' = offers" },
+  { name: 'fabric-lose-other-offers', file, property: 'OfferedRevision',
+    find: "offers' = offers \\ {revision}", replace: "offers' = {}" },
   { name: 'fabric-reverse-prepared-input', file, property: 'DraftWellFormed',
     find: 'children |-> children]', replace: 'children |-> IF Len(children) = 2 THEN <<children[2],children[1]>> ELSE children]' },
   { name: 'fabric-disabled-publish', file, property: 'WholePublication',

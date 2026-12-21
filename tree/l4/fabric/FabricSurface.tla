@@ -43,11 +43,13 @@ Publish ==
   /\ offers' = offers \cup {Len(revisions) + 1}
   /\ UNCHANGED <<pending, pulled, queue, mounted, host, log>>
 
-Offer ==
-  \E revision \in offers :
+OfferRevision(revision) ==
+    /\ revision \in offers
     /\ pending' = Newest(pulled, pending, revision)
     /\ offers' = offers \ {revision}
     /\ UNCHANGED <<draft, revisions, submitted, pulled, queue, mounted, host, log>>
+
+Offer == \E revision \in offers : OfferRevision(revision)
 
 Pull ==
   /\ pending > pulled
@@ -89,10 +91,16 @@ WholePublication ==
 
 \* @ref LLP 0302#b1
 OfferedRevision ==
-  pending # 0 => /\ pending > pulled
-                 /\ pending \in 1..Len(revisions)
-                 /\ \A r \in 1..Len(revisions) :
-                      (r > pulled /\ r \notin offers) => r <= pending
+  LET arrived == (1..Len(revisions)) \ offers
+      eligible == {r \in arrived : r > pulled}
+  IN /\ offers \subseteq 1..Len(revisions)
+     /\ IF eligible = {} THEN pending = 0
+        ELSE pending \in eligible /\ \A r \in eligible : r <= pending
+     /\ ~ENABLED (Publish /\ offers' # offers \cup {Len(submitted) + 1})
+     /\ (ENABLED Offer) = (offers # {})
+     /\ \A r \in offers :
+          /\ ENABLED OfferRevision(r)
+          /\ ~ENABLED (OfferRevision(r) /\ offers' # offers \ {r})
 
 \* @ref LLP 0302#b2
 OrderedMount == MountOrder(log) /\ MountOrder(log \o queue)
