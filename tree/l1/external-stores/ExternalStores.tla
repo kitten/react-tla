@@ -142,6 +142,47 @@ PublicationReady ==
     /\ cut \in 1..(Len(submitted) + 1)
     /\ \A i \in DOMAIN ticket.values : ticket.values[i] = version
 
+SavedRead ==
+  /\ attempt = "deferred" /\ Len(samples) < 2
+  /\ UNCHANGED <<version, listening, AV, CV, UV>>
+  /\ observation' = S!Reading(version, version)
+  /\ LET changed == IF screen.id = 0 THEN TRUE ELSE screen.values[Len(samples) + 1] # version
+     IN samples' = Append(samples, [value |-> version, registered |-> changed])
+
+Admission ==
+  /\ window = "idle" /\ UNCHANGED <<version, listening, screen, UV>>
+  /\ ticket'.values = <<version, version>>
+  /\ IF PendingSync
+     THEN /\ attempt' = "sync" /\ cut' = Len(submitted) + 1
+          /\ observation' = S!Reading(version, version) /\ samples' = <<>>
+     ELSE /\ attempt = "deferred" /\ Len(samples) = 2
+          /\ attempt' = "accepted" /\ UNCHANGED cut
+          /\ LET offered == {[before |-> samples[i].value, current |-> version] :
+                              i \in {j \in DOMAIN samples : samples[j].registered}}
+                 retry == \E row \in offered : row.before # version
+             IN /\ observation' = S!Reviewing(offered, retry)
+                /\ samples' = (IF retry THEN <<>> ELSE samples)
+
+\* @ref LLP 0043#b3
+AdmissionCut == [][
+  /\ (version' # version =>
+       /\ window # "mutation" /\ UNCHANGED <<listening, samples, CV, AV>>
+       /\ (~listening => UNCHANGED UV))
+  /\ listening' = (listening \/ (window = "passive" /\ window' = "idle"))
+  /\ (submitted' # submitted => \E lane \in Deferred \cup {Sync} : U!Dispatch(lane))
+  /\ (window # "mutation" \/ window' # "layout" => UNCHANGED <<receipts, applied, screen>>)
+  /\ IF window = "mutation"
+     THEN /\ UNCHANGED <<version, listening, ticket>>
+          /\ IF window' = "layout"
+             THEN /\ screen' = ticket /\ samples' = <<>> /\ attempt' = "none" /\ cut' = 1
+                  /\ U!Publication(cut, IF attempt = "sync" THEN {Sync} ELSE Deferred)
+             ELSE window' = "mutation" /\ UNCHANGED <<samples, AV>>
+     ELSE IF window' = "mutation" THEN Admission
+     ELSE IF attempt = "none" /\ attempt' = "deferred"
+          THEN window = "idle" /\ cut' = Len(submitted) + 1 /\ samples' = <<>> /\ UNCHANGED <<version, UV>>
+          ELSE IF samples' # samples THEN SavedRead ELSE UNCHANGED AV
+]_vars
+
 \* @ref LLP 0043#b4 @invariant INV-TEAR
 NoTear == P!Coherent(screen.values)
 

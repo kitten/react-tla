@@ -48,6 +48,11 @@ the candidate, rereads both slots without yielding, and takes the current
 cut but acknowledges only sync receipts. Otherwise a complete deferred
 candidate reviews its registered samples. A mismatch forces a no-yield
 retry at the deferred cut. The model co-selects the configured deferred lanes.
+Each saved read appends its value and registration to the existing
+sequence. A write changes the source without refreshing that sequence.
+Admission checks the actual review against those registered positions.
+Blocking work clears the samples. An accepted pair stays fixed through
+admission and clears on publication.
 
 Admission freezes the ticket, store version and receipt cut until
 mutation. A deferred submission may append to the ledger during this
@@ -72,6 +77,7 @@ equal-value write. Dispatch appends that lane, start captures the cut
 and each read adds a sample of the current version.
 
 TLA tree/l1/external-stores/ExternalStores.tla#PublicationEnabled
+TLA tree/l1/external-stores/ExternalStores.tla#AdmissionCut
 
 ### B4: Within a commit, same-store readers agree
 
