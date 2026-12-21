@@ -435,7 +435,9 @@ requirements](0483-library-verification.guide.md#installed-dependencies).
 The consumer command prefers a native executable. The packaged binaries
 cover Linux and macOS x64 and arm64 and Windows x64. Without a matching
 file the same everystate build runs via WebAssembly in a single worker.
-Only a missing binary selects this path. A native failure cannot trigger
+File-backed checker workers start with their own empty Node argument
+list so callers can supply ES modules on standard input with
+`--input-type=module`. Only a missing binary selects the WebAssembly CLI. A native failure cannot trigger
 a second checker. The bridge reports the actual exit, property, trace
 and search counts. Check errors remain errors. Local shell recipes
 requiring native output are outside this package path.

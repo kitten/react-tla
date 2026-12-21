@@ -29,7 +29,7 @@ async function run(args) {
     }
   }
   const config = readFileSync(cfg, 'utf8');
-  const worker = new Worker(new URL('./everystate-worker.mjs', import.meta.url), { resourceLimits: { stackSizeMb: 256 } });
+  const worker = new Worker(new URL('./everystate-worker.mjs', import.meta.url), { execArgv: [], resourceLimits: { stackSizeMb: 256 } });
   try {
     worker.postMessage({ id: 1, input: { root, modules, config } });
     const [{ error, out }] = await once(worker, 'message');

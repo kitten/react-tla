@@ -1,3 +1,4 @@
+import {spawnSync} from 'node:child_process';
 import {test, expect} from 'vitest';
 import {captureOutcomes} from '../../../kit/capture-outcomes.mjs';
 import {replaySuspenseOutcomes} from '../../../kit/outcome-replay.mjs';
@@ -22,4 +23,20 @@ test('suspense replay distinguishes a falsy value from its printed form and refu
   const observation = {outcome: 'fulfilled', expected: false, payload: 'false', view: 'content', boundary: false};
   expect((await replaySuspenseOutcomes([observation])).pass).toBe(false);
   await expect(replaySuspenseOutcomes([{...observation, payload: undefined}])).rejects.toThrow(/payload/);
+});
+
+test('outcome workers accept a consumer running an ES module from stdin', () => {
+  const result = spawnSync(process.execPath, ['--input-type=module'], {
+    cwd: new URL('../../../', import.meta.url), encoding: 'utf8',
+    input: `
+      import {replaySuspenseOutcomes} from '@0no-co/react-tla';
+      const row = {outcome: 'fulfilled', expected: 0, payload: 0, view: 'content', boundary: false};
+      console.log(JSON.stringify([
+        await replaySuspenseOutcomes([row]),
+        await replaySuspenseOutcomes([{...row, payload: false}]),
+      ]));
+    `,
+  });
+  expect(result.status, result.stderr).toBe(0);
+  expect(JSON.parse(result.stdout)).toMatchObject([{pass: true, checked: 1}, {pass: false, index: 0}]);
 });

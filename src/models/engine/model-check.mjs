@@ -44,7 +44,7 @@ let nextId = 0;
 
 function everystate(input) {
   if (!worker) {
-    const current = new Worker(new URL('./everystate-worker.mjs', import.meta.url), { resourceLimits: { stackSizeMb: 256 } });
+    const current = new Worker(new URL('./everystate-worker.mjs', import.meta.url), { execArgv: [], resourceLimits: { stackSizeMb: 256 } });
     worker = current;
     const settle = (error) => {
       if (worker !== current) return;
