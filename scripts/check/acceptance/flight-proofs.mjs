@@ -1,7 +1,8 @@
 // Optional source-checkout replay of the Flight proof artifacts. See LLP 0176.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -51,6 +52,17 @@ delete env.TLAPM_SMT_SOLVER;
 const modules = files.filter(file => file.endsWith('Proof.tla') || file === 'FlightSurplusClientLaws.tla')
   .map(file => file.slice(0, -4));
 assert.deepEqual(modules.sort(), Object.keys(expected).sort(), 'Review the Flight proof inventory');
+// Stage only the reviewed closure. No local file can shadow a library module.
+// Snapshot before validating so the proof manager gets the exact bytes checked.
+const sources = [...modules, 'FlightEmptyItemCore', 'FlightEntryTransport', 'FlightItemLayout',
+  'FlightIteratorFlushCore', 'FlightSurplusClient', 'FlightSurplusEntryRows', 'FlightSurplusNext',
+  'FlightYieldJobs'].sort().map(name => {
+    const file = name + '.tla';
+    return [file, readFileSync(join(folder, file), 'utf8').replaceAll('\r\n', '\n')];
+  });
+const digest = createHash('sha256').update(JSON.stringify(sources)).digest('hex');
+assert.equal(digest, '3e62cf74363f6500f7a4b2ca8a47ba60ae0ccb822cbffcd8a902b6f6c38dc0d2',
+  'Review changed Flight proof statements, hypotheses and dependencies before updating the digest');
 const scratch = join(root, '.scratch');
 mkdirSync(scratch, { recursive: true });
 const work = mkdtempSync(join(scratch, 'flight-proofs-'));
@@ -58,7 +70,7 @@ const work = mkdtempSync(join(scratch, 'flight-proofs-'));
 async function verify(name) {
   const cwd = join(work, name);
   mkdirSync(cwd);
-  for (const file of files) copyFileSync(join(folder, file), join(cwd, file));
+  for (const [file, source] of sources) writeFileSync(join(cwd, file), source);
   const check = async args => {
     const { stdout, stderr } = await run(process.execPath,
       ['--stack-size=6000', cli, 'tlapm', '--strict', '--nofp', ...args, name + '.tla'],

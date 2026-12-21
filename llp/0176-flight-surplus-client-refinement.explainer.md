@@ -988,7 +988,12 @@ from a source checkout with dependencies installed. This optional check
 uses the pinned tla-ts 0.0.22 proof manager in a fresh directory per
 module. It disables fingerprint reuse, rejects missing and omitted
 proofs and compares the discharged count against both the summary and
-the expected inventory. A source-only dependency such as
+the expected inventory. A repeated theorem can replace another with
+the same number of obligations. A digest binds the statements and their
+hypotheses to the 26 reviewed proof sources and eight local dependencies.
+The replay snapshots these files before checking the digest and stages
+only those snapshots. Review changes to their text, including comments,
+before updating the digest. A source-only dependency such as
 `FlightIteratorFlushCore` contributes no obligations. The 25 modules
 ending in `Proof` and `FlightSurplusClientLaws` together discharge
 6,749 obligations. The same sources also discharged 6,749 with the
