@@ -73,8 +73,12 @@ Allows(s,a) ==
     [] a.op = "discard" -> ~s.open
     [] OTHER -> FALSE
 
-Result(s,a) ==
-  LET x == a.x p == a.p IN
+ReceivingStart ==
+  [key \in DOMAIN Start \cup {"received"} |-> IF key = "received" THEN Control("start") ELSE Start[key]]
+
+Result(state,a) ==
+  LET s == IF "received" \in DOMAIN state THEN [state EXCEPT !.received = a] ELSE state
+      x == a.x p == a.p IN
   CASE a.op = "create" -> New(s,a)
     [] a.op = "initial" -> Change(s,p,Append(Children(s,p),x))
     [] a.op = "prepare" -> [s EXCEPT !.open = TRUE]

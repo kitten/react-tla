@@ -78,6 +78,13 @@ Before hiding, the first reset must show the display set by finish and
 the initial managed text. Later reveal writes both fields again and
 cannot establish that the first publication contained them.
 
+The caller uses `ReceivingStart` to enable a receipt. At each call
+`Result` records its argument in `host.received` for comparison with the
+script. Removing the sole remaining branch and clearing the container
+retire the same objects. Only the requested removal exercises the
+parent-child operation. The receipt stays outside the published tree
+and the ordinary explorer.
+
 TLA tree/l3/dom/DOMHostCaller.tla#CallerIndependent
 
 ### B5: Replay the complete projected call sequence

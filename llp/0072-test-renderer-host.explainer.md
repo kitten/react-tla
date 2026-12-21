@@ -69,6 +69,13 @@ container. The retirement step alone cannot close this word.
 Each nonterminal position must admit the next call. Every driver step
 must apply that call, advance once and preserve the zero explorer budget.
 
+The caller uses `ReceivingStart` to enable a receipt. At each call
+`Result` records its argument in `host.received` for comparison with the
+script. Removing the sole remaining branch and clearing the container
+retire the same objects. Only the requested removal exercises the
+parent-child operation. The receipt stays outside the published tree
+and the ordinary explorer.
+
 TLA tree/l3/test/TestHostCaller.tla#CallerIndependent
 
 ### B5: A replay must match the complete observed call sequence

@@ -3,6 +3,9 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'TestHostCaller.tla' };
 
 export default [
+  {name: 'test-host-caller-forwards-clear-for-remove', file: 'TestHostCaller.tla', property: 'CallerIndependent',
+    find: "Offer(host,Word[position+1],host')",
+    replace: "Offer(host,IF position = 14 THEN Control(\"clear\") ELSE Word[position+1],host')"},
   model('test-hide-discards-text', 'Visibility',
     "!.nodes[x].hidden = TRUE]", "!.nodes[x].hidden = TRUE, !.nodes[x].value = \"\"]", caller),
   {name: 'test-host-caller-substitutes-call', file: 'TestHostCaller.tla', property: 'CallerIndependent',

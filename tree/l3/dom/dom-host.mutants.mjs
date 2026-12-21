@@ -3,6 +3,9 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'DOMHostCaller.tla' };
 
 export default [
+  {name: 'dom-host-caller-forwards-clear-for-remove', file: 'DOMHostCaller.tla', property: 'CallerIndependent',
+    find: "Offer(host,Word[position+1],host')",
+    replace: "Offer(host,IF position = 18 THEN Control(\"clear\") ELSE Word[position+1],host')"},
   {name: 'dom-caller-omits-finish-display', file: 'DOMHostCaller.tla', property: 'CallerIndependent',
     find: "\"direct\",\"grid\",TRUE", replace: "\"direct\",\"grid\",FALSE"},
   {name: 'dom-caller-starts-at-updated-text', file: 'DOMHostCaller.tla', property: 'CallerIndependent',

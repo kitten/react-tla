@@ -19,7 +19,7 @@ Word == <<Element, Text, Finish, Control("prepare"), PutOuter,
           Control("prepare"), TextWrite, ShowText, ShowElement, Control("reset"),
           Control("prepare"), RemoveOuter, Control("reset")>>
 
-Begin == position = 0 /\ host = Start /\ calls = 0
+Begin == position = 0 /\ host = ReceivingStart /\ calls = 0
 Advance ==
   /\ position < Len(Word)
   /\ Offer(host,Word[position+1],host')
@@ -28,6 +28,7 @@ CallerSpec == Begin /\ [][Advance]_<<vars,position>>
 
 \* @ref LLP 0073#b4
 CallerIndependent ==
+  /\ (position > 0 => host.received = Word[position])
   /\ Len(Word) = 20 /\ position \in 0..20 /\ calls = 0
   /\ [i \in DOMAIN Word |-> Word[i].op] =
        <<"create", "create", "finish", "prepare", "insert", "emptyText", "insert", "reset",
