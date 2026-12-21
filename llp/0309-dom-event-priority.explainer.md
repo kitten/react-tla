@@ -152,11 +152,14 @@ roots are outside these runtime observations.
 ## R-118
 
 FINITE DOM EVENT ADMISSION AND FLUSHING. Everystate
-0.4.7 exhausted 12,609 primary, 535 alternate and five fixed caller
+0.4.13 exhausted 12,609 primary, 535 alternate and five fixed caller
 states for LLP 0309. The primary checks up to three admitted requests,
 the alternate two, with the configured event kinds and ambient
 priority choices. The caller checks two requests with zero explorer
-budget and checks only caller availability of the next step. Four isolated mutants were rejected. The scheduler opportunities
+budget. It checks both availability and every enabled successor for the
+mousemove and click admissions, sync checkpoint and continuous task
+flush. The checks rejected six primary, three alternate and four caller
+mutants. The scheduler opportunities
 are explicit inputs. The bound is for one symbolic root and does not
 establish a cutoff for concurrent work across arbitrary roots.
 
