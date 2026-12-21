@@ -101,6 +101,9 @@ The native case resolves the react-native entry before installing a DOM.
 All client renders use synchronous React DOM updates in jsdom. These
 observations concern the shim under that capability set, without claiming
 a React 17 or native renderer run.
+Each adapter trace keeps its target and wrapper selection through the
+server read or the four client checkpoints. The selector trace checks
+the same entry and equality policy through all five observations.
 
 SelectorMemo uses both entries with the core hook, one store, a stable
 getter, five client observations and a server control. The release

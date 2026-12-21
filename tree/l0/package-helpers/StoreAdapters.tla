@@ -28,8 +28,12 @@ Snapshot ==
   ELSE /\ value = (<<"1","1","2","">>)[step]
        /\ entered = 1 /\ left = (IF step = 4 THEN 1 ELSE 0)
        /\ rendered = (<<2,2,3,3>>)[step]
+AdapterTurn ==
+  /\ (ENABLED Next) = (step < (IF target = "server" THEN 1 ELSE 4))
+  /\ ~ENABLED (Next /\ (step' # step + 1 \/ target' # target \/ wrapper' # wrapper))
+
 \* @ref LLP 0431#b1
-ShimFallback == step > 0 /\ ~wrapper => Snapshot
+ShimFallback == ~wrapper => AdapterTurn /\ (step > 0 => Snapshot)
 \* @ref LLP 0431#b2
-SubscriptionBridge == step > 0 /\ wrapper => Snapshot
+SubscriptionBridge == wrapper => AdapterTurn /\ (step > 0 => Snapshot)
 ====

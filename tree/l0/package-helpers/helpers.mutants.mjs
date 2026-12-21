@@ -4,6 +4,14 @@ const refresh = 'RefreshFamilies.tla';
 const store = 'StoreAdapters.tla';
 const shared = 'SharedHelpers.tla';
 export default [
+  {file: 'SelectorMemo.tla', name: 'selector-switches-entry', property: 'SelectionIdentity',
+    find: "UNCHANGED <<shim,compare>>", replace: "UNCHANGED compare /\\ shim' = ~shim"},
+  {file: 'SelectorMemo.tla', name: 'selector-skips-last-recompute', property: 'SelectionIdentity',
+    find: "/\\ step < 5", replace: "/\\ step < 4"},
+  {file: 'StoreAdapters.tla', name: 'store-wrapper-lost', property: 'SubscriptionBridge',
+    find: "UNCHANGED <<target,wrapper>>", replace: "UNCHANGED target /\\ wrapper' = ~wrapper"},
+  {file: 'StoreAdapters.tla', name: 'store-server-becomes-client', property: 'ShimFallback',
+    find: "UNCHANGED <<target,wrapper>>", replace: "target' = IF target = \"server\" THEN \"client\" ELSE target /\\ UNCHANGED wrapper"},
   {file: 'MockControls.tla', name: 'mock-missing-reset', property: 'FlushControls',
     find: "/\\ step < 6", replace: "/\\ step < 5"},
   {file: 'NativeScheduler.tla', name: 'native-late-binding', property: 'NativeBinding',

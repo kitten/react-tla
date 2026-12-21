@@ -18,6 +18,8 @@ Next ==
 Spec == Init /\ [][Next]_vars
 \* @ref LLP 0431#b3
 SelectionIdentity ==
+  /\ (ENABLED Next) = (step < 5)
+  /\ ~ENABLED (Next /\ (step' # step + 1 \/ shim' # shim \/ compare' # compare))
   /\ key = (<<0,1,1,1,2,2>>)[step + 1]
   /\ count = (<<0,1,1,2,3,4>>)[step + 1]
   /\ id = (IF compare THEN (<<0,1,1,1,3,3>>)[step + 1] ELSE count)
