@@ -84,7 +84,9 @@ scheduling premise.
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#StrictModeContractAgrees
 Each admitted operation records its kind and value and leaves idle.
 Each render adds a trace entry, replay advances its phase and completion
-returns to idle with one more operation counted.
+returns to idle with one more operation counted. Each nonstuttering
+successor must follow the operation sequence or paint without changing
+the local operation. Exhausting the bound in idle permits stopping.
 
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#PublicationEnabled
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#DoubleRenderAndReplayAddNoPublication

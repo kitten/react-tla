@@ -1,4 +1,16 @@
 export default [
+  {
+    name: "Strict Mode also allows abandonment after rendering",
+    file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
+    find: "pc' = IF Validate THEN \"render-2\" ELSE \"begin-commit\"",
+    replace: "pc' \\in {IF Validate THEN \"render-2\" ELSE \"begin-commit\", \"aborted\"}",
+  },
+  {
+    name: "Strict Mode also exhausts the operation budget in one completion",
+    file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
+    find: "ops' = ops + 1\n",
+    replace: "ops' \\in {ops + 1, MaxOps}\n",
+  },
   ...['StartOp(nextOp, nextVal)', 'RenderCall1', 'RenderCall2', 'Complete', 'StrictReplay'].map(action => ({
     name: `StrictModeReconcilerComposition stalls ${action}`,
     file: 'StrictModeReconcilerComposition.tla', property: 'PublicationEnabled',

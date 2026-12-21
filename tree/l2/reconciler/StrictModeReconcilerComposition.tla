@@ -209,10 +209,32 @@ DoubleRenderAndReplayAddNoPublication ==
               "replay-layout-setup", "replay-passive-setup"}) =>
        UNCHANGED <<screen, visible, attached, retired>>]_vars
 
+AfterEffects == IF dev /\ strict /\ op = "mount" THEN "replay-layout-clean" ELSE "complete"
+OperationTurn ==
+  /\ ops' = (IF pc = "complete" THEN 1 + ops ELSE ops)
+  /\ CASE pc = "idle" ->
+            /\ ops < MaxOps
+            /\ op' \in (IF mounted THEN {"update", "unmount"} ELSE {"mount"})
+            /\ val' \in (IF op' = "unmount" THEN {0} ELSE Values)
+            /\ pc' = (IF op' = "unmount" THEN "begin-commit" ELSE "render-1")
+       [] pc = "render-1" -> pc' = (IF dev /\ strict THEN "render-2" ELSE "begin-commit")
+       [] pc = "render-2" -> pc' = "begin-commit"
+       [] pc = "begin-commit" -> pc' = "publish"
+       [] pc = "publish" -> pc' = "layout"
+       [] pc = "layout" -> pc' = (IF hasPassive THEN "passive" ELSE AfterEffects)
+       [] pc = "passive" -> pc' = AfterEffects
+       [] pc = "replay-layout-clean" -> pc' = "replay-passive-clean"
+       [] pc = "replay-passive-clean" -> pc' = "replay-layout-setup"
+       [] pc = "replay-layout-setup" -> pc' = "replay-passive-setup"
+       [] pc = "replay-passive-setup" -> pc' = "complete"
+       [] pc = "complete" -> pc' = "idle"
+       [] OTHER -> FALSE
+
 \* @ref LLP 0024#b4
 RefinesRenderCommitAndReconciler ==
   /\ C!Init /\ RC!Init
-  /\ [][ /\ (C!Begin(ticket')
+  /\ [][ /\ (OperationTurn \/ (UNCHANGED sv /\ C!Paint /\ RC!Paint))
+         /\ (C!Begin(ticket')
              \/ (window = "mutation" /\ C!Mutation(ticket.values[1].mutClean))
              \/ (window = "layout" /\ C!Layout(screen.values[1].laySetup, screen.values[1].pasLog # <<>>))
              \/ (window = "passive" /\ C!Passive(screen.values[1].pasLog))
