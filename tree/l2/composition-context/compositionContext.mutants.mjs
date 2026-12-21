@@ -6,6 +6,26 @@ const omit = (step, find, replace) => ({
 });
 
 export default [
+  {
+    file, name: 'skip the initial memo body at the default token', property: 'SelectedMemoWork',
+    find: 'LET rendered == screen.id = 0 \\/ HasSelectedWork',
+    replace: 'LET rendered == HasSelectedWork',
+  },
+  {
+    file, name: 'report selected replacement work at memo mount', property: 'SelectedMemoWork',
+    find: "memoAttempt' = MemoObservation",
+    replace: "memoAttempt' = [MemoObservation EXCEPT !.hasWork = IF screen.id = 0 THEN TRUE ELSE @]",
+  },
+  {
+    file, name: 'erase the pilot bailout on every retained no-work update', property: 'SelectedMemoWork',
+    find: 'LET rendered == screen.id = 0 \\/ HasSelectedWork',
+    replace: 'LET rendered == TRUE',
+  },
+  {
+    file, name: 'change the retained context dependency on abort', property: 'SelectedMemoWork',
+    find: 'Other /\\ UNCHANGED <<rootFrame, memoValue, memoAttempt>>',
+    replace: "Other /\\ memoValue' = (IF work # B!NoWork /\\ work' = B!NoWork THEN 99 ELSE memoValue) /\\ UNCHANGED <<rootFrame, memoAttempt>>",
+  },
   ...['ArmContext'].map(action => ({
     name: `CompositionContext stalls ${action}`,
     file: 'CompositionContext.tla', property: 'ArmedCanPublish',

@@ -162,6 +162,12 @@ publication checks the memo predicate, so dropping a render with
 true selected work is observable even with
 equal props and ref. The caller uses a legal bailout in the no-work
 case. The public predicate also allows a render in that case.
+The pilot checks its own fixed choice separately. Mount must render
+with no selected replacement, including when the cached token happens
+to equal the initial reading. A retained visit renders exactly on
+revision in this pilot. Every other turn, including abort, preserves
+the installed dependency. At mutation the frozen memo observation
+must supply the published reading.
 
 TLA tree/l2/composition-context/CompositionContext.tla#SelectedMemoWork
 
@@ -315,8 +321,9 @@ on reachable steps for wrong shadow ownership even at equal mount
 tokens, a ticket jump, late offers that strand or disarm an armed mutation,
 a changed spine value without its matching root receipt, a coherent yet
 stale root observation, an omitted receipt under an unchanged context
-token, a bailout despite selected context work, and mistaking pending
-work for selected work. The stale and same-token receipt controls
+token, missing or incorrectly marked mount work, a changed dependency
+on abort, dropping the no-work bailout, a bailout despite selected
+context work, and mistaking pending work for selected work. The stale and same-token receipt controls
 exhaust RootProtocol successfully in isolation. As examples of
 ordinary enabled histories, choose the shadow placement and offer
 only provider 1 to reach a retained bailout of reader 5. Offer

@@ -131,11 +131,14 @@ RootReads ==
 
 \* @ref LLP 0466#b4
 SelectedMemoWork ==
-  [][(screen' # screen =>
-       /\ memoValue' = reading'[5]
-       /\ (screen.id # 0 =>
-            LET props == [stable |-> "same"]
-            IN /\ memoAttempt.hasWork = revised'[5]
-               /\ Memo!Props(props, props, "ref", "ref", memoAttempt.hasWork,
-                             memoAttempt.rendered, props)))]_pilotVars
+  [][IF screen' = screen THEN UNCHANGED memoValue
+     ELSE /\ UNCHANGED memoAttempt
+          /\ memoValue' = reading'[5] /\ memoAttempt.value = reading'[5]
+          /\ IF screen.id = 0
+             THEN memoAttempt.rendered /\ ~memoAttempt.hasWork
+             ELSE LET props == [stable |-> "same"]
+                  IN /\ memoAttempt.hasWork = revised'[5]
+                     /\ memoAttempt.rendered = revised'[5]
+                     /\ Memo!Props(props, props, "ref", "ref", memoAttempt.hasWork,
+                                   memoAttempt.rendered, props)]_pilotVars
 ====
