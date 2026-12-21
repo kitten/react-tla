@@ -176,16 +176,20 @@ react-tla check --only BoundaryEpochReducer --only BoundaryEpochReducer.alt \
   --timings-json "$output/composition-boundary-publication-follow-up.json"
 ```
 
-Everystate 0.4.7 exhausted all six runs. The BR profiles come from LLP 0023 B6.
+Native everystate 0.4.13 exhausted all six profiles with one worker and
+caught all 64 controls on the named properties. The BR profiles come
+from LLP 0023 B6. Their [control inventory](composition/controls.tsv)
+includes twelve local edits on the primary, one on the alternate and
+ten publication controls on each.
 
-| Profile | Generated | Distinct | Discriminating controls |
+| Profile | Generated | Distinct | Checked controls |
 | --- | ---: | ---: | ---: |
 | `BoundaryEpochReducer` | 1,793 | 1,005 | 15 |
 | `BoundaryEpochReducer.alt` | 60,365 | 20,781 | 1 |
 | `BoundaryActionRoute` | 257 | 257 | 14 |
 | `BoundaryActionRoute.alt` | 4,589 | 4,589 | 1 |
-| `ErrorBoundariesReconcilerComposition` | 10,801 | 6,589 | 6 |
-| `ErrorBoundariesReconcilerComposition.alt` | 121,237 | 67,213 | 1 |
+| `ErrorBoundariesReconcilerComposition` | 10,801 | 6,589 | 22 |
+| `ErrorBoundariesReconcilerComposition.alt` | 121,237 | 67,213 | 11 |
 
 The BU primary reaches `Mount(0, 0, FALSE)`, `Fault(TRUE)` and `SameKey` as a three-cut word. Choosing `Mount(1, 0, TRUE)` on the third cut installs owner and epoch 3, retires the fallback owner 2 and initializes the value to 1. Reusing the fallback owner and epoch violates `RetiresAtCut`. Reusing them and storing the raw argument 0 also violates `FreshReducer`. A receipt from handle 1 can already be queued at that reset. Clearing it early violates `DispatchReceipts`, as does stamping a later invocation of handle 1 with the replacement owner 3. A send through handle 3 can share the next drain with the old receipt. `OwnedDispatch` accepts only the handle-3 entry in the fold. Choosing `Fault(FALSE)` instead lets an explicit remount reuse key 0 with a new owner. With value 0 and two live receipts carrying action 1, a drain must clear both and reach 11. A control consumes only the head and keeps the old state and the second receipt, which violates `OwnedDispatch` on the recorded drain turn. In the alternate, send actions 1 and 2 to the new owner after a fresh plain mount and drain them together. From 0 the two orders yield 12 and 21. The other controls clear the same-key latch, drop retirement, use the raw argument on a lazy reset with fresh ownership, admit a stale dispatch at drain and reverse the alternate batch.
 
