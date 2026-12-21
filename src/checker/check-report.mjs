@@ -306,7 +306,19 @@ const consumerPristineClean = run => finishedRun(run) && modelVerdict(run).pass 
 
 const stateBinding = /^(?:\/\\ )?\w+ = \S/;
 
-function traceStateCount(output, banner, temporal, summaryIndex, wasm) {
+// Repeated frames of a lasso or an action back-edge need only one state.
+// Count only unambiguous scalar and tuple projections. A set or record
+// may be reordered, and both engines can print 1..2 in the first frame
+// and {1, 2} on the return edge. Drop such a column from every frame.
+function visibleStates(frames) {
+  const explicit = /^(?:"(?:[^"\\]|\\.)*"|TRUE|FALSE|<<|>>|[\d,\s-])+$/;
+  const names = [...frames[0].keys()].filter(name =>
+    frames.every(frame => explicit.test(frame.get(name))));
+  const compact = value => value.replace(/"(?:[^"\\]|\\.)*"|\s+/g, token => token.startsWith('"') ? token : '');
+  return new Set(frames.map(frame => JSON.stringify(names.map(name => compact(frame.get(name)))))).size;
+}
+
+function traceStateCount(output, banner, temporal, summaryIndex, wasm, capacity = Infinity) {
   const start = output.indexOf(banner) + banner.length;
   const finish = output.indexOf('\nFinished checking temporal properties in ', start);
   const end = finish < 0 ? summaryIndex : Math.min(finish, summaryIndex);
@@ -316,7 +328,7 @@ function traceStateCount(output, banner, temporal, summaryIndex, wasm) {
   const lines = output.slice(start, end).split(/\r?\n/);
   let count = 0;
   let closed = false;
-  let variables;
+  const frames = [];
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
     if (stateBinding.test(line)) return 0;
@@ -341,25 +353,24 @@ function traceStateCount(output, banner, temporal, summaryIndex, wasm) {
       continue;
     }
     if (!/^<.+>$/.test(state[2]) || (state[2] === '<Initial predicate>') !== (count === 0)) return 0;
-    const names = new Set();
+    const frame = new Map();
     while (index + 1 < lines.length) {
       const i = index + 1;
-      const binding = /^(?:\/\\ )?(\w+) = \S/.exec(lines[i]);
-      // Everystate indents continuation lines of long tuples and records.
-      if (names.size && /^[ \t]+\S/.test(lines[i])) {
-        index++;
-        continue;
-      }
+      const binding = /^(?:\/\\ )?(\w+) = (\S.*)$/.exec(lines[i]);
       if (!binding) break;
-      if (names.has(binding[1])) return 0;
-      names.add(binding[1]);
+      const [, name, value] = binding;
+      if (frame.has(name)) return 0;
       index++;
+      // Everystate indents continuation lines of long tuples and records.
+      while (/^[ \t]+\S/.test(lines[index + 1] ?? '')) index++;
+      frame.set(name, index === i ? value : [value, ...lines.slice(i + 1, index + 1)].join('\n'));
     }
-    if (!names.size || (variables && (variables.size !== names.size ||
-        [...names].some(name => !variables.has(name))))) return 0;
-    variables = names;
+    if (!frame.size || (count && (frames[0].size !== frame.size ||
+        [...frame.keys()].some(name => !frames[0].has(name))))) return 0;
+    frames.push(frame);
     count++;
   }
+  if (count > capacity && visibleStates(frames) > capacity) return 0;
   return temporal && !closed ? 0 : count;
 }
 
@@ -426,7 +437,9 @@ export function parseViolation(run) {
     const after = run.output.slice(run.output.lastIndexOf('\nState '), summary.index);
     if (!temporalPhaseMatches(before, after, distinct, queued, /^TLC2 Version .*everystate /m.test(before))) return null;
   }
-  const states = traceStateCount(run.output, banner, temporal, summary.index, wasm);
+  // The temporal graph excludes pending work. An action can fail on an
+  // edge to a previously discovered state that is still queued.
+  const states = traceStateCount(run.output, banner, temporal, summary.index, wasm, temporal ? distinct - queued : distinct);
   if (states < (temporal ? 1 : 2) || generated < states) return null;
   // A failing action may return to an already visited state. That final edge
   // adds a trace frame without increasing the distinct count or search depth.

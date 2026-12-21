@@ -137,6 +137,13 @@ describe('verdicts', () => {
       expect(closing.output).toContain('State 3:');
       expect(stateCounts(closing.output)).toEqual({ generated: 3, distinct: 2 });
       expect(mutantVerdict(closing, 'Guard', 'PROPERTY').pass).toBe(true);
+      const changed = closing.output.replace(/(State 3:[^\n]*\n[^\n]*x = )0/, (_, prefix) => prefix + '2');
+      expect(changed).toContain('x = 2');
+      expect(mutantVerdict({ status: 13, output: changed }, 'Guard', 'PROPERTY').pass).toBe(false);
+      // The final edge can also reach a different state still in the queue.
+      const pending = run("x' \\in 1..4", 'PROPERTY', "[][x = 0 \\/ x' # 2]_x");
+      expect(pending.output).toContain('5 distinct states found, 3 states left on queue.');
+      expect(mutantVerdict(pending, 'Guard', 'PROPERTY').pass).toBe(true);
       const initial = run("x' = 1", 'INVARIANT', 'x = 1');
       const early = run("x' \\in 1..5", 'INVARIANT', 'x < 4');
       const grade = output => mutantVerdict({ status: 12, output }, 'Guard', 'INVARIANT').pass;
@@ -264,6 +271,25 @@ describe('verdicts', () => {
       good.replace(lines[6], ''), good.replace(lines[0], lines[0] + '\n' + lines[6])]) {
       expect(grade(bad)).toBe(false);
     }
+  });
+
+  test('temporal loops can revisit a state but must fit in the checked graph', () => {
+    const output = [
+      'Checking temporal properties for the current state space with 2 total distinct states at (t)',
+      'Error: Temporal property Service was violated.',
+      'Error: The following behavior constitutes a counter-example:',
+      'State 1: <Initial predicate>', '/\\ v = <<"a b",', '    1>>', '/\\ s = 1..2',
+      'State 2: <Step>', '/\\ v = <<"a b", 2>>', '/\\ s = {1, 2}',
+      'State 3: <Step>', '/\\ s = {1, 2}', '/\\ v = <<"a b", 1>>',
+      'Back to state 2: <Step>', 'Finished checking temporal properties in 00s',
+      '4 states generated, 3 distinct states found, 1 states left on queue.', 'Finished in 00s',
+    ].join('\n');
+    const grade = text => mutantVerdict({ status: 13, output: text }, 'Service', 'PROPERTY').pass;
+    expect(grade(output)).toBe(true);
+    expect(grade(output.replace('1..2', '{2, 1}'))).toBe(true);
+    expect(grade(output.replace('1..2', '[a |-> 2, b |-> 1]').replaceAll('{1, 2}', '[b |-> 1, a |-> 2]'))).toBe(true);
+    expect(grade(output.replace('    1>>', '    3>>'))).toBe(false);
+    expect(grade(output.replace('"a b"', '"ab"'))).toBe(false);
   });
 
   test('an unnamed property violation counts only for a PROPERTY section', () => {
