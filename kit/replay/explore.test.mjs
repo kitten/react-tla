@@ -93,12 +93,9 @@ test('per-change selects a changed leaf and its parent', () => {
     .toEqual(['child-reconcile', 'reconciler', 'class-components', 'core-api']);
   expect(selectLeaves(['tree/l3/fragment-refs/FragmentListeners.tla']))
     .toContain('core-api');
-  expect(selectLeaves(['public/contracts/StrictModeContract.tla']))
-    .toEqual(selectLeaves(['tree/l0/strict-mode/StrictMode.tla']));
-  expect(selectLeaves(['public/contracts/UpdateQueueContract.tla']))
-    .toEqual(selectLeaves(['tree/l0/update-queue/UpdateQueue.tla']));
-  expect(selectLeaves(['public/contracts/ReconcilerContract.tla']))
-    .toEqual(selectLeaves(['tree/l2/reconciler/Reconciler.tla']));
+  expect(selectLeaves(['public/contracts/StrictModeContract.tla'])).toContain('strict-mode');
+  expect(selectLeaves(['public/contracts/UpdateQueueContract.tla'])).toContain('update-queue');
+  expect(selectLeaves(['public/contracts/ReconcilerContract.tla'])).toContain('reconciler');
   expect(selectLeaves(['public/environments/UpdateQueueEnvironment.tla']))
     .toEqual(selectLeaves(['tree/l0/update-queue/UpdateQueue.tla']));
   expect(selectLeaves(['public/environments/RootEnvironment.tla']))
@@ -166,4 +163,21 @@ test('scheduled queue windows preserve batch order without reading ahead', () =>
   expect(windows.next().value[0][0]).toBe(128 * 1536);
   expect(windows.next().value).toEqual([[2 * 128 * 1536]]);
   expect(windows.next().done).toBe(true);
+});
+
+test('per-change includes every impacted leaf of shared public specifications', () => {
+  for (const [file, leaves] of Object.entries({
+    'contracts/StrictModeContract': ['suspense', 'strict-mode', 'reconciler'],
+    'contracts/ActivityContract': ['activity', 'reconciler'],
+    'contracts/RenderCommitContract': ['external-stores', 'context-propagation', 'suspense-transitions'],
+    'contracts/ReconcilerContract': ['lanes-scheduler-work-loop', 'class-components'],
+    'environments/StoreBoundaryEnvironment': ['suspense'],
+    'environments/ResourceAttemptEnvironment': ['suspense', 'suspense-transitions'],
+    'environments/ActionQueueEnvironment': ['concurrent-updates', 'transitions'],
+    'environments/ExternalStoreEnvironment': ['external-store'],
+    'environments/SchedulerEnvironment': ['scheduler'],
+    'environments/HookObservationEnvironment': ['core-api'],
+  })) {
+    expect(selectLeaves(['public/' + file + '.tla']), file).toEqual(expect.arrayContaining(leaves));
+  }
 });
