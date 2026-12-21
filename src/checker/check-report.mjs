@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { completedModelCheck, reactTlaRevision as readRevision, recordedTraceOrigin } from '../../kit/host-replay.mjs';
-import { completeWordCursor, finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from '../../kit/replay-validation.mjs';
+import { completeWordCursor, finalReplayCounts, rejectedTamperedWord, releaseReactVersion, temporalPhaseMatches } from '../../kit/replay-validation.mjs';
 import { normalizeDeclaredPremises } from '../contracts/declared-premises.mjs';
 
 const requireModule = createRequire(import.meta.url);
@@ -399,19 +399,8 @@ export function parseViolation(run) {
     // Everystate periodically checks a partial graph. A completed lasso
     // found there is sufficient to refute liveness even with work queued.
     const before = run.output.slice(0, run.output.indexOf(errors[0])).trimEnd();
-    const phase = /(?:^|\n)Checking (?:([2-9]|[1-9]\d+) branches of )?temporal properties for the (current|complete) state space with ([1-9]\d*) total distinct states at \([^)]+\)$/.exec(before);
     const after = run.output.slice(run.output.lastIndexOf('\nState '), summary.index);
-    if (queued !== 0 || phase || /^Checking .*temporal properties for the /m.test(before)) {
-      if (!phase || (queued !== 0 && phase[2] !== 'current')) return null;
-      // Everystate counts the same graph once per temporal branch.
-      const branches = Number(phase[1] ?? 1);
-      const total = Number(phase[3]);
-      const announced = before.match(/^Implied-temporal checking--satisfiability problem has (\d+) branches\.$/m);
-      if ((announced && Number(announced[1]) !== branches) ||
-          !Number.isSafeInteger(branches) || !Number.isSafeInteger(total) ||
-          total % branches !== 0 || total / branches !== distinct - queued ||
-          !/^Finished checking temporal properties in .+$/m.test(after)) return null;
-    }
+    if (!temporalPhaseMatches(before, after, distinct, queued, /^TLC2 Version .*everystate /m.test(before))) return null;
   }
   const states = traceStateCount(run.output, banner, temporal, summary.index);
   if (states < (temporal ? 1 : 2) || generated < states) return null;

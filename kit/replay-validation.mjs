@@ -42,6 +42,22 @@ export function namedProbeAccepted(result, field, name) {
   return true;
 }
 
+// Each liveness branch checks the same graph. A completed native run
+// that announces liveness must include its final search and completion.
+export function temporalPhaseMatches(before, after, distinct, queued, required) {
+  const phase = /(?:^|\n)Checking (?:([2-9]|[1-9]\d+) branches of )?temporal properties for the (current|complete) state space with ([1-9]\d*) total distinct states at \([^)]+\)$/.exec(before.trimEnd());
+  const announced = [...before.matchAll(/^Implied-temporal checking--satisfiability problem has ([1-9]\d*) branches\.$/gm)];
+  if (!phase) return !required && !queued && !announced.length &&
+    !/^Checking .*temporal properties for the /m.test(before) && !/^Finished checking temporal properties/m.test(after);
+  if ((queued && phase[2] !== 'current') || announced.length > 1) return false;
+  const branches = Number(phase[1] ?? 1);
+  const total = Number(phase[3]);
+  return (!announced.length || Number(announced[0][1]) === branches) &&
+    Number.isSafeInteger(branches) && Number.isSafeInteger(total) &&
+    total % branches === 0 && total / branches === distinct - queued &&
+    (after.match(/^Finished checking temporal properties in .+$/gm) ?? []).length === 1;
+}
+
 export function finalReplayCounts(output) {
   const last = [...output.matchAll(replayCountsPattern)].at(-1);
   if (!last || last[3] !== '0') return null;
@@ -62,6 +78,20 @@ export function finalReplayCounts(output) {
   const generated = Number(last[1].replaceAll(',', ''));
   const distinct = Number(last[2].replaceAll(',', ''));
   if (!Number.isSafeInteger(generated) || !Number.isSafeInteger(distinct)) return null;
+  if (/^(?:State |Back to state |(?:\/\\ )?\w+ = )/m.test(output)) return null;
+  const native = /^TLC2 Version .*everystate /m.test(output);
+  const depths = [...output.matchAll(/^The depth of the complete state graph search is (.+)$/gm)];
+  if (depths.length > 1 || (native && !depths.length)) return null;
+  if (depths.length) {
+    const [depth] = depths;
+    if (depth.index < end || (finished.length && depth.index > finished[0].index) ||
+        !/^[1-9]\d*\.$/.test(depth[1]) || Number(depth[1].slice(0, -1)) > distinct) return null;
+  }
+  if (native && /^Implied-temporal |^Checking .*temporal properties|^Finished checking temporal properties/m.test(output)) {
+    const stop = output.lastIndexOf('\nFinished checking temporal properties in ', completed[0].index);
+    if (stop < 0 || !temporalPhaseMatches(output.slice(0, stop), output.slice(stop, completed[0].index),
+      distinct, 0, true) || !/^Checking .*temporal properties for the complete state space /m.test(output.slice(0, stop))) return null;
+  }
   return { generated, distinct };
 }
 

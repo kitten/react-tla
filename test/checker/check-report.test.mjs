@@ -128,6 +128,26 @@ describe('verdicts', () => {
     expect(grade(initial + '\n/\\ x = 1\n/\\ y = 2\nFinished in 00s')).toBe(true);
   });
 
+  test('native graph totals need a completed temporal phase and a plausible depth', () => {
+    const log = [
+      'TLC2 Version 2.19 (everystate 0.4.13)',
+      'Implied-temporal checking--satisfiability problem has 2 branches.',
+      'Checking 2 branches of temporal properties for the complete state space with 6 total distinct states at (time)',
+      'Finished checking temporal properties in 00s at time',
+      'Model checking completed. No error has been found.',
+      '4 states generated, 3 distinct states found, 0 states left on queue.',
+      'The depth of the complete state graph search is 2.', 'Finished in 00s',
+    ];
+    const valid = log.join('\n');
+    const grade = output => modelVerdict({ status: 0, output }).pass;
+    expect(grade(valid)).toBe(true);
+    for (const bad of [
+      valid.replace('with 6', 'with 2'), valid.replace('Checking 2', 'Checking 3'),
+      valid.replace('is 2.', 'is 4.'), valid.replace(log[3], ''), valid.replace(log[2], '').replace(log[3], ''),
+      valid + '\nBack to state 1: <Advance>', valid + '\n/\\ host = <<>>',
+    ]) expect(grade(bad)).toBe(false);
+  });
+
   test('a temporal counterexample can end an incremental search with work queued', () => {
     const lines = [
       'Checking temporal properties for the current state space with 65536 total distinct states at (2026-12-21 03:34:44)',

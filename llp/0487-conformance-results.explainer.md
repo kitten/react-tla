@@ -410,6 +410,11 @@ internal work, as in the update queue and root schedule. Only an empty
 request can finish at the initial state. Treat a short or inconsistent
 witness as a checker error.
 
+A native passing search has no counterexample frames. Its depth fits the
+distinct state count. If it announces temporal branches, it must finish
+the complete graph check with the corresponding total before declaring
+success. A native liveness violation likewise requires a recorded check.
+
 A passing search has one completion followed by one standalone summary
 with an empty queue. Earlier progress lines do not supply the final
 counts. For native and WebAssembly logs with a checker header, the
