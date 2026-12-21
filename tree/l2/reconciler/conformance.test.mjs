@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { run } from '../../../kit/replay/run.mjs';
-import { cases, project } from './conformance.mjs';
+import { cases, project, replay } from './conformance.mjs';
 
 async function capture(steps) {
   const { trace } = await run({ source: 'release', mode: 'production', hostMode: 'mutation',
@@ -48,4 +48,13 @@ test('lifetime renaming preserves the multiplicity and presence of observed name
     if (entry.op === 'attach' && entry.data === 1) entry.data = null;
   }
   expect(() => project(inputs, missing)).toThrow('Invalid child lifetime');
+});
+
+test('the final reconciler view must settle the passive callbacks of its publication', async () => {
+  const inputs = cases['resume-keyed-move'];
+  const events = await capture(inputs);
+  await replay(project(inputs, events).steps);
+  const dropped = events.filter(e =>
+    !(e.step === inputs.length && e.op === 'effect' && e.data.kind.startsWith('passive-')));
+  await expect(replay(project(inputs, dropped).steps)).rejects.toThrow('did not reach acceptance');
 });

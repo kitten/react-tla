@@ -253,6 +253,8 @@ the deferred request ID before either reader runs.
 The driver requires a `NeverAccepted` invariant violation at the end of
 the projected word. Each publication must match the frame, attached names
 and callback list. Layout and passive match their respective log additions.
+Each step ends with an idle commit window. A render may still be paused,
+but even the last view must account for all owed passive work.
 The uninterrupted control also compares the publication observations after
 dropping fixture step indices, so matching the endpoint alone would miss
 a different intermediate publication.

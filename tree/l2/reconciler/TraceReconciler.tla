@@ -4,6 +4,7 @@ VARIABLE cursor
 TraceInit == Init /\ cursor = 1
 
 Check(s) ==
+  /\ window = "idle"
   /\ Visible = s.frame /\ attached = s.attached
   /\ UNCHANGED vars
 
