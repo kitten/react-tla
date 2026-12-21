@@ -123,7 +123,7 @@ ReplayAfterNotice ==
 
 \* @ref LLP 0310#b2
 LatestMouse ==
-  /\ (Len(inputs) < Budget => \A k \in Kinds \ {"click"} : Admission(k, FALSE))
+  /\ (Len(inputs) < Budget => \A k \in Kinds \ {"click"}, success \in BOOLEAN : Admission(k, success))
   /\ (slot.id = 0 => slot = Empty)
   /\ (slot.id # 0 => slot.id \in DOMAIN inputs /\ slot.waiting = (Boundary \notin host.closed))
   /\ \A i \in DOMAIN inputs :

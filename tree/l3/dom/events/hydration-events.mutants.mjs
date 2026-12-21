@@ -1,5 +1,8 @@
 const file = 'DOMHydrationEvents.tla';
 export default [
+  {name: 'dom-hydration-refuses-unblocked-move-with-unused-flag', file, property: 'LatestMouse',
+    find: "IN /\\ inputs' = Append(inputs, Result",
+    replace: "IN /\\ ~(kind = \"mousemove\" /\\ syncSucceeds /\\ ~blocked)\n     /\\ inputs' = Append(inputs, Result"},
   {name: 'dom-hydration-caller-can-also-skip-replay', file: 'DOMHydrationEventsCaller.tla', property: 'CallerAvailable',
     find: "position = 3 -> Replay",
     replace: "position = 3 -> (Replay \\/ UNCHANGED vars)"},

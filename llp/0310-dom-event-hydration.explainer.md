@@ -48,8 +48,9 @@ notification window even with no queued input. `LatestMouse`
 checks both directions of slot ownership. A queued mouseover must
 occupy the slot until a later mouseover, mouseout or replay supersedes
 it, and no other input may occupy it. The slot waits until notification.
-Each eligible mouse input, commitment, notification and replay must be
-possible through `Next`. Replay must append the slot ID and clear it.
+Each eligible mouse input must be admitted for both values of the
+unused synchronous flag. Commitment, notification and replay must
+also be possible through `Next`. Replay must append the slot ID and clear it.
 The successor check covers every transition, including alternatives
 beside a correct one. A queued event cannot replay as the original
 native object. Unblocked moves deliver regardless of the unused
@@ -174,7 +175,7 @@ and click profile for one committed Suspense target and one container.
 The alternate checks two events and omits mousemove. The fixed
 caller uses zero event budget and checks both availability and every
 enabled successor, including the replay log and slot. The handoff uses
-the hydration host finish action. The checks rejected fifteen primary,
+the hydration host finish action. The checks rejected sixteen primary,
 one alternate and four caller mutants.
 
 Pinned and release development and production each replay four
