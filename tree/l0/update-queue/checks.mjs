@@ -151,6 +151,7 @@ function project(trace, greyBox, development, fields = loadTraceTypes().json) {
     }
     switch (event) {
       case 'host:queue-request':
+        if (!['append', 'identity', 'value'].includes(data.kind)) throw new Error('Invalid queue request kind');
         if (!['sync', 'transition'].includes(data.priority) ||
             (requests.has(data.id) && (requests.get(data.id) === 'sync') !== (data.priority === 'sync'))) {
           throw new Error('Queue request priority disagrees with its observed lane');

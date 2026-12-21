@@ -221,6 +221,7 @@ test.each(['main', 'release'])('%s rechecks raw queue events before reusing a re
   expect(phase).toBeGreaterThan(0);
   expect(end).toBeGreaterThan(0);
   for (const bad of [
+    ...['', 'other'].map(kind => events.map(e => e.event === 'host:queue-request' ? { ...e, kind } : e)),
     events.concat({ event: 'constructor' }),
     events.concat({ event: '__proto__' }),
     events.with(phase, { ...events[phase], phase: '\u0000' }),
