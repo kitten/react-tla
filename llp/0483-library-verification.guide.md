@@ -807,9 +807,14 @@ rejection — together with `loadedReactVersion` vs `expectedReactVersion`
 checking (a different React version is never treated as a match, adapter protocol),
 terminal `drained` row enforcement, `pristineConfig` verification, and
 `consumerVerdict` grading. The acceptance trace must have an initial
-state and at least one successor per recorded row. Extra internal steps
-may occur. The pristine search size alone cannot rule out accepting a
-prefix. When grading a saved word replay, retain the actual acceptance
+state and a cursor binding at each state. By default the variable
+`cursor` starts at 1 and ends at the row count plus 1. Pass `cursor`
+to name a different TLA+ variable or `cursorStart: 0` to count consumed
+rows starting at zero. Each transition advances by one or holds the
+cursor during internal work. Extra internal steps cannot replace a
+missing observation. The model must still justify that each advance
+actually checks the corresponding row. When grading a saved word replay,
+retain the cursor settings and the actual acceptance
 and fault diagnostics so their properties and trace lengths can be
 checked against the nested verdict.
 

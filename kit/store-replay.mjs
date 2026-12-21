@@ -7,7 +7,7 @@ const modules = Object.fromEntries(['ExternalStoreContract.tla', 'StrictModeCont
   [file, readFileSync(new URL('../public/contracts/' + file, import.meta.url), 'utf8')]));
 const config = 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT ';
 const storeModel = {
-  model: 'StoreReplay', modules,
+  model: 'StoreReplay', modules, cursorStart: 0,
   safetyConfig: config + 'StoreAgreement\n', acceptConfig: config + 'NeverAccepted\n',
 };
 

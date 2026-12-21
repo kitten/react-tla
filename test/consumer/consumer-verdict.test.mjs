@@ -227,7 +227,7 @@ describe('consumerVerdict', () => {
     };
     const library = { ...metadata, ...run };
     const word = {
-      ...metadata, verdict: { pass: true,
+      ...metadata, cursor: 'x', cursorStart: 0, verdict: { pass: true,
         properties: [{ name: 'Ready', kind: 'Invariant', status: 12, states: 2 }],
         witnesses: [{ property: 'NeverAccepted', status: 12, states: 3 }],
       }, versionMatch: true, loadedReactVersion: version,
@@ -241,6 +241,12 @@ describe('consumerVerdict', () => {
         pass: false, reasons: [expect.stringContaining('replay')], claim: { evidence: 'model only' },
       });
     };
+    reject({...word, cursor: 'absent'});
+    reject({...word, cursorStart: 1});
+    for (const change of ['x = 1', 'x = 3', 'x = 0', 'other = 2']) {
+      const accepted = {...word.runs.accepted, output: word.runs.accepted.output.replace('x = 2', change)};
+      reject({...word, runs: {...word.runs, accepted}});
+    }
     reject({ ...library, ...wrongVersion, states: wrongStates });
     reject({ ...library, ...wrongVersion });
     reject({ ...library, reactVersion: '0.0.0' });

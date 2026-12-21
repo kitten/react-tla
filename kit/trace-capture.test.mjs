@@ -152,7 +152,7 @@ NeverAccepted == i # Len(Word) \\/ ~Correct
 ====`;
   const config = 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT ';
   return {
-    ...capture, model:'TraceValues', checkModule, renderModule, valueFields:['value'],
+    ...capture, model:'TraceValues', cursor:'i', cursorStart:0, checkModule, renderModule, valueFields:['value'],
     safetyConfig:config+'Correct', acceptConfig:config+'NeverAccepted', properties:['Correct'],
     faults:{Correct:(_, tampered) => renderModule(tampered)},
     tamperedRows:capture.rows.with(-1, {...capture.rows.at(-1), value:mutation}),

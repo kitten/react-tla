@@ -75,6 +75,9 @@ export interface ReplayWordTraceOptions extends CaptureRequirements, TraceValues
   projection?: 'every frame' | 'drained';
   reactTlaRevision?: string;
   acceptProperty?: string;
+  /** Trace variable advancing once per row. Defaults to cursor starting at 1. */
+  cursor?: string;
+  cursorStart?: 0 | 1;
   minStates?: number;
   prefix?: string;
   workers?: number;
@@ -85,6 +88,8 @@ type WordTraceClaim = Omit<ConsumerClaim, 'evidence'> & {
 };
 
 export interface ReplayWordTraceResult {
+  cursor?: string;
+  cursorStart?: 0 | 1;
   accepted: boolean;
   traceOrigin: TraceOrigin;
   reason?: string;

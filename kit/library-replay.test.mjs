@@ -631,6 +631,25 @@ describe('replayWordTrace consumer helper', () => {
     expect(early.reason).toContain('Incomplete acceptance trace');
   });
 
+  test('internal work cannot substitute for a missing drain or a skipped cursor value', () => {
+    const delayed = word => renderReveal(word)
+      .replace('VARIABLES cursor', 'VARIABLES started, cursor')
+      .replace('Init == cursor', 'Init == started = FALSE /\\ cursor')
+      .replace('Next == cursor', 'Next == IF ~started THEN started\' = TRUE /\\ UNCHANGED <<cursor, ready, screen>> ELSE UNCHANGED started /\\ cursor')
+      .replace('<<cursor, ready, screen>>\nReveal', '<<started, cursor, ready, screen>>\nReveal');
+    expect(runWord({renderModule: delayed})).toMatchObject({accepted: true, states: {distinct: 5}});
+    for (const renderModule of [
+      word => delayed(word).replace('NeverAccepted == cursor <=', 'NeverAccepted == cursor <'),
+      word => delayed(word).replace("cursor' = cursor + 1", "cursor' = IF cursor = 2 THEN 4 ELSE cursor + 1"),
+    ]) {
+      const rows = goodRows.with(-1, {...goodRows.at(-1), view: 'fallback'});
+      const replay = runWord({rows, renderModule});
+      expect(replay.verdict.witnesses[0].states).toBe(4);
+      expect(replay.accepted).toBe(false);
+      expect(replay.reason).toContain('Incomplete acceptance trace');
+    }
+  });
+
   test('credits an accepted word replay and fails the same claim on a rejected replay', () => {
     const replay = runWord();
     const { pristine, faults, accepted } = replay.runs;

@@ -11,7 +11,7 @@ import { promisify } from 'node:util';
 import { moduleCode } from '../src/contracts/module-code.mjs';
 import { checkCaptureEvents, isCapturedRows } from './release-capture.mjs';
 import { replayValues, storeText } from './trace-tags.mjs';
-import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
+import { completeWordCursor, finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
 
 const exec = promisify(execFile);
 const builtReactStampMessage = 'Source checkout only · Run pnpm build react for the current pin';
@@ -608,6 +608,7 @@ export function replayWordTrace({
   projection,
   reactTlaRevision: suppliedRevision,
   acceptProperty = 'NeverAccepted',
+  cursor = 'cursor', cursorStart = 1,
   minStates,
   prefix = 'react-tla-word-replay-',
   workers = 1,
@@ -800,10 +801,10 @@ export function replayWordTrace({
 
     if (!verdict.pass) return fail(verdict.expected, base);
     // The safety search may explore suffixes after a premature acceptance.
-    // The witness itself needs an initial state and a step per row.
+    // Internal work may hold the cursor without consuming an observation.
     const reached = verdict.witnesses[0].states;
-    if (reached <= rows.length) {
-      return fail(`Incomplete acceptance trace: ${reached} states for ${rows.length} rows`, base);
+    if (reached <= rows.length || !completeWordCursor(accepted.output, reached, rows.length, cursor, cursorStart)) {
+      return fail(`Incomplete acceptance trace: ${reached} states for ${rows.length} rows, check the cursor path`, base);
     }
     if (!rejectedTampered) {
       return fail(`Tampered trace was not rejected (${acceptProperty} did not hold)`, base);
@@ -815,6 +816,7 @@ export function replayWordTrace({
       accepted: true,
       traceOrigin,
       rows: rows.length,
+      cursor, cursorStart,
       lastKind,
       drainedCount,
       reactVersion: loadedReactVersion,

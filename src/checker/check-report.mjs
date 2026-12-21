@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { completedModelCheck, reactTlaRevision as readRevision, recordedTraceOrigin } from '../../kit/host-replay.mjs';
-import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from '../../kit/replay-validation.mjs';
+import { completeWordCursor, finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from '../../kit/replay-validation.mjs';
 import { normalizeDeclaredPremises } from '../contracts/declared-premises.mjs';
 
 const requireModule = createRequire(import.meta.url);
@@ -421,10 +421,11 @@ function consumerBoundary(options, reasons, effectiveConfig) {
   return claim;
 }
 
-function completeWordControls({runs, verdict, rows}) {
+function completeWordControls({runs, verdict, rows, cursor, cursorStart}) {
   const accepted = parseViolation(runs?.accepted);
   const witness = verdict?.witnesses?.[0];
   if (accepted?.kind !== 'Invariant' || accepted.states <= rows ||
+      !completeWordCursor(runs.accepted.output, accepted.states, rows, cursor, cursorStart) ||
       accepted.property !== witness?.property || accepted.states !== witness.states ||
       accepted.status !== witness.status) return false;
   const properties = verdict?.properties;
