@@ -217,3 +217,31 @@ test('a grey-box queue cannot relabel a request or erase the root selection', as
     expect(await check(bad, variant)).toMatchObject({ accepted: false, finding: expect.stringMatching(reason) });
   }
 });
+
+test.each(['development', 'production'])('R-423 interrupted adjustment finals at every transition position in %s', async mode => {
+  const check = makeTraceChecker();
+  const suffixes = [
+    ['restart', 'transition-b', ['', '', '15'], ['', '', '5'], 3, 1],
+    ...['urgent-adjust', 'adjust-unless'].flatMap(op => [
+      [op, 'transition-b', ['', '4', '45'], ['', '4', '4', '54'], 4, 4],
+      [op, 'adjust', ['', '4', '45'], ['', '4', '5'], 4, 3],
+    ]),
+  ];
+  const inputs = suffixes.flatMap(([a, b, main, release, mainCalls, releaseCalls]) =>
+    Array.from({ length: 10 }, (_, position) => ({
+      sequence: ['repeat-adjust', 'deferred-identity', 'yield', a, b], position,
+      main, mainCalls, releaseCalls,
+      release: position === 9 && b === 'transition-b' && a !== 'restart' ? ['', '4', '54', '54'] : release,
+    })));
+  for (const source of ['main', 'release']) for (const hostMode of ['mutation', 'persistence']) {
+    const variant = { source, mode, hostMode };
+    let count = 0;
+    for await (const row of replay(variant, inputs, 1)) {
+      expect(await check(row.events, variant), wordKey(row)).toMatchObject({
+        accepted: true, publications: row[source], observedCalculations: row[source + 'Calls'],
+      });
+      count++;
+    }
+    expect(count).toBe(50);
+  }
+}, 30000);

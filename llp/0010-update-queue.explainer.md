@@ -1032,3 +1032,29 @@ retirement in the presence of render-phase adjustments. R-002 limits
 adjustment retention. R-158 covers its own duplicate histories.
 This case supplies no cross-version final-value guarantee and adds
 no gate exception.
+
+### Interrupted adjustment before the last two operations
+
+The prefix `repeat-adjust/deferred-identity/yield` also distinguishes
+final values at **all ten positions** for each suffix below. The
+[executable cases](../kit/replay/queue-five.test.mjs) check every
+publication and calculation count in development and production with
+both hosts. Both individual trace matchers accept these histories.
+
+| Last two operations | Main publications | Release publications | Calculations main / release |
+| --- | --- | --- | --- |
+| `restart/transition-b` | `["","","15"]` | `["","","5"]` | 3 / 1 |
+| `urgent-adjust/transition-b` or `adjust-unless/transition-b` | `["","4","45"]` | `["","4","4","54"]` | 4 / 4 |
+| `urgent-adjust/adjust` or `adjust-unless/adjust` | `["","4","45"]` | `["","4","5"]` | 4 / 3 |
+
+For the two suffixes in the middle row, position nine instead produces
+`["","4","54","54"]` on release, with the same calculation count.
+In the restart case the first adjustment did not publish. At position
+zero the pinned hook records an empty queue after interruption, then an
+eager append with value `15`. This is the carry described in [R-003](#r-003).
+For the other four suffixes, the identity left on the release queue
+changes when adjustment 4 is applied relative to operation 5. On the
+production mutation host, keeping the completed identity on the pinned
+queue reproduced all 50 release arrays. Changing lane removal alone
+reproduced none. These differences remain outside the four-operation
+allowance. A repeated final frame alone cannot explain them.
