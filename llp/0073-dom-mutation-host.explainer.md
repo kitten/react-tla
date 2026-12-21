@@ -74,6 +74,10 @@ the expected text. The last reset publishes the empty container.
 Each nonterminal position must admit the next call. Every driver step
 must apply that call, advance once and preserve the zero explorer budget.
 
+Before hiding, the first reset must show the display set by finish and
+the initial managed text. Later reveal writes both fields again and
+cannot establish that the first publication contained them.
+
 TLA tree/l3/dom/DOMHostCaller.tla#CallerIndependent
 
 ### B5: Replay the complete projected call sequence

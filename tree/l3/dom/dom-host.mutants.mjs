@@ -3,6 +3,10 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'DOMHostCaller.tla' };
 
 export default [
+  {name: 'dom-caller-omits-finish-display', file: 'DOMHostCaller.tla', property: 'CallerIndependent',
+    find: "\"direct\",\"grid\",TRUE", replace: "\"direct\",\"grid\",FALSE"},
+  {name: 'dom-caller-starts-at-updated-text', file: 'DOMHostCaller.tla', property: 'CallerIndependent',
+    find: "Create(\"inner\",\"text\",\"\",\"text\")", replace: "Create(\"inner\",\"text\",\"\",\"changed\")"},
   {name: 'dom-host-caller-substitutes-call', file: 'DOMHostCaller.tla', property: 'CallerIndependent',
     find: "TextWrite, ShowText, ShowElement", replace: "HideText, ShowText, ShowElement"},
   {name: 'dom-host-caller-charges-budget', file: 'DOMHostCaller.tla', property: 'CallerIndependent',
