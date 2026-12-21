@@ -53,6 +53,15 @@ await withScratch('rtla-pair-mutant-', async scratch => {
       const handedOff = await observePair({source,mode},abort);
       await verifyPair(source,abort,handedOff);
       assert.equal(await replayPair(fixture,handedOff.word),true);
+      // The same handoff bytes can follow a fulfilled input if the retry
+      // was still pending. Only replacement is eligible after receipt.
+      const pending = handedOff.word.flatMap(event => event.side === 'server' && event.kind === 'abort'
+        ? [{...event,kind:'available',regions:['late']},{...event,regions:['late']}] : [event]);
+      assert.equal(await replayPair(abort,pending),true);
+      assert.equal(await replayPair(abort,pending.map(event => event.kind === 'replace'
+        ? {...event,kind:'reuse'} : event)),false);
+      assert.equal(await replayPair(abort,pending.map(event => event.kind === 'abort'
+        ? {...event,regions:[]} : event)),false);
       await assert.rejects(verifyPair(source,fixture,{...live,word:handedOff.word}),/Paired word disagrees/);
       const duplicate = handedOff.word.map(event => event.side !== 'wire' || !event.bytes.includes('$RX("B:0","paired-stop"') ? event : {
         ...event,bytes:event.bytes.replace(/<\/script>$/,

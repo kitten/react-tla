@@ -21,6 +21,24 @@ for (const mode of ['development','production']) {
   console.log(`PASS fizz-misaddress-continuation replay and wire controls (${mode})`);
 
   for (const source of ['main','release']) {
+    const late = source === 'main' ? word
+      : (await verifyFizz(source,fixture,await observeFizz({source,mode},fixture))).word;
+    assert.deepEqual(late.map(e => [e.kind,...e.regions]),[
+      ['opening','a','b'],['available','b'],['content','b'],['abort'],['handoff','a'],['end'],
+    ]);
+    for (const [id,expected] of [
+      ['abort-before-retry', [['opening','a','b'],['available','b'],['abort','b'],['handoff','a'],['handoff','b'],['end']]],
+      ['pause-before-retry', [['available','b'],['pause','b'],['opening','b'],['saved','b'],['continue'],['content','b'],['end']]],
+    ]) {
+      const run = await observeFizz({source,mode},id);
+      const {word: early} = await verifyFizz(source,id,run);
+      assert.deepEqual(early.map(e => [e.kind,...e.regions]),expected);
+      const lost = early.map(e => e.kind === 'abort' || e.kind === 'pause' ? {...e,regions:[]} : e);
+      assert.equal(await replayFizz(id,lost),false);
+    }
+    const stale = late.map(e => e.kind === 'abort' ? {...e,regions:['b']} : e);
+    assert.equal(await replayFizz(fixture,stale),false);
+    console.log(`PASS fizz-fulfilled-before-retry abort and pause (${source}, ${mode})`);
     const observed = source === 'main' ? continued : await observeFizz({source,mode},resume);
     if (source === 'release') await verifyFizz(source,resume,observed);
     for (const id of [resume, 'reverse-release']) {

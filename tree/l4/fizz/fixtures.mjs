@@ -7,3 +7,11 @@ export const fixtures = {
   'abort-opening': {regions:[], blocked:true, steps:[['abort']]},
   'postpone-and-continue': {regions:['a','b'], ready:['a'], prelude:true, steps:[['pause'], ['continue','b']]},
 };
+
+// Additional timing controls run in self-test alongside the graded fixtures.
+export const scenarios = {
+  ...fixtures,
+  'abort-before-retry': {regions:['a','b'], pending:true, errors:2, steps:[['available','b'], ['abort','b']]},
+  'pause-before-retry': {regions:['a','b'], ready:['a'], prelude:true, pending:true,
+    steps:[['available','b'], ['pause','b'], ['continue']]},
+};

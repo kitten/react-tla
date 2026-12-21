@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkModuleAsync } from '../../../src/checker/checker.mjs';
-import { fixtures } from './fixtures.mjs';
+import { fixtures, scenarios } from './fixtures.mjs';
 import { instructions } from './instructions.mjs';
 import { observeJson, stageModelFiles, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
 
@@ -22,7 +22,7 @@ const inline = /^<!--\$--><strong data-content="([a-z])">\1<\/strong><!--\/\$-->
 const payload = /^<div hidden id="S:([\da-f]+)"><strong data-content="([a-z])">\2<\/strong><\/div>/;
 const script = /^<script>([\s\S]*?)<\/script>/;
 export function projectFizz(id, observation) {
-  const fixture = fixtures[id];
+  const fixture = scenarios[id];
   const word = [];
   const writers = [];
   const milestones = [];
@@ -105,15 +105,16 @@ export function projectFizz(id, observation) {
         'Stream output must come from observed bytes or prelude end');
       if (kind === 'continue') saved = false;
       const ready = kind === 'available' || kind === 'continue';
-      if (ready) available.add(arg);
-      offer(kind, ready ? [arg] : []);
+      if (ready && arg !== undefined) available.add(arg);
+      const regional = ready || kind === 'abort' || kind === 'pause';
+      offer(kind, regional && arg !== undefined ? [arg] : []);
       if (kind === 'failure') assert.equal(arg,'fixture stop');
       if (kind === 'failure' || kind === 'end') ended = true;
     }
   }
   assert.ok(ended && !pendingPayload, 'Missing stream termination or unfinished content');
   const stops = fixture.steps.some(([op]) => op === 'pause' || op === 'abort');
-  assert.deepEqual(milestones.filter(m => m === 'error'),stops ? ['error'] : []);
+  assert.deepEqual(milestones.filter(m => m === 'error'),Array(fixture.errors ?? Number(stops)).fill('error'));
   const fatal = fixture.blocked && stops;
   assert.deepEqual(milestones.filter(m => m === 'all-ready'),fatal ? [] : ['all-ready']);
   assert.deepEqual(word.filter(e => ['available','continue','opening-ready','pause','abort'].includes(e.kind)),
@@ -123,7 +124,7 @@ export function projectFizz(id, observation) {
 
 const set = xs => '{' + xs.map(x => JSON.stringify(x)).join(', ') + '}';
 export async function replayFizz(id, word) {
-  const fixture = fixtures[id];
+  const fixture = scenarios[id];
   return withScratch('rtla-fizz-', async scratch => {
     stageModelFiles(scratch, import.meta.url, ['FizzStreamContract.tla','TraceFizzStream.tla','TraceFizzStream.trace.cfg']);
     writeFileSync(join(scratch,'FizzStreamObservation.tla'), `---- MODULE FizzStreamObservation ----

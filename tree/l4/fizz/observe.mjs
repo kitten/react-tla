@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { Writable } from 'node:stream';
-import { fixtures } from './fixtures.mjs';
+import { scenarios } from './fixtures.mjs';
 import { compileHostBundle, latch } from '../../../kit/host-replay.mjs';
 
 const [source, mode, id, mutant] = process.argv.slice(2);
 assert.equal(process.env.NODE_ENV, mode);
 const root = new URL('../../../', import.meta.url);
 const release = createRequire(new URL('harness/package.json', root));
-const fixture = fixtures[id];
+const fixture = scenarios[id];
 let React, server, staticAPI;
 const calls = [];
 if (source === 'main') {
@@ -41,7 +41,7 @@ const h = React.createElement;
 function gate() {
   const entered = latch();
   const ready = latch();
-  return {entered:entered.promise, release:ready.resolve, read() {
+  return {entered:entered.promise, promise:ready.promise, release:ready.resolve, read() {
     entered.resolve();
     React.use(ready.promise);
   }};
@@ -50,8 +50,10 @@ function gate() {
 const boundaryGates = Object.fromEntries(fixture.regions.map(r => [r, gate()]));
 const rootGate = gate();
 let continuing = false;
+const rendered = new Set();
 function Body({region}) {
   if (!continuing && !fixture.ready?.includes(region)) boundaryGates[region].read();
+  rendered.add(region);
   return h('strong', {'data-content':region}, region);
 }
 function Document() {
@@ -119,7 +121,13 @@ if (fixture.prelude) {
     onError(error) { mark('error', error.message); return 'fixture-error'; },
   });
   await boundaryGates.b.entered;
-  mark('pause');
+  if (fixture.pending) {
+    mark('available','b');
+    boundaryGates.b.release();
+    await boundaryGates.b.promise;
+    assert.ok(!rendered.has('b'),'Expected to pause before the fulfilled task retried');
+    mark('pause','b');
+  } else mark('pause');
   controller.abort(reason);
   const {prelude, postponed} = await result;
   const chunks = [];
@@ -127,7 +135,8 @@ if (fixture.prelude) {
   mark('bytes', Buffer.concat(chunks).toString('utf8'));
   mark('prelude-end', postponed !== null);
   continuing = true;
-  mark('continue','b');
+  if (fixture.pending) mark('continue');
+  else mark('continue','b');
   const token = JSON.parse(JSON.stringify(postponed));
   const resumed = streamInto(opts => server.resumeToPipeableStream(tree, token, opts));
   await resumed.done;
@@ -147,7 +156,13 @@ if (fixture.prelude) {
     if (region) mark(op,region); else mark(op);
     if (op === 'available') {
       boundaryGates[region].release();
-      await live.waitingFor(text => text.includes(`data-content="${region}"`) && text.endsWith('</script>'));
+      if (fixture.pending) {
+        await boundaryGates[region].promise;
+        assert.ok(!rendered.has(region),'Expected to abort before the fulfilled task retried');
+      } else {
+        await live.waitingFor(text => text.includes(`data-content="${region}"`) && text.endsWith('</script>'));
+        assert.ok(rendered.has(region));
+      }
     } else if (op === 'opening-ready') {
       rootGate.release();
       await live.shell;
