@@ -3,6 +3,8 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'DOMResourcesCaller.tla' };
 
 export default [
+  model('resource-skips-zero-owner-settle', 'Window',
+    "!.published = Snapshot(s)", "!.published = IF s.attached # {} /\\ \\A k \\in DOMAIN s.resources : s.resources[k].users = 0 THEN @ ELSE Snapshot(s)", caller),
   model('resource-caller-skips-staging', 'CallerIndependent',
     '!.waiting = @ \\cup {k}', '!.waiting = @', caller),
   model('resource-caller-keeps-waiting-after-end', 'CallerIndependent',

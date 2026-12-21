@@ -78,6 +78,9 @@ reattached in layout. LLPs 0070 and 0073 still govern ordinary mutation
 and R-072's cleanup reads. See R-076 for the resource boundary.
 
 TLA tree/l3/dom/DOMResourcesContract.tla#Settled
+The second settlement publishes an empty owners map with the title
+still attached. That pair stays visible through the next layout window.
+
 TLA tree/l3/dom/DOMResourcesCaller.tla#Window
 
 ### B4: Callers choose their own alphabets and bounds

@@ -38,6 +38,11 @@ RejectInvalid ==
 
 \* @ref LLP 0074#b3 @invariant INV-ATOMIC
 Window ==
+  /\ host.published.head = (IF position \in 11..23 THEN [k \in {M} |-> "title-A"]
+                             ELSE Start.published.head)
+  /\ host.published.owners = CASE position \in 11..17 -> [k \in {K} |-> 2]
+                               [] position = 24 -> [k \in {K} |-> 1]
+                               [] OTHER -> Start.published.owners
   /\ (position = 4 => ~Allows(host,Edit("acquire",K)))
   /\ (position = 10 => host.published = Start.published)
   /\ (position \in 12..17 => host.published.head = [k \in {M} |-> "title-A"] /\ host.published.owners[K] = 2)
