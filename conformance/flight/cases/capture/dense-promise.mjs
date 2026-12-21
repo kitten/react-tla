@@ -1,9 +1,10 @@
 // LLP 0188 B1. Exhaust the fixed producer, delivery and observation system.
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runEverystate, checkedLog, drained, completed, namedViolation, checkVersion } from '../../../../src/checker/check-report.mjs';
+import { runEverystate, checkedLog, drained, checkVersion } from '../../../../src/checker/check-report.mjs';
 
 const model = fileURLToPath(new URL('../../../../tree/l4/flight-wire/FlightDensePromise.tla', import.meta.url));
 const [out, checker = fileURLToPath(new URL(
@@ -27,14 +28,13 @@ function run(label, cfg, expected, code = 0) {
     cwd: dir, timeout: 60_000, killSignal: 'SIGKILL',
   });
   const log = checkedLog(dir, result);
+  assertFlightProfile(result, log, cfg, expected, dir);
   assert.equal(result.status, code, dir);
   if (code === 0) {
-    assert.match(log, completed, dir);
     const summary = log.match(drained);
     assert(summary, dir);
     console.log(label + ': ' + summary[0]);
   } else {
-    assert.match(log, namedViolation(expected), dir);
     console.log(label + ': detected ' + expected);
   }
 }

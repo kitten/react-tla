@@ -1,3 +1,4 @@
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -6,7 +7,7 @@ import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { runEverystate, completed } from '../../../../src/checker/check-report.mjs';
+import { runEverystate } from '../../../../src/checker/check-report.mjs';
 import { checkBranchingRows, checkCyclicRows } from '../../../../harness/flight/flight-wire-cycle.mjs';
 import { checkMulticycleRows } from '../../../../harness/flight/flight-wire-multicycle.mjs';
 import { loadProductionFlight, rows, until } from '../../../../src/flight/shared/production-replay.mjs';
@@ -119,14 +120,11 @@ function checkShape(module, setting, faultNames, witness) {
     const checks = property ? config.replace(/^INVARIANTS .*$/m, 'INVARIANT ' + property) : config;
     writeFileSync(join(dir, module + '.cfg'), checks);
     const result = runEverystate(checker, tla, { workers: 1, timeout: 30_000 });
-    assert.ifError(result.error);
     const log = (result.stdout ?? '') + (result.stderr ?? '');
-    assert.equal(result.status, property ? 12 : 0, log);
+    assertFlightProfile(result, log, checks, property, label);
     if (property) {
-      assert(log.includes('Invariant ' + property + ' is violated'), log);
       console.log(label + ': ' + property + ' violation');
     } else {
-      assert.match(log, completed);
       console.log(label + ': ' + log.match(/\d+ distinct states found, 0 states left on queue/)[0]);
     }
   }

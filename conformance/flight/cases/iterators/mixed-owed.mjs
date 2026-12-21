@@ -1,3 +1,4 @@
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -35,14 +36,11 @@ for (const [label, repeatable, main] of cases.filter(([label]) =>
       workers: 4, config: 'check.cfg', cwd, timeout: deadline - Date.now(), killSignal: 'SIGKILL',
     });
     const log = writeCheckLog(cwd, result);
+    assertFlightProfile(result, log, check, edit?.property ?? (name === 'safety' || name === 'fair' ? null : name), cwd);
     if (name === 'safety' || name === 'fair') {
-      assert.equal(result.status, 0, cwd);
       const summary = log.match(drained);
-      assert(summary && log.includes('Model checking completed. No error has been found'), cwd);
       console.log(label, name, summary[0]);
     } else {
-      assert([12, 13].includes(result.status), cwd);
-      assert.match(log, new RegExp(check.split(' ')[1] + ' (?:is|was) violated'), cwd);
       console.log(label, name, 'detected');
     }
   }

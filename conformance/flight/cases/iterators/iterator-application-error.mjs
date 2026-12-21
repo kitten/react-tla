@@ -1,7 +1,8 @@
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { runEverystate, checkedLog, drained, temporalCheck, completed, namedViolation } from '../../../../src/checker/check-report.mjs';
+import { runEverystate, checkedLog, drained, temporalCheck } from '../../../../src/checker/check-report.mjs';
 import mutants from '../../../../tree/l4/flight-wire/iterator-application-error.mutants.mjs';
 
 const [out, executable] = process.argv.slice(2);
@@ -22,14 +23,13 @@ function check(label, model, config, status, violation) {
   writeFileSync(join(cwd, 'check.cfg'), config);
   const run = runEverystate(bin, file, { workers: 1, config: 'check.cfg', cwd, timeout: 30_000 });
   const log = checkedLog(cwd, run);
+  assertFlightProfile(run, log, config, violation, cwd);
   assert.match(log, /everystate 0\.4\.13\b/);
   assert.equal(run.status, status, cwd);
   if (violation) {
-    assert.match(log, namedViolation(violation, 'Invariant|Action property|Temporal property'));
     console.log(label + ' violated ' + violation);
   } else {
     assert.match(log, temporalCheck);
-    assert.match(log, completed);
     console.log(label + ' ' + log.match(drained)[0]);
   }
 }

@@ -1,11 +1,12 @@
 // LLP 0151 finite bounded profiles. Run with a new report directory.
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import { spawnSync } from 'node:child_process';
 import {
   closeSync, copyFileSync, mkdirSync, openSync, readFileSync, writeFileSync,
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkVersion, drained, namedViolation, everystateArgs } from '../../../../src/checker/check-report.mjs';
+import { checkVersion, drained, everystateArgs } from '../../../../src/checker/check-report.mjs';
 import yields from '../../../../tree/l4/flight-wire/yield-induction.mutants.mjs';
 import dispatch from '../../../../tree/l4/flight-wire/surplus-dispatch.mutants.mjs';
 import transfer from '../../../../tree/l4/flight-wire/surplus-transfer.mutants.mjs';
@@ -62,12 +63,7 @@ function run(label, module, cfg, { live = false, fail, mutate, witness } = {}) {
   const result = spawnSync(bin, args, { cwd: dir, stdio: ['ignore', fd, fd], timeout, killSignal: 'SIGKILL' });
   closeSync(fd);
   const output = read(log);
-  const matched = !fail
-    ? result.status === 0 && output.includes('Model checking completed. No error has been found')
-    : [12, 13].includes(result.status) && (fail.startsWith('action ')
-      ? new RegExp('^Error: Action property .* of module ' + fail.slice(7) + ' is violated', 'm').test(output)
-      : namedViolation(fail).test(output));
-  if (!matched) throw new Error(label + ': unexpected verdict, see ' + log, { cause: result.error });
+  assertFlightProfile(result, output, cfg, fail, dir);
   console.log(label + ': ' + (fail ? 'detected ' + fail
     : output.match(drained)?.[0]));
 }

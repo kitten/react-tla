@@ -1,3 +1,4 @@
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -31,12 +32,11 @@ for (const [label, condition] of witnesses) {
   mkdirSync(dir);
   const file = join(dir, name + '.tla');
   writeFileSync(file, source.replace(/^=+$/m, end => 'Witness == ~(' + condition + ')\n' + end));
-  writeFileSync(join(dir, name + '.cfg'), 'CHECK_DEADLOCK FALSE\nINIT Init\nNEXT Next\nINVARIANT Witness\n');
+  const config = 'CHECK_DEADLOCK FALSE\nINIT Init\nNEXT Next\nINVARIANT Witness\n';
+  writeFileSync(join(dir, name + '.cfg'), config);
   const result = runEverystate(offlineEverystate, file, { workers: 1, timeout: 10_000 });
   const log = result.stdout + result.stderr;
   writeFileSync(join(dir, 'check.log'), log);
-  assert.ifError(result.error);
-  assert.equal(result.status, 12, log);
-  assert.match(log, /Invariant Witness is violated/);
+  assertFlightProfile(result, log, config, 'Witness', label);
   console.log(label + ' reached');
 }

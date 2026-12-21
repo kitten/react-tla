@@ -1,9 +1,10 @@
 // LLP 0149 finite bounded checks. No pressure-cut probes or reachability witnesses.
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runEverystate, drained, namedViolation, checkVersion } from '../../../../src/checker/check-report.mjs';
+import { runEverystate, drained, checkVersion } from '../../../../src/checker/check-report.mjs';
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const [out, checker = join(root, 'node_modules/everystate/native',
@@ -32,13 +33,8 @@ function run(label, module, spec, constants, checks, fail) {
   });
   const log = result.stdout + result.stderr;
   writeFileSync(join(dir, 'check.log'), log);
+  assertFlightProfile(result, log, checks, fail, dir);
   const summary = log.match(drained);
-  if (fail) {
-    assert([12, 13].includes(result.status) &&
-      namedViolation(fail).test(log), dir);
-  } else {
-    assert(result.status === 0 && summary && log.includes('Model checking completed. No error has been found'), dir);
-  }
   console.log(label + ': ' + (fail ? 'detected ' + fail : summary[0]));
 }
 

@@ -1,8 +1,9 @@
 // LLP 0096 B3. Retain full logs and counterexamples outside the checkout.
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { runEverystate, checkedLog, drained, temporalCheck, completed, stageProfile, checkVersion } from '../../../../src/checker/check-report.mjs';
+import { runEverystate, checkedLog, drained, temporalCheck, stageProfile, checkVersion } from '../../../../src/checker/check-report.mjs';
 
 const [out, checker] = process.argv.slice(2);
 assert(out && checker, 'usage: pnpm flight collection-bound -- <new-report-dir> <native-everystate>');
@@ -32,14 +33,13 @@ for (const [fault, property] of [
     workers: 4, coverage: true, cwd, timeout: 30_000, killSignal: 'SIGKILL',
   });
   const log = checkedLog(cwd, r);
+  assertFlightProfile(r, log, config, property, cwd);
   assert.equal(r.status, property ? 12 : 0, log);
   if (property) {
-    assert.match(log, new RegExp('^Error: Invariant ' + property + ' is violated', 'm'));
     console.log(fault + ' detected by ' + property);
   } else {
     assert.match(log, /Finished computing initial states: 4 distinct states/);
     assert.match(log, temporalCheck);
-    assert.match(log, completed);
     const summary = log.match(drained);
     assert(summary, log);
     console.log(summary[0]);

@@ -1,7 +1,8 @@
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { runEverystate, drained, completed, writeCheckLog, checkVersion } from '../../../../src/checker/check-report.mjs';
+import { runEverystate, drained, writeCheckLog, checkVersion } from '../../../../src/checker/check-report.mjs';
 
 const [reportArg, artifactArg] = process.argv.slice(2);
 assert(reportArg && artifactArg,
@@ -43,12 +44,8 @@ for (const [label, profile] of [['single-main', 'x-main'], ['single-alt', 'x-alt
     writeFileSync(join(cwd, model + '.cfg'), cfg);
     const result = runEverystate(bin, model, { workers: 1, cwd, timeout: 10_000 });
     const log = writeCheckLog(cwd, result);
-    if (property) {
-      assert([12, 13].includes(result.status), cwd);
-      assert.match(log, new RegExp(property + ' (?:is|was) violated'), cwd);
-    } else {
-      assert.equal(result.status, 0, cwd);
-      assert.match(log, completed);
+    assertFlightProfile(result, log, cfg, property, cwd);
+    if (!property) {
       const summary = log.match(drained);
       assert(summary, cwd);
       console.log(label, name, summary[0]);

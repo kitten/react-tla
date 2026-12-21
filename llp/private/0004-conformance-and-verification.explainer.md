@@ -20,6 +20,12 @@ that the property catches on its own. The backwards invariant catalogue
 is exempt. Mutate checked model copies in a temporary directory. Generate
 mutated React builds from the pin on demand for the kit's self-test.
 
+Standalone Flight profiles also need a completed nonempty search with
+a drained final queue. For a negative control verify the configured
+property, exit status, first diagnostic and counterexample together.
+When an expanded action reports a source location, isolate that action
+and check the origin module.
+
 ## Observation batches
 
 Each `checkObservations` batch needs a positive trace. Every row of a

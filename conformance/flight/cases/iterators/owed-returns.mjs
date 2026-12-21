@@ -1,8 +1,9 @@
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runEverystate, drained, checkVersion, assertListedViolation } from '../../../../src/checker/check-report.mjs';
+import { runEverystate, drained, checkVersion } from '../../../../src/checker/check-report.mjs';
 import completionMutants from '../../../../tree/l4/flight-wire/owed-return-completion.mutants.mjs';
 import owedMutants from '../../../../tree/l4/flight-wire/surplus-owed.mutants.mjs';
 import textYieldMutants from '../../../../tree/l4/flight-wire/text-yield-return-bound.mutants.mjs';
@@ -45,13 +46,8 @@ function run(dir, model, cfg, expected, edit) {
   });
   const log = result.stdout + result.stderr;
   writeFileSync(join(path, 'check.log'), log);
+  assertFlightProfile(result, log, cfg, expected, path);
   const summary = log.match(drained);
-  if (expected) {
-    assertListedViolation(result.status, log, expected, path);
-  } else {
-    assert(result.status === 0 && summary && log.includes('Model checking completed. No error has been found'),
-      path);
-  }
   console.log(dir + ': ' + (expected ? 'detected ' + expected : summary[0]));
 }
 

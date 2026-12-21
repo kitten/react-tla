@@ -1,9 +1,10 @@
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { drained, completed, namedViolation, everystateArgs } from '../../../../src/checker/check-report.mjs';
+import { drained, checkVersion, everystateArgs } from '../../../../src/checker/check-report.mjs';
 import mutants from '../../../../tree/l4/flight-wire/iterator-callbacks.mutants.mjs';
 import returnMutants from '../../../../tree/l4/flight-wire/return-callbacks.mutants.mjs';
 import textYieldMutants from '../../../../tree/l4/flight-wire/text-yield-return-callbacks.mutants.mjs';
@@ -39,7 +40,7 @@ function invoke(args, cwd) {
   assert.ifError(result.error);
   return result;
 }
-assert.match(invoke(['-h'], report).stdout, /^everystate 0\.4\.13 /);
+checkVersion(bin, {timeout: 3000});
 
 function run(label, profile, focus, { live = false, property, edit } = {}) {
   const cwd = join(report, label);
@@ -62,13 +63,12 @@ function run(label, profile, focus, { live = false, property, edit } = {}) {
   const result = invoke(everystateArgs(model, { workers: 4, coverage: true }), cwd);
   const log = result.stdout + result.stderr;
   writeFileSync(join(cwd, 'check.log'), log);
+  assertFlightProfile(result, log, cfg, property, cwd);
   if (property) {
     assert.equal(result.status, live ? 13 : 12, log);
-    assert.match(log, namedViolation(property));
     console.log(label + ': detected ' + property);
   } else {
     assert.equal(result.status, 0, log);
-    assert.match(log, completed);
     const counts = log.match(drained);
     assert(counts, log);
     console.log(label + ': ' + counts[0]);

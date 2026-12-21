@@ -1,9 +1,10 @@
 // bounded checks for LLPs 0156 B40 and 0157 B23.
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runEverystate, drained, writeCheckLog, checkVersion, assertListedViolation } from '../../../../src/checker/check-report.mjs';
+import { runEverystate, drained, writeCheckLog, checkVersion } from '../../../../src/checker/check-report.mjs';
 import multi from '../../../../tree/l4/flight-wire/multi-handle.mutants.mjs';
 import repeatable from '../../../../tree/l4/flight-wire/repeatable-readers.mutants.mjs';
 
@@ -26,12 +27,11 @@ function run(model, label, cfg, source, expected, actions = []) {
     timeout: Math.min(120_000, deadline - Date.now()), killSignal: 'SIGKILL',
   });
   const log = writeCheckLog(cwd, result);
+  assertFlightProfile(result, log, cfg, expected, cwd);
   if (expected) {
-    assertListedViolation(result.status, log, expected, cwd);
     console.log(label + ': detected ' + expected);
   } else {
     const summary = log.match(drained);
-    assert(result.status === 0 && summary && log.includes('Model checking completed. No error has been found'), cwd);
     for (const action of actions) {
       assert.match(log, new RegExp('^<' + action + ' line [^\\n]+>: \\d+:[1-9]\\d*$', 'm'), cwd);
     }

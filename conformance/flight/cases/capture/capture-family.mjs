@@ -1,8 +1,9 @@
 // LLP 0192 B1. Keep baseline safety, temporal service, and mutants separate.
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { runEverystate, checkedLog, drained, completed, namedViolation, stageProfile, checkVersion } from '../../../../src/checker/check-report.mjs';
+import { runEverystate, checkedLog, drained, stageProfile, checkVersion } from '../../../../src/checker/check-report.mjs';
 
 import mutants from '../../../../tree/l4/flight-wire/capture-family.mutants.mjs';
 
@@ -25,13 +26,12 @@ function run(label, cfg, source, property) {
     workers: 4, coverage: true, cwd: dir, timeout: 30_000, killSignal: 'SIGKILL',
   });
   const log = checkedLog(dir, result);
+  assertFlightProfile(result, log, cfg, property, dir);
   const status = property ? property === 'Service' ? 13 : 12 : 0;
   assert.equal(result.status, status, log);
   if (property) {
-    assert.match(log, namedViolation(property));
     console.log(label + ' detected ' + property);
   } else {
-    assert.match(log, completed);
     for (const action of ['Settle','RootBatch','Ping','RetryBatch','Pipe','Flush','Close',
       'Dispatch','End','DemandRoot','ReadRoot','Demand','Serve']) {
       assert.match(log, new RegExp('^<' + action + ' .*: [1-9]\\d*:', 'm'));

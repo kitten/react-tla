@@ -1,3 +1,4 @@
+import {assertFlightProfile} from '../../../../src/flight/shared/profile-verdict.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,7 +10,8 @@ const source = readFileSync(new URL('../../../../tree/l4/flight-wire/' + module 
 const dir = mkdtempSync(join(tmpdir(), 'flight-evaluated-host-'));
 const file = join(dir, module + '.tla');
 try {
-  writeFileSync(join(dir, module + '.cfg'), 'INIT Init\nNEXT Next\nINVARIANT Witness\n');
+  const config = 'INIT Init\nNEXT Next\nINVARIANT Witness\n';
+  writeFileSync(join(dir, module + '.cfg'), config);
   for (const [label, state] of [
     ['publication-before-pipe', 'row # NoValue /\\ ~piped'],
     ['demand-through-pear-interior', 'demanded /\\ cursor = 98 /\\ model = NoValue'],
@@ -20,10 +22,8 @@ try {
   ]) {
     writeFileSync(file, source.replace(/^====$/m, () => 'Witness == ~(' + state + ')\n===='));
     const result = runEverystate(offlineEverystate, file, { workers: 1, timeout: 15_000 });
-    assert.ifError(result.error);
     const log = (result.stdout ?? '') + (result.stderr ?? '');
-    assert.equal(result.status, 12, log);
-    assert.match(log, /^Error: Invariant Witness is violated\./m);
+    assertFlightProfile(result, log, config, 'Witness', label);
     console.log('REACHED ' + label);
   }
 } finally {
