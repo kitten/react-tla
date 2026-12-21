@@ -18,6 +18,7 @@ Next ==
 Spec == Init /\ [][Next]_vars
 \* @ref LLP 0431#b3
 SelectionIdentity ==
+  /\ compare \in BOOLEAN /\ shim \in BOOLEAN
   /\ (ENABLED Next) = (step < 5)
   /\ ~ENABLED (Next /\ (step' # step + 1 \/ shim' # shim \/ compare' # compare))
   /\ key = (<<0,1,1,1,2,2>>)[step + 1]
