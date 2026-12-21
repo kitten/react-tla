@@ -119,3 +119,17 @@ test.each(['TraceHookSteps', 'TraceDateKeys', 'TraceSyncDrains', 'TraceHostTarge
     const observations = JSON.parse(json.replace('"b"', '"\\b"'));
     await expect(runModel(key, { observations })).rejects.toThrow('Unsupported character');
   });
+
+test('catalogue violations must match the first diagnostic, kind and checker exit', () => {
+  const output = 'Error: Invariant Fits is violated.\nState 1: <Init>';
+  expect(gradeModel({ status: 12, output }, 'Fits').matched).toBe(true);
+  for (const run of [
+    { status: 12, output: 'Error: unrelated\n' + output },
+    { status: 12, output: output.replace('Invariant', 'Temporal property') },
+    { status: 12, output, signal: 'SIGTERM' },
+    { status: 12, output, error: new Error('partial output') },
+    { status: 13, output },
+  ]) expect(gradeModel(run, 'Fits').matched).toBe(false);
+  expect(gradeModel({ status: 75, output: 'Error: unrelated\nx = "identifier microtasks is either undefined or not an operator"' },
+    'diagnostic').matched).toBe(false);
+});

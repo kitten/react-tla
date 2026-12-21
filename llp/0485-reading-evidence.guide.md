@@ -73,6 +73,10 @@ checker error must identify a violation of the expected kind, with exit
 single-run interface also accepts unnamed property diagnostics for that
 isolated property. Caller-owned three-run checks require the name.
 
+Flight replay controls and catalogue counterexamples require the expected
+first diagnostic and its matching exit code. A violation mentioned in a
+printed variable or after an unrelated error cannot earn credit.
+
 When rendering observations as TLA+ literals, the shared replay helpers
 reject unpaired UTF-16 surrogates and ASCII controls other than line feed,
 carriage return, tab and form feed. The checker would read JSON escapes

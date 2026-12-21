@@ -3,7 +3,7 @@ import { copyFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { tlaTraceValue, withScratch } from '../../kit/host-replay.mjs';
 import { deriveTraceTypes } from '../../harness/trace/trace-types.mjs';
-import { modelVerdict } from '../checker/check-report.mjs';
+import { completed, headline, modelVerdict } from '../checker/check-report.mjs';
 import { checkModuleAsync } from '../checker/checker.mjs';
 import { read, readConfig } from '../checker/specs.mjs';
 import { acceptsObservations, model, root } from './assets.mjs';
@@ -120,11 +120,18 @@ export function gradeModel(result, expected) {
   const { status, output } = result;
   const counts = [...output.matchAll(/([\d,]+) distinct states found, ([\d,]+) states left on queue/g)].at(-1);
   const states = counts ? Number(counts[1].replaceAll(',', '')) : undefined;
-  const violation = output.match(/^Error: (?:Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated\b/m)?.[1];
-  const clean = modelVerdict(result).pass;
+  const first = headline(output);
+  const failure = first.match(/^Error: (Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated(?:\.| by the initial state:)$/);
+  const violation = failure?.[2];
+  const failed = !result.error && !result.signal && !completed.test(output);
   const evidence = states > 0 || /^State 1: /m.test(output) || /is violated by the initial state:\n\/\\ /m.test(output);
-  const matched = expected === 'diagnostic' ? status === 75 && output.includes('identifier microtasks is either undefined or not an operator')
-    : expected === 'pass' ? clean : evidence && status === (expected === 'Drains' ? 13 : 12) && violation === expected;
+  const diagnostic = 'In evaluation, the identifier microtasks is either undefined or not an operator.';
+  const engine = first === 'Error: error ' + diagnostic ||
+    (first === 'Error: TLC threw an unexpected exception.' && output.split('\n').includes(': ' + diagnostic));
+  const kind = expected === 'Drains' ? 'Temporal property' : 'Invariant';
+  const matched = expected === 'pass' ? modelVerdict(result).pass
+    : expected === 'diagnostic' ? failed && status === 75 && engine
+    : failed && evidence && status === (kind === 'Invariant' ? 12 : 13) && failure?.[1] === kind && violation === expected;
   const verdict = !matched ? 'unexpected' : expected === 'pass' ? 'passed' : expected === 'diagnostic' ? 'engine-diagnostic'
     : ['WitnessAbsent', 'NeverAccepted'].includes(expected) ? 'witness' : 'expected-violation';
   return { matched, verdict, expected, violation, states, status, output };

@@ -30,13 +30,14 @@ export function captureReplay(report, name, args, { mode, timeout, format, saveO
   return format === 'ndjson' ? run.stdout.trim().split('\n').map(line => JSON.parse(line)) : JSON.parse(run.stdout);
 }
 
-export function checkReplayLog(report, name, { status, output }, reject) {
+export function checkReplayLog(report, name, result, reject) {
+  const { output } = result;
   writeFileSync(join(report, name + '.log'), output);
   if (reject) {
-    assert.notEqual(status, 0, output);
-    assert.match(output, /Invariant Replay is violated/);
+    assert.ok(!result.error && !result.signal && result.status === 12 && !completed.test(output), output);
+    assert.match(headline(output), /^Error: Invariant Replay is violated(?:\.| by the initial state:)$/);
   } else {
-    assert.ok(modelVerdict({ status, output }).pass, output);
+    assert.ok(modelVerdict(result).pass, output);
   }
 }
 
@@ -113,8 +114,9 @@ export function checkedLog(dir, result) {
 }
 
 export function assertListedViolation(status, log, expected, dir) {
-  const match = log.match(/^Error: (?:Invariant|Temporal propert(?:y|ies)) (.+) (?:is|was|were) violated\./m);
-  assert([12, 13].includes(status) && match?.[1].split(/,? and |, /).includes(expected), dir);
+  const match = headline(log).match(/^Error: (Invariant|Temporal propert(?:y|ies)) (.+) (?:is|was|were) violated\.$/);
+  assert(match && !completed.test(log) && status === (match[1] === 'Invariant' ? 12 : 13) &&
+    match[2].split(/,? and |, /).includes(expected), dir);
 }
 
 export const drained = /^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m;

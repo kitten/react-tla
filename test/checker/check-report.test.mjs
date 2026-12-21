@@ -370,6 +370,9 @@ test('Flight coverage preserves the worker, config and action-property dialect',
 test('Flight batches require the requested violation and a matching exit', () => {
   const log = 'Error: Temporal properties Early, Late and Missing were violated.';
   assertListedViolation(13, log, 'Late', 'batch');
+  expect(() => assertListedViolation(12, log, 'Late', 'batch')).toThrow('batch');
+  expect(() => assertListedViolation(13, 'Error: Invariant Late is violated.', 'Late', 'batch')).toThrow('batch');
+  expect(() => assertListedViolation(13, 'Error: unrelated\n' + log, 'Late', 'batch')).toThrow('batch');
   expect(() => assertListedViolation(13, log, 'Miss', 'batch')).toThrow('batch');
   expect(() => assertListedViolation(1, log, 'Late', 'batch')).toThrow('batch');
 });
@@ -563,8 +566,12 @@ test('Fizz builds its instrumented host without a stamp, then restores and stamp
 test('Flight replay requires the named violation and saves the log before grading', () => {
   withScratch('replay-log-', dir => {
     const reject = (status, output) => checkReplayLog(dir, 'trial', { status, output }, true);
-    const violation = 'Invariant Replay is violated';
+    const violation = 'Error: Invariant Replay is violated.';
     reject(12, violation);
+    reject(12, 'Error: Invariant Replay is violated by the initial state:');
+    expect(() => reject(13, violation)).toThrow();
+    expect(() => reject(12, 'Error: Invariant Other is violated by the initial state:\nx = "Invariant Replay is violated"')).toThrow();
+    expect(() => reject(12, 'Error: unrelated\n' + violation)).toThrow();
     expect(() => reject(0, violation)).toThrow();
     expect(() => reject(12, 'Invariant Other is violated')).toThrow();
     expect(read(dir, 'trial.log')).toBe('Invariant Other is violated');
