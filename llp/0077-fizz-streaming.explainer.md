@@ -116,7 +116,13 @@ TLA tree/l4/fizz/TraceFizzStream.tla#NeverAccepted
 
 ### B8: Transport and client scope
 
-Prose-only. Logical chunks are not Node writes, network packets, or
+Prose-only. A region can suspend or render successfully. Render errors
+and rejected dependencies are outside this contract. For example, a
+rejection after the shell can send a client handoff for just one region
+while a sibling continues rendering. Encoding that as an abort would
+incorrectly stop the sibling too. Only caller-requested stops are modeled.
+
+Logical chunks are not Node writes, network packets, or
 browser paints. The sink can split or coalesce them. Scheduling,
 backpressure mechanics, nested and partially emitted regions, changes
 to the tree supplied at continuation, postponed openings, abort racing
@@ -153,7 +159,8 @@ settled client tree. A handoff records a server obligation only.
 
 ## Model
 
-For `fizz-stream`, declare `logicalNodeStream`. Supply a Node live or
+For `fizz-stream`, declare `logicalNodeStream` only for nonthrowing renders
+whose dependencies may stay pending or fulfill. Supply a Node live or
 prelude stream, a fixed set of independent sibling regions, a ready
 subset and shell readiness to `Initial`. Use `Event` or an empty-set
 `Signal` for available, opening-ready, opening, content, pause, saved,

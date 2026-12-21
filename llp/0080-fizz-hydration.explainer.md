@@ -8,7 +8,10 @@
 
 This contract composes [Fizz streaming](0077-fizz-streaming.explainer.md)
 with [hydration and its DOM host](0076-hydration.explainer.md) for independent
-sibling Suspense regions. This internal composition checks the rules below without
+sibling Suspense regions. As in [the server scope](0077-fizz-streaming.explainer.md#b8-transport-and-client-scope),
+dependencies may stay pending or fulfill. Render errors and rejections
+can hand off individual regions independently and are excluded.
+This internal composition checks the rules below without
 assuming when bytes arrive, when a region is selected, or how React
 implements either side.
 
