@@ -538,6 +538,8 @@ test.each([
   '[i \\in A_pending |-> 1] = [j \\in B_pending |-> 1]',
   '[i \\in A_pending, j \\in {1} |-> i] = [s \\in B_pending, t \\in {1} |-> s]',
   '[i \\in A_pending |-> [j \\in A_pending |-> i]] = [s \\in B_pending |-> [t \\in B_pending |-> s]]',
+  'LET Pair(v) == <<v, [k \\in A_pending |-> v]>> IN Pair([i \\in A_pending |-> i]) = ' +
+    '<<[j \\in B_pending |-> j], [k \\in A_pending |-> [j \\in B_pending |-> j]]>>',
 ])('equal arguments assume the corresponding claim %s', async claim => {
   const x = paired();
   x.steps.Pair.where = "A_pending' = B_pending'";

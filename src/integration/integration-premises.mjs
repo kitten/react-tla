@@ -230,7 +230,7 @@ function overlap(premises, assertion, variables, section) {
           const values = new Map();
           local.set(name, {
             value(time, positive, domain) {
-              const key = `${time}/${positive}/${domain}`;
+              const key = `${time}/${positive}/${domain}/${depth}`;
               if (!values.has(key))
                 values.set(key, visit(node.args?.[i], env, time, positive, domain));
               return values.get(key);
