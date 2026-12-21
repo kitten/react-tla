@@ -36,7 +36,7 @@ Next ==
 
 (* @ref LLP 0005#b4 @source DERIVED *)
 LaterDeferredRemainsEligible ==
-  pending # Deferred \/ (\A class \in Deferred : ENABLED Select({class}, {}))
+  pending # Deferred \/ (\A class \in Deferred : ENABLED (Select({class}, {}) /\ Next))
 
 (* @ref LLP 0005#b4 @source DERIVED *)
 SyncRendersBeforeDeferred ==
@@ -45,14 +45,14 @@ SyncRendersBeforeDeferred ==
 (* @ref LLP 0005#b4 @source DERIVED *)
 ConfiguredClassesCanBeRequested ==
   \A class \in Classes :
-    /\ ENABLED Request(class)
-    /\ class \notin pending => ENABLED (Next /\ pending' = pending \cup {class})
+    ENABLED (Request(class) /\ Next /\ pending' = pending \cup {class} /\ UNCHANGED selected)
 
 (* @ref LLP 0005#b4 @source DERIVED *)
 PendingRootCanBeSelected ==
   LET eligible == IF Sync \in pending THEN {Sync} ELSE pending
-  IN \A class \in eligible :
-       /\ ENABLED Select({class}, {})
-       /\ ENABLED (Next /\ pending' = pending \ {class} /\ selected' = {class})
+  IN \A class \in eligible, joined \in SUBSET Deferred :
+       LET batch == {class} \cup joined
+       IN ENABLED (Select({class}, joined) /\ Next /\
+                   pending' = pending \ batch /\ selected' = batch)
 
 ====

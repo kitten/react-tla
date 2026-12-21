@@ -1,4 +1,12 @@
+const selection = (name, find, replace) => ({
+  name, file: 'LaneSelection.tla', find, replace, property: 'PendingRootCanBeSelected',
+});
 export default [
+  selection('omit selection from the primary driver', '       Select(rootChoice, entangled)\n', '       FALSE\n'),
+  selection('drop joined classes from the selected batch',
+    "selected' = rootChoice \\cup entangled", "selected' = rootChoice"),
+  selection('leave joined pending classes behind',
+    "pending' = pending \\ (rootChoice \\cup entangled)", "pending' = pending \\ rootChoice"),
   {
     name: 'cap the Next Select branch at the primary three pending classes',
     file: 'LaneSelection.tla',

@@ -66,11 +66,12 @@ the root, including a later class while an earlier one remains pending.
 The lanes implementation projects transition-lane counter behaviour onto
 these abstract choices. A caller supplies the entangled set as a subset
 of deferred classes. The selected set is the union of the root and that
-set, so sync priority applies to the root choice. The enabledness checks
-for selection use an empty entangled set. The checked next-state relation
-can add any configured class that is absent. The alternate profile also
-checks each eligible unentangled selection in both `Select` and `Next`,
-including sync when all classes are pending.
+set, so sync priority applies to the root choice. Both profiles check every
+configured request and every eligible root with each possible deferred
+entanglement. The action and `Next` must share a step with the expected
+selected batch and remaining pending set. This includes sync at full
+capacity. The class abstraction allows a caller to join nonpending
+deferred classes. The stricter reservation rules belong to the caller.
 
 TLA tree/l0/lanes/LaneSelection.tla#LaterDeferredRemainsEligible
 TLA tree/l0/lanes/LaneSelection.tla#SyncRendersBeforeDeferred
@@ -201,7 +202,7 @@ react-tla check --only QueueClassRefinement --only LaneSelection --only LaneSele
   set. Result values, partial boundaries and nonempty adjustments need
   their own evidence.
 - `LaneSelection.cfg` has sync and two deferred classes. The alternate
-  adds a third deferred class and checks `PendingRootCanBeSelected`.
+  adds a third deferred class. Both check `PendingRootCanBeSelected`.
   Request each deferred class to exercise `LaterDeferredRemainsEligible`
   and add sync to exercise the selection at full capacity.
   The checks concern enabled actions over reachable states. Progress

@@ -176,7 +176,7 @@ tree/l0/hydration/TraceHydration.tla#NeverAccepted	0076#b7	tree/l0/hydration/Tra
 tree/l0/lanes/LaneSelection.tla#LaterDeferredRemainsEligible	0005#b4	tree/l0/lanes/LaneSelection.alt.cfg, tree/l0/lanes/LaneSelection.cfg	tree/l0/lanes/LaneSelection.alt.cfg, tree/l0/lanes/LaneSelection.cfg		R-127
 tree/l0/lanes/LaneSelection.tla#SyncRendersBeforeDeferred	0005#b4	tree/l0/lanes/LaneSelection.alt.cfg, tree/l0/lanes/LaneSelection.cfg	tree/l0/lanes/LaneSelection.alt.cfg, tree/l0/lanes/LaneSelection.cfg		R-127
 tree/l0/lanes/LaneSelection.tla#ConfiguredClassesCanBeRequested	0005#b4	tree/l0/lanes/LaneSelection.alt.cfg, tree/l0/lanes/LaneSelection.cfg	tree/l0/lanes/LaneSelection.alt.cfg, tree/l0/lanes/LaneSelection.cfg		R-127
-tree/l0/lanes/LaneSelection.tla#PendingRootCanBeSelected	0005#b4	tree/l0/lanes/LaneSelection.alt.cfg	tree/l0/lanes/LaneSelection.alt.cfg		R-127
+tree/l0/lanes/LaneSelection.tla#PendingRootCanBeSelected	0005#b4	tree/l0/lanes/LaneSelection.alt.cfg, tree/l0/lanes/LaneSelection.cfg	tree/l0/lanes/LaneSelection.alt.cfg, tree/l0/lanes/LaneSelection.cfg		R-127
 tree/l0/lanes/Lanes.tla#syncBeforeDeferred	0011#b1	tree/l0/lanes/Lanes.cfg	tree/l0/lanes/Lanes.cfg		R-127
 tree/l0/lanes/Lanes.tla#oneDeferredClass	0011#b2	tree/l0/lanes/Lanes.cfg	tree/l0/lanes/Lanes.cfg		R-127
 tree/l0/lanes/Lanes.tla#laterDeferredCanWin	0011#b3	tree/l0/lanes/Lanes.cfg	tree/l0/lanes/Lanes.cfg		R-127
