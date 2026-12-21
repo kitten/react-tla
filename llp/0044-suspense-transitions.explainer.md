@@ -40,6 +40,11 @@ layout. Layout can then finish. The check establishes enabledness.
 Eventual service requires a scheduling premise.
 
 TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#SuspenseHandoff
+The witness must install the selected work, target, identity and
+blockers. Settlement removes the specified blocker and signals a retry.
+A blocked turn consumes that signal. Mount and preview each enter
+mutation with the requested identity or base.
+
 TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#PublicationEnabled
 
 ### B2: keep already revealed content for protected work

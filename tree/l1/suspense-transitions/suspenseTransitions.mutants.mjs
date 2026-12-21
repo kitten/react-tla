@@ -1,5 +1,11 @@
 const file = 'SuspenseTransitions.tla';
 export default [
+  ...['Start(kind, value, id, blockers)', 'Mount(id)', 'Preview(newBase)', 'Settle(token)'].map(action => ({
+    name: `SuspenseTransitions stalls ${action}`,
+    file: 'SuspenseTransitions.tla', property: 'PublicationEnabled',
+    find: `\n${action} ==`,
+    replace: `\n${action} == UNCHANGED vars\nDisabled${action} ==`,
+  })),
   { file, name: 'admit primary with an unresolved blocker', property: 'SuspenseHandoff',
     find: '  /\\ Ready /\\ B!Consume', replace: '  /\\ work # "none" /\\ B!Consume' },
   { file, name: 'treat a retained transition as an urgent hide', property: 'ProtectRevealed',

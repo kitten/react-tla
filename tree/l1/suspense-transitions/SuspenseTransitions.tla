@@ -103,15 +103,15 @@ PublicationEnabled ==
           v \in Values \ {Visible.value}, id \in Identities, resources \in SUBSET B!Resources :
          (k \in {"urgent", "transition"} \/ Visible.view = "content") =>
            LET extra == CASE k = "async" -> B!Async [] k = "action" -> B!Actions [] OTHER -> {}
-           IN ENABLED (Start(k, v, id, resources \cup extra) /\ Next))
+           IN ENABLED (Start(k, v, id, resources \cup extra) /\ Next /\ work' = k /\ target' = v /\ intent' = id /\ waiting' = resources \cup extra))
   /\ (window = "idle" /\ Visible.view = "content" /\ work \notin {"none", "urgent"} =>
        \A amount \in {base, 20} :
-         PreviewFrame(amount) # Visible => ENABLED (Preview(amount) /\ Next))
-  /\ (window = "idle" /\ pinged /\ work # "none" /\ waiting # {} => ENABLED (Blocked /\ Next))
+         PreviewFrame(amount) # Visible => ENABLED (Preview(amount) /\ Next /\ window' = "mutation" /\ ticketKind' = "preview" /\ base' = amount))
+  /\ (window = "idle" /\ pinged /\ work # "none" /\ waiting # {} => ENABLED (Blocked /\ Next /\ ~pinged'))
   /\ (window = "idle" =>
-       \A token \in waiting : (token # "action-two" \/ "action-one" \notin waiting) => ENABLED (Settle(token) /\ Next))
+       \A token \in waiting : (token # "action-two" \/ "action-one" \notin waiting) => ENABLED (Settle(token) /\ Next /\ waiting' = waiting \ {token} /\ pinged'))
   /\ (window = "idle" /\ work = "none" /\ Visible = PublicFrames!Empty =>
-       \A id \in Identities : ENABLED (Mount(id) /\ Next))
+       \A id \in Identities : ENABLED (Mount(id) /\ Next /\ window' = "mutation" /\ ticketKind' = "mount" /\ ticket'.values[1].identity = id))
   /\ (window = "idle" /\ pinged /\ Ready => ENABLED (Next /\ window' = "mutation" /\ ticketKind' = "result"))
   /\ (window = "idle" /\ pinged /\ PrimaryBlocked /\ ~B!Protected(work, Visible) /\ Visible.view # "fallback" =>
        ENABLED (Next /\ window' = "mutation" /\ ticketKind' = "fallback"))
