@@ -4,7 +4,18 @@ const abortWith = (changes, unchanged) => String.raw`  /\ rejected' = rejected \
   /\ ${changes}
   /\ UNCHANGED <<Commit, Effects, proposal, owners, layoutOwner, ${unchanged}>>`;
 
+const omit = (name, find, replace) => ({
+  name: 'omit ' + name + ' from root Next', find, replace, property: 'ServiceEnabled',
+});
+
 const controls = [
+  omit('commit service', 'ClaimStep \\/ CommitService \\/ PaintStep', 'ClaimStep \\/ PaintStep'),
+  omit('claim', 'ClaimStep \\/ CommitService \\/ PaintStep', 'CommitService \\/ PaintStep'),
+  omit('paint', 'ClaimStep \\/ CommitService \\/ PaintStep', 'ClaimStep \\/ CommitService'),
+  omit('completion', 'WalkStep \\/ FinishStep \\/ AbortStep', 'WalkStep \\/ AbortStep'),
+  omit('yield', 'P!Yield \\/ P!Resume', 'P!Resume'),
+  omit('shorter cuts', 'IN /\\ P!Start("deferred", Cardinality(Positions(candidate)))',
+    'IN /\\ cut = Len(requests) /\\ P!Start("deferred", Cardinality(Positions(candidate)))'),
   {
     name: 'offer a ticket before completion',
     find: String.raw`  /\ P!Complete

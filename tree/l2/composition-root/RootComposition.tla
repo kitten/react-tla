@@ -221,10 +221,23 @@ EffectLog ==
 
 \* @ref LLP 0462#b4 @source DERIVED
 ServiceEnabled ==
-  /\ (Window = "mutation" => ENABLED PublishStep)
-  /\ (Window = "layout" => ENABLED LayoutStep)
-  /\ (Window = "passive" => ENABLED PassiveStep)
-  /\ (Window \in {"idle", "passive"} /\ painted < visible.id => ENABLED PaintStep)
+  /\ (Len(requests) < Len(Word) => ENABLED (SubmitStep /\ Next))
+  /\ (~placed => ENABLED (PlaceStep /\ Next))
+  /\ (placed /\ phase = "settled" /\ commitPhase = "idle" /\ ready = B!Empty /\ active = B!Empty /\
+      walkPhase \in {"idle", "unwound", "finished"} /\ attempt < MaxAttempts =>
+       \A cut \in (Cardinality(visible.applied) + 1)..Len(requests) :
+         ENABLED (StartStep /\ Next /\ proposal'.applied = 1..cut))
+  /\ (walkPhase = "open" /\ begun < span => ENABLED (P!Begin /\ Next))
+  /\ (walkPhase = "open" /\ begun = span => ENABLED (FinishStep /\ Next))
+  /\ (walkPhase = "paused" => ENABLED (P!Resume /\ Next))
+  /\ (walkPhase = "open" /\ yieldFlag /\ begun < span => ENABLED (P!Yield /\ Next))
+  /\ (walkPhase # "paused" /\ ~yieldFlag => ENABLED (P!SetYield(TRUE) /\ Next))
+  /\ (walkPhase \in {"open", "paused"} /\ begun > 0 => ENABLED (AbortStep /\ Next))
+  /\ (ready # B!Empty => ENABLED (ClaimStep /\ Next) /\ ENABLED (AbortStep /\ Next))
+  /\ (Window = "mutation" => ENABLED (PublishStep /\ CommitService /\ Next))
+  /\ (Window = "layout" => ENABLED (LayoutStep /\ CommitService /\ Next))
+  /\ (Window = "passive" => ENABLED (PassiveStep /\ CommitService /\ Next))
+  /\ (Window \in {"idle", "passive"} /\ painted < visible.id => ENABLED (PaintStep /\ Next))
 
 \* @ref LLP 0462#b4 @source DERIVED
 ClaimedDrains ==

@@ -74,8 +74,15 @@ TLA tree/l2/composition-root/RootComposition.tla#SharedCycle
 ### B4: Service a claimed commit and a pending paint
 
 The caller supplies weak fairness for the concrete union of publish, layout
-and passive service, and separately for paint. Each expected service action
-is enabled in its window. Other actions preserve the applicable service
+and passive service, and separately for paint. Each expected service
+action must be available through both its fair relation and `Next`.
+Otherwise the scheduler can exclude stuck behaviors from the fair spec
+even when the driver omits every commit turn. Removing commit service
+from `Next` previously left 246 passing states in the primary profile.
+
+The driver must also admit each submission, placement, bounded render
+cut, walk operation and eligible abort. Completed work permits claim or
+discard. These checks establish availability before the fair windows. Other actions preserve the applicable service
 guards until that turn occurs. A claimed commit reaches layout and
 discharges its passive debt. For every published ID a paint eventually
 reaches at least that ID. The observer may skip an intermediate paint.
