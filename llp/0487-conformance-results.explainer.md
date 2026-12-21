@@ -177,6 +177,13 @@ retains its task, while stopping at paint clears the callback but
 can leave the mock pending. A gesture render leaves its gesture
 lane suspended. The task comparison follows the slice's target
 root, which can differ from the updated root.
+
+Apply [LLP 0013](0013-root-schedule.explainer.md) to the retained
+walk groups. A nonempty drain ends with one quiet walk. Without
+a suspended gesture the remaining lanes own a callback. The named
+gesture fixtures share their last-drain predictions with the live
+driver tests. In the traversal controls the detached callback must
+render during the scheduler flush. A sync update removes that callback.
 The empty-root smoke check ensures one empty host commit and verifies the
 build-specific observation stream. Check model invariants on the corresponding model states.
 

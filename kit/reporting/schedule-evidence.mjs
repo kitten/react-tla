@@ -1,3 +1,4 @@
+import { expectedGesture } from '../../tree/l0/root-schedule/gesture-expectations.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { fixtures, claimedOrdinaryFixtures } from '../../tree/l0/root-schedule/drive.mjs';
 import { onGestureHost, schedulerRenders, validView } from '../../tree/l0/root-schedule/host-trace.mjs';
@@ -64,6 +65,27 @@ function initialTurn(row, [update, drain, turn]) {
   });
 }
 
+function finalGesture(row, fixture) {
+  const expected = expectedGesture(fixture);
+  if (!expected) return true;
+  const walks = row.walks.at(-1);
+  const last = walks.at(-1);
+  if (!last || walks.findIndex(walk => walk.gesture) + 1 !== expected.walk ||
+      last.r1.task !== expected.task1 || last.r2.task !== expected.task2 ||
+      (expected.lanes !== undefined && last.r2.lanes !== expected.lanes) ||
+      (expected.lanes1 !== undefined && last.r1.lanes !== expected.lanes1) ||
+      (expected.log !== undefined && walks.flatMap(walk => walk.log).join('|') !== expected.log)) return false;
+  if (fixture.gestureTaskOrder || fixture.id === 'gesture-suspends-transition-task') {
+    const detached = !fixture.steps.some(step => step.lane === 'sync');
+    const lastLane = fixture.steps.findLast(step => step.lane && step.lane !== 'gesture').lane;
+    const value = lastLane === 'concurrent' ? 'transition' : lastLane;
+    const flush = row.flushes.at(-1);
+    const log = detached ? 'r1:mounted:' + value + '|r1:gesture:' + value : '';
+    return flush.schedulerLog === log && flush.drainLog === '' && flush.lanes1 === (detached ? 64 : 320);
+  }
+  return true;
+}
+
 // The gesture host saves each walk, but only the complete scheduler views
 // include pending, sameTask and the scheduler/drain split. Do not reconstruct
 // dropped-update positions or a microtask pending bit that was never saved.
@@ -108,10 +130,18 @@ function gestureEvidence(row, fixture) {
       for (const [index, walk] of walks.entries()) {
         if (!validTask('r1', walk?.r1?.lanes, walk?.r1?.task) || !validTask('r2', walk?.r2?.lanes, walk?.r2?.task) ||
             !Array.isArray(walk.log) || walk.log.some(entry => typeof entry !== 'string' || !entry || entry.includes('|')) ||
+            (index === walks.length - 1) !== (walk.log.length === 0) ||
             (index && walk.log.some(entry => !entry.startsWith('r1:gesture:'))) ||
             typeof walk.gesture !== 'boolean' || renders(walk.log.join('|')) !== Number(walk.gesture) ||
             (walk.gesture && (started || !(walk.r1.lanes & lanes.gesture)))) return false;
         started ||= walk.gesture;
+      }
+      // A nonempty drain ends on its single quiet walk. Outside a
+      // suspended gesture commit the remaining lanes own a callback.
+      if (walks.length) {
+        const { r1, r2 } = walks.at(-1);
+        if (r2.task !== Boolean(r2.lanes) || (!(r1.lanes & lanes.gesture) && r1.task !== Boolean(r1.lanes)) ||
+            (started && r1.task)) return false;
       }
       if (micro === row.walks.length && fixture.expect?.rendered !== undefined) {
         const { rendered, gesture, roots } = fixture.expect;
@@ -151,5 +181,5 @@ export function scheduleEvidence(row, id) {
       if (!Array.isArray(row[field]) || row[field].length !== size) return false;
     } else if (row[field] !== undefined) return false;
   }
-  return !raw || (initialTurn(row, fixture.steps) && gestureEvidence(row, fixture));
+  return !raw || (initialTurn(row, fixture.steps) && gestureEvidence(row, fixture) && finalGesture(row, fixture));
 }

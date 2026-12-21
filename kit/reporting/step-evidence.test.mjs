@@ -94,3 +94,20 @@ test('a solo update fixes the first walk and the first scheduler turn', () => {
     }
   }
 });
+
+test('pinned gesture walks and detached callbacks agree with the live fixture predictions', () => {
+  for (const rows of saved('root-schedule')) {
+    if (rows[0].source !== 'main') continue;
+    const sample = id => rows.find(row => row.id.startsWith('root-schedule/' + id + '/'));
+    const local = sample('sweep-default-local-blocking-one');
+    reject(local, copy => { copy.walks[0].push(copy.walks[0].at(-1)); });
+    reject(local, copy => { copy.walks[0].at(-1).r1.task = false; });
+    const same = sample('gesture-same-event-discrete');
+    reject(same, copy => { copy.walks.at(-1)[0].log = []; });
+    reject(same, copy => { copy.walks[0].splice(1); });
+    reject(sample('gesture-other-root-renders'), copy => { copy.walks.at(-1).at(-1).r1.task = true; });
+    reject(sample('gesture-ordinary-keeps-detached-transition-task'), copy => {
+      copy.flushes = sample('gesture-suspends-transition-task').flushes;
+    });
+  }
+});

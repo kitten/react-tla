@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { check } from '../../../src/models/engine/model-check.mjs';
 import { test } from 'vitest';
 
+import { expectedGesture } from './gesture-expectations.mjs';
 import { run } from '../../../kit/replay/run.mjs';
 import { verifyDisabledWords } from '../../../kit/replay/word-guards.mjs';
 import { claimedOrdinaryFixtures, fixtures, observeGesture } from './drive.mjs';
@@ -18,37 +19,11 @@ import {
 
 const modes = ['development', 'production'];
 const hosts = ['mutation', 'persistence'];
-const gestures = {
-  'gesture-schedules-task': { walk: 0, task1: true, task2: false },
-  'gesture-other-root-renders': { walk: 1, task1: false, task2: false },
-  'gesture-same-event-discrete': { walk: 2, task1: false, task2: false },
-  'gesture-discrete-and-transition': { walk: 2, task1: false, task2: true },
-  'gesture-default-walk': { walk: 1, task1: false, task2: true, lanes: 32 },
-  'gesture-continuous-walk': { walk: 1, task1: false, task2: true, lanes: 8 },
-  'gesture-same-root-discrete': { walk: 1, task1: false, task2: false },
-  'gesture-claimed-default-followup': { walk: 2, task1: false, task2: false },
-  'gesture-suspends-transition-task': { walk: 2, task1: false, task2: false, lanes1: 320 },
-  'detached-default-before-gesture': { walk: 2, task1: false, task2: false, lanes1: 320 },
-  'detached-continuous-before-gesture': { walk: 2, task1: false, task2: false, lanes1: 320 },
-  'detached-gesture-default-before-transition': { walk: 2, task1: false, task2: false, lanes1: 576 },
-  'detached-gesture-continuous-before-transition': { walk: 2, task1: false, task2: false, lanes1: 576 },
-  'detached-idle-turn-consumes-residue': { walk: 2, task1: false, task2: false, lanes1: 576 },
-  'gesture-renders-in-scheduler-task': { walk: 1, task1: false, task2: false, lanes1: 64, log: 'r1:mounted:discrete|r1:gesture:discrete' },
-  'gesture-rerenders-after-same-root-update': { walk: 1, task1: false, task2: false, lanes1: 64, log: 'r1:mounted:discrete|r1:gesture:discrete' },
-  'gesture-after-sync-drain': { walk: 0, task1: true, task2: false, lanes1: 64 },
-  'gesture-transition-claim': { walk: 0, task1: true, task2: true },
-  'gesture-same-root-default': { walk: 0, task1: true, task2: false, lanes1: 96, log: '' },
-  'gesture-same-root-default-with-discrete-other-root': { walk: 0, task1: true, task2: false, lanes1: 96, log: 'r2:discrete' },
-  'gesture-same-root-continuous': { walk: 0, task1: true, task2: false, lanes1: 72, log: '' },
-  'gesture-same-root-continuous-with-discrete-other-root': { walk: 0, task1: true, task2: false, lanes1: 72, log: 'r2:discrete' },
-  'gesture-claimed-same-root-default': { walk: 2, task1: false, task2: false, log: 'r1:mounted:default|r1:gesture:default' },
-  'gesture-claimed-same-root-continuous': { walk: 2, task1: false, task2: false, log: 'r1:mounted:blocking|r1:gesture:blocking' },
-};
 
 for (const mode of modes) for (const hostMode of hosts) {
   test(`pinned gesture drains (${mode}, ${hostMode})`, async () => {
     for (const fixture of fixtures.filter((entry) => entry.gesture && !/^(sweep|rr8|rr9|rr10|rr11|rr12)-/.test(entry.id))) {
-      const expected = fixture.gestureTaskOrder ? gestures['gesture-suspends-transition-task'] : gestures[fixture.id];
+      const expected = expectedGesture(fixture);
       const trace = await observeGesture(mode, hostMode, fixture);
       const final = trace.findLast(({ op }) => op === 'microtask');
       assert.equal(final.walks.findIndex((walk) => walk.gesture) + 1, expected.walk, fixture.id);
