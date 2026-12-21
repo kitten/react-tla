@@ -477,6 +477,9 @@ test('complete reports validate their own inventory and generated counts without
   const render = rows.findIndex(row => row.id.startsWith('render-phase/generated/'));
   expect(await assess(rows)).toEqual([]);
   for (const changed of [
+    rows.with(render, { ...rows[render], ran: 1, outside: rows[render].outside + rows[render].ran - 1 }),
+    rows.with(render, { ...rows[render], ran: rows[render].ran - 1, stutter: 1 }),
+    rows.with(generated, { ...rows[generated], counterexamples: rows[generated].counterexamples.toReversed() }),
     rows.with(render, { ...rows[render], outsideBound: { constant: 'Limit', value: 42 } }),
     rows.with(schedule, { ...rs, mismatches: 1 }),
     rows.with(schedule, { ...rs, ran: 0, invalid: 0, invalidChecked: 0, words: 0 }),

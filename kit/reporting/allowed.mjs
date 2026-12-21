@@ -69,7 +69,7 @@ function checkGeneratedLeaf(row) {
       row.level !== 'MUST' || row.sourceTag !== 'DERIVED' ||
       ![ran, invalid, outside, stutter, unwindSuffix].every(count) || ran === 0 ||
       (leaf !== 'render-phase' && unwindSuffix !== 0) ||
-      (!['lanes', 'effects', 'commit-phase', 'render-phase'].includes(leaf) && stutter !== 0) ||
+      (!['lanes', 'effects', 'commit-phase'].includes(leaf) && stutter !== 0) ||
       ran + invalid + outside + stutter + unwindSuffix !== coverage.words ||
       !Array.isArray(counterexamples) || row.mismatches !== counterexamples.length ||
       row.status !== (row.mismatches === 0 ? 'PASS' : 'FAIL')) {
@@ -168,7 +168,7 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
   }
   if (seen.size) throw new Error(`Unknown strict check: ${seen.values().next().value}`);
   checkStrictEvidence(checks);
-  for (const [key, digest] of Object.entries(retainedDigests(checks))) {
+  for (const [key, digest] of Object.entries(retainedDigests(checks, scheduled))) {
     if (retained[key] !== digest) throw new Error('Changed retained observations: ' + key);
   }
   for (const { build } of reports) {
