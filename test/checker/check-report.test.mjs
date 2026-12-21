@@ -145,6 +145,8 @@ describe('verdicts', () => {
     expect(grade(valid.replace(log[2], [partial.replace('with 6', 'with 2'), log[3], log[2]].join('\n')))).toBe(true);
     for (const bad of [
       valid.replace('with 6', 'with 2'), valid.replace('Checking 2', 'Checking 3'),
+      valid.replace(log[3], 'Finished checking temporal properties in 5'),
+      valid.replace(log[3], 'Finished checking temporal properties in 00s at '),
       valid.replace(log[2], [log[2].replace('with 6', 'with 2'), partial].join('\n')),
       valid.replace(log[2], [log[2], log[3], partial].join('\n')),
       valid + '\n' + partial, valid + '\n' + log[3],
@@ -177,6 +179,8 @@ describe('verdicts', () => {
     }
     for (const bad of [
       two.replace('131072', '200000'), two.replace('131072', '2'), two.replace('7030 states', '0 states'),
+      two.replace(lines[6], 'Finished checking temporal properties in 5'),
+      two.replace(lines[6], lines[6] + '\nFinished checking temporal properties'),
       two.replace(lines[5], lines[5] + '\n\nx = 1'), two.replace('x = 0', 'x = 0\n\nx = 0'),
     ]) expect(grade(bad)).toBe(false);
     const back = 'Back to state 1: <Advance>';

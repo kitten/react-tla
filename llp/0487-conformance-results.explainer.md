@@ -464,8 +464,8 @@ finish line must follow that summary. A new search, progress update or
 temporal phase after a verdict invalidates the run. For example, a late
 progress update can otherwise overwrite a violation's two-state total
 in the timing report. Only whitespace can follow the finish line.
-Require a duration with its unit
-on a finish line for either a pass or a violation. A truncated
+Require a duration with its unit on the final temporal phase and the
+overall finish line for either a pass or a violation. A truncated
 `Finished in` prefix cannot establish that the search finished.
 A second summary can otherwise
 make an incomplete Flight replay appear to have consumed a whole word.

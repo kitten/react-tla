@@ -62,6 +62,8 @@ export function namedProbeAccepted(result, field, name) {
   return true;
 }
 
+const elapsed = /^(?:\d+(?:d|h|min) )*\d+(?:\.\d+)?m?s(?: at \S.*)?$/;
+
 // Each liveness branch checks the same graph. A completed native run
 // that announces liveness must include its final search and completion.
 export function temporalPhaseMatches(before, after, distinct, queued, required, { requireComplete = false } = {}) {
@@ -73,10 +75,11 @@ export function temporalPhaseMatches(before, after, distinct, queued, required, 
   if (requireComplete && phase[2] !== 'complete') return false;
   const branches = Number(phase[1] ?? 1);
   const total = Number(phase[3]);
+  const finishes = [...after.matchAll(/^Finished checking temporal properties\b(.*)$/gm)];
   return (!announced.length || Number(announced[0][1]) === branches) &&
     Number.isSafeInteger(branches) && Number.isSafeInteger(total) &&
     total % branches === 0 && total / branches === distinct - queued &&
-    (after.match(/^Finished checking temporal properties in .+$/gm) ?? []).length === 1;
+    finishes.length === 1 && finishes[0][1].startsWith(' in ') && elapsed.test(finishes[0][1].slice(4));
 }
 
 // Count all finish lines, including incomplete ones. A truncated copy
@@ -84,7 +87,7 @@ export function temporalPhaseMatches(before, after, distinct, queued, required, 
 export function checkerFinishes(output) {
   const lines = [...output.matchAll(/^Finished in\b.*$/gm)];
   if (lines.length && output.slice(lines[0].index + lines[0][0].length).trim()) return null;
-  return lines.every(([line]) => /^Finished in (?:\d+(?:d|h|min) )*\d+(?:\.\d+)?m?s(?: at \S.*)?$/.test(line))
+  return lines.every(([line]) => line.startsWith('Finished in ') && elapsed.test(line.slice('Finished in '.length)))
     ? lines : null;
 }
 
