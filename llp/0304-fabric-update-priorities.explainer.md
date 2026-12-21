@@ -139,7 +139,7 @@ Fabric, finite verification. FINITE FABRIC EVENT DELIVERY AND PRIORITY. Credit
 `PriorityUpdate`, `GestureScope`, `DispatchOrder`, `DispatchWindow` and `EventAvailability`
 in [FabricEvents.cfg](../tree/l4/fabric/FabricEvents.cfg) and
 its [alternate](../tree/l4/fabric/FabricEvents.alt.cfg).
-Everystate 0.4.7 exhausted 10,633 states for the fixed mapping with all
+Everystate 0.4.13 exhausted 10,633 states for the fixed mapping with all
 six categories and 4,782 for the legacy mapping with start, end,
 continuous and unspecified. Both check up to two accepted events, three
 payload states, a target-presence choice and either no override or an

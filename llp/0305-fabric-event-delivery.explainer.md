@@ -169,7 +169,7 @@ Fabric, finite verification. FINITE FABRIC UNIQUE EVENT QUEUE. Credit
 `CoalesceAtNewestTarget`, `DrainDetachedBatch` and `QueueAvailability` in
 [FabricEventQueue.cfg](../tree/l4/fabric/FabricEventQueue.cfg) and
 its [alternate](../tree/l4/fabric/FabricEventQueue.alt.cfg).
-Everystate 0.4.7 exhausted 2,561 and 75 distinct states. The primary
+Everystate 0.4.13 exhausted 2,561 and 75 distinct states. The primary
 has at most three input events, two targets and two kinds. The
 alternate has two inputs, one target and two kinds. Each input can
 be ordinary or unique. The shape controls check a same-target kind

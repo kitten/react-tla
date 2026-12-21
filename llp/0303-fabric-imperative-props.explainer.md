@@ -141,10 +141,10 @@ remain outside that runtime fixture.
 
 ## R-112
 
-Fabric, finite verification. FINITE FABRIC IMPERATIVE PROPS. Credit `Ownership`,
-`CandidateValues` and `PublishOrDiscard` in
+Fabric, finite verification. FINITE FABRIC IMPERATIVE PROPS. Credit `InputChoices`,
+`Ownership`, `CandidateValues` and `PublishOrDiscard` in
 [FabricProp.cfg](../tree/l4/fabric/FabricProp.cfg) and its
-[alternate](../tree/l4/fabric/FabricProp.alt.cfg). Everystate 0.4.7
+[alternate](../tree/l4/fabric/FabricProp.alt.cfg). Everystate 0.4.13
 exhausted 437 and 48 distinct states. Both profiles use one retained
 family, one projected scalar key and one candidate. The primary checks
 four writes or preparations with two ordinary values plus reset. The
