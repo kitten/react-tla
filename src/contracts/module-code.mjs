@@ -33,5 +33,13 @@ export function moduleCode(source) {
     const raw = source.search(header);
     if (raw > 0) return moduleCode(source.slice(raw));
   }
-  return definitions.slice(Math.max(0, start)).split(/^[ \t]*={4,}[ \t]*$/m, 1)[0];
+  const body = definitions.slice(Math.max(0, start));
+  // A nested module's footer leaves the containing module in scope.
+  // Callers also pass fragments that omit the opening header.
+  let modules = start < 0 ? 1 : 0;
+  for (const marker of body.matchAll(/^[ \t]*(-{4,}\s*MODULE\b|={4,}[ \t]*$)/gm)) {
+    if (marker[1].startsWith('-')) modules++;
+    else if (--modules === 0) return body.slice(0, marker.index);
+  }
+  return body;
 }

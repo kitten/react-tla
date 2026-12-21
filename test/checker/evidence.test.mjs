@@ -256,15 +256,22 @@ Safe == TRUE
   });
 });
 
-test('unmatched preamble punctuation cannot hide different mutant dependencies', () =>
+test('preambles, nested modules and numeric prefixes cannot hide different mutant dependencies', () =>
   withScratch('imported-predicate-', dir => {
-    for (const prefix of ['"', '(*', '====']) {
-      const model = prefix + '\n---- MODULE Probe ----\nEXTENDS Dependency\nVARIABLE x\n' +
-        "Init == x = TRUE\nNext == x' = ~x\nSafe == Prop(x)\nOther == Prop(x)\n====";
+    for (const [prefix, name, nested] of [
+      ['"', 'Dependency'], ['(*', 'Dependency'], ['====', 'Dependency'],
+      ['', '2Dep'], ['', 'Dependency', true], ['', '2Dep', true],
+    ]) {
+      const imports = nested
+        ? '---- MODULE Inner ----\nI == TRUE\n====\nD == INSTANCE ' + name
+        : 'EXTENDS ' + name;
+      const predicate = nested ? 'D!Prop(x)' : 'Prop(x)';
+      const model = prefix + '\n---- MODULE Probe ----\n' + imports + '\nVARIABLE x\n' +
+        "Init == x = TRUE\nNext == x' = ~x\nSafe == " + predicate + '\nOther == ' + predicate + '\n====';
       const run = (body, properties) => {
         writeFileSync(join(dir, 'Probe.tla'), model);
         writeFileSync(join(dir, 'Probe.cfg'), 'INIT Init NEXT Next INVARIANTS ' + properties + '\n');
-        writeFileSync(join(dir, 'Dependency.tla'), '---- MODULE Dependency ----\nProp(x) == ' + body + '\n====');
+        writeFileSync(join(dir, name + '.tla'), '---- MODULE ' + name + ' ----\nProp(x) == ' + body + '\n====');
         return checkModule('Probe.tla', 'Probe.cfg', dir);
       };
       const pristine = run('TRUE', 'Safe Other');

@@ -80,10 +80,10 @@ const standardModules = new Set([
 export function moduleImports(text) {
   const code = moduleCode(text);
   const names = [];
-  for (const [, list] of code.matchAll(/\bEXTENDS\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)/g)) {
+  for (const [, list] of code.matchAll(/\bEXTENDS\s+(\w+(?:\s*,\s*\w+)*)/g)) {
     names.push(...list.split(/\s*,\s*/));
   }
-  for (const [, name] of code.matchAll(/\bINSTANCE\s+([A-Za-z_]\w*)/g)) names.push(name);
+  for (const [, name] of code.matchAll(/\bINSTANCE\s+(\w+)/g)) names.push(name);
   return names;
 }
 

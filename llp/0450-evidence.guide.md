@@ -53,6 +53,10 @@ A [joint profile](0458-joint-profiles.guide.md)
 also binds a constant in the generated TLA module. Count that exact
 substitution with the configuration. When comparing model sources,
 retain every dependency digest and the caller's full observation suffix.
+Follow imports through the outer module's closing delimiter, including
+imports after a nested module and module names beginning with digits.
+Changing such a dependency between a target and its complement
+invalidates the isolation check.
 Only the recognized generated prefix can vary by bound. This comparison
 does not decide semantic equivalence.
 

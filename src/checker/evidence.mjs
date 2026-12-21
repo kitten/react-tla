@@ -4,7 +4,6 @@ import {isDeepStrictEqual} from 'node:util';
 import {existsSync, readFileSync} from 'node:fs';
 import {basename, dirname, join, resolve} from 'node:path';
 import {jointBinding} from '../composition/joint-profiles.mjs';
-import {moduleCode} from '../contracts/module-code.mjs';
 
 // @ref LLP 0450#b1
 // Metadata lives on the actual invocation. A copied result cannot attest to the files checked.
@@ -33,7 +32,7 @@ export function checkedFiles(tla, config, cwd, libraries, imports, readInput = r
         const binding = jointBinding(basename(path, '.tla'), source);
         if (binding) joint = {group: binding.group, bound: binding.bound, observations: hash(binding.suffix)};
       }
-      for (const dependency of imports(moduleCode(source))) {
+      for (const dependency of imports(source)) {
         const file = dirs.map(dir => join(dir, dependency + '.tla')).find(path => existsSync(path));
         if (file) visit(file);
       }
