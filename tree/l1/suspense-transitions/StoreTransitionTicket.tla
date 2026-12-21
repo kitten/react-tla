@@ -97,15 +97,38 @@ ProtectedScreen ==
     /\ listening /\ work = kind
     /\ DOMAIN samples = {1,2} /\ \A i \in DOMAIN samples : samples[i].registered
 
+\* A service opportunity is local to its predecessor, even when another
+\* path reaches the same state. The specification still permits stuttering.
+ServiceAvailable ==
+  CASE phase = "new" ->
+         ENABLED (Next /\ phase' = "read"
+                       /\ waiting' = (IF MaxBlockers = 1 THEN {"a"} ELSE {"a","b"}))
+    [] phase = "read" ->
+         IF Len(samples) < 2
+         THEN ENABLED (Next /\ samples' = Append(samples, [value |-> version, registered |-> TRUE]))
+         ELSE ENABLED (Next /\ phase' = "suspended")
+    [] phase = "suspended" ->
+         /\ waiting # {}
+         /\ \A b \in waiting, rejected \in BOOLEAN :
+              ENABLED (Next /\ waiting' = waiting \ {b} /\ failure' = (failure \/ rejected)
+                            /\ phase' = (IF waiting' = {} THEN "review" ELSE "suspended"))
+    [] phase = "review" ->
+         LET invalid == debt = "sync" \/ B!Values # <<version,version>>
+         IN ENABLED (Next /\ phase' = (IF invalid THEN "discard" ELSE "seal"))
+    [] phase = "discard" -> ENABLED (Next /\ phase' = "retry")
+    [] phase = "retry" -> ENABLED (Next /\ phase' = "seal")
+    [] phase = "seal" -> ENABLED (Next /\ phase' = "sealed")
+    [] phase = "sealed" -> ENABLED (Next /\ phase' = "refresh")
+    [] phase = "refresh" -> ENABLED (Next /\ phase' \in {"retry","done"})
+    [] OTHER -> phase = "done" /\ ~ENABLED Next
+
 \* @ref LLP 0448#b4
 ReviewCut ==
+  /\ ServiceAvailable
   /\ (version = "v0" /\ phase \in {"read","suspended","review","sealed","refresh"} =>
         ENABLED (Next /\ version' = "v1" /\ debt' = "queued" /\ UNCHANGED <<phase,samples>>))
   /\ (debt = "queued" =>
         ENABLED (Next /\ debt' = "sync" /\ UNCHANGED <<phase,store,meta,output>>))
-  /\ (phase = "review" =>
-        LET invalid == debt = "sync" \/ B!Values # <<version,version>>
-        IN ENABLED (Next /\ phase' = (IF invalid THEN "discard" ELSE "seal")))
   /\ (phase = "seal" => B!Values = <<version,version>>)
   /\ (phase \in {"sealed","refresh"} => sealed.values = B!Values)
   /\ (phase = "sealed" => sealed.id = published.id + 1)
@@ -119,6 +142,11 @@ ReviewCut ==
 \* @ref LLP 0448#b4
 TicketRefinement ==
   [][ /\ UNCHANGED <<kind, owner>>
+      /\ (failure' # failure => phase = "suspended" /\ waiting' # waiting /\ failure')
+      /\ (debt' # debt =>
+           CASE debt' = "queued" -> version = "v0" /\ version' = "v1"
+             [] debt' = "sync" -> debt = "queued" /\ UNCHANGED <<phase,store>>
+             [] OTHER -> debt' = "none" /\ phase \in {"retry","refresh"})
       /\ (IF phase = "new" /\ phase' = "read" THEN attempt' = 1 /\ cut' = 1
           ELSE IF phase = "retry" /\ phase' = "seal"
                THEN attempt' = 2 /\ cut' = 2

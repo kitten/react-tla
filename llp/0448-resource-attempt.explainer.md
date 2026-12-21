@@ -124,8 +124,11 @@ once and refresh. A write after sealing can require a further retry.
 The first publication still uses the sealed pair. Each publication of
 a rejected request shows the error view, including one that needs a
 further retry. Its store pair serves only as internal evidence.
-The fixture supplies a finite service schedule. There is no claim that
-every interrupted render reaches its last action.
+Each phase admits its next service turn, including seal after late
+notification delivery and blocking retry after discard. Each remaining
+blocker can fulfill or reject. A rejection survives later wakes and
+retry. The fixture supplies a finite service schedule. There is no
+claim that every interrupted render reaches its last action.
 
 TLA tree/l1/suspense-transitions/StoreTransitionTicket.tla#ProtectedScreen
 TLA tree/l1/suspense-transitions/StoreTransitionTicket.tla#ReviewCut
@@ -207,7 +210,7 @@ and an error publishes no successful row. Eight words per build and
 mode match the selected store tickets. Flipping the intermediate view,
 retaining v0, omitting removal or duplicating it fails replay.
 StoreTransitionTicket reaches 508 and 396 distinct states and catches
-fifteen model faults. This evidence does not authorize a broader public
+twenty model faults. This evidence does not authorize a broader public
 composition, deadlines or a waiver for combining arbitrary instances.
 
 ## Verification and completion
