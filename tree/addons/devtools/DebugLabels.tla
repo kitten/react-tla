@@ -10,14 +10,15 @@ Collect(log, owner) ==
 VARIABLES dev, value, route, calls, labels, states, count
 vars == <<dev, value, route, calls, labels, states, count>>
 
-Init ==
-  /\ dev \in BOOLEAN
-  /\ value = 1
-  /\ route = "render"
-  /\ count = 0
-  /\ calls = <<>>
-  /\ labels = <<>>
-  /\ states = <<>>
+Start(d, v, r, n, formatted, log, children) ==
+  /\ d \in BOOLEAN
+  /\ v = 1
+  /\ r = "render"
+  /\ n = 0
+  /\ formatted = <<>>
+  /\ log = <<>>
+  /\ children = <<>>
+Init == Start(dev, value, route, count, calls, labels, states)
 
 Inspect(r) ==
   LET log == IF dev THEN Log(value) ELSE <<>>
@@ -51,6 +52,16 @@ Labels ==
 
 \* @ref LLP 0400#b3
 InspectedState ==
+  /\ \A d \in BOOLEAN : Start(d, 1, "render", 0, <<>>, <<>>, <<>>)
+  /\ dev \in BOOLEAN /\ value \in {1, 5} /\ count \in 0..3
+  /\ route \in {"render", "fiber", "function"}
+  /\ (count = 0) = (route = "render")
+  /\ ~ENABLED (Next /\
+       ~(dev' = dev /\
+         ((value = 1 /\ route' = "render" /\ value' = 5 /\ count' = 0) \/
+          (count < 3 /\ route' \in {"fiber", "function"} /\ value' = value /\ count' = count + 1))))
+  /\ (count < 3 => \A r \in {"fiber", "function"} :
+       ~ENABLED (Inspect(r) /\ route' # r))
   /\ states = (IF route = "render" THEN <<>>
                ELSE IF value = 5 /\ route = "function" THEN <<6, 7>> ELSE <<2, 3>>)
   /\ (count < 3 => \A r \in {"fiber", "function"} :

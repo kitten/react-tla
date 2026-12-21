@@ -48,6 +48,9 @@ The bounded driver offers both inspection routes at each of the three
 inspection positions per render. From the first render it can update to
 5 and reset the inspection count and observed child states. Both routes
 and the update preserve the selected development or production build.
+Every successor must be one of those moves. A fourth inspection,
+an inspection that leaves the count unchanged or a change of build
+alongside a valid update violates this bound. Both builds must be offered.
 
 TLA tree/addons/devtools/DebugLabels.tla#InspectedState
 

@@ -1,5 +1,13 @@
 const file = 'DebugLabels.tla';
 export default [
+  {file, name: 'debug-fourth-inspection', property: 'InspectedState',
+    find: '/\\ count < 3', replace: '/\\ count < 4'},
+  {file, name: 'debug-offer-wrong-mode-alongside-update', property: 'InspectedState',
+    find: 'UNCHANGED dev', replace: "dev' \\in BOOLEAN"},
+  {file, name: 'debug-drop-development', property: 'InspectedState',
+    find: '/\\ d \\in BOOLEAN', replace: '/\\ d = FALSE'},
+  {file, name: 'debug-allow-unpaid-inspection', property: 'InspectedState',
+    find: "/\\ count' = count + 1\n", replace: "/\\ count' \\in {count, count + 1}\n"},
   {file, name: 'debug-change-build-on-update', property: 'InspectedState',
     find: 'UNCHANGED dev', replace: "dev' = ~dev"},
   {file, name: 'debug-drop-fiber-route', property: 'InspectedState',
