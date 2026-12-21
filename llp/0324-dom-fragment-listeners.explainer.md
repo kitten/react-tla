@@ -69,9 +69,10 @@ TLA tree/l3/fragment-refs/FragmentListenersCaller.tla#CallerOutcome
 with a single abstract instance. Other steps preserve the ref variables.
 `Register` sets `bound` to `live`; `Insert` and `Delete` update the
 sets in parallel while registered. `Remove`, once delivery and
-`Unmount` clear `bound` and registration. The click count predicate
-depends on `called` and `prior`; the action definition supplies the
-link from `called'` to membership in the pre-state bound set.
+`Unmount` clear `bound` and registration. For every remaining turn each child has a click successor through
+`Next`. Every click records the actual previous count and delivers
+exactly when the child was bound. Once delivery consumes registration
+and clears the bindings before the next click. Each turn spends one unit.
 
 The primary reaches both delivery branches with
 `Mount(a), Register(FALSE), Click(a), Delete(a), Click(a)`. It can
@@ -130,7 +131,7 @@ correspondence, finite verification. DOM FRAGMENT LISTENERS. Everystate exhauste
 primary, 28 alternate and 14 zero-budget caller states. The primary
 admits six operations over two children and normal and once
 options. The alternate admits four operations over another child
-and once registration. Five mutants were rejected. The retained
+and once registration. The controls include a skipped delivery, a fabricated count, an early budget reset and a disabled click. The retained
 Fragment ref and native listener word replay on the DOM pin and
 release in both modes. The caller checks that a detached node does
 not deliver and once removes the listener before a sibling dispatch.

@@ -59,5 +59,15 @@ LiveAttachment ==
   /\ (~Ref!attached => held = "clear" /\ live = {} /\ ~registered)
 
 \* @ref LLP 0324#b2
-ClickAccounting == delivered = (IF called THEN prior + 1 ELSE prior)
+ClickAccounting ==
+  /\ delivered = (IF called THEN prior + 1 ELSE prior)
+  /\ ~ENABLED (Next /\ ~(left > 0 /\ left - 1 = left'))
+  /\ (left > 0 => \A child \in Children :
+        /\ ENABLED (Click(child) /\ Next)
+        /\ ~ENABLED (Click(child) /\ left' = (left - 1) /\
+             ~( /\ delivered = prior' /\ (child \in bound) = called'
+                /\ delivered' = delivered + (IF child \in bound THEN 1 ELSE 0)
+                /\ registered' = (registered /\ ~(once /\ child \in bound))
+                /\ bound' = (IF registered' THEN bound ELSE {})
+                /\ UNCHANGED <<live, once, refVars>>)))
 ====

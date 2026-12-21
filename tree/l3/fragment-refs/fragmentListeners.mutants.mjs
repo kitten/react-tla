@@ -1,6 +1,14 @@
 const file = 'FragmentListeners.tla';
 const caller = 'FragmentListenersCaller.tla';
 export default [
+  {file, name: 'fragment-click-silently-skipped', property: 'ClickAccounting',
+    find: "called' = (child \\in bound)", replace: "called' \\in {FALSE, child \\in bound}"},
+  {file, name: 'fragment-click-fabricated-count', property: 'ClickAccounting',
+    find: "prior' = delivered", replace: "prior' = 0"},
+  {file, name: 'fragment-click-spends-budget', property: 'ClickAccounting',
+    find: "left' = left - 1", replace: "left' \\in {0, left - 1}"},
+  {file, name: 'fragment-click-disabled', property: 'ClickAccounting',
+    find: "Click(child) ==", replace: "Click(child) ==\n  /\\ FALSE"},
   {name: 'fragment-caller-may-also-skip-post-once-click', file: 'FragmentListenersCaller.tla', property: 'CallerProgress',
     find: "pos = 11 -> Click(\"a\")",
     replace: "pos = 11 -> (Click(\"a\") \\/ UNCHANGED vars)"},
