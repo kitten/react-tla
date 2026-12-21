@@ -128,8 +128,30 @@ Retirement == epoch' # epoch
 OrdinaryDispatch == /\ frame.view = "content" /\ work.kind = "urgent"
                     /\ ~frame.pending /\ ~work.marked
 
+\* Check each required caller choice at the cut where it is offered.
+\* Each witness must be a successor of Next for that same input.
+CallerChoices ==
+  IF window = "await-layout"
+  THEN ENABLED (Layout /\ Next /\ window' = "settled")
+  ELSE /\ (work = NoWork /\ serial < MaxAttempts =>
+             \A kind \in {"urgent", "transition"},
+                batch \in IF BatchWidth = 1 THEN {<<"inc">>}
+                          ELSE {<<"inc", "double">>, <<"double", "inc">>} :
+               ENABLED (Start(kind, batch) /\ Next /\ work'.kind = kind /\ work'.batch = batch))
+       /\ (work # NoWork => ENABLED (Abandon /\ Next /\ work' = NoWork /\ ~Mutation))
+       /\ (epoch = 1 /\ frame.view # "empty" => ENABLED (Retire /\ Next /\ epoch' = 2))
+       /\ (work.status = "blocked" =>
+             /\ \A id \in 1..serial : (id = serial) = ENABLED (Ready(id) /\ Next /\ work'.status = "ready")
+             /\ (frame.view = "empty" \/ (frame.view = "content" /\ work.kind = "urgent") =>
+                   ENABLED (Hide /\ Next /\ frame'.view = "fallback"))
+             /\ (frame.view = "content" /\ ~frame.pending /\ work.kind = "transition" =>
+                   ENABLED (Preview /\ Next /\ frame'.pending)))
+       /\ (work.status = "ready" => ENABLED (Seal /\ Next /\ work'.status = "sealed"))
+       /\ (Completion => ENABLED (Result /\ Next /\ Mutation /\ frame'.view = "content"))
+
 \* @ref LLP 0472#b3
 ViewAndOwner ==
+  /\ CallerChoices
   /\ frame.identity \notin retired
   /\ frame.identity = 0 \/ frame.identity = epoch
   /\ hosts.primary = (IF frame.identity = 0 THEN Clear ELSE Primary(frame.identity))

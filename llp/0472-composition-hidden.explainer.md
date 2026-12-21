@@ -46,6 +46,14 @@ when a primary host remains physically present. Content selects the retained
 or newly mounted primary host. Each host token is tagged by its role and
 creation owner, and a retired primary cannot supply a current host. The
 object ref at the end of layout holds the selected host or clear.
+At each settled cut the caller can start every admitted kind and word
+when idle with budget left, abandon any live request, and retire the
+first generation on a nonempty screen. A blocked request admits delivery
+for exactly its serial, a first or urgent fallback when eligible, and a
+transition preview on content without a pending marker. Ready work can
+seal and sealed work can publish. Every outstanding layout can finish.
+Each choice must have a common successor with \`Next\`. The checks establish
+availability and allow the caller to stutter indefinitely.
 TLA tree/l2/composition-hidden/HiddenView.tla#ViewAndOwner
 
 ### B4: Split target selection from attaching the ref
@@ -449,11 +457,15 @@ For example, complete attempt 1, hide with urgent attempt 2, retire in
 fallback after its layout, then complete attempt 3 under the new owner.
 The alternate reaches these schedules with either ordered word.
 
-All thirteen declared mutants produced their named counterexamples.
+All seventeen declared mutants produced their named counterexamples.
 
 | Profile | Fault | Detected by |
 | --- | --- | --- |
 | HiddenView | Select the retained primary as the fallback ref target | `ViewAndOwner` |
+| HiddenView | Remove transitions from the caller | \`ViewAndOwner\` |
+| HiddenView | Leave the replacement without layout service | \`ViewAndOwner\` |
+| HiddenView | Disallow abandonment after sealing | \`ViewAndOwner\` |
+| HiddenView.alt | Remove the double-first word from the caller | \`ViewAndOwner\` |
 | HiddenView | Attach a replacement during mutation before layout | `RefHandoff` |
 | HiddenView | Hide revealed content on a protected transition | `PublicationHandoff` |
 | HiddenView | Use the first request's fallback token for every hide | `PublicationHandoff` |
@@ -482,3 +494,7 @@ Resetting the serial on retirement previously passed at 455 primary and
 For example, show fallback 1, finish layout and retire the boundary.
 Resetting would let the next generation reuse the old fallback token and
 accept a delayed delivery for the deleted request as its own.
+
+Deleting sealed abandonment alone leaves both distinct-state counts
+unchanged. Generated states drop from 604 to 541 and from 3,275 to 2,927.
+The caller check detects the missing successor at a sealed candidate.
