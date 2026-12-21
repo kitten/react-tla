@@ -637,7 +637,11 @@ remain open.
    recorded run the audit must include the checked entry module. Each
    checked caller or helper supplied for that audit must still contain
    its checked bytes, including when passed by directory. An identical
-   copy in another directory is fine. For copied or external diagnostics
+   copy in another directory is fine. Each loaded module must match a
+   supplied caller or helper, or the installed public dependency it names,
+   including private dependencies of a joint profile. Changing a library
+   search path cannot substitute a different contract for the audit.
+   For copied or external diagnostics
    verify this correspondence yourself. This boundary requirement applies
    even without replay or alternates. The separate [replay mapping
    warnings](0450-evidence.guide.md#b1) remain advisory. Supply

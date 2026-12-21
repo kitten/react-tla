@@ -498,12 +498,12 @@ function consumerBoundary(options, reasons, effectiveConfig) {
       claim.premises = [...normalizeDeclaredPremises(declaredPremises)].sort();
     } else if ((typeof modelFiles === 'string' && modelFiles.trim()) ||
         (Array.isArray(modelFiles) && modelFiles.length && modelFiles.every(file => typeof file === 'string' && file.trim()))) {
-      const { audit, sources } = loadPublicContracts().auditConsumerBoundary(modelFiles, {
+      const { audit, sources, dependencies } = loadPublicContracts().auditConsumerBoundary(modelFiles, {
         declaredPremises, configs: [effectiveConfig, ...(Array.isArray(options.alternates)
           ? options.alternates.map(run => run?.config) : [])],
       });
-      if (!auditedCaller(options.pristine, sources)) {
-        throw new Error('modelFiles must include the checked pristine caller and match its recorded sources');
+      if (!auditedCaller(options.pristine, sources, dependencies)) {
+        throw new Error('modelFiles must include the checked pristine caller and match its recorded sources and canonical dependencies');
       }
       claim.assumptions = audit.assumptions;
       claim.premises = audit.declaredPremises;

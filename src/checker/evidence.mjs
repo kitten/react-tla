@@ -120,12 +120,13 @@ export function checkedSelection(run) {
 // @ref LLP 0483#check-your-own-library-model
 // The audit may include other callers in the same directory. Match the
 // entry and each local source it actually loaded, including helper files.
-export function auditedCaller(run, sources) {
+export function auditedCaller(run, sources, dependencies) {
   const checked = runs.get(run);
   if (!checked) return true;
   if (!sources.has(checked.model + '.tla')) return false;
-  for (const [name, text] of sources) {
-    if (Object.hasOwn(checked.sources, name) && checked.sources[name] !== hash(text)) return false;
+  for (const [name, digest] of Object.entries(checked.sources)) {
+    const source = dependencies.get(name) ?? sources.get(name);
+    if (source === undefined || digest !== hash(source)) return false;
   }
   return true;
 }

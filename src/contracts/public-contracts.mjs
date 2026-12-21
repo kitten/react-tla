@@ -553,6 +553,7 @@ function scanPublicBoundary(target) {
   // The six shipped models own their private helpers. Do not admit those
   // helpers as consumer imports, even after walking the group's closure.
   const components = new Set();
+  const dependencies = new Map();
   function check(name) {
     if (standard.has(name) || seen.has(name)) return;
     seen.add(name);
@@ -565,6 +566,7 @@ function scanPublicBoundary(target) {
       const closure = [];
       moduleLibraries(tree, index, resolve(tree, entry[0], name + '.tla'), closure);
       for (const path of closure) {
+        dependencies.set(basename(path), read(path));
         const component = basename(path, '.tla');
         if (Object.hasOwn(contracts, component)) components.add(component);
         for (const file of files) {
@@ -596,7 +598,9 @@ function scanPublicBoundary(target) {
     } else {
       const directory = entry[0];
       assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
-      definitions = moduleCode(read(resolve(tree, directory, name + '.tla')));
+      const source = read(resolve(tree, directory, name + '.tla'));
+      dependencies.set(name + '.tla', source);
+      definitions = moduleCode(source);
     }
     for (const dependency of moduleImports(definitions)) {
       // The render and commit explorers use TLC's Permutations internally.
@@ -651,7 +655,7 @@ function scanPublicBoundary(target) {
       .filter(name => Object.hasOwn(contracts, name))
       .sort(),
   };
-  return { boundary, files, sources, localSources, referencingLocalModules };
+  return { boundary, files, sources, dependencies, localSources, referencingLocalModules };
 }
 
 const updateQueueTargets = new Set([
@@ -666,7 +670,7 @@ export function auditPublicBoundary(target = library, options = {}) {
 
 // Retain the exact caller text read by the audit for the in-process grader.
 export function auditConsumerBoundary(target, options) {
-  const { boundary, files, sources, localSources, referencingLocalModules } = scanPublicBoundary(target);
+  const { boundary, files, sources, dependencies, localSources, referencingLocalModules } = scanPublicBoundary(target);
   const declared = normalizeDeclaredPremises(options?.declaredPremises);
   const requiredPremises = [];
   const missingWindowModules = new Set();
@@ -889,5 +893,5 @@ export function auditConsumerBoundary(target, options) {
     declaredPremises: [...declared].sort(),
     notices,
   };
-  return { audit, sources };
+  return { audit, sources, dependencies };
 }

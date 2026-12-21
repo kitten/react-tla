@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { join } from 'node:path';
 import {
@@ -188,5 +188,41 @@ test('two demanded handles permit reveal within one response, without assuming s
     expect(early.audit.notices[0].id).toBe(notice);
     expect(early.run().status).toBe(12);
     expect(() => compositionProfile(['panel'],true)).toThrow();
+  });
+});
+
+test('joint claims bind the actual library search to the shipped closure', () => {
+  withScratch('joint-closure-', dir => {
+    const p = jointProfile('QueueSearch');
+    const source = p.source.replace('====', 'NeverDone == app.phase # "drained"\n====');
+    const run = (text, config) => {
+      const cwd = join(dir, String(++serial));
+      const file = stageProfile(cwd, p.module, text, p.config);
+      writeFileSync(join(cwd,'run.cfg'), config);
+      const libraries = [library, ...moduleLibraries(tree, index, file)];
+      return {file, result:checkModule(p.module + '.tla','run.cfg',cwd,1,libraries)};
+    };
+    const library = join(dir,'lib');
+    mkdirSync(library);
+    const installed = readFileSync(join(tree,p.path + '.tla'),'utf8');
+    const shadow = join(library,'QueueSearch.tla');
+    const grade = () => {
+      const {file, result:pristine} = run(source,p.config);
+      const fault = run(source.replace('Joint!EveryFrame','app.phase = "idle"'),
+        'SPECIFICATION Spec\nINVARIANT EveryFrame\nCHECK_DEADLOCK FALSE\n').result;
+      const witness = run(source,'SPECIFICATION Spec\nINVARIANT NeverDone\nCHECK_DEADLOCK FALSE\n').result;
+      expect([pristine.status,fault.status,witness.status]).toEqual([0,12,12]);
+      return consumerVerdict({modelFiles:[file], declaredPremises:p.premises, pristine,
+        pristineConfig:p.config, properties:['EveryFrame'], faults:[fault], witnesses:[witness]});
+    };
+    writeFileSync(shadow,installed);
+    const genuine = grade();
+    expect(genuine.pass,genuine.expected).toBe(true);
+    expect(genuine.claim.joint?.group).toBe('QueueSearch');
+    writeFileSync(shadow,installed.replace('EveryFrame ==','EveryFrame == app = app\nOldEveryFrame =='));
+    const wrong = grade();
+    expect(wrong.pass).toBe(false);
+    expect(wrong.expected).toContain('canonical dependencies');
+    expect(wrong.claim.joint).toBeUndefined();
   });
 });
