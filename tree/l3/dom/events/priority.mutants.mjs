@@ -1,6 +1,9 @@
 const file = 'DOMEventPriority.tla';
 const contract = 'DOMEventPriorityContract.tla';
 export default [
+  {name: 'dom-event-caller-can-also-skip-task', file: 'DOMEventPriorityCaller.tla', property: 'CallerCanAdvance',
+    find: "position = 3 -> Flush(\"task\", \"continuous\")",
+    replace: "position = 3 -> (Flush(\"task\", \"continuous\") \\/ UNCHANGED vars)"},
   {name: 'dom-event-caller-swaps-continuous-input', file: 'DOMEventPriorityCaller.tla', property: 'CallerCanAdvance',
     find: 'Admit("mousemove", "none")', replace: 'Admit("scroll", "none")'},
   {name: 'dom-event-stutters', file, property: 'PriorityAdmission',

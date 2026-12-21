@@ -58,6 +58,10 @@ task with zero explorer budget. `CallerCanAdvance` checks enabledness
 at every unfinished position in that word. Each step must advance the
 position with the expected pending work or service record.
 
+Every successor must match the input or flush for its position. A
+second branch that advances the cursor without serving the continuous
+task fails even when the correct flush remains enabled.
+
 TLA tree/l3/dom/events/DOMEventPriorityCaller.tla#CallerCanAdvance
 
 ## Boundary contract
