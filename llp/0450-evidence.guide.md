@@ -71,7 +71,10 @@ does not decide semantic equivalence.
 Only original in-process results carry checked file metadata. Adding a
 configuration or timing does not change the checked result. Replacing
 the diagnostic or editing a recorded word's length, terminal summary,
-versions or checker results in place invalidates its grading and attribution.
+versions or checker results in place invalidates its grading and attribution. This applies to host helpers
+checking an exhausted search or a `NeverAccepted` witness as well.
+Swapping the outputs and exit codes between those two recorded runs
+invalidates both results.
 An alternate
 copied into a new object can still have its supplied configuration compared.
 If no configuration survives the copy, identical solver output gets a

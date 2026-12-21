@@ -195,13 +195,13 @@ function cleanCompletion(run) {
 }
 
 export function completedModelCheck(run) {
-  if (!cleanCompletion(run)) return false;
+  if (invalidEvidence(run) || !cleanCompletion(run)) return false;
   const counts = finalReplayCounts(run.output);
   return Boolean(counts && counts.distinct > 0 && counts.generated >= counts.distinct);
 }
 
 export function reachedTraceAcceptance(run, word) {
-  if (run?.status !== 12 || run.error || run.signal || typeof run.output !== 'string' ||
+  if (invalidEvidence(run) || run?.status !== 12 || run.error || run.signal || typeof run.output !== 'string' ||
       /^Model checking completed\./m.test(run.output)) return false;
   const first = firstCheckerError(run.output);
   // The public diagnostic-only form has no caller-supplied word to compare.

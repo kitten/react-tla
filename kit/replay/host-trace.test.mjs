@@ -184,6 +184,29 @@ test('the offline guide distinguishes changed bytes, requested choices and event
   expect(offlineGrade(runs => runs.reverse()).stderr).toContain('requested runs');
 });
 
+test('swapping checker diagnostics cannot establish either host outcome', () => {
+  withScratch('host-evidence-', dir => {
+    writeFileSync(join(dir, 'Probe.tla'), [
+      '---- MODULE Probe ----', 'VARIABLE cursor', 'Init == cursor = 0', "Next == cursor' = 1",
+      'NeverAccepted == cursor = 0', 'Safe == TRUE', '====',
+    ].join('\n'));
+    const check = property => {
+      const file = property + '.cfg';
+      writeFileSync(join(dir, file), 'INIT Init NEXT Next INVARIANT ' + property + '\n');
+      return checker.checkModule('Probe.tla', file, dir);
+    };
+    const accepted = check('NeverAccepted');
+    const clean = check('Safe');
+    expect(reachedTraceAcceptance(accepted, { rows: 1 })).toBe(true);
+    expect(completedModelCheck(clean)).toBe(true);
+    const saved = { ...accepted };
+    Object.assign(accepted, clean);
+    Object.assign(clean, saved);
+    expect(reachedTraceAcceptance(clean, { rows: 1 })).toBe(false);
+    expect(completedModelCheck(accepted)).toBe(false);
+  });
+});
+
 test('host acceptance requires the first invariant diagnostic and a successful negative search must drain', () => {
   const output = effects.checkFixture([{ op: 'arrange' }]).output;
   expect(reachedTraceAcceptance({ status: 12, output })).toBe(true);
