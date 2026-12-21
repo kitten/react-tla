@@ -21,7 +21,12 @@ consuming any other one. Subtract those still outstanding from the
 published revision numbers and remove revisions at or below the pulled
 base. The pending revision must equal the maximum of this set, or zero
 exactly when the set is empty. A check conditional on nonzero pending
-previously missed dropping every arriving offer.
+previously missed dropping every arriving offer. Check the actual
+`Next` choices as well as the parameterized actions. With both revisions
+outstanding and another draft prepared, offering either one must be
+possible. A legal call to the helper alone cannot establish that.
+Pull, mount, preparation, publication and discard likewise need their
+corresponding successor in the composed relation.
 
 TLA tree/l4/fabric/FabricSurface.tla#OfferedRevision
 

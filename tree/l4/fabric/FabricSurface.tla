@@ -75,8 +75,10 @@ DraftWellFormed ==
   /\ (draft # NoDraft => Len(revisions) < MaxRevisions)
   /\ (ENABLED Prepare) = (draft = NoDraft /\ Len(revisions) < MaxRevisions)
   /\ (draft = NoDraft /\ Len(revisions) < MaxRevisions =>
-       \A children \in Children :
+       \A children \in UNION {[1..n -> Tags] : n \in 0..Cardinality(Tags)} :
          /\ (ENABLED PrepareChildren(children)) = Snapshot(children)
+         /\ (Snapshot(children) =>
+              ENABLED (Next /\ draft'.active /\ draft'.children = children))
          /\ ~ENABLED (PrepareChildren(children) /\
               (draft'.active # TRUE \/ draft'.children # children)))
 
@@ -92,6 +94,9 @@ WholePublication ==
   /\ ~ENABLED (Mount /\ ~UNCHANGED <<offers, pending, pulled>>)
   /\ (ENABLED Publish) = (draft # NoDraft)
   /\ (ENABLED Discard) = (draft # NoDraft)
+  /\ (draft # NoDraft =>
+        /\ ENABLED (Next /\ Len(revisions') = Len(revisions) + 1)
+        /\ ENABLED (Next /\ draft' = NoDraft /\ revisions' = revisions))
   /\ ~ENABLED (Discard /\ (draft' # NoDraft \/ revisions' # revisions \/ submitted' # submitted))
   /\ ~ENABLED (Publish /\ (draft' # NoDraft \/ revisions' # Append(revisions, draft.children)
                          \/ submitted' # Append(submitted, draft.children)))
@@ -107,6 +112,7 @@ OfferedRevision ==
      /\ (ENABLED Offer) = (offers # {})
      /\ \A r \in offers :
           /\ ENABLED OfferRevision(r)
+          /\ ENABLED (Next /\ offers' = offers \ {r})
           /\ ~ENABLED (OfferRevision(r) /\ offers' # offers \ {r})
 
 \* @ref LLP 0302#b2
@@ -118,6 +124,8 @@ OrderedMount ==
      /\ mounted = (IF log = <<>> THEN 0 ELSE log[Len(log)])
      /\ (ENABLED Pull) = (pending # 0)
      /\ (ENABLED Mount) = (queue # <<>>)
+     /\ (pending # 0 => ENABLED (Next /\ pulled' = pending))
+     /\ (queue # <<>> => ENABLED (Next /\ mounted' = queue[1]))
      /\ ~ENABLED (Pull /\ (pulled' # pending \/ pending' # 0
                             \/ queue' # Append(queue, pulled') \/ log' # log))
      /\ ~ENABLED (Mount /\ (log' # Append(log, queue[1]) \/ queue' # SubSeq(queue, 2, Len(queue))

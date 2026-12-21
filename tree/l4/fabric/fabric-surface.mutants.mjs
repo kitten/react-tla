@@ -1,6 +1,12 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  { name: 'fabric-drop-child-at-pending-offer', file, property: 'DraftWellFormed',
+    find: 'children \\in Children : PrepareChildren(children)',
+    replace: 'children \\in Children : PrepareChildren(IF pending = 1 /\\ children = <<"a">> THEN <<>> ELSE children)' },
+  { name: 'fabric-hide-second-offer-with-draft', file, property: 'OfferedRevision',
+    find: 'revision \\in offers : OfferRevision(revision)',
+    replace: 'revision \\in offers : OfferRevision(IF offers = {1,2} /\\ draft # NoDraft THEN 1 ELSE revision)' },
   ...['offers, mounted, host, log', 'pulled, queue, mounted, host, log', 'offers, pending, pulled'].map((suffix, index) => ({
     name: 'fabric-lost-draft-on-' + ['pull', 'offer', 'mount'][index], file, property: 'WholePublication',
     find: 'UNCHANGED <<draft, revisions, submitted, ' + suffix + '>>',
