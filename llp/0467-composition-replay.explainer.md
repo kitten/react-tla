@@ -345,7 +345,22 @@ duplicate host receipt, reset or misaddressed owner, and disabled or
 unfair service. The 18 safety controls exit 12. The two temporal controls
 exit 13 in the focused tests with every safety invariant enabled. The
 model selector also runs the repository's isolated check for each
-declared mutation.
+declared mutation. Isolation means selecting the target property. An
+edit can also violate other properties. Checking every other property
+separately on the same edited profiles gave these additional failures.
+
+| Edit | Other violated properties |
+| --- | --- |
+| Wrong ordinary dispatch site | ReplayBatch |
+| Passive debt at replay start | EnabledTurn, Serviced |
+| Counting validation as ordinary, or reversing the action word | OrdinaryBatch |
+| Double publication during replay cleanup | OrdinaryAndReplay, OrdinaryBatch, RefBoundary, CommitBoundary, ReplayBatch |
+| Blocking batch admission or reveal | Serviced |
+| Leaving the hidden owner visible | EnabledTurn, Serviced |
+
+The other twelve edits passed their remaining properties. In particular,
+the two unfair stutters preserve safety. Blocking service instead
+violates both immediate enabledness and eventual service.
 
 The same test file independently captures release React 19.3.1 on the
 headless mutation host. In development Strict Mode, the replayed
