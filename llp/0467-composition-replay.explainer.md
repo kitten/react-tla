@@ -46,8 +46,15 @@ convention. The Activity relation and reducer relation agree
 because the former adds each increment and the latter folds the same ordered
 word with addition. The model computes the new cell from the pre-admission
 cell and checks it against the old mounted value and the cleanup's receipt.
+The selected boundary, phase and word stay fixed as the caller advances
+from visible through disconnect, hidden and reveal to done. The receipt
+appears at the selected cleanup. The body entry and admission must both
+be absent through disconnect, present together before reveal and retained
+through the first publication. The owner and mounted frame remain fixed
+even if a later turn would rewrite all recorded occurrences together.
 
 TLA tree/l2/composition-replay/HiddenBatchComposition.tla#RetainedBatch
+TLA tree/l2/composition-replay/HiddenBatchComposition.tla#CleanupOrder
 
 ### B2: Keep ordinary and replayed effect callbacks identifiable
 
@@ -336,14 +343,17 @@ sampled passive replay write before an additional frame, an ordinary
 passive dispatch without validation, and a development root with Strict
 Mode disabled. For Activity they record the still-hidden inner owner
 after the passive cleanup batch runs and the first revealed value after
-a layout cleanup batch. The 20 mutations target cleanup while still
+a layout cleanup batch. The 25 mutations target cleanup while still
 visible, callback omission, bad attribution, detached ref, outstanding
 debt, validation miscount, reordered action word, receipt rewrites on
 ordinary and replay admission, a delayed cleanup write, a premature
 sample at initialization or layout setup, stale store publication,
-duplicate host receipt, reset or misaddressed owner, and disabled or
-unfair service. The 18 safety controls exit 12. The two temporal controls
-exit 13 in the focused tests with every safety invariant enabled. The
+duplicate host receipt, reset or misaddressed owner, early admission,
+delayed layout cleanup or body entry, rewritten owner history or passive
+word, and disabled or unfair service. The 22 invariant controls exit 12.
+The passive word rewrite violates the action property and two unfair
+stutters violate eventual service. All three exit 13 in the focused
+tests with every state invariant enabled. The
 model selector also runs the repository's isolated check for each
 declared mutation. Isolation means selecting the target property. An
 edit can also violate other properties. Checking every other property
@@ -358,7 +368,7 @@ separately on the same edited profiles gave these additional failures.
 | Blocking batch admission or reveal | Serviced |
 | Leaving the hidden owner visible | EnabledTurn, Serviced |
 
-The other twelve edits passed their remaining properties. In particular,
+The other seventeen edits passed their remaining properties. In particular,
 the two unfair stutters preserve safety. Blocking service instead
 violates both immediate enabledness and eventual service.
 

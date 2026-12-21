@@ -63,6 +63,24 @@ Spec == Init /\ [][Next]_h /\ WF_h(Next)
 
 \* @ref LLP 0467#b1
 RetainedBatch ==
+  /\ h.owner = Owner /\ h.publications[1] = [owner |-> Owner, value |-> Argument]
+  /\ h.site \in {"layout", "passive"} /\ h.boundary \in 1..Depth /\ h.input \in Words
+  /\ (h.pc \in {"visible", "done"} => h.shown /\ h.modes = VisiblePath)
+  /\ (h.pc = "visible" => h.callbacks = EmptyPhases)
+  /\ (h.pc = "disconnect" =>
+       h.callbacks = [layout |-> <<"cleanup">>, passive |-> <<>>])
+  /\ (h.pc \in {"visible", "disconnect"} => h.disconnect = EmptyPhases)
+  /\ (h.pc \in {"hidden", "reveal"} => h.callbacks = h.disconnect)
+  /\ (h.pc = "done" => h.disconnect = [layout |-> <<"cleanup">>, passive |-> <<"cleanup">>])
+  /\ IF h.pc = "visible" \/ (h.pc = "disconnect" /\ h.site = "passive")
+     THEN h.receipt = <<>>
+     ELSE /\ h.receipt.callback = [site |-> h.site, kind |-> "cleanup", owner |-> h.owner]
+          /\ h.receipt.actions = h.input
+  /\ IF h.pc \in {"reveal", "done"}
+     THEN /\ h.admitted = h.receipt.actions
+          /\ h.entries = <<[owner |-> h.owner, value |-> h.value]>>
+          /\ A!Retain(Argument, h.admitted, h.value)
+     ELSE /\ h.value = Argument /\ h.admitted = <<>> /\ h.entries = <<>>
   /\ U!Mount(Argument, FALSE, <<>>, h.publications[1].value)
   /\ A!Display(h.modes, h.shown)
   /\ A!Lifetime(Key, Key, h.publications[1].owner, h.owner, {})
@@ -71,9 +89,6 @@ RetainedBatch ==
        /\ h.modes = [VisiblePath EXCEPT ![h.boundary] = "hidden"])
   /\ (h.pc \in {"hidden", "reveal"} =>
        A!Effects(TRUE, h.modes, h.disconnect.layout, h.disconnect.passive))
-  /\ (h.pc \in {"hidden", "reveal", "done"} =>
-       /\ h.receipt.callback = [site |-> h.site, kind |-> "cleanup", owner |-> h.owner]
-       /\ h.receipt.actions = h.input)
   /\ (h.pc # "done" => Len(h.publications) = 1)
   /\ (h.pc = "done" =>
        LET published == h.publications[2]
@@ -85,6 +100,13 @@ RetainedBatch ==
           /\ U!Dispatch(h.receipt.callback.site, before, h.admitted, published.value,
                          Len(h.entries), Len(h.publications) - 1)
           /\ h.entries = <<published>>)
+
+\* @ref LLP 0467#b1
+CleanupOrder ==
+  [][ /\ UNCHANGED <<h.boundary, h.site, h.input>>
+      /\ <<h.pc, h'.pc>> \in {<<"visible", "disconnect">>, <<"disconnect", "hidden">>,
+                                <<"hidden", "reveal">>, <<"reveal", "done">>}
+    ]_h
 
 \* @ref LLP 0467#b8
 EnabledTurn == h.pc = "done" \/ ENABLED Next
