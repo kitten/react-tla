@@ -442,7 +442,9 @@ Neither a native nor a WebAssembly passing search contains a counterexample
 frame or loop marker. A standalone `Stuttering` after the summary also
 invalidates a pass. The native search depth fits the distinct state count. If it announces temporal branches, it must finish
 the complete graph check with the corresponding total before declaring
-success. A native liveness violation likewise requires a recorded check.
+success. The final check must supply both the complete graph designation
+and the count. An earlier complete line cannot qualify a later partial
+check. A native liveness violation likewise requires a recorded check.
 
 A passing search has one completion followed by one standalone summary
 with an empty queue. Earlier progress lines do not supply the final

@@ -141,8 +141,13 @@ describe('verdicts', () => {
     const valid = log.join('\n');
     const grade = output => modelVerdict({ status: 0, output }).pass;
     expect(grade(valid)).toBe(true);
+    const partial = log[2].replace('complete', 'current');
+    expect(grade(valid.replace(log[2], [partial.replace('with 6', 'with 2'), log[3], log[2]].join('\n')))).toBe(true);
     for (const bad of [
       valid.replace('with 6', 'with 2'), valid.replace('Checking 2', 'Checking 3'),
+      valid.replace(log[2], [log[2].replace('with 6', 'with 2'), partial].join('\n')),
+      valid.replace(log[2], [log[2], log[3], partial].join('\n')),
+      valid + '\n' + partial, valid + '\n' + log[3],
       valid.replace('is 2.', 'is 4.'), valid.replace(log[3], ''), valid.replace(log[2], '').replace(log[3], ''),
       valid + '\nBack to state 1: <Advance>', valid + '\n/\\ host = <<>>',
     ]) expect(grade(bad)).toBe(false);
