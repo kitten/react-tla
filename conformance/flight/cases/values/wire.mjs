@@ -1,3 +1,4 @@
+import { checkWireCapture } from '../../../../src/flight/shared/replay-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { tlaTraceValue } from '../../../../kit/host-replay.mjs';
 import { captureReplay, checkReplayLog } from '../../../../src/checker/check-report.mjs';
@@ -69,10 +70,12 @@ try {
   for (const target of targets) {
     for (const mode of modes) for (const order of ['forward', 'reverse']) {
       const name = target + '-' + mode + (order === 'forward' ? '' : '-reverse');
-      const { authored, observations, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath, deferredCut } =
+      const capture =
         captureReplay(report, name, ['harness/flight/flight-wire.mjs', target, order], {
           mode, timeout: 20_000, format: 'json', saveOnError: true,
         });
+      checkWireCapture(capture, target, mode, order);
+      const { authored, observations, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath, deferredCut } = capture;
       assert.deepEqual(ordered.schedules.map(({ blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd }) =>
         [blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd]),
       [[false, false], [false, true], [true, false], [true, true]].map(([blocked, split]) =>

@@ -171,7 +171,11 @@ stuttering and requires both matching projected observations and a
 complete end. The launcher supplies hidden abstract reservations and
 publications. For the live case it inserts each publication at the first
 fragment for that slot, and for captured deliveries it inserts all
-publications before input. The renderer and stage assertions run in the
+publications before input. Before reducing the replay words to a set,
+the launcher verifies the build, mode and all three schedules. It requires
+the three fragment checkpoints before each feed, the two demands after
+the root feed and the final end in the intended order. This catches a
+schedule or fragment lost consistently in every build. The renderer and stage assertions run in the
 harness. The replay observation consists of the root result kind, label,
 branch results and closed flag.
 
