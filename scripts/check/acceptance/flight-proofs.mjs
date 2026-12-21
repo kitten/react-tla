@@ -43,6 +43,7 @@ const expected = {
 };
 const external = new Set([
   'FlightSurplusNoWriterBlocksProof',
+  'FlightSurplusPlainClientProof',
   'FlightSurplusRecordClientProof',
   'FlightSurplusTextClientProof',
   'FlightSurplusTextJoinProof',
