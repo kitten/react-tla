@@ -79,15 +79,18 @@ Latest ==
 
 \* @ref LLP 0448#b1
 WakeOwnership ==
-  [][(active' = active /\ (oldWake' # oldWake \/ blocked' # blocked)) =>
-     \E b \in Blockers :
-       LET prior == oldWake' # oldWake
-           ticket == IF prior THEN First ELSE active
-       IN /\ IF prior
-             THEN /\ b \in oldWake /\ oldWake' = oldWake \ {b}
-                  /\ UNCHANGED <<phase, row, retired, editions>>
-             ELSE b \in blocked
-          /\ R!Wake(active, blocked, ticket, b, blocked')]_vars
+  [][IF active' # active
+     THEN /\ active = First /\ blocked # {}
+          /\ oldWake' = blocked /\ blocked' = Blockers
+     ELSE (oldWake' # oldWake \/ blocked' # blocked) =>
+       \E b \in Blockers :
+         LET prior == oldWake' # oldWake
+             ticket == IF prior THEN First ELSE active
+         IN /\ IF prior
+               THEN /\ b \in oldWake /\ oldWake' = oldWake \ {b}
+                    /\ UNCHANGED <<phase, row, retired, editions>>
+               ELSE b \in blocked
+            /\ R!Wake(active, blocked, ticket, b, blocked')]_vars
 
 \* @ref LLP 0448#b2
 ServicedOutcome ==

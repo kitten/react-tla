@@ -1,5 +1,7 @@
 const change = (name, property, find, replace) => ({file: 'ResourceAttempt.tla', name, property, find, replace});
 export default [
+  change('allow a replacement to lose outstanding wakes', 'WakeOwnership',
+    "\n  /\\ oldWake' = blocked", "\n  /\\ oldWake' \\in {blocked, {}}"),
   change('consume the last retired wake at service', 'WakeOwnership',
     'UNCHANGED <<active, outcome, policy, retired, blocked, oldWake, editions>>',
     "oldWake' = (IF oldWake = {1} THEN {} ELSE oldWake) /\\ UNCHANGED <<active, outcome, policy, retired, blocked, editions>>"),

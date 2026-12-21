@@ -31,7 +31,10 @@ even with the same blocker name. The caller maintains the registration
 ledger and binds status and payload to a ticket. The explorer also
 checks that every accepted part belongs to its current generation.
 While the first ticket still has blockers, both replacements must be
-available and retain its outstanding wakes. Each retained wake can
+available. On every replacement the old wake set must equal the first
+ticket's outstanding blockers and the new ticket must start with the
+full blocker set. A valid replacement cannot excuse a second choice
+that drops a registration. Each retained wake can
 arrive even after the replacement has completed. A late wake removes
 only its own registration. The replacement's phase, row, blockers and
 editions stay fixed. Servicing the replacement cannot consume a late wake.
