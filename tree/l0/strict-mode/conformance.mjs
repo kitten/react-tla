@@ -37,7 +37,9 @@ export function checkWindowOffers(events) {
       '  /\\ cursor <= Len(Word)',
       '  /\\ Offer(Word[cursor])',
       "  /\\ cursor' = cursor + 1",
-      'Accepted == IF cursor <= Len(Word) THEN ENABLED Offer(Word[cursor])',
+      'Accepted == IF cursor <= Len(Word)',
+      "            THEN /\\ ENABLED (ReplayNext /\\ Offer(Word[cursor]) /\\ cursor' = 1 + cursor)",
+      "                 /\\ ~ENABLED (ReplayNext /\\ (cursor' # 1 + cursor \\/ observation' # Word[cursor]))",
       '            ELSE observation.replayWindow.outcome # "seen"',
       '====', '',
     ].join('\n');

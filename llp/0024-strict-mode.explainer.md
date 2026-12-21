@@ -281,8 +281,10 @@ The work profile uses `Public!NoWindow` (1,608 generated, 1,604 distinct).
 
 At zero explorer size with an empty value alphabet, ordinary fixtures
 check each operation with `ENABLED Offer` from every reachable observation.
-The two replay-window fixtures offer operations in order and reject a
-settled trace that ends with a pending `"seen"` obligation.
+The two replay-window fixtures require the driver to offer each
+operation in order and advance exactly one position. An enabled host
+offer alone cannot rule out a driver that stops before the update.
+The settled trace must discharge any pending `"seen"` obligation.
 
 ## Rulings
 

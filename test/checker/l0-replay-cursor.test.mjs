@@ -41,3 +41,13 @@ test.each([
   expect(run.status).toBe(1);
   expect(run.stderr).toContain('Incomplete observation scan');
 }, 20000);
+
+test('strict window cannot finish before checking its pending store update', () => {
+  const entry = `
+    const mount = [true, true, 'mount', 7, [], [], [['render', 7], ['render', 7], ['publish', 7]], ['store', 'seen', 8]];
+    const update = [true, true, 'update', 8, [], [], [['render', 8], ['render', 8], ['publish', 8]]];
+    checkWindowOffers([mount, update]);`;
+  const run = runAltered('strict-mode/conformance', '/\\\\ cursor <= Len(Word)', '/\\\\ cursor < Len(Word)', entry);
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Accepted is violated');
+});
