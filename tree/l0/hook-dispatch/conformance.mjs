@@ -272,17 +272,15 @@ function measureEdges(variant) {
   box.settle();
   note.secondState = note.second;
   note.secondWarnings = box.warnings.slice(warnFrom);
-  let bodies = 0;
-  let strictInits = 0;
+  note.strict = [];
   function StrictLazy() {
-    bodies += 1;
-    react.useState(() => { strictInits += 1; return 1; });
+    note.strict.push('body');
+    react.useState(() => { note.strict.push('init'); return 1; });
+    note.strict.push('return');
     return null;
   }
   reconciler.updateContainer(h(react.StrictMode, null, h(StrictLazy)), root, null, null);
   box.settle();
-  note.strictBodies = bodies;
-  note.strictInits = strictInits;
   assert.deepEqual(box.errors, []);
   note.nestedStates = [];
   const nestedFrom = box.warnings.length;
@@ -382,11 +380,13 @@ function observeDispatch(variant) {
   assert.equal(edges.callbacks, 0, 'Unexpected useState callback invocation');
   assert.equal(edges.secondWarnings.length, variant.mode === 'development' ? 1 : 0);
   if (variant.mode === 'development') assert.match(edges.secondWarnings[0], /second callback argument/);
-  assert.equal(edges.strictInits, edges.strictBodies);
-  assert.equal(edges.strictBodies, variant.mode === 'development' ? 2 : 1);
+  assert.deepEqual(edges.strict, variant.mode === 'development'
+    ? ['body', 'init', 'init', 'return', 'body', 'return']
+    : ['body', 'init', 'return'], 'Unexpected Strict Mode initializer order');
   checkNestedHook(edges, variant.mode);
   return {cells: cells.length, edges: {
-    strictInits: edges.strictInits, secondWarnings: edges.secondWarnings.length, nested: edges.nestedErrors.length,
+    strictInits: edges.strict.filter(event => event === 'init').length,
+    secondWarnings: edges.secondWarnings.length, nested: edges.nestedErrors.length,
   }};
 }
 

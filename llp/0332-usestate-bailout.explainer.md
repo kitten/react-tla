@@ -105,9 +105,11 @@ and production, on the pin and on React 19.3.1. Development also warns.
 The last published state stays zero. The replay records the value in layout
 and requires exactly one missing-queue error, minified as 311 in production.
 
-Development Strict Mode calls the component body twice and the lazy
-initializer once per body call. Production Strict Mode does not add a
-call. That double body is LLP 0024 B1. This leaf does not remodel it.
+Development Strict Mode calls the component body twice. The first
+invocation calls the lazy initializer twice. The second reuses the
+stored state without calling the initializer. Production Strict Mode
+calls both once. The replay checks the order of body entry, initializer
+calls and body return. LLP 0024 B1 models the double body invocation.
 Outside Strict Mode the initializer runs once per mount.
 
 TLA tree/l0/hook-dispatch/UseStateBailout.tla#MountEdges
@@ -185,6 +187,6 @@ collapsed, NaN treated as unequal, render-phase forced onto the eager
 path, pending lanes ignored, and the lazy initializer skipped.
 The 110 cells and the mount edges agree on the pin and on React 19.3.1
 in development and production. No release divergence was observed.
-Development warns on a second `setState` callback and calls a Strict Mode
-initializer once per body call. Production does not. The stored value is
-the same on both builds.
+Development warns on a second `setState` callback and invokes the Strict
+Mode initializer twice during the first body call. Production omits the
+warning and calls the initializer once. Both builds store the same value.

@@ -66,6 +66,15 @@ test('an Effect Event update wrapper cannot freeze its own callback', () => {
   expect(run.stderr).toContain('The retained update wrapper must follow the next publication');
 });
 
+test('useState rejects one initializer per Strict Mode body even when totals match', () => {
+  const call = "assert.deepEqual(edges.strict, variant.mode === 'development'";
+  const run = alterReplay('l0/hook-dispatch/conformance', call,
+    "edges.strict = ['body', 'init', 'return', 'body', 'init', 'return'];" + call,
+    'await observeUseStateBailout(' + variant + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Unexpected Strict Mode initializer order');
+});
+
 test.each([
   ['callback invocation', 'note.callbacks++;', 'Unexpected useState callback invocation'],
   ['unrelated warning', "box.warnings[warnFrom] = 'unrelated';", 'second callback argument'],
