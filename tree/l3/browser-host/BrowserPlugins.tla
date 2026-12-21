@@ -35,17 +35,24 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0417#b1
 TrackedEdits ==
-  suite = "edit" /\ op # "start" =>
-    /\ tracked = next
-    /\ log = (IF previous # next THEN <<"input", "change">> ELSE <<"input">>)
+  suite = "edit" =>
+    /\ \A value \in {"a", "b"} :
+         ENABLED (Next /\ next' = value /\ previous' = next /\ op' = "input")
+    /\ (op # "start" =>
+         /\ tracked = next
+         /\ log = (IF previous # next THEN <<"input", "change">> ELSE <<"input">>))
 
 \* @ref LLP 0417#b1
 PluginOrder ==
-  suite = "events" /\ index > 0 =>
-    /\ prevented = (index = 10)
-    /\ log = (CASE index \in {1, 4} -> <<"select">>
-                 [] index \in 5..7 -> <<op>>
-                 [] index = 8 -> <<"mouseleave", "mouseenter">>
-                 [] index = 10 -> <<"submit", "action-b">>
-                 [] OTHER -> <<>>)
+  suite = "events" =>
+    /\ (index < 10 => ENABLED (Next /\ index' = index + 1))
+    /\ (index > 0 =>
+         /\ prevented = (index = 10)
+         /\ log = (CASE index \in {1, 4} -> <<"select">>
+                      [] index = 5 -> <<"compositionstart">>
+                      [] index = 6 -> <<"compositionupdate">>
+                      [] index = 7 -> <<"compositionend">>
+                      [] index = 8 -> <<"mouseleave", "mouseenter">>
+                      [] index = 10 -> <<"submit", "action-b">>
+                      [] OTHER -> <<>>))
 ====

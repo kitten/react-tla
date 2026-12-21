@@ -61,7 +61,11 @@ TLA tree/l3/browser-host/DOMReplayBridge.tla#RefinesHandoff
 ## Invariants
 
 B1 checks the stored and previous values and exact per-delivery plugin
-sequence. B2 checks the blocked interval, latest identity and order.
+sequence. Both edit values must be available after every edit prefix.
+All ten plugin steps must be available. Composition labels are checked
+against their positions independently of the event selected by the model.
+B2 checks the blocked interval, latest identity and order. Each unfinished
+schedule must permit the next expected phase for its release and slot.
 The bridge checks that each unfinished step admits the paired abstract
 move and preserves the queue, commitment, notification and delivered log.
 

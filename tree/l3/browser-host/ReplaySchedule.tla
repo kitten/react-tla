@@ -70,5 +70,16 @@ ServiceOrder ==
       notice == IF probed THEN (IF clear THEN <<"notify0">> ELSE <<"notify2", "flush">>) ELSE <<>>
       suffix == IF clear THEN <<"microtask">>
                 ELSE IF Eager THEN <<"clone2", "microtask">> ELSE <<"microtask", "clone2">>
-  IN phase = "done" => events = prefix \o notice \o suffix
+      following == CASE phase = "start" -> "first"
+                     [] phase = "first" -> "blocked"
+                     [] phase = "blocked" -> "layout"
+                     [] phase = "layout" -> "click"
+                     [] phase = "click" -> "notify"
+                     [] phase = "notify" -> IF Eager /\ ~clear THEN "service" ELSE "microtask"
+                     [] phase = "microtask" -> IF Eager \/ clear THEN "done" ELSE "service"
+                     [] phase = "service" -> "replay"
+                     [] phase = "replay" -> IF Eager THEN "microtask" ELSE "done"
+                     [] OTHER -> "done"
+  IN IF phase = "done" THEN events = prefix \o notice \o suffix
+     ELSE ENABLED (Next /\ phase' = following)
 ====
