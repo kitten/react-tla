@@ -1,4 +1,4 @@
-import {invalidEvidence, checkedSelection, correspondence, isolationMismatch} from './evidence.mjs';
+import {invalidEvidence, checkedSelection, correspondence, isolationMismatch, pristineWitness} from './evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -523,6 +523,7 @@ function completeWordControls({runs, verdict, rows, cursor, cursorStart}) {
   if (!Array.isArray(verdict?.witnesses) || verdict.witnesses.length !== 1) return false;
   const [witness] = verdict.witnesses;
   if (accepted?.kind !== 'Invariant' || accepted.states <= rows ||
+      pristineWitness(runs.pristine, runs.accepted, accepted.property) === false ||
       !completeWordCursor(runs.accepted.output, accepted.states, rows, cursor, cursorStart) ||
       accepted.property !== witness?.property || accepted.states !== witness.states ||
       accepted.status !== witness.status) return false;
@@ -717,6 +718,7 @@ export function consumerVerdict(options = {}) {
   }
 
   const checkedWitnesses = [];
+  const witnessMatches = [];
   if (!Array.isArray(witnesses)) {
     reasons.push('witnesses must be an array of checker runs');
   } else if (witnesses.length === 0) {
@@ -738,10 +740,14 @@ export function consumerVerdict(options = {}) {
       } else if (violation.states <= 1) {
         reasons.push(`witness run ${index} (${violation.property}) trace has only ${violation.states} state, need more than 1`);
       } else {
+        witnessMatches.push(pristineWitness(pristine, run, violation.property));
         checkedWitnesses.push({ property: violation.property, status: violation.status, states: violation.states });
       }
     }
   }
+
+  if (witnessMatches.includes(false) && !witnessMatches.includes(true))
+    reasons.push('At least one recorded witness must check the pristine model, its dependencies and its bound.');
 
   const boundary = consumerBoundary(options, reasons, effectiveConfig);
 

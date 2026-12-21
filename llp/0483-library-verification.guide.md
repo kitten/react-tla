@@ -560,7 +560,13 @@ remain open.
    than one state) per model so vacuous or one-state models cannot pass.
    Name a separate invariant for the unreachable-state assertion on the
    pristine model. Violating a claimed property on a planted fault cannot
-   witness reachability on the pristine model. See
+   witness reachability on the pristine model. When the pristine run and
+   witnesses have recorded files, at least one witness must use the same
+   module, imported sources and configuration apart from property selection.
+   Define the invariant in the pristine module or append its single-line
+   definition immediately before the closing delimiter. Additional focused
+   witnesses may use driver modules. For copies and external diagnostics
+   the caller must verify the model and bound. See
    [Isolate a caller's mutant](#isolate-a-callers-mutant). A detected fault
    shows sensitivity to that fault at this bound. It cannot show that the
    property is strong enough. For example, a range check can catch overflow

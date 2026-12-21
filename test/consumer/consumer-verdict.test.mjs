@@ -786,7 +786,7 @@ NeverDrained == value # <<1, 2>>
       writeFileSync(pristineCfg, 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT Safe\nPROPERTY Live\n');
       writeFileSync(faultSafeCfg, 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT Safe\n');
       writeFileSync(faultLiveCfg, 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nPROPERTY Live\n');
-      writeFileSync(witnessCfg, 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT ReachedTwo\n');
+      writeFileSync(witnessCfg, 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT ReachedTwo\n');
       writeFileSync(oneStateWitnessCfg, 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT InitZero\n');
 
       const pristine = checkModule(model, pristineCfg, dir);

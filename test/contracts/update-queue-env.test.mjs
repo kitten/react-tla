@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { consumerVerdict, stateCounts } from '../../src/checker/check-report.mjs';
 import { checkModule } from '../../src/checker/checker.mjs';
 import { faultConfig } from './fault-config.mjs';
-import { moduleIndex, moduleLibraries } from '../../src/checker/specs.mjs';
+import { moduleIndex, moduleLibraries, readConfig } from '../../src/checker/specs.mjs';
 import { checkPublicBoundary } from '../../src/contracts/public-contracts.mjs';
 import envMutants from '../../tree/l0/update-queue/updateQueueEnvironment.mutants.mjs';
 
@@ -24,6 +24,18 @@ function withTempDir(fn) {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+function overtakeWitness(dir, checkTla, checkCfg) {
+  const home = mkdtempSync(join(dir, 'witness-'));
+  const source = readFileSync(checkTla, 'utf8');
+  const {rest} = readConfig(readFileSync(checkCfg, 'utf8'));
+  writeFileSync(join(home, 'UpdateQueueEnvironmentCheck.tla'),
+    source.replace(/^====$/m, 'NoSyncOvertake == ~sawSyncOvertake\n===='));
+  writeFileSync(join(home, 'UpdateQueueEnvironmentCheck.cfg'),
+    [...rest, 'INVARIANT NoSyncOvertake', ''].join('\n'));
+  return checkModule('UpdateQueueEnvironmentCheck.tla', 'UpdateQueueEnvironmentCheck.cfg', home, 1,
+    [queueDir, publicContractsDir, publicEnvsDir]);
 }
 
 const syncOnlyConsumer = `---- MODULE SyncFirstConsumerSyncOnly ----
@@ -166,30 +178,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         [queueDir, publicContractsDir, publicEnvsDir],
       );
 
-      const witnessStage = mkdtempSync(join(dir, 'witness-'));
-      writeFileSync(
-        join(witnessStage, 'UpdateQueueEnvironmentCheck.tla'),
-        checkSource.replace(/^====$/m, 'NoSyncOvertake == ~sawSyncOvertake\n===='),
-      );
-      writeFileSync(
-        join(witnessStage, 'UpdateQueueEnvironmentCheck.cfg'),
-        [
-          'CHECK_DEADLOCK FALSE',
-          'INIT Init',
-          'NEXT Next',
-          'CONSTANT MaxCalls = 3',
-          'CONSTANT DeferredClasses = {"deferred-1"}',
-          'INVARIANT NoSyncOvertake',
-          '',
-        ].join('\n'),
-      );
-      const witnessOvertake = checkModule(
-        join(witnessStage, 'UpdateQueueEnvironmentCheck.tla'),
-        join(witnessStage, 'UpdateQueueEnvironmentCheck.cfg'),
-        witnessStage,
-        1,
-        [queueDir, publicContractsDir, publicEnvsDir],
-      );
+      const witnessOvertake = overtakeWitness(dir, checkTla, checkCfg);
 
       const verdict = consumerVerdict({
         modelFiles: [checkTla],
@@ -272,11 +261,11 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         pristine,
         properties: ['QuiescentMatchesSubmissionOrder'],
         faults: { QuiescentMatchesSubmissionOrder: faultOrder },
-        witnesses: [{ property: 'SyncFirstStaysFirst', run: envRun }],
+        witnesses: [{ property: 'NoSyncOvertake', run: overtakeWitness(dir, checkTla, checkCfg) }],
       });
       expect(verdict.pass, verdict.expected).toBe(true);
       expect(verdict.verdict).toBe('checked at bounds');
-      expect(verdict.witnesses[0].property).toBe('SyncFirstStaysFirst');
+      expect(verdict.witnesses[0].property).toBe('NoSyncOvertake');
       expect(verdict.witnesses[0].states).toBeGreaterThan(1);
     });
   });

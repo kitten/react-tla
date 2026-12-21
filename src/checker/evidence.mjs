@@ -8,6 +8,7 @@ import {jointBinding} from '../composition/joint-profiles.mjs';
 // @ref LLP 0450#b1
 // Metadata lives on the actual invocation. A copied result cannot attest to the files checked.
 const runs = new WeakMap();
+const witnessBases = new WeakMap();
 const captures = new WeakMap();
 const replays = new WeakMap();
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -36,12 +37,18 @@ export function checkedFiles(tla, config, cwd, libraries, imports, readInput = r
     const root = find(basename(tla, '.tla'));
     if (!root) return null;
     const sources = new Map();
-    let joint;
+    let joint, witnessBase;
     function visit(path) {
       if (sources.has(basename(path))) return;
       const source = readInput(path, 'utf8');
       sources.set(basename(path), hash(source));
       if (path === root) {
+        // A caller may append a reachability assertion immediately before
+        // the closing delimiter without modifying the model it observes.
+        const extra = /\n(\w+)[ \t]*==[^\r\n]*\r?\n(={4,}\s*)$/.exec(source);
+        if (extra) witnessBase = {
+          property: extra[1], digest: hash(source.slice(0, extra.index + 1) + extra[2]),
+        };
         const binding = jointBinding(basename(path, '.tla'), source);
         if (binding) joint = {group: binding.group, bound: binding.bound, observations: hash(binding.suffix)};
       }
@@ -53,8 +60,10 @@ export function checkedFiles(tla, config, cwd, libraries, imports, readInput = r
     visit(root);
     const text = readInput(resolve(cwd ?? '.', config), 'utf8');
     const parsed = readConfig(text);
-    return {...(joint ? {joint} : {}), properties: Object.fromEntries(parsed.properties), model: basename(root, '.tla'), sources: Object.fromEntries([...sources].sort()),
+    const files = {...(joint ? {joint} : {}), properties: Object.fromEntries(parsed.properties), model: basename(root, '.tla'), sources: Object.fromEntries([...sources].sort()),
       config: hash(text), bounds: hash(normalizedConfig(parsed.rest.join('\n')))};
+    if (witnessBase) witnessBases.set(files, witnessBase);
+    return files;
   } catch {
     // Checker diagnostics still own missing inputs and unsupported command forms.
     return null;
@@ -93,6 +102,18 @@ export function invalidEvidence(result) {
 export function checkedSelection(run) {
   const files = runs.get(run);
   return files && new Map(Object.entries(files.properties));
+}
+
+export function pristineWitness(pristine, witness, property) {
+  const base = runs.get(pristine);
+  const other = runs.get(witness);
+  if (!base || !other) return undefined;
+  if (base.model !== other.model || base.bounds !== other.bounds ||
+      other.properties[property] !== 'INVARIANT') return false;
+  if (isDeepStrictEqual(base.sources, other.sources)) return true;
+  const extra = witnessBases.get(other);
+  return extra?.property === property &&
+    isDeepStrictEqual(base.sources, {...other.sources, [other.model + '.tla']: extra.digest});
 }
 
 export function isolationMismatch([pristine, target, complement], property, section, selection) {

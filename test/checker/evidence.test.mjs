@@ -326,3 +326,35 @@ Reach == x
     expect(run('TRUE', 'FALSE', 'Safe VIEW!Prop').output).toContain('Invariant VIEW!Prop is violated');
     expect(grade(run('x', 'TRUE', 'Safe VIEW!Prop')).expected).toContain('only Safe');
   }));
+
+test('a recorded consumer witness must reach a state on the pristine profile', () =>
+  withScratch('witness-profile-', dir => {
+    const run = (label, property, {name = 'Caller', limit = 1, safe = 'TRUE', helper = 'TRUE'} = {}) => {
+      const home = join(dir, label);
+      stageProfile(home, name, `---- MODULE ${name} ----
+EXTENDS Helper
+CONSTANT Limit
+VARIABLE x
+Init == x = TRUE
+Next == x' = ~x
+Safe == ${safe}
+${property === 'Reach' ? 'Reach == x\n' : ''}====`,
+      `INIT Init NEXT Next CONSTANT Limit = ${limit} INVARIANT ${property}`,
+      {'Helper.tla': '---- MODULE Helper ----\nValid == ' + helper + '\n===='});
+      return checkModule(name + '.tla', name + '.cfg', home);
+    };
+    const pristine = run('base', 'Safe');
+    const fault = run('fault', 'Safe', {safe: 'x'});
+    const grade = (...witnesses) => consumerVerdict({pristine, properties: ['Safe'], faults: [fault],
+      witnesses, skipBoundaryAudit: true});
+    const witness = run('same', 'Reach');
+    expect(grade(witness).pass).toBe(true);
+    for (const [label, edit] of Object.entries({
+      other: {name: 'Independent'}, bound: {limit: 2}, dependency: {helper: 'FALSE'}, model: {safe: 'x'},
+    })) {
+      const different = run(label, 'Reach', edit);
+      expect(different.status).toBe(12);
+      expect(grade(different).expected).toContain('pristine model');
+      expect(grade(different, witness).pass).toBe(true);
+    }
+  }));
