@@ -3,6 +3,12 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'TestHostCaller.tla' };
 
 export default [
+  model('test-host-drops-element-label', 'Visibility',
+    'label |-> a.label', 'label |-> ""', caller),
+  model('test-host-creates-hidden-element', 'Visibility',
+    'hidden |-> FALSE', 'hidden |-> a.kind = "element"', caller),
+  model('test-host-text-hide-also-hides-parent', 'Visibility',
+    '!.nodes[x].hidden = TRUE]', '!.nodes[x].hidden = TRUE, !.nodes["outer"].hidden = TRUE]', caller),
   {name: 'test-host-caller-forwards-clear-for-remove', file: 'TestHostCaller.tla', property: 'CallerIndependent',
     find: "Offer(host,Word[position+1],host')",
     replace: "Offer(host,IF position = 14 THEN Control(\"clear\") ELSE Word[position+1],host')"},

@@ -45,20 +45,24 @@ RejectInvalid ==
         /\ host.retired = {"outer","inner"}
         /\ ~Allows(host,Element) /\ ~Allows(host,Text))
 
+\* Independent record images for the two allocations, their edits and retirement.
+ExpectedNodes(n) ==
+  [x \in (IF n = 0 THEN {} ELSE IF n = 1 THEN {"outer"} ELSE {"outer","inner"}) |->
+    IF x = "outer"
+    THEN [kind |-> "element", label |-> "box", value |-> "props", hidden |-> FALSE,
+          children |-> IF n < 3 THEN <<>> ELSE <<"inner">>]
+    ELSE [kind |-> "text", label |-> "", value |-> IF n < 11 THEN "text" ELSE "changed",
+          hidden |-> n \in 8..11, children |-> <<>>]]
+
 \* @ref LLP 0072#b3
 Visibility ==
-  /\ (position \in 2..12 =>
-       /\ host.nodes["inner"].value = (IF position < 11 THEN "text" ELSE "changed")
-       /\ host.nodes["inner"].hidden = (position \in 8..11))
-  /\ (position \in 6..15 =>
-       /\ host.published.roots = <<"outer">>
-       /\ host.published.nodes["outer"].children = <<"inner">>
-       /\ host.published.nodes["outer"].value = "props"
-       /\ host.published.nodes["inner"].value = (IF position < 13 THEN "text" ELSE "changed")
-       /\ host.published.nodes["inner"].hidden = (position \in 9..12))
-  /\ (position = 9 => host.published.nodes["inner"].hidden)
-  /\ (position = 13 =>
-        /\ ~host.published.nodes["inner"].hidden
-        /\ host.published.nodes["inner"].value = "changed"
-        /\ host.published.nodes["outer"].children = <<"inner">>)
+  /\ host.nodes = ExpectedNodes(position)
+  /\ host.roots = (IF position \in 5..14 THEN <<"outer">> ELSE <<>>)
+  /\ host.open = (position \in (4..5) \cup (7..8) \cup (10..12) \cup (14..15))
+  /\ host.retired = (IF position < 15 THEN {} ELSE {"outer","inner"})
+  /\ host.published =
+       IF position \in 6..15
+       THEN [roots |-> <<"outer">>, nodes |-> ExpectedNodes(
+                IF position < 9 THEN 6 ELSE IF position < 13 THEN 9 ELSE 13)]
+       ELSE [roots |-> <<>>, nodes |-> ExpectedNodes(0)]
 ====
