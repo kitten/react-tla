@@ -214,6 +214,9 @@ test('host acceptance requires the first invariant diagnostic and a successful n
   expect(accepts({ status: 12, output })).toBe(true);
   for (const run of [
     { status: 7, output },
+    { status: 12, output: output.replace('State 2:', 'State 8:') },
+    { status: 12, output: output + '\nError: checker failed\n' },
+    { status: 12, output: output.split('Finished in ')[0] },
     { status: 12, output: 'Error: unexpected failure\n' + output },
     { status: 12, output: 'Error: Invariant Other is violated.\nx = "Invariant NeverAccepted is violated"' },
     { status: 12, output, signal: 'SIGTERM' },
@@ -238,7 +241,9 @@ test('acceptance follows the requested cursor, origin and every input, allowing 
   expect(reachedTraceAcceptance(witness([0, 0, 1, 1, 2]), queue)).toBe(true);
   expect(reachedTraceAcceptance(witness([0, 0, 1, 1, 2]), word)).toBe(false);
   expect(reachedTraceAcceptance(witness([0, 1, 2]), { ...word, cursor: 'index' })).toBe(false);
-  for (const values of [[1, 2], [0, 2], [0, 1, 0, 1, 2], [0, 1], [0, 1, 2, 3]]) {
+  const abbreviated = witness([0, 1, 2]);
+  expect(reachedTraceAcceptance({ ...abbreviated, output: abbreviated.output.replace('State 2:', 'State 3:') }, queue)).toBe(false);
+  for (const values of [[0, 1, 2, 2], [1, 2], [0, 2], [0, 1, 0, 1, 2], [0, 1], [0, 1, 2, 3]]) {
     expect(reachedTraceAcceptance(witness(values), queue)).toBe(false);
   }
   const initial = effects.checkFixture([]);

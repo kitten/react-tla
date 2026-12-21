@@ -417,7 +417,11 @@ input. It starts at the declared initial position and consumes each row
 in order. A hidden step may preserve the cursor where the model admits
 internal work, as in the update queue and root schedule. Only an empty
 request can finish at the initial state. Treat a short or inconsistent
-witness as a checker error.
+witness as a checker error. A raw host witness must number its states
+consecutively and end on the first arrival at the goal. Check the entire
+counterexample in a native or WebAssembly log, including its finish
+marker. A later checker error invalidates that diagnostic even if its
+cursor values already covered every row.
 
 A native passing search has no counterexample frames. Its depth fits the
 distinct state count. If it announces temporal branches, it must finish

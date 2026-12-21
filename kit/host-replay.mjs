@@ -203,12 +203,19 @@ export function completedModelCheck(run) {
 export function reachedTraceAcceptance(run, word) {
   if (invalidEvidence(run) || run?.status !== 12 || run.error || run.signal || typeof run.output !== 'string' ||
       /^Model checking completed\./m.test(run.output)) return false;
+  // Full checker logs must establish a single, complete counterexample.
+  // Abbreviated diagnostics from callers can omit the graph summary.
+  const headers = run.output.match(/^(?:TLC2 Version .*everystate |everystate \S+ \(WebAssembly,)/gm);
+  if (headers && (headers.length !== 1 || loadCheckReport().parseViolation(run)?.property !== 'NeverAccepted')) return false;
   const first = firstCheckerError(run.output);
   // The public diagnostic-only form has no caller-supplied word to compare.
   if (word === undefined) return /^Error: Invariant NeverAccepted is violated(?:\.| by the initial state:)$/.test(first);
   const { rows, cursor = 'cursor', cursorStart = 0, hidden = false } = word;
   if (!Number.isSafeInteger(rows) || rows < 0 || (cursorStart !== 0 && cursorStart !== 1)) return false;
+  const errors = run.output.match(/^[ \t]*Error:.*$/gm) ?? [];
+  if (errors.length !== (rows === 0 ? 1 : 2) || /^Back to state /m.test(run.output)) return false;
   if (rows === 0) {
+    if (/^State /m.test(run.output)) return false;
     if (first !== 'Error: Invariant NeverAccepted is violated by the initial state:') return false;
     const bindings = [...run.output.matchAll(/^(?:\/\\ )?(\w+) = (.*)$/gm)]
       .filter(match => match[1] === cursor);
@@ -217,7 +224,7 @@ export function reachedTraceAcceptance(run, word) {
   if (first !== 'Error: Invariant NeverAccepted is violated.') return false;
   // A queue replay may run hidden work between two input rows.
   const states = hidden ? [...run.output.matchAll(/^State \d+: .+$/gm)].length : rows + 1;
-  return completeWordCursor(run.output, states, rows, cursor, cursorStart);
+  return completeWordCursor(run.output, states, rows, cursor, cursorStart, { stopAtGoal: true });
 }
 
 export function firstCheckerError(output) {

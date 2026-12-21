@@ -123,11 +123,13 @@ export function rejectedTamperedWord(run, modelVerdict) {
   );
 }
 
-export function completeWordCursor(output, states, rows, cursor = 'cursor', cursorStart = 1) {
+export function completeWordCursor(output, states, rows, cursor = 'cursor', cursorStart = 1, { stopAtGoal = false } = {}) {
   if (typeof cursor !== 'string' || !/^[A-Za-z_]\w*$/.test(cursor) ||
       (cursorStart !== 0 && cursorStart !== 1)) return false;
   const trace = output.split('Error: The behavior up to this point is:')[1];
   if (!trace) return false;
+  const headers = [...trace.matchAll(/^State (.*)$/gm)];
+  if (headers.length !== states || headers.some(([_, label], index) => !label.startsWith((index + 1) + ': '))) return false;
   const frames = trace.split(/^State \d+: .+$/m).slice(1);
   if (!frames.length || frames.length !== states) return false;
   let previous = cursorStart;
@@ -135,6 +137,7 @@ export function completeWordCursor(output, states, rows, cursor = 'cursor', curs
     const bindings = [...frame.matchAll(/^(?:\/\\ )?(\w+) = (.*)$/gm)]
       .filter(match => match[1] === cursor);
     if (bindings.length !== 1 || !/^(0|[1-9]\d*)$/.test(bindings[0][2])) return false;
+    if (stopAtGoal && index > 0 && previous === cursorStart + rows) return false;
     const current = Number(bindings[0][2]);
     if (current !== previous && (index === 0 || current !== previous + 1)) return false;
     previous = current;
