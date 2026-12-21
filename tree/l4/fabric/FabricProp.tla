@@ -68,7 +68,10 @@ InputChoices ==
        /\ ~ENABLED (Imperative(v) /\
              (committed' # v \/ remaining' + 1 # remaining \/ candidate' # candidate \/ resolution' # resolution))
        /\ (remaining > 0 => ENABLED (Next /\ committed' = v /\ candidate' = candidate /\ remaining' + 1 = remaining))
-  /\ \A patch \in {Omit, NoCandidate.patch} \cup [kind : {"set"}, value : Values \cup {Reset}] :
+  /\ Patches = [kind : {"omit", "empty"}, value : {Initial}] \cup
+                [kind : {"set"}, value : Values \cup {Reset}]
+  /\ Omit.kind = "omit" /\ NoCandidate.patch.kind = "empty"
+  /\ \A patch \in Patches :
        /\ (ENABLED Prepare(patch)) = (remaining > 0 /\ ~candidate.ready)
        /\ ~ENABLED (Prepare(patch) /\
              (~candidate'.ready \/ candidate'.patch # patch \/ remaining' + 1 # remaining \/ resolution' # resolution))

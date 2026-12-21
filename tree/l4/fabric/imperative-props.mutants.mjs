@@ -1,6 +1,10 @@
 const file = 'FabricProp.tla';
 
 export default [
+  {name: 'fabric-collapse-empty-patch-into-omission', file, property: 'InputChoices',
+    find: 'patch |-> [kind |-> "empty"', replace: 'patch |-> [kind |-> "omit"'},
+  {name: 'fabric-add-unknown-patch', file, property: 'InputChoices',
+    find: '{NoCandidate.patch, Omit}', replace: '{NoCandidate.patch, Omit, [kind |-> "unknown", value |-> Initial]}'},
   {name: 'fabric-swap-imperative-values', file, property: 'InputChoices',
     find: 'WriteProp(value) /\\ Charge',
     replace: 'WriteProp(IF value = Reset THEN Initial ELSE IF value = Initial THEN Reset ELSE value) /\\ Charge'},

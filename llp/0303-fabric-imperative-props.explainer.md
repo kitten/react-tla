@@ -51,6 +51,9 @@ TLA tree/l4/fabric/FabricProp.tla#PublishOrDiscard
 The explorer checks each imperative value and patch against the input
 that selected it. Swapping reset with the initial value or omission
 with an empty patch preserved all 437 states and every aggregate count.
+The patch domain must contain exactly the two distinct empty and
+omission records plus the explicit values and reset. Defining both
+records by the same tag used to shrink the explorer silently.
 Check both the parameterized actions and the choices exposed by `Next`.
 A write or preparation consumes one unit. A pending candidate blocks
 another preparation but allows imperative writes. Both decisions must
