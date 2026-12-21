@@ -26,7 +26,7 @@ function record(step) {
   return `[${body}]`;
 }
 
-function validView(seen, op, root) {
+export function validView(seen, op, root) {
   return seen?.op === op && seen.root === root &&
     (seen.pending === 0 || seen.pending === 1) && typeof seen.log === 'string';
 }
@@ -76,7 +76,7 @@ function microtaskRenders(log, gesture, texts, known) {
   return { rendered1: roots.has('r1'), rendered2: roots.has('r2'), gestureCount, events, vals };
 }
 
-function schedulerRenders(log, known) {
+export function schedulerRenders(log, known) {
   const events = [];
   const vals = [];
   for (const entry of log ? log.split('|') : []) {

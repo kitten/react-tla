@@ -52,3 +52,28 @@ test('ordinary task views distinguish cancellation, lane ownership and source-sp
     }
   }
 });
+
+test('gesture host receipts require causal walks, lane owners and matching scheduler and drain logs', () => {
+  for (const rows of saved('root-schedule')) {
+    const runs = rows.filter(row => row.walks);
+    checkStrictEvidence(runs);
+    const first = runs.find(row => row.walks[0]?.length);
+    reject(first, copy => { copy.walks[0][0] = null; });
+    reject(first, copy => { copy.walks[0][0].r1 = { lanes: 0, task: true }; });
+    reject(first, copy => { copy.walks[0][0].log = ['r2:unknown']; });
+    reject(first, copy => { copy.walks[0][0].gesture = !copy.walks[0][0].gesture; });
+    reject(first, copy => { copy.walks[0] = []; });
+    const flush = runs.find(row => row.flushes?.length);
+    reject(flush, copy => { copy.flushes[0] = null; });
+    reject(flush, copy => { copy.flushes[0].pending = 1; });
+    reject(flush, copy => { copy.flushes[0].schedulerGesture++; });
+    const slice = runs.find(row => row.slices?.length);
+    reject(slice, copy => { copy.slices[0] = {}; });
+    reject(slice, copy => { copy.slices[0].drainLog = 'stale'; });
+    reject(slice, copy => { copy.slices[0].root = 'r99'; });
+    reject(slice, copy => { delete copy.slices[0].sameTask; });
+    const empty = runs.find(row => row.id.startsWith('root-schedule/rr8-m2-empty/'));
+    expect(empty.walks).toEqual([]);
+    reject(empty, copy => { copy.slices[0].sameTask = true; });
+  }
+});

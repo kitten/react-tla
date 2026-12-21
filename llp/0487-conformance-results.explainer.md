@@ -148,6 +148,15 @@ microtask view. Check both roots' lanes, callback presence, log and
 mock pending bit at each cut. A split sync cancellation can leave
 the mock pending after the callback node clears. Only the pinned
 build promotes ordinary work when an update claims a transition.
+
+For gesture-host receipts, match walk groups, flushes and slices to
+the requested cuts. Check both roots' task and lane observations,
+render values against the inputs so far, gesture starts and the
+scheduler/drain split. An empty walk group needs an event whose
+updates can all drop as repeats. A fixture with only a slice retains
+an empty list of walk groups. The saved walk arrays omit the
+microtask pending bit and dropped-update positions. Those fields
+are checked in the driver's live schedule replay.
 The empty-root smoke check ensures one empty host commit and verifies the
 build-specific observation stream. Check model invariants on the corresponding model states.
 
