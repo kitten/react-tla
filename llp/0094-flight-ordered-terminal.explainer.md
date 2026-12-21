@@ -381,7 +381,11 @@ terminal is ready and violates `OnlyLocalTerminal`.
 
 The transport check admits the next occurrence, each outstanding
 readiness certificate and end at exactly the complete input cut. EOF
-can change only the end flag. Removing the terminal occurrence, the
+can change only the end flag. Receipt, readiness, calls, cancellation,
+publication, stop and each indexed settlement remain independently
+schedulable. Enqueue and stop can still fulfill a waiting stream read.
+Controls insert a call on receipt and settle a second iterator slot
+with the first. Removing the terminal occurrence, the
 delayed result certificate or the end action fails the check.
 
 The stream check distinguishes a waiting read from a settled terminal

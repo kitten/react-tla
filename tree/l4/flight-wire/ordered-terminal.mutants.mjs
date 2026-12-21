@@ -1,6 +1,12 @@
 const file = 'FlightOrderedTerminal.tla';
 const alt = 'FlightOrderedTerminal.alt.cfg';
 export default [
+  { name: 'ordered-terminal-batches-settlements', file: 'FlightOrderedTerminal.tla',
+    find: "ELSE IteratorValue(i)]",
+    replace: "ELSE IteratorValue(i),\n              ![2] = IF i = 1 /\\ demand >= 2 /\\ received >= 2 /\\ 2 \\in ready THEN \"item\" ELSE IF i = 2 THEN \"item\" ELSE observed[2]]", property: 'OnlyLocalTerminal' },
+  { name: 'ordered-terminal-receipt-invents-call', file: 'FlightOrderedTerminal.tla',
+    find: "UNCHANGED <<kind, ending, ready, ended, published, stopped,\n                 demand, delivered,",
+    replace: "demand' = IF kind = \"iterator\" /\\ received = 0 /\\ 1 \\in ready /\\ demand = 0 THEN 1 ELSE demand\n  /\\ UNCHANGED <<kind, ending, ready, ended, published, stopped,\n                 delivered,", property: 'OnlyLocalTerminal' },
   { name: 'ordered-terminal-drops-terminal', file,
     find: 'received < Terminal', replace: 'received < Items', property: 'OnlyLocalTerminal' },
   { name: 'ordered-terminal-omits-result-ready', file, config: alt,

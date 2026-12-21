@@ -189,7 +189,22 @@ IteratorSlots ==
 \* result. No other terminal has a return model to initialize.
 Inputs == IF kind = "iterator" /\ ending = "close" THEN 1..(Items + 1) ELSE 1..Items
 
+\* EndIsSilent checks EOF separately. A local step may also update its
+\* derived outcome (e.g. an enqueue can fulfill a waiting stream read).
+SeparateStep ==
+  LET changed == {i \in Slots : observed'[i] # observed[i]}
+  IN /\ (received' # received => UNCHANGED <<ready, published, stopped,
+             demand, delivered, readEnd, cancelled, observed>>)
+     /\ (ready' # ready => UNCHANGED <<published, stopped, demand,
+             delivered, readEnd, cancelled, observed, errorThrough>>)
+     /\ (published' # published => UNCHANGED <<stopped, demand, readEnd, cancelled, observed>>)
+     /\ (stopped' # stopped => UNCHANGED <<demand, delivered, cancelled, observed>>)
+     /\ (cancelled' # cancelled => UNCHANGED <<demand, delivered, readEnd, observed>>)
+     /\ (demand' # demand => UNCHANGED observed)
+     /\ Cardinality(changed) <= 1
+
 ReceiptStep ==
+  /\ (ended' = ended => SeparateStep)
   /\ UNCHANGED <<kind, ending>>
   /\ received' \in received..(received + 1)
   /\ ready \subseteq ready'
