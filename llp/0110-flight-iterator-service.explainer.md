@@ -316,6 +316,15 @@ properties condition on complete receipt and already issued calls.
 EOF can occur before any grant or call, and demands issued after
 EOF are included.
 
+The ownership check tests each allowed receipt, call and EOF choice
+before applying any fairness premise. It prevents receipt from issuing
+a call and checks that one service step settles at most one slot.
+The grant and settlement checks reconstruct the configured writer
+edges, eligible slots and expected done/value pairs independently of
+the actions. Controls remove a writer receipt, a writer dependency,
+late calls or EOF, invent a call at receipt, mark every item done and
+make an extra wait for the return grant.
+
 The model uses site tokens, not a parser, native allocations, result
 recipes, or implementation callbacks. Its graphs and call bounds are
 checking profiles, not restrictions on the finite proof. The main

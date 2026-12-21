@@ -87,25 +87,75 @@ Service ==
 Next == (\E i \in Sites : Receive(i)) \/ Call \/ Service \/ End
 Spec == Init /\ [][Next]_vars /\ WF_vars(Service)
 
+\* Receipt of a slot advances assigned. A writer can arrive at any cut.
+\* Inputs, caller reservations and service each have their own step.
+OneStep ==
+  /\ received \subseteq received' /\ Cardinality(received' \ received) <= 1
+  /\ committed \subseteq committed' /\ Cardinality(committed' \ committed) <= 1
+  /\ issued' \in issued..(issued + 1)
+  /\ (ended => ended')
+  /\ (received' # received => UNCHANGED <<issued, committed, results, observed, ended>>)
+  /\ (issued' # issued => UNCHANGED <<committed, results, observed, ended>>)
+  /\ (committed' # committed => UNCHANGED <<results, observed>>)
+  /\ (results' # results => UNCHANGED observed)
+  /\ Cardinality({i \in Calls : results'[i] # results[i]}) <= 1
+  /\ \A i \in Settled: results'[i] = results[i]
+  /\ (observed' # observed => observed' = Append(observed, results[Len(observed) + 1]))
+
 \* @ref LLP 0110#b1 @invariant INV-ITERATORSERVICEOWNERS
 Ownership ==
+  /\ Calls = 1..(Items + 1 + Extras)
+  /\ Slots = 1..(Items + 1)
+  /\ Sites = 1..(Items + 1 + Writers)
+  /\ Empty = <<FALSE, 0>>
   /\ assigned \in 0..Return
   /\ issued \in 0..Cardinality(Calls)
   /\ received \cap Slots = 1..assigned
+  /\ received \subseteq Sites
+  /\ (ended => received = Sites)
+  /\ ~ENABLED (Next /\ ~OneStep)
+  /\ (ENABLED (Next /\ ended' # ended)) = (~ended /\ received = Sites)
+  /\ (ENABLED (Next /\ issued' # issued)) = (issued < Items + 1 + Extras)
+  /\ \A i \in Sites \ received:
+       (ENABLED (Next /\ i \in received')) = (i > Items + 1 \/ i = assigned + 1)
+
+\* Check the concrete profiles independently of Needs, Ready and Answer.
+Certified(i) ==
+  /\ i \in received
+  /\ IF Writers = 0 THEN TRUE
+     ELSE IF i = Items + 1 THEN Items + 2 \in committed
+     ELSE IF i = 1 THEN {Items + 2, Items + 1 + Writers} \subseteq committed
+     ELSE IF i > Items + 1 /\ i < Items + 1 + Writers THEN i + 1 \in committed
+     ELSE TRUE
+
+Expected(i) ==
+  CASE i <= Items -> <<FALSE, i>>
+    [] i = Items + 1 -> <<TRUE, Items + 1>>
+    [] OTHER -> <<TRUE, 0>>
+
+Eligible(i) ==
+  i <= issued /\ (IF i <= Items + 1 THEN i \in committed ELSE Items + 1 \in received)
 
 \* @ref LLP 0110#b2 @invariant INV-ITERATORSERVICEGRANTS
 Grants ==
   /\ committed \subseteq received
-  /\ \A i \in committed : Needs(i) \subseteq committed
+  /\ \A i \in committed : Certified(i)
+  /\ \A i \in received \ committed:
+       (ENABLED (Next /\ i \in committed')) = Certified(i)
 
 \* @ref LLP 0110#b3 @invariant INV-ITERATORSERVICERESULTS
 Settlements ==
-  \A i \in Settled : i <= issued /\ Ready(i) /\ results[i] = Answer(i)
+  \A i \in Calls:
+    IF results[i] = <<FALSE, 0>>
+    THEN (ENABLED (Next /\ results'[i] # results[i])) = Eligible(i)
+    ELSE Eligible(i) /\ results[i] = Expected(i)
 
 \* @ref LLP 0110#b4 @invariant INV-ITERATORSERVICEPREFIX
 ObservedPrefix ==
   /\ Len(observed) <= Return
-  /\ \A i \in 1..Len(observed) : i \in Settled /\ observed[i] = Answer(i)
+  /\ \A i \in 1..Len(observed): results[i] = Expected(i) /\ observed[i] = Expected(i)
+  /\ (ENABLED (Next /\ observed' # observed)) =
+       (Len(observed) <= Items /\ results[Len(observed) + 1] # <<FALSE, 0>>)
 
 \* @ref LLP 0110#b5
 EndIsSilent ==
