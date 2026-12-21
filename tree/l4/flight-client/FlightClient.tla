@@ -77,6 +77,7 @@ WorkSpec == WorkInit /\ [][WorkNext]_<<client,events,stages,buffered,pieces,buff
 
 \* @ref LLP 0092#b2
 FramingSafety ==
+  /\ pieces \in 0..(MaxPieces - 1)
   /\ (buffered = Empty) = (pieces = 0)
   /\ buffered # Empty =>
        /\ ~client.closed /\ client.rows[buffered.slot] = Empty
@@ -92,18 +93,26 @@ Lifecycle ==
       ELSE "absent"
 
 \* @ref LLP 0092#b4
-PublicRefinement == Spec
+PublicRefinement ==
+  /\ Spec
+  /\ [][ IF events' = events
+         THEN /\ UNCHANGED <<client, stages>>
+              /\ pieces' = 1 + pieces
+              /\ IF buffered = Empty THEN buffered' \in Rows ELSE buffered' = buffered
+         ELSE IF buffered = Empty \/ client'.reads # client.reads THEN Framing
+              ELSE ResetFraming /\ (client'.closed \/ client'.rows[buffered.slot] = buffered)
+       ]_<<client, events, stages, buffered, pieces, bufferRows>>
 
 \* @ref LLP 0092#b4
 WorkAvailability ==
   LET room == events < MaxEvents IN
-  /\ (ENABLED (Close /\ WorkNext)) = (room /\ Offered(End))
-  /\ \A i \in Slots : (ENABLED (Observe(i) /\ WorkNext)) = (room /\ Offered(Read(i)))
-  /\ (ENABLED (BinaryLast /\ WorkNext)) =
+  /\ (ENABLED (Close /\ WorkNext /\ client'.closed)) = (room /\ Offered(End))
+  /\ \A i \in Slots : (ENABLED (Observe(i) /\ WorkNext /\ i \in client'.reads)) = (room /\ Offered(Read(i)))
+  /\ (ENABLED (BinaryLast /\ WorkNext /\ client'.rows[buffered.slot] = buffered)) =
        (room /\ buffered # Empty /\ Offered(Deliver(buffered)))
-  /\ (ENABLED (Continue /\ WorkNext)) = (buffered # Empty /\ pieces < MaxPieces - 1)
+  /\ (ENABLED (Continue /\ WorkNext /\ pieces' = 1 + pieces)) = (buffered # Empty /\ pieces < MaxPieces - 1)
   /\ \A r \in Rows :
        LET open == buffered = Empty /\ Offered(Deliver(r))
-       IN /\ (ENABLED (StringRow(r) /\ WorkNext)) = (room /\ open)
-          /\ (ENABLED (Prefix(r) /\ WorkNext)) = open
+       IN /\ (ENABLED (StringRow(r) /\ WorkNext /\ client'.rows[r.slot] = r)) = (room /\ open)
+          /\ (ENABLED (Prefix(r) /\ WorkNext /\ buffered' = r /\ pieces' = 1)) = open
 ====

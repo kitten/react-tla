@@ -43,7 +43,9 @@ row and resets for the next ID. The string entry is modelled only on
 intact textual rows, with no outstanding binary fragment. String input
 is not an arbitrary decoding of independently split byte buffers.
 While a binary row is buffered, the complete-row table cannot change,
-including at slots other than the buffered row's slot.
+including at slots other than the buffered row's slot. Each fragment
+advances the piece count by one. The delimiter must deliver the buffered
+row, and close may discard the remaining fragment.
 
 TLA tree/l4/flight-client/FlightClient.tla#FramingSafety
 
@@ -67,7 +69,9 @@ reads and end are enabled exactly when the public relation accepts
 them, including during binary buffering. Intact string rows require
 an empty buffer. A binary delimiter can deliver the buffered row
 when its complete-row offer is enabled. Each required step must also
-satisfy WorkNext. Prefix and continuation steps spend no event budget.
+satisfy WorkNext and perform its expected change. Prefix and continuation
+steps spend no event budget. The caller checks that each step registers the
+supplied row, requested read or closure.
 They remain available for an admissible row and up to the piece limit,
 respectively. The zero-budget example composes the relation with an
 independent inbox. Its driver must admit each outstanding row, each

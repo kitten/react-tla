@@ -5,6 +5,18 @@ const loseClose = {
   property: 'ReadResults',
 };
 export default [
+  { name: 'Flight client stutters on a continuation', file: 'FlightClient.tla', property: 'WorkAvailability',
+    find: "pieces' = pieces + 1",
+    replace: "pieces' = pieces" },
+  { name: 'Flight client may consume every fragment in a prefix', file: 'FlightClient.tla', property: 'FramingSafety',
+    find: "pieces' = 1 /\\ bufferRows'",
+    replace: "pieces' \\in {1, MaxPieces} /\\ bufferRows'" },
+  { name: 'Flight client may skip the first fragment', file: 'FlightClient.tla', property: 'PublicRefinement',
+    find: "pieces' = 1 /\\ bufferRows'",
+    replace: "pieces' \\in {1, 2} /\\ bufferRows'" },
+  { name: 'Flight client caller never tracks the supplied row', file: 'FlightClientCaller.tla', property: 'CallerProgress',
+    find: "supplied' = supplied \\cup {r}",
+    replace: "supplied' = supplied" },
   { name: 'Flight client loses delivery before demand', file: 'FlightClientContract.tla', property: 'OfferAvailability',
     find: '!.rows[r.slot] = r,',
     replace: '!.rows[r.slot] = IF r.slot \\in s.reads THEN r ELSE @,' },

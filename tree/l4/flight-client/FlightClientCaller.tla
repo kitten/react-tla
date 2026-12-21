@@ -28,10 +28,10 @@ CallerSpec == Begin /\ [][Advance]_<<response,budget,supplied,closed>>
 
 \* @ref LLP 0092#b4
 CallerProgress ==
-  /\ \A r \in {Root, Child} \ supplied : ENABLED (Feed(r) /\ Advance)
+  /\ \A r \in {Root, Child} \ supplied : ENABLED (Feed(r) /\ Advance /\ response'.rows[r.slot] = r /\ r \in supplied')
   /\ \A i \in {0, 1} \ response.reads :
-       (i = 0 \/ (0 \in response.reads /\ Root \in supplied)) => ENABLED (Demand(i) /\ Advance)
-  /\ (supplied = {Root, Child} /\ ~closed => ENABLED (Finish /\ Advance))
+       (i = 0 \/ (0 \in response.reads /\ Root \in supplied)) => ENABLED (Demand(i) /\ Advance /\ i \in response'.reads)
+  /\ (supplied = {Root, Child} /\ ~closed => ENABLED (Finish /\ Advance /\ closed' /\ response'.closed))
   /\ IF closed /\ response.reads = {0,1}
      THEN /\ response.results[0] = Flight!Decoded(Root)
           /\ response.results[1] = Flight!Decoded(Child)
