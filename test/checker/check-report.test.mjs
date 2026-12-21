@@ -71,6 +71,10 @@ describe('verdicts', () => {
     const initial = 'Error: Invariant Ready is violated by the initial state:';
     const grade = output => mutantVerdict({ status: 12, output }, 'Ready', 'INVARIANT').pass;
     expect(grade(initial)).toBe(false);
+    expect(grade(initial + counts)).toBe(false);
+    expect(grade(initial + '\nx = ')).toBe(false);
+    expect(grade(initial + '\nError: Invariant Other is violated by the initial state:\nx = 1')).toBe(false);
+    expect(grade('Error: Invariant Ready is violated.\nError: checker failed' + counts)).toBe(false);
     expect(grade(initial + '\nx = 1')).toBe(true);
     expect(grade(initial + '\n/\\ x = 1\n/\\ y = 2')).toBe(true);
   });

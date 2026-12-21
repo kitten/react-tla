@@ -617,18 +617,23 @@ export function mutantVerdict(result, property, section) {
       (invariant || section === 'PROPERTY') && status === (invariant ? 12 : 13) && !completed.test(output)) {
     // The tree runner selects one property per Mutant.cfg. Only the legacy
     // single-run interface accepts the checker's unnamed temporal diagnostic.
-    const first = headline(output).match(/^Error: (.*)$/)?.[1] ?? '';
+    const errors = [...output.matchAll(/^[ \t]*Error: (.*)$/gm)];
+    const first = errors[0]?.[1] ?? '';
     const named = first.match(/^(Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated(?:\.| by the initial state:)?$/);
     const { generated, distinct } = stateCounts(output);
     // Native initial failures print the binding directly, before counting
     // the state. Ordinary violations must report a nonempty search.
-    const initial = invariant && first.endsWith(' by the initial state:') &&
-      /is violated by the initial state:\r?\n(?:State 1: [^\n]*\n)?(?:\/\\ )?\w+ = /m.test(output);
+    const initial = first.endsWith(' by the initial state:');
+    const binding = initial && invariant && errors.length === 1 &&
+      /^[^\n]*\r?\n(?:State 1: [^\n]*\n)?(?:\/\\ )?\w+ = [^\s]/.test(output.slice(errors[0].index));
+    const banner = first.startsWith('Temporal ')
+      ? 'The following behavior constitutes a counter-example:' : 'The behavior up to this point is:';
     const searched = Number.isSafeInteger(distinct) && distinct > 0 &&
-      Number.isSafeInteger(generated) && generated >= distinct;
+      Number.isSafeInteger(generated) && generated >= distinct &&
+      (errors.length === 1 || (errors.length === 2 && errors[1][1] === banner));
     const unnamed = !invariant &&
       /^(?:Action property line .+ is violated|Temporal properties were violated)\.?$/.test(first);
-    if ((initial || searched) &&
+    if ((initial ? binding : searched) &&
         (unnamed || (named && named[2] === property && invariant === (named[1] === 'Invariant')))) return { pass: true };
   }
   return { pass: false, expected: `exit ${invariant ? 12 : 13} and a violation of ${property}` };
