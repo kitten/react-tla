@@ -33,6 +33,13 @@ that revision to the host's transaction queue. The host applies the head
 of the queue. `OrderedMount` requires a strictly increasing applied log
 and a strictly increasing concatenation of that log and the queued
 revision numbers. Revisions coalesced before pull leave gaps in the log.
+All these revisions have arrived. The pulled base is the last revision
+in the concatenation and the mounted revision is the last log entry.
+An empty sequence uses zero. Pull is enabled exactly for a pending
+revision and must append that revision without losing earlier ones.
+Mount is enabled exactly for a nonempty queue and must move its head
+to the log. Strict ordering alone accepted both a lost pull and a
+mount that omitted its log entry.
 
 TLA tree/l4/fabric/FabricSurface.tla#OrderedMount
 

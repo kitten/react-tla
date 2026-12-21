@@ -103,7 +103,18 @@ OfferedRevision ==
           /\ ~ENABLED (OfferRevision(r) /\ offers' # offers \ {r})
 
 \* @ref LLP 0302#b2
-OrderedMount == MountOrder(log) /\ MountOrder(log \o queue)
+OrderedMount ==
+  LET all == log \o queue
+  IN /\ MountOrder(log) /\ MountOrder(all)
+     /\ \A i \in DOMAIN all : all[i] \in (1..Len(revisions)) \ offers
+     /\ pulled = (IF all = <<>> THEN 0 ELSE all[Len(all)])
+     /\ mounted = (IF log = <<>> THEN 0 ELSE log[Len(log)])
+     /\ (ENABLED Pull) = (pending # 0)
+     /\ (ENABLED Mount) = (queue # <<>>)
+     /\ ~ENABLED (Pull /\ (pulled' # pending \/ pending' # 0
+                            \/ queue' # Append(queue, pulled') \/ log' # log))
+     /\ ~ENABLED (Mount /\ (log' # Append(log, queue[1]) \/ queue' # SubSeq(queue, 2, Len(queue))
+                             \/ pulled' # pulled))
 
 \* @ref LLP 0302#b3 @invariant INV-HOST @invariant INV-ATOMIC
 MountedSnapshot ==

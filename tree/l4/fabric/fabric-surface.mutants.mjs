@@ -1,6 +1,12 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  { name: 'fabric-pull-without-queue', file, property: 'OrderedMount',
+    find: "queue' = Append(queue, pending)", replace: "queue' = queue" },
+  { name: 'fabric-mount-without-log', file, property: 'OrderedMount',
+    find: "log' = Append(log, mounted')", replace: "log' = log" },
+  { name: 'fabric-disable-mount', file, property: 'OrderedMount',
+    find: "Len(queue) > 0", replace: "Len(queue) > MaxRevisions" },
   { name: 'fabric-drop-offer', file, property: 'OfferedRevision',
     find: "pending' = Newest(pulled, pending, revision)", replace: "pending' = 0" },
   { name: 'fabric-publish-without-offer', file, property: 'OfferedRevision',
