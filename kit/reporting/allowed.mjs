@@ -170,7 +170,7 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
           }
         }
       }
-      if (complete && row.id.includes('/generated/') && !row.id.startsWith('update-queue/')) checkGeneratedLeaf(row);
+      if (row.id.includes('/generated/') && !row.id.startsWith('update-queue/')) checkGeneratedLeaf(row);
       seen.add(row.id);
     }
   }

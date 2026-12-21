@@ -367,6 +367,21 @@ test('the report inventory does not waive a new failure or a stale allowance', a
   expect(await grade(reports, expected)).toEqual({ unexpected: [first.id], unused: [second.id] });
 });
 
+test('a selected generated leaf must account for its words in a partial inventory', async () => {
+  const file = new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url);
+  const { build, grading, checks } = JSON.parse(readFileSync(file));
+  const row = checks.find(r => r.id === 'scheduler/generated/release/production/persistence');
+  const { source, mode, hostMode } = row;
+  const expected = [{ build, grading, checks: [row] }];
+  const assess = check => evaluateGate([check], {
+    reports: [{ build, grading, checks: [check] }], variants: [{ source, mode, hostMode }], complete: false,
+  }, expected);
+  expect(await assess(row)).toEqual({ unexpected: [], unused: [] });
+  for (const change of [{ ran: 0 }, { invalidChecked: 0 }, { mismatches: 1, counterexamples: [{}] }]) {
+    await expect(assess({ ...row, ...change })).rejects.toThrow('Invalid generated coverage');
+  }
+});
+
 test('saved queue grades need consistent counts and observations behind every replay identity', async () => {
   const file = new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url);
   const { build, grading, checks } = JSON.parse(readFileSync(file));
