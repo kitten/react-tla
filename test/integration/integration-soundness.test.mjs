@@ -480,3 +480,35 @@ test('separately reached outcomes do not establish one history', async () => {
   x.sameHistory.Both = ['cover:Absent'];
   expect(() => buildIntegration(x)).toThrow(/ordered list/);
 });
+
+test.each([
+  ["{A_pending'} = {B_pending'}", 'A_pending = B_pending'],
+  ["{A_pending', B_pending'} = {A_pending'}", 'A_pending = B_pending'],
+  ["{<<A_pending'>>, <<A_pending'>>} = {<<B_pending'>>}", 'A_pending = B_pending'],
+  ["A_pending' = B_pending'", '{A_pending, {}, A_pending} = {{}, B_pending}'],
+])('enumerated set equality assumes its singleton or whole-set claim (%s)', async (where, claim) => {
+  const x = paired();
+  x.steps.Pair.where = where;
+  x.invariants.Agree = claim;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  delete x.steps.Pair.where;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Agree' },
+  });
+});
+
+test('equal enumerations do not pair their members by position', async () => {
+  const x = paired();
+  x.steps.Pair.where = "{A_pending', B_pending'} = {B_pending', A_pending'}";
+  const result = await checkIntegration(x);
+  expect(result).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Agree' },
+    claims: [{ assumedBy: [] }],
+  });
+});

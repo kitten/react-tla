@@ -44,6 +44,7 @@ function overlap(premises, assertion) {
     }
   }
   const constructors = [];
+  const sets = [];
   const projections = [];
   // Equal children also imply equal explicit constructors. Keep their
   // declared fields separate from projections added later by unification.
@@ -69,6 +70,29 @@ function overlap(premises, assertion) {
         if (!seen.has(key)) seen.set(key, value);
         else if (root(value) !== root(seen.get(key))) {
           unify(value, seen.get(key));
+          changed = true;
+        }
+      }
+      // Set order and multiplicity are unobservable. Equality with a
+      // singleton fixes every enumerated member. Otherwise there is no
+      // positional correspondence between the members of equal sets.
+      const singles = new Map();
+      for (const { value, elements } of sets) {
+        const ids = [...new Set(elements.map(e => root(e).id))].sort((a, b) => a - b);
+        const key = JSON.stringify(['SetEnumeration', ids]);
+        if (!seen.has(key)) seen.set(key, value);
+        else if (root(value) !== root(seen.get(key))) {
+          unify(value, seen.get(key));
+          changed = true;
+        }
+        if (ids.length === 1) singles.set(root(value), elements[0]);
+      }
+      for (const { value, elements } of sets) {
+        const member = singles.get(root(value));
+        if (!member) continue;
+        for (const e of elements) {
+          if (root(member) === root(e)) continue;
+          unify(member, e);
           changed = true;
         }
       }
@@ -104,12 +128,11 @@ function overlap(premises, assertion) {
       if (literal.classKey === undefined) literal.classKey = node.value;
       return literal;
     }
-    if (node.kind === 'SetEnumeration')
-      return term(
-        node.kind,
-        null,
-        node.elements.map(item => visit(item, env)),
-      );
+    if (node.kind === 'SetEnumeration') {
+      const value = fresh();
+      sets.push({ value, elements: node.elements.map(item => visit(item, env)) });
+      return value;
+    }
     if (node.kind === 'FieldAccess') return project(visit(node.record, env), node.field);
     if (node.kind === 'FunctionApplication' && node.args.length === 1) {
       const object = visit(node.function, env);

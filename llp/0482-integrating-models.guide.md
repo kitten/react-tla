@@ -191,6 +191,9 @@ assumes that their corresponding fields agree. In the other direction,
 assuming equality for every field of two explicit records or tuples of
 the same shape also assumes equality of the whole values, including
 through caller assignments. Matching only some fields is insufficient.
+For explicit sets, order and repeated members do not matter. An equality
+with a singleton fixes each enumerated member to its sole value. Two
+larger equal sets imply no correspondence by position.
 
 This is a conservative syntactic check. It can flag equalities in
 alternatives or at different times. It cannot decide arbitrary TLA+
