@@ -609,12 +609,18 @@ export function consumerVerdict(options = {}) {
 export function mutantVerdict(result, property, section) {
   if (Array.isArray(result)) return isolatedVerdict(result, property, section);
   const { status, output } = result;
-  const names = output.matchAll(/Error: (?:Invariant|Action property|Temporal property) (\w+(?:!\w+)*)[^\n]*violated/g);
-  const named = [...names].some(match => match[1] === property);
-  const unnamed = section === 'PROPERTY' &&
-    /Error: (?:Action property line [^\n]+ is violated|Temporal properties were violated)/.test(output);
-  if (status !== 0 && (named || unnamed)) return { pass: true };
-  return { pass: false, expected: `nonzero exit and a violation of ${property}` };
+  const invariant = section === 'INVARIANT';
+  if (!result.error && !result.signal && typeof output === 'string' &&
+      (invariant || section === 'PROPERTY') && status === (invariant ? 12 : 13) && !completed.test(output)) {
+    // The tree runner selects one property per Mutant.cfg. Only the legacy
+    // single-run interface accepts the checker's unnamed temporal diagnostic.
+    const first = output.match(/^Error: (.*)$/m)?.[1] ?? '';
+    const named = first.match(/^(Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated(?:\.| by the initial state:|$)/);
+    const unnamed = !invariant &&
+      /^(?:Action property line .+ is violated|Temporal properties were violated)\.?$/.test(first);
+    if (unnamed || (named && named[2] === property && invariant === (named[1] === 'Invariant'))) return { pass: true };
+  }
+  return { pass: false, expected: `exit ${invariant ? 12 : 13} and a violation of ${property}` };
 }
 
 // Collect results in input order, or call done in completion order.

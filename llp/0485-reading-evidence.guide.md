@@ -59,6 +59,12 @@ inconsistent initial predicate can produce a no-error message with no
 states. Even a nonempty search needs independent witnesses for the
 behaviours claimed by each rule.
 
+Each tree mutant runs with just its target property selected. The first
+checker error must identify a violation of the expected kind, with exit
+12 for an invariant or 13 for an action or temporal property. The
+single-run interface also accepts unnamed property diagnostics for that
+isolated property. Caller-owned three-run checks require the name.
+
 Match the reported configuration, bound, inputs and build to the claim.
 A model selector alone does not execute React. A guarded property needs a
 reachable trigger. Missing inputs give no evidence either way. See the

@@ -46,6 +46,18 @@ describe('verdicts', () => {
     expect(mutantVerdict({ status: 12, output }, 'Other', 'INVARIANT').expected).toMatch(/Other/);
   });
 
+  test('an execution error or a different first violation cannot earn mutant credit', () => {
+    const output = 'Error: Invariant Safe is violated.';
+    for (const run of [
+      { status: 75, output }, { status: null, output }, { status: 12, output, signal: 'SIGKILL' },
+      { status: 12, output: 'Error: evaluation failed\n' + output },
+      { status: 12, output: 'Error: Invariant Other is violated.\n' + output },
+      { status: 12, output: 'Error: Invariant Safe!Child is violated.' },
+      { status: 12, output: 'Error: Temporal property Safe was violated.' },
+    ]) expect(mutantVerdict(run, 'Safe', 'INVARIANT').pass).toBe(false);
+    expect(mutantVerdict({ status: 13, output }, 'Safe', 'PROPERTY').pass).toBe(false);
+  });
+
   test('an unnamed property violation counts only for a PROPERTY section', () => {
     const output = 'Error: Temporal properties were violated.';
     expect(mutantVerdict({ status: 13, output }, 'Live', 'PROPERTY').pass).toBe(true);
