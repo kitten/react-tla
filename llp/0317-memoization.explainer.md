@@ -45,6 +45,11 @@ exploration budget and an empty case alphabet. `CallerProgress`
 checks enabledness at positions 0 and 1. `CallerResults` requires
 both decisions true at position 1 and both false at position 2.
 
+The two driver steps must advance one position at a time, preserve the
+zero budget and stop at position two. The selected examples must be
+`empty` then `missing`. The caller checks the full observation for
+each example, so an equivalent decision on a different input cannot count.
+
 TLA tree/l0/memoization/MemoizationCaller.tla#CallerProgress
 TLA tree/l0/memoization/MemoizationCaller.tla#CallerResults
 
@@ -142,7 +147,7 @@ The same command in the current checkout uses the SHA from `react.sha`.
 correspondence, finite verification. MEMO DECISIONS. The primary allows two comparisons
 over seven fixed profiles, the alternate one comparison over four,
 and the fixed caller provides two profiles with zero explorer budget.
-Everystate exhausted 15, 5 and 3 distinct states. Seven isolated
+Everystate exhausted 15, 5 and 3 distinct states. Nine isolated
 mutants were rejected. The seven hook-pair and component decisions
 replay at the pin and on React 19.3.1 in both modes. Each inverted
 decision is rejected. The dependency lists have equal arity whenever

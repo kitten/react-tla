@@ -1,6 +1,10 @@
 const file = 'Memoization.tla';
 const caller = 'MemoizationCaller.tla';
 export default [
+  {name: 'memoization-caller-can-skip-a-turn', file: 'MemoizationCaller.tla', property: 'CallerProgress',
+    find: "pos' = pos + 1", replace: "pos' \\in {pos+1, pos+2}"},
+  {name: 'memoization-caller-wrong-example', file: 'MemoizationCaller.tla', property: 'CallerResults',
+    find: "IF pos = 0 THEN \"empty\" ELSE \"missing\"", replace: "IF pos = 0 THEN \"same\" ELSE \"missing\""},
   {name: 'memo-missing-deps-are-stable', file, property: 'Dependencies',
     find: 'previous.present /\\ incoming.present /\\ previous.deps = incoming.deps',
     replace: 'previous.deps = incoming.deps'},
