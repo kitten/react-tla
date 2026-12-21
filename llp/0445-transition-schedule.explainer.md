@@ -36,8 +36,13 @@ and the original set of class names. Supply `FALSE` at a suspended
 preview and `TRUE` after ready content commits. The predicate calls
 `TransitionsContract!Pending` for the one admitted hook participant
 and `SuspenseTransitionsContract!Allows` for the same observation.
-The caller checks the completed value against its own request. The
-predicate does not infer which updates were dispatched from the frame.
+The caller checks the completed value against its own request.
+In the finite schedule, `PendingLinked` requires the initial frame before
+render, a preview at retry and value 1 at completion. Source and classes
+remain fixed. Settlement remains available until taken and cannot be
+reversed. A scheduled unresolved request admits a preview, and its retry
+cannot publish while passive work remains.
+The public predicate does not infer which updates were dispatched from the frame.
 
 [LLP 0021 B3](0021-transitions.explainer.md#b3) admits a caller's
 two-argument fold, including a pure fold of ordered string updates into
@@ -148,6 +153,10 @@ mutation host and a controlled promise.
 ## Verification and completion
 
 Run `react-tla check --only TransitionScheduleCheck --only InterruptSelection`.
+The initial unresolved hook request can settle immediately or render a
+preview first. Settling after that preview leaves passive work outstanding.
+Controls reject starting settled, removing settlement, suppressing previews, publishing
+before passive service and completing with the stale value.
 In a source checkout run `pnpm exec vitest run tree/l0/transitions/schedule.test.mjs test/contracts/update-queue-class-selection.test.mjs`.
 In an installed consumer the release probe runs as
 `NODE_ENV=production node node_modules/@0no-co/react-tla/tree/l0/transitions/observe-schedule.mjs release production`.

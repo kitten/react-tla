@@ -41,7 +41,18 @@ Spec == Init /\ [][Next]_vars /\ Schedule!FairDrain(vars, Notify, Render, Flush)
 
 \* @ref LLP 0445#b1
 PendingLinked ==
-  last = "none" \/ Schedule!PendingFrame(Initial, frame, source, classes, last = "result")
+  /\ (Init => ~ready /\ ~passive /\ last = "none")
+  /\ ~ENABLED (Next /\ ~UNCHANGED <<source, classes>>)
+  /\ (last = "none" => frame = Initial)
+  /\ (phase = "done") = (last = "result")
+  /\ (phase = "retry") = (last = "preview")
+  /\ (last = "result" => ready /\ frame.value = 1)
+  /\ (last # "none" =>
+       Schedule!PendingFrame(Initial, frame, source, classes, last = "result"))
+  /\ (~ready => ENABLED (Settle /\ Next /\ ready'))
+  /\ (phase = "scheduled" /\ ~ready =>
+       ENABLED (Render /\ Next /\ last' = "preview" /\ passive'))
+  /\ ~ENABLED (Next /\ ((ready /\ ~ready') \/ (passive /\ last' # last)))
 
 \* @ref LLP 0445#b1
 RECURSIVE ApplyChanges(_, _)

@@ -3,6 +3,12 @@ function mutate(name, property, find, replace) {
   return {file, name, property, find, replace};
 }
 export default [
+  mutate('start with the gate already settled', 'PendingLinked', '/\\ ready = FALSE', '/\\ ready = TRUE'),
+  mutate('finish with the stale primary value', 'PendingLinked', 'IF ready THEN 1 ELSE 0', '0'),
+  mutate('remove the settlement input', 'PendingLinked', 'Settle == ~ready', 'Settle == FALSE'),
+  mutate('suppress suspended previews', 'PendingLinked',
+    '~passive /\\ phase', '~passive /\\ ready /\\ phase'),
+  mutate('retry before passive service', 'PendingLinked', 'Render ==\n  /\\ ~passive', 'Render ==\n  /\\ TRUE'),
   mutate('hide the already visible primary in a suspended transition', 'PendingLinked',
     'ELSE IF wrapped THEN "content" ELSE "fallback"', 'ELSE "fallback"'),
   mutate('clear pending at the preview', 'PendingLinked', 'wrapped /\\ ~ready', 'FALSE'),
