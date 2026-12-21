@@ -107,11 +107,25 @@ Next ==
   \/ \E flag \in BOOLEAN : SetYield(flag)
 
 (* @ref LLP 0005#b5 @source DERIVED *)
-SyncBlocksStart == ~syncPending \/ ~ENABLED Start
+SyncBlocksStart ==
+  /\ (syncPending => ~ENABLED Start)
+  /\ (~syncPending => ENABLED (Next /\ syncPending'))
+  /\ (running = {} /\ syncPending => ENABLED (Next /\ FlushSync /\ ~syncPending'))
+  /\ (running = {} /\ ~syncPending /\ queued # {} => ENABLED (Next /\ Start))
+  /\ (running = {} => \A id \in TaskIds, p \in Priorities :
+       (\A t \in queued : t.id # id) =>
+         ENABLED (Next /\ Schedule(id, p) /\
+           queued' = queued \cup {[id |-> id, priority |-> p,
+                                   expiration |-> IF p = "immediate" THEN now ELSE now + 3]}))
 
 (* @ref LLP 0005#b5 @source DERIVED *)
 ExpiredDoesNotYield ==
-  running = {} \/ now < Expiration(running) \/ ~ENABLED Yield
+  /\ (now < 3 => ENABLED (Next /\ Tick /\ now' = now + 1))
+  /\ ENABLED (Next /\ hostYield' = ~hostYield)
+  /\ (running # {} =>
+       IF hostYield /\ now < Expiration(running)
+       THEN ENABLED (Next /\ Yield /\ queued' = queued \cup running /\ running' = {})
+       ELSE ~ENABLED Yield)
 
 (* @ref LLP 0005#b5 @source DERIVED *)
 EarliestRuns ==
@@ -119,7 +133,11 @@ EarliestRuns ==
 
 (* @ref LLP 0005#b5 @source DERIVED *)
 ContinuationKeepsExpiration ==
-  ~checkingContinue \/
-  \E task \in queued : task.id = rememberedId /\ task.expiration = rememberedExpiration
+  /\ (checkingContinue =>
+       \E task \in queued : task.id = rememberedId /\ task.expiration = rememberedExpiration)
+  /\ (running # {} =>
+       /\ ENABLED (Next /\ Finish /\ queued' = queued /\ running' = {})
+       /\ ENABLED (Next /\ Continue /\ queued' = queued \cup running /\ running' = {}
+                   /\ checkingContinue'))
 
 ====

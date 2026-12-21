@@ -87,7 +87,10 @@ expiration. A callback can return a continuation even after expiration.
 React then yields back to the host with the same task expiration, which
 the boundary represents with `Continue`. Root scheduling marks sync
 work and flushes it between scheduler callbacks, through a separate action
-from starting a task. Discharge the scheduler rules first, then use them as
+from starting a task. Check these choices through the composed next step.
+Each free task ID accepts both priorities between callbacks. The clock
+can advance up to the bound, the host can change its yield request, and
+a running callback can finish or requeue its original task. Discharge the scheduler rules first, then use them as
 assumptions for root scheduling.
 
 TLA tree/l0/scheduler/ScheduleBoundary.tla#SyncBlocksStart
