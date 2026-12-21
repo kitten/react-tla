@@ -1984,9 +1984,16 @@ digest `47dad144e3ba60c9a21ab0723bce312482859c348ac4fe4e6094a483b53c23ba`.
 Prior renderer SHA256SUMS digest
 `bc43466c93ea9448a2f96e9a006e4c017c130ba53fe257cfecda052df066e137`.
 
-The model checker runs main and alt and the mutant in
-`tree/l4/flight-wire/ordinary-identity.mutants.mjs`. It makes the split
+The model checker runs main and alt and the controls in
+`tree/l4/flight-wire/ordinary-identity.mutants.mjs`. One makes the split
 control unconditional in alt and violates `AliasPartition`.
+The binding check compares each handle with its independently reserved
+task number, including before root publication when timing allocated
+the chunk. It preserves homes after installation and checks the shared
+result against its first publishing owner. Shifting both handles by one
+used to preserve all 206 main and 507 alternate states. That edit now
+fails, as do replacing a timing home, inventing a result owner and
+shadowing an allocated number with an ancillary reservation.
 
 <!-- Ruling records -->
 

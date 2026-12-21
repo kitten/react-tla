@@ -93,11 +93,32 @@ ContentOracle ==
 AliasPartition ==
   \A s, t \in Visible : (refs[s] = refs[t]) <=> (Role(s) = Role(t))
 
+\* Task numbers can move across schedules, but a reservation is final
+\* within a schedule. A timing attachment must refer to that same task.
+Allocated == {task[p] : p \in Tasks} \ {0}
+StableHomes ==
+  /\ \A p \in Tasks: task[p] # 0 => task'[p] = task[p]
+  /\ \A role \in DOMAIN home : home[role] # Missing => home'[role] = home[role]
+  /\ \A s \in Visible : refs'[s] = refs[s]
+  /\ published \subseteq published'
+  /\ attached \subseteq attached'
+
 \* @ref LLP 0112#b6 @invariant INV-ORDINARY-OPAQUE-BINDING
 RoleBinding ==
-  \A s \in Visible :
-    /\ refs[s] # Missing
-    /\ refs[s] = home[Role(s)]
+  /\ Allocated \cap private = {}
+  /\ Allocated \cup private = 1..(nextID - 1)
+  /\ Cardinality(Allocated) = Cardinality({p \in Tasks : task[p] # 0})
+  /\ \A p \in Tasks :
+       IF p \in attached \/ Root \in published
+       THEN task[p] # 0 /\ home[p] = <<"handle", task[p]>>
+       ELSE home[p] = Missing
+  /\ home["local"] = (IF Root \in published THEN <<"inline", 0>> ELSE Missing)
+  /\ IF Tasks \cap published = {} THEN home["shared"] = Missing
+     ELSE home["shared"] \in {<<"inline", task[p]>> : p \in Tasks \cap published}
+  /\ ~ENABLED (Next /\ ~StableHomes)
+  /\ \A s \in Visible :
+       /\ refs[s] # Missing
+       /\ refs[s] = home[Role(s)]
 
 \* @ref LLP 0112#b6 @invariant INV-ORDINARY-OPAQUE-READY
 OrdinaryEnabled == published = Owners \/ ENABLED Work
