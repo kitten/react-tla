@@ -311,7 +311,8 @@ function traceStateCount(output, banner, temporal) {
     if (!line.startsWith('State ')) continue;
     const state = /^State ([1-9]\d*): (.+)$/.exec(line);
     if (!state || Number(state[1]) !== count + 1 || stuttering) return 0;
-    if (temporal && state[2] === 'Stuttering') {
+    if (state[2] === 'Stuttering') {
+      if (!temporal || count === 0 || stateBinding.test(lines[index + 1] ?? '')) return 0;
       stuttering = true;
       continue;
     }
@@ -342,11 +343,12 @@ export function parseViolation(run) {
   const errors = run.output.match(/^[ \t]*Error:.*$/gm) ?? [];
   if (errors.length === 1 && run.status === 12) {
     const initial = errors[0].match(/^Error: Invariant (\w+(?:!\w+)*) is violated by the initial state:$/);
-    if (initial && stateBinding.test(run.output.slice(run.output.indexOf(errors[0]) + errors[0].length).split(/\r?\n/)[1] ?? ''))
-      return { kind: 'Invariant', property: initial[1], section: 'INVARIANT', status: 12, states: 1 };
+    if (!initial || /^(?:State |Back to state |[\d,]+ states generated, |The depth of )/m.test(run.output)) return null;
+    const firstLine = run.output.slice(run.output.indexOf(errors[0]) + errors[0].length).split(/\r?\n/)[1];
+    return stateBinding.test(firstLine ?? '')
+      ? { kind: 'Invariant', property: initial[1], section: 'INVARIANT', status: 12, states: 1 }
+      : null;
   }
-  const { generated, distinct } = stateCounts(run.output);
-  if (!Number.isSafeInteger(generated) || !Number.isSafeInteger(distinct) || distinct < 1 || generated < distinct) return null;
   const match = errors[0]?.match(/^Error: (Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated\.$/);
   if (!match) return null;
   const [, kind, property] = match;
@@ -355,13 +357,32 @@ export function parseViolation(run) {
     ? 'Error: The following behavior constitutes a counter-example:'
     : 'Error: The behavior up to this point is:';
   if (run.status !== (invariant ? 12 : 13) || errors.length !== 2 || errors[1] !== banner) return null;
-  const states = traceStateCount(run.output, banner, kind === 'Temporal property');
   const temporal = kind === 'Temporal property';
+  const action = kind === 'Action property';
+  const counts = [...run.output.matchAll(/^([\d,]+) states generated, ([\d,]+) distinct states found, ([\d,]+) states left on queue\.$/gm)];
+  if (counts.length !== 1 || (run.output.match(/^[\d,]+ states generated, /gm) ?? []).length !== 1) return null;
+  const [summary] = counts;
+  if (summary.index < run.output.lastIndexOf('\nState ') || summary.index > ends[0].index) return null;
+  const [generated, distinct, queued] = summary.slice(1).map(number);
+  if (!summary.slice(1).every(text => /^(?:0|[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)$/.test(text)) ||
+      ![generated, distinct, queued].every(Number.isSafeInteger) || distinct < 1 ||
+      generated < distinct || queued > distinct || (temporal && queued !== 0)) return null;
+  const states = traceStateCount(run.output, banner, temporal);
   if (states < (temporal ? 1 : 2) || generated < states) return null;
-  if (temporal && !finalCountsDrained(run.output)) return null;
-  if ((run.output.match(/^[\d,]+ states generated, /gm) ?? []).length !== 1) return null;
-  const depth = /^The depth of the complete state graph search is (\d+)\.$/m.exec(run.output);
-  if (!temporal && depth && Number(depth[1]) !== states) return null;
+  // A failing action may return to an already visited state. That final edge
+  // adds a trace frame without increasing the distinct count or search depth.
+  const minimum = action ? states - 1 : states;
+  if (!temporal && distinct < minimum) return null;
+  const depths = [...run.output.matchAll(/^The depth of the complete state graph search is (.+)$/gm)];
+  // A native safety failure includes the graph depth. Keep accepting
+  // abbreviated diagnostics supplied by callers without a checker header.
+  if (depths.length > 1 || (!temporal && !depths.length && /^TLC2 Version .*everystate /m.test(run.output))) return null;
+  if (depths.length) {
+    const [depth] = depths;
+    if (depth.index < summary.index || depth.index > ends[0].index || !/^[1-9]\d*\.$/.test(depth[1])) return null;
+    const level = Number(depth[1].slice(0, -1));
+    if (level > distinct || (!temporal && (level < minimum || level > states))) return null;
+  }
   return { kind, property, section: invariant ? 'INVARIANT' : 'PROPERTY', status: run.status, states };
 }
 

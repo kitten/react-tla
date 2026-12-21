@@ -56,6 +56,40 @@ describe('verdicts', () => {
     expect(mutantVerdict({ status: 12, output }, 'Other', 'INVARIANT').expected).toMatch(/Other/);
   });
 
+  test('native safety diagnostics distinguish a closing action edge from a fresh invariant failure', () => {
+    withScratch('return-edge-', dir => {
+      const run = (next, section, property) => {
+        writeFileSync(join(dir, 'Probe.tla'), [
+          '---- MODULE Probe ----', 'EXTENDS Naturals', 'VARIABLE x',
+          'Init == x = 0', 'Next == ' + next, 'Spec == Init /\\ [][Next]_x',
+          'Guard == ' + property, '====', '',
+        ].join('\n'));
+        writeFileSync(join(dir, 'Probe.cfg'), 'SPECIFICATION Spec\n' + section + ' Guard\n');
+        return checkModule('Probe.tla', 'Probe.cfg', dir);
+      };
+      const closing = run("x' = 1 - x", 'PROPERTY', '[][x = 0]_x');
+      expect(closing.output).toContain('State 3:');
+      expect(stateCounts(closing.output)).toEqual({ generated: 3, distinct: 2 });
+      expect(mutantVerdict(closing, 'Guard', 'PROPERTY').pass).toBe(true);
+      const initial = run("x' = 1", 'INVARIANT', 'x = 1');
+      const early = run("x' \\in 1..5", 'INVARIANT', 'x < 4');
+      const grade = output => mutantVerdict({ status: 12, output }, 'Guard', 'INVARIANT').pass;
+      expect(grade(initial.output)).toBe(true);
+      expect(early.output).toContain('3 states left on queue.');
+      expect(grade(early.output)).toBe(true);
+      const counts = /\d+ states generated, .+$/m;
+      for (const bad of [
+        initial.output.replace('Finished in', 'State 2: <Next>\nx = 1\nFinished in'),
+        early.output.replace('3 states left', '-1 states left'),
+        early.output.replace('5 distinct', '1 distinct').replace('3 states left', '0 states left'),
+        early.output.replace(/^State 2:.+$/m, 'State 2: Stuttering'),
+        early.output.replace(counts, '').replace('Error: Invariant', early.output.match(counts)[0] + '\nError: Invariant'),
+        early.output.replace('search is 2.', 'search is nonsense.'),
+        early.output.replace(/^The depth.*$/m, ''),
+      ]) expect(grade(bad)).toBe(false);
+    });
+  });
+
   test('an execution error or a different first violation cannot earn mutant credit', () => {
     const output = 'Error: Invariant Safe is violated.';
     for (const run of [

@@ -305,6 +305,15 @@ a second checker. The bridge reports the actual exit, property, trace
 and search counts. Check errors remain errors. Local shell recipes
 requiring native output are outside this package path.
 
+An initial invariant failure shows the offending bindings directly.
+A later safety failure reports numbered states, then the generated,
+distinct and queued counts. Its search may stop with work queued.
+A failed action can close an edge to a visited state. For example,
+the trace 0 → 1 → 0 has three frames at depth two with two distinct
+states. A first failing invariant instead ends at a fresh state.
+Stuttering markers belong to temporal counterexamples, whose final
+queue must be empty.
+
 Forced WebAssembly checks of both SelectorStore and ProjectionKernel
 profiles matched the native pass counts (110, 24, 704 and 15,488
 distinct states) and detected all twelve controls, including starvation.
