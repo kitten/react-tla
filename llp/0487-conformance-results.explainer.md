@@ -482,7 +482,16 @@ native diagnostic reports graph depth, which must be one.
 
 Neither a native nor a WebAssembly passing search contains a counterexample
 frame or loop marker. A standalone `Stuttering` after the summary also
-invalidates a pass. The native search depth fits the distinct state count. If it announces temporal branches, it must finish
+invalidates a pass. A search starts at depth one. With `i` distinct
+initial states and `d` distinct states in all, the depth cannot exceed
+`d - i + 1`. Each additional level needs another non-initial state.
+A search that ends at depth one has only its initial states. Progress
+levels must fit the graph seen so far and the final depth. Generated
+and distinct counts are cumulative, as is their difference. Duplicate
+and filtered generations cannot later become newly distinct states.
+The queue may shrink as work completes.
+
+If a native search announces temporal branches, it must finish
 the complete graph check with the corresponding total before declaring
 success. The final check must supply both the complete graph designation
 and the count. An earlier complete line cannot qualify a later partial
