@@ -97,10 +97,13 @@ PublicRefinement == Spec
 \* @ref LLP 0092#b4
 WorkAvailability ==
   LET room == events < MaxEvents IN
-  /\ (ENABLED Close) = (room /\ Offered(End))
-  /\ \A i \in Slots : (ENABLED Observe(i)) = (room /\ Offered(Read(i)))
-  /\ (ENABLED BinaryLast) =
+  /\ (ENABLED (Close /\ WorkNext)) = (room /\ Offered(End))
+  /\ \A i \in Slots : (ENABLED (Observe(i) /\ WorkNext)) = (room /\ Offered(Read(i)))
+  /\ (ENABLED (BinaryLast /\ WorkNext)) =
        (room /\ buffered # Empty /\ Offered(Deliver(buffered)))
+  /\ (ENABLED (Continue /\ WorkNext)) = (buffered # Empty /\ pieces < MaxPieces - 1)
   /\ \A r \in Rows :
-       (ENABLED StringRow(r)) = (room /\ buffered = Empty /\ Offered(Deliver(r)))
+       LET open == buffered = Empty /\ Offered(Deliver(r))
+       IN /\ (ENABLED (StringRow(r) /\ WorkNext)) = (room /\ open)
+          /\ (ENABLED (Prefix(r) /\ WorkNext)) = open
 ====

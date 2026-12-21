@@ -5,6 +5,28 @@ const loseClose = {
   property: 'ReadResults',
 };
 export default [
+  { name: 'Flight client driver omits end while the contract still offers it', file: contract,
+    find: 'e \\in Alphabet : Offer', replace: 'e \\in Alphabet \\ {End} : Offer',
+    property: 'OfferAvailability' },
+  { name: 'Flight client driver omits alternate end', file: contract, config: 'FlightClientContract.alt.cfg',
+    find: 'e \\in Alphabet : Offer', replace: 'e \\in Alphabet \\ {End} : Offer',
+    property: 'OfferAvailability' },
+  ...[
+    ['prefix', 'Prefix(r) \\/ StringRow(r)', 'StringRow(r)'],
+    ['continuation', 'Continue \\/ BinaryLast', 'BinaryLast'],
+    ['delimiter', 'Continue \\/ BinaryLast', 'Continue'],
+    ['intact row', 'Prefix(r) \\/ StringRow(r)', 'Prefix(r)'],
+    ['read', '\\E i \\in Slots : Observe(i)', 'FALSE'],
+    ['end', 'BinaryLast \\/ Close', 'BinaryLast'],
+  ].map(([kind, find, replace]) => ({
+    name: 'Flight client work driver omits ' + kind, file: work, property: 'WorkAvailability', find, replace,
+  })),
+  { name: 'Flight client caller forbids child-first delivery', file: 'FlightClientCaller.tla',
+    find: 'Feed(Root) \\/ Feed(Child)', replace: 'Feed(Root) \\/ (Root \\in supplied /\\ Feed(Child))',
+    property: 'CallerProgress' },
+  { name: 'Flight client caller forbids reads before end', file: 'FlightClientCaller.tla',
+    find: 'Demand(0) \\/ Demand(1)', replace: '(closed /\\ (Demand(0) \\/ Demand(1)))',
+    property: 'CallerProgress' },
   { ...loseClose, name: 'Flight client leaves missing reads pending at close' },
   { ...loseClose, name: 'Flight client leaves missing reads pending at alternate bounds',
     config: 'FlightClientContract.alt.cfg' },

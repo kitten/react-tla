@@ -21,6 +21,9 @@ subscribes once in the model and observes a decoded payload, a server
 error digest or rejection for a missing row after close. End preserves
 received rows, including models not yet initialized. Absent strong
 references accessed after end reject too. Missing is not a server error.
+The explorer must admit each legal row, read and end through its own
+`Next` while budget remains. The public offer itself stays independent
+of the event count.
 
 TLA tree/l4/flight-client/FlightClientContract.tla#ReadResults
 TLA tree/l4/flight-client/FlightClientContract.tla#OfferAvailability
@@ -57,11 +60,13 @@ prefixes and private chunk stages. With explorer budget remaining,
 reads and end are enabled exactly when the public relation accepts
 them, including during binary buffering. Intact string rows require
 an empty buffer. A binary delimiter can deliver the buffered row
-when its complete-row offer is enabled. The zero-budget example composes
-the relation with an independent inbox. It explores both arrival
-orders and reads before or after the inbox closes. Its progress check
-requires some next action until both rows have been read and the inbox
-has closed.
+when its complete-row offer is enabled. Each required step must also
+satisfy WorkNext. Prefix and continuation steps spend no event budget.
+They remain available for an admissible row and up to the piece limit,
+respectively. The zero-budget example composes the relation with an
+independent inbox. Its driver must admit each outstanding row, each
+visible unread slot and end after both arrivals. This checks both
+arrival orders and reads before or after the inbox closes.
 
 TLA tree/l4/flight-client/FlightClient.tla#PublicRefinement
 TLA tree/l4/flight-client/FlightClient.tla#WorkAvailability
@@ -330,17 +335,17 @@ The bounded checks and their controls are paired with
 | Guarantee | Checked property | Distinguishing controls |
 | --- | --- | --- |
 | Reads yield the decoded value, digest or missing result | `ReadResults` | Missing reads left pending at close, at both configured bounds |
-| Each admissible public offer is enabled, and received rows persist | `OfferAvailability`, `RetainedRows` | Require a root read before accepting rows, drop unread rows at contract end |
+| Each admissible public offer is enabled, and received rows persist | `OfferAvailability`, `RetainedRows` | Require a root read before accepting rows, omit end from the driver, drop unread rows at end |
 | Binary prefixes leave all complete rows intact and the delimiter resets framing | `FramingSafety` | Leave the completed row buffered, accept a string row for either slot while buffering |
 | Unread models stay raw and initialized models expose their public result | `Lifecycle`, `PublicRefinement` | Initialize without demand, expose the escape marker, drop retained models at work-model end |
-| Each public offer has a corresponding enabled work action subject to framing and explorer budget | `WorkAvailability` | Forbid a read while a row is buffered |
-| The independent two-row caller can progress with a zero explorer budget | `CallerProgress` | Consult the explorer budget in the public offer |
+| Each public offer has a corresponding enabled work action subject to framing and explorer budget | `WorkAvailability` | Forbid a read while a row is buffered or remove one action from WorkNext |
+| The independent two-row caller can progress with a zero explorer budget | `CallerProgress` | Consult the explorer budget, forbid child-first supply or delay reads until end |
 | Replay checks enabled events, observed results and stages, and end | `Replay` | `reject-missing-end`, `reject-premature-result`, `reject-premature-stage`, `reject-row-labeled-read`, `reject-row-labeled-continuation` |
 
 The slot- and row-quantified availability and retention checks cover
 the finite token alphabets without listing separate schedules for each
 payload or arrival order. They add guarantees that forward refinement
-and the caller's existence-of-a-next-action check alone leave open.
+and checking for some next action alone leave open.
 The new replay controls alter only replay records. Both pass if event
 validation is removed. The runtime continues to use the seven
 server-generated fixtures and checks the Node stream's readable end.

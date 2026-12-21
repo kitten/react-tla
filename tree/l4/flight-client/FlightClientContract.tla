@@ -65,11 +65,15 @@ ReadResults ==
 
 Offered(e) == ENABLED Offer(client, e, client')
 
+MatchesOffer(e, legal) ==
+  /\ Offered(e) = legal
+  /\ (legal /\ events < MaxEvents => ENABLED (Offer(client, e, client') /\ Next))
+
 \* @ref LLP 0092#b1
 OfferAvailability ==
-  /\ Offered(End) = ~client.closed
-  /\ \A i \in Slots : Offered(Read(i)) = (Visible(client,i) /\ i \notin client.reads)
-  /\ \A r \in Rows : Offered(Deliver(r)) = (~client.closed /\ client.rows[r.slot] = Empty)
+  /\ MatchesOffer(End, ~client.closed)
+  /\ \A i \in Slots : MatchesOffer(Read(i), Visible(client,i) /\ i \notin client.reads)
+  /\ \A r \in Rows : MatchesOffer(Deliver(r), ~client.closed /\ client.rows[r.slot] = Empty)
 
 \* @ref LLP 0092#b1
 RetainedRows ==
