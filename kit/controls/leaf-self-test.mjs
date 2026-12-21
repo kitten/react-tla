@@ -13,14 +13,12 @@ import { gradeSuspense } from '../../tree/l0/suspense/conformance.mjs';
 import { fixtures as suspenseFixtures } from '../../tree/l0/suspense/drive.mjs';
 import { gradeExternalStore } from '../../tree/l0/external-store/conformance.mjs';
 import { fixtures as storeFixtures } from '../../tree/l0/external-store/drive.mjs';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 if (!hasSource(new URL('../../mutants/react/leaves.mjs', import.meta.url))) {
   throw new Error('Mutation drivers require the source checkout and prepared React builds.');
 }
 const { makeLeafMutants } = await import('../../mutants/react/leaves.mjs');
-import { gradeCommitGenerator, gradeEffectGenerator, gradeSchedulerGenerator } from '../replay/leaves.mjs';
+import { gradeCommitGenerator, gradeEffectGenerator, gradeSchedulerGenerator, schedulerFor } from '../replay/leaves.mjs';
 import { run } from '../replay/run.mjs';
 import { fixtures as contextFixtures } from '../../tree/l0/context/drive.mjs';
 import { fixtures as effectFixtures } from '../../tree/l0/effects/drive.mjs';
@@ -33,7 +31,6 @@ import { checkRenderTrace, renderScript, renderViews } from '../../tree/l0/rende
 import { checkCommitScript } from '../../tree/l0/commit-phase/host-trace.mjs';
 import { fixtures as refFixtures } from '../../tree/l0/refs/drive.mjs';
 
-const require = createRequire(fileURLToPath(new URL('../../harness/package.json', import.meta.url)));
 const planted = makeLeafMutants();
 const lane = laneFixtures.find(({ id }) => id === 'independent-deferred-stays-pending');
 const schedule = scheduleFixtures.find(({ id }) => id === 'sync-leaves-no-task');
@@ -68,7 +65,8 @@ for (const { mode, bundle } of planted['root-schedule']) {
 }
 
 for (const { mode, bundle } of planted.scheduler) {
-  const scheduler = require(bundle);
+  const variant = { source: 'main', mode };
+  const scheduler = schedulerFor(variant, bundle);
   let rejected = false;
   let saw = '';
   try {
@@ -81,11 +79,7 @@ for (const { mode, bundle } of planted.scheduler) {
     saw = error.message;
   }
   if (!rejected) throw new Error(`Scheduler mutant was accepted in ${mode}`);
-  const pin = fileURLToPath(new URL(
-    `../../.react/source/build/node_modules/scheduler/cjs/scheduler-unstable_mock.${mode}.js`,
-    import.meta.url,
-  ));
-  const control = replay(task, require(pin));
+  const control = replay(task, schedulerFor(variant));
   if (control.join() !== task.expected.join()) throw new Error(`Scheduler control failed in ${mode}`);
   console.log(`PASS scheduler ${mode}: an expired task yielded, and the pin does not (${saw})`);
 }
@@ -202,13 +196,8 @@ for (const { mode, bundle } of planted['gesture-flush']) {
 for (const { mode, bundle } of planted.scheduler) {
   const variant = { source: 'main', mode, hostMode: 'mutation' };
   const witness = ['schedule', 'advance', 'yield-now'];
-  const pin = fileURLToPath(new URL(
-    `../../.react/source/build/node_modules/scheduler/cjs/scheduler-unstable_mock.${mode}.js`,
-    import.meta.url,
-  ));
-  assert.equal((await gradeSchedulerGenerator(variant, require(pin), [witness])).status, 'PASS');
-  delete require.cache[require.resolve(bundle)];
-  const broken = await gradeSchedulerGenerator(variant, require(bundle), [witness]);
+  assert.equal((await gradeSchedulerGenerator(variant, schedulerFor(variant), [witness])).status, 'PASS');
+  const broken = await gradeSchedulerGenerator(variant, schedulerFor(variant, bundle), [witness]);
   assert.equal(broken.status, 'FAIL');
   const [failure] = broken.counterexamples;
   assert.deepEqual(failure.sequence, witness);

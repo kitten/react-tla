@@ -28,6 +28,10 @@ Prose-only. Pinned builds expose scheduling markers, probes and DevTools
 root fields. Release checks observe host-visible behaviour. A missing
 probe or incompatible build cannot supply a matching observation.
 Development StrictMode replay does not establish production behaviour.
+Scheduler replay and its mutation controls load a fresh mock for the
+requested mode. The development bundle guards its exports with
+`NODE_ENV`, so the mock receives that mode locally even when the caller
+runs in production or has already loaded the same bundle.
 
 ### B3: the gate enforces the strict report
 

@@ -2,6 +2,26 @@ import { expect, test, vi } from 'vitest';
 import { checkQueueCases } from '../replay/explore.mjs';
 import * as workers from '../replay/run.mjs';
 import { matchesScheduledPair, runPair } from './pairs.mjs';
+import { gradePair } from './report.mjs';
+import { fixtures as schedulerFixtures } from '../../tree/l0/scheduler/drive.mjs';
+
+test.each(['production', 'development'])('scheduler grades both builds with NODE_ENV=%s in the caller', async ambient => {
+  const mode = ambient === 'production' ? 'development' : 'production';
+  const options = { mode, hostMode: 'mutation', sources: ['main', 'release'], leaves: ['scheduler'] };
+  vi.stubEnv('NODE_ENV', ambient);
+  try {
+    const groups = await runPair(options);
+    expect(groups).toEqual(await gradePair(options));
+    expect(groups).toHaveLength(2);
+    groups.forEach((rows, index) => {
+      expect(rows).toHaveLength(schedulerFixtures.length + 1);
+      for (const row of rows) expect(row).toMatchObject({ source: options.sources[index], mode, status: 'PASS' });
+    });
+    expect(process.env.NODE_ENV).toBe(ambient);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
 
 test('queue execution consumes every submitted word and position in order', () => {
   const inputs = [null, 0, 3].map(position => ({ position, sequence: position === null ? [] : ['transition-a'] }));

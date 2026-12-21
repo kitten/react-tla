@@ -27,7 +27,9 @@ import { gradeConcurrentUpdates } from '../../tree/l1/concurrent-updates/conform
 import { gradeCycle } from '../../tree/l1/render-commit/conformance.mjs';
 import { verifyDisabledWords } from './word-guards.mjs';
 import { gestureEntry, gestureSkipReason, hasGestureEntry, requiresGesture } from './capabilities.mjs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { compileFunction } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { sequences, shrinkSequence } from './explore.mjs';
 import { run } from './run.mjs';
@@ -87,25 +89,29 @@ function versionField({ expectedVersion }) {
 }
 
 function pinnedScheduler(mode) {
-  const file = fileURLToPath(new URL(
+  return fileURLToPath(new URL(
     `../../.react/source/build/node_modules/scheduler/cjs/scheduler-unstable_mock.${mode}.js`,
     import.meta.url,
   ));
-  return require(file);
 }
 
 function releaseScheduler(mode) {
   const id = `scheduler/cjs/scheduler-unstable_mock.${mode}.js`;
   try {
-    return require(require.resolve(id));
+    return require.resolve(id);
   } catch (error) {
     if (error?.code !== 'MODULE_NOT_FOUND') throw error;
-    return requireRoot(requireRoot.resolve(id));
+    return requireRoot.resolve(id);
   }
 }
 
-function schedulerFor(variant) {
-  return variant.source === 'main' ? pinnedScheduler(variant.mode) : releaseScheduler(variant.mode);
+// @ref LLP 0487#b2
+export function schedulerFor({ source, mode }, bundle) {
+  const filename = bundle ?? (source === 'main' ? pinnedScheduler(mode) : releaseScheduler(mode));
+  const scheduler = {};
+  const load = compileFunction(readFileSync(filename, 'utf8'), ['exports', 'process'], { filename });
+  load(scheduler, { env: { NODE_ENV: mode } });
+  return scheduler;
 }
 
 function check(id, variant, status, extra = {}) {
@@ -143,8 +149,9 @@ export async function gradeLeaves(variant, leaves = null, options) {
     checks.push(await gradeLaneGenerator(variant));
   }
   if (want('scheduler')) {
-    for (const fixture of schedulerFixtures) checks.push(gradeScheduler(variant, fixture));
-    checks.push(await gradeSchedulerGenerator(variant));
+    const scheduler = schedulerFor(variant);
+    for (const fixture of schedulerFixtures) checks.push(gradeScheduler(variant, fixture, scheduler));
+    checks.push(await gradeSchedulerGenerator(variant, scheduler));
   }
   if (want('root-schedule')) {
     for (const fixture of scheduleFixtures) {
@@ -318,10 +325,10 @@ async function gradeLaneGenerator(variant) {
   });
 }
 
-function gradeScheduler(variant, fixture) {
+function gradeScheduler(variant, fixture, scheduler) {
   const id = `scheduler/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
   try {
-    const log = replayScheduler(fixture, schedulerFor(variant));
+    const log = replayScheduler(fixture, scheduler);
     const accepted = log.join() === fixture.expected.join();
     return check(id, variant, accepted ? 'PASS' : 'FAIL', {
       sourceTag: fixtureSourceTag('scheduler', fixture),
