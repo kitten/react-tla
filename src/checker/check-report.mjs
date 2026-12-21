@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { completedModelCheck, reactTlaRevision as readRevision, recordedTraceOrigin } from '../../kit/host-replay.mjs';
 import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from '../../kit/replay-validation.mjs';
 import { normalizeDeclaredPremises } from '../contracts/declared-premises.mjs';
@@ -50,9 +51,58 @@ export function writeTrace(file, trace) {
   writeFileSync(file, trace.map(event => JSON.stringify(event)).join('\n') + '\n');
 }
 
-function conform(run, command, args, options) {
+// A successful process exit alone cannot show that conform read every row.
+function conformanceTrace(args, options, supplied) {
+  const trace = args.indexOf('-trace');
+  assert(trace >= 0 && trace === args.lastIndexOf('-trace'), 'Expected one conformance trace');
+  const cwd = options?.cwd ?? '.';
+  const file = resolve(cwd instanceof URL ? fileURLToPath(cwd) : cwd, args[trace + 1]);
+  const text = readFileSync(file, 'utf8').trim();
+  const rows = text.startsWith('[') ? JSON.parse(text) : text.split('\n').map(line => JSON.parse(line));
+  if (supplied !== undefined) assert.deepEqual(rows, JSON.parse(JSON.stringify(supplied)), 'Trace file differs from supplied observations');
+  const model = basename(args.at(-1), '.tla');
+  // Legacy Flight recorders reserve index 0 for the unlogged initial
+  // state. It contributes no observation before the first named action.
+  const offset = model.startsWith('Flight') && rows[1]?.action &&
+    JSON.stringify(rows[0]) === '{}' ? 1 : 0;
+  const count = rows.length - offset;
+  assert(count > 0, 'Expected a nonempty conformance trace');
+  for (const [index, row] of rows.entries()) {
+    if (index < offset) continue;
+    // A logged initial snapshot can leave all fields open when followed
+    // by an observed transition (Flight mixed object streams).
+    if (!index && rows.length > 1 && model.startsWith('Flight') && JSON.stringify(row) === '{"state":{}}') continue;
+    const state = row?.state;
+    assert((typeof row?.action === 'string' && row.action.length) ||
+      (state && typeof state === 'object' && !Array.isArray(state) && Object.keys(state).length),
+      model + ': empty observation at index ' + index);
+  }
+  return {count, model};
+}
+
+function conformanceVerdict({count, model}, status, log) {
+  const reports = log.split(/\r?\n/).map(line => line.trim()).filter(line => /^(?:Error:|Trace conforms:)/.test(line));
+  assert.equal(reports.length, 1, log);
+  if (status === 0) {
+    const noun = count === 1 ? 'observation' : 'observations';
+    assert.equal(reports[0], `Trace conforms: ${count} ${noun} matched; the recorded run is a behaviour of ${model}.`, log);
+  } else {
+    const refusal = reports[0].match(/^Error: Trace does not conform to (\w+): line [1-9]\d* \(observation ([1-9]\d*) of ([1-9]\d*)\) cannot be matched\.$/);
+    assert(refusal && refusal[1] === model && Number(refusal[2]) <= count && Number(refusal[3]) === count, log);
+  }
+}
+
+function conform(run, command, args, options, {logFile, trace} = {}) {
+  const input = conformanceTrace(args, options, trace);
   const [bin, ...prefix] = Array.isArray(command) ? command : [command];
-  return run(bin, [...prefix, 'conform', ...args], { encoding: 'utf8', ...options });
+  const result = run(bin, [...prefix, 'conform', ...args], { encoding: 'utf8', ...options });
+  const log = run === execFileSync ? String(result) : (result.stdout ?? '') + (result.stderr ?? '');
+  if (logFile) writeFileSync(logFile, log);
+  const status = run === execFileSync ? 0 : result.status;
+  if (!result.error && !result.signal && (status === 0 || status === 20)) {
+    conformanceVerdict(input, status, log);
+  }
+  return result;
 }
 
 export function execConformance(command, args, options) {
@@ -64,10 +114,9 @@ export function spawnConformance(command, args, options) {
 }
 
 export function checkConformance(command, args, options, expected, { logFile, trace } = {}) {
-  const run = spawnConformance(command, args, options);
+  const run = conform(spawnSync, command, args, options, {logFile, trace});
   assert.ifError(run.error);
   const log = run.stdout + run.stderr;
-  if (logFile) writeFileSync(logFile, log);
   assert.equal(run.status, expected, trace === undefined ? log : log + JSON.stringify(trace));
 }
 
@@ -76,7 +125,7 @@ export function checkDemandTrace(checker, file, trace, args, spec, timeout, desc
   try {
     execConformance(checker, [...args, '-trace', file, spec], { timeout });
   } catch (error) {
-    throw new Error(`Trace failed (${describe()}): ${error.stdout}`, { cause: error });
+    throw new Error(`Trace failed (${describe()}): ${error.stdout ?? error.message}`, { cause: error });
   }
 }
 

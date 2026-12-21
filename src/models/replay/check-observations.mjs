@@ -32,16 +32,7 @@ export function checkObservations(model, traces, { hidden = 0, configure, reject
     }
     function check(trace, expected) {
       assert(Array.isArray(trace) && trace.length, model + ': empty observation trace');
-      // Everystate ignores rows without either key. Inspect the actual JSON
-      // projection, where e.g. {state: {step: undefined}} becomes {state: {}}.
-      const rows = JSON.parse(JSON.stringify(trace));
-      for (const [index, row] of rows.entries()) {
-        const state = row?.state;
-        assert((typeof row?.action === 'string' && row.action.length) ||
-          (state && typeof state === 'object' && !Array.isArray(state) && Object.keys(state).length),
-        model + ': empty observation at index ' + index);
-      }
-      writeTrace(file, rows);
+      writeTrace(file, trace);
       checkConformance(binary, [...args, path + '.tla'], {timeout: 5000}, expected, {trace});
     }
     let checked = 0;

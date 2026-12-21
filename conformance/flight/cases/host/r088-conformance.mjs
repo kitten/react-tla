@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
+import {offlineEverystate, spawnConformance} from '../../../../src/checker/check-report.mjs';
 import {createHash} from 'node:crypto';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -116,8 +116,7 @@ const scratch = mkdtempSync(join(tmpdir(), 'flight-r088-'));
 function conform(label, trace, expected = 0) {
   const path = join(scratch, label + '.jsonl');
   writeFileSync(path, trace.map(o => JSON.stringify(o)).join('\n') + '\n');
-  const run = spawnSync('pnpm', ['--config.verify-deps-before-run=false', '--offline', 'exec',
-    'everystate', 'conform', '-config', cfg, '-hidden', '5', '-stutter', '-trace', path, model],
+  const run = spawnConformance(offlineEverystate, ['-config', cfg, '-hidden', '5', '-stutter', '-trace', path, model],
     {encoding: 'utf8', timeout: 120_000});
   assert.ifError(run.error);
   assert.equal(run.status, expected, label + '\n' + run.stdout + run.stderr);

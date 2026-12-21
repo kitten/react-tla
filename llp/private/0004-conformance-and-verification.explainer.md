@@ -27,6 +27,13 @@ positive or deliberately rejected trace must name an action or expose
 at least one state variable after JSON serialization. An ignored row
 does not demonstrate conformance, even if adjacent rows match.
 
+For `everystate conform`, verify that the checker identifies the requested
+model and reports the complete observation count. A negative control needs
+exit 20 and a mismatch within that trace. Some Flight recorders reserve
+an empty first entry before a named action. This unlogged initial state
+does not count as an observation. An explicit initial state with no fixed
+fields counts as an initial snapshot when followed by a Flight transition.
+
 ## Verification and completion
 
 [Workspace verification](0001-project-setup.guide.md#verify) exercises the kit against both build sources and both

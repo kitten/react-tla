@@ -1,3 +1,4 @@
+import { everystatePackage } from '../../src/checker/specs.mjs';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -618,19 +619,62 @@ test('Flight replay requires the named violation and saves the log before gradin
   });
 });
 
+test('conformance binds the verdict to every observation and the checked module', () => {
+  withScratch('conform-', dir => {
+    const trace = [{state: {x: 0}}, {action: 'Tick'}];
+    writeFileSync(join(dir, 'word'), JSON.stringify(trace));
+    const run = (status, output, supplied = trace) => checkConformance(
+      [process.execPath, '-e', 'console.log(' + JSON.stringify(output) + ');process.exitCode=' + status],
+      ['-trace', 'word', 'Clock.tla'], {cwd: dir}, status, {trace: supplied});
+    const ok = 'Trace conforms: 2 observations matched; the recorded run is a behaviour of Clock.';
+    const bad = 'Error: Trace does not conform to Clock: line 1 (observation 2 of 2) cannot be matched.';
+    run(0, ok);
+    run(20, bad);
+    for (const output of ['', bad, ok.replace('Clock', 'Other'), ok.replace('2 observations', '1 observation'),
+      ok + '\n' + ok, '  Error: aborted\n' + ok]) expect(() => run(0, output)).toThrow();
+    for (const output of ['', ok, bad.replace('Clock', 'Other'), bad.replace('2 of 2', '1 of 1'),
+      bad.replace('2 of 2', '3 of 2'), bad + '\n' + ok]) expect(() => run(20, output)).toThrow();
+    expect(() => run(0, ok, trace.slice(0, 1))).toThrow('Trace file differs');
+    expect(() => run(0, ok, [trace[0], {action: 'Skip'}])).toThrow('Trace file differs');
+  });
+});
+
+test('Flight conform counts named actions after the reserved initial marker', () => {
+  withScratch('flight-initial-', dir => {
+    const model = stageProfile(dir, 'FlightTick', [
+      '---- MODULE FlightTick ----', 'VARIABLE x', 'Init == x = 0', "Tick == x' = 1", 'Next == Tick', '====',
+    ].join('\n'), 'INIT Init NEXT Next');
+    const word = join(dir, 'word');
+    const command = join(everystatePackage, 'native', process.platform + '-' + process.arch,
+      process.platform === 'win32' ? 'everystate.exe' : 'everystate');
+    const run = (trace, expected) => {
+      writeFileSync(word, JSON.stringify(trace));
+      checkConformance(command, ['-trace', word, model], {}, expected, {trace});
+    };
+    run([{}, {action: 'Tick'}], 0);
+    run([{}, {action: 'Tick', state: {x: 2}}], 20);
+    run([{state: {}}, {state: {x: 1}}], 0);
+    expect(() => run([{state: {x: 0}}, {}], 0)).toThrow('empty observation');
+    expect(() => run([{}, {action: 'Tick'}, {}], 0)).toThrow('empty observation');
+  });
+});
+
 test('Flight conformance keeps exact status, stream order and the failed demand cause', () => {
   withScratch('replay-check-', dir => {
     const file = join(dir, 'trace');
     const child = [process.execPath, '-e',
       'process.stdout.write(process.argv.slice(1).join(" ")); process.stderr.write("!"); process.exitCode = 20'];
-    checkConformance(child, ['spec'], {}, 20, { logFile: file });
-    expect(read(dir, 'trace')).toBe('conform spec!');
-    expect(() => checkConformance(child, [], {}, 1, { trace: [3] })).toThrow('conform![3]');
-    const demand = () => checkDemandTrace(child, file, [{ x: '\n' }, {}], ['-arg'], 'spec', 5000, () => 'cut');
+    const args = ['-trace', file, 'spec'];
+    const trace = [{state: {x: '\n'}}, {action: 'Next'}];
+    writeFileSync(file, JSON.stringify(trace));
+    const logFile = join(dir, 'child.log');
+    expect(() => checkConformance(child, args, {}, 20, {logFile})).toThrow();
+    expect(read(dir, 'child.log')).toBe('conform -trace ' + file + ' spec!');
+    const demand = () => checkDemandTrace(child, file, trace, ['-arg'], 'spec', 5000, () => 'cut');
     expect(demand).toThrow(expect.objectContaining({
       message: 'Trace failed (cut): conform -arg -trace ' + file + ' spec', cause: expect.objectContaining({ status: 20 }),
     }));
-    expect(read(dir, 'trace')).toBe('{"x":"\\n"}\n{}\n');
+    expect(read(dir, 'trace')).toBe('{"state":{"x":"\\n"}}\n{"action":"Next"}\n');
     const failure = { stdout: 'partial', error: new Error('stopped') };
     expect(() => checkedTraceOutput(file, failure, 0, String)).toThrow('stopped');
     expect(read(dir, 'trace')).toBe('partial');
