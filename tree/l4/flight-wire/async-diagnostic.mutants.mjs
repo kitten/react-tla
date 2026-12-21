@@ -1,4 +1,16 @@
 export default [
+  { name: 'async-diagnostic-stutter-timer', file: 'FlightAsyncDiagnostic.tla', property: 'Effects',
+    find: "timer' = TRUE", replace: "timer' = FALSE" },
+  { name: 'async-diagnostic-stutter-log', file: 'FlightAsyncDiagnostic.tla', property: 'Effects',
+    find: "logged' = TRUE", replace: "logged' = FALSE" },
+  { name: 'async-diagnostic-stutter-publish', file: 'FlightAsyncDiagnostic.tla', property: 'OrdinaryObservation',
+    find: 'observed\' = "baseline scalar"', replace: 'observed\' = "none"' },
+  { name: 'async-diagnostic-stutter-ordinary', file: 'FlightAsyncDiagnostic.tla', property: 'CanDrain',
+    find: "ordinary' = TRUE", replace: "ordinary' = FALSE" },
+  { name: 'async-diagnostic-stutter-descriptor', file: 'FlightAsyncDiagnostic.tla', property: 'CanDrain',
+    find: "j' = TRUE", replace: "j' = FALSE" },
+  { name: 'async-diagnostic-stutter-result', file: 'FlightAsyncDiagnostic.tla', property: 'CanDrain',
+    find: "payload' = 2\n  /\\ UNCHANGED", replace: "payload' = payload\n  /\\ UNCHANGED" },
   ...['', '.alt'].flatMap(suffix => [
     ['defer-publish', 'OrdinaryObservation', 'Publish \\/ Log', '(timer /\\ Publish) \\/ Log'],
     ['defer-timer', 'Effects', 'Log \\/ Timer', 'Log \\/ (observed # "none" /\\ Timer)'],

@@ -90,7 +90,7 @@ Reservation ==
 
 \* @ref LLP 0118#b2 @invariant INV-ASYNCSUFFIX
 SameEndpointSuffix ==
-  Empty /\ payload = 1 => ENABLED (Result /\ Next)
+  Empty /\ payload = 1 => ENABLED (Result /\ Next /\ payload' = 2)
 
 \* @ref LLP 0118#b3 @invariant INV-ASYNCDESCRIPTOR
 DescriptorReady ==
@@ -100,23 +100,25 @@ DescriptorReady ==
 \* @ref LLP 0118#b4 @invariant INV-ASYNCVALUE
 OrdinaryObservation ==
   /\ observed # "none" => Ready /\ observed = "baseline scalar"
-  /\ Ready /\ observed = "none" => ENABLED (Publish /\ Next)
+  /\ Ready /\ observed = "none" => ENABLED (Publish /\ Next /\ observed' # "none")
 
 \* @ref LLP 0118#b5 @invariant INV-ASYNCEFFECTS
 Effects ==
   /\ logged => j /\ replay /\ (~HasResult \/ payload = 2)
-  /\ j /\ replay /\ ~logged /\ (~HasResult \/ payload = 2) => ENABLED (Log /\ Next)
-  /\ ordinary /\ ~timer => ENABLED (Timer /\ Next)
+  /\ j /\ replay /\ ~logged /\ (~HasResult \/ payload = 2) => ENABLED (Log /\ Next /\ logged')
+  /\ ordinary /\ ~timer => ENABLED (Timer /\ Next /\ timer')
 
 \* @ref LLP 0118#b5 @invariant INV-ASYNCDRAIN
 CanDrain ==
-  /\ (~Done => ENABLED (Work /\ Next))
-  /\ (seq /\ reserved = 0 => ENABLED (Reserve /\ Next))
-  /\ (reserved > 0 /\ prefix < Prefix => ENABLED (Prelude /\ Next))
-  /\ (reserved > 0 /\ prefix = Prefix /\ ~j => ENABLED (Descriptor /\ Next))
-  /\ (j /\ ~d => ENABLED (Attach /\ Next))
-  /\ (HasResult /\ reserved > 0 /\ payload = 0 => ENABLED (Result /\ Next))
-  /\ (~ordinary /\ (~seq \/ d) => ENABLED (Ordinary /\ Next))
+  /\ ~ENABLED (Next /\ prefix' # prefix /\ prefix' # 1 + prefix)
+  /\ ~ENABLED (Next /\ payload' # payload /\ payload' # (IF Empty /\ payload = 0 THEN 1 ELSE 2))
+  /\ (~Done => ENABLED (Work /\ Next /\ vars' # vars))
+  /\ (seq /\ reserved = 0 => ENABLED (Reserve /\ Next /\ reserved' = Cost))
+  /\ (reserved > 0 /\ prefix < Prefix => ENABLED (Prelude /\ Next /\ prefix' = 1 + prefix))
+  /\ (reserved > 0 /\ prefix = Prefix /\ ~j => ENABLED (Descriptor /\ Next /\ j'))
+  /\ (j /\ ~d => ENABLED (Attach /\ Next /\ d'))
+  /\ (HasResult /\ reserved > 0 /\ payload = 0 => ENABLED (Result /\ Next /\ payload' = (IF Empty THEN 1 ELSE 2)))
+  /\ (~ordinary /\ (~seq \/ d) => ENABLED (Ordinary /\ Next /\ ordinary'))
 
 \* @ref LLP 0118#b4
 NoPendingResultWitness == ~(HasResult /\ observed # "none" /\ payload < 2 /\ ~timer)
