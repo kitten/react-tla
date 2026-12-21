@@ -68,7 +68,10 @@ invalidates the isolation check.
 Only the recognized generated prefix can vary by bound. This comparison
 does not decide semantic equivalence.
 
-Only original in-process results carry checked file metadata. Adding a
+Only original in-process results carry checked file metadata. For word
+replay, each such run must match its own staged entry module, configuration
+and imported helper files. This includes the safety search and every
+fault control alongside acceptance and rejection. Adding a
 configuration or timing does not change the checked result. Replacing
 the diagnostic or editing a recorded word's length, terminal summary,
 versions or checker results in place invalidates its grading and attribution. This applies to host helpers

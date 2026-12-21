@@ -786,16 +786,20 @@ export function replayWordTrace({
 
   return withScratch(prefix, scratch => {
     const permissive = Symbol('permissiveReplayEnvironment');
+    const mismatchedStages = [];
     const runStage = (subdir, source, cfgText, extraModules = {}) => {
       const home = join(scratch, subdir);
-      stageProfile(home, model, source, cfgText, { ...modules, ...extraModules });
+      const helpers = { ...modules, ...extraModules };
+      stageProfile(home, model, source, cfgText, helpers);
       const tlaFile = join(home, `${model}.tla`);
       const cfgFile = join(home, `${model}.cfg`);
       const resolvedLibraries = typeof libraries === 'function' ? libraries(tlaFile) : libraries;
       if (subdir === 'pristine' && usesPermissiveQueue(tlaFile, home, resolvedLibraries)) {
         return permissive;
       }
-      return checkModule(tlaFile, cfgFile, home, workers, resolvedLibraries);
+      const run = checkModule(tlaFile, cfgFile, home, workers, resolvedLibraries);
+      if (!checkedReplayStage(run, model, source, cfgText, helpers)) mismatchedStages.push(subdir);
+      return run;
     };
 
     const pristineSource = renderModule(goodWord);
@@ -827,8 +831,7 @@ export function replayWordTrace({
     const accepted = runStage('accept', pristineSource, acceptConfig);
     const rejected = runStage('tampered', tamperedSource, acceptConfig);
     const rejectedTampered = rejectedTamperedWord(rejected, modelVerdict) &&
-      checkedReplayStage(accepted, model, pristineSource, acceptConfig) &&
-      checkedReplayStage(rejected, model, tamperedSource, acceptConfig) &&
+      !mismatchedStages.includes('accept') && !mismatchedStages.includes('tampered') &&
       sameWordProfile(accepted, rejected);
 
     const verdict = consumerVerdict({
@@ -857,6 +860,9 @@ export function replayWordTrace({
       runs,
     };
 
+    if (mismatchedStages.length) {
+      return fail(`Checker did not use the staged replay profile for ${mismatchedStages.join(', ')}`, base);
+    }
     if (!verdict.pass) return fail(verdict.expected, base);
     // The safety search may explore suffixes after a premature acceptance.
     // Internal work may hold the cursor without consuming an observation.

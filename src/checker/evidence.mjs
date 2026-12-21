@@ -145,10 +145,12 @@ export function auditedCaller(run, sources, dependencies) {
 
 // A library or word replay knows exactly which wrapper and config it
 // staged. An original checker invocation must have run those bytes.
-export function checkedReplayStage(run, model, source, config) {
+export function checkedReplayStage(run, model, source, config, modules = {}) {
   const files = runs.get(run);
   return !invalidEvidence(run) && (!files || (files.model === model &&
-    files.sources[model + '.tla'] === hash(source) && files.config === hash(config)));
+    files.sources[model + '.tla'] === hash(source) && files.config === hash(config) &&
+    Object.entries(modules).every(([name, content]) =>
+      !Object.hasOwn(files.sources, basename(name)) || files.sources[basename(name)] === hash(content))));
 }
 
 // Render the tampered word into the entry module. The acceptance

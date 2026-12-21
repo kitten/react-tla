@@ -798,6 +798,34 @@ describe('replayWordTrace consumer helper', () => {
     expect(called).toBe(0);
   });
 
+  test('a checker cannot drop a failing safety invariant from the staged word profile', () => {
+    const options = {
+      safetyConfig: safetyConfig + 'INVARIANT NeverAccepted\n',
+      faults: { RevealRequiresReady: {
+        source: (_word, tampered) => renderReveal(tampered, 'TRUE'), config: safetyConfig,
+      } },
+    };
+    expect(runWord(options).runs.pristine.status).not.toBe(0);
+    const replay = runWord({...options, checkModule(...args) {
+      if (args[2].endsWith('pristine')) writeFileSync(args[1], safetyConfig);
+      return checkModule(...args);
+    }});
+    expect(replay.runs.pristine.status).toBe(0);
+    expect(replay).toMatchObject({accepted: false, reason: expect.stringContaining('profile for pristine')});
+  });
+
+  test.each(['entry', 'dependency'])('a fault run must check its staged %s', change => {
+    const replay = runWord({modules: { './SuspenseContract.tla': suspenseContract }, checkModule(...args) {
+      if (args[2].endsWith('fault-0')) {
+        const path = change === 'entry' ? args[0] : join(args[2], 'SuspenseContract.tla');
+        writeFileSync(path, readFileSync(path, 'utf8') + '\n');
+      }
+      return checkModule(...args);
+    }});
+    expect(replay.runs.faults.RevealRequiresReady.status).not.toBe(0);
+    expect(replay).toMatchObject({accepted: false, reason: expect.stringContaining('profile for fault-0')});
+  });
+
   test('the rejected word uses the same acceptance check and imported sources', () => {
     for (const change of ['config', 'dependency']) {
       const replay = runWord({checkModule(...args) {
