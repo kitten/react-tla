@@ -69,7 +69,16 @@ TLA tree/l2/composition-edges/VisibilityCommit.tla#ReplaySeparated
 
 The enabledness invariant covers the workflow through paint, including rearming after passive cleanup when another ticket remains. Weak fairness of nonstuttering `Next` suffices for this finite caller if completion is required. The rank first counts remaining Begin actions. At fixed commit count, mutation, layout, optional passive and replay, paint, optional rearm and place move forward in that order. The checked enabledness and decreasing rank give a terminal fair extension and rule out an endlessly stalled suffix under that premise. No fairness selects a future mode word or forces a reveal. For AE, AF, AI and AW, this services an admitted edge, attachment, phase and log respectively. For AK it services an admitted replay and carries no next-operation or external-store liveness claim.
 
+At a ready turn the check requires the actual rearm, placement or
+each possible next mode word as appropriate. Other pending turns must
+change stage. `VisibilityProgress` checks every changing edge against
+a bounded increasing rank of eight positions per commit. It binds the
+draft to the prior visible value and selected modes, preserves that
+draft until the next Begin and installs its mode word at mutation.
+
 TLA tree/l2/composition-edges/VisibilityCommit.tla#VisibilityTurnEnabled
+
+TLA tree/l2/composition-edges/VisibilityCommit.tla#VisibilityProgress
 
 ### B7: The issuing layout callback samples the already attached ref
 
@@ -154,6 +163,8 @@ react-tla check --only VisibilityCommit --only VisibilityCommit.alt \
 | HookFollowupCommit | 66 | 58 |
 | HookFollowupCommit.alt | 212 | 188 |
 
-Useful visibility witnesses include visible, hidden, visible, which disconnects and reattaches the host with scalar values 1, 2 and 3. The alternate can keep the outer mode visible while hiding the inner one, then reveal again with both modes visible. Development Strict Mode exercises an initial visible mount with an additional replay word and a later replay after reconnection. The [visibility controls](../tree/l2/composition-edges/visibility-commit.mutants.mjs) omit setup, preserve a hidden ref, always publish a clear ref target, drop hide debt, omit the layout log, reset state on hide, skip the final paint, insert a replay publication, restrict the replay scheduler to first mounts, ignore inner visibility, or block a later reveal's layout. The last three run on the alternate.
+Useful visibility witnesses include visible, hidden, visible, which disconnects and reattaches the host with scalar values 1, 2 and 3. The alternate can keep the outer mode visible while hiding the inner one, then reveal again with both modes visible. Development Strict Mode exercises an initial visible mount with an additional replay word and a later replay after reconnection. The [visibility controls](../tree/l2/composition-edges/visibility-commit.mutants.mjs) omit setup, preserve a hidden ref, always publish a clear ref target, drop hide debt, omit the layout log, reset state on hide, skip the final paint, insert a replay publication, restrict the replay scheduler to first mounts, ignore inner visibility, or block a later reveal's layout. The last three run on the alternate. Further controls replace paint by
+stuttering, drop the outer-visible choice or rearm, or add a backwards
+edge alongside a valid paint.
 
-The layout singleton increment changes mount value 1 to 2 in a separate frame. Passive identity and alternate restoration complete without a second frame. On a plain mount, alternate increment then double reaches 4 and double then increment reaches 3. The [hook controls](../tree/l2/composition-edges/hook-followup-commit.mutants.mjs) omit ref attachment, mislabel a passive dispatch, stamp an old root frame, drop an alternate batch's prefix, reverse its order, publish an equal result, complete an already painted mount while its increment is still owed, erase the run record for an equal result, or strand an issued batch. All twenty controls across the two models violate their designated invariants on reachable prefixes.
+The layout singleton increment changes mount value 1 to 2 in a separate frame. Passive identity and alternate restoration complete without a second frame. On a plain mount, alternate increment then double reaches 4 and double then increment reaches 3. The [hook controls](../tree/l2/composition-edges/hook-followup-commit.mutants.mjs) omit ref attachment, mislabel a passive dispatch, stamp an old root frame, drop an alternate batch's prefix, reverse its order, publish an equal result, complete an already painted mount while its increment is still owed, erase the run record for an equal result, or strand an issued batch. All twenty-four controls across the two models violate their designated properties on reachable prefixes.

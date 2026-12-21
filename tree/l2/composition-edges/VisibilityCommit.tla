@@ -203,5 +203,34 @@ ReplaySeparated ==
 
 \* @ref LLP 0469#b6
 VisibilityTurnEnabled ==
-  (turn = "ready" /\ commits = Limit) \/ ENABLED Next
+  /\ commits <= Limit
+  /\ IF turn = "ready"
+     THEN CASE commits = Limit -> ~ENABLED <<Next>>_vars
+            [] eStage = "gone" -> ENABLED (Rearm /\ Next /\ ~placed' /\ eStage' = "open")
+            [] ~placed -> ENABLED (Place /\ Next /\ placed')
+            [] OTHER -> \A path \in [1..Depth -> {"visible", "hidden"}] :
+                          ENABLED (Begin(path) /\ Next /\ draft'.path = path /\ commits' = commits + 1)
+     ELSE ENABLED (Next /\ turn' # turn)
+
+VisibilityRank ==
+  8 * commits + CASE turn = "mutate" -> 0
+                  [] turn = "layout" -> 1
+                  [] turn = "passive" -> 2
+                  [] turn = "replay" -> 3
+                  [] turn = "paint" -> 4
+                  [] eStage = "gone" -> 5
+                  [] ~placed -> 6
+                  [] OTHER -> 7
+
+\* @ref LLP 0469#b6
+VisibilityProgress ==
+  [][ /\ UNCHANGED <<dev, strict>>
+      /\ VisibilityRank' > VisibilityRank
+      /\ IF commits' # commits
+         THEN /\ turn = "ready" /\ turn' = "mutate" /\ commits' = commits + 1
+              /\ draft'.path \in Modes /\ draft'.before = shown /\ draft'.prior = value
+              /\ draft'.show = A!Visible(draft'.path) /\ draft'.next = value + 1
+         ELSE UNCHANGED draft
+      /\ IF turn = "mutate" THEN modes' = draft.path ELSE UNCHANGED modes
+    ]_vars
 ====
