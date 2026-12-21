@@ -107,6 +107,7 @@ The scripts are a finished chain, a yield that
 resumes the same walk, a yield that restarts on another class, an unwind
 before complete, and a sync chain that finishes while the yield flag is
 set. The gate also replays the host fixtures and checks those views with `HostRender`.
+The acceptance trace advances from zero through every projected step.
 The host checker consumes observed component entries, scheduler work and
 host publication. The supplied priority and scheduler budget constrain the
 projection. Fixture command names do not select walk actions. Each logged

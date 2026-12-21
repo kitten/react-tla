@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import { readFileSync } from 'node:fs';
 import { hostTraceAccepted, hostTraceConfig } from '../../../kit/host-replay.mjs';
 import { check } from '../../../src/models/engine/model-check.mjs';
@@ -126,6 +127,7 @@ async function checkRenderViews(views) {
     loadModule: (name) => ({ RenderPhase: renderModel, RenderObservation: observation })[name],
   });
   const accepted = hostTraceAccepted(result, 'Render trace');
+  if (accepted) checkTraceCursor(result, { rows: script.steps.length, start: 0 });
   if (accepted && script.outside) return { accepted: false, outside: true, outsideBound: script.outsideBound };
   if (accepted && script.unwindSuffix) return { accepted: false, unwindSuffix: true };
   return { accepted };

@@ -263,7 +263,8 @@ leaves it pending, and it blocks the gesture like other ordinary work.
 
 `RootScheduleContract` checks the six properties below at its step
 bound. `HostSchedule` replays every Scheduler window through the
-contract window actions. The queue order, the root list and task age
+contract window actions. The replay checks the cursor from zero through
+the entire script. Internal window turns may keep the same cursor. The queue order, the root list and task age
 are host rules. They are OBSERVED through that replay and have no TLC
 property. The two-slot algorithm takes no window turns, and the
 refinement maps `slicing`, `passive`, `wip`, `later` and `unbegun` to

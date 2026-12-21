@@ -225,8 +225,8 @@ both contract bounds, and negative host traces. It checks that replacing
 the wrapper guard with `commits < 2` passes the primary config but violates
 `CommitBoundRespected` in the alternate config.
 
-The host trace is
-checked by `HostCommit`:
+The acceptance cursor advances from zero through each supplied phase.
+The host trace is checked by `HostCommit`:
 `prepareForCommit`, `getSnapshotBeforeUpdate`, the host mutation,
 `resetAfterCommit`, the layout effect, then the passive effect. The
 model rejects a second prepare while the passive flush is still owed

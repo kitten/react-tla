@@ -8,6 +8,8 @@ import { completedModelCheck, reachedTraceAcceptance, withScratch } from '../hos
 import * as checker from '../../src/checker/checker.mjs';
 import * as model from '../../src/models/engine/model-check.mjs';
 import { checkScheduleScript } from '../../tree/l0/root-schedule/host-trace.mjs';
+import { checkTrace as checkLaneTrace } from '../../tree/l0/lanes/checks.mjs';
+import { checkRenderTrace } from '../../tree/l0/render-phase/host-trace.mjs';
 import { checkCommitTrace } from '../../tree/l0/commit-phase/host-trace.mjs';
 import * as context from '../../tree/l0/context/checks.mjs';
 import * as effects from '../../tree/l0/effects/checks.mjs';
@@ -218,4 +220,21 @@ test('acceptance follows the requested cursor, origin and every input, allowing 
   }
   const initial = effects.checkFixture([]);
   expect(reachedTraceAcceptance({ status: 12, output: initial.output }, word)).toBe(false);
+});
+
+test('an early NeverAccepted violation cannot certify unconsumed host input', async () => {
+  const original = model.check;
+  const check = vi.spyOn(model, 'check').mockImplementation(options => original({
+    ...options, source: options.source.replace(/^NeverAccepted == .*$/m, 'NeverAccepted == cursor < 0'),
+  }));
+  try {
+    for (const run of [
+      () => checkLaneTrace([{ op: 'request-sync' }]),
+      () => checkScheduleScript({ steps: [{ op: 'update' }] }, 'main'),
+      () => checkCommitTrace(['prepare', 'snapshot', 'mutation'], { endAt: 'mutation' }),
+      () => checkRenderTrace([{ input: 'slice', log: '3', pending: 1, published: 0, fallback: 0 }]),
+    ]) await expect(run()).rejects.toThrow('Incomplete acceptance trace');
+  } finally {
+    check.mockRestore();
+  }
 });

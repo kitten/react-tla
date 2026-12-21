@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import { isEntry } from '../../../kit/entry.mjs';
 import { readFileSync } from 'node:fs';
 import { hostTraceAccepted } from '../../../kit/host-replay.mjs';
@@ -252,7 +253,9 @@ export async function checkTrace(steps) {
     workers: 1,
     loadModule: (name) => ({ Lanes: lanesModel, LaneObservation: observation })[name],
   });
-  return { accepted: hostTraceAccepted(result, 'Lane trace') };
+  const accepted = hostTraceAccepted(result, 'Lane trace');
+  if (accepted) checkTraceCursor(result, { rows: steps.length, start: 0 });
+  return { accepted };
 }
 
 export async function checkFixtures(list = fixtures) {

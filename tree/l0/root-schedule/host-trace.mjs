@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import { readFileSync } from 'node:fs';
 import { hostTraceAccepted, hostTraceConfig } from '../../../kit/host-replay.mjs';
 import { check } from '../../../src/models/engine/model-check.mjs';
@@ -283,5 +284,7 @@ export async function checkScheduleScript(script, source, model = hostSchedule, 
     workers: 1,
     loadModule: (name) => ({ RootScheduleContract: contract, ScheduleObservation: observation })[name],
   });
-  return { accepted: hostTraceAccepted(result, 'Schedule trace') };
+  const accepted = hostTraceAccepted(result, 'Schedule trace');
+  if (accepted) checkTraceCursor(result, { rows: script.steps.length, start: 0, hidden: true });
+  return { accepted };
 }

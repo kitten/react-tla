@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import { readFileSync } from 'node:fs';
 import { hostTraceAccepted, hostTraceConfig } from '../../../kit/host-replay.mjs';
 import { check } from '../../../src/models/engine/model-check.mjs';
@@ -51,7 +52,9 @@ async function checkCommitPhases(phases, endAt) {
     loadModule: (name) => ({ CommitPhase: commitModel, CommitObservation: observation(phases, endAt) })[name],
   });
   if (result.violation?.name === 'WellTyped') return { accepted: false };
-  return { accepted: hostTraceAccepted(result, 'Commit trace') };
+  const accepted = hostTraceAccepted(result, 'Commit trace');
+  if (accepted) checkTraceCursor(result, { rows: phases.length, start: 0 });
+  return { accepted };
 }
 
 const throughLayout = ['prepare', 'snapshot', 'mutation', 'reset', 'layout'];

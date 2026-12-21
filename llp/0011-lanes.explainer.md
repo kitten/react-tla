@@ -226,7 +226,8 @@ Generated words use the
 alphabet mark, ping, suspend, expire, and select, through length 4.
 A driver failure fails the gate and is not counted as an invalid word.
 The generator has no excluded inputs. Every in-bound word is checked by
-the lane model, including stutter. A word is outside only if the trace
+the lane model, including stutter. The witness consumes one projected
+step per cursor advance from zero. An empty projection ends at zero. A word is outside only if the trace
 requires more simultaneous deferred classes than `DeferredClassCount`
 in `LaneSelection.cfg`. Other projection errors fail the gate. A render-start whose transition lane this
 root never claimed is the previous case's flush, not a third class and
