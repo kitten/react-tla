@@ -10,8 +10,14 @@ Advance ==
 CallerSpec == CallerInit /\ [][Advance]_<<position, remaining, tested, decision>>
 
 \* @ref LLP 0313#b2
-CallerProgress == position < 2 => ENABLED Advance
+CallerProgress ==
+  /\ position \in 0..2
+  /\ (ENABLED Advance) = (position < 2)
+  /\ ~ENABLED (Advance /\ position' # 1 + position)
+  /\ remaining = 0
 
 \* @ref LLP 0313#b2
-CallerIdentity == position > 0 => decision = (position = 1)
+CallerIdentity ==
+  /\ tested = (IF position = 0 THEN "none" ELSE IF position = 1 THEN "shared" ELSE "copied")
+  /\ SameOwnKeysAndIdentity
 ====

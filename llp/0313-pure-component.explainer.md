@@ -52,6 +52,11 @@ two, `CallerProgress` checks that the next explicit comparison is
 enabled. `CallerIdentity` checks true at position one and false at
 position two. The specification permits stuttering at either step.
 
+The two driver steps must advance one position at a time, preserve the
+zero budget and stop at position two. The selected examples must be
+`shared` then `copied`. The caller checks the full observation for
+each example, so an equivalent decision on a different input cannot count.
+
 TLA tree/l1/class-lifecycle/ClassShallowCaller.tla#CallerProgress
 TLA tree/l1/class-lifecycle/ClassShallowCaller.tla#CallerIdentity
 
@@ -120,7 +125,7 @@ no general equivalence result for JavaScript object shapes.
 package, finite verification. FINITE PURE COMPARISON. The primary checks eight
 enumerable-property pairs over two comparisons; the alternate
 checks four pairs over one comparison. Everystate exhausted 17
-primary, five alternate and three zero-budget caller states. Four
+primary, five alternate and three zero-budget caller states. Six
 isolated mutants were rejected. The runtime fixtures replay eight
 props comparisons and eight state comparisons on every build,
 mode and host variant. Treating a distinct object copy as a match
