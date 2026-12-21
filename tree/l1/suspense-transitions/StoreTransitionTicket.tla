@@ -99,18 +99,28 @@ ProtectedScreen ==
 
 \* @ref LLP 0448#b4
 ReviewCut ==
-  /\ (phase = "seal" => ~Stale)
+  /\ (phase = "seal" => B!Values = <<version,version>>)
+  /\ (phase \in {"sealed","refresh"} => sealed.values = B!Values)
+  /\ (phase = "sealed" => sealed.id = published.id + 1)
+  /\ (phase \in {"refresh","done"} => view = (IF failure THEN "error" ELSE "content"))
   /\ (phase \in {"sealed","refresh","done"} =>
         /\ sealed.ticket = Ticket /\ sealed.cut = cut
         /\ sealed.ticket.attempt \notin discarded
         /\ waiting = {} /\ P!Coherent(sealed.values))
-  /\ (phase = "done" =>
-        /\ published.values = <<version,version>> /\ debt = "none"
-        /\ view = (IF failure THEN "error" ELSE "content"))
+  /\ (phase = "done" => published.values = <<version,version>> /\ debt = "none")
 
 \* @ref LLP 0448#b4
 TicketRefinement ==
-  [][ /\ (phase = "review" /\ phase' \in {"seal","discard"} =>
+  [][ /\ UNCHANGED <<kind, owner>>
+      /\ (IF phase = "new" /\ phase' = "read" THEN attempt' = 1 /\ cut' = 1
+          ELSE IF phase = "retry" /\ phase' = "seal"
+               THEN attempt' = 2 /\ cut' = 2
+               ELSE UNCHANGED <<attempt,cut>>)
+      /\ (IF phase = "seal" /\ phase' = "sealed"
+          THEN sealed' = [ticket |-> Ticket, cut |-> cut, id |-> published.id + 1,
+                          values |-> <<samples[1].value, samples[2].value>>]
+          ELSE UNCHANGED sealed)
+      /\ (phase = "review" /\ phase' \in {"seal","discard"} =>
            X!Review(B!ReviewSet, phase' = "discard" /\ Stale))
       /\ (IF phase = "sealed" /\ phase' = "refresh"
           THEN P!Publish(Batch(sealed.id, sealed.values))

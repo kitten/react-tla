@@ -108,10 +108,14 @@ or replaced owner. Save both reader slots independently, suspend, and
 settle one or two blockers in either order. One store write may queue
 a notification. The queued and serviced states are distinct. A mismatch
 at review or pending sync invalidation discards the ticket. A blocking
-retry takes both readings at the current cut. Sealing fixes attempt,
-owner, request cut, values and next commit ID. Publish once and refresh.
-A write after sealing can require a further retry. A rejection projects
-to the error view with the store pair serving only as internal evidence.
+retry takes both readings at the current cut. The initial attempt and
+cut are both 1. The single possible write allows at most one retry,
+with attempt and cut both 2 under the original owner. Sealing fixes
+that ticket, the two sampled values and the next commit ID. Publish
+once and refresh. A write after sealing can require a further retry.
+The first publication still uses the sealed pair. Each publication of
+a rejected request shows the error view, including one that needs a
+further retry. Its store pair serves only as internal evidence.
 The fixture supplies a finite service schedule. There is no claim that
 every interrupted render reaches its last action.
 
@@ -195,7 +199,7 @@ and an error publishes no successful row. Eight words per build and
 mode match the selected store tickets. Flipping the intermediate view,
 retaining v0, omitting removal or duplicating it fails replay.
 StoreTransitionTicket reaches 508 and 396 distinct states and catches
-eight model faults. This evidence does not authorize a broader public
+eleven model faults. This evidence does not authorize a broader public
 composition, deadlines or a waiver for combining arbitrary instances.
 
 ## Verification and completion

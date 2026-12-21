@@ -267,7 +267,7 @@ Preview == IF view = "content" THEN Initial ELSE NoPrimary(view)
 Final == IF failure THEN NoPrimary("error") ELSE [view |-> view, request |-> 1, values |-> published.values]
 TraceInit == Init /\ cursor = 0 /\ kind = ${tla(kind)} /\ owner = ${owner}
 TraceStep ==
-  /\ cursor' = cursor + 1
+  /\ Next /\ cursor' = cursor + 1
   /\ CASE cursor = 0 -> Start /\ Turns[1] = Initial
        [] cursor \in {1,2} -> Read
        [] cursor = 3 -> Suspend
@@ -283,6 +283,9 @@ TraceStep ==
        [] OTHER -> FALSE
 NeverAccepted ==
   ~(cursor = 13 /\ phase = "done" /\ Len(Turns) = 5 /\ Turns[5] = Final
+    /\ sealed = [ticket |-> R!Ticket("book", 1, ${owner}, 2), cut |-> 2,
+                  id |-> 1, values |-> <<"v1","v1">>]
+    /\ published = Batch(1, sealed.values) /\ discarded = {1} /\ failure = ${tla(reject)}
     /\ Commits = (IF owner = 1 /\ kind = "transition"
        THEN <<Initial, Final, NoPrimary("empty")>>
        ELSE <<Initial, Turns[2], Turns[3], Final, NoPrimary("empty")>>))
