@@ -177,8 +177,10 @@ render lanes. Each root entry within a scheduler window can read the
 fixture's one queue hook at most once and only before commit. A yield
 ends that entry. A resumed render reenters the root and can finish with
 the previous hook result. A drain cannot leave an entry open.
-In development a commit-started profiler marker with those
-lanes immediately precedes the commit. Its DevTools root observation
+The pinned production reconciler has no `injectProfilingHooks` entry.
+Reject any `react:profile` event on that build, including on cache hits.
+In development a commit-started profiler marker with the render
+lanes immediately precedes the commit. The DevTools root observation
 follows the commit and any publication before the next render, commit,
 yield or drain. In these nonsuspending queue fixtures
 `markRootFinished` clears suspended and pinged lanes at each commit

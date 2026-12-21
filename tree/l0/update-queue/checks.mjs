@@ -118,7 +118,10 @@ function project(trace, greyBox, development, fields = loadTraceTypes().json) {
       observations.commits++;
       commitLanes = data.lanes;
     }
-    if (event === 'react:profile' && data.marker === 'commit-started') observations.profilerCommits++;
+    if (event === 'react:profile') {
+      if (!development) throw new Error('Unexpected queue profiler marker in production');
+      if (data.marker === 'commit-started') observations.profilerCommits++;
+    }
     if (event === 'react:render-start') {
       if (!mounted && (!initialRun || renderLanes !== undefined || initialPublication || data.lanes !== DEFAULT_LANE)) {
         throw new Error('Invalid queue mount render');

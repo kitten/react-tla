@@ -248,6 +248,21 @@ test('cached release normalization cannot erase a yield while idle', async () =>
   }
 });
 
+test.each(['mutation', 'persistence'])('production queue traces exclude profiler events on %s', async hostMode => {
+  const variant = { source: 'main', mode: 'production', hostMode };
+  const [{ events }] = await Array.fromAsync(replay(variant, [{sequence: ['urgent'], position: null}], 1));
+  expect(events.some(e => e.event === 'react:profile')).toBe(false);
+  const check = makeTraceChecker();
+  expect((await check(events, variant)).accepted).toBe(true);
+  const commit = events.findLastIndex(e => e.event === 'react:commit');
+  for (const marker of ['commit-started', 'render-started']) {
+    const bad = events.toSpliced(commit, 0, {event: 'react:profile', marker, lanes: events[commit].lanes})
+      .map((event, seq) => ({ ...event, seq }));
+    expect(() => checkQueue(bad, variant)).toThrow(/profiler marker in production/);
+    expect(await check(bad, variant)).toMatchObject({accepted: false, finding: expect.stringMatching(/profiler marker in production/)});
+  }
+});
+
 test.each(['mutation', 'persistence'])('each queue commit owns its profiler marker and root on %s', async hostMode => {
   const variant = { source: 'main', mode: 'development', hostMode };
   const [{ events }] = await Array.fromAsync(replay(variant, [{
