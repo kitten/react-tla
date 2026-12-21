@@ -273,6 +273,23 @@ describe('verdicts', () => {
     }
   });
 
+  test('a lasso can visit a common path once per fairness obligation', () => {
+    withScratch('fan-', dir => {
+      writeFileSync(join(dir, 'Fan.tla'), [
+        '---- MODULE Fan ----', 'EXTENDS Naturals', 'VARIABLE x',
+        "Next == IF x < 6 THEN x' = x + 1 ELSE IF x = 6 THEN x' \\in 7..10 ELSE x' = 0",
+        'Spec == x = 0 /\\ [][Next]_x /\\ (\\A i \\in 7..10 : []<>(x = i))',
+        'Live == <>(x = 11)', '====', '',
+      ].join('\n'));
+      writeFileSync(join(dir, 'Fan.cfg'), 'SPECIFICATION Spec\nPROPERTY Live\n');
+      const run = checkModule('Fan.tla', 'Fan.cfg', dir);
+      const { generated, distinct } = stateCounts(run.output);
+      expect(distinct).toBe(11);
+      expect(run.output.match(/^State \d+:/gm).length).toBeGreaterThan(generated);
+      expect(mutantVerdict(run, 'Live', 'PROPERTY').pass).toBe(true);
+    });
+  });
+
   test('temporal loops can revisit a state but must fit in the checked graph', () => {
     const output = [
       'Checking temporal properties for the current state space with 2 total distinct states at (t)',

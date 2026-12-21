@@ -534,6 +534,10 @@ The failing initial state can follow earlier initial states that passed.
 In temporal counterexamples the bridge uses a standalone `Stuttering`
 or `Back to state N` marker. Check that N refers to a frame in the
 reported trace. Neither marker adds a state. Lasso frames can revisit the same state.
+For example, a six-edge stem with four fair branches back to its start
+produces 32 frames from 15 generations and 11 distinct states on both
+engines. The frame count of a lasso is unbounded by the generation
+count.
 A lower bound on distinct states comes from the different valuations of
 bindings printed as scalars or tuples of scalars throughout the trace.
 Ignore binding order and whitespace outside strings. Exclude columns

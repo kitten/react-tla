@@ -440,7 +440,9 @@ export function parseViolation(run) {
   // The temporal graph excludes pending work. An action can fail on an
   // edge to a previously discovered state that is still queued.
   const states = traceStateCount(run.output, banner, temporal, summary.index, wasm, temporal ? distinct - queued : distinct);
-  if (states < (temporal ? 1 : 2) || generated < states) return null;
+  // A temporal lasso can traverse the same prefix for several fairness
+  // obligations. Its frame count can exceed the number of generations.
+  if (states < (temporal ? 1 : 2) || (!temporal && generated < states)) return null;
   // A failing action may return to an already visited state. That final edge
   // adds a trace frame without increasing the distinct count or search depth.
   const minimum = action ? states - 1 : states;
