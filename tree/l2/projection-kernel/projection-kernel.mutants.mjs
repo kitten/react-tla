@@ -4,6 +4,34 @@ const fault = (name, property, find, replace, wider = false) => ({
 });
 
 export default [
+  {
+    name: "ProjectionKernel omits closing publication",
+    file: "ProjectionKernel.tla",
+    property: "ProjectionKernelEnabled",
+    find: "  \\/ Publish\n",
+    replace: "  \\/ FALSE\n",
+  },
+  {
+    name: "ProjectionKernel omits staging",
+    file: "ProjectionKernel.tla",
+    property: "ProjectionKernelEnabled",
+    find: "Private(i, v) \\/ Stage(i, v)",
+    replace: "Private(i, v)",
+  },
+  {
+    name: "ProjectionKernel omits private turns",
+    file: "ProjectionKernel.tla",
+    property: "ProjectionKernelEnabled",
+    find: "Private(i, v) \\/ Stage(i, v)",
+    replace: "Stage(i, v)",
+  },
+  {
+    name: "ProjectionKernel drops the second writer token",
+    file: "ProjectionKernel.tla",
+    property: "ProjectionKernelEnabled",
+    find: "Private(i, v) \\/ Stage(i, v)",
+    replace: "Private(i, v) \\/ (v = 1 /\\ Stage(i, v))",
+  },
   fault('consume another private input', 'PrivateFrame',
     '[cursor EXCEPT ![i] = 1 - @]', '[j \\in Ports |-> 1 - cursor[j]]'),
   fault('permit a turn on a frozen owner', 'PrivateFrame',

@@ -93,4 +93,14 @@ CohortTicket ==
 
 \* @ref LLP 0480#b5
 PublicationService == Ready ~> closed
+\* @ref LLP 0480#b5
+ProjectionKernelEnabled ==
+  /\ \A i \in Ports :
+       intent[i] = 0 =>
+         /\ \A v \in Tokens : ENABLED (Private(i, v) /\ Next)
+         /\ i \in members =>
+              \A v \in (IF i \in writers THEN Tokens ELSE {cell[i]}) :
+                ENABLED (Stage(i, v) /\ Next)
+  /\ (Ready /\ ~closed => ENABLED (Publish /\ Next /\ closed'))
+
 ====
