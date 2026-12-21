@@ -41,7 +41,10 @@ eventual delivery.
 The child and parent receive even native tags 2 and 4. The renderer
 resolves the public root and maps the child handle to its public
 instance. Changing child state from 1 to 2 replaces the shadow node
-while preserving both refs. Two public instances suffice.
+while preserving both refs. Two public instances suffice. At each commit
+of a nonempty tree the observer checks the surface tag 11, the single
+parent and child, and both mappings from each handle to the current
+shadow node and the public instance. The original tree retains value 1.
 
 TLA tree/l4/fabric-compat/FabricCompat.tla#PublicInstances
 

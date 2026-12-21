@@ -36,7 +36,11 @@ const native = {
   deepFreezeAndThrowOnMutationInDev() {},
   createAttributePayload: props => ({value: props.value}),
   diffAttributePayloads: (prev, next) => prev.value === next.value ? null : {value: next.value},
-  createPublicRootInstance(tag) { roots.push({tag}); return roots.at(-1); },
+  createPublicRootInstance(tag) {
+    assert.equal(tag, 11, 'unexpected public surface tag');
+    roots.push({tag});
+    return roots.at(-1);
+  },
   createPublicInstance(tag, config, handle, root) {
     assert.equal(root, roots.at(-1));
     const value = {tag, handle};
@@ -64,14 +68,32 @@ function View() {
 const tag = 11;
 const root = () => api.getPublicInstanceFromRootTag(tag);
 const mount = () => api.flushSync(() => api.render(h(View), tag, null, true));
+function currentTree(firstTag, revision) {
+  assert.equal(commits.length, revision);
+  const children = commits.at(-1);
+  assert.equal(children.length, 1);
+  const [outer] = children;
+  assert.equal(outer.children.length, 1);
+  const [inner] = outer.children;
+  assert.equal(inner.children.length, 0);
+  for (const [node, type, expected, ref] of [
+    [outer, 'View', firstTag + 2, parent.current], [inner, 'Child', firstTag, child.current],
+  ]) {
+    assert.equal(node.type, type);
+    assert.equal(node.root, tag);
+    assert.equal(node.tag, expected, 'unexpected committed shadow tag');
+    assert.equal(api.findNodeHandle(ref), expected);
+    assert.equal(node.handle, ref.handle);
+    assert.equal(api.getNodeFromInternalInstanceHandle(node.handle), node);
+    assert.equal(api.getPublicInstanceFromInternalInstanceHandle(node.handle), ref);
+  }
+  return {outer, inner};
+}
 assert.equal(root(), null);
 assert.throws(() => api.render(h(View), tag, null, false), /Unsupported Legacy Mode/);
 mount();
-const [outer] = commits.at(-1);
-const [inner] = outer.children;
+const {outer, inner} = currentTree(2, 1);
 const parentRef = parent.current, childRef = child.current;
-assert.equal(api.getNodeFromInternalInstanceHandle(inner.handle), inner);
-assert.equal(api.getPublicInstanceFromInternalInstanceHandle(inner.handle), childRef);
 assert.equal(api.findNodeHandle(null), null);
 assert.equal(api.findNodeHandle(23), 23);
 record('mounted', {root: root() === roots[0], tags: [api.findNodeHandle(parentRef), api.findNodeHandle(childRef)],
@@ -97,14 +119,23 @@ if (dev) {
 }
 record('commands', {commands, warnings, contains});
 api.flushSync(() => update(2));
-const next = commits.at(-1)[0].children[0];
+const {outer: nextOuter, inner: next} = currentTree(2, 2);
+assert.notEqual(nextOuter, outer);
+assert.equal(outer.children[0], inner);
+assert.equal(inner.props.value, 1);
+assert.equal(root(), roots[0]);
 record('updated', {same: child.current === childRef && parent.current === parentRef,
   cloned: next !== inner, value: next.props.value, instances: instances.length});
 api.flushSync(() => api.stopSurface(tag));
 record('stopped', {empty: commits.at(-1).length === 0, detached: child.current === null && parent.current === null,
   gone: root() === null});
 mount();
-record('restarted', {fresh: root() === roots[1] && roots[1] !== roots[0], value: commits.at(-1)[0].children[0].props.value,
+const restarted = currentTree(6, 4);
+assert.equal(roots.length, 2);
+assert.equal(instances.length, 4);
+assert.notEqual(parent.current, parentRef);
+assert.notEqual(child.current, childRef);
+record('restarted', {fresh: root() === roots[1] && roots[1] !== roots[0], value: restarted.inner.props.value,
   tags: [api.findNodeHandle(parent.current), api.findNodeHandle(child.current)]});
 api.flushSync(() => api.unmountComponentAtNode(tag));
 assert.equal(root(), null);
