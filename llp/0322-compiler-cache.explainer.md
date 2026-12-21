@@ -52,6 +52,12 @@ and commits a later draft. `CallerProgress` checks next-step
 enabledness through position 6. `CallerCache` checks a sentinel row
 at position 5 and final pairs `<<2, 20>>` and `<<3, 30>>` at position 7.
 
+The caller checks both rows, the draft and the copy policy at every
+step. Since the first attempt never mounts, changing the sharing policy
+would leave the final pairs unchanged. The caller must still exercise
+copy-on-write and discard the first draft.
+Each driver call advances once. The last position has no further call.
+
 TLA tree/l0/compiler-cache/CompilerCacheCaller.tla#CallerProgress
 TLA tree/l0/compiler-cache/CompilerCacheCaller.tla#CallerCache
 
@@ -102,7 +108,7 @@ react-tla check --only CompilerCache --only CompilerCache.alt --only CompilerCac
 NODE_ENV=development node kit/replay/core-api.mjs compiler-cache main development mutation
 ```
 
-The selectors include seven model mutants for wrong row, policy,
+The selectors include nine model mutants for wrong row, policy,
 pair and caller behavior. With the
 [pinned build](0485-reading-evidence.guide.md#build-provenance), repeat for `main` and
 `release`, `development` and `production` (matching `NODE_ENV`),
@@ -124,7 +130,7 @@ two attempts with two rows of width two and two input values under
 the copy-on-write policy. The alternate uses three rows and one
 input value under the source's shared-cache flag. Sharing starts only
 after a mount commits, since the initial render has no published rows.
-Seven mutants were rejected. The observable copy-on-write word replays in all eight
+Nine mutants were rejected. The observable copy-on-write word replays in all eight
 pin/release, mode and host variants through the actual
 `react/compiler-runtime` dispatcher. It checks that replacing a
 suspended attempt starts from committed rows. The shared flag is
