@@ -45,7 +45,7 @@ import { checkCommitScript, commitOutsideBound } from '../../tree/l0/commit-phas
 import { fixtures as effectFixtures } from '../../tree/l0/effects/drive.mjs';
 import { effectsAlphabet, matchesEffectFixture, prepareEffectsReplay, checkEffectsReplay } from '../../tree/l0/effects/generated.mjs';
 import { checkFixture as checkEffects } from '../../tree/l0/effects/checks.mjs';
-import { checkFixture as checkContext } from '../../tree/l0/context/checks.mjs';
+import { checkFixture as checkContext, matchesContextFixture } from '../../tree/l0/context/checks.mjs';
 import { fixtures as refFixtures } from '../../tree/l0/refs/drive.mjs';
 import { refAlphabet, refObservations, refRegistrationBound, refWordBound, refWordCase } from '../../tree/l0/refs/generated.mjs';
 import { checkFixture as checkRefs } from '../../tree/l0/refs/checks.mjs';
@@ -697,7 +697,10 @@ async function gradeContext(variant, fixture, target = {}) {
     if (!checkContext(fixture.steps).accepted) {
       return check(id, variant, 'FAIL', { sourceTag, finding: 'Context fixture is not a model behaviour' });
     }
-    await run({ ...variant, leaf: 'context', fixture, ...versionField(target) }, target.adapter);
+    const { trace } = await run({ ...variant, leaf: 'context', fixture, ...versionField(target) }, target.adapter);
+    if (!matchesContextFixture(fixture.steps, trace)) {
+      return check(id, variant, 'FAIL', { sourceTag, finding: 'Context observations differ from the fixture' });
+    }
     return check(id, variant, 'PASS', { sourceTag });
   } catch (error) {
     return check(id, variant, 'FAIL', { sourceTag, finding: error.message });

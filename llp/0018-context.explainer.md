@@ -89,7 +89,9 @@ the whole trace is witnessed by a counterexample to `NeverAccepted`. The
 checker verifies the cursor starts at zero and advances once per step
 through the supplied length. The committed observation is the happy path. The other fixtures are checked by
 the leaf's trace checker. The gate replays those fixtures on React and
-checks the steps with that checker.
+checks the steps with that checker. The kit independently matches the
+reported parent links, provider offers and all three committed readings
+in step order. Each step requires its own observation.
 
 TLA tree/l0/context/TraceContext.tla#WellTyped
 TLA tree/l0/context/TraceContext.tla#NeverAccepted
