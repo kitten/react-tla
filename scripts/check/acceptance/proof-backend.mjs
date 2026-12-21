@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 // A native tlapm on PATH changes the proof manager's standard library.
 export function proofEnvironment(parent = process.env) {
@@ -7,18 +8,25 @@ export function proofEnvironment(parent = process.env) {
   return {PATH: '/bin', REACT_TLA_Z3: resolve(z3)};
 }
 
+// A failed backend can leave a genuine obligation unproved even in an
+// unedited module. Its diagnostic alone cannot validate a control.
+export function checkBackend(cwd) {
+  if (existsSync(join(cwd, 'solver-failed'))) throw new Error('External proof solver failed or returned malformed output');
+}
+
 // tla-ts 0.0.22 appends the output redirection to this shell command.
 // Shell substitution discards NULs and trailing newlines. Compare the raw
 // bytes too, allowing at most one final newline.
 export const z3Command = `(
   raw="solver-$$.out"
-  trap 'command -p rm -f "$raw"' EXIT
+  trap 'if [ $? -ne 0 ]; then : >solver-failed; fi; command -p rm -f "$raw"' EXIT
   "$REACT_TLA_Z3" -T:5 "$file" >"$raw" 2>&1 || exit 1
   answer=$(command -p cat "$raw") || exit 1
   case "$answer" in
-    unsat|sat|unknown)
+    unsat|sat|unknown|timeout)
       printf '%s\\n' "$answer" | command -p cmp -s "$raw" - ||
         printf '%s' "$answer" | command -p cmp -s "$raw" - || exit 1
+      if [ "$answer" = timeout ]; then answer=unknown; fi
       printf '%s\\n' "$answer" ;;
     *) exit 1 ;;
   esac

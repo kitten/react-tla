@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
 import { failedTarget, proofControls } from './flight-proof-controls.mjs';
-import { proofEnvironment, z3Command } from './proof-backend.mjs';
+import { checkBackend, proofEnvironment, z3Command } from './proof-backend.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const cli = join(root, 'node_modules/tla-ts/dist/cli.js');
@@ -80,7 +80,7 @@ function stage(label, inputs) {
 async function check(cwd, file, args) {
   const { stdout, stderr } = await run(process.execPath,
     ['--stack-size=6000', cli, 'tlapm', '--strict', '--nofp', ...args, file],
-    { cwd, env, maxBuffer: 16 * 1024 * 1024 });
+    { cwd, env, maxBuffer: 16 * 1024 * 1024 }).finally(() => checkBackend(cwd));
   return stdout + '\n' + stderr;
 }
 

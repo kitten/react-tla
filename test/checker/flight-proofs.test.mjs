@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from 'vitest';
 import { failedTarget, proofControls } from '../../scripts/check/acceptance/flight-proof-controls.mjs';
-import { proofEnvironment, z3Command } from '../../scripts/check/acceptance/proof-backend.mjs';
+import { checkBackend, proofEnvironment, z3Command } from '../../scripts/check/acceptance/proof-backend.mjs';
 import { withScratch } from '../../kit/host-replay.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -54,10 +54,16 @@ test('the external prover forwards only an unambiguous answer from a successful 
       expect(run('echo ' + answer).status).toBe(0);
       expect(readFileSync(join(dir, 'result'), 'utf8')).toBe(answer + '\n');
     }
-    for (const command of ['echo unsat; exit 1', 'echo unsatisfactory', 'echo sat; echo unsat',
+    expect(run('echo timeout').status).toBe(0);
+    expect(readFileSync(join(dir, 'result'), 'utf8')).toBe('unknown\n');
+    expect(() => checkBackend(dir)).not.toThrow();
+    for (const command of ['exit 1', 'echo unsat; exit 1', 'echo unsatisfactory', 'echo sat; echo unsat',
       'echo unsat; echo error >&2', 'echo unknown; echo unsat', "printf 'un\\000sat'", 'echo unsat; echo']) {
       expect(run(command).status).toBe(1);
       expect(readFileSync(join(dir, 'result'), 'utf8')).toBe('');
+      expect(run('echo unsat').status).toBe(0);
+      expect(() => checkBackend(dir)).toThrow(/solver failed/);
+      unlinkSync(join(dir, 'solver-failed'));
     }
   });
 });

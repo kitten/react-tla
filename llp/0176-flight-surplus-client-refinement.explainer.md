@@ -1034,7 +1034,11 @@ forwards only an exact solver response from a successful process.
 The raw bytes must match the answer with at most one trailing LF.
 Shell command substitution alone can erase a NUL in a malformed answer
 and turn it into `unsat`. A conflicting result or additional diagnostic
-invalidates that attempt.
+invalidates the entire staged check, as does a nonzero solver exit.
+The stage retains a failure marker across later successful calls.
+Otherwise a broken solver can leave an unedited obligation unproved
+and give a negative control false credit. A clean Z3 `timeout` response
+becomes `unknown`, allowing another method to discharge the obligation.
 The other 21 use the bundled solver. The replay leaves
 the hypotheses and theorem statements intact. A solver exception, a
 successful parse or a summary alone cannot supply a positive result.
