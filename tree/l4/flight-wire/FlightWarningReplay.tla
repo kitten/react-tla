@@ -63,11 +63,12 @@ Spec == Init /\ [][Next]_vars
 \* @ref LLP 0115#b4 @invariant INV-WARNING-VALUE
 OrdinaryValue ==
   /\ value => ordinary = 2
-  /\ (~value /\ ordinary = 2) => ENABLED Publish
-  /\ ordinary < 2 => ENABLED OrdinaryRow
+  /\ (~value /\ ordinary = 2) => ENABLED (Publish /\ Next)
+  /\ ordinary < 2 => ENABLED (OrdinaryRow /\ Next)
 
 \* @ref LLP 0115#b4 @invariant INV-WARNING-INLINE
 InlineReplay ==
+  /\ (cursor < Len(Rows) => ENABLED (Diagnostic /\ Next))
   /\ ~tail
   /\ calls = (IF replay THEN dispatched ELSE <<>>)
   /\ dispatched = [i \in 1..Len(dispatched) |-> i]

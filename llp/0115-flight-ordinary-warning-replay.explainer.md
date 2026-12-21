@@ -135,7 +135,10 @@ TLA tree/l4/flight-wire/FlightWarningReplay.tla#OrdinaryValue
 TLA tree/l4/flight-wire/FlightWarningReplay.tla#InlineReplay
 
 The same ordinary row and publication rules apply to replay enabled,
-muted, and both negative controls. Missing frame text breaks a
+muted, and both negative controls. Each ordinary row and the subsequent
+value publication must remain available through the driver. The same
+driver must offer the next diagnostic step at every unfinished prefix,
+including when replay is muted. Missing frame text breaks a
 transitive stack prerequisite. Dispatching W before its argument text
 breaks a direct prerequisite even though the definition is still in
 the input. Both controls must fail inline replay while preserving the
