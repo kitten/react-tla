@@ -53,6 +53,10 @@ TLA tree/l3/test-utils/TestUtils.tla#SuspenseRetry
 
 ## Invariants
 
+From `start`, `Next` must offer `pointer`, `fallback`, `tasks`,
+`resolve`, and `reject`. Each check pairs the availability of its cases
+with their result assertions.
+
 Compare listener order and detail, task order and button text, resource
 numbers, element payload and dispatcher restoration. The adapter checks
 the guard exceptions and the ordinary error identity.

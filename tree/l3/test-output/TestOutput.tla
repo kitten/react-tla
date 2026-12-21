@@ -20,23 +20,26 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0426#b1
 NoopFlush ==
-  phase \in {"mutation", "persistent"} =>
-    /\ result.token = "two" /\ result.prop = "two"
-    /\ result.log = <<"tick">> /\ result.drained = <<>>
-    /\ IF phase = "mutation"
-       THEN result.same /\ result.count.hostUpdateCounter = 1 /\ result.reset.hostUpdateCounter = 0
-       ELSE ~result.same /\ result.count.hostCloneCounter = 1 /\ result.reset.hostCloneCounter = 0
+  /\ (phase = "start" => \A tag \in {"mutation", "persistent"} : ENABLED (Next /\ phase' = tag))
+  /\ phase \in {"mutation", "persistent"} =>
+       /\ result.token = "two" /\ result.prop = "two"
+       /\ result.log = <<"tick">> /\ result.drained = <<>>
+       /\ IF phase = "mutation"
+          THEN result.same /\ result.count.hostUpdateCounter = 1 /\ result.reset.hostUpdateCounter = 0
+          ELSE ~result.same /\ result.count.hostCloneCounter = 1 /\ result.reset.hostCloneCounter = 0
 
 \* @ref LLP 0426#b2
 InstanceQueries ==
-  phase = "query" =>
-    /\ result.same /\ result.parent /\ result.count = 1
-    /\ result.text = <<"a", "b">>
-    /\ result.serialized = <<"box", "new", "a", "b">>
-    /\ result.tree = <<"component", "host", "a", "b">>
+  /\ (phase = "start" => ENABLED (Next /\ phase' = "query"))
+  /\ phase = "query" =>
+       /\ result.same /\ result.parent /\ result.count = 1
+       /\ result.text = <<"a", "b">>
+       /\ result.serialized = <<"box", "new", "a", "b">>
+       /\ result.tree = <<"component", "host", "a", "b">>
 
 \* @ref LLP 0426#b3
 OutputMatcher ==
-  phase = "compare" =>
-    result.pass /\ ~result.mismatch /\ result.diagnostic /\ result.empty
+  /\ (phase = "start" => ENABLED (Next /\ phase' = "compare"))
+  /\ phase = "compare" =>
+       result.pass /\ ~result.mismatch /\ result.diagnostic /\ result.empty
 ====

@@ -58,6 +58,10 @@ TLA tree/l3/test-output/TestOutput.tla#OutputMatcher
 
 ## Invariants
 
+From `start`, `Next` must offer `mutation`, `persistent`, `query`, and
+`compare`. Each check pairs the availability of its cases with their
+result assertions.
+
 Compare host reference equality and counter records, traversal and output
 shape, and matcher pass and message results. The adapter checks the
 exception cases directly.

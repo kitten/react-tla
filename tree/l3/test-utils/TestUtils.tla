@@ -18,6 +18,7 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0427#b1
 EventSequence ==
+  /\ (phase = "start" => \A tag \in {"pointer", "fallback"} : ENABLED (Next /\ phase' = tag))
   /\ phase = "pointer" => result.log =
        <<"pointerdown", "mousedown", "pointerup", "mouseup", "click-1", "Enter", "click-0">>
   /\ phase = "fallback" => result.log =
@@ -25,12 +26,14 @@ EventSequence ==
 
 \* @ref LLP 0427#b2
 TaskAssertions ==
-  phase = "tasks" =>
-    result.order = <<"microtask", "task">> /\ result.text = "after" /\ result.drained = <<>>
+  /\ (phase = "start" => ENABLED (Next /\ phase' = "tasks"))
+  /\ phase = "tasks" =>
+       result.order = <<"microtask", "task">> /\ result.text = "after" /\ result.drained = <<>>
 
 \* @ref LLP 0427#b3
 SuspenseRetry ==
-  phase \in {"resolve", "reject"} =>
-    /\ result.value = "done" /\ result.restored
-    /\ result.ids = IF phase = "resolve" THEN <<1, 1>> ELSE <<2, 2>>
+  /\ (phase = "start" => \A tag \in {"resolve", "reject"} : ENABLED (Next /\ phase' = tag))
+  /\ phase \in {"resolve", "reject"} =>
+       /\ result.value = "done" /\ result.restored
+       /\ result.ids = IF phase = "resolve" THEN <<1, 1>> ELSE <<2, 2>>
 ====
