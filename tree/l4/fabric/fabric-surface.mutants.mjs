@@ -1,6 +1,11 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  ...['offers, mounted, host, log', 'pulled, queue, mounted, host, log', 'offers, pending, pulled'].map((suffix, index) => ({
+    name: 'fabric-lost-draft-on-' + ['pull', 'offer', 'mount'][index], file, property: 'WholePublication',
+    find: 'UNCHANGED <<draft, revisions, submitted, ' + suffix + '>>',
+    replace: "draft' = NoDraft /\\ UNCHANGED <<revisions, submitted, " + suffix + '>>',
+  })),
   { name: 'fabric-pull-without-queue', file, property: 'OrderedMount',
     find: "queue' = Append(queue, pending)", replace: "queue' = queue" },
   { name: 'fabric-mount-without-log', file, property: 'OrderedMount',

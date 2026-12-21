@@ -83,6 +83,13 @@ DraftWellFormed ==
 \* @ref LLP 0301#b2 @invariant INV-ATOMIC
 WholePublication ==
   /\ revisions = submitted
+  /\ ~ENABLED ((Prepare \/ Discard) /\ ~UNCHANGED
+       <<revisions, submitted, offers, pending, pulled, queue, mounted, host, log>>)
+  /\ ~ENABLED (Publish /\ ~UNCHANGED <<pending, pulled, queue, mounted, host, log>>)
+  /\ ~ENABLED ((Offer \/ Pull \/ Mount) /\ ~UNCHANGED <<draft, revisions, submitted>>)
+  /\ ~ENABLED (Offer /\ ~UNCHANGED <<pulled, queue, mounted, host, log>>)
+  /\ ~ENABLED (Pull /\ ~UNCHANGED <<offers, mounted, host, log>>)
+  /\ ~ENABLED (Mount /\ ~UNCHANGED <<offers, pending, pulled>>)
   /\ (ENABLED Publish) = (draft # NoDraft)
   /\ (ENABLED Discard) = (draft # NoDraft)
   /\ ~ENABLED (Discard /\ (draft' # NoDraft \/ revisions' # revisions \/ submitted' # submitted))

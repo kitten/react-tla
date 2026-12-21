@@ -37,7 +37,12 @@ the draft and checks the revision history against it. Both choices
 must be enabled exactly while a draft is present. Each successor must
 clear the draft and either preserve both histories on discard or append
 the actual draft to each on publication. These obligations apply to the
-ordinary profiles. The zero-budget caller uses the direct relations.
+ordinary profiles. Preparation and discard leave the entire coordinator
+and host unchanged. Publication adds the offer without consuming it.
+Offer, pull and mount cannot erase the next draft or rewrite a published
+snapshot. Clearing the draft in any of these three steps preserves all
+9,126 distinct states and 20,381 generated states, but loses the caller's
+selected children at a particular cut. The zero-budget caller uses the direct relations.
 
 TLA tree/l4/fabric/FabricSurface.tla#WholePublication
 TLA tree/l4/fabric/FabricSurfaceLibrary.tla#DirectChildren
