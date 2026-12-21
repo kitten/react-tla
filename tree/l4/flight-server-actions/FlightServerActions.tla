@@ -62,10 +62,13 @@ Spec ==
 
 \* @ref LLP 0295#b1 @invariant INV-ACTIONCORRELATION
 ReplyCorrelated ==
-  \A call \in Calls:
-    replies[call] # <<>> =>
-      /\ requests[call] # <<>>
-      /\ replies[call][1] = call
+  /\ DOMAIN requests = {"a1", "a2", "b1"}
+  /\ DOMAIN effects = DOMAIN requests /\ DOMAIN replies = DOMAIN requests
+  /\ \A call \in DOMAIN requests:
+       /\ (requests[call] # <<>> => ~ENABLED (Next /\ requests'[call] # requests[call]))
+       /\ (replies[call] # <<>> =>
+            /\ requests[call] # <<>>
+            /\ replies[call][1] = call)
 
 \* @ref LLP 0295#b2 @invariant INV-ACTIONEFFECT
 AuthorizedEffect ==

@@ -15,6 +15,8 @@ const faults = [
 export default [
   ...faults,
   ...[
+    ['omit-a2', 'Calls == {"a1", "a2", "b1"}', 'Calls == {"a1", "b1"}', 'ReplyCorrelated'],
+    ['overwrite-pending', 'requests[call] = <<>>\n  /\\ handler', 'effects[call] = <<>>\n  /\\ handler', 'ReplyCorrelated'],
     ['exclude-second-argument', 'arg \\in Arguments:', 'arg \\in {0}:'],
     ['let-b-flip', 'ELSE {"echo"}', 'ELSE Handlers'],
     ['skip-invocation', 'Calls: Invoke(call)', 'Calls: FALSE'],
