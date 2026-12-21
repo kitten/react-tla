@@ -73,7 +73,8 @@ TLA tree/l5/library-contracts/SelectorStoreTrace.tla#ReplaySelectors
 - B3 is a model-derived availability check.
 - B4 uses the [library fixture](../tree/l5/library-contracts/replay.mjs) at the
   [React pin](../react.sha). It captures both host child values at every
-  publication and after each controlled drain. The pin's listener compares
+  publication and after each controlled drain. Both children must be visible
+  selector outputs. The pin's listener compares
   the latest getter result with its saved value and requests sync work on
   change. The fixture observes the resulting frames. Request tokens and
   the read source of a publication come from the model.

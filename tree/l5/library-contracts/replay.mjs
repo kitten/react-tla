@@ -1,3 +1,4 @@
+import { readRouter, readSelectors } from './observations.mjs';
 import assert from 'node:assert/strict';
 import { builtReactStampMessage, loadReact } from '../../../harness/adapter/load-react.mjs';
 import { makeHost } from '../../../harness/adapter/host.mjs';
@@ -57,12 +58,7 @@ async function selectors() {
   function Reader({ read }) {
     return h('selected', { value: react.useSyncExternalStore(subscribe, read) });
   }
-  function readView() {
-    const children = host.container.children;
-    assert.equal(children.length, 2);
-    assert.ok(children.every(child => child.type === 'selected'));
-    return children.map(child => child.props.value);
-  }
+  const readView = () => readSelectors(host.container.children);
   host.setCommitObserver(stage => {
     if (stage === 'publish') rows.push({ kind: 'frame', selected: readView() });
   });
@@ -107,16 +103,7 @@ async function router() {
     return h(react.Fragment, null, h('indicator', { pending }),
       h(react.Suspense, { fallback: h('loading') }, h(Page, { route })));
   }
-  function readView() {
-    const visible = host.container.children.filter(instance => !instance.hidden);
-    const indicator = visible.find(child => child.type === 'indicator');
-    const page = visible.find(child => child.type === 'page');
-    const fallback = visible.find(child => child.type === 'loading');
-    assert.ok(indicator && Boolean(page) !== Boolean(fallback));
-    return page
-      ? { view: 'content', route: page.props.route, value: page.props.value, pending: indicator.props.pending }
-      : { view: 'fallback', route: 0, value: 0, pending: indicator.props.pending };
-  }
+  const readView = () => readRouter(host.container.children);
   host.setCommitObserver(stage => {
     if (stage === 'publish') rows.push({ kind: 'frame', screen: readView() });
   });

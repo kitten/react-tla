@@ -110,7 +110,9 @@ TLA tree/l5/library-contracts/CacheRouterTrace.tla#ReplayRouter
 - B5 is a model-derived availability check.
 - B6 uses the [library fixture](../tree/l5/library-contracts/replay.mjs) at
   the [React pin](../react.sha). It records authored navigation,
-  settlement, visible host page and hook indicator. It also peeks
+  settlement, visible host page and hook indicator. The visible children
+  must be exactly one indicator followed by one page or fallback. A second
+  visible page cannot be ignored even if the first is correct. It also peeks
   immediately after each navigation, before the drain. Boundary identity
   comes from the fixture's stable tree shape and the model's projection.
 
