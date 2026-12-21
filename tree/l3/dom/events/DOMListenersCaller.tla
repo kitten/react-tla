@@ -12,16 +12,21 @@ Advance ==
   /\ position' = position + 1
 CallerSpec == CallerInit /\ [][Advance]_CallerVars
 
-\* @ref LLP 0306#b4
-CallerReady ==
-  position < 3 => ENABLED (Advance /\ position' = position + 1 /\ remaining' = 0 /\
-    CASE position = 0 -> containers' = {"root"} /\ documents' = {"doc"}
-      [] position = 1 -> containers' = {"root", "portal"} /\ documents' = {"doc"}
-      [] OTHER -> TargetListener("child", "scroll") \in targets')
+ExpectedStep ==
+  /\ position' = position + 1 /\ remaining' = 0
+  /\ containers' = (IF position = 0 THEN {"root"} ELSE {"root", "portal"})
+  /\ documents' = {"doc"}
+  /\ targets' = (IF position = 2 THEN {TargetListener("child", "scroll")} ELSE {})
 
 \* @ref LLP 0306#b4
-CallerDocument == position = 3 =>
-  /\ DocumentListener("doc") \in attached
+CallerReady ==
+  /\ (ENABLED Advance) = (position < 3)
+  /\ ~ENABLED (Advance /\ ~ExpectedStep)
+
+\* @ref LLP 0306#b4
+CallerDocument ==
   /\ repeated = {}
-  /\ TargetListener("child", "scroll") \in attached
+  /\ attached = targets \cup {DocumentListener(doc) : doc \in documents}
+                 \cup {Registration(c, k, "capture") : c \in containers, k \in Delegated \cup Direct}
+                 \cup {Registration(c, k, "bubble") : c \in containers, k \in Delegated}
 ====

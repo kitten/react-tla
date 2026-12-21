@@ -1,5 +1,11 @@
 const file = 'DOMListeners.tla';
 export default [
+  {name: 'dom-listeners-caller-can-also-skip-portal', file: 'DOMListenersCaller.tla', property: 'CallerReady',
+    find: "position = 1 -> Mount(\"portal\", \"doc\")",
+    replace: "position = 1 -> (Mount(\"portal\", \"doc\") \\/ UNCHANGED vars)"},
+  {name: 'dom-listeners-caller-records-portal-without-listeners', file: 'DOMListenersCaller.tla', property: 'CallerDocument',
+    find: "position = 1 -> Mount(\"portal\", \"doc\")",
+    replace: "position = 1 -> containers' = containers \\cup {\"portal\"} /\\ UNCHANGED <<documents, attached, repeated, targets>>"},
   ...['root', 'portal'].map(container => ({
     name: 'dom-events-caller-skips-' + container, file: 'DOMListenersCaller.tla', property: 'CallerReady',
     find: 'Mount("' + container + '", "doc")', replace: 'UNCHANGED vars',

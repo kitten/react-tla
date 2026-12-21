@@ -53,6 +53,11 @@ document before the target listener is installed. At position 3, `CallerDocument
 document listener, the child's direct `scroll` listener, and no repeated
 registrations. The word uses zero explorer budget.
 
+Every successor must install exactly the expected containers, document
+and targets for that position. The attachment check includes the capture
+and bubble registrations for each mounted container at each prefix, so
+recording only the container name cannot satisfy the fixed word.
+
 TLA tree/l3/dom/events/DOMListenersCaller.tla#CallerReady
 TLA tree/l3/dom/events/DOMListenersCaller.tla#CallerDocument
 
