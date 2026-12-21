@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { consumerVerdict } from '../../src/checker/check-report.mjs';
 import { checkModule } from '../../src/checker/checker.mjs';
 import { proofLookup } from '../../src/reference/lookup/explain.mjs';
+import { faultConfig } from './fault-config.mjs';
 import { moduleIndex, moduleLibraries } from '../../src/checker/specs.mjs';
 import { checkPublicBoundary, contracts } from '../../src/contracts/public-contracts.mjs';
 import suspenseMutants from '../../tree/l0/suspense/suspenseEnvironment.mutants.mjs';
@@ -37,7 +38,7 @@ function stageMutantRun(dir, prefix, envName, checkName, cfgName, sourceDir, mut
   const stage = mkdtempSync(join(dir, prefix));
   const envSource = readFileSync(join(publicEnvsDir, envName), 'utf8');
   const checkSource = readFileSync(join(sourceDir, checkName), 'utf8');
-  const cfgSource = readFileSync(join(sourceDir, cfgName), 'utf8');
+  const cfgSource = faultConfig(join(sourceDir, cfgName), mutant);
   if (mutant.file.endsWith(envName)) {
     const mutated = envSource.replace(mutant.find, mutant.replace);
     expect(mutated).not.toBe(envSource);
@@ -276,7 +277,7 @@ describe('standard environments (Suspense, SuspenseTransitions, Reconciler)', ()
         witnesses: [{ property: 'NoFallbackAfterReveal', run: witnessRun }],
         minStates: 40,
       });
-      expect(verdict.pass).toBe(true);
+      expect(verdict.pass, verdict.expected).toBe(true);
       expect(verdict.verdict).toBe('checked at bounds');
       expect(verdict.states).toEqual({ generated: 112, distinct: 50 });
       expect(verdict.witnesses[0].states).toBeGreaterThan(1);
@@ -390,7 +391,7 @@ CHECK_DEADLOCK FALSE
         ],
         minStates: 100,
       });
-      expect(verdict.pass).toBe(true);
+      expect(verdict.pass, verdict.expected).toBe(true);
       expect(verdict.verdict).toBe('checked at bounds');
       expect(verdict.states).toEqual({ generated: 1375, distinct: 347 });
       expect(verdict.witnesses[0].states).toBeGreaterThan(1);
@@ -460,7 +461,7 @@ CHECK_DEADLOCK FALSE
         witnesses: [{ property: 'NoPaintBeforePassive', run: witnessRun }],
         minStates: 100,
       });
-      expect(verdict.pass).toBe(true);
+      expect(verdict.pass, verdict.expected).toBe(true);
       expect(verdict.verdict).toBe('checked at bounds');
       expect(verdict.states).toEqual({ generated: 539, distinct: 319 });
       expect(verdict.witnesses[0].states).toBeGreaterThan(1);

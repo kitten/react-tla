@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { consumerVerdict, stateCounts } from '../../src/checker/check-report.mjs';
 import { checkModule } from '../../src/checker/checker.mjs';
+import { faultConfig } from './fault-config.mjs';
 import { moduleIndex, moduleLibraries } from '../../src/checker/specs.mjs';
 import { checkPublicBoundary } from '../../src/contracts/public-contracts.mjs';
 import envMutants from '../../tree/l0/update-queue/updateQueueEnvironment.mutants.mjs';
@@ -141,12 +142,11 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
       // Stage fault runs and witness run in temp dirs using -DTLA-Library.
       const envSource = readFileSync(envTla, 'utf8');
       const checkSource = readFileSync(checkTla, 'utf8');
-      const cfgSource = readFileSync(checkCfg, 'utf8');
 
       const urgentDir = mkdtempSync(join(dir, 'urgent-'));
       writeFileSync(join(urgentDir, 'UpdateQueueEnvironment.tla'), envSource.replace(urgentMutant.find, urgentMutant.replace));
       writeFileSync(join(urgentDir, 'UpdateQueueEnvironmentCheck.tla'), checkSource);
-      writeFileSync(join(urgentDir, 'UpdateQueueEnvironmentCheck.cfg'), cfgSource);
+      writeFileSync(join(urgentDir, 'UpdateQueueEnvironmentCheck.cfg'), faultConfig(checkCfg, urgentMutant));
       const faultUrgent = checkModule(
         join(urgentDir, 'UpdateQueueEnvironmentCheck.tla'),
         join(urgentDir, 'UpdateQueueEnvironmentCheck.cfg'),
@@ -157,7 +157,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
 
       const orderDir = mkdtempSync(join(dir, 'order-'));
       writeFileSync(join(orderDir, 'UpdateQueueEnvironmentCheck.tla'), checkSource.replace(orderMutant.find, orderMutant.replace));
-      writeFileSync(join(orderDir, 'UpdateQueueEnvironmentCheck.cfg'), cfgSource);
+      writeFileSync(join(orderDir, 'UpdateQueueEnvironmentCheck.cfg'), faultConfig(checkCfg, orderMutant));
       const faultOrder = checkModule(
         join(orderDir, 'UpdateQueueEnvironmentCheck.tla'),
         join(orderDir, 'UpdateQueueEnvironmentCheck.cfg'),
@@ -205,7 +205,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         minStates: 50,
       });
 
-      expect(verdict.pass).toBe(true);
+      expect(verdict.pass, verdict.expected).toBe(true);
       expect(verdict.verdict).toBe('checked at bounds');
       expect(verdict.states).toEqual({ generated: 335, distinct: 79 });
       expect(verdict.witnesses).toHaveLength(1);
@@ -256,7 +256,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         join(orderDir, 'UpdateQueueEnvironmentCheck.tla'),
         readFileSync(checkTla, 'utf8').replace(orderMutant.find, orderMutant.replace),
       );
-      writeFileSync(join(orderDir, 'UpdateQueueEnvironmentCheck.cfg'), readFileSync(checkCfg, 'utf8'));
+      writeFileSync(join(orderDir, 'UpdateQueueEnvironmentCheck.cfg'), faultConfig(checkCfg, orderMutant));
       const faultOrder = checkModule(
         join(orderDir, 'UpdateQueueEnvironmentCheck.tla'),
         join(orderDir, 'UpdateQueueEnvironmentCheck.cfg'),
@@ -274,7 +274,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         faults: { QuiescentMatchesSubmissionOrder: faultOrder },
         witnesses: [{ property: 'SyncFirstStaysFirst', run: envRun }],
       });
-      expect(verdict.pass).toBe(true);
+      expect(verdict.pass, verdict.expected).toBe(true);
       expect(verdict.verdict).toBe('checked at bounds');
       expect(verdict.witnesses[0].property).toBe('SyncFirstStaysFirst');
       expect(verdict.witnesses[0].states).toBeGreaterThan(1);

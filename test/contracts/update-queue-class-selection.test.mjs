@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { consumerVerdict } from '../../src/checker/check-report.mjs';
 import { checkModule } from '../../src/checker/checker.mjs';
-import { moduleIndex, moduleLibraries, readConfig } from '../../src/checker/specs.mjs';
+import { faultConfig } from './fault-config.mjs';
+import { moduleIndex, moduleLibraries } from '../../src/checker/specs.mjs';
 import { checkPublicBoundary } from '../../src/contracts/public-contracts.mjs';
 import selMutants from '../../tree/l0/update-queue/updateQueueClassSelection.mutants.mjs';
 
@@ -246,13 +247,11 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
 
       const selSource = readFileSync(selTla, 'utf8');
       const checkSource = readFileSync(checkTla, 'utf8');
-      const {rest, properties} = readConfig(readFileSync(checkAltCfg, 'utf8'));
-      const faultConfig = ({property}) => [...rest, `${properties.get(property)} ${property}`, ''].join('\n');
 
       const fault1Dir = mkdtempSync(join(dir, 'fault-ent-'));
       writeFileSync(join(fault1Dir, 'UpdateQueueClassSelection.tla'), selSource.replace(syncEntMutant.find, syncEntMutant.replace));
       writeFileSync(join(fault1Dir, 'UpdateQueueClassSelectionCheck.tla'), checkSource);
-      writeFileSync(join(fault1Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'), faultConfig(syncEntMutant));
+      writeFileSync(join(fault1Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'), faultConfig(checkAltCfg, syncEntMutant));
       const fault1 = checkModule(
         join(fault1Dir, 'UpdateQueueClassSelectionCheck.tla'),
         join(fault1Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'),
@@ -264,7 +263,7 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
       const fault2Dir = mkdtempSync(join(dir, 'fault-pend-'));
       writeFileSync(join(fault2Dir, 'UpdateQueueClassSelection.tla'), selSource.replace(pendingMutant.find, pendingMutant.replace));
       writeFileSync(join(fault2Dir, 'UpdateQueueClassSelectionCheck.tla'), checkSource);
-      writeFileSync(join(fault2Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'), faultConfig(pendingMutant));
+      writeFileSync(join(fault2Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'), faultConfig(checkAltCfg, pendingMutant));
       const fault2 = checkModule(
         join(fault2Dir, 'UpdateQueueClassSelectionCheck.tla'),
         join(fault2Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'),
