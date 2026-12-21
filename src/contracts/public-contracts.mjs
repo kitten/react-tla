@@ -6,6 +6,7 @@ import {
   compatibleConfig,
   profileConfigs,
 } from '../composition/composition-audit.mjs';
+import { boundaryEvidence } from './boundary-evidence.mjs';
 import { moduleCode } from './module-code.mjs';
 import { normalizeDeclaredPremises } from './declared-premises.mjs';
 import { existsSync, realpathSync } from 'node:fs';
@@ -665,11 +666,6 @@ const updateQueueTargets = new Set([
 ]);
 
 export function auditPublicBoundary(target = library, options = {}) {
-  return auditConsumerBoundary(target, options).audit;
-}
-
-// Retain the exact caller text read by the audit for the in-process grader.
-export function auditConsumerBoundary(target, options) {
   const { boundary, files, sources, dependencies, localSources, referencingLocalModules } =
     scanPublicBoundary(target);
   const declared = normalizeDeclaredPremises(options?.declaredPremises);
@@ -894,5 +890,6 @@ export function auditConsumerBoundary(target, options) {
     declaredPremises: [...declared].sort(),
     notices,
   };
-  return { audit, sources, dependencies };
+  boundaryEvidence.set(audit, { sources, dependencies });
+  return audit;
 }

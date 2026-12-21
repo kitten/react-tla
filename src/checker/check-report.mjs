@@ -499,10 +499,11 @@ function consumerBoundary(options, reasons, effectiveConfig) {
     } else if ((typeof modelFiles === 'string' && modelFiles.trim()) ||
         (Array.isArray(modelFiles) && modelFiles.length && modelFiles.every(file => typeof file === 'string' && file.trim()))) {
       const alternates = Array.isArray(options.alternates) ? options.alternates : [];
-      const { audit, sources, dependencies } = loadPublicContracts().auditConsumerBoundary(modelFiles, {
+      const audit = loadPublicContracts().auditPublicBoundary(modelFiles, {
         declaredPremises, configs: [effectiveConfig, ...alternates.map(run => run?.config),
           ...checkedConfigs(options.pristine, alternates)],
       });
+      const { sources, dependencies } = requireModule('../contracts/boundary-evidence.mjs').boundaryEvidence.get(audit);
       if (!auditedCaller(options.pristine, sources, dependencies)) {
         throw new Error('modelFiles must include the checked pristine caller and match its recorded sources and canonical dependencies');
       }
