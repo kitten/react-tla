@@ -255,6 +255,8 @@ ReadyView ==
             /\ S!ShowContent(Screen(visible), Screen(visible'), job.status = "fulfilled", job.ticket.owner)
             /\ S!Outcome(job.status, job.payload, visible'.view, visible'.value))
       /\ (WaitStep =>
+            /\ job.phase = "active" /\ job.status = "pending"
+            /\ job' = [job EXCEPT !.waitedAs = job'.waitedAs]
             /\ V!Allows(visible, visible', job'.waitedAs, FALSE)
             /\ IF Boundary!Protected(job'.waitedAs, visible)
                THEN S!Wait(Screen(visible), Screen(visible'))

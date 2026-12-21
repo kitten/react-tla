@@ -146,6 +146,16 @@ const mutants = [
   /\ (job.phase = "idle" \/ (job.phase = "failed" /\ job.action /\ action))`),
   change('resource completes without source readiness', 'ReadyView',
     'Ready /\\ Paired /\\ Fresh', 'job.waiting = {} /\\ job.status # "rejected" /\\ Paired /\\ Fresh'),
+  change('resource shows a new waiting view after fulfillment', 'ReadyView',
+    String.raw`ShowWaiting ==
+  /\ job.phase = "active" /\ job.status = "pending"`,
+    String.raw`ShowWaiting ==
+  /\ job.phase = "active" /\ job.status \in {"pending", "fulfilled"}`),
+  change('resource shows a new waiting view after rejection', 'ReadyView',
+    String.raw`ShowWaiting ==
+  /\ job.phase = "active" /\ job.status = "pending"`,
+    String.raw`ShowWaiting ==
+  /\ job.phase = "active" /\ job.status \in {"pending", "rejected"}`),
   change('resource replaces protected content with fallback', 'ReadyView',
     'ELSE [visible EXCEPT !.pending = TRUE, !.actionPending = job.action]',
     'ELSE [visible EXCEPT !.view = "fallback"]'),

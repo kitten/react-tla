@@ -128,7 +128,10 @@ blocker set therefore admits a pending state. A successful publication
 requires a fulfilled status for the same active ticket and reveals its
 exact payload on the retained owner. The falsy payload token `"0"` is
 admitted. A blocked transition from content keeps its prior view. Urgent
-work can show a fallback using that same primary identity.
+work can show a fallback using that same primary identity. Only a pending,
+active ticket can enter a waiting view. Fulfillment or rejection may leave
+an existing waiting view in place until publication or failure routing,
+but neither outcome admits a new waiting view.
 
 TLA tree/l2/composition-resource/CompositionResource.tla#ReadyView
 
