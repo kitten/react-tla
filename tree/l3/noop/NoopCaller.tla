@@ -76,6 +76,9 @@ AnchorOrder ==
 
 \* @ref LLP 0071#b4
 CallerIndependent ==
+  /\ (Begin => position = 0 /\ host = Start /\ calls = 0 /\ mode \in {"mutation","persistence"})
+  /\ \A m \in {"mutation","persistence"} :
+       ENABLED (position' = 0 /\ host' = Start /\ mode' = m /\ calls' = 0 /\ Begin')
   /\ (position = 0 => ~Allows("unknown",host,Create("first")))
   /\ (mode = "mutation" /\ position = 7 => AnchorOrder)
   /\ Len(Word) = (IF mode = "mutation" THEN 11 ELSE 32)

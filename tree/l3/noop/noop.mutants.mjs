@@ -1,5 +1,9 @@
 export default [
   {
+    name: 'noop-caller-omits-mutation-word', file: 'NoopCaller.tla', property: 'CallerIndependent',
+    find: 'host = Start /\\ mode \\in {"mutation","persistence"}', replace: 'host = Start /\\ mode = "persistence"',
+  },
+  {
     name: 'noop-excludes-mutation-at-initialization', file: 'NoopContract.tla', property: 'WellFormed',
     find: 'mode \\in Modes', replace: 'mode = "persistence"',
   },

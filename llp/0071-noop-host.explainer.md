@@ -90,6 +90,9 @@ and hide, reveal and unmount in persistence even with all explorer alphabets
 empty and `MaxCalls = 0`. The checked caller property covers those fixed
 words.
 
+Both words must start at position zero on the untouched host with
+zero calls. Restricting the caller to persistence used to leave 33
+states and omit every mutation check. The complete caller has 45 states.
 The 11 mutation calls and 32 persistence calls advance one at a time,
 preserving mode and the zero call counter. At each position the caller
 checks the open window, live root order and complete published image,
