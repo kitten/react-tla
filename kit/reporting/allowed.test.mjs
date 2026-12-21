@@ -180,6 +180,8 @@ test('partial comparisons can only minimize onto reported words at the same posi
     { words: 1, mismatches: 2 },
     { words: 1, runs: 2, differential: { compared: 2, different: 2 } },
     { words: 2, mismatches: 3 },
+    { words: 2, runs: 2, mismatches: 2, matched: 0, differential: { compared: 2, different: 1 } },
+    { words: 2, matched: 0, differential: { compared: 2, different: 1 } },
     { words: 2, runs: 4, matched: 1 },
   ]) expect((await evaluateGate([{ ...scoped, ...fields }])).unexpected).toEqual([id]);
 });

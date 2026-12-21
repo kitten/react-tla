@@ -188,6 +188,10 @@ when all witnesses have that length. Even without a declared bound,
 equal-length witnesses cannot account for other positions of the same
 words. Each additional word can minimize onto at most one witness per
 reported allocator position when all the positions are non-null.
+Minimization preserves the ruling. When every minimized witness is
+R-158, every mismatch must be a difference from the pin. Each full
+witness without a pinned difference requires a separate non-differing
+failure in the totals.
 A calculation total must cover
 at least the calculations recorded on the distinct R-158 witnesses.
 The scheduled release comparison requires its measured calculations,

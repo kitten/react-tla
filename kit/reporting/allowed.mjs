@@ -87,6 +87,17 @@ function repeatedWitness(row, witness) {
       (variantKey(replay) !== variantKey(row) || replay.observedCalculations === witness.observedCalculations));
 }
 
+// R-158 is assigned only when the pinned publications differ.
+// Minimization preserves the ruling, including for longer failures
+// that disappear into a shorter witness at the same position.
+function differentialFits(witnesses, different, failures) {
+  const differences = witnesses.filter(w => w.pinned !== undefined || w.ruling === 'R-158').length;
+  if (!count(different) || different < differences) return false;
+  if (failures === undefined) return true;
+  if (witnesses.every(w => w.ruling === 'R-158')) return different === failures;
+  return failures - different >= witnesses.length - differences;
+}
+
 // A direct allowance query can supply only the scoped word, position and
 // ruling. If it offers R-158 observations, check the entire witness.
 function directQueueEvidence(row) {
@@ -144,10 +155,8 @@ function directQueueEvidence(row) {
     if (failures > capacity) return false;
   }
   if (differential !== undefined && (row.source !== 'release' || !count(differential?.compared) ||
-      !count(differential.different) || differential.compared !== positions ||
-      differential.different < counterexamples.filter(w => w.pinned !== undefined || w.ruling === 'R-158').length ||
-      differential.different > capacity ||
-      differential.different > differential.compared || (failures !== undefined && differential.different > failures))) return false;
+      differential.compared !== positions || !differentialFits(counterexamples, differential.different, failures) ||
+      differential.different > capacity || differential.different > differential.compared)) return false;
   let witnessedCalculations = 0;
   for (const witness of counterexamples) {
     if (witness.ruling !== 'R-158') continue;
@@ -266,7 +275,6 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
       if (row.id.startsWith('update-queue/generated/')) {
         const words = row.counterexamples.map(witnessKey);
         const { differential } = row;
-        const differingWitnesses = row.counterexamples.filter(w => w.pinned !== undefined).length;
         if ((complete && scheduled && !matchesScheduledPair(row)) ||
             (complete && (row.bound !== limit || row.seed !== seed || row.sourceTag !== 'DERIVED' ||
               row.level !== 'MUST' || row.words !== coverage.words || row.runs !== coverage.runs)) ||
@@ -275,8 +283,7 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
             (row.counterexamples.every(w => w.sequence.length === row.bound) && row.mismatches !== words.length) ||
             row.mismatches < words.length ||
             (row.source === 'release' && (!differential || differential.compared !== row.runs ||
-              !count(differential.different) || differential.different < differingWitnesses ||
-              differential.different > row.mismatches)) ||
+              !differentialFits(row.counterexamples, differential.different, row.mismatches))) ||
             row.matched + row.mismatches !== row.runs || new Set(words).size !== words.length ||
             row.status !== (row.mismatches === 0 ? 'PASS' : 'FAIL') ||
             (words.length === 0) !== (row.mismatches === 0)) {
