@@ -199,6 +199,9 @@ test.each(['TraceLanes.trace.cfg', 'Spec.cfg', 'Fits.cfg', 'FlightR088.swap.cfg'
       output.replace('Error:', 'Progress(1): 999999 states generated, 999999 distinct states found, 0 states left on queue.\nError:'),
       output + '\nProgress(1): 42 states generated, 33 distinct states found, 9 states left on queue.\n',
     ];
+    if (key === 'Spec.cfg' && /^TLC2 Version .*everystate /m.test(output)) {
+      edits.push(output.replace(/^Progress\(\d+\)/m, 'Progress(1)'));
+    }
     for (const altered of edits) {
       expect(altered).not.toBe(output);
       expect(gradeModel({ status, output: altered }, expected).matched).toBe(false);

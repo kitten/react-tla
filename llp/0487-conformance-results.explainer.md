@@ -501,7 +501,9 @@ The queue may shrink as work completes. The count outside it cannot
 decrease because a duplicate visit never requeues the state. Reaching
 level N requires at least N−1 dequeued predecessors. The native snapshot
 immediately before the complete temporal check records the drained
-graph, with the same counts and depth as the final summary.
+graph, with the same counts and depth as the final summary. A temporal
+failure can omit the separate depth line. Its complete snapshot still
+cannot claim depth one after discovering non-initial states.
 
 If a native search announces temporal branches, it must finish
 the complete graph check with the corresponding total before declaring

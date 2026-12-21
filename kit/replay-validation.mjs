@@ -151,7 +151,8 @@ export function searchCountsAgree(output, generated, distinct, finalQueued = 0, 
       // complete liveness pass. Partial liveness checks can still grow.
       if (native && /^\s*Checking .*temporal properties for the complete state space /.test(
         output.slice(report.index + line.length)) &&
-        (queued !== 0 || seen !== generated || unique !== distinct || (depth && progress !== level))) return false;
+        (queued !== 0 || seen !== generated || unique !== distinct || (depth && progress !== level) ||
+          (progress === 1 && initial !== undefined && unique !== initial))) return false;
     }
     previousGenerated = seen;
     previousDistinct = unique;
