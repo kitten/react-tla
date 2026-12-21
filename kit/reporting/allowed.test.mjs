@@ -200,6 +200,8 @@ test('direct queue allowances reconcile supplied counts even when runs is omitte
     { differential: { ...differential, different: mismatches + 1 } },
     { words: 100, runs: 1001 },
     { words: 500, runs: 499 },
+    { words: 500, runs: 500, matched: 118, mismatches: 382 },
+    { words: 500, runs: 823 },
     { words: 500, matched: 5001 },
     { words: 500, mismatches: 5001 },
     { words: 500, matched: 5000 },

@@ -88,15 +88,18 @@ function directQueueEvidence(row) {
   const { counterexamples, words, runs, matched, mismatches, differential, observedCalculations } = row;
   if ([row.bound, words, runs, matched, mismatches, observedCalculations].some(value => value !== undefined && !count(value))) return false;
   if (row.seed !== undefined && row.seed !== seed) return false;
-  if (words !== undefined && words < new Set(counterexamples.map(w => JSON.stringify(w.sequence))).size) return false;
+  const witnessedWords = new Set(counterexamples.map(w => JSON.stringify(w.sequence))).size;
+  if (words !== undefined && words < witnessedWords) return false;
   // A release comparison counts the same positions as the exploration.
   // Reconcile every available total, even when the runs field is absent.
   const sum = matched !== undefined && mismatches !== undefined ? matched + mismatches : undefined;
   const minimum = (matched ?? 0) + (mismatches ?? counterexamples.length);
   if (!count(minimum) || (words !== undefined && minimum > words * transitionPositions)) return false;
   const total = runs ?? differential?.compared ?? sum;
+  // Distinct positions of the same word cannot cover any other word.
+  if (words !== undefined && total !== undefined && total - counterexamples.length < words - witnessedWords) return false;
   if (total !== undefined && (!count(total) || (sum !== undefined && sum !== total) ||
-      (words !== undefined && (total < words || total > words * transitionPositions)))) return false;
+      (words !== undefined && total > words * transitionPositions))) return false;
   // A scoped word query need not describe an exploration. Once supplied,
   // the population identifies its bound even if the caller leaves it out.
   const inferred = [bound, 5].find(depth => {
