@@ -111,3 +111,27 @@ test('scheduled samples retain the actual calls and publications across all eigh
     }
   }
 });
+
+test.each(['main', 'release'])('%s generated queue witness consumes the final drain', async source => {
+  const variant = { source, mode: 'development', hostMode: 'mutation' };
+  const inputs = [{ sequence: ['urgent'], position: null }];
+  const [{ events }] = await Array.fromAsync(replay(variant, inputs, 1));
+  const bad = structuredClone(events);
+  const last = bad.findLast(event => event.event === 'host:queue-drain');
+  expect(last.value).toBe('1');
+  last.value = '9';
+  const check = makeTraceChecker();
+  expect((await check(events, variant)).accepted).toBe(true);
+  expect((await check(bad, variant)).accepted).toBe(false);
+  const [shard] = await exploreShard({ variant, inputs, checkSeed: 0 });
+  expect(shard).toMatchObject({ accepted: true, publications: ['', '1'] });
+  const model = readFileSync(new URL('../../tree/l0/update-queue/TraceUpdateQueue.tla', import.meta.url), 'utf8');
+  const premature = makeTraceChecker({
+    source: model.replace('NeverAccepted == cursor < Goal', 'NeverAccepted == cursor+1 < Goal'),
+  });
+  for (const trace of [events, bad, events]) {
+    const result = await premature(trace, variant);
+    expect(result.accepted).toBe(false);
+    expect(result.finding).toMatch(/cursor/i);
+  }
+});

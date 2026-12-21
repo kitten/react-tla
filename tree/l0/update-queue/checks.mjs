@@ -2,6 +2,7 @@ import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { check } from '../../../src/models/engine/model-check.mjs';
 import { join } from 'node:path';
 import { checkModule } from '../../../src/checker/checker.mjs';
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import { loadTraceTypes } from '../../../harness/trace/trace-types.mjs';
 import {
   completedModelCheck, hostTraceAccepted, reachedTraceAcceptance, tlaTraceValue as tla, withScratch,
@@ -255,6 +256,7 @@ export function makeTraceChecker({
           TraceTypes: schema, QueueObservation: observation })[name],
       });
       const accepted = hostTraceAccepted(result, 'Trace');
+      if (accepted) checkTraceCursor(result, { rows: steps.length, start: 0, hidden: true });
       cache.set(signature, accepted);
       return { accepted, publications, observedCalculations: projected.observedCalculations };
     } catch (error) {
