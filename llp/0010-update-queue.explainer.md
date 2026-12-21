@@ -165,8 +165,11 @@ DevTools reports root lane sets after commit and the development build
 emits scheduling-profiler markers. The fixed main fixtures record queue
 renders, commits, DevTools roots and profiler commits. The mount commit
 has no queue render. Count discarded renders separately and include
-commits without publications. Each commit has a root observation and,
-in development, a profiler marker. Release rows have no private counts.
+commits without publications. From mount onward each commit matches its
+render lanes. In development a commit-started profiler marker with those
+lanes immediately precedes the commit. Its DevTools root observation
+follows the commit and any publication before the next render, commit,
+yield or drain. Release rows have no private counts.
 On the release the matcher searches
 over hidden attempts and priorities within the scheduler windows opened by
 the driver, using the host publications and the fixture's inputs. Call IDs

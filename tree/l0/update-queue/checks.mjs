@@ -76,13 +76,27 @@ function project(trace, greyBox, development) {
     return id;
   };
   const valueOf = (value) => Array.from(value, Number);
-  for (const { event, ...data } of trace) {
+  for (const [index, { event, ...data }] of trace.entries()) {
     if (!greyBox && event.startsWith('react:')) throw new Error('Unexpected release instrumentation');
+    if (commitLanes !== undefined && (event === 'react:commit' || event === 'react:render-start' ||
+        event === 'host:queue-drain' || event === 'host:queue-yield')) {
+      throw new Error('Missing root observation before the next queue boundary');
+    }
     if (event === 'react:root') {
+      if (commitLanes === undefined) throw new Error('Unexpected queue root observation');
+      if (!mounted && !initialPublication) throw new Error('Invalid initial queue observation');
       observations.roots++;
       rootState = data;
+      renderLanes = undefined;
+      if (!mounted) commitLanes = undefined;
     }
     if (event === 'react:commit') {
+      if (data.lanes !== renderLanes) throw new Error('Queue commit does not match the render');
+      const marker = trace[index - 1];
+      if (development && (marker?.event !== 'react:profile' ||
+          marker.marker !== 'commit-started' || marker.lanes !== data.lanes)) {
+        throw new Error('Missing matching queue profiler marker before commit');
+      }
       observations.commits++;
       commitLanes = data.lanes;
     }
@@ -91,6 +105,7 @@ function project(trace, greyBox, development) {
 
     if (!mounted) {
       if (event === 'host:queue-publication' && !initialPublication && data.value === '') {
+        if (greyBox && commitLanes === undefined) throw new Error('Missing mount commit before publication');
         initialPublication = true;
       } else if (event === 'host:queue-drain' && initialPublication && data.value === '') {
         mounted = true;

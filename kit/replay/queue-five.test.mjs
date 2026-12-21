@@ -169,6 +169,30 @@ test('cached release normalization cannot erase a yield while idle', async () =>
   }
 });
 
+test.each(['mutation', 'persistence'])('each queue commit owns its profiler marker and root on %s', async hostMode => {
+  const variant = { source: 'main', mode: 'development', hostMode };
+  const [{ events }] = await Array.fromAsync(replay(variant, [{
+    sequence: ['urgent', 'transition-a', 'urgent', 'transition-a'], position: 0,
+  }], 1));
+  const check = makeTraceChecker();
+  expect((await check(events, variant)).accepted).toBe(true);
+  expect(checkQueue(events, variant).accepted).toBe(true);
+  const marker = event => event.marker === 'commit-started';
+  const root = event => event.event === 'react:root';
+  const move = (from, to) => events.toSpliced(from, 1).toSpliced(to, 0, events[from]);
+  const last = events.findLastIndex(marker);
+  for (const [wrong, reason] of [
+    [move(last, events.findIndex(marker) + 1), /profiler marker/],
+    [events.with(last, { ...events[last], lanes: 2 }), /profiler marker/],
+    [move(events.findIndex(root), 0), /root observation/],
+    [move(events.findLastIndex(root), events.findIndex(root) + 1), /root observation/],
+  ]) {
+    const bad = wrong.map((event, seq) => ({ ...event, seq }));
+    expect(() => checkQueue(bad, variant)).toThrow(reason);
+    expect(await check(bad, variant)).toMatchObject({ accepted: false, finding: expect.stringMatching(reason) });
+  }
+});
+
 test('a grey-box queue cannot relabel a request or erase the root selection', async () => {
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
   const [{ events }] = await Array.fromAsync(replay(variant, [{
