@@ -275,7 +275,8 @@ Run `react-tla check --only RootComposition --only RootComposition.alt` for
 both configurations and their declared controls. Run
 `pnpm exec vitest run test/contracts/composition-root.test.mjs` to check exact
 exhaustion counts and the witnesses and controls. Both run without a React
-build. The checker is native everystate 0.4.7 with one worker.
+build. Native everystate 0.4.13 with one worker exhausted both profiles
+and rejected 29 controls per profile on their named properties.
 
 | Configuration | Word and caps | Generated | Distinct |
 | --- | --- | ---: | ---: |
