@@ -77,7 +77,9 @@ TLA tree/l0/suspense/ResourceAttempt.tla#ServicedOutcome
 `Fallback(owner, active, before, after, kind, complete, blockers)` checks
 the active owner, urgent or transition work, incomplete status, a
 nonempty blocker set and the [R-167](0044-suspense-transitions.explainer.md#r-167)
-frame. Only the view changes on this fallback. Supply evidence of the
+frame. Only the view changes on this fallback. An empty view must
+start with the empty frame, including identity zero. A fallback before
+first reveal can repeat with those same fields. Supply evidence of the
 request cohort separately to `Cohort(started, finished, unfinished, shown)`.
 Completed requests belong to the started set. Outstanding requests equal
 started minus completed. The indicator clears on final publication and

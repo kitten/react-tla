@@ -87,7 +87,13 @@ ServicedOutcome ==
 FullPreview ==
   LET before == F!Frame("content", 1, 1, TRUE, 2, 10, 10, FALSE)
       after == [before EXCEPT !.view = "fallback"]
+      first == [F!Empty EXCEPT !.view = "fallback"]
+      phantom == [F!Empty EXCEPT !.identity = 1]
   IN /\ R!Fallback(active.owner, active, before, after, "urgent", FALSE, Blockers)
+     /\ R!Fallback(active.owner, active, F!Empty, first, "transition", FALSE, Blockers)
+     /\ R!Fallback(active.owner, active, first, first, "urgent", FALSE, Blockers)
+     /\ ~R!Fallback(active.owner, active, phantom, [first EXCEPT !.identity = 1],
+                    "urgent", FALSE, Blockers)
      /\ R!Cohort({1,2}, {2}, {1}, {1,2})
      /\ ~R!Cohort({}, {}, {1}, {})
 ====

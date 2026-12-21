@@ -58,6 +58,7 @@ Fallback(owner, active, before, after, kind, complete, blockers) ==
   /\ Valid(active) /\ owner = active.owner
   /\ kind \in {"urgent", "transition"} /\ ~complete /\ blockers # {}
   /\ before.view \in {"empty", "fallback", "content"}
+  /\ (before.view = "empty" => before = F!Empty)
   /\ (before.identity = 0 => before = F!Empty \/ before = [F!Empty EXCEPT !.view = "fallback"])
   /\ F!Allows(before, after, kind, complete)
   /\ after = [before EXCEPT !.view = "fallback"]
