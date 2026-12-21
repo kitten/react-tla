@@ -141,6 +141,7 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0071#b1 @invariant INV-HOST
 WellFormed ==
+  /\ (Init => mode \in Modes /\ host = Start /\ calls = 0)
   /\ \A m \in Modes : ENABLED (mode' = m /\ host' = Start /\ calls' = 0 /\ Init')
   /\ Unique(Walk(host.nodes,host.roots,{}))
   /\ Protected(host) \cap host.retired = {}

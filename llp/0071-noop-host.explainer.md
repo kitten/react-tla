@@ -16,7 +16,9 @@ forks, or the reconciler that generates the calls.
 
 ### B1: Edges are ordered and have unique ownership in the live tree
 
-Each configured mode must admit the untouched host with zero calls.
+Each configured mode must admit only the untouched host with zero
+calls. An extra start with its call budget spent can leave every
+distinct state count unchanged.
 Starting the primary profile in persistence alone used to leave 4,825
 distinct states while dropping the entire mutation branch.
 

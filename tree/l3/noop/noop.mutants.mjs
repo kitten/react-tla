@@ -1,4 +1,6 @@
 export default [
+  {name: 'noop-start-with-spent-budget', file: 'NoopContract.tla', property: 'WellFormed',
+    find: 'host = Start /\\ calls = 0\n', replace: 'host = Start /\\ calls \\in {0, MaxCalls}\n'},
   {
     name: 'noop-caller-omits-mutation-word', file: 'NoopCaller.tla', property: 'CallerIndependent',
     find: 'host = Start /\\ mode \\in {"mutation","persistence"}', replace: 'host = Start /\\ mode = "persistence"',
