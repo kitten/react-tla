@@ -617,11 +617,19 @@ export function mutantVerdict(result, property, section) {
       (invariant || section === 'PROPERTY') && status === (invariant ? 12 : 13) && !completed.test(output)) {
     // The tree runner selects one property per Mutant.cfg. Only the legacy
     // single-run interface accepts the checker's unnamed temporal diagnostic.
-    const first = output.match(/^Error: (.*)$/m)?.[1] ?? '';
-    const named = first.match(/^(Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated(?:\.| by the initial state:|$)/);
+    const first = headline(output).match(/^Error: (.*)$/)?.[1] ?? '';
+    const named = first.match(/^(Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated(?:\.| by the initial state:)?$/);
+    const { generated, distinct } = stateCounts(output);
+    // Native initial failures print the binding directly, before counting
+    // the state. Ordinary violations must report a nonempty search.
+    const initial = invariant && first.endsWith(' by the initial state:') &&
+      /is violated by the initial state:\r?\n(?:State 1: [^\n]*\n)?(?:\/\\ )?\w+ = /m.test(output);
+    const searched = Number.isSafeInteger(distinct) && distinct > 0 &&
+      Number.isSafeInteger(generated) && generated >= distinct;
     const unnamed = !invariant &&
       /^(?:Action property line .+ is violated|Temporal properties were violated)\.?$/.test(first);
-    if (unnamed || (named && named[2] === property && invariant === (named[1] === 'Invariant'))) return { pass: true };
+    if ((initial || searched) &&
+        (unnamed || (named && named[2] === property && invariant === (named[1] === 'Invariant')))) return { pass: true };
   }
   return { pass: false, expected: `exit ${invariant ? 12 : 13} and a violation of ${property}` };
 }

@@ -81,7 +81,9 @@ Each tree mutant runs with just its target property selected. The first
 checker error must identify a violation of the expected kind, with exit
 12 for an invariant or 13 for an action or temporal property. The
 single-run interface also accepts unnamed property diagnostics for that
-isolated property. Caller-owned three-run checks require the name.
+isolated property. Require evidence of a nonempty search or a printed
+initial-state binding when an invariant fails before counting starts.
+Caller-owned three-run checks require the name.
 
 Host trace witnesses, Flight replay controls, standalone Flight bounds and catalogue counterexamples require the expected
 first diagnostic and its matching exit code. A violation mentioned in a

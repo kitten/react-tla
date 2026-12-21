@@ -59,8 +59,24 @@ describe('verdicts', () => {
     expect(mutantVerdict({ status: 13, output }, 'Safe', 'PROPERTY').pass).toBe(false);
   });
 
+  test('one-run failures require state evidence and respect the first indented diagnostic', () => {
+    const target = 'Error: Temporal property Live was violated.';
+    const check = output => mutantVerdict({ status: 13, output }, 'Live', 'PROPERTY').pass;
+    const counts = '\n2 states generated, 1 distinct states found';
+    expect(check(target)).toBe(false);
+    expect(check(target + '\n0 states generated, 0 distinct states found')).toBe(false);
+    expect(check(' Error: evaluation failed\n' + target + counts)).toBe(false);
+    expect(check(target + ' ignored' + counts)).toBe(false);
+    expect(check(target + counts)).toBe(true);
+    const initial = 'Error: Invariant Ready is violated by the initial state:';
+    const grade = output => mutantVerdict({ status: 12, output }, 'Ready', 'INVARIANT').pass;
+    expect(grade(initial)).toBe(false);
+    expect(grade(initial + '\nx = 1')).toBe(true);
+    expect(grade(initial + '\n/\\ x = 1\n/\\ y = 2')).toBe(true);
+  });
+
   test('an unnamed property violation counts only for a PROPERTY section', () => {
-    const output = 'Error: Temporal properties were violated.';
+    const output = 'Error: Temporal properties were violated.\n2 states generated, 1 distinct states found';
     expect(mutantVerdict({ status: 13, output }, 'Live', 'PROPERTY').pass).toBe(true);
     expect(mutantVerdict({ status: 13, output }, 'Live', 'INVARIANT').pass).toBe(false);
   });
