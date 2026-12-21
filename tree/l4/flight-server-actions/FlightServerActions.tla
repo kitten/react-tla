@@ -84,9 +84,13 @@ AuthorizedEffect ==
     /\ (requests[call] # <<>> =>
          /\ requests[call][1] \in (IF call = "b1" THEN {"echo"} ELSE {"echo", "flip"})
          /\ requests[call][2] \in {0, 1}
-         /\ (effects[call] = <<>> => ENABLED (Next /\ Invoke(call))))
+         /\ (effects[call] = <<>> =>
+              ENABLED (Next /\ Invoke(call) /\ effects'[call] = <<requests[call]>>
+                            /\ UNCHANGED <<requests, replies>>)))
     /\ (effects[call] # <<>> /\ replies[call] = <<>> =>
-         ENABLED (Next /\ Deliver(call, call)))
+         ENABLED (Next /\ Deliver(call, call) /\ replies'[call] # <<>>
+                       /\ UNCHANGED <<requests, effects>>))
+    /\ (effects[call] # <<>> => ~ENABLED (Next /\ effects'[call] # effects[call]))
     /\ Len(effects[call]) <= 1
     /\ effects[call] # <<>> =>
          /\ requests[call] # <<>>

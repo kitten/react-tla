@@ -29,6 +29,8 @@ export default [
     ['overwrite-pending', 'requests[call] = <<>>\n  /\\ handler', 'effects[call] = <<>>\n  /\\ handler', 'ReplyCorrelated'],
     ['exclude-second-argument', 'arg \\in Arguments:', 'arg \\in {0}:'],
     ['let-b-flip', 'ELSE {"echo"}', 'ELSE Handlers'],
+    ['stutter-invocation', "effects' = [effects EXCEPT ![call] = Append(@, requests[call])]", 'UNCHANGED effects'],
+    ['stutter-delivery', "replies' = [replies EXCEPT ![call] = <<origin, Result(effect[1], arg)>>]", 'UNCHANGED replies'],
     ['skip-invocation', 'Calls: Invoke(call)', 'Calls: FALSE'],
     ['skip-delivery', 'Calls: Deliver(call, origin)', 'Calls: FALSE'],
     ['flip-echo', 'THEN arg ELSE 1 - arg', 'THEN 1 - arg ELSE arg', 'CoherentResult'],

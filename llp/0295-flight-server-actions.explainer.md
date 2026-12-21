@@ -29,7 +29,9 @@ effect log. A delivered invocation has exactly one such effect.
 Every empty slot must accept each permitted request without changing any
 other slot. Check the permissions independently of the issuance guard,
 and check invocation and same-slot delivery through the actual driver
-before relying on B4 fairness.
+before relying on B4 fairness. Invocation must append the requested effect
+and delivery must fill the reply slot. Neither may consist solely of a
+stutter, and a recorded effect cannot be removed or replaced.
 TLA tree/l4/flight-server-actions/FlightServerActions.tla#AuthorizedEffect
 
 ### B3: Keep concurrent results coherent
@@ -105,6 +107,7 @@ delivery and forgotten settlement each target their corresponding check.
 
 Everystate 0.4.13 exhausted 1,183 distinct states. Additional controls remove
 the second argument, admit flip for B, suppress invocation or delivery,
-reverse the handler results, drop one call slot overwrite a pending
-request or invoke both A slots in one step. All thirteen controls triggered
+reverse the handler results, drop one call slot, overwrite a pending
+request, invoke both A slots in one step or replace the invocation or
+delivery write with a stutter. All fifteen controls triggered
 their designated checks. LLP references and property pairing passed.
