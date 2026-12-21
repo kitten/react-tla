@@ -76,7 +76,9 @@ membership and renderer ID. Each step must use the actual preceding
 state and preserve the zero exploration budget. A stuttering step
 cannot substitute for registration or mounting. Every successor must match
 the next call in the fixed word. The driver stops after the mount, even
-though the underlying hook could accept another notification.
+though the underlying hook could accept another notification. An independent
+turn counter starts at zero and distinguishes an empty hook from a caller
+that starts with a renderer already registered.
 
 TLA tree/addons/devtools/DevToolsHookCaller.tla#CallerAvailability
 

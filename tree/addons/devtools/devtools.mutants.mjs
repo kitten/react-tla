@@ -1,5 +1,8 @@
 const file = 'DevToolsHook.tla';
 export default [
+  { name: 'devtools-caller-starts-after-inject', file: 'DevToolsHookCaller.tla', property: 'CallerAvailability',
+    find: 'Init /\\ turn = 0',
+    replace: 'state = Register(Empty, RegisterFirst) /\\ prior = Empty /\\ input = RegisterFirst /\\ dispatch = NoDispatch /\\ left = 0 /\\ turn = 0' },
   { name: 'devtools-caller-offers-a-forged-mount-prior', file, module: 'DevToolsHookCaller.tla', property: 'CallerAvailability',
     find: "prior' = state\n", replace: "prior' \\in {state, IF e.kind = \"commit\" THEN [state EXCEPT !.roots[e.id] = {e.item}] ELSE state}\n" },
   { name: 'devtools-caller-allows-extra-injection-outcome', file: 'DevToolsHookCaller.tla', property: 'CallerAvailability',
