@@ -19,6 +19,25 @@ import { fixtures as queueFixtures } from '../tree/l0/update-queue/drive.mjs';
 const binPath = fileURLToPath(new URL('../src/cli/react-tla.mjs', import.meta.url));
 const variant = { source: 'release', mode: 'production', hostMode: 'mutation' };
 
+test('custom queue adapters cannot reinterpret malformed commands as valid appends', async () => {
+  const url = pathToFileURL(sequentialQueueAdapterPath);
+  const expectedVersion = 'sequential-1';
+  const update = { op: 'update', priority: 'sync', id: 1 };
+  const fixture = { id: 'rebase', sourceTag: 'DERIVED', expected: ['', '1'], steps: [update, { op: 'drain' }] };
+  const grade = step => gradeFixture(variant, { ...fixture, steps: [step, { op: 'drain' }] }, true, url, expectedVersion);
+  expect((await grade(update))[0].status).toBe('PASS');
+  for (const change of [{ kind: 'other' }, { kind: null }, { priority: 'low' }, { group: 'other' }, { extra: true }]) {
+    const step = { ...update, ...change };
+    expect((await grade(step))[0]).toMatchObject({ status: 'FAIL', finding: 'Invalid queue step' });
+    await expect(run({ ...variant, expectedVersion, cases: [{ steps: [step], position: null }] }, url))
+      .rejects.toThrow('Invalid queue step');
+  }
+  for (const position of [undefined, -1, 10, 0.5]) {
+    await expect(run({ ...variant, expectedVersion, cases: [{ steps: [update], position }] }, url))
+      .rejects.toThrow('Invalid queue case or transition counter position');
+  }
+});
+
 async function withTempDir(fn) {
   const dir = mkdtempSync(join(tmpdir(), 'rtla-boundary-'));
   try {

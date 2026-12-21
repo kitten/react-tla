@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { Worker } from 'node:worker_threads';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { driveFixture } from '../../harness/adapter/drive.mjs';
+import { driveFixture, queueStep } from '../../harness/adapter/drive.mjs';
+import { transitionPositions } from '../../harness/adapter/transition-counter.mjs';
 import { captureEvents } from '2g/api';
 import { adapterSpawnTarget, parseNdjsonEvent, validateReadyShape } from '../adapter-protocol.mjs';
 
@@ -154,6 +155,20 @@ export async function run({
     }
     if (expectedVersion !== undefined && (typeof expectedVersion !== 'string' || !expectedVersion.trim())) {
       throw new Error('Expected a non-empty adapter version string');
+    }
+    // A custom adapter may silently reinterpret an invalid command.
+    // Enforce the built-in adapter's queue grammar before sending it.
+    if (!leaf && (fixture || cases)) {
+      if (cases !== undefined && !Array.isArray(cases)) throw new Error('Invalid queue batch');
+      for (const item of cases ?? [fixture]) {
+        if (!Array.isArray(item?.steps)) throw new Error('Invalid queue steps');
+        if (cases && (Object.keys(item).some(key => key !== 'steps' && key !== 'position') ||
+            (item.position !== null && (!Number.isInteger(item.position) ||
+              item.position < 0 || item.position >= transitionPositions)))) {
+          throw new Error('Invalid queue case or transition counter position');
+        }
+        for (const step of item.steps) queueStep(step);
+      }
     }
     entry = fileURLToPath(script);
   } else if (expectedVersion !== undefined) {

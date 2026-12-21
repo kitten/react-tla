@@ -48,7 +48,10 @@ supply update labels, priorities, adjustments, yields and transition groups.
 A null position skips seeking. Positions 0–9 select the transition counter
 before the case, with observations suppressed during the seek. Interactive
 queue operations are `update`, `adjust`, `clear-adjustment`, `yield` and `drain`.
-Generated steps can also use `commit`. For `lanes` and `root-schedule` the
+Generated steps can also use `commit`. Before sending a named or batched
+queue program to a local adapter, the kit checks the same step grammar
+as the built-in adapter. In particular an unknown update kind cannot be
+treated as an append. For `lanes` and `root-schedule` the
 [fixture driver](../harness/adapter/drive.mjs) sends an initial drain, or the adapter
 performs it inside each batch case. Other leaf payloads follow their own drivers.
 
