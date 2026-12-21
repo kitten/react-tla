@@ -21,6 +21,7 @@ export const fixtures = {
 const empty = { view: 'empty', identity: 0, value: 0, pending: false,
   input: 0, base: 10, optimistic: 10, actionPending: false };
 function frame(nodes) {
+  assert.ok(Array.isArray(nodes));
   if (!nodes.length) return empty;
   const [primary] = nodes;
   if (primary.type === 'fallback') {
@@ -29,12 +30,46 @@ function frame(nodes) {
   }
   const { type, hidden, ...fields } = primary;
   assert.equal(type, 'primary');
-  assert.ok(Number.isInteger(fields.identity) && fields.identity > 0);
+  assert.equal(typeof hidden, 'boolean');
+  assert.ok(!Object.hasOwn(fields, 'view'));
+  assert.ok(Number.isSafeInteger(fields.identity) && fields.identity > 0);
   assert.deepEqual(nodes.slice(1), hidden ? [{ type: 'fallback', hidden: false }] : []);
   return { view: hidden ? 'fallback' : 'content', ...fields };
 }
 
-const project = (kind, ops, observations) => {
+function transitionWindows(kind, ops, observations) {
+  const windows = [];
+  let cursor = 0;
+  for (const op of ops) {
+    const first = cursor;
+    while (observations[cursor]?.step === op) cursor++;
+    const events = observations.slice(first, cursor);
+    assert.equal(events.at(-1)?.op, 'view', `Missing view for ${op}`);
+    const prefix = [];
+    if (['a', 'b', 'one', 'two'].includes(op)) {
+      prefix.push(['settle', op], ['after-notify']);
+      if (kind === 'action' && op === 'one') prefix.push(['action', [1, 'two']]);
+    }
+    if (['first', 'transition', 'optimistic', 'action', 'preview', 'async'].includes(op)) {
+      prefix.push(['callback', true]);
+      if (op === 'action') prefix.push(['action', [0, 'one']]);
+      prefix.push(['returned', true]);
+      if (op === 'async') prefix.push(['callback', true], ['returned', true]);
+    }
+    for (const [i, [name, value]] of prefix.entries()) {
+      assert.equal(events[i]?.op, name, `Expected ${name} for ${op}`);
+      if (value !== undefined) assert.deepEqual(events[i].data, value);
+    }
+    assert.ok(events.slice(prefix.length, -1).every(e => e.op === 'throw' || e.op === 'publish'),
+      `Unexpected event for ${op}`);
+    windows.push({ op, events });
+  }
+  assert.equal(cursor, observations.length, 'Unexpected trailing Suspense observation');
+  return windows;
+}
+
+export function project(kind, ops, observations) {
+  if (kind === 'urgent-over-preview') return projectOverlap(ops, observations);
   const value = kind === 'action' ? 2 : 1;
   const initial = kind === 'first' ? 'first' : kind;
   const token = op => ['one', 'two'].includes(op)
@@ -44,19 +79,8 @@ const project = (kind, ops, observations) => {
   const steps = [];
   const add = (op, fields = {}) => steps.push({ op, ...fields });
   let shown = empty;
-  for (const op of ops) {
-    const events = observations.filter(e => e.step === op);
-    assert.equal(events.at(-1)?.op, 'view');
+  for (const { op, events } of transitionWindows(kind, ops, observations)) {
     if (op === initial) add('start', { kind: kind === 'first' ? 'transition' : kind, value, id, blockers });
-    const callbackCount = op !== initial ? 0 : kind === 'async' ? 2
-      : ['first', 'transition', 'optimistic', 'action'].includes(kind) ? 1 : 0;
-    assert.deepEqual(events.filter(e => ['callback', 'returned'].includes(e.op)).map(e => [e.op, e.data]),
-      Array.from({ length: callbackCount }, () => [['callback', true], ['returned', true]]).flat());
-    assert.deepEqual(events.filter(e => e.op === 'action').map(e => e.data),
-      kind !== 'action' ? [] : op === 'action' ? [[0, 'one']] : op === 'one' ? [[1, 'two']] : []);
-    const settles = ['a', 'b', 'one', 'two'].includes(op);
-    assert.deepEqual(events.filter(e => e.op === 'settle').map(e => e.data), settles ? [op] : []);
-    assert.equal(events.filter(e => e.op === 'after-notify').length, Number(settles));
     let blocked = false;
     const throws = events.filter(e => e.op === 'throw');
     const expectedThrow = op === 'a' ? 'b' : op === 'rebase' ||
@@ -72,7 +96,7 @@ const project = (kind, ops, observations) => {
           break;
         case 'publish': {
           const next = frame(event.data);
-          if (JSON.stringify(next) === JSON.stringify(shown)) break;
+          if (isDeepStrictEqual(next, shown)) break;
           if (op === 'mount') add('mount', { id });
           else if (op === 'b') add('admit');
           else if (next.view !== 'fallback') add('preview', { base: next.base });
@@ -94,7 +118,7 @@ const project = (kind, ops, observations) => {
     assert.equal(shown.base, kind === 'optimistic' && ['rebase', 'a', 'b'].includes(op) ? 20 : 10);
   }
   return steps;
-};
+}
 
 function greyEvidence(kind, trace, observations) {
   const of = name => trace.filter(e => e.event === 'react:' + name);
@@ -153,15 +177,12 @@ function projectOverlap(ops, observations) {
   };
   const steps = [];
   let shown = empty;
-  let index = 0;
-  for (const op of ops) {
+  for (const { op, events } of transitionWindows('urgent-over-preview', ops, observations)) {
     if (op === 'mount') steps.push({ kind: 'urgent', value: 0 }, { kind: 'settle', value: 0 });
     if (op === 'preview') steps.push({ kind: 'transition', value: 1 });
     if (op === 'interrupt') steps.push({ kind: 'urgent', value: 3 });
     const blocked = new Set();
-    for (;;) {
-      const event = observations[index++];
-      assert.equal(event?.step, op);
+    for (const event of events) {
       if (event.op === 'view') {
         assert.deepEqual(frame(event.data), shown);
         assert.deepEqual(shown, expected[op]);
@@ -181,10 +202,8 @@ function projectOverlap(ops, observations) {
         shown = next;
       }
     }
-    if (op === 'preview') assert.ok(blocked.has('a'));
-    if (op === 'interrupt') assert.ok(blocked.has('b'));
+    assert.deepEqual([...blocked], op === 'preview' ? ['a'] : op === 'interrupt' ? ['b'] : []);
   }
-  assert.equal(index, observations.length);
   return steps;
 }
 
@@ -256,12 +275,11 @@ export async function gradeSuspenseTransitions(variant, target = {}) {
       }
       const observations = trace.filter(e => e.event === 'host:suspense')
         .map(({ seq, step, op, payload }) => ({ seq, step, op, data: JSON.parse(payload) }));
+      const steps = project(kind, ops, observations);
       if (kind === 'urgent-over-preview') {
-        const steps = projectOverlap(ops, observations);
         replay(steps, { environment: true });
         return { ...row, status: 'PASS', observed: { steps } };
       }
-      const steps = project(kind, ops, observations);
       replay(steps);
       const observed = { steps, ...(source === 'main' ? { internal: greyEvidence(kind, trace, observations) } : {}) };
       return { ...row, status: 'PASS', observed };

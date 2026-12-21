@@ -104,7 +104,12 @@ TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#RefinesPublic
 ### B6: replay observable boundaries
 
 Replay the selected host frame changes and quiet checkpoints in the
-composition. A repeated identical host frame stutters in the projection.
+composition. Consume each step in request order through exactly one
+final view. Check immediate callbacks and their returns in place. Each
+settlement includes a host snapshot immediately after notification,
+before the retry. This also applies when an urgent update interrupts a
+preview. Primary nodes must report their visibility explicitly.
+A repeated identical host frame stutters in the projection.
 On the pin also verify commit order, the lanes that retain the suspended
 work in these fixtures, and throw/listen/ping/retry order. The release
 checks make no assertions about internal lane allocation.
