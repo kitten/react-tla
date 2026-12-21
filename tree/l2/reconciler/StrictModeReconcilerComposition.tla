@@ -187,11 +187,14 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0024#b4
 PublicationEnabled ==
+  /\ (pc \in {"replay-layout-clean", "replay-passive-clean", "replay-layout-setup", "replay-passive-setup"} =>
+       ENABLED (StrictReplay /\ Next))
+  /\ (pc = "complete" => ENABLED (Complete /\ Next))
   /\ (pc = "idle" /\ ops < MaxOps =>
        \A o \in (IF mounted THEN {"update", "unmount"} ELSE {"mount"}) :
-         \A v \in (IF o = "unmount" THEN {0} ELSE Values) : ENABLED StartOp(o, v))
-  /\ (pc = "render-1" => ENABLED RenderCall1)
-  /\ (pc = "render-2" => ENABLED RenderCall2)
+         \A v \in (IF o = "unmount" THEN {0} ELSE Values) : ENABLED (StartOp(o, v) /\ Next))
+  /\ (pc = "render-1" => ENABLED (RenderCall1 /\ Next))
+  /\ (pc = "render-2" => ENABLED (RenderCall2 /\ Next))
   /\ (pc = "begin-commit" => ENABLED (Next /\ window' = "mutation"))
   /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
   /\ (window = "layout" => ENABLED (Next /\ window' \in {"idle", "passive"}))

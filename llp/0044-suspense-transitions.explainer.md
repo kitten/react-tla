@@ -29,9 +29,11 @@ requires the resource and Action blockers to be gone. Settling a blocker
 does not itself publish. The grey-box trace distinguishes a root ping
 from the boundary retries installed when fallback actually commits.
 
-The model checks mount identities, urgent starts without blockers,
-eligible settlements, and the availability of a result or required
-fallback when pinged.
+For each eligible work kind, value, identity and resource subset,
+`Next` must admit the corresponding start with its async or action
+blockers. The check also covers mount identities, eligible settlements,
+blocked work and ready results. When content is visible, each permitted
+preview that changes the frame must be available through `Next`.
 
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. The check establishes enabledness.

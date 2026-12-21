@@ -45,7 +45,7 @@ mutation step.
 
 The model checks topology placement, each bounded provider offer,
 capture of outstanding lanes and admission of a mount or captured
-update.
+update. The driver can also abort a captured update before sealing.
 
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. The check establishes enabledness.

@@ -139,7 +139,8 @@ Checked profiles:
 
 Each eligible request can start host preparation. Allocation, DOM
 finalization and persistence set construction can advance to a ready
-candidate, which can open a commit.
+candidate, which can open a commit. A ready persistence candidate
+can also be discarded once before publication.
 
 An open host commit can remove or insert the next child, replace the
 persistence set, or publish the completed ticket. Layout can then

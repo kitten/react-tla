@@ -100,11 +100,12 @@ FrozenPrefix ==
 
 \* @ref LLP 0045#b2
 PublicationEnabled ==
-  /\ (~placed => \A topology \in Topologies : ENABLED Arrange(topology))
+  /\ (window = "idle" /\ work # B!NoWork => ENABLED (Abort /\ Next))
+  /\ (~placed => \A topology \in Topologies : ENABLED (Arrange(topology) /\ Next))
   /\ (screen.id > 0 /\ Len(submitted) < MaxOffers =>
-       \A p \in {1, 2}, v \in Versions, l \in {"sync", "deferred"} : ENABLED Offer(p, v, l))
+       \A p \in {1, 2}, v \in Versions, l \in {"sync", "deferred"} : ENABLED (Offer(p, v, l) /\ Next))
   /\ (window = "idle" /\ work = B!NoWork =>
-       \A i \in DOMAIN submitted \ receipts : ENABLED Capture({submitted[i].lane}))
+       \A i \in DOMAIN submitted \ receipts : ENABLED (Capture({submitted[i].lane}) /\ Next))
   /\ (window = "idle" /\ placed /\ (screen.id = 0 \/ work # B!NoWork) =>
        ENABLED (Next /\ window' = "mutation"))
   /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))

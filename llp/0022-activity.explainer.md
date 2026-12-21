@@ -108,8 +108,9 @@ Checked profiles:
 - `ActivityReconcilerComposition.cfg` (`MaxDepth = 2`, `MaxCommits = 2`, `Changes = {0, 1}`): 1,393 generated, 957 distinct states.
 - `ActivityReconcilerComposition.alt.cfg` (`MaxDepth = 3`, `MaxCommits = 2`, `Changes = {1, 2}`): 6,375 generated, 4,017 distinct states.
 
-The model checks admission for each path and change under the commit
-limit. A pending request in the idle window can begin its commit.
+For each path and change under the commit limit, `Submit` and `Next`
+must admit the same step. A pending request in the idle window can
+begin its commit.
 
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. An owed passive step can return to idle.

@@ -196,6 +196,7 @@ EffectOrder ==
 
 \* @ref LLP 0312#b4
 PublicationEnabled ==
+  /\ (stage = "rendered" => ENABLED (Discard /\ Tick))
   /\ (stage = "idle" /\ remaining > 0 /\ follow = "none" =>
        \A name \in Cases :
          LET cmd == ExamplesFor(name)
@@ -220,6 +221,7 @@ FollowUp ==
   /\ (stage \in {"sealed", "mutation", "idle"} /\ Active /\ work.cmd.followUp = "render" /\ work.render =>
        follow = "render")
   /\ (stage = "idle" /\ follow # "none" => ENABLED Follow)
+  /\ (stage = "idle" /\ follow # "none" /\ remaining > 0 => ENABLED (Follow /\ Tick))
 
 \* @ref LLP 0312#b6
 LegacyCallbacks ==

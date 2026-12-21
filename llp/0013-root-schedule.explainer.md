@@ -308,7 +308,9 @@ TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#SyncPr
 
 Each allowed lane and transition claim can submit an update while the
 root is available and below its offer limit. A scheduled node with no
-pending microtask can install its task or begin its callback.
+pending microtask can install its task or begin its callback. The driver
+also permits a running concurrent callback to yield once when no
+ordinary work is pending.
 
 A running callback can commit, a ready microtask can run and publish
 when a flush is due, and layout can settle. The check establishes

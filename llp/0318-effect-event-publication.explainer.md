@@ -23,8 +23,8 @@ insertion effects. The replay invokes the retained wrapper from insertion
 setup on the update that resolves.
 
 The model checks admission for each implementation while the attempt
-budget permits it. A proposal can seal even when cancellation is
-available.
+budget permits it. The driver must allow both sealing and cancellation
+of an idle proposal.
 
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. The check establishes enabledness.
@@ -37,7 +37,7 @@ TLA tree/l1/effect-event/EffectEvent.tla#PublicationEnabled
 
 `Invoke(TRUE)` requires a proposal in the idle commit window and records
 the rejection sentinel 0. `Invoke(FALSE)` records the installed body.
-`Invocation` checks when a render call is enabled. It also requires
+`Invocation` checks when `Next` permits a render call. It also requires
 an ordinary call to return and record the implementation installed
 before the call. The last result must agree with the sampled body
 or the render rejection sentinel.

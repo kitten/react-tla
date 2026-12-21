@@ -74,7 +74,7 @@ and advances the model's published instance record. The fixed class
 lifetime uses one keyed child in the reconciler's public frame.
 
 The model checks each eligible example command and requires a rendered
-attempt to have a sealing step even when discard is also possible.
+attempt to allow both sealing and discard.
 
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. The check establishes enabledness.
@@ -104,8 +104,8 @@ TLA tree/l1/class-lifecycle/ClassLifecycle.tla#FollowUp
 The predicate checks the pending origin and local `ENABLED Follow`
 when idle. `Offer` requires the pending follow-up to be offered before
 another ordinary command. Discard of that attempt restores the origin.
-`Tick` additionally needs a remaining attempt to admit the next
-follow-up. Service or publication of that request depends on the
+With budget remaining, the predicate also checks that `Tick` admits
+the follow-up. Service or publication of that request depends on the
 schedule.
 
 ### B6: Order the legacy class phases

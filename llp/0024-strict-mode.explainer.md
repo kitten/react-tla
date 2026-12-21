@@ -72,8 +72,9 @@ Checked profiles:
 - `StrictModeReconcilerComposition.cfg` (`MaxOps = 2`, `Values = {1}`, `HasLayout = {TRUE}`, `HasPassive = {TRUE}`): 248 generated, 183 distinct states.
 - `StrictModeReconcilerComposition.alt.cfg` (`MaxOps = 3`, `Values = {1, 2}`, `HasLayout = {FALSE, TRUE}`, `HasPassive = {FALSE, TRUE}`): 11,160 generated, 7,672 distinct states.
 
-The model checks each valid mount, update and unmount input, both render
-stages when selected, and the step from completed render to commit.
+The driver must admit each valid mount, update and unmount input,
+both render stages when selected, the step from completed render to
+commit, each selected replay step and completion.
 
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. An owed passive step can return to idle.

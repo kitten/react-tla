@@ -33,6 +33,14 @@ contract establishes that each version stays within its permitted behaviours.
 Equivalence additionally requires agreement on the projected behaviours,
 for example by proving inclusion in both directions.
 
+For a required input, check that the configured driver can take the
+corresponding step. For example, `ENABLED (Submit(m, d) /\ Next)`
+requires a single successor satisfying both relations. Testing
+`ENABLED Submit(m, d)` alone still succeeds if the driver stops offering
+change `d`. A trace reaching two publications can also miss this loss
+when other inputs remain available. The publication models exercise
+this distinction by removing individual choices from their drivers.
+
 ### B3: included classes are the lane inclusion rule
 
 `UpdateQueueContract` keeps abstract classes, `Calculate`, and `calculations`.

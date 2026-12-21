@@ -66,7 +66,7 @@ TypeOrder ==
   /\ types = collected
   /\ (window = "idle" /\ kind = "transition" =>
        \A t \in Types :
-         ENABLED (Add(t) /\ types' =
+         ENABLED (Add(t) /\ Next /\ types' =
            (IF \E i \in DOMAIN types : types[i] = t THEN types ELSE Append(types, t))))
 
 \* @ref LLP 0323#b2
@@ -82,7 +82,7 @@ PublicationEnabled ==
 PublishedCapture ==
   /\ (window = "mutation" =>
        /\ capture = Blank
-       /\ (kind = "transition" => ENABLED (Mutate /\ capture'.before = Current)))
+       /\ (kind = "transition" => ENABLED (Mutate /\ Next /\ capture'.before = Current)))
   /\ (window = "layout" /\ kind = "sync" => capture = Blank)
   /\ (window = "layout" /\ kind = "transition" =>
        capture.after = Current /\ capture.types = collected)

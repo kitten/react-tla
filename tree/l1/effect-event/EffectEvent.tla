@@ -54,6 +54,7 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0318#b1
 PublicationEnabled ==
+  /\ (window = "idle" /\ proposed # 0 => ENABLED (Cancel /\ Next))
   /\ (window = "idle" /\ proposed = 0 /\ remaining > 0 =>
        \A v \in Implementations : ENABLED (Next /\ proposed' = v))
   /\ (window = "idle" /\ proposed # 0 => ENABLED (Next /\ window' = "mutation"))
@@ -67,8 +68,8 @@ InstalledAtPublication ==
 \* @ref LLP 0318#b2
 Invocation ==
   /\ (seen # 0 => result = (IF renderCall THEN 0 ELSE seen))
-  /\ (ENABLED Invoke(TRUE)) = (window = "idle" /\ proposed # 0)
-  /\ ENABLED (Invoke(FALSE) /\ result' = installed /\ seen' = installed)
+  /\ (ENABLED (Invoke(TRUE) /\ Next)) = (window = "idle" /\ proposed # 0)
+  /\ ENABLED (Invoke(FALSE) /\ Next /\ result' = installed /\ seen' = installed)
 
 \* @ref LLP 0318#b3
 WrapperPublication ==

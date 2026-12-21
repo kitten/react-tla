@@ -18,8 +18,8 @@ scope that schedules no work. Scheduled gesture work uses
 
 Within the checked transition scope, `Add` appends a type on its first
 occurrence. `TypeOrder` compares the transported and collected lists.
-For each allowed input it also checks that the next list leaves
-an existing type in place and appends a new type once.
+For each allowed input, `Next` must permit a step that keeps an
+existing type in place or appends a new type once.
 In the fixture, the DOM host receives `forward, selected` after calls with
 `forward, forward, selected`.
 
