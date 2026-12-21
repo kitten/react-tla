@@ -31,7 +31,13 @@ function overlap(premises, assertion) {
       b = root(right);
     if (a === b) return;
     b.parent = a;
-    for (const [key, child] of b.fields) unify(project(a, key), child);
+    // Ignoring primes can make an update such as history' = <<history>>
+    // cyclic. Merge existing edges only, never allocate new projections here.
+    for (const [key, child] of b.fields) {
+      const fields = root(a).fields;
+      if (fields.has(key)) unify(fields.get(key), child);
+      else fields.set(key, child);
+    }
   }
   const matches = [];
   const equalities = [];

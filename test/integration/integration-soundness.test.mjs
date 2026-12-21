@@ -43,6 +43,25 @@ function paired() {
   };
 }
 
+test.each(['<<history>>', '[a |-> history]'])(
+  'a caller may wrap its previous state in %s without assuming equality',
+  async update => {
+    const x = paired();
+    x.state.history = '<<>>';
+    x.steps.Pair.set.history = update;
+    x.steps.Pair.advance = { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' };
+    expect(await checkIntegration(x)).toMatchObject({
+      pass: true,
+      claims: [{ assumedBy: [] }],
+    });
+    x.steps.Pair.advance.A = true;
+    expect(await checkIntegration(x)).toMatchObject({
+      pass: false,
+      result: { status: 'invariant', name: 'Agree' },
+    });
+  },
+);
+
 test.each([
   "left' = right'",
   "LET One == left' Two == right' IN Two = One",
