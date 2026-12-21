@@ -67,7 +67,11 @@ Following ==
 
 \* @ref LLP 0447#b3
 MarkupAgreement ==
-  /\ \A c \in Cases : Start(c, "start")
+  /\ \A c \in Cases :
+       ENABLED (scenario' = c /\ phase' = "start" /\ shell' = "" /\ initial' = "" /\ first' = ""
+                /\ serverVersion' = 0 /\ localVersion' = 0 /\ retained' = FALSE /\ recovered' = 0
+                /\ attempts' = <<>> /\ provisional' = <<>> /\ active' = <<>> /\ committed' = <<>>
+                /\ commits' = <<>> /\ notified' = <<>> /\ Init')
   /\ scenario \in Cases
   /\ phase \in {"start","shell","read","retry","subscribed","ready","updated","removed"}
   /\ (phase = "retry" => scenario = "split")

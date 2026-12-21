@@ -167,6 +167,8 @@ adapter. Its recovered client has two registrations and retains one
 after unmount. The control has one then zero. Both render the later
 update. The one-region model reaches 22 and 15 distinct states and
 rejects fifteen mutants, including falsely retaining a node on counter equality.
+Each configured scenario must satisfy the complete initial predicate
+with no prior attempts, registrations, publications or notifications.
 From each configured scenario the complete sequence through removal must
 remain available. Only the split path retries. Each transition keeps the
 scenario and advances exactly one observation, and removal is terminal.
