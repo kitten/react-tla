@@ -18,7 +18,9 @@ this program. The model begins at submission and ends at server render.
 
 The invocation uses the form's resolved action with its existing bound
 arguments, followed by the initial hook state for a stateful dispatch,
-followed by the submitted user form data.
+followed by the submitted user form data. Each idle slot admits both
+data choices. Once submitted, the data in that slot must remain fixed
+through every later step, including work on the other form.
 TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#Invocation.
 
 ### B2: A stateful permalink supplies the submission destination
@@ -110,7 +112,10 @@ is no cutoff argument for larger programs.
 
 Run `react-tla check --only FormProgressiveEnhancement --workers 1` with
 workspace dependencies installed. The baseline passed with 3,600 distinct states in Everystate 0.4.7.
-All twelve named faults produced their expected property violations.
+The current profile also checks a lost input choice and a rewrite of the
+recorded data together with the invocation. Both changes used to pass
+the argument comparison alone. All fourteen named faults produce their
+expected property violations.
 They cover argument and payload loss, submission and render URLs,
 result association, postback arity, plain-action postback, result loss,
 matching and render fairness. LLP reference and pairing checks passed.

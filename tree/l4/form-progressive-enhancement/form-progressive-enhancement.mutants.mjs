@@ -1,6 +1,11 @@
 const file = 'FormProgressiveEnhancement.tla';
 
 export default [
+  { name: 'form-silently-rewrites-submission', file, property: 'Invocation',
+    find: 'Invoke(f) ==\n  LET req == requests[f]',
+    replace: 'Invoke(f) ==\n  LET req == [requests[f] EXCEPT !.data = IF @ = "first entry" THEN "second entry" ELSE "first entry"]' },
+  { name: 'form-loses-second-data-choice', file, property: 'Invocation',
+    find: '\\E data \\in Data :', replace: '\\E data \\in {"first entry"} :' },
   { name: 'form-drops-bound-arguments', file, property: 'Invocation',
     find: 'Append(bound, req.data)', replace: '<<req.data>>' },
   { name: 'form-drops-user-data', file, property: 'Invocation',

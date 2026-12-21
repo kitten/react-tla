@@ -102,10 +102,14 @@ Spec ==
 Invocation ==
   \A f \in Forms :
     LET req == requests[f] IN
-      req.phase \in {"invoked", "settled", "rendered"} =>
-        /\ req.call.reference = Reference
-        /\ req.call.args = BoundArgs(f) \o
-             (IF authored[f].stateful THEN <<InitialValue(f), req.data>> ELSE <<req.data>>)
+      /\ IF req.phase = "idle" THEN
+           \A data \in Data : ENABLED (Next /\ requests'[f].phase = "submitted"
+                                            /\ requests'[f].data = data)
+         ELSE ~ENABLED (Next /\ requests'[f].data # req.data)
+      /\ (req.phase \in {"invoked", "settled", "rendered"} =>
+           /\ req.call.reference = Reference
+           /\ req.call.args = BoundArgs(f) \o
+                (IF authored[f].stateful THEN <<InitialValue(f), req.data>> ELSE <<req.data>>))
 
 (* @ref LLP 0297#b2 @invariant INV-FORMDESTINATION *)
 DestinationPreserved ==
