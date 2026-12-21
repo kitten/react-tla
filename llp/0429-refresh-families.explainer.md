@@ -60,7 +60,10 @@ root. DevelopmentOnly requires both guards in the host probe.
 ## Model
 
 RefreshFamilies uses eight direct edit pairs, three transformed versions
-and one production control. The transform runs with the checkout's
+and one production control.
+Each trace retains the chosen edit. The transformed component has no
+refresh decision on first mount. Both later edits must be available in
+order, with the decision checked at the step that produced it. The transform runs with the checkout's
 Babel core on a plain function component. The fixture injects the real
 runtime hook before loading React DOM and renders through a single
 jsdom root. It covers the runtime and generated callbacks independently

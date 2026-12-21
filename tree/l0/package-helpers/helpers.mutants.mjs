@@ -4,6 +4,10 @@ const refresh = 'RefreshFamilies.tla';
 const store = 'StoreAdapters.tla';
 const shared = 'SharedHelpers.tla';
 export default [
+  {file: 'RefreshFamilies.tla', name: 'refresh-decides-before-edit', property: 'TransformState',
+    find: "mounted /\\ n = 1 -> \"\"", replace: "mounted /\\ n = 1 -> \"keep\""},
+  {file: 'RefreshFamilies.tla', name: 'refresh-changes-edit', property: 'FamilyPolicy',
+    find: "UNCHANGED edit", replace: "edit' = CASE edit = \"nested\" -> \"class\" [] edit = \"class\" -> \"nested\" [] OTHER -> edit"},
   {file: 'ResourceLRU.tla', name: 'lru-changes-touch-choice', property: 'ResourceRead',
     find: "UNCHANGED <<pin,touchA>>", replace: "UNCHANGED pin /\\ touchA' = IF step = 1 THEN ~touchA ELSE touchA"},
   {file: 'ResourceLRU.tla', name: 'lru-omits-final-refetch', property: 'ResourceRead',

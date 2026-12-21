@@ -26,12 +26,16 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0429#b1
 FamilyPolicy ==
-  step > 0 /\ edit \notin {"production","transform"} =>
+  /\ (ENABLED Next) = (step < (IF edit = "transform" THEN 3 ELSE 1))
+  /\ ~ENABLED (Next /\ (edit' # edit \/ step' # step + 1))
+  /\ edit \in {"same","hook","nested","forced","class","wrap","compare","kind","transform","production"}
+  /\ (step = 0 => current = "" /\ decision = "")
+  /\ step > 0 /\ edit \notin {"production","transform"} =>
     current = "next" /\ decision = (IF edit = "same" THEN "keep" ELSE "reset")
 \* @ref LLP 0429#b2
 TransformState ==
   edit = "transform" =>
-    /\ (step = 1 => current = "A7")
+    /\ (step = 1 => current = "A7" /\ decision = "")
     /\ (step = 2 => current = "B7" /\ decision = "keep")
     /\ (step = 3 => current = "C0" /\ decision = "reset")
 \* @ref LLP 0429#b3
