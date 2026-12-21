@@ -162,8 +162,13 @@ done
 Read `encoded`, then each of `layout` and `update`. The `hooks`,
 `attributes`, `retained`, `warnings` and `recoveries` fields distinguish
 the ID source, node identities and cumulative diagnostics. The model has
-18 states. Controls reject an inference of hook agreement from reuse and
-a fabricated recovery. Replay rejects a replaced node and a mismatch
+18 states. The six controls include falsely inferring agreement from
+reuse, fabricating recovery, repeating the first ID, duplicating a
+supplied occurrence, reporting a warning before hydration and skipping
+layout. Deriving the expected ID from the same token constructor used
+for both commits previously hid a duplicate second ID at all 18 states.
+The independent check compares both positions with their supplied
+prefix, path and occurrence at each phase. Replay rejects a replaced node and a mismatch
 whose observed hooks are overwritten with server attributes. Each
 process also checks the original matching siblings.
 
