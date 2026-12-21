@@ -216,8 +216,12 @@ describe('consumerVerdict', () => {
     };
     const library = { ...metadata, ...run };
     const word = {
-      ...metadata, verdict: { pass: true }, versionMatch: true, loadedReactVersion: version,
-      rejectedTampered: true, runs: { pristine: run, rejected: makePristine(2) },
+      ...metadata, verdict: { pass: true,
+        properties: [{ name: 'Ready', kind: 'Invariant', status: 12, states: 2 }],
+        witnesses: [{ property: 'NeverAccepted', status: 12, states: 3 }],
+      }, versionMatch: true, loadedReactVersion: version,
+      rejectedTampered: true, runs: { pristine: run, rejected: makePristine(2),
+        accepted: makeViolation('NeverAccepted', {states: 3}), faults: [makeViolation('Ready')] },
     };
     const wrongVersion = { reactVersion: '0.0.0', expectedReactVersion: '0.0.0' };
     const wrongStates = { generated: 9, distinct: 8 };
@@ -241,13 +245,18 @@ describe('consumerVerdict', () => {
     }
     const earlier = '9 states generated, 8 distinct states found, 0 states left on queue.\n';
     reject({ ...library, states: wrongStates, output: earlier + run.output });
+    for (const controls of [
+      {accepted: undefined}, {accepted: makeViolation('NeverAccepted')},
+      {accepted: makeViolation('Wrong', {states: 3})},
+      {faults: []}, {faults: undefined}, {faults: {Ready: makeViolation('Other')}},
+    ]) reject({...word, runs: {...word.runs, ...controls}});
     for (const rejected of [
       undefined, makeViolation('NeverAccepted'), makePristine(2, { left: 1 }),
       makePristine(2, { extra: ' Error: stray' }), { ...run, signal: 'SIGTERM' },
       { ...run, error: new Error('spawn failed') }, { ...run, output: run.output.split('Finished')[0] },
       { ...run, output: run.output.replace('queue.', 'queue. extra') },
     ]) {
-      reject({ ...word, runs: { pristine: run, rejected } });
+      reject({ ...word, runs: { ...word.runs, rejected } });
     }
   });
 

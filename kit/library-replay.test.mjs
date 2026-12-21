@@ -622,6 +622,15 @@ describe('replayWordTrace consumer helper', () => {
     expect(result.verdict.witnesses).toEqual([{ property: 'NeverAccepted', status: 12, states: 4 }]);
   });
 
+  test('a full pristine search cannot hide accepting the word before its final drain', () => {
+    const early = runWord({renderModule: word => renderReveal(word).replace(
+      'NeverAccepted == cursor <= Len(Word)', 'NeverAccepted == cursor < Len(Word)')});
+    expect(early.states.distinct).toBe(4);
+    expect(early.verdict.witnesses[0].states).toBe(3);
+    expect(early.accepted).toBe(false);
+    expect(early.reason).toContain('Incomplete acceptance trace');
+  });
+
   test('credits an accepted word replay and fails the same claim on a rejected replay', () => {
     const replay = runWord();
     const { pristine, faults, accepted } = replay.runs;

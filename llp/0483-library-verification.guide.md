@@ -806,7 +806,12 @@ property faults, `NeverAccepted` acceptance witness, and tampered-word
 rejection — together with `loadedReactVersion` vs `expectedReactVersion`
 checking (a different React version is never treated as a match, adapter protocol),
 terminal `drained` row enforcement, `pristineConfig` verification, and
-`consumerVerdict` grading.
+`consumerVerdict` grading. The acceptance trace must have an initial
+state and at least one successor per recorded row. Extra internal steps
+may occur. The pristine search size alone cannot rule out accepting a
+prefix. When grading a saved word replay, retain the actual acceptance
+and fault diagnostics so their properties and trace lengths can be
+checked against the nested verdict.
 
 If [`reactTlaRevision()`](#install-the-checker) returns `null`, set
 `REACT_TLA_REVISION` to the verified release commit in lowercase hex.

@@ -799,6 +799,12 @@ export function replayWordTrace({
     };
 
     if (!verdict.pass) return fail(verdict.expected, base);
+    // The safety search may explore suffixes after a premature acceptance.
+    // The witness itself needs an initial state and a step per row.
+    const reached = verdict.witnesses[0].states;
+    if (reached <= rows.length) {
+      return fail(`Incomplete acceptance trace: ${reached} states for ${rows.length} rows`, base);
+    }
     if (!rejectedTampered) {
       return fail(`Tampered trace was not rejected (${acceptProperty} did not hold)`, base);
     }

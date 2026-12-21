@@ -419,6 +419,25 @@ function consumerBoundary(options, reasons, effectiveConfig) {
   return claim;
 }
 
+function completeWordControls({runs, verdict, rows}) {
+  const accepted = parseViolation(runs?.accepted);
+  const witness = verdict?.witnesses?.[0];
+  if (accepted?.kind !== 'Invariant' || accepted.states <= rows ||
+      accepted.property !== witness?.property || accepted.states !== witness.states ||
+      accepted.status !== witness.status) return false;
+  const properties = verdict?.properties;
+  if (!Array.isArray(properties) || !properties.length || !runs.faults) return false;
+  const faults = Array.isArray(runs.faults) ? runs.faults.map(parseViolation) : null;
+  for (const property of properties) {
+    if (!property?.name || property.name === accepted.property) return false;
+    const fault = faults ? faults.find(f => f?.property === property.name) :
+      parseViolation(runs.faults[property.name]);
+    if (!fault || fault.property !== property.name || fault.kind !== property.kind ||
+        fault.status !== property.status || fault.states !== property.states) return false;
+  }
+  return true;
+}
+
 function replayEvidence(replay, reasons) {
   if (replay === undefined) return 'model only';
   if (changedEvidence(replay)) {
@@ -443,7 +462,7 @@ function replayEvidence(replay, reasons) {
     replay.states.distinct === counts.distinct;
   const controlsPass = !word || (replay.verdict?.pass === true && replay.versionMatch === true &&
     replay.loadedReactVersion === releaseReactVersion && replay.rejectedTampered === true &&
-    rejectedTamperedWord(replay.runs?.rejected, modelVerdict));
+    rejectedTamperedWord(replay.runs?.rejected, modelVerdict) && completeWordControls(replay));
   if (complete && controlsPass) return 'model + real trace replay';
   reasons.push('replay must be an accepted replayWordTrace or replayLibraryTrace result');
   return 'model only';
