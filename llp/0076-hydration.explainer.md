@@ -93,7 +93,8 @@ end. Closing markers and ordinary comments do not require bindings.
 Container completion also requires the current attempt to cover the
 nodes outside deferred ranges. This includes the footer and the document
 singletons, whose own traversal calls replace ordinary child and sibling
-lookups. The fixtures skip the injected hidden input and the hoisted
+lookups. Each singleton must exit in nesting order before binding, even
+when the exit simply returns the incoming position. The fixtures skip the injected hidden input and the hoisted
 meta element. The matching b element and the footers bind their text
 directly, so their text nodes need no separate binding.
 

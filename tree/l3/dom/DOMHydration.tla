@@ -55,7 +55,7 @@ Candidate(tree,id,a) ==
        IF MatchKind(n,a) THEN id
        ELSE IF MaySkip(n,a) THEN Candidate(tree,Sibling(tree,id),a) ELSE ""
 
-Attempt(k) == [target |-> k, bound |-> {}, children |-> {}, advanced |-> {}, deferred |-> {}]
+Attempt(k) == [target |-> k, singletons |-> <<>>, bound |-> {}, children |-> {}, advanced |-> {}, deferred |-> {}]
 
 InRange(tree,i,k) == i > Index(tree,k) /\ i < EndOf(tree,k)
 
@@ -80,9 +80,8 @@ Covered(tree,attempt,k) ==
             \/ container /\ ContainerSkip(tree,n)
             \/ /\ ~Start(n)
                /\ n.id \in attempt.bound
-               /\ (~container \/ n.kind \notin Singletons) =>
-                    /\ n.id \in attempt.advanced
-                    /\ (IsElement(n) => n.id \in attempt.children)
+               /\ n.id \in attempt.advanced
+               /\ (IsElement(n) /\ n.kind \notin Singletons => n.id \in attempt.children)
 
 Initial(tree) ==
   [phase |-> "search", live |-> Ids(tree) \cup {"root"}, claims |-> {},
@@ -110,6 +109,7 @@ BindKind(n,a) ==
 Step(tree,s,a,t) ==
   LET k == a.a
       exists == k \in s.live \ {"root"}
+      stack == s.attempt.singletons
       searching == s.phase = "search"
       writing == s.phase = "write"
       n == IF exists THEN tree[Index(tree,k)] ELSE [kind |-> "", text |-> ""]
@@ -121,7 +121,7 @@ Step(tree,s,a,t) ==
           searching /\ exists /\ k \in s.claims /\ a.result = Child(tree,k)
           /\ t = [s EXCEPT !.attempt.children = @ \cup {k}]
        [] a.op = "getNextHydratableSibling" ->
-          searching /\ exists /\ a.result = Sibling(tree,k)
+          searching /\ exists /\ n.kind \notin Singletons /\ a.result = Sibling(tree,k)
           /\ t = [s EXCEPT !.attempt.advanced = @ \cup {k}]
        [] a.op \in CanOps ->
           searching /\ exists /\ a.result = Candidate(tree,k,a)
@@ -129,13 +129,17 @@ Step(tree,s,a,t) ==
                   ELSE [s EXCEPT !.claims = @ \cup {a.result}]
        [] a.op = "getFirstHydratableChildWithinSingleton" ->
           searching /\ exists /\ n.kind = a.arg /\ a.arg \in Singletons /\ ~s.inHead
+          /\ k \notin s.claims /\ n.parent = (IF stack = <<>> THEN "root" ELSE Head(stack))
           /\ a.result = (IF IsScope(a.arg) THEN Child(tree,k) ELSE a.resume)
           /\ t = [s EXCEPT !.claims = @ \cup {k},
+                    !.attempt.singletons = <<k>> \o stack,
                     !.inHead = IsScope(a.arg), !.saved = IF IsScope(a.arg) THEN a.resume ELSE ""]
        [] a.op = "getNextHydratableSiblingAfterSingleton" ->
           searching /\ a.arg \in Singletons /\ s.inHead = IsScope(a.arg)
+          /\ stack # <<>> /\ tree[Index(tree,Head(stack))].kind = a.arg
           /\ a.result = (IF s.inHead THEN s.saved ELSE a.resume)
-          /\ t = [s EXCEPT !.inHead = FALSE, !.saved = ""]
+          /\ t = [s EXCEPT !.inHead = FALSE, !.saved = "", !.attempt.singletons = Tail(stack),
+                         !.attempt.advanced = @ \cup {Head(stack)}]
        [] a.op \in EnterOps ->
           searching /\ exists /\ Start(n) /\ s.rootDone
           /\ k \in s.bound \ (s.recovered \cup s.traversed \cup s.committed)
@@ -154,6 +158,7 @@ Step(tree,s,a,t) ==
              ELSE t = [s EXCEPT !.attempt.deferred = @ \cup {k}]
        [] a.op \in {"hydrateInstance","hydrateTextInstance","hydrateSuspenseInstance","hydrateActivityInstance"} ->
           searching /\ exists /\ k \in s.claims /\ a.bound /\ BindKind(n,a)
+          /\ (n.kind \in Singletons => k \in s.attempt.advanced)
           /\ (a.op = "hydrateTextInstance" => a.result = (IF n.text = a.arg THEN "" ELSE "false"))
           /\ t = [s EXCEPT !.attempt.bound = @ \cup {k}, !.mismatch = @ \/ a.result = "false"]
        [] a.op = "prepareForCommit" -> searching /\ t = [s EXCEPT !.phase = "write"]

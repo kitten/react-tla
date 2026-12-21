@@ -124,6 +124,12 @@ for (const mode of ['development','production']) {
   lateBoundary.calls.splice(click+1,0,completion);
   await rejectHost('hydration-completes-after-delivery ' + mode,'selective',lateBoundary);
 
+  const doc = await observeHydration(variant,'document');
+  for (const tag of ['html','head','body']) {
+    const incomplete = structuredClone(doc);
+    incomplete.calls = incomplete.calls.filter(a => a.op !== 'getNextHydratableSiblingAfterSingleton' || a.arg !== tag);
+    await rejectHost('hydration-omits-singleton-exit ' + tag + ' ' + mode,'document',incomplete);
+  }
   const missingRoot = await observeHydration(variant,'match');
   for (const [fixture,run,op,arg] of [
     ['match',missingRoot,'hydrateInstance','section'],
