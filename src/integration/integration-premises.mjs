@@ -158,14 +158,35 @@ function overlap(premises, assertion) {
       for (const field of node.fields) value.fields.set(field.name, visit(field.value, env));
     } else if (node.kind === 'Tuple') {
       node.elements.forEach((element, i) => value.fields.set(i + 1, visit(element, env)));
+    } else if (
+      node.kind === 'FunctionConstruction' &&
+      node.bounds.length === 1 &&
+      node.bounds[0].pattern.kind === 'Name' &&
+      node.bounds[0].set.kind === 'SetEnumeration'
+    ) {
+      // Evaluate the syntax at each explicit key. Empty domains impose
+      // no equality on their bodies, and a bound key can index a tuple.
+      const { pattern, set } = node.bounds[0];
+      const keys = set.elements.map(element => visit(element, env));
+      if (keys.some(k => k.key === undefined)) {
+        visit(node.body, env);
+        return value;
+      }
+      for (const key of keys) {
+        if (value.fields.has(key.key)) continue;
+        const local = new Map(env).set(pattern.name, { value: key });
+        value.fields.set(key.key, visit(node.body, local));
+      }
     } else {
       for (const child of Object.values(node))
         if (child && typeof child === 'object') visit(child, env);
+      return value;
     }
-    if (node.kind === 'Record' || node.kind === 'Tuple') {
-      const parts = [...value.fields].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-      constructors.push({ value, kind: node.kind, parts });
-    }
+    // Tuples and records are functions with numeric and string keys.
+    const parts = [...value.fields].sort(([a], [b]) =>
+      typeof a === typeof b ? (a < b ? -1 : a > b ? 1 : 0) : typeof a === 'number' ? -1 : 1,
+    );
+    constructors.push({ value, kind: 'Function', parts });
     return value;
   }
   visit(assertion);

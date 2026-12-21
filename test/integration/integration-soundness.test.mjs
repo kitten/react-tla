@@ -543,3 +543,33 @@ test.each([
   x.steps.Pair.advance = { A: 'A!Request(A_Sync)', B: 'B!Request(B_Sync)' };
   expect(await checkIntegration(x)).toMatchObject({ pass: true, claims: [{ assumedBy: [] }] });
 });
+
+test.each([
+  [String.raw`[i \in {1} |-> A_pending'] = [i \in {1} |-> B_pending']`, 'A_pending = B_pending'],
+  [String.raw`[i \in {1} |-> <<A_pending'>>[i]] = <<B_pending'>>`, 'A_pending = B_pending'],
+  ["A_pending' = B_pending'", String.raw`[k \in {"b","a"} |-> A_pending] = [a |-> B_pending, b |-> B_pending]`],
+])('literal function fields agree across constructor forms (%s)', async (where, claim) => {
+  const x = paired();
+  x.steps.Pair.where = where;
+  x.invariants.Agree = claim;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  delete x.steps.Pair.where;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Agree' },
+  });
+});
+
+test('equality on an empty function domain does not assume equal bodies', async () => {
+  const x = paired();
+  x.steps.Pair.where = String.raw`[i \in {} |-> A_pending'] = [i \in {} |-> B_pending']`;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Agree' },
+    claims: [{ assumedBy: [] }],
+  });
+});
