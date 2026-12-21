@@ -27,5 +27,11 @@ export default [
       '/\\ UNCHANGED <<input, context, reveal, received>>)',
     property: 'IndependentService' },
   { name: 'quiescent-render-shows-uncommitted-host', file: 'FlightQuiescentRender.tla',
-    find: 'host = [i \\in Sides |-> None]', replace: 'host = [i \\in Sides |-> <<0>>]', property: 'IndependentService' },
+    find: 'tree = [i \\in Sides |-> None]', replace: 'tree = [i \\in Sides |-> <<0>>]', property: 'IndependentService' },
+  { name: 'quiescent-render-allows-preloaded-position', file: 'FlightQuiescentRender.tla',
+    find: 'seen = [i \\in Sides |-> <<>>]',
+    replace: 'seen \\in {[i \\in Sides |-> <<>>], [i \\in Sides |-> IF i = 2 THEN <<1>> ELSE <<>>]}',
+    property: 'IndependentService' },
+  { name: 'quiescent-render-skips-label-domain', file: 'FlightQuiescentRender.tla',
+    find: 'value \\in [label: Bits', replace: 'value \\in [label: {0}', property: 'IndependentService' },
 ];

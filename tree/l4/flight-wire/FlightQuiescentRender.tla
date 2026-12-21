@@ -21,13 +21,15 @@ View(c, obs) ==
   IN <<"section", c, <<"h1", obs[1]>>,
        [j \in cells |-> <<"span", j, obs[2][j]>>]>>
 
-Init ==
-  /\ input \in [label: Bits, slots: [Positions -> Bits]]
-  /\ context \in Bits
-  /\ reveal = [i \in Sides |-> <<>>]
-  /\ received = [i \in Sides |-> FALSE]
-  /\ committed = [i \in Sides |-> FALSE]
-  /\ host = [i \in Sides |-> None]
+Initial(value, env, seen, got, done, tree) ==
+  /\ value \in [label: Bits, slots: [Positions -> Bits]]
+  /\ env \in Bits
+  /\ seen = [i \in Sides |-> <<>>]
+  /\ got = [i \in Sides |-> FALSE]
+  /\ done = [i \in Sides |-> FALSE]
+  /\ tree = [i \in Sides |-> None]
+
+Init == Initial(input, context, reveal, received, committed, host)
 
 Publish(i) ==
   /\ \E j \in Positions:
@@ -87,9 +89,22 @@ Options(i) ==
             {<<input, context, reveal, received, [committed EXCEPT ![i] = TRUE]>>}
        [] OTHER -> {}
 
+\* Empty inputs still owe receipt. Check the initial domain separately
+\* because an added initial state may also be reachable after progress.
+InitialChoices ==
+  LET inputs == [label: 0..1, slots: [1..Slots -> 0..1]]
+      empty == [i \in 1..2 |-> <<>>]
+      off == [i \in 1..2 |-> FALSE]
+  IN /\ input \in inputs /\ context \in 0..1
+     /\ reveal = empty /\ host = empty
+     /\ received = off /\ committed = off
+     /\ \A value \in inputs, c \in 0..1:
+          Initial(value, c, empty, off, off, empty)
+
 \* @ref LLP 0111#b4
 IndependentService ==
-  /\ \A i \in Sides: ~committed[i] => host[i] = None
+  /\ (Init => InitialChoices)
+  /\ \A i \in Sides: ~committed[i] => host[i] = <<>>
   /\ LET choices == UNION {Options(i) : i \in Sides}
      IN /\ \A target \in choices: ENABLED (Next /\ Progress' = target)
         /\ ~ENABLED (Next /\ Progress' \notin choices)

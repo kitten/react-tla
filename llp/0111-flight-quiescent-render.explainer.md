@@ -317,7 +317,14 @@ commit independently after its own receipt. Weak fairness applies to
 render, so the liveness implication starts at receipt.
 
 `IndependentService` compares the successors of `Next` with the union of
-each side's permitted moves. A move reveals any one unseen position,
+each side's permitted moves. The initial relation admits each binary
+label, slot assignment and context, with no reveals, receipts, commits
+or host output. The checker tests each declared input against that
+relation and checks every admitted initial state for premature progress.
+One control removes a label and another adds an initial reveal already
+reachable later in the run.
+
+A move reveals any one unseen position,
 marks receipt after the last reveal, or commits after receipt. It
 preserves the input, context and sibling state. The empty list starts
 with receipt available on both sides. Before a side commits its host is
