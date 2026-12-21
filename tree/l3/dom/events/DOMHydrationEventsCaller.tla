@@ -12,5 +12,10 @@ Advance ==
 CallerSpec == CallerInit /\ [][Advance]_<<vars, position>>
 
 \* @ref LLP 0310#b3
-CallerAvailable == position < 4 => ENABLED Advance
+CallerAvailable ==
+  position < 4 => ENABLED (Advance /\ position' = position + 1 /\
+    CASE position = 0 -> slot'.id = 1 /\ slot'.waiting /\ inputs' = <<Result(1, "mouseover", "queue")>>
+      [] position = 1 -> host' = Commit /\ slot'.waiting
+      [] position = 2 -> Notified(host', Boundary) /\ ~slot'.waiting /\ slot'.id = 1
+      [] OTHER -> log' = <<Result(1, "mouseover", "replay")>> /\ slot' = Empty)
 ====

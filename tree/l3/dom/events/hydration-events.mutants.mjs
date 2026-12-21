@@ -1,5 +1,7 @@
 const file = 'DOMHydrationEvents.tla';
 export default [
+  {name: 'dom-hydration-caller-skips-replay', file: 'DOMHydrationEventsCaller.tla', property: 'CallerAvailable',
+    find: 'position = 3 -> Replay', replace: 'position = 3 -> UNCHANGED vars'},
   {name: 'dom-hydration-stopped-click-commits', file, property: 'BlockedDiscrete',
     find: "ELSE host' = host\n", replace: "ELSE host' = IF outcome = \"stop\" THEN Commit ELSE host\n"},
   {name: 'dom-hydration-commit-closes-before-notice', file, property: 'ReplayAfterNotice',

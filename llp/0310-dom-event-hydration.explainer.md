@@ -60,8 +60,9 @@ TLA tree/l3/dom/events/DOMHydrationEvents.tla#LatestMouse
 
 A fixed caller can supply blocked mouseover, boundary commitment,
 notification and replay without using an exploration budget. `CallerAvailable`
-checks that each next action in this word is enabled at its unfinished
-position.
+checks that each step can advance with its expected effect. The mouseover
+waits through commitment, becomes eligible at notification and produces
+one replay delivery that clears the slot.
 
 TLA tree/l3/dom/events/DOMHydrationEventsCaller.tla#CallerAvailable
 
