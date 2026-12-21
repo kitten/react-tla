@@ -7,6 +7,27 @@ const fault = (property, name, find, replace) => ({
 });
 
 export default [
+  {
+    name: "CompositionIdentity omits the host",
+    file: "CompositionIdentity.tla",
+    property: "ServiceEnabled",
+    find: "\\/ Host \\/ Network",
+    replace: "\\/ Network",
+  },
+  {
+    name: "CompositionIdentity omits wake delivery",
+    file: "CompositionIdentity.tla",
+    property: "ServiceEnabled",
+    find: "\\/ Host \\/ Network",
+    replace: "\\/ Host",
+  },
+  {
+    name: "CompositionIdentity drops passive service",
+    file: "CompositionIdentity.tla",
+    property: "ServiceEnabled",
+    find: "\\/ R!Passive(log.passive)",
+    replace: "\\/ FALSE",
+  },
   fault('AtomicFrames', 'credit retired A for the new A without changing the wake log',
     "IN /\\ work' = next",
     "IN /\\ work' = IF w.number = 2 /\\ Latest = 5 /\\ work.status = \"waiting\"\n" +

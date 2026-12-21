@@ -271,7 +271,14 @@ AtomicFrames ==
 
 Drained == Settled /\ work.status = "done" /\ wakes = {}
 \* @ref LLP 0465#b9
-ServiceEnabled == Drained \/ ENABLED (Host \/ Network)
+ServiceEnabled ==
+  /\ (Drained \/ ENABLED ((Host \/ Network) /\ Next))
+  /\ (Settled /\ Latest < 6 /\ work.status \in {"done", "waiting", "ready"} =>
+       \A order \in Orders : ENABLED (Submit(order) /\ Next))
+  /\ (Settled /\ work.status \in {"offered", "ready"} => ENABLED (Process /\ Host /\ Next))
+  /\ (phase \in {"layout", "passive"} => ENABLED (CommitTail /\ Host /\ Next))
+  /\ (phase \in {"settled", "passive"} /\ painted < visible.id => ENABLED (Paint /\ Host /\ Next))
+  /\ \A w \in wakes : ENABLED (Receive(w) /\ Network /\ Next)
 
 \* @ref LLP 0465#b9
 Drains == <>[]Drained

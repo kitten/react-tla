@@ -164,6 +164,12 @@ only on publication. Between publications the transition projection stutters.
 
 ### B9: Bounded drain under explicit service
 
+The driver must admit each eligible ordering of the next submission,
+the current work turn, layout or passive cleanup, paint and each
+registered wake. A different wake cannot witness delivery of the
+selected registration. Without the `Next` check, removing host service
+left two states and removed the executions needed to assess drain.
+
 TLA tree/l2/composition-identity/CompositionIdentity.tla#ServiceEnabled
 
 TLA tree/l2/composition-identity/CompositionIdentity.tla#Drains
