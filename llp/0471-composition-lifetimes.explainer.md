@@ -48,6 +48,12 @@ slots, Fragment interiors, portals, arbitrary iterables and lazy resolution
 require their own topology and input rules. A raw slot interpretation can
 change continuity even when traversal order agrees.
 
+`PathNormalization` also checks each offer against the selected input
+word and turn. Every configured word can start. Each remaining offer,
+pending publication and layout must share a successor with `Next` at
+its turn. The edge check keeps the selected word through the whole
+sequence and frames submitted data across publication and layout.
+
 TLA tree/l2/composition-lifetimes/CompositionChildPaths.tla#PathNormalization
 
 ### B2: Carry the installed sibling list and the full retirement ledger
@@ -617,14 +623,15 @@ frame, the Activity slot shift, and a root publication with the newest
 receipt omitted. A separate control reuses both the old receipt and its
 visible context on the hide publication. The controls also hold the path
 and state epoch steady while dropping the hide, and invent an empty prior
-list on a retained reorder.
+list on a retained reorder. Further controls substitute the prior list for
+the requested reorder and omit the collision word, layout or publication.
 The ref controls reach hide, type remount, a layout attachment with the
 mutation window left open, and reducer reset on host-only replacement
 in the alternate. They also attach during reveal mutation and omit the
 prior list on deletion, losing both the ended notice and retirement.
 In the replacement word, one control keeps the target clear on every
 turn and another substitutes the stale initial cell both at capture
-and in the fold at the host swap. All seventeen controls fail on the
+and in the fold at the host swap. All twenty-one controls fail on the
 declared properties. The B9 witnesses and
 controls are concrete argument traces. The successful release production
 checks for ChildPaths and ChildLifetime are existing leaf evidence.

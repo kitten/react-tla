@@ -113,13 +113,24 @@ Next ==
 
 Spec == Init /\ [][Next]_vars
 
+PathTurns ==
+  IF phase = "layout" THEN ENABLED (Layout /\ Next /\ phase' = "settled")
+  ELSE IF visible.id < Len(requests)
+       THEN ENABLED (Publish /\ Next /\ visible'.id = visible.id + 1)
+       ELSE \A name \in IF step = 0 THEN Cases ELSE {scenario} :
+              step < Len(Words[name]) =>
+                ENABLED (Submit(name) /\ Next /\ scenario' = name /\ step' = step + 1)
+
 \* @ref LLP 0471#b1
 PathNormalization ==
-  IF offered = "none" THEN TRUE
-  ELSE /\ normalized = Expected[offered]
-       /\ accepted = (offered # "repeated")
-       /\ IF accepted THEN requests[Len(requests)] = [children |-> normalized, context |-> step]
-          ELSE Len(requests) = visible.id
+  /\ PathTurns
+  /\ IF step = 0 THEN offered = "none" /\ scenario = "none"
+     ELSE /\ scenario \in Cases /\ step \in DOMAIN Words[scenario]
+          /\ offered = Words[scenario][step]
+          /\ normalized = Expected[offered]
+          /\ accepted = (offered # "repeated")
+          /\ IF accepted THEN requests[Len(requests)] = [children |-> normalized, context |-> step]
+             ELSE Len(requests) = visible.id
 
 \* @ref LLP 0471#b2
 ChildNotice ==
@@ -131,10 +142,14 @@ ChildNotice ==
 
 \* @ref LLP 0471#b2
 ChildNoticeEdge ==
-  [][IF visible'.id # visible.id
-     THEN /\ oldRetired' = retired
-          /\ B!NoticeAtPublication(visible.children, visible'.children, retired, retired', childEvent')
-     ELSE UNCHANGED <<childEvent, retired, oldRetired>>]_vars
+  [][ /\ IF step' # step
+         THEN /\ step' = step + 1 /\ Ready /\ (step > 0 => scenario' = scenario)
+              /\ UNCHANGED <<visible, modes, phase>>
+         ELSE UNCHANGED <<offered, scenario, normalized, accepted, requests>>
+      /\ IF visible'.id # visible.id
+         THEN /\ oldRetired' = retired
+              /\ B!NoticeAtPublication(visible.children, visible'.children, retired, retired', childEvent')
+         ELSE UNCHANGED <<childEvent, retired, oldRetired, modes>>]_vars
 
 IsActivity(row) == row[1][2] = "activity"
 ActivityKey(row) == row[1][1]
