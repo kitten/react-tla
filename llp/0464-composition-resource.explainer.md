@@ -154,6 +154,16 @@ work or reaches the terminal phase. No strong fairness is needed for this
 service relation. The start, optional notification and stale wake have no
 delivery guarantee.
 
+Check the actual driver separately from the fairness assumptions. At
+idle it must admit each configured input. Active work permits each
+eligible write, notification, replacement, current wake and old wake.
+After the last blocker both fulfillment payloads and rejection must
+be possible. The host must admit reads, waiting views, retry, commit
+and rejection processing under their respective guards. Dropping the
+resolve branch previously left 1,639 passing primary states.
+
+TLA tree/l2/composition-resource/CompositionResource.tla#CompositionResourceEnabled
+
 TLA tree/l2/composition-resource/CompositionResource.tla#Progress
 
 ## Boundary contract

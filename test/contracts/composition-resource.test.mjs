@@ -87,7 +87,11 @@ Witness == [][~(job.phase = "active" /\ ~SameTicket /\ Store!Values = <<"v0", "v
   for (const mutant of mutants.filter(mutant => (mutant.config ?? name + '.cfg') === config)) {
     test(config + ' rejects ' + mutant.name, () => {
       const result = check(patch(mutant), properties.get(mutant.property) + ' ' + mutant.property);
-      violated(result, mutant.property, 'Action property|Temporal property', 13);
+      if (properties.get(mutant.property) === 'INVARIANT') {
+        violated(result, mutant.property, 'Invariant', 12);
+      } else {
+        violated(result, mutant.property, 'Action property|Temporal property', 13);
+      }
     });
   }
 

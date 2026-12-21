@@ -2,6 +2,41 @@ const change = (name, property, find, replace) =>
   ({ file: 'CompositionResource.tla', name, property, find, replace });
 
 const mutants = [
+  {
+    name: "CompositionResource omits settlement",
+    file: "CompositionResource.tla",
+    property: "CompositionResourceEnabled",
+    find: "Supersede \\/ Resolve \\/",
+    replace: "Supersede \\/",
+  },
+  {
+    name: "CompositionResource omits writes",
+    file: "CompositionResource.tla",
+    property: "CompositionResourceEnabled",
+    find: "Write \\/ Notify \\/ Host",
+    replace: "Notify \\/ Host",
+  },
+  {
+    name: "CompositionResource omits host work",
+    file: "CompositionResource.tla",
+    property: "CompositionResourceEnabled",
+    find: "Write \\/ Notify \\/ Host",
+    replace: "Write \\/ Notify",
+  },
+  {
+    name: "CompositionResource omits one fulfillment payload",
+    file: "CompositionResource.tla",
+    property: "CompositionResourceEnabled",
+    find: "payload \\in {\"0\", \"ready\"}",
+    replace: "payload \\in {\"ready\"}",
+  },
+  {
+    name: "CompositionResource omits rejection",
+    file: "CompositionResource.tla",
+    property: "CompositionResourceEnabled",
+    find: "\\/ Settle(\"rejected\", \"reason\")",
+    replace: "\\/ FALSE",
+  },
   change('resource old wake consumes a current blocker', 'WakeOwnership',
     String.raw`oldWake' = oldWake \ {b}
   /\ UNCHANGED <<job, visible`,
