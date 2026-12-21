@@ -194,7 +194,8 @@ RequestCut ==
 ScreenCut ==
   IF Mutation
      THEN IF Retirement
-          THEN /\ epoch' = epoch + 1 /\ frame' = V!Empty /\ work' = NoWork
+          THEN /\ epoch = 1 /\ frame.view # "empty"
+               /\ epoch' = epoch + 1 /\ frame' = V!Empty /\ work' = NoWork
                /\ retired' = retired \cup ({frame.identity} \ {0})
           ELSE /\ V!Allows(frame, frame', work.kind, Completion)
                /\ CASE frame'.view = "fallback" ->
@@ -207,7 +208,8 @@ ScreenCut ==
                          /\ S!ShowContent(Screen(frame), Screen(frame'), work.delivery = work.id, epoch)
                       [] OTHER ->
                          /\ work.status = "blocked" /\ work.kind = "transition"
-                         /\ frame.view = "content" /\ frame' = [frame EXCEPT !.pending = TRUE]
+                         /\ frame.view = "content" /\ ~frame.pending
+                         /\ frame' = [frame EXCEPT !.pending = TRUE]
                /\ UNCHANGED retired
      ELSE UNCHANGED <<frame, hosts, epoch, retired>>
 

@@ -52,7 +52,7 @@ first generation on a nonempty screen. A blocked request admits delivery
 for exactly its serial, a first or urgent fallback when eligible, and a
 transition preview on content without a pending marker. Ready work can
 seal and sealed work can publish. Every outstanding layout can finish.
-Each choice must have a common successor with \`Next\`. The checks establish
+Each choice must have a common successor with `Next`. The checks establish
 availability and allow the caller to stutter indefinitely.
 TLA tree/l2/composition-hidden/HiddenView.tla#ViewAndOwner
 
@@ -80,9 +80,12 @@ The request keeps its owner and work class through delivery and sealing.
 A preview or hide marks the same request, layout leaves it alone and a
 completed publication or retirement consumes it. A later hide after reveal therefore
 allocates a different token. A transition
-preview preserves the primary and can set its pending marker. Completion is
+preview preserves the primary and sets a previously clear pending marker.
+A pending snapshot that survives abandonment prevents another preview. Completion is
 a sealed current-owner result and requires readiness before sealing.
-Retirement resets both projections at the lifetime boundary. All other
+Retirement requires a nonempty first-generation screen and resets both
+projections at the lifetime boundary. Exhausting the request budget must
+not create an extra retirement opportunity. All other
 steps frame the committed screen and host allocation.
 TLA tree/l2/composition-hidden/HiddenView.tla#PublicationHandoff
 
@@ -457,15 +460,15 @@ For example, complete attempt 1, hide with urgent attempt 2, retire in
 fallback after its layout, then complete attempt 3 under the new owner.
 The alternate reaches these schedules with either ordered word.
 
-All seventeen declared mutants produced their named counterexamples.
+All twenty declared mutants produced their named counterexamples.
 
 | Profile | Fault | Detected by |
 | --- | --- | --- |
 | HiddenView | Select the retained primary as the fallback ref target | `ViewAndOwner` |
-| HiddenView | Remove transitions from the caller | \`ViewAndOwner\` |
-| HiddenView | Leave the replacement without layout service | \`ViewAndOwner\` |
-| HiddenView | Disallow abandonment after sealing | \`ViewAndOwner\` |
-| HiddenView.alt | Remove the double-first word from the caller | \`ViewAndOwner\` |
+| HiddenView | Remove transitions from the caller | `ViewAndOwner` |
+| HiddenView | Leave the replacement without layout service | `ViewAndOwner` |
+| HiddenView | Disallow abandonment after sealing | `ViewAndOwner` |
+| HiddenView.alt | Remove the double-first word from the caller | `ViewAndOwner` |
 | HiddenView | Attach a replacement during mutation before layout | `RefHandoff` |
 | HiddenView | Hide revealed content on a protected transition | `PublicationHandoff` |
 | HiddenView | Use the first request's fallback token for every hide | `PublicationHandoff` |
@@ -473,6 +476,9 @@ All seventeen declared mutants produced their named counterexamples.
 | HiddenView | Reset the serial on retirement, allowing a second request 1 | `PublicationHandoff` |
 | HiddenView | Convert a transition to urgent work on delivery | `PublicationHandoff` |
 | HiddenView | Leave a completed request live after publishing its result | `PublicationHandoff` |
+| HiddenView | Retire again after the last budgeted request | `PublicationHandoff` |
+| HiddenView | Retire an empty screen | `PublicationHandoff` |
+| HiddenView | Publish a pending marker that survived abandonment | `PublicationHandoff` |
 | HiddenView | Forget to retire a mounted primary on deletion | `PublicationHandoff` |
 | HiddenView | Seal the old reducer value rather than apply the batch | `ReducerHandoff` |
 | HiddenView.alt | Accept the old request's delivery after replacing its owner | `PublicationHandoff` |
@@ -498,3 +504,9 @@ accept a delayed delivery for the deleted request as its own.
 Deleting sealed abandonment alone leaves both distinct-state counts
 unchanged. Generated states drop from 604 to 541 and from 3,275 to 2,927.
 The caller check detects the missing successor at a sealed candidate.
+
+Allowing a second retirement at the attempt limit previously added eight
+distinct states to each profile. Since the budget is exhausted, no later
+mount could expose the third generation. The publication check now fails
+on that second retirement. A repeat preview after abandonment used to
+preserve the distinct counts and is rejected at the preview itself.
