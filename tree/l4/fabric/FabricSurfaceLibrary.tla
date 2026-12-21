@@ -9,6 +9,7 @@ Spec == Init /\ [][Next]_history
 
 \* @ref LLP 0301#b2
 DirectChildren ==
+  /\ (Init => history = <<>>)
   /\ Len(history) < Len(Word) => ENABLED Next
   /\ ~Surface!Snapshot(<<"a","a">>) /\ ~Surface!Snapshot(<<"other">>)
   /\ history = SubSeq(Word,1,Len(history))

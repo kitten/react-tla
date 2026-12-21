@@ -38,6 +38,8 @@ TLA tree/l4/fabric/FabricSurface.tla#DraftWellFormed
 <a id="b2"></a>
 ### B2: Publish the entire candidate
 
+The direct library starts with an empty history before replacing the first child set.
+
 `WholePublication` compares the complete revision and submission
 histories. `Publish` appends the selected draft to both in one step,
 including an empty child set. `Discard` clears the draft and leaves

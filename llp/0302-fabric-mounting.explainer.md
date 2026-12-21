@@ -51,7 +51,7 @@ TLA tree/l4/fabric/FabricSurface.tla#OrderedMount
 <a id="b3"></a>
 ### B3: A completed mount has its target snapshot
 
-The host starts empty. At a completed mount its direct children match
+The host starts empty. The fixed caller starts at position zero before preparing the first draft. At a completed mount its direct children match
 the snapshot indexed by the last mounted revision. Later pulled or
 published revisions can coexist with that host snapshot. The fixed
 caller separately checks that its next prescribed step is enabled

@@ -28,6 +28,7 @@ CallerSnapshot ==
 
 \* @ref LLP 0302#b3
 CallerIndependent ==
+  /\ (CallerInit => position = 0 /\ Init)
   /\ position \in 0..5
   /\ (ENABLED Advance) = (position < 5)
   /\ ~ENABLED (Advance /\ position' # 1 + position)

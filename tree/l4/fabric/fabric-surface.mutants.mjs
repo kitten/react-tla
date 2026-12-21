@@ -1,6 +1,12 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  {name: 'fabric-surface-caller-skips-first-input', file: 'FabricSurfaceCaller.tla', property: 'CallerIndependent',
+    find: 'CallerInit == Init /\\ position = 0',
+    replace: 'CallerInit == position = 1 /\\ draft = [active |-> TRUE, children |-> <<"caller">>] /\\ revisions = <<>> /\\ submitted = <<>> /\\ offers = {} /\\ pending = 0 /\\ pulled = 0 /\\ queue = <<>> /\\ mounted = 0 /\\ host = <<>> /\\ log = <<>>'},
+  {name: 'fabric-library-preloaded-replacement', file: 'FabricSurfaceLibrary.tla', property: 'DirectChildren',
+    find: 'Init == history = <<>>',
+    replace: 'Init == history = <<Word[1]>>'},
   {name: 'fabric-starts-with-unrequested-empty-draft', file, property: 'DraftWellFormed',
     find: 'Init ==\n  /\\ draft = NoDraft',
     replace: 'Init ==\n  /\\ draft = [active |-> TRUE, children |-> <<>>]'},
