@@ -110,8 +110,7 @@ TLA tree/l5/library-contracts/CacheRouterTrace.tla#ReplayRouter
   relation of @ref LLP 0044#b5. The router supplies its own started and
   unfinished sets. The Hook dispatches the optimistic pending update
   before the callback and enqueues the finished state separately.
-  `Source packages/react-reconciler/src/ReactFiberHooks.js:3269@bd1b10d8245d`
-  and `Source packages/react-reconciler/src/ReactFiberHooks.js:3313@bd1b10d8245d`.
+  See `Source packages/react-reconciler/src/ReactFiberHooks.js:3224@bd1b10d8245d`.
 - B5 is a model-derived availability check.
 - B6 uses the [library fixture](../tree/l5/library-contracts/replay.mjs) at
   the [React pin](../react.sha). It records authored navigation,
