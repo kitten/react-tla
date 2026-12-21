@@ -1,6 +1,12 @@
 const file = 'FabricEvents.tla';
 
 export default [
+  {name: 'fabric-lane-caller-fabricates-dropped-request', file: 'FabricEventLaneCaller.tla',
+    property: 'ServiceAvailable', find: 'THEN UNCHANGED <<pending, selected>> ELSE',
+    replace: 'THEN (UNCHANGED <<pending, selected>> \\/ Lane!Request("sync")) ELSE'},
+  {name: 'fabric-lane-caller-blocks-no-request', file: 'FabricEventLaneCaller.tla',
+    property: 'ServiceAvailable', find: 'THEN UNCHANGED <<pending, selected>> ELSE',
+    replace: 'THEN FALSE ELSE'},
   {name: 'fabric-event-extra-category', file, config: 'FabricEvents.alt.cfg', property: 'DispatchOrder',
     find: 'Requests == [category : Categories,', replace: 'Requests == [category : Categories \\cup {"unexpected"},'},
   {name: 'fabric-event-inverts-request-target', file, property: 'EventAvailability',
@@ -34,11 +40,11 @@ export default [
   {name: 'fabric-event-leaks-binding-priority', file, property: 'DispatchWindow',
     find: "        /\\ binding' = \"default\"", replace: "        /\\ binding' = native"},
   {name: 'fabric-event-drops-lane-request', file: 'FabricEventLaneCaller.tla',
-    property: 'RequestAdmission', find: "ELSE Lane!Request(update')",
+    property: 'RequestAdmission', find: "ELSE Lane!Request(request)",
     replace: "ELSE UNCHANGED <<pending, selected>>"},
   {name: 'fabric-event-blocks-idle-request', file: 'FabricEventLaneCaller.tla',
-    property: 'ServiceAvailable', find: "ELSE Lane!Request(update')",
-    replace: "ELSE (update' # \"idle\" /\\ Lane!Request(update'))"},
+    property: 'ServiceAvailable', find: "ELSE Lane!Request(request)",
+    replace: "ELSE (request # \"idle\" /\\ Lane!Request(request))"},
   {name: 'fabric-event-legacy-start-missing', file, config: 'FabricEvents.alt.cfg',
     property: 'GestureScope',
     find: "active' = Continues(Fixed, active, last'.category, last'.payload # \"missing\")",

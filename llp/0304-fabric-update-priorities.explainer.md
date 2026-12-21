@@ -48,9 +48,13 @@ services both in FIFO order with zero explorer budget. Both inputs
 have a value payload, a target and no explicit override. At each
 service step the caller checks that the pending set gains the resolved
 class. A conditional branch preserves the pending set for no request.
-The caller's scripted word always makes a request on service, so that
-branch has no witness in this profile. `ServiceAvailable` checks the
-enabledness of the entire four-step script before its final position.
+The caller's scripted word always makes a request on service.
+At every reachable lane state `ServiceAvailable` also probes the same
+admission action separately with no request. It must allow that case
+and every possible outcome preserves the pending and selected sets.
+This checks the admission branch without adding a dropped callback
+to the four-step script. `ServiceAvailable` checks the enabledness of
+the entire script before its final position.
 
 The position must advance once per call and stop at four. At each
 position the queue, serviced event and lane state must match the

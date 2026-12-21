@@ -7,9 +7,10 @@ Lane == INSTANCE LaneSelection
 
 CallerInit == Init /\ Lane!Init /\ position = 0
 
-PassRequest ==
-  /\ Service
-  /\ IF update' = "none" THEN UNCHANGED <<pending, selected>> ELSE Lane!Request(update')
+Admit(request) ==
+  IF request = "none" THEN UNCHANGED <<pending, selected>> ELSE Lane!Request(request)
+
+PassRequest == Service /\ Admit(update')
 
 Event(category) == [category |-> category, payload |-> "value",
                     target |-> TRUE, override |-> "none"]
@@ -30,6 +31,8 @@ RequestAdmission == [][IsService =>
 
 \* @ref LLP 0304#b3
 ServiceAvailable ==
+  /\ ENABLED Admit("none")
+  /\ ~ENABLED (Admit("none") /\ (pending' # pending \/ selected' # selected))
   /\ position \in 0..4
   /\ (ENABLED Advance) = (position < 4)
   /\ ~ENABLED (Advance /\ position' # 1 + position)
