@@ -1,4 +1,4 @@
-import {changedEvidence, correspondence} from './evidence.mjs';
+import {changedEvidence, checkedSelection, correspondence} from './evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -611,11 +611,21 @@ export function consumerVerdict(options = {}) {
 
   const checkedProperties = [];
   const faultSections = new Map();
+  function faultViolation(run) {
+    const violation = parseViolation(run);
+    const checked = checkedSelection(run);
+    if (violation && checked &&
+        (checked.size !== 1 || checked.get(violation.property) !== violation.section)) {
+      reasons.push(`fault config must select only ${violation.property} as ${violation.section}`);
+      return null;
+    }
+    return violation;
+  }
   if (Array.isArray(faults)) {
     const parsedFaults = [];
     for (const [index, entry] of faults.entries()) {
       const run = entry !== null && typeof entry === 'object' && Object.hasOwn(entry, 'run') ? entry.run : entry;
-      const violation = parseViolation(run);
+      const violation = faultViolation(run);
       if (!violation) reasons.push(`fault run ${index} did not produce a single named property violation with a trace`);
       else parsedFaults.push(violation);
     }
@@ -634,7 +644,7 @@ export function consumerVerdict(options = {}) {
         reasons.push(`missing fault run for property ${name}`);
         continue;
       }
-      const match = parseViolation(faults[name]);
+      const match = faultViolation(faults[name]);
       if (!match || match.property !== name || (section !== undefined && match.section !== section)) {
         reasons.push(`fault run for ${name} did not violate ${name} alone with a trace. Use one fault run per property with a config that names only ${name}.`);
       } else {
@@ -646,9 +656,14 @@ export function consumerVerdict(options = {}) {
     reasons.push('faults must be an array or map of checker runs');
   }
 
-  function checkConfig(config, label) {
+  function checkConfig(run, config, label) {
     const pristineProperties = parsePristineConfig(config, reasons, label === 'pristine' ? 'pristineConfig' : `${label}.config`);
-    if (!pristineProperties) return;
+    const checked = checkedSelection(run);
+    if (checked) checkSelection(checked, label + ' checked');
+    if (pristineProperties) checkSelection(pristineProperties, label);
+  }
+
+  function checkSelection(pristineProperties, label) {
     for (const { name, section } of normalizedProperties) {
       if (!pristineProperties.has(name)) {
         reasons.push(`${label} config did not declare property ${name}`);
@@ -666,7 +681,7 @@ export function consumerVerdict(options = {}) {
   const effectiveConfig = pristineConfig !== undefined
     ? pristineConfig
     : (pristine && typeof pristine === 'object' && Object.hasOwn(pristine, 'config') ? pristine.config : undefined);
-  checkConfig(effectiveConfig, 'pristine');
+  checkConfig(pristine, effectiveConfig, 'pristine');
   if (!Array.isArray(alternates)) {
     reasons.push('alternates must be an array of pristine runs');
   } else {
@@ -674,7 +689,7 @@ export function consumerVerdict(options = {}) {
       const label = `alternates[${index}]`;
       if (!consumerPristineClean(run)) reasons.push(`${label} did not complete without error`);
       else if (stateCounts(run.output).distinct < 2) reasons.push(`${label} needs at least 2 distinct states`);
-      checkConfig(run?.config, label);
+      checkConfig(run, run?.config, label);
     }
   }
 

@@ -515,6 +515,11 @@ remain open.
    planted fault (mutant) separately with a config that names that property
    alone and require a trace that violates it. Even when one mutant breaks
    two properties, supply one fault run per property.
+   For original in-process checker runs with recorded files, grading
+   checks the selected names and sections against each pristine and
+   alternate run and requires a single selection per fault. Supplying
+   another config cannot override those checks. Copies and external
+   diagnostics rely on the caller to preserve the original configs.
    Supply at least one multi-state reachability witness (exit `12`, trace longer
    than one state) per model so vacuous or one-state models cannot pass.
    Name a separate invariant for the unreachable-state assertion on the

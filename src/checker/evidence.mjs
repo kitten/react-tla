@@ -74,6 +74,11 @@ export function changedEvidence(result) {
     ? replaySnapshot(result) : diagnostic(result));
 }
 
+export function checkedSelection(run) {
+  const files = runs.get(run);
+  return files && new Map(Object.entries(files.properties));
+}
+
 export function rememberRun(result, files) {
   snapshots.set(result, diagnostic(result));
   if (files) runs.set(result, files);

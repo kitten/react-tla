@@ -149,3 +149,36 @@ test('configuration selection ignores nested comments and separates adjacent dir
     'INIT Init NEXT Next', 'CHECK_DEADLOCK FALSE', 'CONSTANT Name = "(* PROPERTY Hidden *)"',
   ]);
 });
+
+test('the checked config binds property selection even when callers supply different declarations', () => {
+  withScratch('selection-', dir => {
+    const run = (name, safe, selection) => {
+      const home = join(dir, name);
+      stageProfile(home, 'Selection', `---- MODULE Selection ----
+VARIABLE x
+Init == x = TRUE
+Next == x' = ~x
+Safe == ${safe}
+Other == TRUE
+Reach == x
+====`, 'INIT Init NEXT Next CHECK_DEADLOCK FALSE ' + selection);
+      return checkModule('Selection.tla', 'Selection.cfg', home);
+    };
+    const pristine = run('pristine', 'TRUE', 'INVARIANT Safe');
+    const unchecked = run('unchecked', 'x', '(*\nINVARIANT Safe\n*) INVARIANT Other');
+    const fault = run('fault', 'x', 'INVARIANT Safe');
+    const multi = run('multi', 'x', 'INVARIANT Safe Other');
+    const witness = run('witness', 'TRUE', 'INVARIANT Reach');
+    const grade = extra => consumerVerdict({pristine, properties: ['Safe'], faults: [fault],
+      witnesses: [witness], skipBoundaryAudit: true, ...extra});
+    expect(grade({}).pass).toBe(true);
+    expect(unchecked.status).toBe(0);
+    expect(grade({pristine: unchecked}).expected).toContain('pristine checked config');
+    expect(grade({pristine: unchecked, pristineConfig: 'INVARIANT Safe'}).pass).toBe(false);
+    expect(grade({alternates: [unchecked]}).expected).toContain('alternates[0] checked config');
+    expect(multi.status).toBe(12);
+    for (const faults of [[multi], [{run: multi}], {Safe: multi}]) {
+      expect(grade({faults}).expected).toContain('only Safe');
+    }
+  });
+});
