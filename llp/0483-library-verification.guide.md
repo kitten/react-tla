@@ -68,7 +68,10 @@ Handle launch errors and signal termination as execution errors, even
 if the captured output contains a violation. Stage immutable inputs for
 each run. Both drivers compare the recorded module, dependency and
 configuration digests before launch and after exit and reject changes.
-These two snapshots cannot detect edits reverted before exit.
+They compare file identity and change and modification times too.
+This catches a rewrite followed by a restore when the filesystem records
+the change. The comparison cannot verify a wrapper that reads other
+inputs or detect transient substitutions leaving no metadata changes.
 
 ## Installed dependencies
 

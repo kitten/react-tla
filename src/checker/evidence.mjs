@@ -19,7 +19,7 @@ function normalizedConfig(text) {
     .filter(part => !part.startsWith('\\*')).join(' ');
 }
 
-export function checkedFiles(tla, config, cwd, libraries, imports) {
+export function checkedFiles(tla, config, cwd, libraries, imports, readInput = readFileSync) {
   try {
     const root = resolve(cwd ?? '.', tla);
     const dirs = [dirname(root), ...libraries.map(dir => resolve(cwd ?? '.', dir))];
@@ -27,7 +27,7 @@ export function checkedFiles(tla, config, cwd, libraries, imports) {
     let joint;
     function visit(path) {
       if (sources.has(basename(path))) return;
-      const source = readFileSync(path, 'utf8');
+      const source = readInput(path, 'utf8');
       sources.set(basename(path), hash(source));
       if (path === root) {
         const binding = jointBinding(basename(path, '.tla'), source);
@@ -39,7 +39,7 @@ export function checkedFiles(tla, config, cwd, libraries, imports) {
       }
     }
     visit(root);
-    const text = readFileSync(resolve(cwd ?? '.', config), 'utf8');
+    const text = readInput(resolve(cwd ?? '.', config), 'utf8');
     const parsed = readConfig(text);
     return {...(joint ? {joint} : {}), properties: Object.fromEntries(parsed.properties), model: basename(root, '.tla'), sources: Object.fromEntries([...sources].sort()),
       config: hash(text), bounds: hash(normalizedConfig(parsed.rest.join('\n')))};

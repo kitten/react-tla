@@ -1,7 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, delimiter, join } from 'node:path';
 import {checkedFiles, rememberRun} from './evidence.mjs';
 import { moduleImports, everystatePackage } from './specs.mjs';
@@ -66,13 +66,21 @@ function interrupted(signal, output) {
 }
 
 function inputGuard(tla, config, cwd, libraries) {
-  const snapshot = () => checkedFiles(tla, config, cwd, libraries, moduleImports);
-  const files = snapshot();
+  function snapshot() {
+    const identities = [];
+    const files = checkedFiles(tla, config, cwd, libraries, moduleImports, (path, encoding) => {
+      const {dev, ino, ctimeNs, mtimeNs} = statSync(path, {bigint: true});
+      identities.push([path, dev, ino, ctimeNs, mtimeNs]);
+      return readFileSync(path, encoding);
+    });
+    return {files, identities};
+  }
+  const initial = snapshot();
   return result => {
-    if (!isDeepStrictEqual(files, snapshot())) {
+    if (!isDeepStrictEqual(initial, snapshot())) {
       throw new Error(`Checker inputs changed during execution of ${tla} with ${config}\n${result.output}`);
     }
-    return rememberRun(result, files);
+    return rememberRun(result, initial.files);
   };
 }
 
