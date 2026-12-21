@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { lstatSync } from 'node:fs';
+import { lstatSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { withScratch } from '../../kit/host-replay.mjs';
 import { checkModule } from '../../src/checker/checker.mjs';
 import { moduleImports, moduleIndex, moduleLibraries, read } from '../../src/checker/specs.mjs';
 
@@ -47,8 +48,8 @@ const bridges = [
     name: 'RootScheduleWorkLoopComposition',
     tla: 'l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla',
     cfgs: [
-      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.cfg', 2293, 1857],
-      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.alt.cfg', 4935, 2939],
+      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.cfg', 2301, 1865],
+      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.alt.cfg', 4947, 2947],
     ],
     imports: [
       'RootScheduleContract',
@@ -141,6 +142,24 @@ describe('upward compositions and bridges', () => {
         );
       }
     }
+  }, 60_000);
+
+  // A yielded transition, another transition and default work can leave
+  // both classes queued on the successor callback. Exercise all third offers.
+  test.each([
+    ['RootScheduleWorkLoopComposition.cfg', 48693, 36321],
+    ['RootScheduleWorkLoopComposition.alt.cfg', 154291, 81725],
+  ])('checks three offers through layout with %s', (profile, generated, distinct) => {
+    const node = join(tree, 'l1/lanes-scheduler-work-loop');
+    const file = join(node, 'RootScheduleWorkLoopComposition.tla');
+    const libs = moduleLibraries(tree, moduleIndex(tree), file);
+    const result = withScratch('root-schedule-', dir => {
+      const cfg = join(dir, profile);
+      writeFileSync(cfg, read(join(node, profile)).replace('MaxOffers = 2', 'MaxOffers = 3'));
+      return checkModule(file, cfg, dir, 1, libs);
+    });
+    expect(result.status, result.output).toBe(0);
+    expect(result.output).toContain(`${generated} states generated, ${distinct} distinct states found, 0 states left on queue.`);
   }, 60_000);
 
   test.each(bridges)('pnpm check explain resolves the LLP anchor and property for $name', item => {

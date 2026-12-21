@@ -81,8 +81,8 @@
 {"cfg":"tree/l0/render-phase/RenderPhaseRefinement.cfg","verdict":"pass","status":0,"generated":2395,"distinct":434}
 {"cfg":"tree/l0/render-phase/TraceRenderPhase.cfg","verdict":"pass","status":0,"generated":51,"distinct":50}
 {"cfg":"tree/l0/root-schedule/RootSchedule.cfg","verdict":"pass","status":0,"generated":194393,"distinct":34502}
-{"cfg":"tree/l0/root-schedule/RootScheduleContract.alt.cfg","verdict":"pass","status":0,"generated":1295477,"distinct":152221}
-{"cfg":"tree/l0/root-schedule/RootScheduleContract.cfg","verdict":"pass","status":0,"generated":34752989,"distinct":2262986}
+{"cfg":"tree/l0/root-schedule/RootScheduleContract.alt.cfg","verdict":"pass","status":0,"generated":1296780,"distinct":152490}
+{"cfg":"tree/l0/root-schedule/RootScheduleContract.cfg","verdict":"pass","status":0,"generated":34870676,"distinct":2270606}
 {"cfg":"tree/l0/root-schedule/RootScheduleRefinement.cfg","verdict":"pass","status":0,"generated":194393,"distinct":34502}
 {"cfg":"tree/l0/root-schedule/TraceRootSchedule.cfg","verdict":"pass","status":0,"generated":136,"distinct":135}
 {"cfg":"tree/l0/scheduler/GeneratedSchedulerInput.cfg","verdict":"pass","status":0,"generated":3,"distinct":3}

@@ -304,12 +304,28 @@ These choices apply after the microtask's sync and claimed flushes.
 `Source packages/react-reconciler/src/ReactFiberLane.js:344@f732f2ad70f3`
 `Source packages/react-reconciler/src/ReactFiberLane.js:177@f732f2ad70f3`
 
-The L0 callback interface takes the outcome as an input. With ordinary
-and concurrent work together, no gesture and no later transition, the
-`ordinary-left` outcome keeps ordinary work on a fresh node. L1 supplies
-this outcome only for a yielded transition with pending default work.
-The opposite ordering leaves the transition on a fresh node. The B8
-host windows separately exercise `c+1 d+F`, `c d+1` and `c+1 b+1`.
+At yield the driver freezes the first request ID outside the render.
+A resumed transition acknowledges only transition requests below that
+cut. A fresh transition render takes all pending transition requests
+in this single-queue profile. A sync or claimed flush and a continuous
+interruption discard the cut. The queue keeps one transition kind.
+`LaneSelection` uses the individual transition request IDs as classes
+and joins the selected batch. These keys distinguish work submitted
+after yield without modeling physical lane allocation or wraparound.
+The reconciler frame's applied IDs must agree with the receipts.
+
+The L0 callback interface takes the outcome as an input. After a
+resumed transition, `ordinary-left` keeps default work, `fresh` keeps
+a later transition and `both-left` keeps both. Each installs a fresh
+root node. When ordinary work goes first, `fresh` keeps the transitions.
+The B8 host windows separately exercise `c+1 d+F`, `c d+1` and `c+1 b+1`.
+
+For example, on the B8 host `c+1 c+P +F` commits the first transition
+at paint with lane 512 still pending. The full flush commits the second.
+Without the yield, `c c+P +F` commits both at paint. With three offers,
+`c+1 c d+P +P +P` leaves lanes 544, 512 and then 0 across the paints.
+Replacing the default update with a continuous or sync update interrupts
+the first render and the next transition render takes both transitions.
 
 A priority change cancels the live Scheduler task and requires another
 installation. Continuous work uses user-blocking priority. Default and
@@ -331,8 +347,12 @@ suspended-commit state in `LaneSelection`, `ConcurrentUpdatesContract`,
 ordering (`LanesSchedulerWorkLoop` and `ReconcilerContract` are single-root).
 
 Checked profiles:
-- `RootScheduleWorkLoopComposition.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = FALSE`): 2,293 generated, 1,857 distinct states.
-- `RootScheduleWorkLoopComposition.alt.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = TRUE`): 4,935 generated, 2,939 distinct states.
+- `RootScheduleWorkLoopComposition.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = FALSE`): 2,301 generated, 1,865 distinct states.
+- `RootScheduleWorkLoopComposition.alt.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = TRUE`): 4,947 generated, 2,947 distinct states.
+
+The composition bridge tests also exhaust both profiles at `MaxOffers = 3`
+to check a later transition together with another update. The FALSE
+profile reaches 36,321 distinct states and TRUE reaches 81,725.
 
 TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#SyncPreemptsBeforeCallback
 

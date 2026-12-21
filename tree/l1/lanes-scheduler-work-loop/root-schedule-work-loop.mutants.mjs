@@ -1,5 +1,17 @@
 export default [
   {
+    name: 'resumed render includes a transition submitted after yield',
+    file: 'RootScheduleWorkLoopComposition.tla', property: 'CallbackPriority',
+    find: 'cut == IF yielded THEN yieldCut ELSE Len(submitted) + 1',
+    replace: 'cut == Len(submitted) + 1',
+  },
+  {
+    name: 'resumed render clears the task for a later transition',
+    file: 'RootScheduleWorkLoopComposition.tla', property: 'TaskAlignedWithSchedule',
+    find: 'IF remaining = {} THEN "idle"',
+    replace: 'IF remaining = {} \\/ (yielded /\\ HasTransition /\\ ~schedule[Root].ordinary) THEN "idle"',
+  },
+  {
     name: 'expired transition callback yields at its deadline',
     file: 'RootScheduleWorkLoopComposition.tla', property: 'PublicationEnabled',
     find: '  /\\ now < task[RootTask].expiration',
@@ -7,8 +19,8 @@ export default [
   },
   ...[
     ['default preempts a yielded transition', 'IF Ordinary \\in pending THEN Ordinary ELSE CallbackClass'],
-    ['transition outruns continuous work', 'IF Continuous \\in pending /\\ Transition \\in pending THEN Transition ELSE CallbackClass'],
-    ['unbegun transition outruns default work', 'IF Ordinary \\in pending /\\ Transition \\in pending THEN Transition ELSE CallbackClass'],
+    ['transition outruns continuous work', 'IF Continuous \\in pending /\\ HasTransition THEN Transition ELSE CallbackClass'],
+    ['unbegun transition outruns default work', 'IF Ordinary \\in pending /\\ HasTransition THEN Transition ELSE CallbackClass'],
   ].map(([name, selection]) => ({
     name, file: 'RootScheduleWorkLoopComposition.tla', property: 'CallbackPriority',
     find: 'cls == CallbackClass', replace: 'cls == ' + selection,
@@ -22,8 +34,8 @@ export default [
   {
     name: 'sync flush leaves yielded transition in progress without preemption',
     file: 'RootScheduleWorkLoopComposition.tla',
-    find: '          /\\ yielded\' = FALSE',
-    replace: '          /\\ UNCHANGED yielded',
+    find: '          /\\ yielded\' = FALSE /\\ yieldCut\' = 0',
+    replace: '          /\\ UNCHANGED <<yielded, yieldCut>>',
     property: 'SyncPreemptsInFlightYield',
   },
   {
@@ -51,8 +63,8 @@ export default [
   {
     name: 'callback commits transition without updating ReconcilerContract publication',
     file: 'RootScheduleWorkLoopComposition.tla',
-    find: '        /\\ U!Publication(Len(submitted) + 1, included)\n        /\\ RC!Publication(FrameFor(newReceipts), <<>>)',
-    replace: '        /\\ U!Publication(Len(submitted) + 1, included)\n        /\\ visible\' = FrameFor(newReceipts) /\\ UNCHANGED <<requests, attached, phase, callbacks, painted, retired>>',
+    find: '        /\\ U!Publication(cut, included)\n        /\\ RC!Publication(FrameFor(newReceipts), <<>>)',
+    replace: '        /\\ U!Publication(cut, included)\n        /\\ visible\' = FrameFor(newReceipts) /\\ UNCHANGED <<requests, attached, phase, callbacks, painted, retired>>',
     property: 'RefinesRootScheduleAndWorkLoop',
   },
 ];
