@@ -80,6 +80,7 @@ tree/l0/external-store/external-store.mutants.mjs	negative controls	react-tla ch
 tree/l0/external-store/hydration-host.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/l0/external-store/hydration-ownership.mjs	installed example	LLP 0447 only, with its inputs
 tree/l0/external-store/hydration-ownership.mutants.mjs	negative controls	react-tla check --only with the owning profile
+tree/l0/external-store/observations.mjs	implementation	use the owning model or conformance command
 tree/l0/external-store/observe-publication.mjs	installed example	LLP 0444 only, with its inputs
 tree/l0/external-store/server-snapshot.mjs	installed example	LLP 0019 only, with its inputs
 tree/l0/external-store/server-snapshot.mutants.mjs	negative controls	react-tla check --only with the owning profile
