@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from 'vitest';
@@ -44,3 +45,38 @@ test('recorded profiles and properties survive even when other profiles exercise
   alt.properties.delete('Membership');
   expect(() => check(specs)).toThrow(/DevToolsHook.alt.cfg: configured property.*#Registration/);
 });
+
+const cli = (args, env = process.env) => spawnSync(process.execPath, [join(root, 'src/cli/model-check.mjs'), ...args],
+  { cwd: root, env, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+
+test('an isolated control must not earn credit for an existing pristine failure', () => {
+  const args = ['--addon', 'devtools', '--only', 'stale-labels'];
+  const good = cli(args);
+  expect(good.status, good.stderr).toBe(0);
+  expect(good.stdout).toContain('PASS DebugLabels\n');
+  expect(good.stdout).toContain('PASS stale-labels caught by Labels');
+  withScratch('baseline-control-', dir => {
+    const wrapper = join(dir, 'checker.mjs');
+    writeFileSync(wrapper, "console.log('Error: Invariant Labels is violated.'); process.exitCode = 12;\n");
+    const failed = cli(args, { ...process.env, TLA_CHECKER: JSON.stringify(wrapper) });
+    expect(failed.status).not.toBe(0);
+    expect(failed.stdout).toContain('FAIL DebugLabels');
+    expect(failed.stdout).not.toContain('PASS stale-labels');
+  });
+}, 15000);
+
+test('quick selection skips controls of deep baselines unless explicitly named', () => {
+  const list = extra => {
+    const result = cli(['--quick', '--list', ...extra]);
+    expect(result.status, result.stderr).toBe(0);
+    return result.stdout.trim().split('\n').map(row => row.split('\t'));
+  };
+  const rows = list([]);
+  const deep = rows.filter(([kind, run]) => kind === 'model' && run === 'skip').map(row => row[4]);
+  const controls = rows.filter(row => row[0] === 'mutant' && deep.includes(row[4]));
+  expect(controls.length).toBeGreaterThan(0);
+  for (const row of controls) expect(row.slice(1, 3)).toEqual(['skip', 'deep']);
+  const [, , , key, model] = controls[0];
+  const selected = list(['--only', key]).filter(row => row[1] === 'run');
+  expect(selected.map(row => [row[0], row[4]])).toEqual([['model', model], ['mutant', model]]);
+}, 20000);

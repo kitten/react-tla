@@ -72,6 +72,10 @@ when named actions remain enabled in isolation. A count change requires
 review of the affected inputs and transitions before recording new
 evidence. Equal counts alone cannot establish equal behaviours.
 Mutants use a separate verdict because they intentionally change the graph.
+An explicit mutant selection runs its pristine profile too. A control earns
+credit only after that profile passes. The quick preset reports controls
+of skipped deep baselines as skipped too. An explicit selection overrides
+that preset for the selected control and its baseline.
 
 Each tree mutant runs with just its target property selected. The first
 checker error must identify a violation of the expected kind, with exit

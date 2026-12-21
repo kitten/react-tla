@@ -178,6 +178,7 @@ try {
     };
   });
 
+  const baselineByConfig = new Map(prepared.map(model => [model.cfg, model]));
   const altCovered = new Set();
   const covered = new Map(specs.map(({ tla }) => [tla, new Set()]));
   const declaredAlt = new Set();
@@ -222,6 +223,13 @@ try {
         checked,
         ...selection(deepMutants, key, name, checked.name, modelKey(checked)),
       };
+      // A failing pristine profile can produce exactly the same diagnostic as
+      // its mutant. An explicit control selects its baseline too. A quick run
+      // leaves the entire pair out if the pristine search is deep.
+      const pristine = baselineByConfig.get(checked.cfg);
+      if (pristine.deep) mutant.deep = true;
+      if (options.quick && !selectors.length && pristine.deep) mutant.run = false;
+      if (mutant.run) pristine.run = true;
       mutants.push(mutant);
       if (!mutant.run || options.list) continue;
 
@@ -283,6 +291,7 @@ try {
     const cases = [
       ...models.map(model => ({
         kind: 'model',
+        cfg: model.cfg,
         key: model.key,
         label: model.name,
         check: timed('model', model.key, () =>
@@ -301,6 +310,7 @@ try {
         const { name, key, property, section, checked } = mutant;
         return {
           kind: 'mutant',
+          cfg: checked.cfg,
           key,
           label: `${name} against ${checked.name}`,
           check: timed(
@@ -326,6 +336,8 @@ try {
       }),
     ];
     const failures = [];
+    const passed = new Set();
+    const pending = new Map();
     let finished = 0;
     await pool(
       cases,
@@ -337,7 +349,17 @@ try {
           ? { pass: false, expected: 'the checker to run' }
           : item.verdict(result);
         if (verdict.pass) {
+          if (item.kind === 'mutant' && !passed.has(item.cfg)) {
+            if (!pending.has(item.cfg)) pending.set(item.cfg, []);
+            pending.get(item.cfg).push(() => console.log(item.pass(result)));
+            return;
+          }
           console.log(item.pass(result));
+          if (item.kind === 'model') {
+            passed.add(item.cfg);
+            for (const credit of pending.get(item.cfg) ?? []) credit();
+            pending.delete(item.cfg);
+          }
         } else {
           failures.push(item);
           console.log(failureReport({ ...item, expected: verdict.expected }, result));
