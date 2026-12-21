@@ -8,6 +8,15 @@ const duplicate = {
 };
 
 export default [
+  { name: 'Flight example skips past its terminal observation', file: 'FlightServerCaller.tla', property: 'CallerProgress',
+    find: "cursor' = cursor + 1",
+    replace: "cursor' = Len(Word) + 1" },
+  { name: 'Flight example can park at an earlier prefix', file: 'FlightServerCaller.tla', property: 'CallerProgress',
+    find: "cursor' = cursor + 1",
+    replace: "cursor' \\in {cursor, cursor + 1}" },
+  { name: 'Flight example consumes the explorer budget', file: 'FlightServerCaller.tla', property: 'CallerProgress',
+    find: "UNCHANGED unusedBudget",
+    replace: "unusedBudget' = 1" },
   { name: 'Flight omits abort in the driver', file: 'FlightServerContract.tla', property: 'Delivery',
     find: "e \\in Alphabet : Offer",
     replace: "e \\in Alphabet \\ {Signal(\"abort\")} : Offer" },

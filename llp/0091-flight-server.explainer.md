@@ -67,7 +67,10 @@ assuming the renderer's attempt schedule. The example library composes
 `Offer` with its own cursor at zero explorer budget. Its fixed word
 reserves a child, prepares the root, aborts while the child is outstanding,
 emits the prepared root and child cancellation, and closes. The terminal
-observation checks that both outcomes survive in that order.
+observation checks that both outcomes survive in that order. Each
+nonterminal prefix must admit a step, advance by exactly one position
+and retain the zero budget. Reservation, preparation, cancellation,
+output length and phase are checked at their expected positions.
 
 TLA tree/l4/flight-server/FlightServer.tla#PublicRefinement
 TLA tree/l4/flight-server/FlightServerCaller.tla#CallerProgress
