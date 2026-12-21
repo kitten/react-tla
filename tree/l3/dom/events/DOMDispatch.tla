@@ -99,10 +99,14 @@ Stops ==
 
 \* @ref LLP 0308#b3
 EventLifetime ==
-  /\ \A i \in DOMAIN retained:
-        /\ retained[i].target = "target" /\ retained[i].current = ""
-        /\ \A j \in 1..i-1: retained[j].identity < retained[i].identity
-  /\ (currentTarget # "" => log[Len(log)].target = currentTarget)
+  /\ LET done == IF live THEN index - 1 ELSE index
+         ids == SelectSeq([i \in 1..done |-> i], LAMBDA n : Wrappers[n].path # <<>>)
+     IN retained = [i \in DOMAIN ids |-> [identity |-> ids[i], target |-> "target", current |-> ""]]
+  /\ (currentTarget # "" => live /\ log[Len(log)].target = currentTarget)
+  /\ ~ENABLED (Next /\ (IF currentTarget # "" THEN currentTarget' # ""
+                        ELSE IF Len(log') > Len(log)
+                          THEN queue = <<>> \/ currentTarget' # Head(queue) \/ currentTarget' # log'[Len(log')].target
+                        ELSE currentTarget' # ""))
 
 \* Derive the fixture paths independently of RouteAt and its bridge map.
 \* A nested outer container sees its outer handler, while an ancestor

@@ -75,7 +75,11 @@ other phase.
 `EventLifetime` checks that retained wrapper identities increase, each
 retained record has the fixture target and cleared `currentTarget`, and a
 live `currentTarget` agrees with the last logged invocation. Each extraction
-uses its wrapper index as identity in the model.
+uses its wrapper index as identity in the model. After each extraction
+the retained sequence contains exactly the completed nonempty wrapper
+indices. Increasing all identities by one preserves their order but
+cannot stand in for the logged wrappers. On invocation and return the
+transition must also install and clear the target.
 
 TLA tree/l3/dom/events/DOMDispatch.tla#EventLifetime
 
