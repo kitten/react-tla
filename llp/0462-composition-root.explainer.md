@@ -231,7 +231,12 @@ belong to their own profiles.
 | RW | The root work model uses a larger tree projection and RenderCommit's work explorer restricts paint to CommitPhase idle. The pilot checks the public relations directly, with the same two-reader fields and a one/two-unit chain, and covers paint with passive debt. No exhaustion of either separate explorer supplies this joint result. | Mutation, layout, passive and paint agree on frame and log. The finite publication bound plus fair commit service and paint gives eventual paint at or past each published ID. |
 
 In a commit window, only the indicated successor service turn changes
-the window. `ServiceEnabled` checks it stays available. This lets weak
+the window. `ServiceEnabled` checks it stays available and advances
+the window. Submission appends the chosen request and placement installs
+effects. Finishing must create an offer, discarding must cancel the
+attempt, and claiming must move the offered ticket into mutation. These
+outcomes rule out stuttering implementations even before any service
+is owed. This lets weak
 fairness of the union force that turn without assuming that another
 participant will act first. Paint may be disabled by a subsequent claim
 until that claim reaches layout. There are finitely many claims because

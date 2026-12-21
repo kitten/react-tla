@@ -9,6 +9,36 @@ const omit = (name, find, replace) => ({
 });
 
 const controls = [
+  {
+    name: "root skips every submission after the first",
+    property: "ServiceEnabled",
+    find: "Env!Submit(Word[Len(requests) + 1])",
+    replace: "IF requests = <<>> THEN Env!Submit(Word[Len(requests) + 1]) ELSE UNCHANGED Root",
+  },
+  {
+    name: "root accepts placement without installing effects",
+    property: "ServiceEnabled",
+    find: "E!Place(<<\"layout\", \"passive\">>)",
+    replace: "IF requests = <<>> THEN E!Place(<<\"layout\", \"passive\">>) ELSE UNCHANGED Effects",
+  },
+  {
+    name: "root FinishStep leaves the ticket unchanged",
+    property: "ServiceEnabled",
+    find: "FinishStep ==\n",
+    replace: "FinishStep == UNCHANGED vars\nOmittedFinishStep ==\n",
+  },
+  {
+    name: "root AbortStep leaves the ticket unchanged",
+    property: "ServiceEnabled",
+    find: "AbortStep ==\n",
+    replace: "AbortStep == UNCHANGED vars\nOmittedAbortStep ==\n",
+  },
+  {
+    name: "root ClaimStep leaves the ticket unchanged",
+    property: "ServiceEnabled",
+    find: "ClaimStep ==\n",
+    replace: "ClaimStep == UNCHANGED vars\nOmittedClaimStep ==\n",
+  },
   omit('commit service', 'ClaimStep \\/ CommitService \\/ PaintStep', 'ClaimStep \\/ PaintStep'),
   omit('claim', 'ClaimStep \\/ CommitService \\/ PaintStep', 'CommitService \\/ PaintStep'),
   omit('paint', 'ClaimStep \\/ CommitService \\/ PaintStep', 'ClaimStep \\/ CommitService'),
