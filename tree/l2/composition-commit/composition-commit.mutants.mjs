@@ -6,6 +6,14 @@ const primary = 'CompositionCommit.cfg';
 const alternate = 'CompositionCommit.alt.cfg';
 
 const mutations = [
+  ['omit fair service from the actual driver', 'ServiceEnabled',
+    'Next == Place \\/ OfferAny \\/ Service', 'Next == Place \\/ OfferAny'],
+  ['omit all completed offers from the driver', 'ServiceEnabled',
+    'Next == Place \\/ OfferAny \\/ Service', 'Next == Place \\/ Service'],
+  ['omit only callback ref offers', 'ServiceEnabled',
+    '       Offer(values, target, kind)\nService ==', '       kind # "callback" /\\ Offer(values, target, kind)\nService =='],
+  ['disable the deletion choice while updates remain possible', 'ServiceEnabled',
+    'Len(values) = 0 => Len(screen.values) > 0', 'Len(values) > 0'],
   ['EF skips the effect window on same-target retention', 'EffectAttachment',
     'IF Present(1) THEN IF Prior(1) THEN P!Update(Deps(1)) ELSE P!Mount(Deps(1))',
     'IF Present(1) THEN IF Prior(1) THEN\n    IF Target(prior) = Target(ticket) THEN UNCHANGED pVars ELSE P!Update(Deps(1))\n  ELSE P!Mount(Deps(1))'],

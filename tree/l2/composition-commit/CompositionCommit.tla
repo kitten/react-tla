@@ -263,7 +263,20 @@ TicketProjection ==
 Outstanding == ready # W!Empty \/ ~Quiescent \/ painted # screen.id
 
 \* @ref LLP 0460#b9
-ServiceEnabled == Outstanding => ENABLED Service
+ServiceEnabled ==
+  /\ (~pPlaced => ENABLED (Place /\ Next))
+  /\ (pPlaced /\ Quiescent /\ ready = W!Empty /\ painted = screen.id /\ commits < MaxCommits =>
+       \A values \in Values :
+         IF values = <<>> THEN Len(screen.values) > 0 => ENABLED (Offer(values, Clear, "none") /\ Next)
+         ELSE (pStage # "gone" /\ (Len(values) = 1 \/ cStage # "gone")) =>
+           \A host \in Hosts \ retired :
+             \A kind \in (IF host = live THEN {mode} ELSE HostModes) :
+               ENABLED (Offer(values, host, kind) /\ Next))
+  /\ (ready # W!Empty => ENABLED (Begin /\ Service /\ Next))
+  /\ (window = "mutation" => ENABLED (Mutate /\ Service /\ Next))
+  /\ (window = "layout" => ENABLED (Layout /\ Service /\ Next))
+  /\ (window = "passive" => ENABLED (Flush /\ Service /\ Next))
+  /\ (Quiescent /\ painted < screen.id => ENABLED (Paint /\ Service /\ Next))
 
 \* @ref LLP 0460#b9
 TicketDrains == Outstanding ~> ~Outstanding

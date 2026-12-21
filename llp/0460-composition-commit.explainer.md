@@ -215,8 +215,16 @@ TLA tree/l2/composition-commit/CompositionCommit.tla#TicketProjection
 Progress assumes weak fairness of the combined `Service` action. On
 these serial histories, only one service turn is enabled at an
 outstanding rank. Offer and Place cannot intervene while that turn is
-pending. The enabledness check covers Begin, Mutate, Layout, Flush and
-Paint while the corresponding obligation is outstanding. Each service
+pending. The enabledness check requires the applicable Begin, Mutate,
+Layout, Flush or Paint step to satisfy both `Service` and `Next`. Without
+that conjunction the fair specification could exclude all behaviors
+that reach a stranded offer. Removing service from the primary driver
+previously passed with just 26 states.
+
+Before service, `Next` must allow placement and each eligible bounded
+offer. Remaining effects owners determine the permitted chain lengths.
+A retained target keeps its ref mode, a fresh target admits both modes
+and a nonempty chain can be removed. Each service
 step decreases the remaining rank in the sequence offered,
 before-mutation, mutation, laid out with debt, laid out ready to paint,
 and drained. Layout without debt skips a rank. A continuously outstanding
