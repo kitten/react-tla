@@ -8,6 +8,9 @@ const duplicate = {
 };
 
 export default [
+  { name: 'Flight work offers an inert suspension alongside a valid one', file: 'FlightServer.tla', property: 'Accounting',
+    find: "tasks' = [tasks EXCEPT ![i] = \"sleeping\"]",
+    replace: "tasks' \\in {tasks, [tasks EXCEPT ![i] = \"sleeping\"]}" },
   { name: 'Flight work hides every attempt', file: 'FlightServer.tla', property: 'Accounting',
     find: "Attempt(i) \\/ Suspend(i) \\/ Ping(i)",
     replace: "FALSE" },

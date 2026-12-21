@@ -41,6 +41,9 @@ The work driver must retain each eligible attempt, suspension, ping,
 reservation, preparation, abort, write and close under its bounds.
 In particular a sleeping task can reject before it is pinged. Each
 witness must change the intended task, payload or delivery field.
+An offered work operation cannot itself be inert, since replay counts it
+as one operation. The temporal specification still allows stuttering
+between operations and after exhaustion.
 
 TLA tree/l4/flight-server/FlightServer.tla#Accounting
 TLA tree/l4/flight-server/FlightServerContract.tla#AbortPreservesPrepared

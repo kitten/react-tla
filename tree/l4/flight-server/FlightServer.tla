@@ -82,6 +82,7 @@ TaskChoices(i) ==
 
 \* @ref LLP 0091#b2
 Accounting ==
+  /\ ~ENABLED (WorkNext /\ events' = events /\ tasks' = tasks /\ attempts' = attempts /\ response' = response)
   /\ \A i \in Slots :
        /\ TaskChoices(i)
        /\ (tasks[i] = "unused") = (i \notin response.used)
