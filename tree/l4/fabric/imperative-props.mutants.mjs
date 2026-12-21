@@ -1,6 +1,10 @@
 const file = 'FabricProp.tla';
 
 export default [
+  {name: 'fabric-prop-caller-repeats-reset', file: 'FabricPropCaller.tla', property: 'CallerObservations',
+    find: "PrepareProp(Omit)", replace: "PrepareProp(ExplicitReset)"},
+  {name: 'fabric-prop-caller-can-skip-a-turn', file: 'FabricPropCaller.tla', property: 'CallerIndependent',
+    find: "position' = position + 1", replace: "position' \\in {position+1, position+2}"},
   {name: 'fabric-unrelated-patch-drops-holder', file: 'FabricPropContract.tla', module: file,
     property: 'CandidateValues',
     find: 'IF patch.kind = "empty" THEN mounted',

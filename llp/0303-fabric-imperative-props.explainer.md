@@ -58,6 +58,12 @@ unrelated patch and publishes the reset value carried by the holder.
 owned reset at 2–5 and committed reset at 5. `CallerIndependent`
 checks enabledness at positions 0–4. The caller can stutter at any position.
 
+Each call advances one position and the script ends after publication.
+The prepared patch at position two explicitly resets the prop. At four it
+must omit that prop, even though a second explicit reset would publish
+the same value. The checks also track the discard and publication results
+and require the explorer budget to stay at zero.
+
 TLA tree/l4/fabric/FabricPropCaller.tla#CallerIndependent
 TLA tree/l4/fabric/FabricPropCaller.tla#CallerObservations
 
