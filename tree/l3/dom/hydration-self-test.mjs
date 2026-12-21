@@ -69,6 +69,11 @@ for (const mode of ['development','production']) {
   const promoted = {...observed,calls:[...c.slice(0,2),{...c[2],a:'n1',result:'n2'},
     ...c.slice(19,23),...c.slice(2,18),...c.slice(28)]};
   await rejectHost('hydration-promotes-nested-marker ' + mode,'selective',promoted);
+  const delayedShell = structuredClone(observed);
+  const shellIndex = delayedShell.calls.findIndex(a => a.op === 'snapshot' && a.arg === 'shell');
+  const [shell] = delayedShell.calls.splice(shellIndex,1);
+  delayedShell.calls.splice(interrupted,0,shell);
+  await rejectHost('hydration-enters-before-shell-checkpoint ' + mode,'selective',delayedShell);
   const missingAttempt = structuredClone(observed);
   missingAttempt.calls.splice(interrupted,1);
   await rejectHost('hydration-omits-blocked-attempt ' + mode,'selective',missingAttempt);

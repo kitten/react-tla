@@ -22,6 +22,7 @@ Advance ==
           [] a.op = "click" ->
                a.arg \in layouts /\ Completed(host,a.arg) /\ UNCHANGED layouts
           [] a.op = "snapshot" ->
+               /\ host.attempt.target = ""
                /\ \A r \in layouts : Completed(host,r)
                /\ (a.arg = "blocked" => Witnesses["first"].target \in paused)
                /\ UNCHANGED layouts

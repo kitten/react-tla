@@ -138,6 +138,7 @@ settled identities without private completion evidence. The eight fixtures
 also check each recorded frame in traversal order, including node identity,
 parent, kind and text. The selective fixture checks both buttons at their
 own layout positions and the callback prefix at all four checkpoints.
+No settled fixture checkpoint splits an active host attempt.
 The pinned blocked checkpoint also requires evidence that the first
 button's innermost boundary was entered and its unfinished attempt
 reset without a mismatch since the shell checkpoint.
