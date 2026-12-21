@@ -48,6 +48,12 @@ be written. No terminal slot is written twice. Previously delivered outcomes
 remain unchanged. Independent slots may finish out of reference order. A
 working destination may delay writes. End means every reserved slot has
 been delivered, not that a client has parsed or displayed anything.
+The check derives the available events independently from outstanding
+slots and written rows. Every legal offer must remain selectable through
+the driver while it has budget. Each changed step must spend one event
+and preserve all fields outside the corresponding delivery effect.
+If two offers can produce the same successor, both must describe it
+correctly. This also checks the labels of value and error preparations.
 
 TLA tree/l4/flight-server/FlightServerContract.tla#Delivery
 TLA tree/l4/flight-server/FlightServerContract.tla#OutputAppendOnly
