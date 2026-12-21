@@ -544,6 +544,8 @@ test('complete grades bind each fixed observation to its program even with an in
   expect((await evaluateGate(rows, options(rows), plan)).unexpected).toEqual([]);
   for (const [prefix, alter] of [
     ['effects-refs/object-lifetime/', r => { r.observed.reverse(); }],
+    ['render-commit/live-update/', r => { delete r.phases; }],
+    ['dom-host/', r => { r.reactDOMSource = 'stale'; }],
     ['dom-host/ordered-edits/', r => { r.observed.snapshots.splice(1); }],
     ['fizz/', r => { r.observed.word.pop(); }],
     ['root-schedule/gesture-default-walk/', r => { r.walks.at(-1).at(-1).r1.lanes = 0; }],

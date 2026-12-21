@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { snapshotCheck } from './report-files.mjs';
 
 // The package omits the checkout's full reports. Keep a compact reference
 // to fixed observations, independent of the report submitted for grading.
@@ -15,8 +16,7 @@ export function retainedDigests(checks) {
     if (fixture === 'generated') continue;
     const key = [row.source, row.mode, row.hostMode, area].join('/');
     if (!areas.has(key)) areas.set(key, []);
-    const { id, observed, walks, slices, flushes } = row;
-    areas.get(key).push({ id, observed, walks, slices, flushes });
+    areas.get(key).push(snapshotCheck(row));
   }
   return Object.fromEntries([...areas.keys()].sort().map(key => {
     const rows = areas.get(key).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);

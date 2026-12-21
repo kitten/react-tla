@@ -3,7 +3,7 @@ import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { release } from '../../harness/adapter/load-react.mjs';
 
-function snapshotCheck({ wallMs, expectedDrained, observedDrained, drainedMatched, ...check }) {
+export function snapshotCheck({ wallMs, expectedDrained, observedDrained, drainedMatched, ...check }) {
   return check;
 }
 

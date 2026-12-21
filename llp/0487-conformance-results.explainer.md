@@ -92,9 +92,11 @@ updates and the props and state results of each pure comparison.
 Only the pinned class queue reports committed lanes. The silent store
 fixture retains its R-001 qualification even when its replay passes.
 
-The complete gate also checks the retained `observed`, `walks`, `slices`
-and `flushes` for fixed fixtures against a reviewed reference for each
-area, source, mode and host. The reference preserves the check ID,
+The complete gate checks each fixed row against a reviewed reference
+for its area, source, mode and host. This includes source metadata,
+phase order, walks, slices, flushes and all other fields saved by the
+report writer. As in a saved report, wall time and the optional
+drained-comparison diagnostics are excluded. The reference preserves the check ID,
 array order and empty steps. It ignores object key order. It detects
 lost steps, including those which leave the final result unchanged.
 Generated rows have separate grammar and witness checks.
