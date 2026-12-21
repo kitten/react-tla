@@ -269,6 +269,11 @@ l2/composition-store/store-composition.mutants.mjs:StoreCut omits paint turns	l2
 l2/composition-store/store-composition.mutants.mjs:StoreCut omits review service	l2/composition-store/StoreCut.cfg	StoreCutEnabled
 l2/composition-store/store-composition.mutants.mjs:StoreReplay omits setup service	l2/composition-store/StoreReplay.cfg	StoreReplayEnabled
 l2/composition-store/store-composition.mutants.mjs:StoreReplay omits the gap write	l2/composition-store/StoreReplay.cfg	StoreReplayEnabled
+l2/composition-store/store-composition.mutants.mjs:cut-drop-layout	l2/composition-store/StoreCut.cfg	RootSteps
+l2/composition-store/store-composition.mutants.mjs:cut-drop-passive	l2/composition-store/StoreCut.cfg	RootSteps
+l2/composition-store/store-composition.mutants.mjs:cut-optional-early-exit	l2/composition-store/StoreCut.cfg	SampledAndReviewed
+l2/composition-store/store-composition.mutants.mjs:cut-stop-after-one	l2/composition-store/StoreCut.cfg	StoreCutEnabled
+l2/composition-store/store-composition.mutants.mjs:cut-stop-after-submit	l2/composition-store/StoreCut.cfg	StoreCutEnabled
 l2/composition-store/store-composition.mutants.mjs:drop-changed-refresh	l2/composition-store/StoreReplay.cfg	RefreshHandoff
 l2/composition-store/store-composition.mutants.mjs:ignore-changed-review	l2/composition-store/StoreCut.cfg	SampledAndReviewed
 l2/composition-store/store-composition.mutants.mjs:keep-replaced-listener	l2/composition-store/StoreReplay.alt.cfg	ListenerOwnership
@@ -277,6 +282,9 @@ l2/composition-store/store-composition.mutants.mjs:offer-singleton-to-root	l2/co
 l2/composition-store/store-composition.mutants.mjs:offer-three-to-root	l2/composition-store/StoreCut.alt.cfg	RootSteps
 l2/composition-store/store-composition.mutants.mjs:omit-paint-service	l2/composition-store/StoreCut.cfg	CutServiced
 l2/composition-store/store-composition.mutants.mjs:omit-replay-write-supply	l2/composition-store/StoreReplay.cfg	ReplayServiced
+l2/composition-store/store-composition.mutants.mjs:replay-drop-second-mount-reader	l2/composition-store/StoreReplay.cfg	ReplayPublications
+l2/composition-store/store-composition.mutants.mjs:replay-fabricate-mount-token	l2/composition-store/StoreReplay.cfg	ReplayPublications
+l2/composition-store/store-composition.mutants.mjs:replay-skip-mount-publication	l2/composition-store/StoreReplay.cfg	StoreReplayEnabled
 l2/composition-store/store-composition.mutants.mjs:replay-stale-coherent-pair	l2/composition-store/StoreReplay.alt.cfg	ReplayBatch
 l2/composition-store/store-composition.mutants.mjs:skip-mutation-generation	l2/composition-store/StoreCut.cfg	BatchOnMutation
 l2/composition-store/store-composition.mutants.mjs:skip-replay-generation	l2/composition-store/StoreReplay.cfg	ReplayPublications
