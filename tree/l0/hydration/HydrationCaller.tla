@@ -26,5 +26,13 @@ Selection ==
   /\ (pos = 11 => view.delivered = <<"sibling","later">> /\ view.wanted = {})
 
 \* @ref LLP 0076#b5
-CallerIndependent == pos < Len(Word) => ENABLED Advance
+CallerIndependent ==
+  /\ Len(Word) = 11 /\ pos \in 0..11 /\ steps = 0
+  /\ (ENABLED Advance) = (pos < 11)
+  /\ ~ENABLED (Advance /\ ~(pos' = 1 + pos /\ Offer(view, Word[pos+1], view')))
+  /\ view.working = CASE pos \in {2, 8, 9} -> "later"
+                       [] pos \in {4, 5} -> "sibling"
+                       [] OTHER -> ""
+  /\ view.ready = (IF pos < 6 THEN {} ELSE IF pos < 10 THEN {"sibling"} ELSE {"sibling", "later"})
+  /\ view.delivered = (IF pos < 7 THEN <<>> ELSE IF pos < 11 THEN <<"sibling">> ELSE <<"sibling", "later">>)
 ====

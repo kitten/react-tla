@@ -56,6 +56,11 @@ TLA tree/l0/hydration/HydrationCaller.tla#Selection
 A caller supplies a finite set of nonempty region identifiers and owns its
 action schedule. The fixed caller exercises the imported actions at
 zero local exploration budget.
+The caller advances one imported request per step and ends at eleven
+with the explorer counter unchanged. Its working region must reflect the
+initial pause and later retry. Each settlement and delivery must occur
+at its appointed position, including the final delivery to `later`.
+
 TLA tree/l0/hydration/HydrationCaller.tla#CallerIndependent
 
 ### B6: Check the DOM host word

@@ -2,6 +2,10 @@ const model = (name, property, find, replace, target = {}) =>
   ({ name, file:'HydrationContract.tla', property, find, replace, ...target });
 const caller = {module:'HydrationCaller.tla'};
 export default [
+  {name: 'hydration-caller-drops-last-delivery', file: 'HydrationCaller.tla', property: 'CallerIndependent',
+    find: ", W(\"deliver\",\"later\") >>", replace: " >>"},
+  {name: 'hydration-caller-skips-pause', file: 'HydrationCaller.tla', property: 'CallerIndependent',
+    find: "W(\"begin\",\"later\"), W(\"pause\",\"later\")", replace: "W(\"select\",\"later\"), W(\"select\",\"later\")"},
   model('hydration-discards-a-match','Reuse',
     '!.result = "server"', '!.result = "client"', caller),
   model('hydration-retains-a-mismatch','Recovery',
