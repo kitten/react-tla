@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkServerCapture, checkWireCapture } from '../../src/flight/shared/replay-fixtures.mjs';
+import { checkClientCapture, checkServerCapture, checkWireCapture } from '../../src/flight/shared/replay-fixtures.mjs';
 
 function wireCapture() {
   const step = (kind, slot) => ({ kind, slot, closed: kind === 'end', branches: [{}, {}], stages: [0, 0, 0] });
@@ -67,5 +67,44 @@ test('server replay binds each public word and retry schedule to the named fixtu
     const capture = serverCapture();
     change(capture);
     expect(() => check(capture)).toThrow();
+  }
+});
+
+function clientCapture() {
+  const root = { kind: 'reference', slot: 0, value: '', ref: 1 };
+  const fruit = { kind: 'escaped', slot: 0, value: '$🍐', ref: 0 };
+  const item = { kind: 'model', slot: 1, value: 'child', ref: 0 };
+  const error = { kind: 'error', slot: 1, value: 'fixture-error', ref: 0 };
+  const observe = (kind, row, slot = 0) => ({ kind, slot, row, results: [{}, {}] });
+  const split = row => ['prefix', 'continue', 'continue', 'last'].map(kind =>
+    observe(kind, kind === 'continue' ? undefined : row));
+  const read = observe('read');
+  const demand = observe('read', undefined, 1);
+  const end = observe('end');
+  const text = row => observe('string', row);
+  return [
+    ['binary-eager-escape', [read, ...split(fruit), end]],
+    ['string-lazy-escape', [text(fruit), end, read]],
+    ['binary-eager-child', [read, ...split(root), demand, ...split(item), end]],
+    ['string-lazy-child', [text(root), text(item), end, read, demand]],
+    ['string-rejected-child', [read, text(root), demand, text(error), end]],
+    ['binary-missing-pending-child', [read, ...split(root), demand, end]],
+    ['string-missing-late-child', [text(root), end, read, demand]],
+  ].map(([name, word]) => ({ name, word, target: 'release', mode: 'production' }));
+}
+
+test('client replay requires each named read program before erasing binary prefixes', () => {
+  const check = fixtures => checkClientCapture(fixtures, 'release', 'production');
+  check(clientCapture());
+  for (const change of [
+    rows => rows[6].word.pop(),
+    rows => { rows[4].word = rows[3].word; },
+    rows => rows[2].word.splice(2, 1),
+    rows => { rows[4].word[3].row.value = 'child'; },
+    rows => rows[0].word[0].results.push({}),
+  ]) {
+    const fixtures = clientCapture();
+    change(fixtures);
+    expect(() => check(fixtures)).toThrow();
   }
 });

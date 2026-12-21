@@ -92,7 +92,11 @@ the first modeled input and after every step. It projects the fixture's
 data chunks. The harness observes the Node stream's readable end
 before recording the end checkpoint. Replay requires each checkpoint's
 event to match its label and to be enabled. The final state must be closed,
-and the word can include reads after end.
+and the word can include reads after end. Before removing binary
+fragments for public replay, the launcher checks all seven fixture
+programs, including row identities, rejection and missing-child cases,
+each binary split, each read before or after end, and both observation
+slots. A late read cannot disappear consistently across all builds.
 
 TLA tree/l4/flight-client/TraceFlightClient.tla#Replay
 

@@ -1,3 +1,4 @@
+import { checkClientCapture } from '../../../../src/flight/shared/replay-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { tlaTraceValue } from '../../../../kit/host-replay.mjs';
 import { captureReplay, checkReplayLog } from '../../../../src/checker/check-report.mjs';
@@ -10,8 +11,6 @@ const report = resolve(process.argv[2] ?? '.react/flight-r2/replay');
 mkdirSync(report, { recursive: true });
 const model = resolve('tree/l4/flight-client');
 const scratch = mkdtempSync(join(tmpdir(), 'flight-client-'));
-const names = ['binary-eager-escape', 'string-lazy-escape', 'binary-eager-child',
-  'string-lazy-child', 'string-rejected-child', 'binary-missing-pending-child', 'string-missing-late-child'];
 const publicWord = word => word.filter(s => !['prefix', 'continue'].includes(s.kind))
   .map(({ stages, ...s }) => ['last', 'string'].includes(s.kind) ? { ...s, kind: 'row' } : s);
 const literal = s => tlaTraceValue(s === '$🍐' ? 'ESCAPED' : s);
@@ -50,7 +49,7 @@ try {
         captureReplay(report, name, ['--conditions=react-server', 'harness/flight/flight-client.mjs', target], {
           mode, timeout: 10_000, format: 'ndjson', saveOnError: true,
         });
-      assert.deepEqual(fixtures.map(f => f.name), names);
+      checkClientCapture(fixtures, target, mode);
       const words = fixtures.map(f => publicWord(f.word));
       baseline ??= words;
       assert.deepEqual(words, baseline);

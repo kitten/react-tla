@@ -55,3 +55,39 @@ export function checkServerCapture(cases, target, mode) {
     assert.deepEqual(fixture.work, target === 'pin' ? work[i] : [], fixture.name);
   }
 }
+
+// A row's address is in row.slot. The top-level slot is used for reads.
+const step = (kind, slot = 0, row) => [kind, slot, row];
+const binary = row => [step('prefix', 0, row), step('continue'), step('continue'), step('last', 0, row)];
+const string = row => step('string', 0, row);
+const escaped = { kind: 'escaped', slot: 0, value: '$🍐', ref: 0 };
+const reference = { kind: 'reference', slot: 0, value: '', ref: 1 };
+const child = { kind: 'model', slot: 1, value: 'child', ref: 0 };
+const rejection = { kind: 'error', slot: 1, value: 'fixture-error', ref: 0 };
+const readRoot = step('read');
+const readChild = step('read', 1);
+const end = step('end');
+const clientPrograms = new Map([
+  ['binary-eager-escape', [readRoot, ...binary(escaped), end]],
+  ['string-lazy-escape', [string(escaped), end, readRoot]],
+  ['binary-eager-child', [readRoot, ...binary(reference), readChild, ...binary(child), end]],
+  ['string-lazy-child', [string(reference), string(child), end, readRoot, readChild]],
+  ['string-rejected-child', [readRoot, string(reference), readChild, string(rejection), end]],
+  ['binary-missing-pending-child', [readRoot, ...binary(reference), readChild, end]],
+  ['string-missing-late-child', [string(reference), end, readRoot, readChild]],
+]);
+
+export function checkClientCapture(fixtures, target, mode) {
+  assert.deepEqual(fixtures.map(f => f.name), [...clientPrograms.keys()]);
+  for (const fixture of fixtures) {
+    const { name, word, initialStages } = fixture;
+    assert.equal(fixture.target, target);
+    assert.equal(fixture.mode, mode);
+    assert.deepEqual(word.map(s => [s.kind, s.slot, s.row]), clientPrograms.get(name), name);
+    if (target === 'pin') assert.equal(initialStages.length, 2, name);
+    for (const checkpoint of word) {
+      assert.equal(checkpoint.results.length, 2, name);
+      if (target === 'pin') assert.equal(checkpoint.stages.length, 2, name);
+    }
+  }
+}
