@@ -259,11 +259,31 @@ BridgeAvailability ==
 \* @ref LLP 0092#b6
 RefinesFlightAndSuspenseContracts ==
   /\ SC!Allows(scObs)
-  /\ [][ /\ SC!Allows(scObs')
-         /\ (client'.reads # client.reads => ReadOutcome(activeSlot', updateKind'))
-         /\ (visible'.view = "fallback" /\ visible.view # "fallback" => FallbackOutcome)
-         /\ (revealedSlot' # revealedSlot => RevealOutcome)
-         /\ ((\E e \in FC!Alphabet : FC!Offer(client, e, client')) \/ UNCHANGED client)
+  /\ [][ /\ steps' = 1 + steps
+         /\ SC!Allows(scObs')
+         /\ IF client' # client
+            THEN /\ \E e \in FC!Alphabet :
+                      FC!Offer(client, e, client') /\ FC!OfferEffect(client, e, client')
+                 /\ FC!ReadResults'
+                 /\ UNCHANGED <<ebObs, revealedSlot, revealedVal, faulted, faultCause>>
+                 /\ IF client'.reads = client.reads
+                    THEN UNCHANGED <<visible, scObs, activeSlot, updateKind, suspended>>
+                    ELSE /\ ~faulted /\ activeSlot' \notin client.reads
+                         /\ IF activeSlot' = 0 THEN updateKind' = "urgent"
+                            ELSE activeSlot = 0 /\ revealedSlot = 0 /\ visible.view = "content"
+                                 /\ updateKind' \in {"urgent", "background"}
+                         /\ ReadOutcome(activeSlot', updateKind')
+            ELSE /\ ~faulted /\ UNCHANGED <<activeSlot, updateKind>>
+                 /\ CASE faulted' ->
+                           SlotRejected(client, activeSlot)
+                           /\ UNCHANGED <<visible, scObs, revealedSlot, revealedVal>>
+                      [] revealedSlot' # revealedSlot ->
+                           SlotFulfilled(client, activeSlot) /\ RevealOutcome
+                           /\ UNCHANGED <<ebObs, faultCause>>
+                      [] OTHER ->
+                           SlotWaiting(client, activeSlot) /\ updateKind = "urgent"
+                           /\ visible.view # "fallback" /\ FallbackOutcome
+                           /\ UNCHANGED <<ebObs, faultCause, revealedVal, suspended>>
          /\ (visible' = visible \/
                \E comp \in BOOLEAN : ST!Publish(visible', updateKind', comp))
        ]_vars

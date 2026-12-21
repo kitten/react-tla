@@ -120,8 +120,9 @@ fallback, reveal and fault must have a successor in the bridge driver.
 That successor must deliver the requested slot, row and payload, apply
 the read mode, and pair suspension, fallback or reveal with the
 corresponding public event and visible frame. The temporal check
-also examines every read, entry into fallback and change of revealed
-slot, so a correct choice cannot conceal a second inconsistent outcome.
+checks every successor against one delivery, read, close, fallback,
+reveal or fault. Each consumes one turn and preserves unrelated state.
+A valid branch cannot conceal an ignored close or a lost root fault.
 A newly fulfilled child can reveal even if its payload spells the same
 string as the root shell. The bridge distinguishes slots independently
 of their values. These checks establish availability. A scheduler may

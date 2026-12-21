@@ -1,4 +1,13 @@
 export default [
+  { name: 'Flight bridge sometimes ignores transport close', file: 'FlightSuspenseBridge.tla', property: 'RefinesFlightAndSuspenseContracts',
+    find: "/\\ FC!Offer(client, FC!End, client')",
+    replace: "/\\ (FC!Offer(client, FC!End, client') \\/ UNCHANGED client)" },
+  { name: 'Flight bridge sometimes spends the remaining budget on one read', file: 'FlightSuspenseBridge.tla', property: 'RefinesFlightAndSuspenseContracts',
+    find: "/\\ steps' = steps + 1\n  /\\ UNCHANGED <<visible, ebObs, revealedSlot, faulted, faultCause, revealedVal>>",
+    replace: "/\\ steps' \\in {steps + 1, MaxSteps}\n  /\\ UNCHANGED <<visible, ebObs, revealedSlot, faulted, faultCause, revealedVal>>" },
+  { name: 'Flight bridge sometimes loses a rejected root fault', file: 'FlightSuspenseBridge.tla', property: 'RefinesFlightAndSuspenseContracts',
+    find: "/\\ faulted' = TRUE",
+    replace: "/\\ faulted' \\in (IF activeSlot = 0 THEN BOOLEAN ELSE {TRUE})" },
   ...[
     ['forget root suspension', "suspended' = (client'.results[0].kind = \"waiting\")", "suspended' = FALSE"],
     ['forget child suspension', "suspended' = (client'.results[j].kind = \"waiting\")", "suspended' = FALSE"],
