@@ -200,6 +200,10 @@ test('direct queue allowances reconcile supplied counts even when runs is omitte
     { differential: { ...differential, different: mismatches + 1 } },
     { words: 100, runs: 1001 },
     { words: 500, runs: 499 },
+    { words: 500, matched: 5001 },
+    { words: 500, mismatches: 5001 },
+    { words: 500, matched: 5000 },
+    { matched: Number.MAX_SAFE_INTEGER },
     { observedCalculations: 1 },
   ].map(fields => ({ ...scoped, ...fields }));
   expect((await evaluateGate(bad)).unexpected).toEqual(bad.map(() => id));

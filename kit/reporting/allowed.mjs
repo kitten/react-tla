@@ -92,6 +92,8 @@ function directQueueEvidence(row) {
   // A release comparison counts the same positions as the exploration.
   // Reconcile every available total, even when the runs field is absent.
   const sum = matched !== undefined && mismatches !== undefined ? matched + mismatches : undefined;
+  const minimum = (matched ?? 0) + (mismatches ?? counterexamples.length);
+  if (!count(minimum) || (words !== undefined && minimum > words * transitionPositions)) return false;
   const total = runs ?? differential?.compared ?? sum;
   if (total !== undefined && (!count(total) || (sum !== undefined && sum !== total) ||
       (words !== undefined && (total < words || total > words * transitionPositions)))) return false;
