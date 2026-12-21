@@ -1179,8 +1179,11 @@ pnpm --offline check:proofs --jobs 6 --only FlightItemLayoutProof \
     were caught.
 18. **No-writer client transfer.** The historical tla-ts 0.0.20 audit discharged 166 obligations and caught all six controls in about 102
     seconds. The unchanged everystate 0.4.7 profiles passed with 27,806
-    and 70,078 distinct states. The independent audit did not rerun
-    the existing model mutants.
+    and 70,078 distinct states. A separate replay at `1c5e5190`
+    with everystate 0.4.7 reproduced both counts and caught all ten
+    registered model controls. To select those two profiles and their
+    controls run `node scripts/check.mjs --only FlightSurplusYield --only FlightSurplusYield.alt --jobs 3 --workers 1 --timings`
+    with the scripts, tree and pinned dependencies from that revision.
 19. **Positive-width record prefix.** The archived `FlightSurplusRecordJoinProof` run targeted the live submitted `CRows(RIds(wire \o sub))` and
     dispatched `CRows(dec)` under the ref-writer layout assumptions
     with positive natural `RetP` and `RetText = FALSE`. The historical tla-ts 0.0.20 audit discharged 22 obligations and caught three controls.
