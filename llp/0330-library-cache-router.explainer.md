@@ -80,6 +80,11 @@ advancing past the retained frame without showing pending fails even if
 the final route is correct. The check requires that the final frame is content on route 2 with value 12 and pending
 false. The caller invokes the actions directly and leaves `left = 0`.
 
+Check every successor of each stage. Navigation and settlement clear
+both markers and preserve the previous and visible frames. An optional
+shortcut around the retained frame fails even when the correct pending
+presentation is still available.
+
 TLA tree/l5/library-contracts/CacheRouterCaller.tla#CallerCanNavigate
 
 ### B6: Replay the captured navigation and cache schedule

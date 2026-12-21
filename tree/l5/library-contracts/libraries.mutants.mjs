@@ -5,6 +5,12 @@ function bothProfiles(fault) {
 }
 
 export default [
+  {name: 'router caller can also skip its pending frame', file: 'CacheRouterCaller.tla', property: 'CallerCanNavigate',
+    find: "stage = 2 -> Present(Frame(\"content\", 1, 11, TRUE))",
+    replace: "stage = 2 -> (Present(Frame(\"content\", 1, 11, TRUE)) \\/ UNCHANGED vars)"},
+  {name: 'router caller keeps a stale reveal marker on navigation', file: 'CacheRouterCaller.tla', property: 'CallerCanNavigate',
+    find: "stage = 1 -> Navigate(2)",
+    replace: "stage = 1 -> wanted' = 2 /\\ UNCHANGED <<cache, screen, previous, waitingFrame, revealed>>"},
   { name: 'router caller skips retained pending frame',
     file: 'CacheRouterCaller.tla', property: 'CallerCanNavigate',
     find: 'stage = 2 -> Present(Frame("content", 1, 11, TRUE))', replace: 'stage = 2 -> UNCHANGED vars' },

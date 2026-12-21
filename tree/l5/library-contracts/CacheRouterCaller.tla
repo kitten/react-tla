@@ -14,14 +14,19 @@ CallerNext ==
   /\ UNCHANGED left
 CallerSpec == CallerInit /\ [][CallerNext]_CallerVars
 
+ExpectedStep ==
+  /\ stage' = stage + 1 /\ left' = 0
+  /\ revealed' = (stage \in {0, 4}) /\ waitingFrame' = (stage = 2)
+  /\ wanted' = (IF stage = 0 THEN 1 ELSE 2)
+  /\ cache' = (IF stage = 3 THEN [cache EXCEPT ![2] = 12] ELSE cache)
+  /\ previous' = (IF stage \in {0, 2, 4} THEN screen ELSE previous)
+  /\ screen' = CASE stage = 0 -> Frame("content", 1, 11, FALSE)
+                  [] stage = 2 -> Frame("content", 1, 11, TRUE)
+                  [] stage = 4 -> Frame("content", 2, 12, FALSE)
+                  [] OTHER -> screen
+
 \* @ref LLP 0330#b5
 CallerCanNavigate ==
-  IF stage < 5 THEN
-    ENABLED (CallerNext /\ stage' = stage + 1 /\ left' = 0 /\
-      CASE stage = 0 -> screen' = Frame("content", 1, 11, FALSE) /\ revealed'
-        [] stage = 1 -> wanted' = 2 /\ cache'[2] = Missing
-        [] stage = 2 -> screen' = Frame("content", 1, 11, TRUE) /\ waitingFrame'
-        [] stage = 3 -> cache'[2] = 12 /\ screen' = screen
-        [] OTHER -> screen' = Frame("content", 2, 12, FALSE) /\ revealed')
-  ELSE screen = Frame("content", 2, 12, FALSE)
+  /\ (ENABLED CallerNext) = (stage < 5)
+  /\ ~ENABLED (CallerNext /\ ~ExpectedStep)
 ====
