@@ -64,6 +64,11 @@ for (const mode of ['development','production']) {
   await rejectHost('hydration-missing-outer-completion ' + mode,'selective',missingOuter);
   missingOuter.calls.splice(skipOuter,2);
   await rejectHost('hydration-borrows-uncommitted-inner-binding ' + mode,'selective',missingOuter);
+  // Try to promote the nested marker to a top-level claim before the shell.
+  const c = observed.calls;
+  const promoted = {...observed,calls:[...c.slice(0,2),{...c[2],a:'n1',result:'n2'},
+    ...c.slice(19,23),...c.slice(2,18),...c.slice(28)]};
+  await rejectHost('hydration-promotes-nested-marker ' + mode,'selective',promoted);
   const missingAttempt = structuredClone(observed);
   missingAttempt.calls.splice(interrupted,1);
   await rejectHost('hydration-omits-blocked-attempt ' + mode,'selective',missingAttempt);

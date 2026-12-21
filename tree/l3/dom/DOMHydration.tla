@@ -122,7 +122,7 @@ Step(tree,s,a,t) ==
           searching /\ exists /\ k \in s.claims /\ a.result = Child(tree,k)
           /\ t = [s EXCEPT !.attempt.children = @ \cup {k}, !.attempt.reached = @ \cup {a.result}]
        [] a.op = "getNextHydratableSibling" ->
-          searching /\ exists /\ n.kind \notin Singletons /\ a.result = Sibling(tree,k)
+          searching /\ exists /\ ~Start(n) /\ n.kind \notin Singletons /\ a.result = Sibling(tree,k)
           /\ t = [s EXCEPT !.attempt.advanced = @ \cup {k}, !.attempt.reached = @ \cup {a.result}]
        [] a.op \in CanOps ->
           searching /\ exists /\ k \in s.attempt.reached /\ a.result = Candidate(tree,k,a)
@@ -145,6 +145,8 @@ Step(tree,s,a,t) ==
        [] a.op \in EnterOps ->
           searching /\ exists /\ Start(n) /\ s.rootDone
           /\ k \in s.bound \ (s.recovered \cup s.traversed \cup s.committed)
+          /\ \A i \in Indices(tree) :
+               (Start(tree[i]) /\ InRange(tree,Index(tree,k),tree[i].id)) => tree[i].id \in s.closed
           /\ s.attempt.target = ""
           /\ (n.text = "&") = (a.op = "getFirstHydratableChildWithinActivityInstance")
           /\ a.result = Sibling(tree,k)
