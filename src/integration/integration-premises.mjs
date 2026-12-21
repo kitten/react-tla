@@ -47,7 +47,8 @@ function overlap(premises, assertion, variables, section) {
   const sets = [];
   const projections = [];
   const memberships = [];
-  const inequalities = [];
+  const comparisons = [];
+  const conjunctions = [];
   const negations = [];
   const truth = term('Identifier', 'TRUE');
   const falsity = term('Identifier', 'FALSE');
@@ -61,8 +62,16 @@ function overlap(premises, assertion, variables, section) {
   // Equal children also imply equal explicit constructors. Keep their
   // declared fields separate from projections added later by unification.
   // Iteration handles nested aliases, including cyclic state updates.
+  const same = (a, b) => root(a) === root(b);
+  const isTrue = value => same(value, truth);
   function closeEqualities() {
     let changed;
+    // Each change merges two existing classes, even for cyclic aliases.
+    function merge(a, b) {
+      if (same(a, b)) return;
+      unify(a, b);
+      changed = true;
+    }
     do {
       changed = false;
       // A later assignment may identify the index in an earlier claim.
@@ -70,20 +79,13 @@ function overlap(premises, assertion, variables, section) {
       for (const { value, object, index } of projections) {
         const key = root(index).classKey;
         if (key == null) continue;
-        const field = project(object, key);
-        if (root(value) !== root(field)) {
-          unify(value, field);
-          changed = true;
-        }
+        merge(value, project(object, key));
       }
       const seen = new Map();
       for (const { value, kind, parts } of constructors) {
         const key = JSON.stringify([kind, parts.map(([k, v]) => [k, root(v).id])]);
         if (!seen.has(key)) seen.set(key, value);
-        else if (root(value) !== root(seen.get(key))) {
-          unify(value, seen.get(key));
-          changed = true;
-        }
+        else merge(value, seen.get(key));
       }
       // Set order and multiplicity are unobservable. Equality with a
       // singleton fixes every enumerated member. Otherwise there is no
@@ -93,63 +95,49 @@ function overlap(premises, assertion, variables, section) {
         const ids = [...new Set(elements.map(e => root(e).id))].sort((a, b) => a - b);
         const key = JSON.stringify(['SetEnumeration', ids]);
         if (!seen.has(key)) seen.set(key, value);
-        else if (root(value) !== root(seen.get(key))) {
-          unify(value, seen.get(key));
-          changed = true;
-        }
+        else merge(value, seen.get(key));
         if (ids.length === 1) singles.set(root(value), elements[0]);
       }
       for (const { value, elements } of sets) {
         const member = singles.get(root(value));
         if (!member) continue;
-        for (const e of elements) {
-          if (root(member) === root(e)) continue;
-          unify(member, e);
-          changed = true;
-        }
+        for (const e of elements) merge(member, e);
       }
-      // An alias or projection can supply the predicate after it was
-      // negated. Propagate only known truth values across that negation.
+      // A projection or assignment may identify a predicate only after
+      // visiting its operands. Propagate known truth in both directions.
       for (const [value, opposite] of negations) {
-        for (const [from, to] of [
-          [truth, falsity],
-          [falsity, truth],
-        ]) {
-          if (root(value) === root(from) && root(opposite) !== root(to)) {
-            unify(opposite, to);
-            changed = true;
-          }
-          if (root(opposite) === root(from) && root(value) !== root(to)) {
-            unify(value, to);
-            changed = true;
-          }
+        if (isTrue(value)) merge(opposite, falsity);
+        if (same(value, falsity)) merge(opposite, truth);
+        if (isTrue(opposite)) merge(value, falsity);
+        if (same(opposite, falsity)) merge(value, truth);
+      }
+      for (const [value, parts] of conjunctions) {
+        if (isTrue(value)) {
+          for (const part of parts) merge(part, truth);
         }
+        if (parts.every(isTrue)) merge(value, truth);
+        if (parts.some(part => same(part, falsity))) merge(value, falsity);
+      }
+      for (const [predicate, op, left, right] of comparisons) {
+        if (same(left, right)) merge(predicate, truth);
+        // Equal inputs imply a subset, but a subset cannot equate inputs.
+        if (op === '=' && isTrue(predicate)) merge(left, right);
       }
       for (const [predicate, item, set] of memberships) {
-        if (root(predicate) !== root(truth)) continue;
         const member = singles.get(root(set));
-        if (member && root(item) !== root(member)) {
-          unify(item, member);
-          changed = true;
-        }
-      }
-      for (const [predicate, left, right] of inequalities) {
-        if (root(predicate) === root(falsity) && root(left) !== root(right)) {
-          unify(left, right);
-          changed = true;
-        }
+        if (!member) continue;
+        if (isTrue(predicate)) merge(item, member);
+        if (same(item, member)) merge(predicate, truth);
       }
     } while (changed);
   }
   const matches = [];
-  const equalities = [];
-  const subsets = [];
-  const negated = new Map([
-    ['#', '='],
-    ['=', '#'],
-    ['\\in', '\\notin'],
-    ['\\notin', '\\in'],
-  ]);
+  const assertions = [];
+  function comparison(op, args) {
+    const result = application('Apply', op, args);
+    comparisons.push([result, op, ...args]);
+    return result;
+  }
   function operatorArgument(arg, env) {
     if (arg.kind === 'Lambda') {
       const params = arg.params.map(name => ({ name }));
@@ -171,14 +159,13 @@ function overlap(premises, assertion, variables, section) {
     const child = x => visit(x, env, next);
     // Only the selected field is asserted, never its siblings.
     function predicate(value) {
-      if (asserted) equalities.push([value, truth]);
+      if (asserted) assertions.push(value);
       return value;
     }
     if (node.kind === 'Prime') return visit(node.expression, env, true, asserted, domainOnly);
     if (node.kind === 'Unchanged') {
       const args = [child(node.expression), visit(node.expression, env, true)];
-      equalities.push(args);
-      return application('Apply', '=', args);
+      return predicate(comparison('=', args));
     }
     if (node.kind === 'If')
       return application(
@@ -186,12 +173,12 @@ function overlap(premises, assertion, variables, section) {
         null,
         [node.condition, node.consequent, node.alternative].map(child),
       );
-    if (node.kind === 'And' || node.kind === 'Or')
-      return application(
-        node.kind,
-        null,
-        node.operands.map(x => visit(x, env, next, asserted && node.kind === 'And')),
-      );
+    if (node.kind === 'And' || node.kind === 'Or') {
+      const parts = node.operands.map(x => visit(x, env, next, asserted && node.kind === 'And'));
+      const result = application(node.kind, null, parts);
+      if (node.kind === 'And') conjunctions.push([result, parts]);
+      return predicate(result);
+    }
     if (node.kind === 'Always') return visit(node.expression, env, next, asserted);
     if (node.kind === 'Let') {
       const scope = new Map(env);
@@ -232,26 +219,17 @@ function overlap(premises, assertion, variables, section) {
         visit(x, env, next, asserted && name === '=>' && i === 1, name === 'DOMAIN'),
       );
       if (name === '-.' && typeof args[0].key === 'number') return literal('Number', -args[0].key);
-      // Preserve a comparison through LET expansion so that negating
-      // inequality has the same force as a direct equality filter.
-      const opposite = name === '~' && args[0].opposite;
-      const op = opposite ? opposite.op : name;
-      const operands = opposite ? opposite.args : args;
-      const result = application(node.kind, op, operands);
-      if (negated.has(op)) result.opposite = { op: negated.get(op), args: operands };
-      if (op === '=') equalities.push(operands);
-      if (op === '\\subseteq') subsets.push(operands);
-      // A predicate used as a filter is true. Comparing two predicate
-      // results does not assert either of them or equate their arguments.
-      if (op === '\\in') memberships.push([result, ...operands]);
-      if (op === '#') inequalities.push([result, ...operands]);
-      if (op === '~') negations.push([result, operands[0]]);
-      if (op === '\\notin') {
-        const positive = application(node.kind, '\\in', operands);
-        memberships.push([positive, ...operands]);
+      if (name === '=' || name === '\\subseteq') return predicate(comparison(name, args));
+      const result = application(node.kind, name, args);
+      if (name === '#') negations.push([result, comparison('=', args)]);
+      if (name === '\\in') memberships.push([result, ...args]);
+      if (name === '~') negations.push([result, args[0]]);
+      if (name === '\\notin') {
+        const positive = application(node.kind, '\\in', args);
+        memberships.push([positive, ...args]);
         negations.push([result, positive]);
       }
-      return op === '=' ? result : predicate(result);
+      return predicate(result);
     }
     if (node.kind === 'Number' || node.kind === 'String') return literal(node.kind, node.value);
     if (node.kind === 'SetEnumeration') {
@@ -321,15 +299,13 @@ function overlap(premises, assertion, variables, section) {
   visit(assertion, new Map(), false, true);
   if (section !== 'BINDING') visit(assertion, new Map(), true, true);
   closeEqualities();
-  // Equality suffices for a subset claim, but a subset premise must
-  // never merge its operands.
-  const claims = [...equalities.splice(0), ...subsets];
+  const claims = assertions.splice(0);
   for (const { node, path } of premises) {
     visit(node, new Map(), false, true);
-    const before = claims.map(([a, b]) => root(a) === root(b));
-    for (const [a, b] of equalities.splice(0)) unify(a, b);
+    const before = claims.map(isTrue);
+    for (const value of assertions.splice(0)) unify(value, truth);
     closeEqualities();
-    if (claims.some(([a, b], i) => !before[i] && root(a) === root(b))) matches.push(path);
+    if (claims.some((claim, i) => !before[i] && isTrue(claim))) matches.push(path);
   }
   return matches;
 }

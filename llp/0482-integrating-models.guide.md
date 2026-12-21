@@ -219,10 +219,18 @@ membership tests. A membership or subset filter assumes the matching
 predicate, including when a record, tuple or literal function projects
 it. For example, `[ok |-> lane \notin pending'].ok` selects exactly the
 same outputs as `lane \notin pending'`. Only the selected predicate must
-hold. Negated inequality and negated membership also match
-equality and nonmembership, respectively, through local aliases.
-Equality also suffices for a subset claim. Neither a matching
-membership result nor a subset premise forces equal inputs.
+hold. If the selected field is a conjunction, each conjunct holds.
+Conversely, establishing every conjunct establishes the field. A false
+conjunction alone does not identify which conjunct failed.
+
+The check follows comparisons and negation through caller assignments
+in both directions. For example, when a step assigns
+`flags' = [ok |-> A_pending' # B_pending']`, filtering on `~flags'.ok`
+assumes equality of the two pending sets. Filtering on equality of the
+sets also assumes the state claim `~flags.ok`. Negated membership likewise
+matches nonmembership. Equality also suffices for membership in a
+singleton and for a subset claim. Comparing two predicate results alone
+does not assert either predicate. A subset premise cannot force equal inputs.
 
 This is a conservative syntactic check. It can flag equalities in
 alternatives or at different times. It cannot decide arbitrary TLA+

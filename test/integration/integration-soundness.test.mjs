@@ -548,6 +548,10 @@ test.each([
   String.raw`(A_Sync \in A_pending') = (A_Sync \in B_pending')`,
   String.raw`A_pending' \in {B_pending', {}}`,
   String.raw`[ok |-> TRUE, other |-> A_pending' \in {B_pending'}].ok`,
+  "[ok |-> TRUE, other |-> A_pending' = B_pending'].ok",
+  "(A_pending' = B_pending') = (B_pending' = A_pending')",
+  "[ok |-> (A_pending' = B_pending') \\/ TRUE].ok",
+  "~[bad |-> (A_pending' = B_pending') /\\ FALSE].bad",
   String.raw`(A_pending' \in {B_pending'}) = (B_pending' \in {A_pending'})`,
   String.raw`LET Keys(f) == DOMAIN f IN Keys([x \in A_pending' |-> A_pending' = B_pending']) = A_pending'`,
   String.raw`DOMAIN [i \in {1} |-> A_pending'] = DOMAIN [j \in {1} |-> B_pending']`,
@@ -678,6 +682,10 @@ test.each([
   ["LET Has(x) == A_Sync \\in x IN Has(A_pending')", 'done => A_Sync \\in A_pending'],
   ["A_Sync \\notin A_pending'", 'A_Sync \\notin A_pending'],
   [String.raw`[ok |-> A_Sync \notin A_pending'].ok`, 'A_Sync \\notin A_pending'],
+  ["[ok |-> A_Sync \\notin A_pending' /\\ B_Sync \\notin B_pending'].ok", 'A_Sync \\notin A_pending'],
+  ["<<A_pending' = B_pending' /\\ TRUE>>[1]", 'A_pending = B_pending'],
+  ["[i \\in {1} |-> TRUE /\\ A_pending' \\subseteq B_pending'][1]", 'A_pending \\subseteq B_pending'],
+  ["A_pending' = B_pending'", 'A_pending \\in {B_pending}'],
   [String.raw`<<A_Sync \notin A_pending'>>[1]`, 'A_Sync \\notin A_pending'],
   [String.raw`[i \in {1} |-> A_Sync \in A_pending'][1]`, 'done => A_Sync \\in A_pending'],
   [String.raw`<<A_pending' \subseteq B_pending'>>[1]`, 'A_pending \\subseteq B_pending'],
@@ -710,6 +718,35 @@ test.each([
   x.steps.Pair.set.key = '"ok"';
   x.steps.Pair.set.flags = `[ok |-> ${expr}]`;
   x.steps.Pair.where = "~flags'[key']";
+  x.invariants.Agree = claim;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    missing: [],
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  delete x.steps.Pair.where;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Agree' },
+    claims: [{ assumedBy: [] }],
+  });
+});
+
+test.each([
+  ['#', '~flags.ok'],
+  ['=', 'flags.ok'],
+  ['\\subseteq', 'flags.ok'],
+  ['=', 'flags.both'],
+])('equality establishes an assigned comparison (%s, %s)', async (op, claim) => {
+  const x = paired();
+  const flags = prime => {
+    const a = 'A_pending' + prime, b = 'B_pending' + prime;
+    return `[ok |-> ${a} ${op} ${b}, both |-> ${a} = ${b} /\\ ${a} \\subseteq ${b}]`;
+  };
+  x.state.flags = flags('');
+  x.steps.Pair.set.flags = flags("'");
+  x.steps.Pair.where = "A_pending' = B_pending'";
   x.invariants.Agree = claim;
   expect(await checkIntegration(x)).toMatchObject({
     pass: false,
