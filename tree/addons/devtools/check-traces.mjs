@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { replayJsonSync, withScratch } from '../../../kit/host-replay.mjs';
+import { replayJsonSync, tlaTraceValue as tla, withScratch } from '../../../kit/host-replay.mjs';
+import { modelVerdict, mutantVerdict, stateCounts } from '../../../src/checker/check-report.mjs';
 import { checkModule } from '../../../src/checker/checker.mjs';
 
 const moduleName = 'DevToolsHookTrace';
 const config = readFileSync(new URL(`${moduleName}.trace.cfg`, import.meta.url), 'utf8');
-const atom = value => typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
+const atom = tla;
 const set = values => `{${values.map(atom).join(', ')}}`;
 const record = entries => `[${Object.entries(entries).map(([key, value]) => `${key} |-> ${value}`).join(', ')}]`;
 const fields = entry => Object.fromEntries(Object.entries(entry).map(([key, value]) => [key, atom(value)]));
@@ -49,7 +50,8 @@ withScratch('react-tla-devtools-', scratch => {
         const rows = replayJsonSync(fileURLToPath(new URL('replay.mjs', import.meta.url)), [mode, host, profile]);
         const roots = [...new Set(rows.map(row => row.input.item).filter(Boolean))];
         const result = check(rows, roots, scratch, mode, profile);
-        assert.equal(result.status, 0, result.output);
+        assert.ok(modelVerdict(result).pass, result.output);
+        assert.deepEqual(stateCounts(result.output), { generated: rows.length + 1, distinct: rows.length + 1 });
         console.log(`PASS DevTools hook ${mode} ${host} ${profile}: ${rows.length} notifications`);
         if (profile === 'priorities') priorities ??= { rows, roots };
         else control ??= { rows, roots };
@@ -63,8 +65,7 @@ withScratch('react-tla-devtools-', scratch => {
   invalidInput[0].input.id = 2;
   for (const [name, rows] of [['missing dispatch', missingDispatch], ['invalid input', invalidInput]]) {
     const result = check(rows, control.roots, scratch, 'development', 'original');
-    assert.equal(result.status, 12, result.output);
-    assert.match(result.output, /Invariant Replay is violated/);
+    assert.ok(mutantVerdict(result, 'Replay', 'INVARIANT').pass, result.output);
     console.log(`PASS trace control: ${name} rejected by Replay`);
   }
 
@@ -80,8 +81,7 @@ withScratch('react-tla-devtools-', scratch => {
     const rows = structuredClone(priorities.rows);
     mutate(rows);
     const result = check(rows, priorities.roots, scratch, 'development', 'priorities');
-    assert.equal(result.status, 12, result.output);
-    assert.ok(result.output.includes('Invariant ' + invariant + ' is violated'), result.output);
+    assert.ok(mutantVerdict(result, invariant, 'INVARIANT').pass, result.output);
     console.log(`PASS trace control: ${name} rejected`);
   }
 });

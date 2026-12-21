@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { replayJsonSync, withScratch } from '../../../kit/host-replay.mjs';
+import { replayJsonSync, tlaTraceValue as tla, withScratch } from '../../../kit/host-replay.mjs';
+import { modelVerdict, mutantVerdict, stateCounts } from '../../../src/checker/check-report.mjs';
 import { checkModule } from '../../../src/checker/checker.mjs';
 import { moduleIndex, moduleLibraries } from '../../../src/checker/specs.mjs';
 import { checkPublicBoundary, library, tree } from '../../../src/contracts/public-contracts.mjs';
@@ -24,11 +25,9 @@ function run() {
   console.log(`PASS public boundary: ${boundary.modules} library modules, ${boundary.assumptions.join(', ')}`);
   const modules = moduleIndex(tree);
 
-  function tla(value) {
-    if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
-    if (typeof value === 'string' || Number.isSafeInteger(value)) return JSON.stringify(value);
-    if (Array.isArray(value)) return `<<${value.map(tla).join(', ')}>>`;
-    return `[${Object.entries(value).map(([key, entry]) => `${key} |-> ${tla(entry)}`).join(', ')}]`;
+  function complete(result, rows) {
+    assert.ok(modelVerdict(result).pass, result.output);
+    assert.deepEqual(stateCounts(result.output), { generated: rows.length + 1, distinct: rows.length + 1 });
   }
 
   function check(base, rows, directory) {
@@ -73,7 +72,7 @@ function run() {
           for (const order of orders) {
             const rows = replayJsonSync(join(library, 'replay.mjs'), [mode, host, pattern, order]);
             const result = check(base, rows, scratch);
-            assert.equal(result.status, 0, result.output);
+            complete(result, rows);
             console.log(`PASS ${base} ${mode} ${host} ${order}: ${rows.length} observations`);
             witness ??= rows;
           }
@@ -83,8 +82,7 @@ function run() {
         const altered = structuredClone(witness);
         forge(altered);
         const failed = check(base, altered, scratch);
-        assert.equal(failed.status, 12, failed.output);
-        assert.ok(failed.output.includes(`Invariant ${invariant} is violated`), failed.output);
+        assert.ok(mutantVerdict(failed, invariant, 'INVARIANT').pass, failed.output);
         console.log(`PASS ${base} rejects ${description}`);
         if (description === 'navigation before mount') {
           const mutant = mkdtempSync(join(scratch, 'early-navigation-'));
@@ -94,7 +92,7 @@ function run() {
           writeFileSync(join(mutant, 'CacheRouter.tla'), source.replace(guard, 'Navigate(route) =='));
           writeFileSync(join(mutant, 'CacheRouterTrace.tla'), readFileSync(join(library, 'CacheRouterTrace.tla')));
           const accepted = check(base, altered, mutant);
-          assert.equal(accepted.status, 0, accepted.output);
+          complete(accepted, altered);
           console.log('PASS premature reveal is reachable with the navigation guard removed');
         }
       }

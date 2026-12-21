@@ -3,14 +3,11 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkModuleAsync } from '../../../src/checker/checker.mjs';
 import { release } from '../../../harness/adapter/load-react.mjs';
-import { checkHostObservation, firstCheckerError, observeJson, reachedTraceAcceptance } from '../../../kit/host-replay.mjs';
+import { checkHostObservation, firstCheckerError, observeJson, reachedTraceAcceptance, tlaHostValue as tla } from '../../../kit/host-replay.mjs';
 
 const fixtures = ['mount-move-replace-remove', 'top-level-and-text', 'mutation-window-and-discard'];
 const observe = fileURLToPath(new URL('./observe.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
-const tla = x => Array.isArray(x) ? '<<' + x.map(tla).join(', ') + '>>'
-  : typeof x === 'object' ? '[' + Object.entries(x).map(([k, v]) => k + ' |-> ' + tla(v)).join(', ') + ']'
-  : JSON.stringify(x);
 
 export async function replay(hostMode, steps) {
   return checkHostObservation(import.meta.url, checkModuleAsync, {
