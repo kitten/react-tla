@@ -153,7 +153,11 @@ the end of a scheduler window, which can follow a silent commit.
 
 Main assigns each observed deferred class its own abstract label. It
 uses the effective classes read by the hook, which can contain additional
-entangled classes beyond the root entry mask. A matching attempt must
+entangled classes beyond the root entry mask. The hook must include
+each root entry lane. Every nonzero lane of a queued request must agree
+with its submitted priority and stay fixed across attempts. A zero lane
+on a rebased copy does not replace the original priority. Check the
+numeric range before reducing any mask to 32 bits. A matching attempt must
 preserve the prepared adjustment identities found in the calculated state
 after reading queued requests. A later deferred
 request can stay excluded when an earlier deferred class publishes.

@@ -12,12 +12,20 @@ const assets = new URL('./', import.meta.url);
 const SYNC_LANE = 2;
 const TRANSITION_LANES = 0x3fff00;
 
+function checkRenderMask(mask) {
+  if (!Number.isSafeInteger(mask) || mask <= 0 || mask > (SYNC_LANE | TRANSITION_LANES) ||
+      (mask & ~(SYNC_LANE | TRANSITION_LANES)) !== 0) {
+    throw new Error(`Unexpected queue render lanes: ${mask}`);
+  }
+}
+
 function observedClasses(trace) {
   const labels = new Map([[SYNC_LANE, 'sync']]);
   const laneClass = (lane) => {
     if (lane === 0) return 'none';
     if (!labels.has(lane)) {
-      if ((lane & ~TRANSITION_LANES) !== 0 || (lane & (lane - 1)) !== 0) {
+      if (!Number.isSafeInteger(lane) || lane <= 0 || lane > TRANSITION_LANES ||
+          (lane & ~TRANSITION_LANES) !== 0 || (lane & (lane - 1)) !== 0) {
         throw new Error(`Unexpected queue update lane: ${lane}`);
       }
       labels.set(lane, `deferred-${labels.size}`);
@@ -25,9 +33,7 @@ function observedClasses(trace) {
     return labels.get(lane);
   };
   const includedClasses = (mask) => {
-    if (!Number.isInteger(mask) || mask === 0 || (mask & ~(SYNC_LANE | TRANSITION_LANES)) !== 0) {
-      throw new Error(`Unexpected queue render lanes: ${mask}`);
-    }
+    checkRenderMask(mask);
     const classes = [];
     while (mask) {
       const lane = mask & -mask;
@@ -40,7 +46,10 @@ function observedClasses(trace) {
   for (const { event, queued } of trace) {
     if (event !== 'react:queue-render') continue;
     for (const [id, lane] of JSON.parse(queued)) {
-      if (lane !== 0 && !requests.has(id)) requests.set(id, laneClass(lane));
+      if (lane === 0) continue;
+      const cls = laneClass(lane);
+      if (requests.has(id) && requests.get(id) !== cls) throw new Error('Queue request changed lanes');
+      requests.set(id, cls);
     }
   }
   return { laneClass, includedClasses, requests };
@@ -94,6 +103,10 @@ function project(trace, greyBox, development) {
     }
     switch (event) {
       case 'host:queue-request':
+        if (!['sync', 'transition'].includes(data.priority) ||
+            (requests.has(data.id) && (requests.get(data.id) === 'sync') !== (data.priority === 'sync'))) {
+          throw new Error('Queue request priority disagrees with its observed lane');
+        }
         steps.push({ op: 'request', id: register(data), classes: requests.has(data.id) ? [requests.get(data.id)] :
           data.priority === 'sync' ? ['sync'] :
             greyBox || deferredSubmitted ? ['deferred-1', 'deferred-2'] : ['deferred-1'], kind: data.kind });
@@ -103,6 +116,8 @@ function project(trace, greyBox, development) {
         observations.renders++;
         renderedHook = true;
         hookClasses = includedClasses(data.classes);
+        checkRenderMask(renderLanes);
+        if ((data.classes & renderLanes) !== renderLanes) throw new Error('Hook omitted a root render lane');
         hookRootLanes = renderLanes;
         const queued = JSON.parse(data.queued).map(([id, lane, eager, state]) =>
           [seenCall(id), laneClass(lane), eager, eager ? valueOf(state) : []]);

@@ -168,3 +168,28 @@ test('cached release normalization cannot erase a yield while idle', async () =>
     expect((await check(insert(index), variant)).accepted).toBe(expected);
   }
 });
+
+test('a grey-box queue cannot relabel a request or erase the root selection', async () => {
+  const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
+  const [{ events }] = await Array.fromAsync(replay(variant, [{
+    sequence: ['urgent', 'transition-a', 'urgent', 'transition-a'], position: 0,
+  }], 1));
+  const check = makeTraceChecker();
+  expect((await check(events, variant)).accepted).toBe(true);
+  const swap = lane => lane === 2 ? 256 : lane === 256 ? 2 : lane;
+  for (const [fault, reason] of [
+    [e => { e.classes += 2 ** 32; }, /render lanes/],
+    [e => { e.classes = swap(e.classes); }, /omitted a root/],
+    [e => { e.queued = JSON.stringify(JSON.parse(e.queued).map(([id, lane, ...rest]) =>
+      [id, lane && lane + 2 ** 32, ...rest])); }, /update lane/],
+    [e => {
+      e.classes = swap(e.classes);
+      e.queued = JSON.stringify(JSON.parse(e.queued).map(([id, lane, ...rest]) => [id, swap(lane), ...rest]));
+    }, /priority disagrees/],
+  ]) {
+    const bad = structuredClone(events);
+    bad.filter(e => e.event === 'react:queue-render').forEach(fault);
+    expect(() => checkQueue(bad, variant)).toThrow(reason);
+    expect(await check(bad, variant)).toMatchObject({ accepted: false, finding: expect.stringMatching(reason) });
+  }
+});
