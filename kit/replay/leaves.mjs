@@ -32,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { sequences, shrinkSequence } from './explore.mjs';
 import { run } from './run.mjs';
 import { fixtures as laneFixtures } from '../../tree/l0/lanes/drive.mjs';
-import { checkTrace, deferredClassCount, observeLanes, project, projectionAgrees } from '../../tree/l0/lanes/checks.mjs';
+import { checkLaneInputs, checkTrace, deferredClassCount, observeLanes, project, projectionAgrees } from '../../tree/l0/lanes/checks.mjs';
 import { claimedOrdinaryFixtures, fixtures as scheduleFixtures, observeGesture } from '../../tree/l0/root-schedule/drive.mjs';
 import { project as projectSchedule } from '../../tree/l0/root-schedule/checks.mjs';
 import { checkScheduleTrace, onGestureHost } from '../../tree/l0/root-schedule/host-trace.mjs';
@@ -234,6 +234,7 @@ async function gradeLane(variant, fixture) {
   const id = `lanes/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
   try {
     const { trace } = await run({ ...variant, leaf: 'lanes', fixture });
+    checkLaneInputs(fixture.steps, trace);
     const steps = project(trace);
     const { accepted } = await checkTrace(steps);
     const agrees = projectionAgrees(trace, fixture.trace);
@@ -286,7 +287,8 @@ async function laneAccepted(steps) {
 async function gradeLaneGenerator(variant) {
   const id = `lanes/generated/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const words = [...sequences(laneBound, laneAlphabet)];
-  const traces = await leafTraces(variant, 'lanes', words.map(laneSteps));
+  const fixtures = words.map(laneSteps);
+  const traces = await leafTraces(variant, 'lanes', fixtures);
   const failures = new Map();
   let ran = 0;
   let outside = 0;
@@ -299,7 +301,10 @@ async function gradeLaneGenerator(variant) {
       continue;
     }
     let observed;
-    try { observed = observeLanes(trace); } catch (error) {
+    try {
+      checkLaneInputs(fixtures[index].steps, trace);
+      observed = observeLanes(trace);
+    } catch (error) {
       failures.set(word.join('/'), { sequence: word, finding: error.message });
       continue;
     }

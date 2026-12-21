@@ -235,8 +235,13 @@ requires more simultaneous deferred classes than `DeferredClassCount`
 in `LaneSelection.cfg`. Other projection errors fail the gate. A render-start whose transition lane this
 root never claimed is the previous case's flush, not a third class and
 not a bit outside sync, `d1`, and `d2`. A word of only ping, expire, and
-select has no lane event; the empty projection is a stutter the model
-accepts, not a dropped trace. The pinned generator reports 121 stutters
+select has no model action. Its empty projection is a stutter.
+Before projection the kit checks the initial drain and each requested
+host observation in order, including the seek position and the first
+transition claim after it. Suspend emits both a claim and a suspension.
+A clock step must advance 5000 ms. Each snapshot includes all five root
+masks. A render also supplies its prior pending set and the entanglements
+for all 31 lanes. Missing inputs cannot count as stutter. The pinned generator reports 121 stutters
 and 114 words outside the two-class bound on each host and build.
 A later claim clears suspension on the
 host, and that eligibility is a ping. The generator seeks the transition

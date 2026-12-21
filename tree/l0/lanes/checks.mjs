@@ -29,6 +29,55 @@ function transitionBit(bit) {
 
 const LANE_FIELDS = ['lane', 'pending', 'suspended', 'pinged', 'expired', 'before'];
 
+export function checkLaneInputs(steps, trace) {
+  const observations = trace.filter(({ event }) => event.startsWith('host:lane-'));
+  let cursor = 0;
+  let position;
+  const take = name => {
+    const view = observations[cursor++];
+    if (view?.event !== `host:lane-${name}`) throw new Error(`Expected lane ${name} at observation ${cursor}`);
+    if (name !== 'seek' && ![view.pending, view.suspended, view.pinged, view.expired, view.entangled].every(validLaneMask)) {
+      throw new Error(`Invalid lane snapshot at observation ${cursor}`);
+    }
+    return view;
+  };
+  take('drain');
+  for (const step of steps) {
+    switch (step.op) {
+      case 'seek':
+        position = step.position;
+        if (take('seek').position !== position) throw new Error('Wrong lane seek position');
+        break;
+      case 'sync':
+      case 'transition':
+      case 'suspend': {
+        const claim = take('claim');
+        const kind = step.op === 'sync' ? 'sync' : 'transition';
+        if (claim.kind !== kind || !validLaneMask(claim.lane)) throw new Error('Invalid lane claim');
+        if (kind === 'transition' && position !== undefined) {
+          if (claim.lane !== 2 ** (TRANSITION_SHIFT + position)) throw new Error('Claim differs from lane seek');
+          position = undefined;
+        }
+        if (step.op === 'suspend') take('suspended');
+        break;
+      }
+      case 'ping': take('pinged'); break;
+      case 'arm-expiration':
+        if (take('clock').advanced !== 5000) throw new Error('Wrong lane clock advance');
+        break;
+      case 'render':
+      case 'render-one': {
+        const { before, entanglements } = take('render');
+        if (!validLaneMask(before) || !Array.isArray(entanglements) || entanglements.length !== 31 ||
+            !Array.from(entanglements).every(validLaneMask)) throw new Error('Invalid pre-render lane snapshot');
+        break;
+      }
+      default: throw new Error(`Unexpected lane input: ${step.op}`);
+    }
+  }
+  if (cursor !== observations.length) throw new Error('Extra lane observation');
+}
+
 function transitionBits(events) {
   const found = new Set();
   const claimOrder = [];
