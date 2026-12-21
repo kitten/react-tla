@@ -1,6 +1,10 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  {name: 'fabric-surface-caller-bypasses-host', file: 'FabricSurfaceCaller.tla', property: 'CallerIndependent',
+    find: "position' = position + 1", replace: "position' = IF position = 4 THEN 6 ELSE position + 1"},
+  {name: 'fabric-surface-caller-can-discard', file: 'FabricSurfaceCaller.tla', property: 'CallerSnapshot',
+    find: "position = 1 -> Publish", replace: "position = 1 -> (Publish \\/ Discard)"},
   {name: 'fabric-library-drop-reorder', file: 'FabricSurfaceLibrary.tla', property: 'DirectChildren',
     find: 'Word[Len(history)+1]', replace: 'Word[1]'},
   { name: 'fabric-duplicate-child', file, property: 'DraftWellFormed',

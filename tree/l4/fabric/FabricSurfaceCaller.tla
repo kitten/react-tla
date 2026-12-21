@@ -14,8 +14,21 @@ Advance ==
 CallerSpec == CallerInit /\ [][Advance]_CallerVars
 
 \* @ref LLP 0302#b3
-CallerSnapshot == position = 5 => host = <<"caller">>
+CallerSnapshot ==
+  /\ draft = (IF position = 1 THEN [active |-> TRUE, children |-> <<"caller">>] ELSE NoDraft)
+  /\ revisions = (IF position < 2 THEN <<>> ELSE <<<<"caller">>>>)
+  /\ submitted = revisions
+  /\ offers = (IF position = 2 THEN {1} ELSE {})
+  /\ pending = (IF position = 3 THEN 1 ELSE 0)
+  /\ pulled = (IF position >= 4 THEN 1 ELSE 0)
+  /\ queue = (IF position = 4 THEN <<1>> ELSE <<>>)
+  /\ mounted = (IF position = 5 THEN 1 ELSE 0)
+  /\ log = (IF position = 5 THEN <<1>> ELSE <<>>)
+  /\ host = (IF position = 5 THEN <<"caller">> ELSE <<>>)
 
 \* @ref LLP 0302#b3
-CallerIndependent == position < 5 => ENABLED Advance
+CallerIndependent ==
+  /\ position \in 0..5
+  /\ (ENABLED Advance) = (position < 5)
+  /\ ~ENABLED (Advance /\ position' # 1 + position)
 ====

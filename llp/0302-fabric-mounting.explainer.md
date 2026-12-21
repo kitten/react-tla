@@ -44,6 +44,11 @@ caller separately checks that its next prescribed step is enabled
 at every nonterminal position and that its final host contains `caller`.
 
 TLA tree/l4/fabric/FabricSurface.tla#MountedSnapshot
+Each caller step advances one position and the script stops after mount.
+The draft, submitted revision, pending offer, pulled queue and mount log
+must match the corresponding position. A jump over position five cannot
+avoid the final host check.
+
 TLA tree/l4/fabric/FabricSurfaceCaller.tla#CallerSnapshot
 TLA tree/l4/fabric/FabricSurfaceCaller.tla#CallerIndependent
 
