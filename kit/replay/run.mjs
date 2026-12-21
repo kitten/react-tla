@@ -21,10 +21,15 @@ const releaseLeafSet = new Set(releaseAdapterLeaves);
 function checkObservations(trace, leaf, fixture, leafCases, cases, localAdapter) {
   let index = 0, open = false, views = [];
   const drain = { op: 'drain' };
+  const adjustments = new Map();
   function queueInputs(steps) {
+    adjustments.clear();
     const expected = [drain];
     let group;
     for (const step of steps) {
+      // A pending lane may replay an earlier adjustment, but cannot
+      // dispatch a label that has not yet been submitted in this case.
+      if (step.op === 'adjust' && !adjustments.has(step.id)) adjustments.set(step.id, expected.length);
       if (step.op === 'yield' || step.op === 'commit') expected.push({ op: 'yield' });
       if (step.op === 'drain') expected.push(step);
       if (step.op === 'update') {
@@ -73,6 +78,11 @@ function checkObservations(trace, leaf, fixture, leafCases, cases, localAdapter)
         break;
       case 'host:queue-yield':
         if (!['yield', 'group-cut'].includes(inputs[cursor++]?.op)) throw new Error('Unexpected queue yield');
+        break;
+      case 'host:queue-adjustment':
+        if (!adjustments.has(entry.label) || cursor < adjustments.get(entry.label)) {
+          throw new Error('Unsubmitted queue adjustment');
+        }
         break;
       case 'host:queue-request': {
         if (inputs[cursor]?.op === 'group-cut') cursor++;

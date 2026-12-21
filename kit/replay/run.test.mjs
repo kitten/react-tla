@@ -694,3 +694,27 @@ test('a release queue cannot silently skip a requested yield or commit', async (
       .rejects.toThrow(/Unexpected queue drain|Invalid queue request/);
   }
 });
+
+test('adjustments cannot borrow a future or another case’s label', async () => {
+  const capture = captureEvents.getMockImplementation();
+  const adjust = id => ({ op: 'adjust', priority: 'sync', id });
+  const cases = [{ steps: [adjust(2)], position: null },
+    { steps: [adjust(1), { op: 'drain' }, adjust(3)], position: null }];
+  for (const label of [2, 3]) {
+    captureEvents.mockImplementationOnce(options => {
+      const channel = capture(options);
+      const attach = channel.attach.bind(channel);
+      channel.attach = child => {
+        const stream = attach(child);
+        return { async collect() {
+          const events = await stream.collect();
+          const changed = events.find(e => e._e === 'host:queue-adjustment' && e.label === 1);
+          changed.label = label;
+          return events;
+        } };
+      };
+      return channel;
+    });
+    await expect(run({ ...variant, cases })).rejects.toThrow('Unsubmitted queue adjustment');
+  }
+});
