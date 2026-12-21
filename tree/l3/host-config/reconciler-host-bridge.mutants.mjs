@@ -8,6 +8,13 @@ const stutter = (action, persistence = false) => ({
 });
 
 export default [
+  {
+    name: 'bridge charges two commits for the second publication',
+    file: 'ReconcilerHostBridge.tla',
+    find: "commits' = commits + 1",
+    replace: "commits' = IF commits = 1 THEN 3 ELSE 1",
+    property: 'WindowAligned',
+  },
   ...[
     ['omit Fabric replacement', "/\\ FS!Replace(fabricRevs, TargetTokens, fabricRevs')", '/\\ UNCHANGED fabricRevs'],
     ['omit Fabric mount', "fabricMounted' = Append(fabricMounted, Len(fabricRevs))", 'UNCHANGED fabricMounted'],

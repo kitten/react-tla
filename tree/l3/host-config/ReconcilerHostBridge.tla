@@ -282,6 +282,15 @@ PublicationEnabled ==
 
 \* @ref LLP 0070#b5 @invariant INV-ATOMIC
 WindowAligned ==
+  /\ commits = screen.id /\ visible.id = commits
+  /\ visible.applied = 1..commits
+  /\ Len(requests) = commits + (IF hasPending THEN 1 ELSE 0)
+  /\ (hasPending =>
+        /\ targetCtx = requests[Len(requests)].context
+        /\ RC!Descriptions(targetChildren) = requests[Len(requests)].children)
+  /\ (window = "mutation" =>
+        hasPending /\ ticket.id = commits + 1 /\ ticket.values = <<TargetTokens>>)
+  /\ (commits > 0 => screen.values = <<VisibleTokens>>)
   /\ host.open = (window = "mutation")
   /\ noopHost.open = host.open
   /\ (Mode = "mutation" => testHost.open = host.open /\ domHost.open = host.open)

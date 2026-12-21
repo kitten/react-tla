@@ -142,6 +142,11 @@ Checked profiles:
 - `ReconcilerHostBridge.cfg` (`Mode = "mutation"`, `MaxCommits = 2`): 321 generated, 269 distinct states.
 - `ReconcilerHostBridge.alt.cfg` (`Mode = "persistence"`, `MaxCommits = 2`): 843 generated, 641 distinct states.
 
+The bridge accepts one outstanding request. The ticket carries that
+request's tokens and the next publication number. At reset, the commit
+count and both frame numbers agree, the applied indices are exactly the
+completed prefix and the screen carries the visible token sequence.
+
 Each eligible request can start host preparation. Allocation, DOM
 finalization and persistence set construction can advance to a ready
 candidate, which can open a commit. A ready persistence candidate
