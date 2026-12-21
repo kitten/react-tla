@@ -159,8 +159,24 @@ CompletedTicket ==
        /\ tree = NodeList(ClaimedFrame)
        /\ span = Len(tree)
 
+Captured(frame) ==
+  LET cut == Cardinality(frame.applied)
+  IN /\ cut \in (Cardinality(visible.applied) + 1)..Len(requests)
+     /\ frame.applied = 1..cut /\ frame.id = visible.id + 1
+     /\ frame.storeReads = <<StoreValue, StoreValue>>
+     /\ frame.context = requests[cut].context
+     /\ frame.contextReads = <<frame.context, frame.context>>
+     /\ R!Descriptions(frame.children) = requests[cut].children
+     /\ \A i \in DOMAIN frame.children :
+          frame.children[i][2] =
+            (IF i \in DOMAIN visible.children /\ visible.children[i][1] = frame.children[i][1]
+             THEN visible.children[i][2] ELSE <<frame.id, i>>)
+
 \* @ref LLP 0462#b1 @source DERIVED
-FrozenProposal == [][attempt' = attempt => UNCHANGED proposal]_vars
+FrozenProposal ==
+  [][IF attempt' = attempt THEN UNCHANGED proposal
+     ELSE /\ attempt' = attempt + 1 /\ attempt' <= MaxAttempts
+          /\ Captured(proposal')]_vars
 
 \* @ref LLP 0462#b2 @source DERIVED
 PublicationOwners ==

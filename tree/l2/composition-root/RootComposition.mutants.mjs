@@ -10,6 +10,26 @@ const omit = (name, find, replace) => ({
 
 const controls = [
   {
+    name: 'replace both configured store samples at capture',
+    property: 'FrozenProposal',
+    find: 'Env!FrameFor(1..cut, StoreValue)',
+    replace: 'Env!FrameFor(1..cut, 1 - StoreValue)',
+  },
+  {
+    name: 'use a fresh name outside the attachment observer domain',
+    property: 'FrozenProposal',
+    find: "proposal' = candidate",
+    replace: String.raw`proposal' = IF Len(candidate.children) = 0 THEN candidate
+            ELSE IF candidate.children[1][2] = <<candidate.id, 1>>
+            THEN [candidate EXCEPT !.children[1][2] = <<candidate.id + Len(Word), 1>>] ELSE candidate`,
+  },
+  {
+    name: 'start another attempt beyond the caller budget',
+    property: 'FrozenProposal',
+    find: '/\\ attempt < MaxAttempts\n  /\\ \\E cut',
+    replace: '/\\ attempt <= MaxAttempts\n  /\\ \\E cut',
+  },
+  {
     name: "root skips every submission after the first",
     property: "ServiceEnabled",
     find: "Env!Submit(Word[Len(requests) + 1])",

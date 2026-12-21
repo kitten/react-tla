@@ -36,6 +36,11 @@ attempt. Claim copies a ready offer into the active slot and clears ready
 while opening the commit window. `FrozenProposal` checks every step of the
 same attempt, including Finish, against the previous proposal. Offer ownership
 alone would admit replacing the proposal and offer together.
+At start it checks the consecutive attempt number and budget, selected
+prefix, context, store pair and child identity independently of the frame
+builder. With at most one child, a matching description retains its
+position and name. Every fresh name must use the publication ID and
+position, so the attachment observer covers its generation.
 
 TLA tree/l2/composition-root/RootComposition.tla#CompletedTicket
 TLA tree/l2/composition-root/RootComposition.tla#FrozenProposal
