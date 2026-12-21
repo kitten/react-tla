@@ -86,7 +86,10 @@ Each trace retains its build and chosen last access. The release
 trace ends at incompatibility. The pin must reach the read after eviction. A component catches
 each read during synchronous server rendering. A following idle callback
 witnesses service after cleanup. TypePredicates inspects 24 raw values
-and constructs elements for the 15 accepted ones. The portal uses a
+and constructs elements for the 15 accepted ones.
+An independent list checks the 24 candidate identities. Inspection
+preserves the input and every accepted candidate must reach wrapping
+with the same input, even for two types with the same category. The portal uses a
 minimal element destination. The candidate set does not classify every
 possible object or feature fork.
 

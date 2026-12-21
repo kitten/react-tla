@@ -35,5 +35,12 @@ ElementCategory ==
                       [] OTHER -> <<input,TRUE,input>>))
 \* @ref LLP 0428#b4
 AdmissibleType ==
-  step > 0 => valid = (input \in Wrappers \cup Builtins \cup Other \cup {"view"})
+  /\ input \in {"Memo","ForwardRef","Lazy","ContextProvider","ContextConsumer",
+                  "Fragment","Profiler","StrictMode","Suspense","SuspenseList",
+                  "fn","host","module","reference","view","activity","hidden","scope",
+                  "tracing","record","nil","number","element","portal"}
+  /\ (ENABLED Inspect) = (step = 0)
+  /\ (ENABLED Wrap) = (step = 1 /\ valid)
+  /\ ~ENABLED ((Inspect \/ Wrap) /\ (input' # input \/ step' # step + 1))
+  /\ (step > 0 => valid = (input \in Wrappers \cup Builtins \cup Other \cup {"view"}))
 ====

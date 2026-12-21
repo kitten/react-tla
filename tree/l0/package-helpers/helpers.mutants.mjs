@@ -4,6 +4,10 @@ const refresh = 'RefreshFamilies.tla';
 const store = 'StoreAdapters.tla';
 const shared = 'SharedHelpers.tla';
 export default [
+  {file: 'TypePredicates.tla', name: 'type-swaps-function-and-host', property: 'AdmissibleType',
+    find: "UNCHANGED <<input,valid>>", replace: "UNCHANGED valid /\\ input' = CASE input = \"host\" -> \"fn\" [] input = \"fn\" -> \"host\" [] OTHER -> input"},
+  {file: 'TypePredicates.tla', name: 'type-drops-scope', property: 'AdmissibleType',
+    find: "\"scope\",\"hidden\"", replace: "\"substitute\",\"hidden\""},
   {file: 'SharedHelpers.tla', name: 'shared-invents-public-dom', property: 'EnvironmentFork',
     find: "dom' = IF direct /\\ step = 1", replace: "dom' = IF step = 1"},
   {file: 'SharedHelpers.tla', name: 'shared-changes-polyfill', property: 'OwnValues',
