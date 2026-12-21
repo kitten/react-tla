@@ -101,7 +101,11 @@ only when the active Flight slot is fulfilled, including after transport `End`
 for an already-delivered row; and an explicit server error row (`"rejected"`) or
 an absent slot at EOF (`"missing"`, R-080) routes to `ErrorBoundariesContract`
 as distinct fault causes (`"server-error"` vs `"missing-at-eof"`) without
-revealing content. The bridge checks Suspense acceptance at every observation,
+revealing content. Each reveal must retain the fulfilled slot's payload (or the reference
+shell) and the corresponding frame code. A waiting read sets suspension.
+Until a fault, the pending marker tracks background suspension, including
+the interval between delivery and the reveal step.
+The bridge checks Suspense acceptance at every observation,
 including later fallback and content events. A fault step must report the
 caught fallback at handler 1 and preserve the cause. This is a conditional
 safety check. A scheduler may stop before the fault step or recovery.

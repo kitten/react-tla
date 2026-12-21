@@ -183,13 +183,19 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0092#b6
 NoRevealWithoutFulfilledRow ==
-  /\ (revealedSlot # -1 => SlotFulfilled(client, revealedSlot))
+  /\ (revealedSlot # -1 =>
+       LET result == client.results[revealedSlot]
+       IN /\ SlotFulfilled(client, revealedSlot)
+          /\ revealedVal = (IF result.ref = 0 THEN result.value ELSE "shell")
+          /\ visible.value = (IF result.value = "" THEN 1 ELSE 2))
   /\ (scObs.kind = "content" => revealedSlot # -1 /\ SlotFulfilled(client, revealedSlot))
   /\ (visible.view = "content" => revealedSlot # -1 /\ SlotFulfilled(client, revealedSlot))
 
 \* @ref LLP 0092#b6
 TransitionPreservesContentWhileWaiting ==
-  (updateKind = "background" /\ ~faulted) => visible.view = "content"
+  /\ (SlotWaiting(client, activeSlot) => suspended)
+  /\ (~faulted => visible.pending = (updateKind = "background" /\ suspended))
+  /\ (updateKind = "background" /\ ~faulted) => visible.view = "content"
 
 \* @ref LLP 0092#b6
 RejectionRoutesToErrorBoundary ==

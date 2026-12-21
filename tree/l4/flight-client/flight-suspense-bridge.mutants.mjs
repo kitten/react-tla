@@ -1,4 +1,18 @@
 export default [
+  ...[
+    ['forget root suspension', "suspended' = (client'.results[0].kind = \"waiting\")", "suspended' = FALSE"],
+    ['forget child suspension', "suspended' = (client'.results[j].kind = \"waiting\")", "suspended' = FALSE"],
+    ['drop background pending', 'visible.identity, visible.value, TRUE), "background"',
+      'visible.identity, visible.value, FALSE), "background"'],
+  ].map(([name, find, replace]) => ({
+    name, file: 'FlightSuspenseBridge.tla', property: 'TransitionPreservesContentWhileWaiting', find, replace,
+  })),
+  ...[
+    ['mislabel revealed value', "revealedVal' = valStr", "revealedVal' = \"wrong\""],
+    ['replace visible value code', 'code == ValueCode(res.value)', 'code == 77'],
+  ].map(([name, find, replace]) => ({
+    name, file: 'FlightSuspenseBridge.tla', property: 'NoRevealWithoutFulfilledRow', find, replace,
+  })),
   {
     name: 'later content claims a suspended slot is ready without a ready receipt',
     file: 'FlightSuspenseBridge.tla',
