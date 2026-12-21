@@ -33,6 +33,12 @@ extraction remains.
 
 TLA tree/l3/dom/events/DOMDispatch.tla#PhaseOrder
 TLA tree/l3/dom/events/DOMDispatch.tla#RootIsolation
+The no-stop caller must traverse all four wrappers. While a listener
+is live it must invoke, return or leave in order. The final log has the
+two capture and two bubble calls on wrappers two and three and retains
+two events. A stuttering alternative in the driver cannot stand in for a
+wrapper or handler step.
+
 TLA tree/l3/dom/events/DOMDispatchCaller.tla#CallerProgress
 TLA tree/l3/dom/events/DOMDispatchLibrary.tla#PortalOrder
 
@@ -142,7 +148,7 @@ exhausted 127 primary, 54 alternate and 15 caller states for LLP
 0308. The primary checks five fixture routes for one event, at
 most four native wrappers and at most two handlers per wrapper.
 The alternate uses the ordinary and portal routes. The caller
-runs the portal route with an empty explorer alphabet and checks only caller progress. Six isolated
+runs the portal route with an empty explorer alphabet and checks caller progress and the final listener sequence. Eight isolated
 mutants were rejected.
 
 Fifteen per-build dispatch traces in pinned and release development
