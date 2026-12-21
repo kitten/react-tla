@@ -52,6 +52,12 @@ The caller's scripted word always makes a request on service, so that
 branch has no witness in this profile. `ServiceAvailable` checks the
 enabledness of the entire four-step script before its final position.
 
+The position must advance once per call and stop at four. At each
+position the queue, serviced event and lane state must match the
+discrete then idle sequence. Removing either target or repeating the
+discrete event loses the required request even if admission is consistent
+with the wrong update.
+
 TLA tree/l4/fabric/FabricEventLaneCaller.tla#RequestAdmission
 TLA tree/l4/fabric/FabricEventLaneCaller.tla#ServiceAvailable
 

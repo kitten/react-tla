@@ -1,6 +1,12 @@
 const file = 'FabricEvents.tla';
 
 export default [
+  {name: 'fabric-lane-caller-no-target', file: 'FabricEventLaneCaller.tla', property: 'ServiceAvailable',
+    find: "target |-> TRUE, override |-> \"none\"]\n\nAdvance", replace: "target |-> FALSE, override |-> \"none\"]\n\nAdvance"},
+  {name: 'fabric-lane-caller-repeats-category', file: 'FabricEventLaneCaller.tla', property: 'ServiceAvailable',
+    find: "Event(\"idle\")", replace: "Event(\"discrete\")"},
+  {name: 'fabric-lane-caller-can-skip-a-turn', file: 'FabricEventLaneCaller.tla', property: 'ServiceAvailable',
+    find: "position' = position + 1", replace: "position' \\in {position+1, position+2}"},
   {name: 'fabric-event-priority-shadowed', file, property: 'PriorityUpdate',
     find: "ResolvePriority(native, last'.override)", replace: 'native'},
   {name: 'fabric-event-start-discarded', file, property: 'GestureScope',
