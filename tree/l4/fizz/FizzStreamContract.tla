@@ -6,7 +6,7 @@ VARIABLES stream, actions
 Initial(kind, regions, ready, openingReady) ==
   [ phase |-> kind, regions |-> regions, ready |-> ready,
     openingReady |-> openingReady, stopped |-> FALSE, paused |-> FALSE,
-    abandoned |-> {}, shown |-> {}, outstanding |-> {}, chunks |-> <<>> ]
+    pending |-> {}, abandoned |-> {}, shown |-> {}, outstanding |-> {}, chunks |-> <<>> ]
 
 Event(kind, regions) == [kind |-> kind, regions |-> regions]
 Signal(kind) == Event(kind, {})
@@ -24,16 +24,17 @@ Allows(s, e) ==
        [] k = "opening-ready" -> Writing(s) /\ ~s.stopped /\ ~s.openingReady /\ rs = {}
        [] k = "opening" -> s.phase \in {"live", "prelude"} /\ ~Open(s)
                            /\ s.openingReady /\ ~s.stopped
-                           /\ rs \subseteq s.regions /\ s.regions \ rs \subseteq s.ready
+                           /\ rs \subseteq s.regions /\ s.regions \ rs \subseteq s.ready \ s.pending
        [] k = "content" -> Writing(s) /\ Cardinality(rs) = 1
-                           /\ rs \subseteq s.outstanding \cap s.ready
-       [] k = "pause" -> s.phase = "prelude" /\ ~s.paused /\ rs = {}
+                           /\ rs \subseteq s.outstanding \cap s.ready /\ rs \cap s.pending = {}
+       \* At either stop the caller names available but still abortable work.
+       [] k = "pause" -> s.phase = "prelude" /\ ~s.paused /\ rs \subseteq s.ready \ s.shown
        [] k = "saved" -> s.phase = "prelude" /\ s.paused /\ Open(s)
-                         /\ rs = s.outstanding /\ rs # {} /\ rs \cap s.ready = {}
-       [] k = "continue" -> s.phase = "saved" /\ rs \subseteq s.outstanding
+                         /\ rs = s.outstanding /\ rs # {} /\ rs \cap s.ready = s.pending
+       [] k = "continue" -> s.phase = "saved" /\ rs \subseteq s.outstanding \ s.ready
        [] k = "abort" -> s.phase \in {"live", "continuation"}
-                         /\ ~s.stopped /\ rs = {}
-                         /\ IF Open(s) THEN s.outstanding \ s.ready # {} ELSE ~s.openingReady
+                         /\ ~s.stopped /\ rs \subseteq s.ready \cap s.outstanding
+                         /\ IF Open(s) THEN s.outstanding \ s.ready # {} \/ rs # {} ELSE ~s.openingReady
        [] k = "handoff" -> Writing(s) /\ s.stopped /\ Cardinality(rs) = 1
                            /\ rs \subseteq s.outstanding \cap s.abandoned
        [] k = "end" -> Writing(s) /\ Open(s) /\ s.outstanding = {} /\ rs = {}
@@ -49,10 +50,12 @@ Result(s,e) ==
                              !.shown = s.regions \ rs, !.outstanding = rs]
        [] k = "content" -> [s EXCEPT !.chunks = WithChunk(s,e),
                              !.shown = @ \cup rs, !.outstanding = @ \ rs]
-       [] k = "pause" -> [s EXCEPT !.paused = TRUE]
+       [] k = "pause" -> [s EXCEPT !.paused = TRUE, !.pending = rs]
        [] k = "saved" -> [s EXCEPT !.phase = "saved"]
-       [] k = "continue" -> [s EXCEPT !.phase = "continuation", !.paused = FALSE, !.ready = @ \cup rs]
-       [] k = "abort" -> [s EXCEPT !.stopped = TRUE, !.abandoned = s.regions \ s.ready]
+       [] k = "continue" -> [s EXCEPT !.phase = "continuation", !.paused = FALSE,
+                              !.pending = {}, !.ready = @ \cup rs]
+       [] k = "abort" -> [s EXCEPT !.stopped = TRUE, !.pending = rs,
+                           !.abandoned = (s.regions \ s.ready) \cup rs]
        [] k = "handoff" -> [s EXCEPT !.chunks = WithChunk(s,e), !.outstanding = @ \ rs]
        [] k = "end" -> [s EXCEPT !.phase = "closed"]
        [] k = "failure" -> [s EXCEPT !.phase = "failed"]
@@ -102,13 +105,15 @@ ReadyOpening == Open(stream) => stream.openingReady
 SavedWork ==
   stream.phase = "saved" =>
     /\ stream.paused /\ Open(stream)
-    /\ stream.outstanding # {} /\ stream.outstanding \cap stream.ready = {}
+    /\ stream.outstanding # {} /\ stream.outstanding \cap stream.ready = stream.pending
     /\ \A k \in Kinds, rs \in SUBSET Boundaries :
          Allows(stream,Event(k,rs)) => k = "continue" /\ rs \subseteq stream.outstanding
 
 \* @ref LLP 0077#b4
 AbortDisposition ==
-  /\ stream.abandoned \cap stream.ready = {}
+  /\ stream.abandoned \cap stream.shown = {}
+  /\ stream.pending \cap stream.shown = {}
+  /\ stream.stopped => stream.abandoned \cap stream.ready = stream.pending
   /\ stream.phase = "failed" => ~Open(stream) /\ stream.stopped
   /\ \A i \in 1..Len(stream.chunks) :
        stream.chunks[i].kind = "handoff" =>

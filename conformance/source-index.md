@@ -1779,7 +1779,9 @@ Sources read on 2026-12-01, with paths relative to each repository.
 ## Request context and the private Fizz pull adapter
 
 - `Source packages/react-server/src/ReactFizzServer.js:602@bd1b10d8245d` — [ReactFizzServer.js, line 602](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFizzServer.js#L602)
+- `Source packages/react-server/src/ReactFizzServer.js:860@bd1b10d8245d` — [Queue a pinged Fizz task](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFizzServer.js#L860-L889)
 - `Source packages/react-server/src/ReactFizzServer.js:6577@bd1b10d8245d` — [ReactFizzServer.js, line 6577](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFizzServer.js#L6577)
+- `Source packages/react-server/src/ReactFizzServer.js:6761@bd1b10d8245d` — [Claim each abortable Fizz task before finishing the abort](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFizzServer.js#L6761-L6770)
 - `Source packages/react-server/src/forks/ReactFizzConfig.dom-node.js:27@bd1b10d8245d` — [ReactFizzConfig.dom-node.js, line 27](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/forks/ReactFizzConfig.dom-node.js#L27)
 - `Source packages/react-server/src/forks/ReactFizzConfig.dom-edge.js:18@bd1b10d8245d` — [ReactFizzConfig.dom-edge.js, line 18](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/forks/ReactFizzConfig.dom-edge.js#L18)
 - `Source packages/react-server/src/forks/ReactFizzConfig.dom.js:16@bd1b10d8245d` — [ReactFizzConfig.dom.js, line 16](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/forks/ReactFizzConfig.dom.js#L16)

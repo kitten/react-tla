@@ -393,7 +393,7 @@ local deadlock obligations, availability and new joint assertions.
 |---|---:|---:|---:|---|
 | gestureFlight | 22 | 33 | 480 | Plain and portal paths, stops, parent bubble click, optional experimental gesture on the same root, one success or error row before or after demand |
 | preemption | 6 | 11 | 167 | One concurrent offer, a possible click between yield and restart, a sync receipt before resuming deferred work |
-| streamTasks | 15 | 20 | 1,554 | One normal scheduler task per Fizz stream output or end, external readiness and abort, two regions |
+| streamTasks | 15 | 20 | 1,896 | One normal scheduler task per Fizz stream output or end, external readiness and abort with pending retries, two regions |
 
 The first caller requires both model and error arrivals. Its
 `history:Portal` witness links the click, gesture, checkpoint, visible
@@ -468,9 +468,9 @@ of one, zero delay and two deferred classes per selector. The caller
 requires delivery with empty queues, receipt availability and eventual
 clearance of pending work.
 
-With Everystate 0.4.13, each of seven direct searches visited 20,775
-distinct states. Together they generated 371,469 states. The combined
-search visited the same 20,775 distinct states and generated 53,067.
+With Everystate 0.4.13, each of seven direct searches visited 26,175
+distinct states. Together they generated 472,269 states. The combined
+search visited the same 26,175 distinct states and generated 67,467.
 
 ## Composing participant graphs
 
@@ -598,14 +598,14 @@ on one history.
 
 | Caller | Local states → observation groups → refined groups | Direct distinct per search | Joint locations | Joint transitions |
 |---|---|---:|---:|---:|
-| streamTasks | Scheduler 24 → 2 → 6, Fizz 53 → 13 → 26 | 1,554 | 136 | 233 |
-| fanout | Same pair plus three selectors each 4 → 2 → 2 | 20,775 | 962 | 2,776 |
+| streamTasks | Scheduler 24 → 2 → 6, Fizz 67 → 13 → 26 | 1,896 | 136 | 233 |
+| fanout | Same pair plus three selectors each 4 → 2 → 2 | 26,175 | 962 | 2,776 |
 | broadcast | Six selectors each 32 → 10 → 12 | 232,810 | 414 | 1,272 |
 
 | Participant | Initial states | Local transitions | Explicit self-loops |
 |---|---:|---:|---:|
 | Scheduler | 3 | 30 | 0 |
-| Fizz | 1 | 63 | 0 |
+| Fizz | 1 | 79 | 0 |
 | Each fanout selector | 1 | 6 | 2 |
 | Each broadcast selector | 1 | 116 | 48 |
 

@@ -110,7 +110,7 @@ test('adding a third region with the same input budget can block the host', asyn
   const { pass, result } = await checkIntegration(streamTasks);
   expect(pass).toBe(false);
   expect(result.status).toBe('deadlock');
-});
+}, 30000);
 
 test('empty domains, impossible steps and unobserved outcomes cannot pass', async () => {
   const { preemption, gestureFlight } = integrationExamples();

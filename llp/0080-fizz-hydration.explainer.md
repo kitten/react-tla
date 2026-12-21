@@ -177,9 +177,11 @@ Both bound external stream actions at two, as in LLP 0077. Receipt, attachment a
 client actions do not spend that budget. The explorer samples at most one
 delivery per region and omits the client `pause` action. The imported
 relation admits both repeated delivery and `pause` where enabled.
-Java TLC 2.19 and Everystate 0.4.7 exhaust 36,856 primary, 946 alternate
-and 20 zero-budget caller distinct states. R-127 credits those configured
-profiles.
+Server pause and abort carry the available regions still awaiting retry
+under [LLP 0077](0077-fizz-streaming.explainer.md#model). A handoff for
+such a region requires the same client replacement as any other handoff.
+With these stops Everystate 0.4.13 exhausts 54,856 primary, 1,106 alternate
+and 20 zero-budget caller distinct states.
 
 ## Rulings
 
