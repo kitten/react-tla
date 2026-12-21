@@ -1,4 +1,5 @@
 import { fixtureSteps } from './proof.mjs';
+import { matchesDOMEventReceipt } from '../../tree/l3/dom/events/conformance.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { release } from '../../harness/adapter/load-react.mjs';
 import { fixtures as queue } from '../../tree/l0/update-queue/drive.mjs';
@@ -7,16 +8,6 @@ import { scheduleEvidence } from './schedule-evidence.mjs';
 import { strictModeEvidence } from './strict-mode-evidence.mjs';
 
 const traceOnly = new Set(['lanes', 'context', 'render-phase', 'commit-phase', 'effects', 'refs']);
-
-// The five suite summaries have the same prefix. Keep each receipt bound
-// to its own positive cases and negative control.
-const domSummaries = new Map([
-  ['listeners', '21 registrations and duplicate control'],
-  ['plugins', '7 plugin deliveries and reversed extraction control'],
-  ['dispatch', '15 dispatch traces and reversed portal control'],
-  ['priority', 'four priority and flush traces and early-flush control'],
-  ['hydration', 'four hydration traces and stale replay control'],
-]);
 
 // These fixed main fixtures have one mount commit without a queue render.
 // Silent commits and discarded attempts change the two totals separately.
@@ -185,8 +176,7 @@ function validEvidence(row, versions) {
     }
     case 'scheduler': return isDeepStrictEqual(row.log, scheduler.find(f => f.id === id).expected);
     case 'root-schedule': return scheduleEvidence(row, id);
-    case 'dom-events': return domSummaries.has(id) &&
-      row.observed === `PASS ${row.source}/${row.mode}: ${domSummaries.get(id)}`;
+    case 'dom-events': return matchesDOMEventReceipt(id, row);
     case 'strict-mode': return strictModeEvidence(row, id);
     default: return driverEvidence(area, id, row.observed);
   }

@@ -189,8 +189,9 @@ reports committed roots.
 
 ## Invariants
 
-A saved DOM event pass must contain that suite's complete success
-message, including the counted cases and its negative control. The
+Live and saved DOM event grades, including partial grades, require
+the suite's complete success message for a pass. It must include
+the counted cases and the negative control. The
 source and mode prefix alone does not identify the suite.
 
 Strict Mode reports retain the host value and ordered render,

@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import * as host from '../host-replay.mjs';
+import { gradeDOMEvents } from '../../tree/l3/dom/events/conformance.mjs';
+import { evaluateGate } from './allowed.mjs';
 import { checkStrictEvidence } from './strict-evidence.mjs';
 
 const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').slice(0, 12);
@@ -13,6 +16,25 @@ function reject(row, corrupt) {
   corrupt(copy);
   expect(() => checkStrictEvidence([copy])).toThrow('Invalid strict evidence: ' + row.id);
 }
+
+test('a successful exit without the matching DOM suite result fails live and saved partial grades', async () => {
+  const file = new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url);
+  const { build, grading, checks } = JSON.parse(readFileSync(file));
+  const rows = checks.filter(row => row.id.startsWith('dom-events/'));
+  const variant = { source: build.source, mode: build.mode, hostMode: 'mutation' };
+  const capture = vi.spyOn(host, 'observeText').mockResolvedValue('');
+  try {
+    capture.mockResolvedValueOnce(rows[1].observed).mockResolvedValueOnce(rows[1].observed);
+    const live = await gradeDOMEvents(variant);
+    expect(live.map(row => row.status)).toEqual(['FAIL', 'PASS', 'FAIL', 'FAIL', 'FAIL']);
+    const changed = live.map(row => ({ ...row, status: 'PASS', finding: undefined }));
+    await expect(evaluateGate(changed, {
+      reports: [{ build, grading, checks: changed }], variants: [variant], complete: false,
+    }, [{ build, grading, checks: rows }])).rejects.toThrow('Invalid strict evidence');
+  } finally {
+    capture.mockRestore();
+  }
+});
 
 test('DOM events require the matching suite and negative control in every build', () => {
   for (const build of ['black-box-19.3.1', 'grey-box-' + pin]) {

@@ -171,6 +171,7 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
         }
       }
       if (row.id.includes('/generated/') && !row.id.startsWith('update-queue/')) checkGeneratedLeaf(row);
+      if (!complete && row.id.startsWith('dom-events/')) checkStrictEvidence([row]);
       seen.add(row.id);
     }
   }
