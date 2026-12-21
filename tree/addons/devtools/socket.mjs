@@ -2,7 +2,7 @@
 import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 // @ref LLP 0328#b18
 import assert from 'node:assert/strict';
-import { rootPacket, backendFixture, fromSource, fiberHost, turn } from './backend-fixture.mjs';
+import { checkInspection, rootPacket, backendFixture, fromSource, fiberHost, turn } from './backend-fixture.mjs';
 import { compileFunction } from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { once } from 'node:events';
@@ -98,7 +98,11 @@ async function inspect(i, id) {
   await until(() => replies().length);
   assert.equal(replies().length, 1);
   const response = replies()[0];
-  assert.equal(response.id, id);
+  checkInspection(response, requestID, id);
+  const missing = { ...response, type: 'not-found' };
+  assert.throws(() => checkInspection(missing, requestID, id), assert.AssertionError);
+  const stale = { ...response, value: { ...response.value, id: id + 1 } };
+  assert.throws(() => checkInspection(stale, requestID, id), assert.AssertionError);
   reads.push([i, id, response.value.props.data.label]);
 }
 async function close(i) {

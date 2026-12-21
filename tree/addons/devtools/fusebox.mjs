@@ -1,7 +1,7 @@
 // @ref LLP 0328#b15
 import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import assert from 'node:assert/strict';
-import { fromBuild, fiberHost, turn } from './backend-fixture.mjs';
+import { checkInspection, fromBuild, fiberHost, turn } from './backend-fixture.mjs';
 import { panelFixture, walls } from './panel-fixture.mjs';
 import { compileInMemory } from './backend-fixture.mjs';
 import { createRequire } from 'node:module';
@@ -106,8 +106,7 @@ for (const name of ['initializeComponents', 'initializeProfiler', 'initializeSus
   const replies = p.history.filter(([side, event]) => side === 1 && event === 'inspectedElement');
   assert.equal(replies.length, 1);
   const response = replies[0][2];
-  assert.equal(response.responseID, 101);
-  assert.equal(response.type, 'full-data');
+  checkInspection(response, 101, item.id);
   // These initializers return void. The fixture retains the real DOM root.
   panel.unmount();
   panel = undefined;

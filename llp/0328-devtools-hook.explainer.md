@@ -186,7 +186,12 @@ gets no reply there. Reconnect and expect only the surviving root
 
 TLA tree/addons/devtools/TraceBackendSession.tla#Inspections
 
-Match each forced inspection to its request and element ID. Editing
+Match each forced inspection to its request and element ID. Before
+projection, B7, B9, B11, B15, B16 and B18 check the reply type and
+both the envelope and payload IDs for a live component. The
+deleted component in B9 returns `not-found` without a value. Adapter
+controls substitute a live component labelled `not-found` for that miss,
+mark a live socket reply missing or change its inner element ID. Editing
 2 changes the first component only. After unmount, the same edit
 request and read each warn, the read returns `not-found` and the
 root remains empty. An override acknowledgement alone cannot show

@@ -1,7 +1,7 @@
 // @ref LLP 0328#b16
 import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import assert from 'node:assert/strict';
-import { fromBuild, fiberHost, turn } from './backend-fixture.mjs';
+import { checkInspection, fromBuild, fiberHost, turn } from './backend-fixture.mjs';
 import { panelFixture, walls } from './panel-fixture.mjs';
 import { resolve } from 'node:path';
 import { compileFunction } from 'node:vm';
@@ -119,7 +119,7 @@ for (let i = 0; i < 2; i++) {
     );
   assert(request);
   assert.equal(request[2].id, item.id);
-  assert.equal(response.id, item.id);
+  checkInspection(response, request[2].requestID, item.id);
   seen.push([response.id, response.value.props.data.label]);
   button.click();
   await turn();

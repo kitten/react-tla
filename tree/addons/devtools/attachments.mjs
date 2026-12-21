@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
-import { rootPacket, backendFixture, fromSource, fromBuild, fiberHost, turn, connect } from './backend-fixture.mjs';
+import { checkInspection, rootPacket, backendFixture, fromSource, fromBuild, fiberHost, turn, connect } from './backend-fixture.mjs';
 
 const { backend, hook } = await backendFixture();
 const { JSDOM } = createRequire(new URL('../../../harness/package.json', import.meta.url))('jsdom');
@@ -78,7 +78,7 @@ for (const [renderer, id, field, expected] of [
   [1, 2, 'label', 'first'], [1, 5, 'label', 'second'], [3, 8, 'value', 'legacy'],
 ]) {
   const response = hook.rendererInterfaces.get(renderer).inspectElement(id, id, null, true);
-  assert.equal(response.type, 'full-data');
+  checkInspection(response, id, id);
   assert.equal(response.value.props.data[field], expected);
 }
 ReactDOM.unmountComponentAtNode(container);

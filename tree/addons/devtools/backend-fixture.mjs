@@ -136,3 +136,18 @@ export function rootPacket(batch, stage) {
   assert.deepEqual(batch, [renderer, root, entries.length, ...entries, ...operations]);
   return [renderer, root, operations[0]];
 }
+
+// @ref LLP 0328#b9
+// A missing element and a live component labelled "not-found" project to
+// the same string. Validate the reply envelope before retaining the label.
+export function checkInspection(response, requestID, id, removed = false) {
+  assert.equal(response.responseID, requestID);
+  assert.equal(response.id, id);
+  if (removed) {
+    assert.equal(response.type, 'not-found');
+    assert(!Object.hasOwn(response, 'value'));
+  } else {
+    assert.equal(response.type, 'full-data');
+    assert.equal(response.value?.id, id);
+  }
+}

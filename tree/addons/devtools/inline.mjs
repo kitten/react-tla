@@ -1,7 +1,7 @@
 // @ref LLP 0328#b11
 import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import assert from 'node:assert/strict';
-import { fromBuild, fiberHost, turn } from './backend-fixture.mjs';
+import { checkInspection, fromBuild, fiberHost, turn } from './backend-fixture.mjs';
 import { panelFixture, walls } from './panel-fixture.mjs';
 const { entry, dom, target } = await panelFixture([]);
 const React = fromBuild('react');
@@ -49,9 +49,7 @@ for (const [i, label] of ['first', 'second'].entries()) {
   assert.equal(responses.length, 1);
   const [side, , reply] = responses[0];
   assert.equal(side, 1);
-  assert.equal(reply.responseID, requestID);
-  assert.equal(reply.id, item.id);
-  assert.equal(reply.type, 'full-data');
+  checkInspection(reply, requestID, item.id);
   assert.equal(reply.value.props.data.label, label);
   const sizes = () => p.listeners.map((set) => set.size);
   const active = sizes();

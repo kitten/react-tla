@@ -3,7 +3,7 @@
 // @ref LLP 0328#b10
 import { traceCheck } from '../../../src/models/replay/trace-check.mjs';
 import assert from 'node:assert/strict';
-import { rootPacket, backendFixture, connect, fiberHost, turn } from './backend-fixture.mjs';
+import { checkInspection, rootPacket, backendFixture, connect, fiberHost, turn } from './backend-fixture.mjs';
 
 const { backend, hook } = await backendFixture();
 const { root, render, flush } = fiberHost();
@@ -23,13 +23,16 @@ function oneSince(session, before, type) {
   assert.equal(received.length, 1, type);
   return received[0];
 }
-async function inspect(session, id) {
+async function inspect(session, id, removed = false) {
   const requestID = reads.length + 1;
   const before = take(session, 'inspectedElement').length;
   await session.send('inspectElement', { id, rendererID: 1, requestID, path: null, forceFullData: true });
   const response = oneSince(session, before, 'inspectedElement');
-  assert.equal(response.responseID, requestID);
-  assert.equal(response.id, id);
+  checkInspection(response, requestID, id, removed);
+  if (removed) {
+    const live = { ...response, type: 'full-data', value: { id, props: { data: { label: 'not-found' } } } };
+    assert.throws(() => checkInspection(live, requestID, id, true), assert.AssertionError);
+  }
   const label = response.type === 'full-data' ? response.value.props.data.label : response.type;
   reads.push([id, label]);
 }
@@ -78,7 +81,7 @@ const warn = console.warn;
 try {
   console.warn = (...args) => warnings.push(args);
   await edit(first, 2, 'removed');
-  await inspect(first, 2);
+  await inspect(first, 2, true);
 } finally {
   console.warn = warn;
 }
