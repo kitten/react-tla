@@ -184,6 +184,8 @@ EffectDebt ==
   /\ Before => \A node \in DOMAIN prior.values :
        /\ (IF node = 1 THEN pStage ELSE cStage) = "settled"
        /\ (IF node = 1 THEN pDeps ELSE cDeps) = [slot \in 1..MaxSlots |-> prior.values[node]]
+  /\ \A node \in DOMAIN screen.values :
+       (IF node = 1 THEN pDeps ELSE cDeps) = <<screen.values[node], screen.values[node]>>
   /\ pStage = "layout" => pPassives = P!EmptyList
   /\ cStage = "layout" => cPassives = C!EmptyList
   /\ P!PassiveNotInLayout /\ C!PassiveNotInLayout

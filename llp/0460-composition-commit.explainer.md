@@ -89,6 +89,8 @@ from the previous and offered words. Mount and deletion contribute
 effects by position membership, and only unequal dependencies trigger work
 for a retained position. Debt is due from Begin if that word is nonempty.
 Before mutation the retained old dependency vectors remain installed.
+From mutation onward both slots of every present owner must contain the
+published token, including on the last ticket without another Begin.
 Mutation opens just the affected owners' E round, where “affected”
 includes present or removed owners with empty callback lists.
 Layout closes empty rounds with no I debt and leaves real debt for a

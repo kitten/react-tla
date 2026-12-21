@@ -6,6 +6,8 @@ const primary = 'CompositionCommit.cfg';
 const alternate = 'CompositionCommit.alt.cfg';
 
 const mutations = [
+  ['overwrite both dependency slots on a final child mount', 'EffectDebt',
+    'C!Mount(Deps(2))', 'C!Mount(IF commits = MaxCommits THEN <<0, 0>> ELSE Deps(2))'],
   ['forget earlier retired targets on replacement', 'RefProjection',
     String.raw`retired' = retired \cup {live}`, "retired' = {live}", alternate],
   ['retire a still unused host on replacement', 'RefProjection',
