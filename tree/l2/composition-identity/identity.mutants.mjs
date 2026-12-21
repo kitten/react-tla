@@ -7,6 +7,13 @@ const fault = (property, name, find, replace) => ({
 });
 
 export default [
+  {
+    ...fault('ServiceEnabled', 'remove the wide reversal',
+      'Orders == IF Latest = 1 /\\ Width > 2 THEN BOOLEAN ELSE {FALSE}', 'Orders == {FALSE}'),
+    config: 'CompositionIdentity.alt.cfg',
+  },
+  fault('ServiceEnabled', 'turn the first blocking request into an immediate success',
+    'blocked |-> i \\in {2,4,5}', 'blocked |-> i \\in {4,5}'),
   fault('AtomicFrames', 'credit blocked work before delivery',
     'Work("waiting", owner, 0)', 'Work("ready", owner, Latest)'),
   fault('AtomicFrames', 'abandon the retry while registering a wake',

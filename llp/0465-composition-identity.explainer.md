@@ -179,7 +179,9 @@ The driver must admit each eligible ordering of the next submission,
 the current work turn, layout or passive cleanup, paint and each
 registered wake. A different wake cannot witness delivery of the
 selected registration. Each order must add its own request and offer
-work. Processing changes work status, commit service advances phase,
+work. Reconstruct the eligible orders and the six input rows separately
+from the driver, checking both availability and the actual append.
+Controls remove the wider reversal or omit the first blocking flag. Processing changes work status, commit service advances phase,
 paint records the frame and delivery consumes the selected wake. Without the `Next` check, removing host service
 left two states and removed the executions needed to assess drain.
 

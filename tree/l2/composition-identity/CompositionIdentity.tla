@@ -247,13 +247,31 @@ RootTransitions ==
                /\ screen.value = PreviousScreen.value
                /\ (PreviousScreen.view = "content" => Current.kind = "urgent")
 
+\* Reconstruct the six input rows independently of Input and Descriptions.
+\* At width two the rotation and reversal coincide.
+EligibleOrders == IF Width = 2 \/ Latest # 1 THEN {FALSE} ELSE BOOLEAN
+ExpectedOffer(reverse) ==
+  LET i == Latest + 1
+      epoch == IF i <= 5 THEN 1 ELSE 2
+      key == <<"A", "A", "B", "B", "A", "A">>[i]
+      hidden == i \in {2,4,5}
+      first == <<<<epoch, key>>, "boundary">>
+      peer(j) == <<<<epoch, ToString(j)>>, "peer">>
+      children == [j \in 1..Width |->
+                    IF reverse THEN IF j = Width THEN first ELSE peer(Width-j)
+                    ELSE IF hidden THEN IF j = Width THEN first ELSE peer(j)
+                    ELSE IF j = 1 THEN first ELSE peer(j-1)]
+  IN [epoch |-> epoch, key |-> key, modes |-> IF hidden THEN <<"visible", "hidden">> ELSE <<"visible">>,
+      kind |-> IF i \in {4,5} THEN "transition" ELSE "urgent",
+      blocked |-> hidden, payload |-> 10+i, context |-> i, children |-> children]
+
 \* Check processing from the pre-turn offer or delivered credit. Of the
 \* three blocking offers, only 4 protects already visible content.
 ProcessFrame ==
   /\ phase = "settled" /\ painted = visible.id
   /\ work.status \in {"offered", "ready"}
   /\ UNCHANGED <<requests, lastWake>>
-  /\ LET wait == work.status = "offered" /\ requests[Latest].blocked
+  /\ LET wait == work.status = "offered" /\ Latest \in {2,4,5}
          hold == wait /\ Latest = 4
          owner == IF hold THEN screen.owner ELSE Owner(visible')
      IN /\ IF hold THEN UNCHANGED <<root, screen, lastPub>>
@@ -275,6 +293,8 @@ AtomicFrames ==
   [][ /\ IF requests' # requests
          THEN /\ phase = "settled" /\ painted = visible.id
               /\ work.status \in {"done", "waiting", "ready"}
+              /\ Latest < 6
+              /\ \E order \in EligibleOrders : requests' = Append(requests, ExpectedOffer(order))
               /\ work' = [status |-> "offered", owner |-> NoOwner, source |-> 0]
               /\ UNCHANGED <<wakes, lastWake, visible, attached, phase, callbacks, painted>>
          ELSE IF wakes \ wakes' # {}
@@ -307,7 +327,8 @@ Drained == Settled /\ work.status = "done" /\ wakes = {}
 ServiceEnabled ==
   /\ (Drained \/ ENABLED ((Host \/ Network) /\ Next))
   /\ (Settled /\ Latest < 6 /\ work.status \in {"done", "waiting", "ready"} =>
-       \A order \in Orders : ENABLED (Submit(order) /\ Next /\ requests' = Append(requests, Input(Latest+1, order)) /\ work'.status = "offered"))
+       \A order \in EligibleOrders :
+         ENABLED (Submit(order) /\ Next /\ requests' = Append(requests, ExpectedOffer(order)) /\ work'.status = "offered"))
   /\ (Settled /\ work.status \in {"offered", "ready"} => ENABLED (Process /\ Host /\ Next /\ work'.status # work.status))
   /\ (phase \in {"layout", "passive"} => ENABLED (CommitTail /\ Host /\ Next /\ phase' # phase))
   /\ (phase \in {"settled", "passive"} /\ painted < visible.id => ENABLED (Paint /\ Host /\ Next /\ painted' = visible.id))
