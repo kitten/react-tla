@@ -48,6 +48,7 @@ Untouched ==
 \* The call, target and event priority are supplied once by the host.
 \* Phase-local outputs alone cannot distinguish the two marker kinds.
 Lifecycle ==
+  /\ Boundary = (target = "suspense" \/ target = "activity")
   /\ phase \in {"ready","returned","microtask","drained"}
   /\ (ENABLED Next) = (phase # "drained")
   /\ ~ENABLED (Next /\ (<<method',target',priority'>> # <<method,target,priority>> \/

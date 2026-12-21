@@ -1,6 +1,10 @@
 const hydration = 'HydrationEntry.tla';
 const reflection = 'ReflectionEntry.tla';
 export default [
+  [hydration, 'ignore-current-activity-marker', 'CurrentCall', 'Boundary == target \\in {"suspense", "activity"}',
+    'Boundary == target = "suspense" \\/ (target = "activity" /\\ method # Current)'],
+  [hydration, 'ignore-continuous-activity-marker', 'ContinuousCall', 'Boundary == target \\in {"suspense", "activity"}',
+    'Boundary == target = "suspense" \\/ (target = "activity" /\\ method # Continuous)'],
   [hydration, 'swap-hydration-markers', 'ContinuousCall', 'UNCHANGED <<method, target, priority>>',
     `UNCHANGED <<method, priority>> /\\ target' = IF target = "activity" THEN "suspense" ELSE IF target = "suspense" THEN "activity" ELSE target`],
   [hydration, 'drop-hydration-idle', 'CurrentCall', 'THEN {"Discrete", "Continuous", "Default", "Idle"}',
