@@ -798,6 +798,29 @@ describe('replayWordTrace consumer helper', () => {
     expect(called).toBe(0);
   });
 
+  test('the rejected word uses the same acceptance check and imported sources', () => {
+    for (const change of ['config', 'dependency']) {
+      const replay = runWord({checkModule(...args) {
+        if (args[1].includes('tampered')) {
+          if (change === 'config') writeFileSync(args[1], safetyConfig);
+          else writeFileSync(join(args[2], 'SuspenseContract.tla'), suspenseContract + '\n');
+        }
+        return checkModule(...args);
+      }});
+      expect(replay.runs.rejected.status).toBe(0);
+      expect(replay).toMatchObject({accepted: false, rejectedTampered: false});
+    }
+    const replay = runWord();
+    const {pristine, faults, accepted} = replay.runs;
+    const grade = rejected => consumerVerdict({
+      pristine, faults, properties: ['RevealRequiresReady'], witnesses: [accepted], skipBoundaryAudit: true,
+      replay: {...replay, runs: {...replay.runs, rejected}},
+    });
+    expect(grade(replay.runs.rejected).pass).toBe(true);
+    expect(grade(pristine).pass).toBe(false);
+    expect(grade({...pristine, config: safetyConfig}).pass).toBe(false);
+  });
+
   test('fails when tampered word is accepted or when safetyConfig omits a claimed property', () => {
     // Passing goodRows as tamperedRows while keeping a valid property fault isolates tampered-word acceptance.
     const acceptedTampered = runWord({

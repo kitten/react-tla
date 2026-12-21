@@ -125,6 +125,17 @@ export function checkedReplayStage(run, model, source, config) {
     files.sources[model + '.tla'] === hash(source) && files.config === hash(config)));
 }
 
+// Render the tampered word into the entry module. The acceptance
+// configuration and the observer's dependencies must remain unchanged.
+export function sameWordProfile(accepted, rejected) {
+  const base = runs.get(accepted);
+  const other = runs.get(rejected);
+  if (!base || !other) return true;
+  const root = base.model + '.tla';
+  return base.model === other.model && base.config === other.config &&
+    isDeepStrictEqual(base.sources, {...other.sources, [root]: base.sources[root]});
+}
+
 export function pristineWitness(pristine, witness, property) {
   const base = runs.get(pristine);
   const other = runs.get(witness);

@@ -1,4 +1,4 @@
-import {invalidEvidence, checkedSelection, correspondence, isolationMismatch, pristineWitness} from './evidence.mjs';
+import {invalidEvidence, checkedSelection, correspondence, isolationMismatch, pristineWitness, sameWordProfile} from './evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -522,6 +522,9 @@ function completeWordControls({runs, verdict, rows, cursor, cursorStart}) {
   const accepted = parseViolation(runs?.accepted);
   if (!Array.isArray(verdict?.witnesses) || verdict.witnesses.length !== 1) return false;
   const [witness] = verdict.witnesses;
+  const rejection = controlSelection(runs.rejected);
+  if (!sameWordProfile(runs.accepted, runs.rejected) ||
+      (rejection && rejection.get(accepted?.property) !== 'INVARIANT')) return false;
   if (accepted?.kind !== 'Invariant' || accepted.states <= rows ||
       pristineWitness(runs.pristine, runs.accepted, accepted.property) === false ||
       !completeWordCursor(runs.accepted.output, accepted.states, rows, cursor, cursorStart) ||

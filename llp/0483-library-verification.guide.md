@@ -671,6 +671,10 @@ remain open.
    distinct property names. Each property needs its own matching
    fault in the supplied array or map. A copied replay cannot rely on
    inherited map entries or include a passing run as a planted fault.
+   With recorded files the tampered word uses the original acceptance
+   configuration and imported sources. The helper checks each rendered
+   module against its staged word. A clean safety run cannot substitute
+   for checking the acceptance invariant on the tampered word.
 
    For `replayLibraryTrace`, use the library's trace module and trace
    configuration. The configuration must bind `Word <- Witness` (or the

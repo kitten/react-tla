@@ -1,5 +1,5 @@
 import {readConfig} from '../src/checker/parse-config.mjs';
-import {checkedReplayStage, invalidEvidence, pristineWitness, rememberReplay} from '../src/checker/evidence.mjs';
+import {checkedReplayStage, invalidEvidence, pristineWitness, rememberReplay, sameWordProfile} from '../src/checker/evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -819,7 +819,10 @@ export function replayWordTrace({
 
     const accepted = runStage('accept', pristineSource, acceptConfig);
     const rejected = runStage('tampered', tamperedSource, acceptConfig);
-    const rejectedTampered = rejectedTamperedWord(rejected, modelVerdict);
+    const rejectedTampered = rejectedTamperedWord(rejected, modelVerdict) &&
+      checkedReplayStage(accepted, model, pristineSource, acceptConfig) &&
+      checkedReplayStage(rejected, model, tamperedSource, acceptConfig) &&
+      sameWordProfile(accepted, rejected);
 
     const verdict = consumerVerdict({
       skipBoundaryAudit: true, // This grades one recorded word without a consumer model.
