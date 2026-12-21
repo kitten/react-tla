@@ -77,6 +77,11 @@ Flight replay controls and catalogue counterexamples require the expected
 first diagnostic and its matching exit code. A violation mentioned in a
 printed variable or after an unrelated error cannot earn credit.
 
+Flight client, server and wire session replays must explore one initial
+state and one successor per step for every input word, including hidden
+wire steps. Count client and server fixtures by index and wire words by
+set membership. A drained search that stops at a proper prefix fails.
+
 When rendering observations as TLA+ literals, the shared replay helpers
 reject unpaired UTF-16 surrogates and ASCII controls other than line feed,
 carriage return, tab and form feed. The checker would read JSON escapes

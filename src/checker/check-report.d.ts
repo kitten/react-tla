@@ -179,7 +179,8 @@ export function checkReplayLog(
   report: string,
   name: string,
   result: CheckerRun,
-  reject?: boolean,
+  reject: boolean,
+  lengths: readonly number[],
 ): void;
 export function writeTrace(file: string, trace: readonly unknown[]): void;
 export function execConformance(

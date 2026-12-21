@@ -48,8 +48,10 @@ try {
         }
         word.push(step(s.kind, s.slot, true, s));
       }
-      return seq(word);
+      return [seq(word), word.length];
     };
+    // Words is a TLA+ set. Identical rendered words share one initial state.
+    const rendered = new Map(words.map(render));
     const source = readFileSync(join(base, 'TraceFlightWire.tla'), 'utf8')
       .replace('CONSTANTS Width, Tokens, Escapes, Budget, InputTokens, Words', 'CONSTANTS Width, Budget')
       .replace(/^VARIABLES .+$/m, vars => [
@@ -57,11 +59,11 @@ try {
         'Escapes == {' + values.filter(v => v.startsWith('$')).map(literal).join(', ') + '}',
         'InputTokens == ' + seq(values.map(literal)),
       ].join('\n'))
-      .replace('\nInit ==', () => '\nWords == {' + words.map(render).join(',\n') + '}\nInit ==');
+      .replace('\nInit ==', () => '\nWords == {' + [...rendered.keys()].join(',\n') + '}\nInit ==');
     writeFileSync(join(scratch, 'TraceFlightWire.tla'), source);
     writeFileSync(join(report, name + '.tla.txt'), source);
     const result = checkModule('TraceFlightWire.tla', 'TraceFlightWire.cfg', scratch);
-    checkReplayLog(report, name, result, reject);
+    checkReplayLog(report, name, result, reject, [...rendered.values()]);
     console.log(`PASS ${name}`);
   }
   for (const target of targets) {

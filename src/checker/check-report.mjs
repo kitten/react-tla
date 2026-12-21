@@ -30,7 +30,7 @@ export function captureReplay(report, name, args, { mode, timeout, format, saveO
   return format === 'ndjson' ? run.stdout.trim().split('\n').map(line => JSON.parse(line)) : JSON.parse(run.stdout);
 }
 
-export function checkReplayLog(report, name, result, reject) {
+export function checkReplayLog(report, name, result, reject, lengths) {
   const { output } = result;
   writeFileSync(join(report, name + '.log'), output);
   if (reject) {
@@ -38,6 +38,11 @@ export function checkReplayLog(report, name, result, reject) {
     assert.match(headline(output), /^Error: Invariant Replay is violated(?:\.| by the initial state:)$/);
   } else {
     assert.ok(modelVerdict(result).pass, output);
+    // Each fixture has its own initial state and one deterministic successor
+    // per step, distinguished by its cursor even if every payload is equal.
+    assert(lengths.length && lengths.every(n => Number.isSafeInteger(n) && n > 0), 'Expected nonempty Flight words');
+    const states = lengths.reduce((sum, n) => sum + n + 1, 0);
+    assert.deepEqual(stateCounts(output), { generated: states, distinct: states }, name + ' incomplete Flight replay');
   }
 }
 

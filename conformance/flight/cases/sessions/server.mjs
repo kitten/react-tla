@@ -23,7 +23,7 @@ function replay(name, observed, { grey = false, reject = false } = {}) {
   copyFileSync(join(model, 'TraceFlightServer.trace.cfg'), join(scratch, 'TraceFlightServer.cfg'));
   const result = checkModule('TraceFlightServer.tla', 'TraceFlightServer.cfg', scratch);
   writeFileSync(join(report, name + '.tla.txt'), instance);
-  checkReplayLog(report, name, result, reject);
+  checkReplayLog(report, name, result, reject, observed.map(word => word.length));
   console.log(`PASS ${name} (${observed.length} fixtures)`);
 }
 

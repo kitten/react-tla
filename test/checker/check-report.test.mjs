@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkModule } from '../../src/checker/checker.mjs';
 import { withScratch } from '../../kit/host-replay.mjs';
 import { describe, expect, test } from 'vitest';
 import {
@@ -565,7 +566,7 @@ test('Fizz builds its instrumented host without a stamp, then restores and stamp
 
 test('Flight replay requires the named violation and saves the log before grading', () => {
   withScratch('replay-log-', dir => {
-    const reject = (status, output) => checkReplayLog(dir, 'trial', { status, output }, true);
+    const reject = (status, output) => checkReplayLog(dir, 'trial', { status, output }, true, [1]);
     const violation = 'Error: Invariant Replay is violated.';
     reject(12, violation);
     reject(12, 'Error: Invariant Replay is violated by the initial state:');
@@ -575,7 +576,7 @@ test('Flight replay requires the named violation and saves the log before gradin
     expect(() => reject(0, violation)).toThrow();
     expect(() => reject(12, 'Invariant Other is violated')).toThrow();
     expect(read(dir, 'trial.log')).toBe('Invariant Other is violated');
-    expect(() => checkReplayLog(dir, 'trial', { status: 0, output: '' }, false)).toThrow();
+    expect(() => checkReplayLog(dir, 'trial', { status: 0, output: '' }, false, [1])).toThrow();
   });
 });
 
@@ -725,4 +726,24 @@ test('action diagnostics match the entire qualified name', () => {
     for (const name of ['Panel', 'Panel!Events', 'Events!RequestAdmission', 'Other!Events!RequestAdmission', 'RequestAdmission'])
       expect(mutantVerdict(runs, name, 'PROPERTY').pass).toBe(false);
   }
+});
+
+test('Flight replay rejects a truncated driver even with an enabled next step and drained queue', () => {
+  withScratch('flight-prefix-', dir => {
+    const base = fileURLToPath(new URL('../../tree/l4/flight-server/', import.meta.url));
+    for (const file of ['FlightServer.tla', 'FlightServerContract.tla', 'TraceFlightServer.trace.cfg'])
+      copyFileSync(join(base, file), join(dir, file));
+    const source = readFileSync(join(base, 'TraceFlightServer.tla'), 'utf8').replace(/^====$/m,
+      'Observations == << <<Event("value",0,"root"),Event("emit",0,"root"),Signal("end")>> >>\nInternal == FALSE\n====');
+    const run = text => {
+      writeFileSync(join(dir, 'TraceFlightServer.tla'), text);
+      return checkModule('TraceFlightServer.tla', 'TraceFlightServer.trace.cfg', dir);
+    };
+    checkReplayLog(dir, 'whole', run(source), false, [3]);
+    const duplicate = source.replace('Signal("end")', 'Event("emit",0,"root"),Signal("end")');
+    checkReplayLog(dir, 'duplicate', run(duplicate), true, [4]);
+    const prefix = run(duplicate.replace('[][TraceNext]', '[][cursor < 1 /\\ TraceNext]'));
+    expect(modelVerdict(prefix).pass).toBe(true);
+    expect(() => checkReplayLog(dir, 'prefix', prefix, false, [4])).toThrow('incomplete Flight replay');
+  });
 });
