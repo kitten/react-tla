@@ -1,6 +1,23 @@
 const file = 'DOMEventPriority.tla';
 const contract = 'DOMEventPriorityContract.tla';
 export default [
+  {name: 'dom-event-caller-swaps-continuous-input', file: 'DOMEventPriorityCaller.tla', property: 'CallerCanAdvance',
+    find: 'Admit("mousemove", "none")', replace: 'Admit("scroll", "none")'},
+  {name: 'dom-event-stutters', file, property: 'PriorityAdmission',
+    find: 'Event ==', replace: 'Event == UNCHANGED vars\nDisabledEvent =='},
+  {name: 'dom-event-loses-request', file, property: 'PriorityAdmission',
+    find: 'Lane!Request(class)', replace: 'UNCHANGED <<pending, selected>>'},
+  {name: 'dom-event-omits-restore', file, property: 'PriorityAdmission',
+    find: 'Checkpoint \\/ ControlledExit', replace: 'Checkpoint'},
+  {name: 'dom-event-alt-swap-flush-reasons', file, config: 'DOMEventPriority.alt.cfg', property: 'PriorityAdmission',
+    find: 'reason |-> reason', replace: 'reason |-> IF reason = "checkpoint" THEN "restore" ELSE IF reason = "restore" THEN "checkpoint" ELSE reason'},
+  {name: 'dom-event-invents-flush-reason', file, property: 'FlushBoundary',
+    find: 'reason |-> reason', replace: 'reason |-> IF reason = "restore" THEN "other" ELSE reason'},
+  {name: 'dom-event-alt-removes-without-selecting', file, config: 'DOMEventPriority.alt.cfg', property: 'FlushBoundary',
+    find: 'Lane!Select({class}, {})',
+    replace: "/\\ class \\in pending /\\ (Sync \\notin pending \\/ class = Sync)\n     /\\ pending' = pending \\ {class} /\\ UNCHANGED selected"},
+  {name: 'dom-event-caller-stutters', file: 'DOMEventPriorityCaller.tla', property: 'CallerCanAdvance',
+    find: '\nAdvance ==', replace: '\nAdvance == UNCHANGED CallerVars\nDisabledAdvance =='},
   {name: 'priority-library-assume-ambient', file: 'DOMEventPriorityLibrary.tla', property: 'IsolatedRequest',
     find: 'UpdateClass(kind,"none")', replace: 'UpdateClass(kind,"sync")'},
   {name: 'dom-event-downgrade-discrete', file: contract, module: file, property: 'PriorityAdmission',

@@ -22,7 +22,12 @@ Discrete and continuous wrappers set priority during dispatch and restore
 the previous value on exit in the source. A default delivery uses explicit
 ambient update priority when one is present and otherwise resolves from the
 current native event or the default. `PriorityAdmission` compares the class
-of every recorded request to its kind and ambient input. The profile covers
+of every recorded request to its kind and ambient input. Each configured
+pair must be able to append its request, consume one admission and leave
+the corresponding class pending without selecting work. At the resulting
+priority, `PriorityAdmission` also checks that each eligible checkpoint,
+restore and deferred task remains available through the driver with
+its own reason. The profile covers
 ordinary requests. Render-phase updates, transition requests, wrapper exit
 restoration and priority reentrancy are outside this predicate.
 
@@ -39,8 +44,9 @@ synchronous work takes precedence when choosing a class for this single root.
 `FlushBoundary` checks steps that extend the flush history. A task removes
 one deferred class and requires sync to be absent before the step. A
 restoration or checkpoint step removes one sync class. The three flush
-reasons are separate modeled opportunities. A real restoration flush also
-requires a pending controlled-state restore at the outermost batch exit.
+reasons are separate modeled opportunities. `FlushBoundary` requires exactly
+one new history entry and selection of the class removed from pending.
+A real restoration flush also requires a pending controlled-state restore at the outermost batch exit.
 
 TLA tree/l3/dom/events/DOMEventPriority.tla#FlushBoundary
 
@@ -49,7 +55,8 @@ TLA tree/l3/dom/events/DOMEventPriority.tla#FlushBoundary
 
 A fixed caller runs `mousemove`, `click`, a checkpoint and a continuous
 task with zero explorer budget. `CallerCanAdvance` checks enabledness
-at every unfinished position in that word.
+at every unfinished position in that word. Each step must advance the
+position with the expected pending work or service record.
 
 TLA tree/l3/dom/events/DOMEventPriorityCaller.tla#CallerCanAdvance
 

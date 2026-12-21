@@ -36,23 +36,41 @@ Schedule == \E class \in Deferred : Flush("task", class)
 Next == Event \/ Checkpoint \/ ControlledExit \/ Schedule
 Spec == Init /\ [][Next]_vars
 
+Expected(kind, ambient) ==
+  CASE kind \in {"click", "input", "keydown"} -> Sync
+    [] kind \in {"mousemove", "scroll", "pointermove"} -> "continuous"
+    [] ambient = "none" -> "default"
+    [] OTHER -> ambient
+
+Served(why, lane) ==
+  /\ history' = Append(history, [reason |-> why, class |-> lane])
+  /\ pending' = pending \ {lane} /\ selected' = {lane}
+  /\ UNCHANGED <<observations, remaining>>
+
 \* @ref LLP 0309#b1
 PriorityAdmission ==
-  \A i \in DOMAIN observations:
-    LET item == observations[i]
-    IN item.class =
-      CASE item.kind \in {"click", "input", "keydown"} -> Sync
-        [] item.kind \in {"mousemove", "scroll", "pointermove"} -> "continuous"
-        [] item.ambient = "none" -> "default"
-        [] OTHER -> item.ambient
+  /\ \A i \in DOMAIN observations :
+       LET item == observations[i] IN item.class = Expected(item.kind, item.ambient)
+  /\ (remaining > 0 =>
+       \A k \in Kinds, a \in {"none", "sync", "continuous"} :
+         LET lane == Expected(k, a)
+         IN ENABLED (Next /\ remaining' = remaining - 1 /\ pending' = pending \cup {lane} /\
+                     observations' = Append(observations, [kind |-> k, ambient |-> a, class |-> lane]) /\
+                     UNCHANGED <<selected, history>>))
+  /\ IF Sync \in pending
+     THEN /\ ENABLED (Checkpoint /\ Next /\ Served("checkpoint", Sync))
+          /\ ENABLED (ControlledExit /\ Next /\ Served("restore", Sync))
+     ELSE \A lane \in pending : ENABLED (Schedule /\ Next /\ Served("task", lane))
 
 \* @ref LLP 0309#b2
 FlushBoundary == [][
-  Len(history') > Len(history) =>
+  history' # history =>
     LET entry == history'[Len(history')]
-    IN /\ (entry.reason = "task" => Sync \notin pending /\ entry.class \in Deferred)
+    IN /\ entry.reason \in {"task", "restore", "checkpoint"}
+       /\ entry.class \in pending
+       /\ (entry.reason = "task" => Sync \notin pending /\ entry.class \in Deferred)
        /\ (entry.reason \in {"restore", "checkpoint"} => entry.class = Sync)
-       /\ pending' = pending \ {entry.class}
+       /\ Served(entry.reason, entry.class)
 ]_vars
 
 ====

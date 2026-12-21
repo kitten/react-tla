@@ -13,5 +13,14 @@ Advance ==
 CallerSpec == CallerInit /\ [][Advance]_CallerVars
 
 \* @ref LLP 0309#b3
-CallerCanAdvance == position < 4 => ENABLED Advance
+CallerCanAdvance ==
+  position < 4 => ENABLED (Advance /\ position' = position + 1 /\
+    CASE position \in {0, 1} ->
+           LET key == IF position = 0 THEN "mousemove" ELSE "click"
+               lane == IF position = 0 THEN "continuous" ELSE Sync
+           IN /\ pending' = pending \cup {lane}
+              /\ observations' = Append(observations, [kind |-> key, ambient |-> "none", class |-> lane])
+              /\ UNCHANGED <<history, selected, remaining>>
+      [] position = 2 -> Served("checkpoint", Sync)
+      [] OTHER -> Served("task", "continuous"))
 ====
