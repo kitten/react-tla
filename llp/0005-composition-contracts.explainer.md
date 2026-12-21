@@ -70,10 +70,13 @@ set, so sync priority applies to the root choice. Both profiles check every
 configured request and every eligible root with each possible deferred
 entanglement. The action and `Next` must share a step with the expected
 selected batch and remaining pending set. This includes sync at full
-capacity. The check also excludes illegal roots for every entanglement
-and rejects driver steps that neither request one class nor remove
-exactly the selected batch. The class abstraction allows a caller to join nonpending
-deferred classes. The stricter reservation rules belong to the caller.
+capacity. For each possible joined set, the root must be exactly
+the singleton sync class when sync is pending. Otherwise it must be
+one pending deferred class. Every driver step must add a request
+while preserving the previous selection or record a legal batch and
+remove precisely its pending members. The class abstraction allows a
+caller to join nonpending deferred classes. The stricter reservation
+rules belong to the caller.
 
 TLA tree/l0/lanes/LaneSelection.tla#LaterDeferredRemainsEligible
 TLA tree/l0/lanes/LaneSelection.tla#SyncRendersBeforeDeferred
