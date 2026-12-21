@@ -163,6 +163,8 @@ function checkoutDestination(file) {
 }
 
 const retired = new Set([
+  './loader', './checker', './specs', './mutants', './public-contracts', './explain',
+  './host-replay', './gate', './run', './report', './adapter-protocol',
   './scripts/checker.mjs', './scripts/specs.mjs', './scripts/check-report.mjs',
   './kit/host-replay.mjs', './kit/reporting/allowed.mjs', './kit/replay/run.mjs',
   './kit/reporting/report.mjs', './kit/adapter-protocol.schema.json',
@@ -247,8 +249,8 @@ export async function compare(before, after, probes) {
   // The baseline may predate the split between installed and checkout tools.
   const legacy = !old.files.has('src/flight/cases.json');
   for (const {id} of old.json(legacy ? 'scripts/flight/cases.json' : 'src/flight/cases.json').cases) { keys.add(id); keys.add('flight/'+id); }
-  const previous = await old.load(pkg.exports['./explain'].default);
-  const candidate = await next.load(current.exports['./explain'].default);
+  const previous = await old.load((pkg.exports['./explain'] ?? pkg.exports['.']).default);
+  const candidate = await next.load(current.exports['.'].default);
   const stripLine = rows => rows.map(({line,...record})=>record);
   if (!isDeepStrictEqual(stripLine(previous.listRulings()),stripLine(candidate.listRulings()))) errors.push('Changed ruling evidence');
   for (const {id,category} of previous.listRulings()) { keys.add(id); keys.add(category); }

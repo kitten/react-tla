@@ -16,7 +16,7 @@ elsewhere can fail with `ERR_MODULE_NOT_FOUND` even when launched from
 the project. You can also pass the script on standard input to
 `node --input-type=module` from the consumer directory as below.
 
-For trace replay, `reactTlaRevision()` from `@0no-co/react-tla/host-replay` reads
+For trace replay, `reactTlaRevision()` from `@0no-co/react-tla` reads
 the clean checkout revision. In an installed package it checks `gitHead`
 before the [revision stamp](../react-tla.sha). If neither identifies the
 commit, [look up the matching release](../README.md#pin-the-proofs).
@@ -32,8 +32,7 @@ node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkModule } from '@0no-co/react-tla/checker'
-import { moduleIndex, moduleLibraries } from '@0no-co/react-tla/specs'
+import { checkModule, moduleIndex, moduleLibraries } from '@0no-co/react-tla'
 
 const tree = fileURLToPath(new URL('tree/', import.meta.resolve('@0no-co/react-tla/package.json')))
 const dir = join(tree, 'l5/library-contracts')
@@ -144,9 +143,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { constants, copyFileSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { basename, join, relative, sep } from 'node:path'
-import { withScratch } from '@0no-co/react-tla/host-replay'
-import { checkModule } from '@0no-co/react-tla/checker'
-import { moduleIndex, moduleLibraries } from '@0no-co/react-tla/specs'
+import { withScratch, checkModule, moduleIndex, moduleLibraries } from '@0no-co/react-tla'
 
 const tree = realpathSync(new URL('tree/', import.meta.resolve('@0no-co/react-tla/package.json')))
 const model = join(tree, 'l5/library-contracts/SelectorStore.tla')
@@ -252,10 +249,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { withScratch } from '@0no-co/react-tla/host-replay'
-import { checkModule } from '@0no-co/react-tla/checker'
-import { stageProfile, mutantVerdict } from '@0no-co/react-tla/mutants'
-import { readConfig } from '@0no-co/react-tla/specs'
+import { withScratch, checkModule, stageProfile, mutantVerdict, readConfig } from '@0no-co/react-tla'
 
 const name = 'ExternalStoreContract.tla'
 const pinned = new URL('public/contracts/' + name, import.meta.resolve('@0no-co/react-tla/package.json'))
@@ -398,9 +392,7 @@ import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { withScratch } from '@0no-co/react-tla/host-replay'
-import { checkModule } from '@0no-co/react-tla/checker'
-import { modelVerdict, stateCounts } from '@0no-co/react-tla/mutants'
+import { withScratch, checkModule, modelVerdict, stateCounts } from '@0no-co/react-tla'
 
 const name = 'ExternalStoreContract.tla'
 const pinned = new URL('public/contracts/' + name, import.meta.resolve('@0no-co/react-tla/package.json'))
@@ -532,8 +524,8 @@ remain open.
 
 1. **Grade through `checkModule` and `consumerVerdict`; never pipe a verdict through the shell.**
    Invoke the checker through `checkModule` in [src/checker/checker.mjs](../src/checker/checker.mjs)
-   (`@0no-co/react-tla/checker`) and grade the results with `consumerVerdict` in
-   [src/checker/check-report.mjs](../src/checker/check-report.mjs) (`@0no-co/react-tla/mutants`).
+   (`@0no-co/react-tla`) and grade the results with `consumerVerdict` in
+   [src/checker/check-report.mjs](../src/checker/check-report.mjs) (`@0no-co/react-tla`).
    Do not read a verdict through a shell pipe (for example `everystate ... | grep ...`
    or `| tail ...`), which masks non-zero exit codes unless `pipefail` is set and
    can mistake error output for a pass. The scratch shell block in
@@ -789,9 +781,7 @@ node --input-type=module <<'JS'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { withScratch } from '@0no-co/react-tla/host-replay'
-import { checkModule } from '@0no-co/react-tla/checker'
-import { consumerVerdict, modelVerdict, stageProfile } from '@0no-co/react-tla/mutants'
+import { withScratch, checkModule, consumerVerdict, modelVerdict, stageProfile } from '@0no-co/react-tla'
 
 const contractName = 'SuspenseContract.tla'
 const contract = readFileSync(
@@ -884,7 +874,7 @@ JS
 ```
 
 For repeated consumer replays, `replayWordTrace` in
-[kit/host-replay.mjs](../kit/host-replay.mjs) (`@0no-co/react-tla/host-replay`,
+[kit/host-replay.mjs](../kit/host-replay.mjs) (`@0no-co/react-tla`,
 companion to `replayLibraryTrace`) packages those four runs — pristine,
 property faults, `NeverAccepted` acceptance witness, and tampered-word
 rejection — together with `loadedReactVersion` vs `expectedReactVersion`
@@ -910,8 +900,7 @@ This fragment reuses the model and configurations above. Supply your own
 `goodRows`, `tamperedRows` and `loadedReactVersion`.
 
 ```js
-import { checkModule } from '@0no-co/react-tla/checker'
-import { replayWordTrace } from '@0no-co/react-tla/host-replay'
+import { checkModule, replayWordTrace } from '@0no-co/react-tla'
 
 const result = replayWordTrace({
   model: 'RevealTrace',
@@ -944,17 +933,8 @@ Recheck them on each upgrade, including the WebAssembly path when distributing a
 | Package entry | Use from the consumer |
 | --- | --- |
 | [@0no-co/react-tla/package.json](../package.json) | Resolve the root for model and config paths. Keep the full Git ID separately. |
-| [@0no-co/react-tla/checker](../src/checker/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` |
-| [@0no-co/react-tla/specs](../src/checker/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` |
-| [@0no-co/react-tla/mutants](../src/checker/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `consumerVerdict`, `stateCounts` |
-| [@0no-co/react-tla/host-replay](../kit/host-replay.mjs) | `completedModelCheck`, `tlaTraceValue`, `withScratch`, `reactTlaRevision`, `replayLibraryTrace`, `replayWordTrace`, `replayJsonSync` |
-| [@0no-co/react-tla/gate](../kit/reporting/allowed.mjs) | `evaluateAllowList`, `evaluateGate` |
-| [@0no-co/react-tla/run](../kit/replay/run.mjs) | `run`, `releaseAdapterLeaves` |
-| [@0no-co/react-tla/report](../kit/reporting/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` |
+| [@0no-co/react-tla](../src/api.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `mutantVerdict`, `modelVerdict`, `consumerVerdict`, `stateCounts`, `completedModelCheck`, `tlaTraceValue`, `withScratch`, `reactTlaRevision`, `replayLibraryTrace`, `replayWordTrace`, `replayJsonSync`, `evaluateAllowList`, `evaluateGate`, `run`, `releaseAdapterLeaves`, `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas`, `library`, `tree`, `captureReleaseTrace`, `replay`, `positionsFor`, `sequentialQueueAdapterPath` |
 
-The `@0no-co/react-tla/public-contracts` export supplies `library` and `tree` for locating installed models.
-The root exports `captureReleaseTrace`, `replay`, `positionsFor` and
-`sequentialQueueAdapterPath` under queue adapter.
 Read the full allowance data from `@0no-co/react-tla/allowed.json`.
 
 Use the [public exports](../README.md#package-exports) for imports. The

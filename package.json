@@ -42,14 +42,6 @@
       "types": "./src/api.d.ts",
       "default": "./src/api.mjs"
     },
-    "./loader": {
-      "types": "./src/loader.d.ts",
-      "default": "./src/loader.mjs"
-    },
-    "./checker": {
-      "types": "./src/checker/checker.d.ts",
-      "default": "./src/checker/checker.mjs"
-    },
     "./integration": {
       "types": "./src/integration/integration.d.ts",
       "default": "./src/integration/integration.mjs"
@@ -57,42 +49,6 @@
     "./models": {
       "types": "./src/models/catalogue.d.ts",
       "default": "./src/models/catalogue.mjs"
-    },
-    "./specs": {
-      "types": "./src/checker/specs.d.ts",
-      "default": "./src/checker/specs.mjs"
-    },
-    "./mutants": {
-      "types": "./src/checker/check-report.d.ts",
-      "default": "./src/checker/check-report.mjs"
-    },
-    "./public-contracts": {
-      "types": "./src/contracts/public-contracts.d.ts",
-      "default": "./src/contracts/public-contracts.mjs"
-    },
-    "./explain": {
-      "types": "./src/reference/lookup/explain.d.ts",
-      "default": "./src/reference/lookup/explain.mjs"
-    },
-    "./host-replay": {
-      "types": "./kit/host-replay.d.ts",
-      "default": "./kit/host-replay.mjs"
-    },
-    "./gate": {
-      "types": "./kit/reporting/allowed.d.ts",
-      "default": "./kit/reporting/allowed.mjs"
-    },
-    "./run": {
-      "types": "./kit/replay/run.d.ts",
-      "default": "./kit/replay/run.mjs"
-    },
-    "./report": {
-      "types": "./kit/reporting/report.d.ts",
-      "default": "./kit/reporting/report.mjs"
-    },
-    "./adapter-protocol": {
-      "types": "./kit/adapter-protocol.d.ts",
-      "default": "./kit/adapter-protocol.mjs"
     },
     "./adapter-protocol.schema.json": "./kit/adapter-protocol.schema.json",
     "./allowed.json": "./conformance/allowed.public.json",

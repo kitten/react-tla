@@ -61,7 +61,7 @@ Plain `explain` takes one exact, case-sensitive key. Check stderr for alternativ
 
 Read each ruling's `Category`, `Status`, `Scope` and `Disposition` together. Follow its evidence anchor. `UPSTREAM-BUG` means a fix is unverified, while `FIXED-ON-PIN` can still fail on release. This independent project assigns [source tags and categories](../../llp/0486-ruling-catalogue.explainer.md#b1-grade-by-source). Triage discrepancies on `COMMENTED`, `OBSERVED` and `DERIVED` rules before attributing a React bug.
 
-For scripts import `proofLookup` and `listRulings` from `@0no-co/react-tla/explain`. Call `const lookup = await proofLookup()` once, then `lookup('useId')`. Filter records with `listRulings({status: 'UPSTREAM-BUG'})`.
+For scripts import `proofLookup` and `listRulings` from `@0no-co/react-tla`. Call `const lookup = await proofLookup()` once, then `lookup('useId')`. Filter records with `listRulings({status: 'UPSTREAM-BUG'})`.
 
 ## Explain an edge case
 
@@ -222,7 +222,7 @@ For `projection: 'every frame'`, preserve class distinctions and publication cho
 
 ## Check a binding on React
 
-Import the [capture helpers](../../kit/release-capture.d.ts) from `@0no-co/react-tla`. Use the React instance supplied to `component(R)` throughout the component and its imports. For a custom host use `loadReact` from `@0no-co/react-tla/loader` with matching `NODE_ENV` and the [returned scheduler](../../README.md#load-the-release-renderer).
+Import the [capture helpers](../../kit/release-capture.d.ts) from `@0no-co/react-tla`. Use the React instance supplied to `component(R)` throughout the component and its imports. For a custom host use `loadReact` from `@0no-co/react-tla` with matching `NODE_ENV` and the [returned scheduler](../../README.md#load-the-release-renderer).
 
 ```sh
 node node_modules/@0no-co/react-tla/kit/hook-schedules.mjs release

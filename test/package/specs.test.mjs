@@ -188,10 +188,7 @@ test('the direct dependency inventory follows the installed and workspace manife
 
 test('the installed interface includes the named APIs, model assets and evidence', () => {
   const manifest = JSON.parse(read(new URL('../../package.json', import.meta.url)));
-  const typed = [
-    '.', './loader', './checker', './integration', './models', './specs', './mutants',
-    './public-contracts', './explain', './host-replay', './gate', './run', './report', './adapter-protocol',
-  ];
+  const typed = ['.', './integration', './models'];
   for (const name of typed) {
     expect(manifest.exports[name], name).toMatchObject({
       types: expect.stringMatching(/\.d\.ts$/), default: expect.stringMatching(/\.mjs$/),
@@ -250,16 +247,6 @@ test('loads the documented archive and semantic exports with the runtime depende
   expect(manifest.files.some(entry => entry.startsWith('docs/'))).toBe(false);
   expect(manifest.exports).toMatchObject({
     '.': { types: './src/api.d.ts', default: './src/api.mjs' },
-    './checker': { types: './src/checker/checker.d.ts', default: './src/checker/checker.mjs' },
-    './specs': { types: './src/checker/specs.d.ts', default: './src/checker/specs.mjs' },
-    './mutants': { types: './src/checker/check-report.d.ts', default: './src/checker/check-report.mjs' },
-    './public-contracts': { types: './src/contracts/public-contracts.d.ts', default: './src/contracts/public-contracts.mjs' },
-    './explain': { types: './src/reference/lookup/explain.d.ts', default: './src/reference/lookup/explain.mjs' },
-    './host-replay': { types: './kit/host-replay.d.ts', default: './kit/host-replay.mjs' },
-    './gate': { types: './kit/reporting/allowed.d.ts', default: './kit/reporting/allowed.mjs' },
-    './run': { types: './kit/replay/run.d.ts', default: './kit/replay/run.mjs' },
-    './report': { types: './kit/reporting/report.d.ts', default: './kit/reporting/report.mjs' },
-    './adapter-protocol': { types: './kit/adapter-protocol.d.ts', default: './kit/adapter-protocol.mjs' },
     './adapter-protocol.schema.json': './kit/adapter-protocol.schema.json',
     './allowed.json': './conformance/allowed.public.json',
     './contract-catalogue.json': './public/contract-catalogue.json',
@@ -281,16 +268,10 @@ test('loads the documented archive and semantic exports with the runtime depende
   symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts'));
   for (const entry of ['src', 'examples', 'skills', 'public', 'react-tla.sha', 'react.sha', 'harness', 'kit', 'tree']) copy(entry);
   const imports = new Map();
-  for (const [, path, names] of install.matchAll(/^\| \[(@0no-co\/react-tla\/[\w-]+)\]\(.+?\) \| (.+) \|$/gm)) {
-    imports.set(path, names.replaceAll('`', ''));
-  }
-  expect([...imports.keys()]).toEqual([
-    '@0no-co/react-tla/checker', '@0no-co/react-tla/specs', '@0no-co/react-tla/mutants', '@0no-co/react-tla/host-replay',
-    '@0no-co/react-tla/gate', '@0no-co/react-tla/run', '@0no-co/react-tla/report',
-  ]);
-  imports.set('@0no-co/react-tla/public-contracts', 'library, tree');
+  const [, names] = install.match(/^\| \[@0no-co\/react-tla\]\(.+?\) \| (.+) \|$/m);
+  imports.set('@0no-co/react-tla', names.replaceAll('`', ''));
   imports.set('@0no-co/react-tla/tree/l0/root-schedule/drive.mjs', 'fixtures, drive');
-  for (const [, names, path] of (guide + adapters).matchAll(/^import \{ (.+) \} from '(@0no-co\/react-tla\/.+)'$/gm)) {
+  for (const [, names, path] of (guide + adapters).matchAll(/^import \{ (.+) \} from '(@0no-co\/react-tla(?:\/.+)?)'$/gm)) {
     const documented = imports.get(path);
     for (const name of names.split(', ')) expect(documented?.split(', '), path).toContain(name);
   }
@@ -877,12 +858,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       import assert from 'node:assert/strict';
       import { existsSync } from 'node:fs';
       import { createRequire } from 'node:module';
-      import { listRulings } from '@0no-co/react-tla';
-      import { listRulings as focused } from '@0no-co/react-tla/explain';
-      import { loadReact } from '@0no-co/react-tla/loader';
-      import { loadReact as rootLoad } from '@0no-co/react-tla';
+      import { listRulings, loadReact, evaluateGate } from '@0no-co/react-tla';
       import React from 'react';
-      assert.equal(loadReact, rootLoad);
       const mode = process.env.NODE_ENV === 'production' ? 'production' : 'development';
       const loaded = loadReact('release', mode, react => ({ react }), {
         bind(factory, config) {
@@ -895,13 +872,11 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       assert.equal(typeof loaded.scheduler.unstable_flushAllWithoutAsserting, 'function');
       assert.throws(() => loadReact('main', mode, () => ({})), /release/);
       assert.throws(() => loadReact('release', mode, () => ({}), {instrumentMain: true}), /bind/);
-      assert.equal(listRulings, focused);
-      assert.deepEqual(focused({ category: 'CONTRACT-VIOLATION', status: 'UPSTREAM-BUG' }), []);
-      assert.equal(focused({ category: 'REACT-BUG', status: 'UPSTREAM-BUG' }).length, 17);
+      assert.deepEqual(listRulings({ category: 'CONTRACT-VIOLATION', status: 'UPSTREAM-BUG' }), []);
+      assert.equal(listRulings({ category: 'REACT-BUG', status: 'UPSTREAM-BUG' }).length, 17);
       const consumer = createRequire(import.meta.url);
       const installed = createRequire(consumer.resolve('@0no-co/react-tla/package.json'));
       const manifest = installed('./package.json');
-      const { evaluateGate } = await import('@0no-co/react-tla/gate');
       assert.equal(existsSync('node_modules/@0no-co/react-tla/harness/node_modules'), false);
       const skip = {
         id: 'root-schedule/gesture-schedules-task/release/production/mutation',
@@ -1089,7 +1064,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const tscBin = join(consumer, 'node_modules/.bin/tsc');
   const typedEntries = Object.entries(stagedManifest.exports)
     .filter(([, target]) => typeof target === 'object' && target !== null && 'types' in target);
-  expect(typedEntries).toHaveLength(14);
+  expect(typedEntries).toHaveLength(3);
   const importsTs = typedEntries.map(([key], i) => {
     const spec = key === '.' ? '@0no-co/react-tla' : `@0no-co/react-tla/${key.slice(2)}`;
     return `import * as m${i} from ${JSON.stringify(spec)};`;
@@ -1109,16 +1084,15 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   }, null, 2));
   writeFileSync(join(consumer, 'types-check.ts'), [
     ...importsTs,
-    `import { report, type ReportEntry } from '@0no-co/react-tla/report';`,
-    `import { evaluateGate } from '@0no-co/react-tla/gate';`,
+    `import { report, type ReportEntry } from '@0no-co/react-tla';`,
+    `import { evaluateGate } from '@0no-co/react-tla';`,
     `declare const inventory: readonly ReportEntry[];`,
     `report([]).then(job => evaluateGate(job.checks, {reports: job.reports, variants: job.variants}, inventory));`,
-    `import { listRulings, type Ruling } from '@0no-co/react-tla';`,
-    `import { listRulings as focused, type RulingStatus } from '@0no-co/react-tla/explain';`,
+    `import { listRulings, type Ruling, type RulingStatus } from '@0no-co/react-tla';`,
     `const recorded: Ruling[] = listRulings({category: 'MODEL-ERROR'});`,
-    `const resolution: RulingStatus = focused({category: 'MODEL-CORRECTION'})[0].status;`,
+    `const resolution: RulingStatus = listRulings({category: 'MODEL-CORRECTION'})[0].status;`,
     `const historical: RulingStatus = 'EVIDENCE-GAP';`,
-    `focused({status: historical});`,
+    `listRulings({status: historical});`,
     `// @ts-expect-error A run verdict is not a resolution.`,
     `listRulings({status: 'PASS'});`,
     `void [${typedEntries.map((_, i) => `m${i}`).join(', ')}];`,
@@ -1129,7 +1103,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     `const bound = loadReact('release','production', r => ({version:r.version}), {bind: (_, c) => c.version});`,
     `const loaded: string = bound.reconciler;`,
     `const useId: () => string = bound.react.useId;`,
-    `const usePanelId = (r: import('@0no-co/react-tla/loader').ReleaseReact): string => r.useId();`,
+    `const usePanelId = (r: LoaderReact): string => r.useId();`,
     `void useId; void usePanelId;`,
     `declare const captured: ReleaseReact; const real: LoaderReact = captured;`,
     `// @ts-expect-error The loader returns React without the capture helper.`,

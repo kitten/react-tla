@@ -21,7 +21,9 @@ export {
 } from './contracts/public-contracts.mjs';
 export { listRulings, proofLookup } from './reference/lookup/explain.mjs';
 export {
+  completedModelCheck,
   reactTlaRevision,
+  replayJsonSync,
   replayLibraryTrace,
   replayWordTrace,
   tlaTraceValue,

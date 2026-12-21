@@ -285,7 +285,7 @@ node --input-type=module - "$work" <<'JS'
 import { copyFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkModule } from '@0no-co/react-tla/checker'
+import { checkModule } from '@0no-co/react-tla'
 
 const work = process.argv[2]
 for (const name of ['external-store', 'suspense', 'transitions', 'suspense-transitions']) {

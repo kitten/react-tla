@@ -10,7 +10,7 @@ In a module in the consumer project, this exercises the
 release empty root without building React. Inspect both returned fields.
 
 ```js
-import { run } from '@0no-co/react-tla/run'
+import { run } from '@0no-co/react-tla'
 const { version, trace } = await run({
   source: 'release', mode: 'production', hostMode: 'mutation',
 })
@@ -87,7 +87,7 @@ or incomplete batch cannot supply a successful run.
 
 Run only trusted adapters. They execute with your permissions.
 
-Pass a local file URL as the second argument to `run` from `@0no-co/react-tla/run`
+Pass a local file URL as the second argument to `run` from `@0no-co/react-tla`
 for a release empty root, queue fixture, generated queue batch (`cases`),
 release leaf fixture (`leaf`) or release leaf batch (`leafCases`). Pass
 `expectedVersion` in the first argument if the handshake advertises a custom
@@ -219,7 +219,7 @@ stays restricted to `--source main` (a built React checkout). To inject a
 fault into the installed npm `react-reconciler` release bundle without building
 React from source or editing `node_modules`, write a patched copy and a thin
 `--adapter` wrapper in a temporary directory and run `react-tla conformance` from the consumer project.
-Import `loadReact` from `@0no-co/react-tla/loader` or the package root. Call
+Import `loadReact` from `@0no-co/react-tla`. Call
 `loadReact('release', mode, (react, constants) => hostConfig)` in a fresh
 process with the matching `NODE_ENV`. The return value contains that React
 instance, reconciler constants, the mock scheduler and the reconciler.
@@ -391,10 +391,7 @@ import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { completedModelCheck, reactTlaRevision, tlaTraceValue, withScratch } from '@0no-co/react-tla/host-replay'
-import { checkModule } from '@0no-co/react-tla/checker'
-import { moduleIndex, moduleLibraries } from '@0no-co/react-tla/specs'
-import { library, tree } from '@0no-co/react-tla/public-contracts'
+import { completedModelCheck, reactTlaRevision, tlaTraceValue, withScratch, checkModule, moduleIndex, moduleLibraries, library, tree } from '@0no-co/react-tla'
 
 const [revision, recording, receipt] = process.argv.slice(2)
 const [expected, digest] = JSON.parse(readFileSync(receipt))
@@ -541,7 +538,7 @@ node --input-type=module - "$report" "$code" "${inventory:?set the trusted repor
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { evaluateGate } from '@0no-co/react-tla/gate'
+import { evaluateGate } from '@0no-co/react-tla'
 
 const [file, exit, inventory] = process.argv.slice(2)
 const pin = readFileSync(new URL('react.sha', import.meta.resolve('@0no-co/react-tla/package.json')), 'utf8').trim()

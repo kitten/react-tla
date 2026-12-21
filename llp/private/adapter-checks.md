@@ -93,8 +93,7 @@ pnpm exec node --input-type=module - "$dir/adapter.mjs" "$claims" <<'JS'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { run } from '@0no-co/react-tla/run'
-import { gradeFixture } from '@0no-co/react-tla/report'
+import { run, gradeFixture } from '@0no-co/react-tla'
 import { fixtures } from './tree/l0/update-queue/drive.mjs'
 
 const adapter = pathToFileURL(process.argv[2])
@@ -190,8 +189,7 @@ import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { release } from './harness/load-react.mjs'
-import { evaluateGate } from '@0no-co/react-tla/gate'
-import { adjustmentCheck, gradeFixture } from '@0no-co/react-tla/report'
+import { evaluateGate, adjustmentCheck, gradeFixture } from '@0no-co/react-tla'
 import { fixtures } from './tree/l0/update-queue/drive.mjs'
 
 const [revision, baseline, candidate] = process.argv.slice(2)

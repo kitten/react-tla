@@ -116,7 +116,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { replayJsonSync } from '@0no-co/react-tla/host-replay'
+import { replayJsonSync } from '@0no-co/react-tla'
 
 const [revision, recording, receipt] = process.argv.slice(2)
 const mode = 'production', host = 'mutation'

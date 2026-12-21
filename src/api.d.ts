@@ -50,7 +50,9 @@ export type {
   RulingStatus,
 } from './reference/lookup/explain.js';
 export {
+  completedModelCheck,
   reactTlaRevision,
+  replayJsonSync,
   replayLibraryTrace,
   replayWordTrace,
   tlaTraceValue,
@@ -93,6 +95,7 @@ export {
 } from '../kit/reporting/report.js';
 export type {
   QueueFixture,
+  ReportEntry,
   ReportOptions,
   ReportResult,
   ReportSummary,

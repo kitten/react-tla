@@ -178,7 +178,7 @@ Unexpected `FAIL` rows include the same LLP pointer. Pass the JSON row's
 `react-tla explain R-092` shows one finding with its supporting
 text. For JSON, use `react-tla explain rulings` or pass one
 category such as `REACT-BUG` instead of `rulings`.
-The same records are available from `@0no-co/react-tla` and `@0no-co/react-tla/explain`.
+Import `listRulings` and `proofLookup` from `@0no-co/react-tla` to read these records.
 
 ```js
 import { listRulings } from '@0no-co/react-tla';
@@ -327,15 +327,15 @@ identifies data, controls, helpers and workspace drivers.
 
 All JavaScript exports ship TypeScript `.d.ts` declarations:
 
-- `@0no-co/react-tla` — unified consumer API (`loadReact`, `checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `operatorPremises`, `jointGroups`, `jointProfile`, `checkCaptureEvents`, `traceCodecVersion`, `tagWord`, `traceValues`, `proofLookup`, `listRulings`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
-- Focused subpaths: `@0no-co/react-tla/loader`, `@0no-co/react-tla/models`, `@0no-co/react-tla/checker`, `@0no-co/react-tla/integration`, `@0no-co/react-tla/specs`, `@0no-co/react-tla/mutants`, `@0no-co/react-tla/public-contracts`, `@0no-co/react-tla/explain`, `@0no-co/react-tla/host-replay`, `@0no-co/react-tla/gate`, `@0no-co/react-tla/run`, `@0no-co/react-tla/report`, `@0no-co/react-tla/adapter-protocol`.
+- `@0no-co/react-tla` — unified consumer API (`loadReact`, `checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `operatorPremises`, `jointGroups`, `jointProfile`, `checkCaptureEvents`, `traceCodecVersion`, `tagWord`, `traceValues`, `proofLookup`, `listRulings`, `withScratch`, `completedModelCheck`, `replayJsonSync`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
+- `@0no-co/react-tla/models` exposes model discovery and execution. `@0no-co/react-tla/integration` builds and checks joint models.
 - Data and skill assets: `@0no-co/react-tla/allowed.json`, `@0no-co/react-tla/adapter-protocol.schema.json`, `@0no-co/react-tla/contract-catalogue.json`, `@0no-co/react-tla/SKILL.md`, `@0no-co/react-tla/tree/*`.
 - Public contract paths include `@0no-co/react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration,children,commit-phase,context-propagation,effects-refs,external-stores,dom-host,dom-dispatch,dom-event-priority,fizz-stream,fabric-surface,flight-transport}.tla`.
 - Sixteen standard consumer environments include `@0no-co/react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root,external-store,store-boundary,transition-schedule,store-attempt,resource-attempt,action-queue,commit-observation,lifetime,hook-observation,cache-observation,scheduler}.tla`.
 
 ### Load the release renderer
 
-Import `{ loadReact }` from `@0no-co/react-tla/loader` or `@0no-co/react-tla`. Call
+Import `{ loadReact }` from `@0no-co/react-tla`. Call
 `loadReact('release', mode, makeHostConfig)` in a fresh Node process
 with `NODE_ENV` matching `development` or `production` (unset means
 development). The loader calls `makeHostConfig(react, constants)` with
