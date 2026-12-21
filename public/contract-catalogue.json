@@ -2129,7 +2129,7 @@
         "Successful": "Successful(s)"
       },
       "nonGuarantees": [
-        "Supply readiness for logical Node streams and distinguish shell, pause, abort and success. No byte timing or arbitrary backpressure guarantee."
+        "Supply readiness for logical Node streams. At pause or abort name the available regions whose retries remain abortable. An empty signal assumes none. No byte timing or arbitrary backpressure guarantee."
       ]
     },
     {
