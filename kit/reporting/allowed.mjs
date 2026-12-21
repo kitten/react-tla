@@ -1,3 +1,4 @@
+import { matchesScheduledPair } from './pairs.mjs';
 import { retainedDigests } from './retained.mjs';
 import { checkStrictEvidence } from './strict-evidence.mjs';
 import { completeCheckIds } from './proof.mjs';
@@ -131,7 +132,8 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
         const words = row.counterexamples.map(witnessKey);
         const { differential } = row;
         const differingWitnesses = row.counterexamples.filter(w => w.pinned !== undefined).length;
-        if ((complete && (row.bound !== limit || row.seed !== seed || row.sourceTag !== 'DERIVED' ||
+        if ((complete && scheduled && !matchesScheduledPair(row)) ||
+            (complete && (row.bound !== limit || row.seed !== seed || row.sourceTag !== 'DERIVED' ||
               row.level !== 'MUST' || row.words !== coverage.words || row.runs !== coverage.runs)) ||
             !count(row.matched) || !count(row.mismatches) || !queueCalculations(row) ||
             (row.source === 'main' && differential !== undefined) ||

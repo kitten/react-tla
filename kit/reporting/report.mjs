@@ -13,7 +13,8 @@ import { selectLeaves } from './changed.mjs';
 import { builtReactStampMessage, hasBuiltReactStamp, release } from '../../harness/adapter/load-react.mjs';
 import { fixtures } from '../../tree/l0/update-queue/drive.mjs';
 import { checkQueue, makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
-import { run, runWorker } from '../replay/run.mjs';
+import { runPair } from './pairs.mjs';
+import { run } from '../replay/run.mjs';
 import { bound, explore, replay, seed, wordKey } from '../replay/explore.mjs';
 import { adapterLeaves, allLeaves, gradeLeaves } from '../replay/leaves.mjs';
 import { pinnedFlightFindings } from './flight-wire-findings.mjs';
@@ -251,7 +252,7 @@ export async function report(args, { fullDefault = false, changed, gate = false,
   })));
   const pairs = modes.flatMap((mode) => hosts.map((hostMode) => ({ mode, hostMode })));
   const variants = pairs.flatMap(({ mode, hostMode }) => sources.map((source) => ({ source, mode, hostMode })));
-  const graded = await pool(pairs, 4, (pair) => runWorker('./pair-worker.mjs', 'Pair worker', {
+  const graded = await pool(pairs, 4, (pair) => runPair({
     ...pair,
     sources,
     strict: values.strict,

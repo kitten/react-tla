@@ -233,6 +233,18 @@ async function gradeCases(variant, inputs, checker, width, options) {
   return cases;
 }
 
+export function checkQueueCases(inputs, results) {
+  if (inputs.length !== results.length) throw new Error('Incomplete generated queue execution');
+  for (const [i, { sequence, position }] of inputs.entries()) {
+    const result = results[i];
+    if (result?.position !== position || !Array.isArray(result.sequence) ||
+        result.sequence.length !== sequence.length || sequence.some((op, j) => result.sequence[j] !== op) ||
+        !Number.isSafeInteger(result.observedCalculations) || result.observedCalculations < 0) {
+      throw new Error('Invalid generated queue execution at index ' + i);
+    }
+  }
+}
+
 export async function explore(variant, checker, limit = bound, baseline, options) {
   const { adapter, expectedVersion } = adapterTarget(options);
   const started = performance.now();
@@ -261,6 +273,7 @@ export async function explore(variant, checker, limit = bound, baseline, options
         ...(expectedVersion !== undefined ? { expectedVersion } : {}),
       })))).flat();
   }
+  checkQueueCases(all, cases);
   const failures = new Map();
   const publications = [];
   const outcomes = new Map();
