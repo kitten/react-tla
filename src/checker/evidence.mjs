@@ -79,6 +79,26 @@ export function checkedSelection(run) {
   return files && new Map(Object.entries(files.properties));
 }
 
+export function isolationMismatch([pristine, target, complement], property, section) {
+  const all = checkedSelection(pristine);
+  const only = checkedSelection(target);
+  const rest = checkedSelection(complement);
+  if (all && (all.size < 2 || all.get(property) !== section))
+    return 'pristine selection to include the target and an independent property';
+  if (only && (only.size !== 1 || only.get(property) !== section))
+    return 'target config to select only ' + property;
+  if (rest) {
+    all?.delete(property);
+    if (!rest.size || rest.has(property) || (all && !isDeepStrictEqual(rest, all)))
+      return 'complement to select all remaining pristine properties and no others';
+  }
+  const mutant = runs.get(target);
+  const other = runs.get(complement);
+  if (mutant && other && (mutant.model !== other.model || mutant.bounds !== other.bounds ||
+      !isDeepStrictEqual(mutant.sources, other.sources)))
+    return 'target and complement to check the same mutant and bounds';
+}
+
 export function rememberRun(result, files) {
   snapshots.set(result, diagnostic(result));
   if (files) runs.set(result, files);

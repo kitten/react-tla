@@ -1,7 +1,7 @@
 import {expect, test} from 'vitest';
 import {join} from 'node:path';
 import {readFileSync} from 'node:fs';
-import {captureReleaseTrace, replayStoreTrace, readConfig, consumerVerdict, withScratch, stageProfile, checkModule} from '@0no-co/react-tla';
+import {captureReleaseTrace, replayStoreTrace, readConfig, mutantVerdict, consumerVerdict, withScratch, stageProfile, checkModule} from '@0no-co/react-tla';
 import {correspondence, rememberReplay} from '../../src/checker/evidence.mjs';
 import {consumerTable} from '../../scripts/data/consumer-table.mjs';
 
@@ -179,6 +179,39 @@ Reach == x
     expect(multi.status).toBe(12);
     for (const faults of [[multi], [{run: multi}], {Safe: multi}]) {
       expect(grade({faults}).expected).toContain('only Safe');
+    }
+  });
+});
+
+test('mutant isolation requires a complete complement on the same mutant', () => {
+  withScratch('isolation-', dir => {
+    const run = (name, safe, selection) => {
+      const home = join(dir, name);
+      stageProfile(home, 'Isolation', `---- MODULE Isolation ----
+VARIABLE x
+Init == x = TRUE
+Next == x' = ~x
+Safe == ${safe}
+Other == TRUE
+Third == TRUE
+====`, 'INIT Init NEXT Next ' + selection);
+      return checkModule('Isolation.tla', 'Isolation.cfg', home);
+    };
+    const pristine = run('pristine', 'TRUE', 'INVARIANTS Safe Other Third');
+    const target = run('target', 'x', 'INVARIANT Safe');
+    const complement = run('remaining', 'x', 'INVARIANTS Third Other');
+    const grade = (rest, fault = target) => mutantVerdict([pristine, fault, rest], 'Safe', 'INVARIANT');
+    expect(grade(complement).pass).toBe(true);
+    expect(grade(complement, run('multi', 'x', 'INVARIANTS Safe Other')).pass).toBe(false);
+    for (const rest of [
+      run('none', 'x', ''),
+      run('partial', 'x', 'INVARIANT Other'),
+      run('section', 'x', 'INVARIANT Other PROPERTY Third'),
+      run('clean', 'TRUE', 'INVARIANTS Other Third'),
+      run('config', 'x', 'INVARIANTS Other Third CHECK_DEADLOCK FALSE'),
+    ]) {
+      expect(rest.status, rest.output).toBe(0);
+      expect(grade(rest).pass).toBe(false);
     }
   });
 });

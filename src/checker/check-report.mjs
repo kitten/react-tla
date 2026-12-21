@@ -1,4 +1,4 @@
-import {changedEvidence, checkedSelection, correspondence} from './evidence.mjs';
+import {changedEvidence, checkedSelection, correspondence, isolationMismatch} from './evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -285,6 +285,8 @@ function isolatedVerdict(runs, property, section) {
     return { pass: false, expected: 'a named violation of ' + property + ' alone with a trace' };
   }
   if (!clean(complement)) return { pass: false, expected: 'all remaining properties to pass on the mutant' };
+  const expected = isolationMismatch(runs, property, section);
+  if (expected) return { pass: false, expected };
   return { pass: true };
 }
 

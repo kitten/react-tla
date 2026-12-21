@@ -316,7 +316,12 @@ fault at this bound. A real library still needs its own projection.
 For a different caller, review its pinned imports, configuration and
 complete property list together. Keep at least one independent check.
 Pass `mutantVerdict` the three results in the order above. It checks
-the verdicts. The caller selects the properties and preserves the inputs.
+the verdicts. With original in-process results and recorded files it
+also checks the target and complement against the pristine selection,
+including sections. Both mutant runs must use the same model, dependency
+contents and configuration apart from property selection. The caller
+selects the properties and preserves the inputs, including when grading
+external diagnostics without file metadata.
 Both passing runs must finish with reachable states and an empty queue.
 The middle run must finish with a trace and only the named violation
 (12 for an invariant, 13 for an action or temporal property).
