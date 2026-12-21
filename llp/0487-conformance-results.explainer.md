@@ -84,6 +84,18 @@ The retention ruling uses the isolated adjustment fixture's publications.
 Require observations from the drivers that report them, including every
 Strict Mode step and each requested schedule walk, flush or slice.
 
+A fixed pass cannot carry a mismatch count or a generated witness.
+Check retained step fields and snapshot collections at each driver
+boundary. For class components the fixed programs distinguish callback
+order, snapshots before publication, later publications from queued
+updates and the props and state results of each pure comparison.
+Only the pinned class queue reports committed lanes. The silent store
+fixture retains its R-001 qualification even when its replay passes.
+
+A summary of a live gate result uses the rows, unexpected failures and
+unused entries that were graded. Regrade after changing that evidence.
+The CLI appends proof links after grading.
+
 Generated queue rulings belong to individual counterexamples only.
 Ordinary failure rulings belong to the check itself. Reject misplaced
 rulings or extra counterexamples and exclude them from the summary.
