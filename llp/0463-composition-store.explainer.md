@@ -481,8 +481,8 @@ mount publication fails at the initial state. The two wrong-width root
 offers and both stale pairs still satisfy O. For the replay pair the test
 isolates the direct O rule and separately confirms that the stronger
 sampled publication rule rejects the same stale values. The registered
-model runner additionally checks the existing hydration model's other
-two mutants when selecting its profiles.
+model runner additionally checks the hydration model's remaining
+mutants when selecting its profiles.
 
 ```sh
 output=$(mktemp -d)

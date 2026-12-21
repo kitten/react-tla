@@ -54,19 +54,31 @@ Next == Emit \/ Read \/ Recover \/ Subscribe \/ Refresh \/ Dispatch \/ Unmount
 
 \* @ref LLP 0447#b3
 MarkupAgreement ==
+  /\ serverVersion = 0 /\ localVersion = 0
+  /\ shell = (IF phase = "start" THEN "" ELSE "one")
+  /\ initial = (IF phase = "start" THEN "" ELSE IF scenario = "equal" THEN "one" ELSE "three")
+  /\ first = (IF phase \in {"start","shell"} THEN ""
+              ELSE IF scenario = "split" THEN "three" ELSE "one")
+  /\ (phase \in {"start","shell","read","retry"} =>
+       ~retained /\ recovered = 0 /\ commits = <<>>)
   /\ (phase \in {"subscribed","ready","updated","removed"} =>
-      /\ first = FirstText
       /\ retained = (scenario # "split")
       /\ recovered = (IF scenario = "split" THEN 1 ELSE 0)
       /\ LET working == H!Change(H!Initial({"r"}), H!Request("begin","r"))
              result == H!Change(working, H!Request(IF retained THEN "reuse" ELSE "replace","r"))
              published == H!Change(result,H!Request("settle","r"))
-         IN /\ H!Allows(working,H!Request(IF retained THEN "reuse" ELSE "replace","r"))
+         IN /\ H!Allows(H!Initial({"r"}), H!Request("begin","r"))
+            /\ H!Allows(working,H!Request(IF retained THEN "reuse" ELSE "replace","r"))
             /\ H!Allows(result,H!Request("settle","r"))
+            /\ published.published = [ready |-> {"r"}, visible |-> published.visible]
             /\ "r" \in published.ready
             /\ published.visible["r"] = (IF shell = first THEN "server" ELSE "client"))
   /\ (phase = "ready" => X!Hydrated(shell, first, initial, retained, commits))
-  /\ (phase = "updated" => commits[Len(commits)] = "later")
+  /\ (phase = "subscribed" => commits = <<first>>)
+  /\ (phase \in {"updated","removed"} =>
+        commits = CASE scenario = "transfer" -> <<"one","three","later">>
+                    [] scenario = "split" -> <<"three","later">>
+                    [] OTHER -> <<"one","later">>)
 
 \* @ref LLP 0447#b3
 OwnedListener ==
