@@ -178,6 +178,18 @@ test('deferred capture binds the alias and observation cuts to each row order', 
   checkDeferredSchedules(timed, true, true);
   expect(() => checkDeferredSchedules(timed, true, false)).toThrow();
   for (const change of [
+    rows => rows.push(...rows.splice(2, 1)),
+    rows => { rows[2] = '1:D{"notTiming":1}\n'; },
+    rows => { rows[2] = '1:D{"time":1e999}\n'; },
+    rows => { rows[2] = '1:D{"time":1,"extra":true}\n'; },
+    rows => rows.push(':N1\n'),
+  ]) {
+    const altered = structuredClone(timed);
+    change(altered.rows);
+    altered.wireBase64 = Buffer.from(altered.rows.join('')).toString('base64');
+    expect(() => checkDeferredSchedules(altered, true, true)).toThrow();
+  }
+  for (const change of [
     cuts => cuts.pop(),
     cuts => cuts[2].schedules.pop(),
     cuts => { cuts[1].schedules.find(s => s.order.join('') === '2130').entryAlias = false; },

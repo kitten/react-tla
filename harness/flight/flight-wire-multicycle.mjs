@@ -153,7 +153,7 @@ export async function checkDeferredPath({ renderToPipeableStream, createFromNode
     if (payload.startsWith('D')) {
       const info = JSON.parse(payload.slice(1));
       assert.deepEqual(Object.keys(info), ['time']);
-      assert.equal(typeof info.time, 'number');
+      assert(Number.isFinite(info.time));
       timing.set(id, (timing.get(id) ?? '') + row);
       continue;
     }

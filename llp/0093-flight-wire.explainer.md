@@ -1983,6 +1983,9 @@ both root and anchor. Eight orders preserve it and 16 lose it.
 A separate cyclic sweep yields to a zero-delay timer after zero, one,
 two or three rows. Each cut runs all 24 orders with the same bytes. In
 React 19.3.1 development the anchor and reader have timing attachments.
+Each attachment precedes its own model row and contains only a finite
+numeric time. A later attachment cannot supply the same subscription
+point, even when the saved bytes agree with the reordered rows.
 After the timer, each such attachment can subscribe to a pending chunk
 before the root demands it. See the timer and listener paths in
 `Source packages/react-client/src/ReactFlightClient.js:3502@bd1b10d8245d`

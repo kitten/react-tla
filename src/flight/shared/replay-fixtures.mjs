@@ -156,7 +156,23 @@ export function checkDeferredSchedules(group, cyclic, timing = false) {
   assert.deepEqual(model.get(writer), [['entry', { label: 'value', ...(cyclic ? { alias: path } : {}) }]]);
   assert.equal(Buffer.from(rows.join('')).toString('base64'), wireBase64);
   assert.equal(originalAlias, cyclic ? false : null);
-  const attached = rows.filter(row => /^[a-f0-9]+:D/.test(row)).map(row => row.split(':')[0]);
+  const attached = [];
+  const delivered = new Set();
+  for (const [index, row] of rows.entries()) {
+    if (row.startsWith(':N')) {
+      assert.equal(index, 0);
+      assert(Number.isFinite(JSON.parse(row.slice(2))));
+      continue;
+    }
+    const [, id, payload] = /^([a-f0-9]+):(.+)\n$/.exec(row);
+    assert(!delivered.has(id), 'A timing attachment must precede its model row');
+    if (payload.startsWith('D')) {
+      const info = JSON.parse(payload.slice(1));
+      assert.deepEqual(Object.keys(info), ['time']);
+      assert(Number.isFinite(info.time));
+      attached.push(id);
+    } else delivered.add(id);
+  }
   assert.deepEqual(attached.sort(), timing ? [anchor, reader].sort() : []);
   function checkDelivery({ order, anchorAt, readerAt, entryAlias }, afterRows) {
     const demanded = Math.max(order.indexOf('0'), order.indexOf(anchor));
