@@ -45,7 +45,9 @@ TLA tree/l3/compiler-snap/CompilerSnap.tla#FixtureStatus
 ## Invariants
 
 From `start`, `Next` must offer `snapshot` and `controls`. Each check
-pairs the availability of its cases with their result assertions.
+pairs the availability of its cases with their result assertions. The fixture starts with an empty result and chooses
+one of these cases once. A completed result admits no further case
+selection, even when rerunning would revisit an existing state.
 
 Compare reporter results, emitted section kinds and the rendered output.
 The adapter checks the reporter's pass and fail totals and the worker's

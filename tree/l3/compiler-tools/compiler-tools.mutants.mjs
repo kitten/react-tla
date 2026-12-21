@@ -1,5 +1,7 @@
 const file = 'CompilerTools.tla';
 export default [
+  {file, name: 'rerun-CompilerTools-after-result', property: 'EditorLens',
+    find: 'Step(kind, value) == phase = "start"', replace: 'Step(kind, value) == TRUE'},
   {file, name: 'omit-CompilerTools-lenses', property: 'EditorLens',
     find: 'Step("lenses",', replace: 'FALSE /\\ Step("lenses",'},
   {file, name: 'omit-CompilerTools-locked', property: 'CompileTransport',

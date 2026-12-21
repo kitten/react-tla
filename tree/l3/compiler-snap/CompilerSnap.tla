@@ -11,6 +11,8 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0439#b1
 SnapshotMatch ==
+  /\ phase \in {"start", "snapshot", "controls"}
+  /\ IF phase = "start" THEN result = <<>> ELSE ~ENABLED Next
   /\ (phase = "start" => ENABLED (Next /\ phase' = "snapshot"))
   /\ phase = "snapshot" =>
        result.html = "<span>7</span>" /\ ~result.missing /\ result.equal /\ ~result.changed

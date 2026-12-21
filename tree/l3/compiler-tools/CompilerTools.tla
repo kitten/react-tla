@@ -14,6 +14,8 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0438#b1
 EditorLens ==
+  /\ phase \in {"start", "lenses", "locked", "aligned"}
+  /\ IF phase = "start" THEN result = <<>> ELSE ~ENABLED Next
   /\ (phase = "start" => ENABLED (Next /\ phase' = "lenses"))
   /\ phase = "lenses" =>
        /\ result.point /\ result.start.line = 0 /\ result.start.character = 15

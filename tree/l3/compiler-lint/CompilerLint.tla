@@ -14,6 +14,8 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0436#b1
 CompilerDiagnostic ==
+  /\ phase \in {"start", "react-compiler", "react-hooks"}
+  /\ IF phase = "start" THEN result = <<>> ELSE ~ENABLED Next
   /\ (phase = "start" => ENABLED (Next /\ phase' = "react-compiler"))
   /\ phase = "react-compiler" =>
        /\ result.clock = << <<"react-compiler/purity", 2, 48>> >>

@@ -15,6 +15,8 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0437#b1
 HealthScan ==
+  /\ phase \in {"start", "project", "selected", "conditional"}
+  /\ IF phase = "start" THEN result = <<>> ELSE ~ENABLED Next
   /\ (phase = "start" => \A tag \in {"project", "selected", "conditional"} : ENABLED (Next /\ phase' = tag))
   /\ phase # "start" =>
        /\ result.ok = result.total /\ result.total = (IF phase = "conditional" THEN 0 ELSE 1)

@@ -50,7 +50,9 @@ TLA tree/l3/compiler-tools/CompilerTools.tla#CompileTransport
 ## Invariants
 
 From `start`, `Next` must offer `lenses`, `locked`, and `aligned`. Each
-check pairs the availability of its cases with their result assertions.
+check pairs the availability of its cases with their result assertions. The fixture starts with an empty result and chooses
+one of these cases once. A completed result admits no further case
+selection, even when rerunning would revisit an existing state.
 
 Compare the lens range, command, reset and rendered markup. Distinguish
 a transport error, compiled code, a diagnostic and a syntax failure.

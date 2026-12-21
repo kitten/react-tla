@@ -38,7 +38,9 @@ TLA tree/l3/compiler-health/CompilerHealth.tla#HealthScan
 
 From `start`, `Next` must offer `project`, `selected`, and
 `conditional`. Each check pairs the availability of its cases with their
-result assertions.
+result assertions. The fixture starts with an empty result and chooses
+one of these cases once. A completed result admits no further case
+selection, even when rerunning would revisit an existing state.
 
 Compare success and total counts, strict-mode presence, incompatible
 dependency names and the App markup. Verify the Other component's
