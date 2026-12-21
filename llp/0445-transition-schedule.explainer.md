@@ -196,7 +196,9 @@ two-append schedule in B2.
 ## R-370
 
 INTENDED. `TransitionScheduleCheck` reaches 33 generated and 26 distinct
-states. Four safety mutants fail B1. Four temporal mutants fail B3
+states. Eleven safety mutants fail B1. Ten violate `PendingLinked`,
+and publishing the first optimistic patch instead of the last violates
+`PatchOrder`. Four temporal mutants fail B3
 when a delivered notification schedules no work, an already settled
 retry stays disabled, passive servicing is unfair or microtask servicing
 is unfair. An initial unassigned primed readiness expression was a
