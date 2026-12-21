@@ -50,6 +50,64 @@ export function checkWireCapture(capture, target, mode, order) {
   }
 }
 
+// These observations belong to the live adapter. Check them before the
+// projection drops row bytes, profiling events and renderer snapshots.
+export function checkWireReceipts({ authored, ids, rows, observations, settleOrder, serverProbes }, target, order) {
+  assert.deepEqual(settleOrder, order === 'forward' ? [1, 2] : [2, 1]);
+  assert.equal(ids.length, 3);
+  assert.equal(ids[0], 0);
+  assert.equal(new Set(ids).size, 3);
+  assert(ids.every(id => Number.isSafeInteger(id) && id >= 0));
+  const data = new Map();
+  const attachments = [];
+  for (const { id, line, body } of rows) {
+    assert.equal(line, (id === null ? '' : id.toString(16)) + ':' + body + '\n');
+    if (id === null) {
+      assert.equal(data.size, 0);
+      assert.match(body, /^N/);
+      continue;
+    }
+    assert(ids.includes(id) && !data.has(id));
+    if (/^D"\$[a-f0-9]+"$/.test(body)) {
+      attachments.push(id);
+      continue;
+    }
+    assert(attachments.every(value => value === id));
+    attachments.length = 0;
+    data.set(id, body);
+  }
+  assert.equal(attachments.length, 0);
+  assert.deepEqual([...data.keys()], [0, ...settleOrder.map(slot => ids[slot])]);
+  assert.deepEqual(JSON.parse(data.get(0)), {
+    label: '$' + authored[0], branches: ids.slice(1).map(id => '$@' + id.toString(16)),
+  });
+  for (const slot of [1, 2]) {
+    const value = authored[slot];
+    assert.equal(JSON.parse(data.get(ids[slot])), value.startsWith('$') ? '$' + value : value);
+  }
+  if (target === 'pin') {
+    assert.deepEqual(serverProbes.filter(e => e[0] === 'new').map(e => e[1]), ids);
+    assert.deepEqual(serverProbes.filter(e => e[0] === 'model'), [...data].map(([id, body]) => ['model', id, body]));
+  } else assert.deepEqual(serverProbes, []);
+  for (const [index, { steps, probes, finalHTML, commitHistory }] of observations.entries()) {
+    const delivered = new Set();
+    for (const step of steps) {
+      if (step.kind === 'feed') delivered.add(step.slot);
+      const branches = [1, 2].map(slot => delivered.has(slot)
+        ? '<span>' + authored[slot] + '</span>' : '<i>pending-' + slot + '</i>');
+      const html = delivered.has(0) ? '<main><h1>' + authored[0] + '</h1>' + branches.join('') + '</main>' : '';
+      assert.equal(step.html, html);
+    }
+    assert.equal(finalHTML, steps.at(-1).html);
+    assert.equal(commitHistory, index === 0 ? settleOrder.join(',') : null);
+    if (target === 'pin') {
+      assert.equal(probes.filter(e => e[0] === 'close').length, 1);
+      assert.deepEqual(probes.filter(e => e[0] === 'row' && e[2] === 0),
+        [...delivered].map(slot => ['row', ids[slot], 0, data.get(ids[slot])]));
+    } else assert.deepEqual(probes, []);
+  }
+}
+
 const event = (kind, slot = 0, value = '') => ({ kind, slot, value });
 const serverNames = ['plain-late-pipe', 'retry-same-slot', 'out-of-order-settle', 'abort-pending'];
 

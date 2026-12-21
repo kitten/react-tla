@@ -1,4 +1,4 @@
-import { checkDeferredSchedules, checkRowSchedules, checkWireCapture } from '../../../../src/flight/shared/replay-fixtures.mjs';
+import { checkDeferredSchedules, checkRowSchedules, checkWireCapture, checkWireReceipts } from '../../../../src/flight/shared/replay-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { tlaTraceValue } from '../../../../kit/host-replay.mjs';
 import { captureReplay, checkReplayLog } from '../../../../src/checker/check-report.mjs';
@@ -75,6 +75,7 @@ try {
           mode, timeout: 20_000, format: 'json', saveOnError: true,
         });
       checkWireCapture(capture, target, mode, order);
+      checkWireReceipts(capture, target, order);
       const { authored, observations, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath, deferredCut } = capture;
       assert.deepEqual(ordered.schedules.map(({ blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd }) =>
         [blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd]),

@@ -183,8 +183,11 @@ already leave the pre-root child pending at its first fragment. Its
 reservation then stays fixed through the remaining fragments. A retained
 child may advance from a recipe to fulfillment during a root fragment
 in development. Every subsequent sample must preserve fulfillment.
-The renderer and stage assertions run in the
-harness. The replay observation consists of the root result kind, label,
+The harness checks the renderer and stages. Before projection the
+launcher also compares the captured data rows with their authored
+values, reservation IDs and settlement order. It checks pinned server
+and client data events, close, the HTML at every cut and the live
+commit history. The replay observation consists of the root result kind, label,
 branch results and closed flag.
 
 TLA tree/l4/flight-wire/TraceFlightWire.tla#Replay

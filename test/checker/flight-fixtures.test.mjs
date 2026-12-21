@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import {
-  checkClientCapture, checkDeferredSchedules, checkRowSchedules, checkServerCapture, checkWireCapture,
+  checkClientCapture, checkDeferredSchedules, checkRowSchedules, checkServerCapture, checkWireCapture, checkWireReceipts,
 } from '../../src/flight/shared/replay-fixtures.mjs';
 
 function wireCapture() {
@@ -23,6 +23,37 @@ function wireCapture() {
   }
   return capture;
 }
+
+test('wire receipts connect producer slots, rendered cuts and pinned close to their data rows', () => {
+  const { authored } = wireCapture();
+  const rows = ['{"label":"$$🍐","branches":["$@1","$@2"]}', '"left"', '"$$right"']
+    .map((body, id) => ({ id, body, line: id + ':' + body + '\n' }));
+  const steps = [
+    { kind: 'feed', slot: 0, html: '<main><h1>$🍐</h1><i>pending-1</i><i>pending-2</i></main>' },
+    { kind: 'feed', slot: 1, html: '<main><h1>$🍐</h1><span>left</span><i>pending-2</i></main>' },
+    { kind: 'feed', slot: 2, html: '<main><h1>$🍐</h1><span>left</span><span>$right</span></main>' },
+  ];
+  const probes = [...rows.map(({ id, body }) => ['row', id, 0, body]), ['close']];
+  const capture = {
+    authored, rows, ids: [0, 1, 2], settleOrder: [1, 2],
+    serverProbes: rows.flatMap(({ id, body }) => [['new', id], ['model', id, body]]),
+    observations: [{ steps, probes, finalHTML: steps.at(-1).html, commitHistory: '1,2' }],
+  };
+  const check = copy => checkWireReceipts(copy, 'pin', 'forward');
+  check(capture);
+  for (const change of [
+    c => c.settleOrder.reverse(), c => c.ids.reverse(), c => c.serverProbes.pop(),
+    c => { c.rows[1].line = c.rows[2].line; },
+    c => c.observations[0].probes.pop(), c => c.observations[0].probes.shift(),
+    c => { c.observations[0].steps[0].html = steps.at(-1).html; },
+    c => { c.observations[0].finalHTML = ''; },
+    c => { c.observations[0].commitHistory = '2,1'; },
+  ]) {
+    const copy = structuredClone(capture);
+    change(copy);
+    expect(() => check(copy)).toThrow();
+  }
+});
 
 test('wire stages reflect delivery even when a retained child initializes early', () => {
   const capture = wireCapture();
