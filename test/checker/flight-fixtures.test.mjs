@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkWireCapture } from '../../src/flight/shared/replay-fixtures.mjs';
+import { checkServerCapture, checkWireCapture } from '../../src/flight/shared/replay-fixtures.mjs';
 
 function wireCapture() {
   const step = (kind, slot) => ({ kind, slot, closed: kind === 'end', branches: [{}, {}], stages: [0, 0, 0] });
@@ -31,6 +31,41 @@ test('wire replay requires both buffered schedules and all three fragments for e
   ]) {
     const capture = wireCapture();
     change(capture.observations);
+    expect(() => check(capture)).toThrow();
+  }
+});
+
+function serverCapture() {
+  const root = [['value', 0, 'root'], ['emit', 0, 'root']];
+  const reserve = [['reserve', 1], ['reserve', 2]];
+  const retried = [['suspend'], ['ping'], ['attempt']];
+  const scenario = (name, operations) => {
+    const work = [['attempt'], ...operations, ['end']].map(([kind, slot = 0, value = '']) => ({ kind, slot, value }));
+    const word = work.filter(e => !['suspend', 'ping', 'attempt'].includes(e.kind));
+    return { name, target: 'pin', mode: 'development', word, work };
+  };
+  return [
+    scenario('plain-late-pipe', root),
+    scenario('retry-same-slot', [...retried, ...retried, ...root]),
+    scenario('out-of-order-settle', [...reserve, ...root, ['error', 2, 'err'], ['emit', 2, 'err'],
+      ['ping', 1], ['attempt', 1], ['value', 1, 'done'], ['emit', 1, 'done']]),
+    scenario('abort-pending', [...reserve, ...root, ['abort'], ['emit', 1], ['emit', 2]]),
+  ];
+}
+
+test('server replay binds each public word and retry schedule to the named fixture', () => {
+  const check = capture => checkServerCapture(capture, 'pin', 'development');
+  check(serverCapture());
+  for (const change of [
+    rows => { rows[1].work = rows[0].work; },
+    rows => rows[1].work.splice(1, 3),
+    rows => { rows[2].work = rows[3].work; },
+    rows => { rows[2].word = rows[3].word; },
+    rows => { rows[3].word[6].slot = 1; },
+    rows => { rows[0].mode = 'production'; },
+  ]) {
+    const capture = serverCapture();
+    change(capture);
     expect(() => check(capture)).toThrow();
   }
 });

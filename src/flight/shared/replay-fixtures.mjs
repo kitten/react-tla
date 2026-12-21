@@ -24,3 +24,34 @@ export function checkWireCapture(capture, target, mode, order) {
     }
   }
 }
+
+const event = (kind, slot = 0, value = '') => ({ kind, slot, value });
+const serverNames = ['plain-late-pipe', 'retry-same-slot', 'out-of-order-settle', 'abort-pending'];
+
+export function checkServerCapture(cases, target, mode) {
+  assert.deepEqual(cases.map(c => c.name), serverNames);
+  const root = [event('value', 0, 'root'), event('emit', 0, 'root')];
+  const reserved = [event('reserve', 1), event('reserve', 2), ...root];
+  const end = event('end');
+  const plain = [...root, end];
+  const rejection = [event('error', 2, 'err'), event('emit', 2, 'err')];
+  const success = [event('value', 1, 'done'), event('emit', 1, 'done')];
+  // Both pending children must be cancelled. Their aliases use delivery order.
+  const aliases = cases[3].word.slice(5, 7);
+  assert.deepEqual([...aliases].sort((a, b) => a.slot - b.slot), [event('emit', 1), event('emit', 2)]);
+  const aborted = [...reserved, event('abort'), ...aliases, end];
+  const words = [plain, plain, [...reserved, ...rejection, ...success, end], aborted];
+  const retry = [event('suspend'), event('ping'), event('attempt')];
+  const work = [
+    [event('attempt'), ...plain],
+    [event('attempt'), ...retry, ...retry, ...plain],
+    [event('attempt'), ...reserved, ...rejection, event('ping', 1), event('attempt', 1), ...success, end],
+    [event('attempt'), ...aborted],
+  ];
+  for (const [i, fixture] of cases.entries()) {
+    assert.equal(fixture.target, target);
+    assert.equal(fixture.mode, mode);
+    assert.deepEqual(fixture.word, words[i], fixture.name);
+    assert.deepEqual(fixture.work, target === 'pin' ? work[i] : [], fixture.name);
+  }
+}

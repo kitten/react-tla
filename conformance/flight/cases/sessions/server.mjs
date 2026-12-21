@@ -1,3 +1,4 @@
+import { checkServerCapture } from '../../../../src/flight/shared/replay-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { tlaTraceValue } from '../../../../kit/host-replay.mjs';
 import { captureReplay, checkReplayLog } from '../../../../src/checker/check-report.mjs';
@@ -10,7 +11,6 @@ const report = resolve(process.argv[2] ?? '.react/flight-r1');
 mkdirSync(report, { recursive: true });
 const model = resolve('tree/l4/flight-server');
 const scratch = mkdtempSync(join(tmpdir(), 'flight-server-'));
-const expectedNames = ['plain-late-pipe', 'retry-same-slot', 'out-of-order-settle', 'abort-pending'];
 const words = (observations) => '<<' + observations.map(word =>
   '<<' + word.map(({ kind, slot, value }) =>
     `Event(${tlaTraceValue(kind)}, ${slot}, ${tlaTraceValue(value)})`).join(', ') + '>>').join(',\n  ') + '>>';
@@ -40,7 +40,7 @@ try {
         captureReplay(report, name, ['--conditions=react-server', 'harness/flight/flight-server.mjs', target], {
           mode, timeout: 10_000, format: 'ndjson', saveOnError: false,
         });
-      assert.deepEqual(cases.map(fixture => fixture.name), expectedNames);
+      checkServerCapture(cases, target, mode);
       for (const fixture of cases) {
         if (!baseline.has(fixture.name)) baseline.set(fixture.name, fixture.word);
         assert.deepEqual(fixture.word, baseline.get(fixture.name));

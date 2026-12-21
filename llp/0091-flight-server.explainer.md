@@ -93,7 +93,11 @@ implementation model. Visible pinned replay steps also satisfy the public
 relation for the same event and response transition. Abort fixtures check the projected cancellation
 outcome, not a one-to-one simulation of every cancellation callback. A
 replay that gets stuck before the observed end is rejected, even though
-a general model may stutter.
+a general model may stutter. The launcher independently checks all four
+fixture names, build modes, public words and pinned work sequences before
+replay. The two retries must appear even though their public delivery
+equals that of the plain fixture. The abort word must emit both distinct
+child aliases, and the work word must preserve their delivery order.
 
 TLA tree/l4/flight-server/TraceFlightServer.tla#Replay
 
