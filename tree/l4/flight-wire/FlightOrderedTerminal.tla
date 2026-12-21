@@ -113,9 +113,37 @@ Settle ==
 Next == Receive \/ Ready \/ End \/ Enqueue \/ Stop \/ ReadStream \/ Cancel \/ Call \/ Settle
 Spec == Init /\ [][Next]_vars
 
+\* At most one read waits. A queued value or an effective terminal
+\* must be consumed immediately when the read is issued.
+StreamStep ==
+  /\ demand' \in demand..(demand + 1)
+  /\ delivered' \in delivered..(delivered + 1)
+  /\ published \subseteq published'
+  /\ Cardinality(published') <= Cardinality(published) + 1
+  /\ (stopped # "none" => stopped' = stopped)
+  /\ (readEnd # "none" => readEnd' = readEnd)
+  /\ (cancelled => cancelled')
+  /\ (cancelled' # cancelled => stopped = "close")
+  /\ (delivered' > delivered =>
+        demand' > demand \/ (demand > delivered /\ published' # published))
+
+StreamChoices ==
+  LET i == Cardinality(published) + 1 IN
+    /\ (ENABLED (Next /\ demand' > demand)) = (demand = delivered /\ readEnd = "none")
+    /\ (ENABLED (Next /\ cancelled' # cancelled)) = (stopped = "close" /\ ~cancelled)
+    /\ (ENABLED (Next /\ published' # published)) =
+         (i <= Items /\ i <= received /\ i \in ready)
+    /\ (ENABLED (Next /\ stopped' # stopped /\ ended' = ended)) =
+         (received = Terminal /\ i > Items /\ stopped = "none")
+
 \* @ref LLP 0094#b1 @invariant INV-TERMINALPREFIX
 StreamPrefix ==
   kind = "stream" =>
+    /\ StreamChoices
+    /\ ~ENABLED (Next /\ ~StreamStep)
+    /\ demand \in delivered..(delivered + 1)
+    /\ (demand > delivered =>
+          readEnd = stopped /\ (stopped = "none" => delivered = Cardinality(published)))
     /\ published = 1..Cardinality(published)
     /\ published \subseteq (1..received) \cap ready
     /\ 1..delivered \subseteq published

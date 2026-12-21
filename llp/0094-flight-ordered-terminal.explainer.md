@@ -374,6 +374,14 @@ close and error retention controls unconditional in alt. They violate
 `EndIsSilent` and `DiscardIsFinal`. Another ends before every needed
 terminal is ready and violates `OnlyLocalTerminal`.
 
+The stream check distinguishes a waiting read from a settled terminal
+read. With a waiting read, an enqueue must deliver the next item and an
+effective stop must settle the read with the selected terminal. A read
+after a producer error must likewise reject. The available actions include
+the terminal read after the last item, cancellation after close, each
+ready enqueue in order and the stop after the final enqueue. The controls
+remove those reads or cancellation and suppress immediate settlement.
+
 The iterator check fixes the rejection frontier on the receiving step and
 preserves it on later calls. Its result table is independent of the
 settlement action. Rejecting every extra call used to keep the same

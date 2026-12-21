@@ -1,6 +1,19 @@
 const file = 'FlightOrderedTerminal.tla';
 const alt = 'FlightOrderedTerminal.alt.cfg';
 export default [
+  { name: 'ordered-terminal-misses-waiting-read', file,
+    find: 'IF demand > delivered THEN ending ELSE readEnd',
+    replace: 'IF demand > delivered /\\ ending = "close" THEN ending ELSE readEnd', property: 'StreamPrefix' },
+  { name: 'ordered-terminal-hides-stopped-error', file,
+    find: "readEnd' = stopped", replace: "readEnd' = (IF stopped = \"error\" THEN \"none\" ELSE stopped)",
+    property: 'StreamPrefix' },
+  { name: 'ordered-terminal-no-cancel', file,
+    find: 'stopped = "close" /\\ ~cancelled\n', replace: 'stopped = "close" /\\ FALSE\n', property: 'StreamPrefix' },
+  { name: 'ordered-terminal-omits-done-read', file, config: alt,
+    find: 'demand = delivered /\\ readEnd = "none"\n',
+    replace: 'demand = delivered /\\ readEnd = "none" /\\ demand < Items\n', property: 'StreamPrefix' },
+  { name: 'ordered-terminal-ignores-waiter-on-enqueue', file, config: alt,
+    find: 'IF demand > delivered /\\ i = delivered + 1', replace: 'IF FALSE', property: 'StreamPrefix' },
   { name: 'ordered-terminal-extra-rejects', file,
     find: 'ELSE "done"', replace: 'ELSE "error"', property: 'IteratorSlots' },
   { name: 'ordered-terminal-forgets-reserved-errors', file,
