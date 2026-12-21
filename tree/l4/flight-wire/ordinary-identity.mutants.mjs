@@ -1,5 +1,12 @@
 const file = 'FlightOrdinaryIdentity.tla';
 export default [
+  { name: 'ordinary-identity-preconsumes-private-id', file,
+    find: 'Init ==\n  /\\ nextID = 1 /\\ private = {}',
+    replace: 'Init ==\n  /\\ nextID = 2 /\\ private = {1}', property: 'OrdinaryEnabled' },
+  { name: 'ordinary-identity-preselects-first-task', file, config: 'FlightOrdinaryIdentity.alt.cfg',
+    find: 'nextID = 1 /\\ private = {}\n  /\\ task = [p \\in Tasks |-> 0]',
+    replace: 'nextID = 2 /\\ private = {}\n  /\\ task = [p \\in Tasks |-> IF p = "p" THEN 1 ELSE 0]',
+    property: 'OrdinaryEnabled' },
   { name: 'ordinary-identity-hides-second-handle', file,
     find: 'THEN RootSites ELSE {}', replace: 'THEN RootSites \\ {"p2"} ELSE {}',
     property: 'RoleBinding' },

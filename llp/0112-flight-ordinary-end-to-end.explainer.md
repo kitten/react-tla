@@ -1835,7 +1835,10 @@ Pinned B13 source correspondence (also uses the B7 to B12 citations):
 
 ## Model
 
-The explicit configuration control abstracts the B2 commit expansions. One root publishes
+The explicit configuration control abstracts the B2 commit expansions.
+It starts with no reservations. Spending a private ID or reserving
+the first task before the first choice would remove valid schedules
+even if all later bindings were consistent. One root publishes
 repeated handles for two tasks and two sites for a local identity.
 Either task can first materialize the shared result. Its physical
 inline site is keyed by that task's reserved ID. The local and

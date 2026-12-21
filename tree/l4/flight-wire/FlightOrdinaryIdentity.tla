@@ -144,6 +144,9 @@ RoleBinding ==
 
 \* @ref LLP 0112#b6 @invariant INV-ORDINARY-OPAQUE-READY
 OrdinaryEnabled ==
+  /\ (Init =>
+       /\ nextID = 1 /\ private = {} /\ attached = {} /\ published = {}
+       /\ task = [t \in {"p", "q"} |-> 0])
   /\ (published = Owners \/ ENABLED Work)
   /\ (ENABLED (Next /\ private' # private)) = (Cardinality(private) < Ancillary)
   /\ (ENABLED (Next /\ Root \in published' \ published)) =
