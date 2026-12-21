@@ -1,6 +1,12 @@
 const file = 'FabricEvents.tla';
 
 export default [
+  {name: 'fabric-lane-caller-skips-first-input', file: 'FabricEventLaneCaller.tla', property: 'ServiceAvailable',
+    find: 'CallerInit == Init /\\ Lane!Init /\\ position = 0',
+    replace: 'CallerInit == position = 1 /\\ Lane!Init /\\ queue = <<[category |-> "discrete", payload |-> "value", target |-> TRUE, override |-> "none"]>> /\\ accepted = 1 /\\ active = FALSE /\\ last = Empty /\\ binding = "default" /\\ update = "none"'},
+  {name: 'fabric-starts-with-charged-event', file, property: 'EventAvailability',
+    find: 'accepted = 0\n  /\\ active = FALSE',
+    replace: 'accepted = 1\n  /\\ active = FALSE'},
   {name: 'fabric-lane-caller-fabricates-dropped-request', file: 'FabricEventLaneCaller.tla',
     property: 'ServiceAvailable', find: 'THEN UNCHANGED <<pending, selected>> ELSE',
     replace: 'THEN (UNCHANGED <<pending, selected>> \\/ Lane!Request("sync")) ELSE'},

@@ -43,7 +43,8 @@ TLA tree/l4/fabric/FabricEvents.tla#GestureScope
 <a id="b3"></a>
 ### B3: Admit a resolved request to the lanes contract
 
-The lane caller enqueues a discrete event and an idle event, then
+The lane caller starts at position zero with no pending or selected lanes.
+It enqueues a discrete event and an idle event, then
 services both in FIFO order with zero explorer budget. Both inputs
 have a value payload, a target and no explicit override. At each
 service step the caller checks that the pending set gains the resolved

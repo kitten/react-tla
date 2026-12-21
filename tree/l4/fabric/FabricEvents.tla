@@ -71,6 +71,7 @@ DispatchOrder == [][
 
 \* @ref LLP 0305#b1
 EventAvailability ==
+  /\ (Init => accepted = 0 /\ queue = <<>>)
   /\ accepted \in 0..MaxEvents /\ Len(queue) <= accepted
   /\ (accepted = 0 => ~active /\ last = Empty /\ binding = "default" /\ update = "none")
   /\ (ENABLED (Next /\ IsService)) = (Len(queue) > 0)

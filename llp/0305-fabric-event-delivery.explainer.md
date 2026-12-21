@@ -21,7 +21,8 @@ tail. Service includes inputs that will be dropped before the view
 callback. Service leaves the acceptance count unchanged. Each admission
 appends the offered record once, charges one acceptance, and preserves
 gesture state, binding and the result of the previous service.
-The two-event bound counts all accepted events.
+The two-event bound counts all accepted events. Both slots must be
+available in the initial state with an empty queue.
 
 While a slot remains, every configured category, payload, target bit
 and override combination must be available. An event outside that

@@ -31,6 +31,7 @@ RequestAdmission == [][IsService =>
 
 \* @ref LLP 0304#b3
 ServiceAvailable ==
+  /\ (CallerInit => position = 0 /\ Init /\ Lane!Init)
   /\ ENABLED Admit("none")
   /\ ~ENABLED (Admit("none") /\ (pending' # pending \/ selected' # selected))
   /\ position \in 0..4
