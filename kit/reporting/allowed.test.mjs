@@ -38,7 +38,7 @@ test('R-002 requires the original adjustment loss even for one selected row', as
     }, [plan]);
   };
   expect(await assess({})).toEqual({ unexpected: [], unused: [] });
-  for (const change of [{ publications: [] }, { publications: ['', '1', '13', '123'] },
+  for (const change of [{ observations: { renders: 1 } }, { publications: [] }, { publications: ['', '1', '13', '123'] },
     { publications: ['', '3', ''] }, { finding: 'The fixture did not publish the adjustment' }]) {
     expect(await assess(change)).toEqual({ unexpected: [id], unused: [id] });
     expect((await evaluateGate([{ ...row, ...change }])).unexpected).toEqual([id]);
@@ -331,6 +331,7 @@ function trial() {
   const reports = structuredClone(plan);
   for (const check of reports[0].checks) check.status = 'PASS';
   reports[0].checks[1].publications = ['', '13', '1234'];
+  reports[0].checks[1].observations = { renders: 2, commits: 3, roots: 3, profilerCommits: 3 };
   return reports;
 }
 
@@ -392,6 +393,7 @@ test('the report inventory does not waive a new failure or a stale allowance', a
   const [first, second] = reports[0].checks;
   first.status = 'FAIL';
   second.id = 'update-queue/retain-render-adjustments/main/development/mutation';
+  delete second.observations;
   second.publications = ['', '1', '13', '123'];
   const expected = structuredClone(reports);
   expect(await grade(reports, expected)).toEqual({ unexpected: [first.id], unused: [second.id] });
@@ -428,6 +430,32 @@ test.each([
   expect(await assess(row)).toEqual({ unexpected: [], unused: [] });
   for (const field of [category, 'outside']) {
     await expect(assess({ ...row, ran: row.ran - 1, [field]: row[field] + 1 })).rejects.toThrow('Invalid generated coverage');
+  }
+});
+
+test('partial queue passes require each pinned count and no private release observations', async () => {
+  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim().slice(0, 12);
+  for (const key of ['black-box-19.3.1', 'grey-box-f732f2ad70f3', 'grey-box-' + pin]) {
+    const { build, grading, checks } = JSON.parse(readFileSync(
+      new URL(`../../conformance/reports/${key}-production.json`, import.meta.url)));
+    const row = checks.find(r => r.id.startsWith('update-queue/rebase/'));
+    const { source, mode, hostMode } = row;
+    const expected = [{ build, grading, checks: [row] }];
+    const assess = observations => {
+      const selected = [{ ...row, observations }];
+      return evaluateGate(selected, {
+        reports: [{ build, grading, checks: selected }], variants: [{ source, mode, hostMode }], complete: false,
+      }, expected);
+    };
+    expect(await assess(row.observations)).toEqual({ unexpected: [], unused: [] });
+    if (source === 'main') {
+      await expect(assess(undefined)).rejects.toThrow('Invalid queue pass');
+      for (const [field, value] of Object.entries(row.observations)) {
+        await expect(assess({ ...row.observations, [field]: value + 1 })).rejects.toThrow('Invalid queue pass');
+      }
+    } else {
+      await expect(assess({ renders: 2, commits: 3, roots: 3, profilerCommits: 0 })).rejects.toThrow('Invalid queue pass');
+    }
   }
 });
 

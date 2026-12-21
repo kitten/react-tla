@@ -86,7 +86,10 @@ fixture exception IDs even if no check used them.
 
 A complete strict check retains its MUST grade. Fixed queue and scheduler
 successes must carry the fixture's expected publications and task log.
-The retention ruling uses the isolated adjustment fixture's publications.
+For a fixed queue pass, even in a partial selection, require the main
+fixture's render, commit, root and profiler counts. Release rows have
+no private counts. The separate retention grade uses only the isolated
+adjustment fixture's publications and carries no counts on either build.
 Require observations from the drivers that report them, including every
 Strict Mode step and each requested schedule walk, flush or slice.
 

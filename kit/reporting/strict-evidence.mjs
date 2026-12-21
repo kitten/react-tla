@@ -157,7 +157,7 @@ export function matchesRetentionFailure(row) {
   const fixture = queue.find(f => f.id === 'isolated-adjustment-retention');
   return row.status === 'FAIL' && row.ruling === 'R-002' &&
     row.finding === 'A published adjustment disappears in a later publication' &&
-    isDeepStrictEqual(row.publications, fixture.expected) &&
+    isDeepStrictEqual(row.publications, fixture.expected) && row.observations === undefined &&
     row.mismatches === undefined && row.counterexamples === undefined && row.counterexample === undefined &&
     liveDiagnostics(row, 'update-queue', 'retain-render-adjustments');
 }
@@ -168,6 +168,7 @@ export function checkQueuePass(row, projection) {
   const retained = id === 'retain-render-adjustments';
   const fixture = queue.find(f => f.id === (retained ? 'isolated-adjustment-retention' : id));
   if (!fixture || !queuePublications(publications) || !liveDiagnostics(row, 'update-queue', id) ||
+      (retained ? row.observations !== undefined : !queueObservations(row, fixture)) ||
       row.finding !== undefined || row.ruling !== undefined || row.mismatches !== undefined ||
       row.counterexamples !== undefined || row.counterexample !== undefined) {
     throw new Error('Invalid queue pass: ' + row.id);
