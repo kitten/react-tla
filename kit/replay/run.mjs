@@ -18,7 +18,7 @@ export const releaseAdapterLeaves = Object.freeze([
 ]);
 const releaseLeafSet = new Set(releaseAdapterLeaves);
 
-function checkObservations(trace, leaf, fixture, leafCases, cases) {
+function checkObservations(trace, leaf, fixture, leafCases, cases, localAdapter) {
   let index = 0, open = false, views = [];
   const drain = { op: 'drain' };
   function queueInputs(steps) {
@@ -31,7 +31,7 @@ function checkObservations(trace, leaf, fixture, leafCases, cases) {
         if (step.priority === 'transition') {
           // The React driver breaks groups with a microtask flush. Other
           // adapters may implement the group change without yielding.
-          if (group && step.group && group !== step.group) expected.push({ op: 'group-cut' });
+          if (group && step.group && group !== step.group) expected.push({ op: localAdapter ? 'group-cut' : 'yield' });
           group = step.group;
         }
         expected.push(step);
@@ -221,7 +221,7 @@ export async function run({
       if (source === 'release' && _e.startsWith('react:')) throw new Error('Unexpected internal events in release trace');
       return { event: _e, ...fields };
     });
-    checkObservations(trace, leaf, fixture, leafCases, cases);
+    checkObservations(trace, leaf, fixture, leafCases, cases, script !== undefined);
     if (fixture || cases || leaf || leafCases) return { version: ready.version, trace };
     const hostTrace = trace.filter(({ event }) => event.startsWith('host:'));
     const reactTrace = trace.filter(({ event }) => event.startsWith('react:'));
