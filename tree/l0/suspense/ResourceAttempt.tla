@@ -62,6 +62,11 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0448#b1
 Latest ==
+  /\ (active = First /\ blocked # {} =>
+       \A owner \in {11,12} :
+         ENABLED (Next /\ active' = R!Ticket("book", 2, owner, 102)
+                       /\ oldWake' = blocked /\ blocked' = Blockers))
+  /\ \A b \in oldWake : ENABLED (Next /\ oldWake' = oldWake \ {b})
   /\ active.owner \notin retired
   /\ (active # First =>
        R!Replaces(First, active, {}) /\ (First.owner \in retired) = (First.owner # active.owner))
@@ -81,6 +86,7 @@ WakeOwnership ==
 
 \* @ref LLP 0448#b2
 ServicedOutcome ==
+  /\ phase \in {"blocked", "ready", "done"}
   /\ ~ENABLED (Next /\ ~UNCHANGED <<outcome, policy>>)
   /\ (phase = "blocked" =>
        \A b \in blocked : ENABLED (Next /\ active' = active /\ blocked' = blocked \ {b}))

@@ -1,5 +1,11 @@
 const change = (name, property, find, replace) => ({file: 'ResourceAttempt.tla', name, property, find, replace});
 export default [
+  change('lose the ready checkpoint after the final wake', 'ServicedOutcome',
+    'THEN "ready" ELSE phase', 'THEN "lost" ELSE phase'),
+  change('suppress supersession under a retained owner', 'Latest',
+    'Supersede(owner) ==', 'Supersede(owner) ==\n  /\\ owner # 11'),
+  change('suppress registered late wakes', 'Latest',
+    'Complete(b, stale) ==', 'Complete(b, stale) ==\n  /\\ ~stale'),
   change('omit service for rejected tickets', 'ServicedOutcome',
     'Service ==\n  /\\ phase = "ready"', 'Service ==\n  /\\ phase = "ready" /\\ ~Rejected'),
   change('block the last wake on a rejected ticket', 'ServicedOutcome',
@@ -18,7 +24,7 @@ export default [
   change('reuse the superseded payload ticket', 'Latest', 'ticket |-> active,', 'ticket |-> First,'),
   change('mix editions of one resource', 'Latest',
     '[editions EXCEPT ![b] = active.generation]', '[editions EXCEPT ![b] = IF b = 1 THEN 1 ELSE active.generation]'),
-  change('restore an earlier generation under a fresh attempt', 'Latest', '2, owner, 102', '1, owner, 102'),
+  change('restore an earlier generation under a fresh attempt', 'Latest', `\n  /\\ active' = R!Ticket("book", 2, owner, 102)`, `\n  /\\ active' = R!Ticket("book", 1, owner, 102)`),
   change('drop pending and expose the urgent input on fallback', 'FullPreview',
     'after == [before EXCEPT !.view = "fallback"]', 'after == [before EXCEPT !.view = "fallback", !.pending = FALSE, !.input = 3]'),
   {...change('count an orphaned transition as pending', 'FullPreview',
