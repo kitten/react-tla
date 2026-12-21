@@ -158,7 +158,9 @@ export async function run({
     }
     // A custom adapter may silently reinterpret an invalid command.
     // Enforce the built-in adapter's queue grammar before sending it.
-    if (!leaf && (fixture || cases)) {
+    if (!leaf && (fixture !== undefined || cases !== undefined)) {
+      if (fixture !== undefined && (cases !== undefined || typeof fixture?.id !== 'string' ||
+          !fixture.id.length || fixture.id === 'empty')) throw new Error('Invalid queue fixture mount');
       if (cases !== undefined && !Array.isArray(cases)) throw new Error('Invalid queue batch');
       for (const item of cases ?? [fixture]) {
         if (!Array.isArray(item?.steps)) throw new Error('Invalid queue steps');

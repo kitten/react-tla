@@ -50,7 +50,10 @@ before the case, with observations suppressed during the seek. Interactive
 queue operations are `update`, `adjust`, `clear-adjustment`, `yield` and `drain`.
 Generated steps can also use `commit`. Before sending a named or batched
 queue program to a local adapter, the kit checks the same step grammar
-as the built-in adapter. In particular an unknown update kind cannot be
+as the built-in adapter. A queue mount requires a nonempty string fixture
+ID. The ID `empty` belongs to the empty-root route. Supplying both a
+queue fixture and a batch is ambiguous and fails before sending a command.
+In particular an unknown update kind cannot be
 treated as an append. For `lanes` and `root-schedule` the
 [fixture driver](../harness/adapter/drive.mjs) sends an initial drain, or the adapter
 performs it inside each batch case. Other leaf payloads follow their own drivers.

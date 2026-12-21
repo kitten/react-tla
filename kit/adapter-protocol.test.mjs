@@ -26,6 +26,12 @@ test('custom queue adapters cannot reinterpret malformed commands as valid appen
   const fixture = { id: 'rebase', sourceTag: 'DERIVED', expected: ['', '1'], steps: [update, { op: 'drain' }] };
   const grade = step => gradeFixture(variant, { ...fixture, steps: [step, { op: 'drain' }] }, true, url, expectedVersion);
   expect((await grade(update))[0].status).toBe('PASS');
+  for (const id of [undefined, null, '', 1, 'empty']) {
+    const [result] = await gradeFixture(variant, { ...fixture, id }, true, url, expectedVersion);
+    expect(result).toMatchObject({ status: 'FAIL', finding: 'Invalid queue fixture mount' });
+  }
+  await expect(run({ ...variant, expectedVersion, fixture, cases: [] }, url))
+    .rejects.toThrow('Invalid queue fixture mount');
   for (const change of [{ kind: 'other' }, { kind: null }, { priority: 'low' }, { group: 'other' }, { extra: true }]) {
     const step = { ...update, ...change };
     expect((await grade(step))[0]).toMatchObject({ status: 'FAIL', finding: 'Invalid queue step' });
