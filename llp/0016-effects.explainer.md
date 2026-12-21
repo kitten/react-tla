@@ -197,7 +197,8 @@ the number of supplied steps, advancing exactly once per state transition.
 The effect call lists are host-visible on the
 pinned build and on React 19.3.1, in both modes and on both hosts.
 The strict gate checks each fixture against the model before the host
-replay. A step that names an `e` field checks that list. The call is
+replay. The kit matches the arrangement and one list per subsequent
+step against the model fixture, with omitted `e` slots set to zero. The call is
 recorded on the hook that was installed, so a passive hook and a layout
 hook stay on different lists.
 
@@ -211,6 +212,7 @@ The 30 words containing only those idle requests are replayed as stutter.
 as an active effect sequence in the model.
 
 Each generated case arranges two layout hooks and one passive hook.
+The kit checks that arrangement even for idle words.
 The first layout hook and the passive hook alternate dependencies 1
 and 2. The second layout hook stays at 1. Each observed list, including
 an empty one, is checked for the operation that produced it. On a

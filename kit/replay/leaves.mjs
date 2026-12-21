@@ -43,7 +43,7 @@ import { checkRenderScript, renderOutsideBound } from '../../tree/l0/render-phas
 import { commitAlphabet, commitWord, commitWordBound } from '../../tree/l0/commit-phase/generated.mjs';
 import { checkCommitScript, commitOutsideBound } from '../../tree/l0/commit-phase/host-trace.mjs';
 import { fixtures as effectFixtures } from '../../tree/l0/effects/drive.mjs';
-import { effectsAlphabet, prepareEffectsReplay, checkEffectsReplay } from '../../tree/l0/effects/generated.mjs';
+import { effectsAlphabet, matchesEffectFixture, prepareEffectsReplay, checkEffectsReplay } from '../../tree/l0/effects/generated.mjs';
 import { checkFixture as checkEffects } from '../../tree/l0/effects/checks.mjs';
 import { checkFixture as checkContext } from '../../tree/l0/context/checks.mjs';
 import { fixtures as refFixtures } from '../../tree/l0/refs/drive.mjs';
@@ -554,6 +554,7 @@ function viewsOf(trace, name) {
 
 async function hostModel(leaf, trace, fixture) {
   if (leaf === 'render-phase') return checkRenderScript(fixture.steps, trace);
+  if (leaf === 'effects') return { accepted: matchesEffectFixture(fixture.steps, trace) };
   if (leaf === 'refs') refObservations(fixture.steps, trace);
   if (leaf === 'commit-phase') return checkCommitScript(fixture.steps, trace);
   return { accepted: true };

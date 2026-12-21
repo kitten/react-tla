@@ -39,16 +39,35 @@ const observedCodes = (codes) =>
   Array.isArray(codes) && codes.length === 6 &&
   Array.from(codes).every((code) => Number.isInteger(code) && code >= 0 && code <= 6);
 
+function effectObservations(trace) {
+  return trace.filter(({ event }) =>
+    event === 'host:effects-arrange' || event === 'host:effects-layout' || event === 'host:effects-passive');
+}
+
+function matchesArrangement(step, observation) {
+  return observation?.event === 'host:effects-arrange' &&
+    ['k0', 'k1', 'k2'].every(key => observation[key] === (step[key] ?? 'none'));
+}
+
+export function matchesEffectFixture(steps, trace) {
+  const observations = effectObservations(trace);
+  return observations.length === steps.length && steps.every((step, i) => {
+    const observation = observations[i];
+    if (step.op === 'arrange') return matchesArrangement(step, observation);
+    const expected = step.op === 'passive' ? 'host:effects-passive' : 'host:effects-layout';
+    return observation.event === expected && observedCodes(observation.codes) &&
+      observation.codes.every((code, slot) => code === (step[`e${slot}`] ?? 0));
+  });
+}
+
 const modelCache = new Map();
 
 export function checkGeneratedEffects(word, trace) {
   const { steps } = effectsFixture(word);
   const [arrange, ...actions] = steps;
-  const observations = trace.filter(({ event }) =>
-    event === 'host:effects-arrange' || event === 'host:effects-layout' || event === 'host:effects-passive');
+  const observations = effectObservations(trace);
   const [arranged, ...lists] = observations;
-  if (arranged?.event !== 'host:effects-arrange' ||
-      ['k0', 'k1', 'k2'].some((key) => arranged[key] !== arrange[key]) ||
+  if (!matchesArrangement(arrange, arranged) ||
       lists.length !== actions.length) {
     return { accepted: false, finding: 'Effect observations do not match the input steps' };
   }
@@ -95,9 +114,8 @@ export function prepareEffectsReplay(word) {
 }
 
 export function checkEffectsReplay(fixture, trace) {
-  const observations = trace.filter(({ event }) =>
-    event === 'host:effects-arrange' || event === 'host:effects-layout' || event === 'host:effects-passive');
-  if (observations.length !== fixture.steps.length || observations[0]?.event !== 'host:effects-arrange') {
+  const observations = effectObservations(trace);
+  if (observations.length !== fixture.steps.length || !matchesArrangement(fixture.steps[0], observations[0])) {
     return { accepted: false, finding: 'Effect observations do not match the input steps' };
   }
   for (const window of fixture.windows) {
