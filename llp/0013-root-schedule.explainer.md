@@ -328,7 +328,9 @@ Replacing the default update with a continuous or sync update interrupts
 the first render and the next transition render takes both transitions.
 
 A priority change cancels the live Scheduler task and requires another
-installation. Continuous work uses user-blocking priority. Default and
+installation. A walk that neither flushes nor changes the selected class
+keeps the live task and its deadline, even before its first start.
+Continuous work uses user-blocking priority. Default and
 transition tasks use normal priority, but changing the selected lane
 still replaces the task. The root node in this projection identifies
 the scheduled slot across a non-flushing walk. It can keep its number
@@ -338,6 +340,12 @@ physical callback identities are outside this composition.
 `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:433@f732f2ad70f3`
 
 TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#CallbackPriority
+
+One control cancels an unstarted task even when a new update leaves
+the selected class unchanged. A second control lets a resumed
+transition yield again when its cut is unchanged. That extra turn can
+repeat forever without adding a distinct state. The one-yield limit
+belongs to this driver. React can yield more than once.
 
 Two `RootScheduleContract` features remain in `RootScheduleContract` alone
 because linking them upward would require changing the checked behaviour of

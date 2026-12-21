@@ -225,8 +225,11 @@ TaskAlignedWithSchedule ==
 \* @ref LLP 0013#b9
 CallbackPriority ==
   [][ /\ (~yielded /\ yielded' => yieldCut' = Len(submitted) + 1)
+      /\ (yielded /\ callback = Root => ~yielded')
       /\ (yielded /\ yielded' => yieldCut' = yieldCut)
       /\ (Len(submitted') > Len(submitted) => yieldCut' = yieldCut)
+      /\ (microtasks # 0 /\ microtasks' = 0 /\ ~RS!Flushes(schedule[Root]) /\
+          S!Live(RootTask) /\ installedClass = CallbackClass => task' = task)
       /\ (microtasks # 0 /\ microtasks' = 0 /\ ~RS!Flushes(schedule[Root]) /\ yielded =>
            IF Continuous \in pending
            THEN ~yielded' /\ task'[RootTask].place = "free"

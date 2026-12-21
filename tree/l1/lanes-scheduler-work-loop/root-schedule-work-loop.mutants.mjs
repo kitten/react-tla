@@ -12,6 +12,18 @@ export default [
     replace: 'IF remaining = {} \\/ (yielded /\\ HasTransition /\\ ~schedule[Root].ordinary) THEN "idle"',
   },
   {
+    name: 'resumed transition yields again with the same cut',
+    file: 'RootScheduleWorkLoopComposition.tla', property: 'CallbackPriority',
+    find: '  /\\ ~yielded\n',
+    replace: '  /\\ (~yielded \\/ yieldCut = Len(submitted) + 1)\n',
+  },
+  {
+    name: 'same-class update cancels a task before its first start',
+    file: 'RootScheduleWorkLoopComposition.tla', property: 'CallbackPriority',
+    find: 'installedClass # CallbackClass',
+    replace: '(~yielded \\/ installedClass # CallbackClass)',
+  },
+  {
     name: 'expired transition callback yields at its deadline',
     file: 'RootScheduleWorkLoopComposition.tla', property: 'PublicationEnabled',
     find: '  /\\ now < task[RootTask].expiration',
