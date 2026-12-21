@@ -32,6 +32,38 @@ function ordinaryViews(fixture, source) {
   return views;
 }
 
+// A single first update has no prior queue or detached callback. Its walk
+// and first scheduler checkpoint can be predicted directly from its lane.
+function initialTurn(row, [update, drain, turn]) {
+  if (update?.op !== 'update' || drain?.op !== 'microtask') return true;
+  const { lane, root = 'r1' } = update;
+  const sync = lane === 'sync';
+  const gesture = lane === 'gesture';
+  const transition = lane === 'concurrent';
+  const bits = { default: 32, blocking: 8, concurrent: 256, gesture: 64, sync: 0 }[lane];
+  const text = sync ? 'discrete' : transition ? update.text ?? 'transition' : lane;
+  const log = gesture ? 'r1:gesture:mounted' : (root === 'r1' ? 'r1:mounted:' : 'r2:') + text;
+  const task = { lanes: bits, task: !sync };
+  const idle = { lanes: 0, task: false };
+  const walk = { gesture: false, log: sync ? [log] : [],
+    r1: root === 'r1' ? task : idle, r2: root === 'r2' ? task : idle };
+  const walks = sync ? [walk, { ...walk, log: [] }] : [walk];
+  if (!isDeepStrictEqual(row.walks[0], walks)) return false;
+  if (turn?.op !== 'slice' && turn?.op !== 'flush') return true;
+  const slice = turn.op === 'slice';
+  const target = turn.root ?? 'r1';
+  const yielded = transition && slice && !turn.untilPaint;
+  const remaining = yielded || gesture ? bits : 0;
+  const schedulerLog = sync ? '' : log;
+  return isDeepStrictEqual(slice ? row.slices[0] : row.flushes[0], {
+    op: turn.op, root: target, pending: Number(transition && slice), log: schedulerLog,
+    task1: yielded && root === 'r1', task2: yielded && root === 'r2',
+    lanes1: root === 'r1' ? remaining : 0, lanes2: root === 'r2' ? remaining : 0,
+    schedulerLog, drainLog: '', gesture: Number(gesture), schedulerGesture: Number(gesture),
+    ...(slice ? { sameTask: yielded && root === target } : {}),
+  });
+}
+
 // The gesture host saves each walk, but only the complete scheduler views
 // include pending, sameTask and the scheduler/drain split. Do not reconstruct
 // dropped-update positions or a microtask pending bit that was never saved.
@@ -119,5 +151,5 @@ export function scheduleEvidence(row, id) {
       if (!Array.isArray(row[field]) || row[field].length !== size) return false;
     } else if (row[field] !== undefined) return false;
   }
-  return !raw || gestureEvidence(row, fixture);
+  return !raw || (initialTurn(row, fixture.steps) && gestureEvidence(row, fixture));
 }

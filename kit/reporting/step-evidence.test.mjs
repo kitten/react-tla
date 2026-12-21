@@ -77,3 +77,20 @@ test('gesture host receipts require causal walks, lane owners and matching sched
     reject(empty, copy => { copy.slices[0].sameTask = true; });
   }
 });
+
+test('a solo update fixes the first walk and the first scheduler turn', () => {
+  for (const rows of saved('root-schedule')) {
+    const sample = id => rows.find(row => row.id.startsWith('root-schedule/' + id + '/'));
+    const concurrent = sample('sweep-tracked-concurrent-one');
+    reject(concurrent, copy => { copy.slices[0].sameTask = false; copy.slices[0].task1 = false; });
+    reject(concurrent, copy => { copy.slices = sample('sweep-tracked-concurrent-paint').slices; });
+    const ordinary = sample('sweep-tracked-default-full');
+    reject(ordinary, copy => { copy.flushes[0].log = copy.flushes[0].schedulerLog = ''; });
+    if (ordinary.source === 'main') {
+      const gesture = sample('gesture-schedules-task');
+      reject(gesture, copy => { copy.walks[0][0].r1.task = false; });
+      reject(gesture, copy => { copy.walks[0][0].r1 = { lanes: 0, task: false }; });
+      reject(gesture, copy => { copy.walks[0].push(copy.walks[0][0]); });
+    }
+  }
+});

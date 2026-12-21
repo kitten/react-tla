@@ -169,6 +169,14 @@ updates can all drop as repeats. A fixture with only a slice retains
 an empty list of walk groups. The saved walk arrays omit the
 microtask pending bit and dropped-update positions. Those fields
 are checked in the driver's live schedule replay.
+
+For a single first update the gate predicts the complete first
+walk group and the following slice or flush if present. Sync work
+publishes during the drain. A transition stopped after one yield
+retains its task, while stopping at paint clears the callback but
+can leave the mock pending. A gesture render leaves its gesture
+lane suspended. The task comparison follows the slice's target
+root, which can differ from the updated root.
 The empty-root smoke check ensures one empty host commit and verifies the
 build-specific observation stream. Check model invariants on the corresponding model states.
 
