@@ -699,10 +699,12 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const sourceAllowList = read(join(repoRoot, 'conformance/allowed.json'));
   expect(read(join(repoRoot, 'conformance/allowed.public.json')))
     .toBe(sourceAllowList);
+  const checkoutOnly = new Set(['llp/dependency-audit.tsv', 'llp/composition/failures.tsv', 'llp/composition/tlc/run.sh']);
+  for (const file of checkoutOnly) expect(contents.has('package/' + file), file).toBe(false);
   for (const directory of ['llp', 'tree', 'public', 'conformance']) {
     for (const path of filesUnder(join(repoRoot, directory))) {
       const file = relative(repoRoot, path).replaceAll('\\', '/');
-      if (file.startsWith('llp/private/') || file === 'llp/composition/tlc/run.sh') continue;
+      if (file.startsWith('llp/private/') || checkoutOnly.has(file)) continue;
       if (directory === 'conformance' && !/^conformance\/([^/]+-bound-evidence\.ndjson|[^/]+-index\.md|allowed\.public\.json|bound-table\.tsv|queue-five(?:-final|-publications)?\.tsv|flight\/flight-collection-row-boundary\/.*)$/.test(file)) continue;
       if (directory === 'llp' || /\.(tla|cfg|ts|mutants\.mjs|ndjson|tsv|md|json)$/.test(file)) {
         expect(contents.has('package/' + file), file).toBe(true);
@@ -712,7 +714,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(tarEntries).toContain('package/conformance/queue-five.tsv');
   expect(tarEntries).toContain('package/conformance/queue-five-final.tsv');
   expect(tarEntries).toContain('package/conformance/queue-five-publications.tsv');
-  expect(tarEntries).toContain('package/llp/dependency-audit.tsv');
+  expect(tarEntries).toContain('package/llp/composition/pairs.tsv');
+  expect(tarEntries).toContain('package/llp/composition/controls.tsv');
   expect(tarEntries.some(f => f.startsWith('package/docs/'))).toBe(false);
   expect(tarEntries.some(f => f.startsWith('package/conformance/reports/'))).toBe(false);
   expect(tarEntries.some(f => f.includes('react-bug-'))).toBe(false);

@@ -87,13 +87,12 @@ inputs or detect transient substitutions leaving no metadata changes.
 
 The root [manifest](../package.json) declares the package dependencies. The nested
 [harness](../harness/package.json) and [kit](../kit/package.json) manifests
-also serve as metadata. The [inventory](dependency-audit.tsv) gives
-the section for each direct pin.
+also serve as metadata. Use the root manifest for installed dependency and peer versions.
 
 | Installed operation | Direct dependencies and reason |
 | --- | --- |
 | Check models and replay traces | `everystate` supplies native and WebAssembly execution. Both paths must be available on a clean install. |
-| Verify generated inputs and compile changed TypeScript controls | `typescript` supplies the compiler API. `tla-ts` parses the generated module and configuration. Even a selected check verifies generated sources. The specs API also exports the generator directory. |
+| Verify generated inputs and compile changed TypeScript controls | `typescript` supplies the compiler API. `tla-ts` parses the generated module and configuration. Even a selected check verifies generated sources.  |
 | Capture and replay events | The harness imports `2g` and the kit imports `2g/api`. Both resolve through the installed package root. |
 | Capture the reference release | `react`, `react-reconciler` and `scheduler` supply a version-checked renderer with a mock scheduler. `react-dom` supplies DOM and server entry points. `jsdom` supplies the document. |
 

@@ -151,7 +151,8 @@ const checkoutOnly = new Map([
   ['scripts/run-fabric-fantom.mjs', 'conformance/fabric/run-fabric-fantom.mjs'],
   ['harness/fabric/fabric-surface-itest.js', 'conformance/fabric/fabric-surface-itest.js'],
 ]);
-for (const file of ['kit/controls/self-test.mjs', 'kit/controls/leaf-self-test.mjs',
+for (const file of ['llp/dependency-audit.tsv', 'llp/composition/failures.tsv',
+  'kit/controls/self-test.mjs', 'kit/controls/leaf-self-test.mjs',
   'llp/composition/tlc/run.sh', 'conformance/flight/flight-collection-row-boundary/check.sh']) {
   checkoutOnly.set(file, file);
 }
