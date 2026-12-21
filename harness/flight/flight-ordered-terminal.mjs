@@ -3,13 +3,13 @@ import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { checkTerminalBuild, flightVersions, terminalBundleHashes } from '../../src/flight/shared/node-artifacts.mjs';
+import { checkTerminalBuild, flightVersions, readFlightPin, terminalBundleHashes } from '../../src/flight/shared/node-artifacts.mjs';
 
 const [target, scenario] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(mode));
-const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
+const pin = target === 'pin' ? readFlightPin() : undefined;
 const source = new URL('../../.react/source/', import.meta.url);
 const build = new URL('build/node_modules/', source);
 const load = createRequire(target === 'pin' ? build : import.meta.url);

@@ -402,9 +402,11 @@ Run the current standalone model checker from the current repository checkout:
 pnpm flight ordered-terminal -- "$report_dir"
 ```
 
-The recorded build uses `9e739783`, `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Both the terminal and byte-stream
-harnesses check that historical pin against `react.sha`, `built.sha`,
-`flight.sha` and the React source checkout.
+The historical run used `9e739783` with React `f732f2ad70f3`.
+The current terminal and byte-stream harnesses read `react.sha` and
+verify both build stamps and the React source checkout. Replays at
+`bd1b10d8245d` and on 19.3.1 passed in development and production.
+The source line references above retain their original revision.
 
 ```sh
 NODE_ENV=development pnpm exec node harness/flight/flight-ordered-terminal.mjs pin
