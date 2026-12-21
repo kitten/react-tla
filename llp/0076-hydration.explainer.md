@@ -36,7 +36,10 @@ Settling publishes the region's selected version together with its readiness
 and leaves other regions unchanged. Before settlement, a prepared replacement
 does not change the public view. The explorer checks each change of
 readiness against the working region and its prepared result, including the
-identities of previously settled siblings. With a request left it must admit
+identities of previously settled siblings. Settlement removes only that
+region from the selections. Other changes of the selection set must add
+one unready region without changing the rest of the view.
+With a request left it must admit
 both match outcomes for a fresh attempt and settlement of a prepared one.
 This settled-view requirement gives no guarantee about raw DOM reads
 between host mutation operations or from every layout callback.
@@ -194,7 +197,11 @@ Run `pnpm check --only HydrationContract --only HydrationContract.alt --only Hyd
 for the model controls in `hydration.mutants.mjs`. Begin, replace and settle
 one region, then begin, reuse and settle another within six steps. The
 controls reject resetting the replaced sibling on the second settlement
-and blocking the second begin without a selection. They also reject
+and blocking the second begin without a selection. Selecting two
+regions before beginning either exposes a different fault. Settling
+one selected region and removing both selections used to preserve
+all 247 and 1,299 distinct states. The controls reject that change,
+losing a selection during replacement, and
 inventing a delivery when settling without a selection. The replay self-test rejects
 `hydration-skip-stops-at-inner-end`, `hydration-recovery-omits-boundary-clear`, `hydration-unblocks-before-mutation`
 and `hydration-replay-publishes-stale-frame`. In both modes it also rejects

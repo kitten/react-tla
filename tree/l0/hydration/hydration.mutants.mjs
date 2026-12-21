@@ -2,6 +2,10 @@ const model = (name, property, find, replace, target = {}) =>
   ({ name, file:'HydrationContract.tla', property, find, replace, ...target });
 const caller = {module:'HydrationCaller.tla'};
 export default [
+  model('hydration-settlement-forgets-another-selection','SettledView',
+    '!.wanted = @ \\ {r}', '!.wanted = IF r \\in s.wanted THEN {} ELSE @'),
+  model('hydration-replacement-erases-selection','SettledView',
+    '!.result = "client"', '!.result = "client", !.wanted = {}', {config:'HydrationContract.alt.cfg'}),
   model('hydration-invents-delivery-at-settlement','Interactive',
     '!.ready = ready,', '!.ready = ready, !.delivered = IF s.wanted = {} THEN Append(@,r) ELSE @,'),
   model('hydration-resets-a-replaced-sibling','SettledView',

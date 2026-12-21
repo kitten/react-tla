@@ -47,10 +47,13 @@ Spec == Init /\ [][Next]_<<view,steps>>
 \* Only settling the prepared region can change either public projection.
 RegionalPublication ==
   IF view'.ready = view.ready
-    THEN view'.visible = view.visible
+    THEN /\ view'.visible = view.visible
+         /\ (view'.wanted # view.wanted =>
+              \E r \in Regions \ view.ready : view' = [view EXCEPT !.wanted = view.wanted \cup {r}])
     ELSE LET r == view.working
          IN /\ r # "" /\ view.result # ""
             /\ view'.ready = view.ready \cup {r}
+            /\ view'.wanted = view.wanted \ {r}
             /\ view'.visible = [view.visible EXCEPT ![r] = view.result]
             /\ view'.working = "" /\ view'.result = ""
 
