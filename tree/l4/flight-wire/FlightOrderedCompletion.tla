@@ -133,8 +133,15 @@ SingleStep ==
   /\ (observed' # observed => UNCHANGED ended)
   /\ (ended => ended')
 
+InitialCompletion(choice) ==
+  /\ plan' = choice /\ cursor' = 0 /\ complete' = {} /\ ended' = FALSE
+  /\ view' = [ready |-> {}, value |-> [r \in Sites |-> <<>>]]
+  /\ effects' = <<>> /\ calls' = 0 /\ observed' = [i \in 1..5 |-> "pending"]
+
 (* @ref LLP 0101#b1 @invariant INV-ORDEREDFRAME *)
 Framed ==
+  /\ (Init => plan \in BOOLEAN \X BOOLEAN /\ ENABLED (UNCHANGED all /\ InitialCompletion(plan)))
+  /\ \A it, early \in BOOLEAN : ENABLED (InitialCompletion(<<it, early>>) /\ Init')
   /\ cursor \in 0..LastByte
   /\ complete = {r \in Sites : Boundary(r) <= cursor}
   /\ (ended => cursor = LastByte)

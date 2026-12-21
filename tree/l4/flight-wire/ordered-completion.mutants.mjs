@@ -1,5 +1,11 @@
 const file = 'FlightOrderedCompletion.tla';
 export default [
+  { name: 'ordered-completion-drops-late-iterator', file,
+    find: 'plan \\in BOOLEAN \\X BOOLEAN\n',
+    replace: 'plan \\in (BOOLEAN \\X BOOLEAN) \\ {<<TRUE,FALSE>>}\n', property: 'Framed' },
+  { name: 'ordered-completion-preinstalls-start', file, config: 'FlightOrderedCompletion.alt.cfg',
+    find: 'view = EmptyView(Sites)',
+    replace: 'view \\in {EmptyView(Sites), Install(EmptyView(Sites), "start", "start")}', property: 'Framed' },
   { name: 'ordered-completion-premature-end', file: 'FlightOrderedCompletion.tla',
     find: "~ended /\\ cursor = Offset(Len(Frames))",
     replace: "~ended", property: 'Framed' },
