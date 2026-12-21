@@ -1,3 +1,4 @@
+import { queuePublications } from '../replay/explore.mjs';
 import { fixtureSteps } from './proof.mjs';
 import { matchesDOMEventReceipt } from '../../tree/l3/dom/events/conformance.mjs';
 import { isDeepStrictEqual } from 'node:util';
@@ -150,6 +151,28 @@ function liveDiagnostics(row, area, id) {
   const observed = row.publications.at(-1) ?? null;
   return row.expectedDrained === expected && row.observedDrained === observed &&
     row.drainedMatched === (expected !== null && observed !== null && expected === observed);
+}
+
+export function checkQueuePass(row, projection) {
+  const [, id] = row.id.split('/');
+  const { publications } = row;
+  const retained = id === 'retain-render-adjustments';
+  const fixture = queue.find(f => f.id === (retained ? 'isolated-adjustment-retention' : id));
+  if (!fixture || !queuePublications(publications) || !liveDiagnostics(row, 'update-queue', id) ||
+      row.finding !== undefined || row.ruling !== undefined || row.mismatches !== undefined ||
+      row.counterexamples !== undefined || row.counterexample !== undefined) {
+    throw new Error('Invalid queue pass: ' + row.id);
+  }
+  if (retained) {
+    const adjustment = String(fixture.steps.find(step => step.op === 'adjust').id);
+    const first = publications.findIndex(value => value.includes(adjustment));
+    if (projection || first < 0 || publications.slice(first).some(value => !value.includes(adjustment))) {
+      throw new Error('Invalid queue retention: ' + row.id);
+    }
+  } else if (projection === 'drained' ? publications.at(-1) !== fixture.expected.at(-1)
+    : !isDeepStrictEqual(publications, fixture.expected)) {
+    throw new Error('Invalid queue publications: ' + row.id);
+  }
 }
 
 function validEvidence(row, versions) {

@@ -1,6 +1,6 @@
 import { matchesScheduledPair } from './pairs.mjs';
 import { retainedDigests } from './retained.mjs';
-import { checkStrictEvidence } from './strict-evidence.mjs';
+import { checkQueuePass, checkStrictEvidence } from './strict-evidence.mjs';
 import { completeCheckIds } from './proof.mjs';
 import { readFileSync } from 'node:fs';
 import { release } from '../../harness/adapter/load-react.mjs';
@@ -169,8 +169,11 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
             throw new Error(`Inconsistent generated R-158 replay: ${row.id}`);
           }
         }
+      } else if (!complete && row.id.startsWith('update-queue/') && row.status === 'PASS') {
+        checkQueuePass(row, report.projection);
+      } else if (row.id.includes('/generated/')) {
+        checkGeneratedLeaf(row);
       }
-      if (row.id.includes('/generated/') && !row.id.startsWith('update-queue/')) checkGeneratedLeaf(row);
       if (!complete && row.id.startsWith('dom-events/')) checkStrictEvidence([row]);
       seen.add(row.id);
     }

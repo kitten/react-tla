@@ -308,6 +308,7 @@ const plan = [{ build, grading: 'strict', checks: ['empty-root', 'update-queue/r
 function trial() {
   const reports = structuredClone(plan);
   for (const check of reports[0].checks) check.status = 'PASS';
+  reports[0].checks[1].publications = ['', '13', '1234'];
   return reports;
 }
 
@@ -339,13 +340,19 @@ test('saved grades distinguish every publication from the drained projection', a
   const check = { ...variant, id: 'update-queue/rebase/release/production/mutation', level: 'MUST' };
   const every = { build, grading: 'strict', checks: [check] };
   const drained = { ...every, projection: 'drained' };
-  const assess = (report, expected, complete = false) => {
-    const checks = [{ ...check, status: 'PASS' }];
+  const assess = (report, expected, complete = false, fields = {}) => {
+    const checks = [{ ...check, status: 'PASS', publications: ['', '1234'], ...fields }];
     return evaluateGate(checks, { reports: [{ ...report, checks }], variants: [variant], complete }, [expected]);
   };
   await expect(assess(drained, every)).rejects.toThrow('report identity');
   await expect(assess(every, drained)).rejects.toThrow('report identity');
   expect(await assess(drained, drained)).toEqual({ unexpected: [], unused: [] });
+  await expect(assess(every, every)).rejects.toThrow('Invalid queue publications');
+  expect(await assess(every, every, false, { publications: ['', '13', '1234'] })).toEqual({ unexpected: [], unused: [] });
+  for (const fields of [{ publications: undefined }, { publications: ['', '13'] },
+    { publications: ['1234'] }, { drainedMatched: false }, { finding: 'Unexpected drained publication' }]) {
+    await expect(assess(drained, drained, false, fields)).rejects.toThrow('Invalid queue');
+  }
   await expect(assess(drained, drained, true)).rejects.toThrow('report identity');
 });
 
@@ -363,8 +370,11 @@ test('the report inventory does not waive a new failure or a stale allowance', a
   const [first, second] = reports[0].checks;
   first.status = 'FAIL';
   second.id = 'update-queue/retain-render-adjustments/main/development/mutation';
+  second.publications = ['', '1', '13', '123'];
   const expected = structuredClone(reports);
   expect(await grade(reports, expected)).toEqual({ unexpected: [first.id], unused: [second.id] });
+  second.publications = ['', '1', '13', '12'];
+  await expect(grade(reports, expected)).rejects.toThrow('Invalid queue retention');
 });
 
 test('a selected generated leaf must account for its words in a partial inventory', async () => {
