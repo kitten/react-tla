@@ -40,6 +40,33 @@ Calls ==
     Rich("preloadModule", "font")
   }
 
+\* Independent shape inventory grouped by option layout rather than dispatcher.
+BasicShape(api, url) ==
+  IF api \in {"preinit", "preload"} THEN <<api, url, "script", "-", "plain">>
+  ELSE <<api, url, "-", "-", "-">>
+RichShapes == {
+  <<"preconnect", "-">>, <<"preinit", "style">>, <<"preinit", "script">>,
+  <<"preinitModule", "script">>, <<"preload", "script">>, <<"preload", "style">>,
+  <<"preload", "font">>, <<"preload", "image">>, <<"preloadModule", "script">>,
+  <<"preloadModule", "worker">>, <<"preloadModule", "font">>}
+ShapeInventory ==
+  {BasicShape(api, u) : api \in {"preconnect", "prefetchDNS", "preinit",
+        "preinitModule", "preload", "preloadModule"}, u \in {"a", "b", "", "number"}}
+  \cup {<<p[1], "a", p[2], "use-credentials", "rich">> : p \in RichShapes}
+  \cup {<<"preconnect", "a", "-", cors, "plain">> : cors \in {"anonymous", "other", "number"}}
+  \cup {<<api, "a", "-", "-", "-">> : api \in {"preinit", "preload"}}
+  \cup {<<p[1], "a", p[2], "number", "bad">> : p \in {
+    <<"preinit", "style">>, <<"preinitModule", "script">>,
+    <<"preload", "script">>, <<"preloadModule", "number">>}}
+  \cup {<<"prefetchDNS", "a", "-", "anonymous", "plain">>,
+        <<"prefetchDNS", "a", "-", "-", "null">>,
+        <<"preinit", "a", "font", "-", "plain">>,
+        <<"preinitModule", "a", "worker", "-", "plain">>,
+        <<"preload", "a", "number", "-", "plain">>,
+        <<"preload", "a", "", "-", "plain">>,
+        <<"preload", "b", "image", "use-credentials", "rich">>,
+        <<"preload", "a", "image", "use-credentials", "small">>}
+
 VARIABLES dev, step, call, route, outcome, prior, node
 vars == <<dev, step, call, route, outcome, prior, node>>
 
@@ -162,7 +189,9 @@ Check(method, invalid, insert, kind, dest, cors, attrs) ==
 
 \* @ref LLP 0401#b1
 Preconnect ==
-  /\ (step = 0 => prior = Empty /\ node = Empty)
+  /\ (step = 0 =>
+       /\ prior = Empty /\ node = Empty
+       /\ {<<c.api, c.url, c.dest, c.cors, c.options>> : c \in Calls} = ShapeInventory)
   /\ (step < 2 => \A c \in Calls : ENABLED (Next /\ call' = c))
   /\ ~ENABLED (Next /\ ~(step < 2 /\ step' = step + 1 /\ dev' = dev
                           /\ call' \in Calls /\ prior' = node))

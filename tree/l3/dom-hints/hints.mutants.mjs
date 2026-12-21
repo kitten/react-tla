@@ -1,5 +1,7 @@
 const file = 'DOMHints.tla';
 export default [
+  {file, name: 'hint-swap-plain-preconnect-shape', property: 'Preconnect',
+    find: "{Plain(api, url) : api", replace: "{IF api = \"preconnect\" /\\ url = \"b\" THEN Hint(api, url, \"-\", \"number\", \"plain\") ELSE Plain(api, url) : api"},
   {file, name: 'hint-omit-second-call', property: 'Preconnect',
     find: "/\\ step < 2\n", replace: "/\\ step < 1\n"},
   {file, name: 'hint-forge-prior', property: 'Preconnect',

@@ -124,7 +124,7 @@ destination, cross-origin and options combinations. Each step computes
 the method and diagnostic, matches the prior node and applies preload
 inheritance on insertion. The model records each insertion separately.
 The shared driver check in `Preconnect` requires each shape at both
-positions. Every successor advances once, keeps its build mode and
+positions. A separate inventory grouped by option layout checks all five fields of each of the 52 shapes. Every successor advances once, keeps its build mode and
 records the actual preceding node, including when no link was inserted.
 The host check also compares the identity and markup of all earlier nodes.
 Head ordering, browser fetching, server dispatch, FB forks, multiple
@@ -152,7 +152,7 @@ Checked bound. Two calls expose first use, duplicate,
 cross-method suppression and preload inheritance in both orders.
 The checker exhausts every ordered pair of 52 shapes in both modes,
 5,514 states generated and 2,914 distinct. This gives finite credit
-without a cutoff for further calls. All thirteen mutants fail their named
+without a cutoff for further calls. All fourteen mutants fail their named
 properties. Each of the four runtime processes checks six default
 dispatcher calls and replays 48 independent pairs covering all 52
 shapes. Separate URLs and image sets isolate the pairs. Seven changed
