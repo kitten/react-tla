@@ -66,7 +66,9 @@ Latest ==
        \A owner \in {11,12} :
          ENABLED (Next /\ active' = R!Ticket("book", 2, owner, 102)
                        /\ oldWake' = blocked /\ blocked' = Blockers))
-  /\ \A b \in oldWake : ENABLED (Next /\ oldWake' = oldWake \ {b})
+  /\ \A b \in oldWake :
+       ENABLED (Next /\ oldWake' = oldWake \ {b}
+                     /\ UNCHANGED <<active, blocked, retired, phase, row, editions>>)
   /\ active.owner \notin retired
   /\ (active # First =>
        R!Replaces(First, active, {}) /\ (First.owner \in retired) = (First.owner # active.owner))
@@ -81,7 +83,10 @@ WakeOwnership ==
      \E b \in Blockers :
        LET prior == oldWake' # oldWake
            ticket == IF prior THEN First ELSE active
-       IN /\ (IF prior THEN oldWake \ oldWake' ELSE blocked \ blocked') = {b}
+       IN /\ IF prior
+             THEN /\ b \in oldWake /\ oldWake' = oldWake \ {b}
+                  /\ UNCHANGED <<phase, row, retired, editions>>
+             ELSE b \in blocked
           /\ R!Wake(active, blocked, ticket, b, blocked')]_vars
 
 \* @ref LLP 0448#b2

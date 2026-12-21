@@ -1,5 +1,8 @@
 const change = (name, property, find, replace) => ({file: 'ResourceAttempt.tla', name, property, find, replace});
 export default [
+  change('consume the last retired wake at service', 'WakeOwnership',
+    'UNCHANGED <<active, outcome, policy, retired, blocked, oldWake, editions>>',
+    "oldWake' = (IF oldWake = {1} THEN {} ELSE oldWake) /\\ UNCHANGED <<active, outcome, policy, retired, blocked, editions>>"),
   change('lose the ready checkpoint after the final wake', 'ServicedOutcome',
     'THEN "ready" ELSE phase', 'THEN "lost" ELSE phase'),
   change('suppress supersession under a retained owner', 'Latest',

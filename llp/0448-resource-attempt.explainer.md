@@ -32,7 +32,9 @@ ledger and binds status and payload to a ticket. The explorer also
 checks that every accepted part belongs to its current generation.
 While the first ticket still has blockers, both replacements must be
 available and retain its outstanding wakes. Each retained wake can
-arrive even after the replacement has completed.
+arrive even after the replacement has completed. A late wake removes
+only its own registration. The replacement's phase, row, blockers and
+editions stay fixed. Servicing the replacement cannot consume a late wake.
 
 TLA tree/l0/suspense/ResourceAttempt.tla#Latest
 TLA tree/l0/suspense/ResourceAttempt.tla#WakeOwnership
@@ -172,7 +174,7 @@ agree on the five rejection policies and both late-wake controls. An
 initial modelling error used the rejection token `failure` for the existing
 fixture's `failed`, which blocked only its sixth witness. Using the
 independent source token restores that witness. ResourceAttempt reaches
-675 and 225 distinct states with sixteen mutants across the two bounds.
+675 and 225 distinct states with seventeen mutants across the two bounds.
 
 INTENDED distinction between library policy and React readiness.
 The additional hold control on each build and mode stores each of
