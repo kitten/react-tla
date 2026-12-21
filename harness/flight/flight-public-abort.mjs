@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { holdProducerEnd } from './flight-wire-producer.mjs';
 import {
   assertFlightStamps,
+  readFlightPin,
   flightNodePairHashes,
   harnessFlightRequire,
   loadHarnessPair,
@@ -13,10 +14,10 @@ const mode = process.env.NODE_ENV;
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(mode));
 const require = harnessFlightRequire(target, import.meta.url);
-const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
+const pin = target === 'pin' ? readFlightPin() : undefined;
 if (target === 'pin') {
   assertFlightStamps(pin, [
-    new URL('../../react.sha', import.meta.url),
+    new URL('../../.react/built.sha', import.meta.url),
     new URL('../../.react/flight.sha', import.meta.url),
   ]);
 }

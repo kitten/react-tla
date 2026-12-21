@@ -859,7 +859,10 @@ It changes no TLA relation or bounds. Those checks cover the existing
 abstract core, not the B5 adapter premise or B6's prose extension.
 
 Run the public abort fixture for the Node webpack pin and 19.3.1 release in
-development and production:
+development and production. The current harness verifies the React and
+Flight build stamps against `react.sha`. The three requests passed on
+`bd1b10d8245d` and 19.3.1 in both modes. The earlier source evidence
+remains tied to its recorded revision.
 
 ```sh
 for target in pin release; do
