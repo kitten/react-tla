@@ -1010,26 +1010,10 @@ ending in `Proof` and `FlightSurplusClientLaws` together discharge
 6,749 obligations. The same sources also discharged 6,749 with the
 historical tla-ts 0.0.20 prover.
 
-The following eleven modules failed a separate experiment with native
-TLAPM 1.4.5. Its logs reported unavailable `isabelle-process`, exhausted
-backend attempts and, where indicated, missing LS4. That executable
-does not reproduce the in-process prover used for the recorded checks.
-Each row gives the successful discharge count on the current source using
-both versions of the in-process proof manager.
-
-| Module | Native run also reported missing LS4 | Discharged |
-| --- | --- | ---: |
-| FlightEntryTransportProof | No | 472 |
-| FlightItemLayoutProof | No | 155 |
-| FlightSubmittedBoundProof | Yes | 236 |
-| FlightSurplusClientProof | Yes | 1,402 |
-| FlightSurplusDispatchBridgeProof | Yes | 96 |
-| FlightSurplusLayoutWordProof | No | 443 |
-| FlightSurplusLiveJoinProof | Yes | 14 |
-| FlightSurplusNextProof | Yes | 1,236 |
-| FlightSurplusNoWriterBlocksProof | Yes | 239 |
-| FlightSurplusPlainClientProof | Yes | 151 |
-| FlightSurplusPlainCompositionProof | Yes | 136 |
+The [proof runner](../scripts/check/acceptance/flight-proofs.mjs)
+lists the expected discharge count for each module. These counts
+apply to the in-process proof manager. Native TLAPM 1.4.5 uses a
+different backend configuration.
 
 The bundled SMT solver in 0.0.22 raised an internal instantiation-set
 error on the no-writer blocks, plain client, record client, text client,
@@ -1060,17 +1044,15 @@ The other 20 use the bundled solver. The replay leaves
 the hypotheses and theorem statements intact. A solver exception, a
 successful parse or a summary alone cannot supply a positive result.
 
-Running `node scripts/check-proofs.mjs --jobs 3` with the scripts and
-tree at `1c5e5190a1803536e91f525b0ebb96a86a0916fa` and its pinned
-tla-ts 0.0.20 reproduced all 225 registered checks. The 26 positive
-runs discharged 6,749 obligations with no missing or omitted proofs.
-Each of the 199 edits failed in its registered theorem. This run uses
-the original runner and its own registrations, including its checks
-on the exact text of imported definitions.
+To reproduce the archived checks, run `node scripts/check-proofs.mjs --jobs 3`
+with the scripts and tree at `1c5e5190a1803536e91f525b0ebb96a86a0916fa`
+and its pinned tla-ts 0.0.20. The 26 positive checks must discharge
+6,749 obligations with no missing or omitted proofs. Each of the 199
+edits must fail in its registered theorem. The archived runner checks
+the exact text of imported definitions. Even a comment change in
+`FlightPublicationBlocks` can stop it before proof checking begins.
 
-At `4096a65c` the archived runner rejected a changed comment in
-`FlightPublicationBlocks` before proving anything. The executable block
-definitions were unchanged. Replaying the current proofs checks their
+Replaying the current proofs checks their
 own hypotheses. The two record products have different state transitions.
 
 - `FlightSurplusRecordReturn` now assumes only `~RetText` locally and

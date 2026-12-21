@@ -477,9 +477,8 @@ runtime, failure, security or malformed-input case.
 
 | Reproduce | Result |
 |---|---|
-| `node src/cli/model-check.mjs --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --only FlightInlineDateObserve --timings` | Four models and 24 mutants in this partial check. B7 has 5,250 distinct and 13,489 generated states. Its controls include a driver that omits opening frames |
+| `node src/cli/model-check.mjs --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --only FlightInlineDateObserve --timings` | Four models and 24 mutants. B7 has 5,250 distinct and 13,489 generated states. Its controls include a driver that omits opening frames |
 | `pnpm flight inline-date-source -- <local-react-checkout>` | 384 local cases at the pin. Six source controls caught: Date takes an ID, scratch leaks, Blob uses the wrong ID, Date does a lookup, Date allocates twice, and Blob wake clobbers an adjacent Date |
-| LLP references and property pairing | 1,013 references and 828 properties across 129 LLPs |
 
 | Config | Generated / distinct | Depth | Verdict |
 |---|---:|---:|---|
