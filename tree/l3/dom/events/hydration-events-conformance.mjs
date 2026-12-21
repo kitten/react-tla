@@ -111,12 +111,13 @@ NeverAccepted == ~(cursor = ${operations.length} /\\ log = ${tla(log)})
         : name === 'DOMHydration' ? read('../DOMHydration.tla') : undefined});
     if (!modelTraceAccepted(result)) return false;
     checkTraceCursor(result, {rows: operations.length, start: 0});
-    const inputs = [];
+    const inputs = [], deliveries = [];
     const trace = result.violation.trace;
     let cursor = 0;
     const checkpoint = (id, waiting, committed = false, closed = false) => {
       const {state} = trace[cursor++];
       assert.deepEqual(state.inputs, parseValue(tla(inputs)), 'Wrong hydration input');
+      assert.deepEqual(state.log, parseValue(tla(deliveries)), 'Wrong hydration delivery checkpoint');
       assert.deepEqual(state.slot, parseValue(tla({id, waiting})), 'Wrong hydration replay slot');
       for (const [field, present] of Object.entries({committed, closed})) {
         const markers = state.host.range[state.host.domain.indexOf(field)];
@@ -128,13 +129,18 @@ NeverAccepted == ~(cursor = ${operations.length} /\\ log = ${tla(log)})
       const id = inputs.length + 1;
       const stage = kind === 'click' ? synchronous ? 'sync' : 'stop' : kind === 'mouseover' ? 'queue' : 'drop';
       inputs.push({id, kind, stage});
+      if (synchronous) deliveries.push({id, kind, stage: 'native'});
       checkpoint(stage === 'queue' ? id : 0, stage === 'queue', synchronous, synchronous);
     }
     if (!synchronous) {
       const queued = kinds.at(-1) === 'mouseover' ? inputs.length : 0;
       checkpoint(queued, queued !== 0, true); // Hydrate leaves the slot unchanged.
       checkpoint(queued, false, true, true); // Notify removes the blocker.
-      if (queued) checkpoint(0, false, true, true);
+      if (queued) {
+        deliveries.push({id: queued, kind: 'mouseover', stage: 'replay'});
+        checkpoint(0, false, true, true);
+      }
+      deliveries.push({id: inputs.length + 1, kind: 'click', stage: 'native'});
       inputs.push({id: inputs.length + 1, kind: 'click', stage: 'deliver'});
       checkpoint(0, false, true, true);
     }
@@ -153,6 +159,14 @@ NeverAccepted == ~(cursor = ${operations.length} /\\ log = ${tla(log)})
   ], 'Wrong hydration cases');
   const [first, ...rest] = replay.log;
   assert.equal(first.stage, 'replay');
+  // Add a delivery during commitment and erase it at notification.
+  // The final log and all blocker and slot observations still agree.
+  const early = replay.operations.map(op => {
+    if (op === 'Hydrate') return `host' = Commit /\\ UNCHANGED <<inputs, slot>> /\\ log' = ${tla([first])}`;
+    if (op === 'Notify') return `Hydration!Step(Tree, host, Notice, host') /\\ UNCHANGED inputs /\\ slot' = [slot EXCEPT !.waiting = FALSE] /\\ log' = <<>>`;
+    return op;
+  });
+  await assert.rejects(accepts({...replay, operations: early}), /Wrong hydration delivery checkpoint/);
   assert.equal(await accepts({...replay, log: [{...first, id: 1}, ...rest]}), false);
   console.log(`PASS ${source}/${mode}: four hydration traces and stale replay control`);
 }

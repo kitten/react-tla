@@ -130,6 +130,10 @@ set on hydration and the closed set on notification.
 
 The accepted path must advance from zero through every recorded operation
 in order, even when the last operation leaves the callback log unchanged.
+Every checkpoint compares the complete log prefix. The replacement
+control appends an early delivery during commitment and erases it on
+notification. Both the final log and the slot sequence match, but the
+early delivery must invalidate the witness.
 
 Run `react-tla check --only DOMHydrationEvents --only DOMHydrationEvents.alt --only DOMHydrationEventsCaller`.
 The primary allows three inputs over `click`, `mouseover`, `mouseout` and
