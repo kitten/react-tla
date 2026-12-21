@@ -393,6 +393,20 @@ Stay == <>[]x \/ <>[]~x`);
   const safety = check('Init', 'Step', 'INVARIANT Second');
   const stutter = check('Init', 'Idle', 'PROPERTY Live');
   const loop = check('Init', 'Step', 'PROPERTY Stay');
+  for (const record of [
+    'Progress(1) at time: 9 states generated, 4 distinct states found, 1 states left on queue.',
+    'Checking temporal properties for the current state space with 3 total distinct states at (t)',
+    'Computing initial states...',
+  ]) {
+    for (const run of [clean, initial, second, safety, stutter, loop]) {
+      const grade = output => run === clean
+        ? modelVerdict({ ...run, output }).pass
+        : Boolean(parseViolation({ ...run, output }));
+      expect(grade(run.output + '\n \r\n')).toBe(true);
+      expect(grade(run.output + '\n' + record)).toBe(false);
+      expect(grade(run.output.replace(/^Finished in /m, record + '\nFinished in '))).toBe(false);
+    }
+  }
   for (const [run, property, states] of [[second, 'Second', 1], [safety, 'Second', 2], [stutter, 'Live', 1], [loop, 'Stay', 2]]) {
     expect(parseViolation(run), run.output).toMatchObject({property, states});
     for (const marker of ['State', 'Back to state', 'Stuttering at 5']) {

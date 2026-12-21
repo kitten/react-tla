@@ -454,7 +454,11 @@ check. A native liveness violation likewise requires a recorded check.
 A passing search has one completion followed by one standalone summary
 with an empty queue. Earlier progress lines do not supply the final
 counts. For native and WebAssembly logs with a checker header, the
-finish line must follow that summary. Require a duration with its unit
+finish line must follow that summary. A new search, progress update or
+temporal phase after a verdict invalidates the run. For example, a late
+progress update can otherwise overwrite a violation's two-state total
+in the timing report. Only whitespace can follow the finish line.
+Require a duration with its unit
 on a finish line for either a pass or a violation. A truncated
 `Finished in` prefix cannot establish that the search finished.
 A second summary can otherwise

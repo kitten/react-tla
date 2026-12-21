@@ -83,8 +83,15 @@ export function temporalPhaseMatches(before, after, distinct, queued, required, 
 // must not look like an abbreviated diagnostic with no finish marker.
 export function checkerFinishes(output) {
   const lines = [...output.matchAll(/^Finished in\b.*$/gm)];
+  if (lines.length && output.slice(lines[0].index + lines[0][0].length).trim()) return null;
   return lines.every(([line]) => /^Finished in (?:\d+(?:d|h|min) )*\d+(?:\.\d+)?m?s(?: at \S.*)?$/.test(line))
     ? lines : null;
+}
+
+// Progress is legal during the search. Once the checker has issued a
+// verdict, a second phase or count cannot supersede its final summary.
+export function searchResumed(output, verdict) {
+  return /^(?:Progress\(|Checking .*temporal properties|Implied-temporal |Starting\.\.\.|Computing initial states)/m.test(output.slice(verdict));
 }
 
 export function finalReplayCounts(output) {
@@ -96,7 +103,7 @@ export function finalReplayCounts(output) {
   const completed = [...output.matchAll(/^Model checking completed\./gm)];
   const finished = checkerFinishes(output);
   if (summaries.length !== 1 || summaries[0].index !== last.index ||
-      completed.length !== 1 || completed[0].index > last.index ||
+      completed.length !== 1 || completed[0].index > last.index || searchResumed(output, completed[0].index) ||
       !finished || finished.length > 1 || (finished.length && finished[0].index < last.index)) return null;
   const headers = [...output.matchAll(/^(?:TLC2 Version .*everystate |everystate \S+ \(WebAssembly,)/gm)];
   if (headers.length && (headers.length !== 1 || headers[0].index > completed[0].index ||

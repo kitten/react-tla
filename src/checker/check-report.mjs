@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { completedModelCheck, reactTlaRevision as readRevision, recordedTraceOrigin } from '../../kit/host-replay.mjs';
-import { checkerFinishes, completeWordCursor, finalReplayCounts, rejectedTamperedWord, releaseReactVersion, temporalPhaseMatches } from '../../kit/replay-validation.mjs';
+import { checkerFinishes, completeWordCursor, finalReplayCounts, rejectedTamperedWord, releaseReactVersion, searchResumed, temporalPhaseMatches } from '../../kit/replay-validation.mjs';
 import { normalizeDeclaredPremises } from '../contracts/declared-premises.mjs';
 
 const requireModule = createRequire(import.meta.url);
@@ -367,8 +367,9 @@ export function parseViolation(run) {
   if (invalidEvidence(run)) return null;
   if (typeof run?.output !== 'string' || run.error || run.signal || completed.test(run.output)) return null;
   const ends = checkerFinishes(run.output);
-  if (ends?.length !== 1 || /^(?:Error:|State\b|Back to state\b|Stuttering\b|(?:\/\\ )?\w+ = )/m.test(run.output.slice(ends[0].index))) return null;
+  if (ends?.length !== 1) return null;
   const errors = run.output.match(/^[ \t]*Error:.*$/gm) ?? [];
+  if (!errors.length || searchResumed(run.output, run.output.indexOf(errors[0]))) return null;
   const headers = [...run.output.matchAll(/^(?:TLC2 Version .*everystate |everystate \S+ \(WebAssembly,)/gm)];
   if (headers.length > 1 || (headers.length && headers[0].index > run.output.indexOf(errors[0]))) return null;
   const wasm = headers[0]?.[0].startsWith('everystate ');
