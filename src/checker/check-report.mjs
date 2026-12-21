@@ -497,20 +497,41 @@ function consumerBoundary(options, reasons, effectiveConfig) {
   return claim;
 }
 
+function faultViolation(run, reasons) {
+  const violation = parseViolation(run);
+  const checked = checkedSelection(run);
+  if (violation && checked &&
+      (checked.size !== 1 || checked.get(violation.property) !== violation.section)) {
+    reasons?.push(`fault config must select only ${violation.property} as ${violation.section}`);
+    return null;
+  }
+  return violation;
+}
+
 function completeWordControls({runs, verdict, rows, cursor, cursorStart}) {
   const accepted = parseViolation(runs?.accepted);
-  const witness = verdict?.witnesses?.[0];
+  if (!Array.isArray(verdict?.witnesses) || verdict.witnesses.length !== 1) return false;
+  const [witness] = verdict.witnesses;
   if (accepted?.kind !== 'Invariant' || accepted.states <= rows ||
       !completeWordCursor(runs.accepted.output, accepted.states, rows, cursor, cursorStart) ||
       accepted.property !== witness?.property || accepted.states !== witness.states ||
       accepted.status !== witness.status) return false;
   const properties = verdict?.properties;
   if (!Array.isArray(properties) || !properties.length || !runs.faults) return false;
-  const faults = Array.isArray(runs.faults) ? runs.faults.map(parseViolation) : null;
+  const faults = new Map();
+  const array = Array.isArray(runs.faults);
+  for (const [key, run] of array ? runs.faults.entries() : Object.entries(runs.faults)) {
+    const fault = faultViolation(run);
+    if (!fault || (!array && key !== fault.property)) return false;
+    if (!faults.has(fault.property)) faults.set(fault.property, fault);
+  }
+  const seen = new Set([accepted.property]);
+  const checked = checkedSelection(runs.pristine);
   for (const property of properties) {
-    if (!property?.name || property.name === accepted.property) return false;
-    const fault = faults ? faults.find(f => f?.property === property.name) :
-      parseViolation(runs.faults[property.name]);
+    if (typeof property?.name !== 'string' || !/^\w+$/.test(property.name) || seen.has(property.name)) return false;
+    seen.add(property.name);
+    const fault = faults.get(property.name);
+    if (checked && checked.get(property.name) !== fault?.section) return false;
     if (!fault || fault.property !== property.name || fault.kind !== property.kind ||
         fault.status !== property.status || fault.states !== property.states) return false;
   }
@@ -613,21 +634,11 @@ export function consumerVerdict(options = {}) {
 
   const checkedProperties = [];
   const faultSections = new Map();
-  function faultViolation(run) {
-    const violation = parseViolation(run);
-    const checked = checkedSelection(run);
-    if (violation && checked &&
-        (checked.size !== 1 || checked.get(violation.property) !== violation.section)) {
-      reasons.push(`fault config must select only ${violation.property} as ${violation.section}`);
-      return null;
-    }
-    return violation;
-  }
   if (Array.isArray(faults)) {
     const parsedFaults = [];
     for (const [index, entry] of faults.entries()) {
       const run = entry !== null && typeof entry === 'object' && Object.hasOwn(entry, 'run') ? entry.run : entry;
-      const violation = faultViolation(run);
+      const violation = faultViolation(run, reasons);
       if (!violation) reasons.push(`fault run ${index} did not produce a single named property violation with a trace`);
       else parsedFaults.push(violation);
     }
@@ -646,7 +657,7 @@ export function consumerVerdict(options = {}) {
         reasons.push(`missing fault run for property ${name}`);
         continue;
       }
-      const match = faultViolation(faults[name]);
+      const match = faultViolation(faults[name], reasons);
       if (!match || match.property !== name || (section !== undefined && match.section !== section)) {
         reasons.push(`fault run for ${name} did not violate ${name} alone with a trace. Use one fault run per property with a config that names only ${name}.`);
       } else {

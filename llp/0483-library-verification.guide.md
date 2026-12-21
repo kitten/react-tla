@@ -631,7 +631,10 @@ remain open.
    `replay` for `claim.evidence` of `model + real trace replay`. The grader
    checks the result object for consistency with the pinned release version,
    final checker counts and the acceptance cursor path. Word replays
-   also require the tampered-word run.
+   also require the tampered-word run, one acceptance witness and
+   distinct property names. Each property needs its own matching
+   fault in the supplied array or map. A copied replay cannot rely on
+   inherited map entries or include a passing run as a planted fault.
 
    For `replayLibraryTrace`, use the library's trace module and trace
    configuration. The configuration must bind `Word <- Witness` (or the

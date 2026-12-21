@@ -245,6 +245,11 @@ describe('consumerVerdict', () => {
     };
     reject({...library, acceptance: undefined});
     reject({...library, acceptance: {...acceptance, output: acceptance.output.replace('cursor = 2', 'cursor = 1')}});
+    reject({...word, verdict: {...word.verdict, properties: [...word.verdict.properties, ...word.verdict.properties]}});
+    reject({...word, verdict: {...word.verdict, witnesses: [...word.verdict.witnesses, ...word.verdict.witnesses]}});
+    reject({...word, runs: {...word.runs, faults: Object.create({Ready: makeViolation('Ready')})}});
+    reject({...word, runs: {...word.runs, faults: [...word.runs.faults, makePristine(2)]}});
+    reject({...word, runs: {...word.runs, faults: {Ready: makeViolation('Ready'), Extra: makePristine(2)}}});
     reject({...word, cursor: 'absent'});
     reject({...word, cursorStart: 1});
     for (const change of ['x = 1', 'x = 3', 'x = 0', 'other = 2']) {
