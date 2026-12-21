@@ -554,6 +554,7 @@ function viewsOf(trace, name) {
 
 async function hostModel(leaf, trace, fixture) {
   if (leaf === 'render-phase') return checkRenderScript(fixture.steps, trace);
+  if (leaf === 'refs') refObservations(fixture.steps, trace);
   if (leaf === 'commit-phase') return checkCommitScript(fixture.steps, trace);
   return { accepted: true };
 }
@@ -663,7 +664,12 @@ async function gradeRefGenerator(variant, target = {}) {
       failures.set(word.join('/'), { sequence: word, finding: 'The ref driver rejected the word' });
       continue;
     }
-    const model = refObservations(fixture.steps, traces[index]);
+    let model;
+    try { model = refObservations(fixture.steps, traces[index]); }
+    catch (error) {
+      failures.set(word.join('/'), { sequence: word, finding: error.message });
+      continue;
+    }
     if (status === 'outside') {
       outside += 1;
       if (!model.some(({ registered }) => registered > refRegistrationBound)) {

@@ -44,9 +44,15 @@ export function refWordCase(word) {
 export function refObservations(steps, trace) {
   const commits = trace.filter(({ event }) => event === 'host:ref-commit');
   if (commits.length !== steps.length) throw new Error('The ref trace length differs from the input');
-  return commits.map(({ attached, kind, held, cleanup, registered, ran }, index) => ({
-    op: steps[index].op,
-    handle: steps[index].handle ?? 'h1',
-    attached, kind, held, cleanup, registered, ran,
-  }));
+  const fields = ['attached', 'kind', 'held', 'cleanup', 'registered', 'ran'];
+  return commits.map((commit, index) => {
+    const step = steps[index];
+    for (const name of fields) {
+      if (step[name] !== undefined && step[name] !== commit[name]) {
+        throw new Error(`Ref observation differs at step ${index + 1} (${name})`);
+      }
+    }
+    const { attached, kind, held, cleanup, registered, ran } = commit;
+    return { op: step.op, handle: step.handle ?? 'h1', attached, kind, held, cleanup, registered, ran };
+  });
 }
