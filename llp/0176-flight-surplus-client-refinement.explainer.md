@@ -981,6 +981,59 @@ No ruling is added or changed. No cutoff and no pass for all arrival orders.
 
 ## Verification and completion
 
+### Replaying the Flight proof modules
+
+Run `nix shell nixpkgs#z3 -c pnpm exec node scripts/check/acceptance/flight-proofs.mjs`
+from a source checkout with dependencies installed. This optional check
+uses the pinned tla-ts 0.0.22 proof manager in a fresh directory per
+module. It disables fingerprint reuse, rejects missing and omitted
+proofs and compares the discharged count against both the summary and
+the expected inventory. A source-only dependency such as
+`FlightIteratorFlushCore` contributes no obligations. The 25 modules
+ending in `Proof` and `FlightSurplusClientLaws` together discharge
+6,749 obligations. The same sources also discharged 6,749 with the
+historical tla-ts 0.0.20 prover.
+
+The following eleven modules failed a separate experiment with native
+TLAPM 1.4.5. Its logs reported unavailable `isabelle-process`, exhausted
+backend attempts and, where indicated, missing LS4. That executable
+does not reproduce the in-process prover used for the recorded checks.
+Each row gives the successful discharge count on the current source using
+both versions of the in-process proof manager.
+
+| Module | Native run also reported missing LS4 | Discharged |
+| --- | --- | ---: |
+| FlightEntryTransportProof | No | 472 |
+| FlightItemLayoutProof | No | 155 |
+| FlightSubmittedBoundProof | Yes | 236 |
+| FlightSurplusClientProof | Yes | 1,402 |
+| FlightSurplusDispatchBridgeProof | Yes | 96 |
+| FlightSurplusLayoutWordProof | No | 443 |
+| FlightSurplusLiveJoinProof | Yes | 14 |
+| FlightSurplusNextProof | Yes | 1,236 |
+| FlightSurplusNoWriterBlocksProof | Yes | 239 |
+| FlightSurplusPlainClientProof | Yes | 151 |
+| FlightSurplusPlainCompositionProof | Yes | 136 |
+
+The bundled SMT solver in 0.0.22 raised an internal instantiation-set
+error on the no-writer blocks, record client, text client, text join and
+yield client proofs. For those five modules the command selects external
+Z3 for SMT work. The other 21 use the bundled solver. The replay leaves
+the hypotheses and theorem statements intact. A solver exception, a
+successful parse or a summary alone cannot supply a positive result.
+
+The recorded runner and registrations at `1c5e5190` belong together.
+At `4096a65c` the archived runner rejected a changed comment in
+`FlightPublicationBlocks` before proving anything. The executable block
+definitions were unchanged. Replaying the current proofs checks their
+own hypotheses. For the live record writer, the positive-width argument
+requires `RetP >= 1` and uses `RefHasDefs = TRUE`. The live substitution
+now uses `RetP > 0` for this flag. The zero-width case uses the separate
+scalar proof with `RefHasDefs = FALSE`. Neither case extends the proof to
+arbitrary changes of the live substitution or to the production renderer.
+
+### Source correspondence and earlier runs
+
 At bd1b10d8245d, `pnpm flight surplus-source` checks 120 programs. Omitting a controller call, changing either reentrant write cursor inserting a partial-row dispatch or inventing a pre-demand answer violates `Controller`. These are R-129 observations.
 
 The retired proof runner and its registrations are archived in commit
