@@ -208,6 +208,10 @@ l2/composition-resource/composition-resource.mutants.mjs:resource WakeOld(b) sil
 l2/composition-resource/composition-resource.mutants.mjs:resource WakeOld(b) silently stutters at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CompositionResourceEnabled
 l2/composition-resource/composition-resource.mutants.mjs:resource Write silently stutters	l2/composition-resource/CompositionResource.cfg	CompositionResourceEnabled
 l2/composition-resource/composition-resource.mutants.mjs:resource Write silently stutters at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CompositionResourceEnabled
+l2/composition-resource/composition-resource.mutants.mjs:resource also settles with an unoffered payload	l2/composition-resource/CompositionResource.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource also settles with an unoffered payload at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource also starts in a terminal phase	l2/composition-resource/CompositionResource.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource also starts in a terminal phase at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource appends an unregistered reader to a coherent batch	l2/composition-resource/CompositionResource.cfg	CommonSample
 l2/composition-resource/composition-resource.mutants.mjs:resource appends an unregistered reader to a coherent batch at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CommonSample
 l2/composition-resource/composition-resource.mutants.mjs:resource clears Action pending before its result	l2/composition-resource/CompositionResource.cfg	PendingFlags
