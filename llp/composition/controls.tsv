@@ -210,8 +210,8 @@ l2/composition-resource/composition-resource.mutants.mjs:resource Write silently
 l2/composition-resource/composition-resource.mutants.mjs:resource Write silently stutters at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CompositionResourceEnabled
 l2/composition-resource/composition-resource.mutants.mjs:resource also settles with an unoffered payload	l2/composition-resource/CompositionResource.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource also settles with an unoffered payload at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
-l2/composition-resource/composition-resource.mutants.mjs:resource also starts in a terminal phase	l2/composition-resource/CompositionResource.cfg	WakeOwnership
-l2/composition-resource/composition-resource.mutants.mjs:resource also starts in a terminal phase at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource also starts in a terminal state	l2/composition-resource/CompositionResource.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource also starts in a terminal state at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource appends an unregistered reader to a coherent batch	l2/composition-resource/CompositionResource.cfg	CommonSample
 l2/composition-resource/composition-resource.mutants.mjs:resource appends an unregistered reader to a coherent batch at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	CommonSample
 l2/composition-resource/composition-resource.mutants.mjs:resource clears Action pending before its result	l2/composition-resource/CompositionResource.cfg	PendingFlags
@@ -236,10 +236,22 @@ l2/composition-resource/composition-resource.mutants.mjs:resource publishes the 
 l2/composition-resource/composition-resource.mutants.mjs:resource publishes the failed Action result at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	RejectedAction
 l2/composition-resource/composition-resource.mutants.mjs:resource rejection invents an enclosing handler	l2/composition-resource/CompositionResource.cfg	RejectedRoute
 l2/composition-resource/composition-resource.mutants.mjs:resource rejection invents an enclosing handler at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	RejectedRoute
+l2/composition-resource/composition-resource.mutants.mjs:resource replacement permits another generation	l2/composition-resource/CompositionResource.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource replacement permits another generation at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource replacement permits early fulfillment	l2/composition-resource/CompositionResource.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource replacement permits early fulfillment at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource replacement permits priority changes	l2/composition-resource/CompositionResource.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource replacement permits priority changes at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource replacement retains a valid old store pair	l2/composition-resource/CompositionResource.cfg	StoreUrgency
 l2/composition-resource/composition-resource.mutants.mjs:resource replacement retains a valid old store pair at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	StoreUrgency
+l2/composition-resource/composition-resource.mutants.mjs:resource replacement retains prior waiting mode	l2/composition-resource/CompositionResource.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource replacement retains prior waiting mode at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource replaces protected content with fallback	l2/composition-resource/CompositionResource.cfg	ReadyView
 l2/composition-resource/composition-resource.mutants.mjs:resource replaces protected content with fallback at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	ReadyView
+l2/composition-resource/composition-resource.mutants.mjs:resource settlement permits another handler path	l2/composition-resource/CompositionResource.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource settlement permits another handler path at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource settlement permits promoting work to an Action	l2/composition-resource/CompositionResource.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource settlement permits promoting work to an Action at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource starts a successor Action after failure	l2/composition-resource/CompositionResource.cfg	RejectedAction
 l2/composition-resource/composition-resource.mutants.mjs:resource starts a successor Action after failure at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	RejectedAction
 l2/composition-root/RootComposition.mutants.mjs:attach a valid incoming name at publication	l2/composition-root/RootComposition.cfg	AttachmentTiming
