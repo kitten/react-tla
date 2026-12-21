@@ -1096,7 +1096,10 @@ concurrently. Each invokes tla-ts 0.0.22 on one thread with
 `tlapm --strict --nofp --toolbox START END` and the same
 solver selection as the positive proof. Only exit 10 with a final
 `Could not prove or check` diagnostic in the selected module and range
-counts. Missing proofs, a failed prover attempt followed by a discharge,
+counts. Exclude final diagnostics at the source locations of external
+`unknown` or `timeout` answers. In the unedited ProducerJoined example,
+returning `timeout` on each call left line 55 unproved. The registered
+reference edit with Z3 instead failed at line 45. Missing proofs, a failed prover attempt followed by a discharge,
 a parse error or a failure in a different theorem give no credit.
 
 On the reviewed snapshot with Z3 5.4.1 for the five external modules,

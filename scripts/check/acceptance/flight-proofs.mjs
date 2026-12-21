@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
 import { failedTarget, proofControls } from './flight-proof-controls.mjs';
-import { checkBackend, proofEnvironment, z3Command } from './proof-backend.mjs';
+import { checkBackend, proofEnvironment, unresolvedLocations, z3Command } from './proof-backend.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const cli = join(root, 'node_modules/tla-ts/dist/cli.js');
@@ -101,7 +101,7 @@ async function verifyControl(control, index) {
   const { name, file, staged, theorem, start, end } = control;
   const cwd = stage('control-' + index, staged);
   const args = ['--threads', '1', '--toolbox', String(start), String(end), ...solverFor(file.slice(0, -4))];
-  await assert.rejects(check(cwd, file, args), error => failedTarget(error, control),
+  await assert.rejects(check(cwd, file, args), error => failedTarget(error, control, unresolvedLocations(cwd)),
     name + ' must leave an unproved obligation in ' + theorem);
   console.log('PASS', name, file, theorem, start, end);
 }

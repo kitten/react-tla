@@ -36,9 +36,9 @@ export function proofControls(sources, modules) {
   return controls;
 }
 
-export function failedTarget(error, {file, start, end}) {
+export function failedTarget(error, {file, start, end}, unresolved = new Set()) {
   if (error.code !== 10 || error.signal) return false;
-  const final = /File "\.\/(\w+\.tla)", line (\d+), [^\n]*\n\[ERROR\]: Could not prove or check:/g;
-  return [...error.stderr.matchAll(final)].some(([, module, line]) =>
-    module === file && Number(line) >= start && Number(line) <= end);
+  const final = /File ("\.\/(\w+\.tla)", line (\d+), [^\n]*):\n\[ERROR\]: Could not prove or check:/g;
+  return [...error.stderr.matchAll(final)].some(([, location, module, line]) =>
+    !unresolved.has(location) && module === file && Number(line) >= start && Number(line) <= end);
 }
