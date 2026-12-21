@@ -689,6 +689,62 @@ rejects the rebase fixture when an update loses its replay copy.
 The [strict gate](0487-conformance-results.explainer.md#b3-the-gate-enforces-the-strict-report)
 compares real traces with the committed reports.
 
+### Complete five-operation comparison
+
+The fifteen-symbol generator enumerated all 813,616 words of lengths
+zero through five. Each word with a deferred operation ran at all ten
+transition positions. An independent base-fifteen index checked the
+order, position and count of all 7,538,290 cases per configuration.
+Development and production on the mutation and persistence hosts
+agreed within each build on every publication history, calculation
+count and trace verdict. That gives 60,306,320 executions. Each
+individual history passed the trace model. Per configuration the pin
+recorded 23,437,575 calculations and 19.3.1 recorded 8,804,705.
+
+Comparing publication arrays before minimization gave 15,304 differences
+per release configuration, reduced to 3,525 witnesses. For each input
+the unmodified production mutation pin reproduced the main array.
+The following counts split the differences by which single change
+from R-407 reproduced the full release array. Applying both changes
+also reproduced the release array in every case.
+
+| Length and release observation | Retain completed queue | Remove lanes unconditionally |
+| --- | ---: | ---: |
+| Four, one trailing copy | 300 | 82 |
+| Five, one trailing copy | 9,278 | 3,266 |
+| Five, two trailing copies | 0 | 2 |
+| Five, duplicate before a later value | 1,588 | 90 |
+| Five, extra intermediate value | 0 | 60 |
+| Five, different intermediate value | 0 | 2 |
+| Five, different final value | 636 | 0 |
+
+The [same-final histories](../conformance/queue-five-publications.tsv)
+and [changed finals](../conformance/queue-five-final.tsv) split the
+15,304 differences into disjoint sets. Run
+`node scripts/check/acceptance/queue-differences.mjs` in a source checkout
+to replay all of them on eight configurations and repeat the four
+production controls. This rechecks the differences. Finding additional
+ones among the agreeing cases requires the full sweep.
+
+* 382 enrolled [R-158](#r-158) trailing copies have length four.
+* 14,224 length-five histories add only copies of a publication.
+  These include 12,544 single trailing copies, two double trailing
+  copies and 1,678 intermediate copies. Of the single trailing copies,
+  11,779 minimize to enrolled words. The other 765 retain a new
+  word and position. Only a single trailing copy receives the R-158
+  label from the comparator. The scope check still requires an exact
+  enrolled key.
+* 62 histories change intermediate values without changing the final
+  value or merely repeating a frame. See [R-407](#r-407).
+* 636 histories change the final value. See [R-423](#r-423).
+
+The 3,525 minimized witnesses comprise the 382 enrolled words and
+positions, 765 new single copies, two double copies, 1,678 intermediate
+copies, 62 intermediate differences and 636 changed finals. A deletion
+must preserve the finding and ruling at the same allocator position.
+The scheduled comparison fails on the 14,922 additional raw differences.
+No gate exception was added.
+
 <!-- Ruling records -->
 
 ## R-002
@@ -893,9 +949,15 @@ queue before the render can be discarded. React 19.3.1 keeps the
 identity. After the interrupted render, the same final value is
 published once more. On the refreshed pin the extra publication is absent
 for the observed `useState` words. The generated queue comparison records
-382 such runs in each release mode and host configuration. This count
-compares against the observed behaviour of this pin at the four-operation
-bound. It conveys no public guarantee of a particular publication count. Each release
+382 trailing copies in each release mode and host configuration.
+The shape alone does not identify the cause. In the
+[controlled comparison](#complete-five-operation-comparison), retaining
+the completed queue reproduced 300 of these copies. Unconditional lane
+removal reproduced the other 82, including 60 words with an eager
+identity and no deferred identity. See the
+[publication histories](../conformance/queue-five-publications.tsv).
+The four-operation comparison conveys no public guarantee of a
+particular publication count. Each release
 publication list is the pinned main list plus one trailing copy of its
 last value.
 
@@ -1028,6 +1090,13 @@ without varying its ordering establishes neither a cutoff nor runtime
 selection. Retain the [checked joint configurations](0461-composition-queue.explainer.md)
 and the ranked runtime words. No partial larger-bound result is credited.
 
+In the [complete comparison](#complete-five-operation-comparison)
+the count of nonduplicate intermediate differences rose from 32 to 62.
+The [publication histories](../conformance/queue-five-publications.tsv)
+contain 60 insertions and two substitutions. Unconditional lane removal
+alone reproduced all 62. These cases retain the pin’s final value and
+fall under this ruling. The separate final-value cases follow below.
+
 ## R-423
 
 UNDOCUMENTED final-value difference in a separate five-operation
@@ -1086,39 +1155,18 @@ queue reproduced all 50 release arrays. Changing lane removal alone
 reproduced none. These differences remain outside the four-operation
 allowance. A repeated final frame alone cannot explain them.
 
-### Complete five-operation comparison
+### Scope of the final-value ruling
 
-The fifteen-symbol generator enumerated all 813,616 words of lengths
-zero through five. Each word with a deferred operation ran at all ten
-transition positions. An independent base-fifteen index checked the
-order, position and count of all 7,538,290 cases per configuration.
-Development and production on the mutation and persistence hosts
-agreed within each build on every publication history, calculation
-count and trace verdict. That gives 60,306,320 executions. Each
-individual history passed the trace model. Per configuration the pin
-recorded 23,437,575 calculations and 19.3.1 recorded 8,804,705.
+The [complete comparison](#complete-five-operation-comparison) found
+[636 changed finals](../conformance/queue-five-final.tsv) in 114 words
+and 142 groups of histories and positions. Every word includes a
+deferred identity, a yield and an adjustment. In 356 cases the release
+final string omits one digit of the pin's final string. In 280 cases it
+reorders the same digits. For example, 45 becomes 54 in 160 cases.
+A check for one lost adjustment would miss the second family.
 
-Comparing publication arrays before minimization gave 15,304 differences
-per release configuration, reduced to 3,525 witnesses. For each input
-the unmodified production mutation pin reproduced the main array.
-The following counts split the differences by which single change
-from R-407 reproduced the full release array. Applying both changes
-also reproduced the release array in every case.
-
-| Length and release observation | Retain completed queue | Remove lanes unconditionally |
-| --- | ---: | ---: |
-| Four, one trailing copy | 300 | 82 |
-| Five, one trailing copy | 9,278 | 3,266 |
-| Five, two trailing copies | 0 | 2 |
-| Five, duplicate before a later value | 1,588 | 90 |
-| Five, extra intermediate value | 0 | 60 |
-| Five, different intermediate value | 0 | 2 |
-| Five, different final value | 636 | 0 |
-
-The [final-value cases](../conformance/queue-five-final.tsv) record
-114 distinct words in 142 groups with exact histories and positions.
-The focused replay checks all 636 cases in all eight configurations
-and repeats the four production controls. R-423 covers this mechanism.
-The per-change gate still permits only the 382 registered four-operation
-differences. The scheduled comparison reports the additional 14,922
-differences as failures. None of those extra cases expands the allowance.
+Retaining the completed queue reproduced every one of these release
+arrays. Unconditional lane removal alone reproduced none. This ruling
+covers those 636 final changes only. The controls isolate the mechanism
+in this fixture and say nothing about the required order of updates in
+an arbitrary caller.

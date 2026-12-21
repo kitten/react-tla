@@ -145,6 +145,7 @@
     "conformance/bound-table.tsv",
     "conformance/queue-five.tsv",
     "conformance/queue-five-final.tsv",
+    "conformance/queue-five-publications.tsv",
     "conformance/*-bound-evidence.ndjson",
     "conformance/*-index.md",
     "conformance/flight/flight-collection-row-boundary/",

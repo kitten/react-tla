@@ -79,6 +79,54 @@ const finalCases = readFileSync(new URL('../../conformance/queue-five-final.tsv'
     }));
   });
 
+test('the five-operation comparison separates changed finals, intermediate choices and duplicate frames', () => {
+  const histories = readFileSync(new URL('../../conformance/queue-five-publications.tsv', import.meta.url), 'utf8')
+    .trimEnd().split('\n').slice(1);
+  const seen = new Set(finalCases.map(wordKey));
+  const enrolled = new Set();
+  const totals = {};
+  const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const line of histories) {
+    const [shape, control, word, pin, observed, positions] = line.split('\t');
+    const main = JSON.parse(pin), release = JSON.parse(observed);
+    const sequence = word.split('/');
+    const omit = i => release.filter((_, j) => i !== j);
+    const added = release.findIndex((_, i) => i > 0 && i < release.length - 1 && equal(omit(i), main));
+    let actual;
+    if (equal(release, [...main, main.at(-1)])) actual = 'trailing';
+    else if (equal(release, [...main, main.at(-1), main.at(-1)])) actual = 'twice';
+    else if (added > 0) actual = release[added] === release[added - 1] || release[added] === release[added + 1]
+      ? 'midcopy' : 'insert';
+    else if (main.length === release.length && main.filter((value, i) => value !== release[i]).length === 1) actual = 'swap';
+    expect(release.at(-1)).toBe(main.at(-1));
+    expect(actual).toBe(shape);
+    for (const position of positions.split(',').map(Number)) {
+      const key = wordKey({ sequence, position });
+      if (sequence.length === 4) enrolled.add(key);
+      seen.add(key);
+      const category = [sequence.length, shape, control].join('/');
+      totals[category] = (totals[category] ?? 0) + 1;
+    }
+  }
+  expect(seen.size).toBe(15304);
+  expect(totals).toEqual({
+    '4/trailing/queue': 300, '4/trailing/lanes': 82,
+    '5/trailing/queue': 9278, '5/trailing/lanes': 3266, '5/twice/lanes': 2,
+    '5/midcopy/queue': 1588, '5/midcopy/lanes': 90, '5/insert/lanes': 60, '5/swap/lanes': 2,
+  });
+  const allowed = JSON.parse(readFileSync(new URL('../../conformance/allowed.public.json', import.meta.url)));
+  const { scope } = allowed.find(r => r.id === 'R-158');
+  expect(scope).toHaveLength(4);
+  for (const profile of scope) expect(new Set(profile.witnesses.map(wordKey))).toEqual(enrolled);
+  const changes = { omitted: 0, reordered: 0 };
+  for (const { main, release } of finalCases) {
+    const a = main.at(-1), b = release.at(-1);
+    if (equal([...a].sort(), [...b].sort())) changes.reordered++;
+    else if ([...a].some((_, i) => a.slice(0, i) + a.slice(i + 1) === b)) changes.omitted++;
+  }
+  expect(changes).toEqual({ omitted: 356, reordered: 280 });
+});
+
 test('the complete five-operation sweep retains every changed final value on both hosts', async () => {
   expect(finalCases).toHaveLength(636);
   expect(new Set(finalCases.map(wordKey)).size).toBe(636);

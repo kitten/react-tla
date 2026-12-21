@@ -84,7 +84,7 @@ function reviewMentions() {
 // Include supporting evidence cited by LLPs, without collecting arbitrary
 // conformance links (for example reports or the gate policy).
 const evidencePaths = [
-  /^queue-five(?:-final)?\.tsv$/,
+  /^queue-five(?:-final|-publications)?\.tsv$/,
   /^[\w-]+-index\.md$/,
   /^external-store-r001\/trace-uses(?:-silent)?\.ndjson$/,
   /^flight\/flight-date-roundtrip\/(?:pin|release)\.json$/,

@@ -175,8 +175,8 @@ record qualifications, observation boundaries, correspondence gaps,
 coverage and refresh evidence. The [checker evidence](0487-conformance-results.explainer.md#checker-execution)
 keeps React at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and the black-box
 release at 19.3.1. The R-157 and R-158 release witnesses are already
-corrected on the pin. R-407 records the original intermediate differences. R-423 records
-a separate five-operation final-value difference.
+corrected on the pin. R-407 records 62 nonduplicate intermediate differences in the full
+comparison. R-423 records only the 636 differences in final values.
 
 ### Reading a failure category
 
@@ -369,8 +369,8 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | [R-327](0435-act-continuations.explainer.md#r-327) | A rejected development act can leave work for the next successful scope. | An empty scope drains the outstanding mount and effect on both builds. | RECORDED |
 | [R-349](0440-plugin-entry.explainer.md#r-349) | The unannotated input with target 30 throws only in the JavaScript plugin. | The Rust plugin passes this program through unchanged. | RECORDED |
 | [R-412](0477-commit-errors.explainer.md#r-412) | Throwing layout and passive callbacks. | Stop only the failed setup list and consume each installed destroy once. Documentation draft and repro. | RECORDED |
-| [R-407](0010-update-queue.explainer.md#r-407) | Release and pin can select different intermediate updates. | Keep all 32 nonduplicate differences outside the four-operation gate. | RECORDED |
-| [R-423](0010-update-queue.explainer.md#r-423) | At position nine the five-operation adjustment word drains to 13 on the pin and 3 on release. | Both traces pass individually. The difference follows identity retirement. No gate allowance. | RECORDED |
+| [R-407](0010-update-queue.explainer.md#r-407) | Release and pin can select different intermediate updates. | The original 32 expanded to 62 in the full sweep. All follow lane removal and preserve the final value. No allowance. | RECORDED |
+| [R-423](0010-update-queue.explainer.md#r-423) | At length five, 636 final values differ across 114 words. | Retaining completed identities reproduces all 356 omissions and 280 reorderings. No gate allowance. | RECORDED |
 
 ### INTENDED
 
