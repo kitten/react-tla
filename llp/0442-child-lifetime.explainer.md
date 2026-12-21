@@ -208,6 +208,9 @@ caller excludes tokens retired in the current step from that premise.
 
 ## Verification and completion
 
+For both ordinary and Suspense lifetime words the accepted cursor path
+starts at zero and advances once per observed frame, including the last.
+
 Run `react-tla check --only ChildLifetime --only ChildLifetime.alt --only ChildLifetimeSuspense`.
 
 In a source checkout with built React, run the mutation-host and DOM cases together.

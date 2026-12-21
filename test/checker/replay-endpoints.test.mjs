@@ -46,3 +46,13 @@ test.each([
   expect(run.status, run.stderr).toBe(1);
   expect(run.stderr).toContain('Incomplete acceptance trace: unexpected replay phases');
 }, 20000);
+
+test.each([
+  ['lifetime-replay', 'NeverAccepted == cursor <', 'NeverAccepted == cursor + 1 <',
+    "await checkLifetimes({example:[{groups:[group('root', row('a'))],tokens:[1],duplicate:false,warned:false,dev:true}]});"],
+  ['observe-history', 'NeverAccepted == ~(Len(Word) = End', 'NeverAccepted == step < End - 1 /\\ ~(Len(Word) = End', ''],
+])('%s rejects a premature lifetime endpoint', (file, before, after, entry) => {
+  const run = earlierEndpoint('l2/reconciler/' + file, before, after, entry);
+  expect(run.status, run.stderr).toBe(1);
+  expect(run.stderr).toContain('Incomplete acceptance trace:');
+}, 20000);

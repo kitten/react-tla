@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {modelTraceAccepted, tlaHostTuple as tla} from '../../../kit/host-replay.mjs';
@@ -54,7 +55,9 @@ INVARIANT NeverAccepted
 CHECK_DEADLOCK FALSE`,
     loadModule,
   });
-  return modelTraceAccepted(result);
+  if (!modelTraceAccepted(result)) return false;
+  checkTraceCursor(result, {rows: frames.length, start: 0});
+  return true;
 }
 
 function* corruptions(frames) {

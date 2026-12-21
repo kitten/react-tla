@@ -146,6 +146,10 @@ There is no hidden-work deadline in these results.
 
 ## Verification and completion
 
+The history predicates compare the whole supplied sequence in the initial
+state at cursor zero. The library application instead advances `step`
+from zero through all seven observations, ending with the recovered print.
+
 Run `react-tla check --only LifetimeHistory --only LifetimeHistory.alt`.
 In a source checkout run `pnpm exec vitest run tree/l2/reconciler/lifetime-history.test.mjs`.
 From an installed consumer use

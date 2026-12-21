@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +21,7 @@ function loadModule(name) {
 }
 
 async function validates(condition) {
-  return modelTraceAccepted(await check({
+  const result = await check({
     source: String.raw`---- MODULE ObservedHistory ----
 EXTENDS Naturals, Sequences
 VARIABLE cursor
@@ -31,7 +32,10 @@ NeverAccepted == ~(Init /\ ${condition})
 ====`,
     config: 'INIT Init\nNEXT Next\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
     loadModule,
-  }));
+  });
+  if (!modelTraceAccepted(result)) return false;
+  checkTraceCursor(result, {rows: 0, start: 0});
+  return true;
 }
 
 const key = value => ({present: value !== undefined, value: value ?? ''});
@@ -169,7 +173,7 @@ async function library(indexKeys) {
 }
 
 async function acceptsLibrary(app) {
-  return modelTraceAccepted(await check({
+  const result = await check({
     source: String.raw`---- MODULE LibraryHistory ----
 EXTENDS LifetimeHistory
 Word == ${tla(app)}
@@ -183,7 +187,10 @@ NeverAccepted == ~(Len(Word) = End /\ step = End /\ printed /\ LibraryPolicy /\ 
 ====`,
     config:'INIT Init\nNEXT Observe\nCONSTANT End = 7\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
     loadModule,
-  }));
+  });
+  if (!modelTraceAccepted(result)) return false;
+  checkTraceCursor(result, {rows: app.length, start: 0, cursor: 'step'});
+  return true;
 }
 
 const ordinary = {literal:literalKeys()};
