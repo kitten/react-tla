@@ -25,13 +25,14 @@ Spec == Init /\ [][Inspect \/ Wrap]_vars
 
 \* @ref LLP 0428#b3
 ElementCategory ==
+  /\ (step = 0 => category = <<>>)
   /\ (step = 1 =>
         category = (IF input = "portal" THEN <<"Portal",FALSE,"Portal">>
                     ELSE IF input = "element" THEN <<"Element",TRUE,"none">>
                     ELSE <<"none",FALSE,"none">>))
   /\ (step = 2 =>
         category = (CASE input = "view" -> <<"view",TRUE,"none">>
-                      [] input \in Other -> <<"Element",TRUE,"none">>
+                      [] input \in {"host","fn","module","reference"} -> <<"Element",TRUE,"none">>
                       [] OTHER -> <<input,TRUE,input>>))
 \* @ref LLP 0428#b4
 AdmissibleType ==
@@ -42,5 +43,7 @@ AdmissibleType ==
   /\ (ENABLED Inspect) = (step = 0)
   /\ (ENABLED Wrap) = (step = 1 /\ valid)
   /\ ~ENABLED ((Inspect \/ Wrap) /\ (input' # input \/ step' # step + 1))
-  /\ (step > 0 => valid = (input \in Wrappers \cup Builtins \cup Other \cup {"view"}))
+  /\ valid = (step > 0 /\ input \in {"Memo","Lazy","ForwardRef","ContextConsumer","ContextProvider",
+                                      "Fragment","StrictMode","Profiler","SuspenseList","Suspense",
+                                      "fn","host","view","reference","module"})
 ====

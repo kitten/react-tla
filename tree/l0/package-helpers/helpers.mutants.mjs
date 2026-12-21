@@ -4,6 +4,10 @@ const refresh = 'RefreshFamilies.tla';
 const store = 'StoreAdapters.tla';
 const shared = 'SharedHelpers.tla';
 export default [
+  {file: 'TypePredicates.tla', name: 'type-swaps-module-and-record', property: 'AdmissibleType',
+    find: "valid' = (input \\notin Invalid)", replace: "valid' = (input \\notin (Invalid \\ {\"record\"}) \\cup {\"module\"})"},
+  {file: 'TypePredicates.tla', name: 'type-early-category', property: 'ElementCategory',
+    find: "valid = FALSE /\\ category = <<>>", replace: "valid = FALSE /\\ category = <<\"Portal\",FALSE,\"Portal\">>"},
   {file: 'TypePredicates.tla', name: 'type-swaps-function-and-host', property: 'AdmissibleType',
     find: "UNCHANGED <<input,valid>>", replace: "UNCHANGED valid /\\ input' = CASE input = \"host\" -> \"fn\" [] input = \"fn\" -> \"host\" [] OTHER -> input"},
   {file: 'TypePredicates.tla', name: 'type-drops-scope', property: 'AdmissibleType',
