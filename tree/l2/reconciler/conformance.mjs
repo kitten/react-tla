@@ -1,3 +1,4 @@
+import { stepWindows } from '../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -48,7 +49,9 @@ export async function replay(steps) {
   });
 }
 
-function project(inputs, trace) {
+export function project(inputs, trace) {
+  const windows = stepWindows(inputs, trace, 'end');
+  let current, snapshot = 0, blocked;
   const steps = [], observed = [];
   const add = (op, fields) => steps.push({ op, ...fields });
   const names = new Map();
@@ -66,41 +69,45 @@ function project(inputs, trace) {
       }) };
   };
   for (const [index, input] of inputs.entries()) {
-    const batch = trace.filter(e => e.step === index + 1);
-    const begin = batch[0], end = batch.at(-1);
-    assert.equal(begin.op, 'start');
-    assert.equal(begin.data, input.op);
-    assert.equal(end.op, 'end');
+    const batch = windows[index];
+    const end = batch.at(-1);
+    assert.ok(batch.slice(1, -1).every(e => ['publish', 'effect', 'attach', 'detach', 'read', 'suspend'].includes(e.op)));
     const pubs = batch.filter(e => e.op === 'publish');
     const effects = batch.filter(e => e.op === 'effect');
     const refs = batch.filter(e => ['attach', 'detach'].includes(e.op));
     const reads = batch.filter(e => e.op === 'read');
-    const suspension = batch.some(e => e.op === 'suspend');
+    const suspension = input.op === 'drain' && blocked !== undefined;
+    assert.deepEqual(batch.filter(e => e.op === 'suspend').map(e => e.data), suspension ? [blocked] : []);
 
     if (['mount', 'defer', 'urgent'].includes(input.op)) {
+      current = input;
+      if (input.wait) blocked = input.id;
       add('offer', { input: { class: input.op === 'defer' ? 'transition' : 'sync',
         context: input.context, children: input.children } });
     }
-    if (input.notify) add('notify', { version: 1 });
+    if (input.notify) add('notify', { version: ++snapshot });
     if (input.op === 'ping') {
       assert.ok(waiting);
+      blocked = undefined;
       waiting = false;
       add('ready', { flag: true });
     }
+    const expectPublication = input.op === 'mount' || input.op === 'urgent' ||
+      (input.op === 'drain' && !suspension);
+    const resumed = input.op === 'drain' && paused;
+    const nodes = input.op === 'slice' ? [3] : !expectPublication ? [] : resumed ? [4] : [3, 4];
+    assert.deepEqual(reads, batch.slice(1, 1 + nodes.length), 'Readers must precede the commit');
+    assert.deepEqual(reads.map(e => e.data), nodes.map(node => ({ node, value: current.context, snapshot })));
     if (input.op === 'slice') {
-      assert.deepEqual(reads.map(e => e.data.node), [3]);
       add('start'); add('read'); add('yield');
       paused = true;
     }
     if (suspension) {
-      assert.equal(input.op, 'drain');
       assert.ok(!waiting);
       add('start'); add('ready', { flag: false }); add('discard');
       waiting = true;
     }
 
-    const expectPublication = input.op === 'mount' || input.op === 'urgent' ||
-      (input.op === 'drain' && !waiting);
     assert.equal(pubs.length, Number(expectPublication), `publication in step ${index + 1}`);
     if (expectPublication) {
       const pub = pubs[0];

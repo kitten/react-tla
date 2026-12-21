@@ -1,5 +1,21 @@
 import { readFileSync } from 'node:fs';
 
+export function stepWindows(inputs, events, endOp) {
+  let cursor = 0;
+  const windows = inputs.map(({ op }, index) => {
+    const first = cursor;
+    while (events[cursor]?.step === index + 1) cursor++;
+    const batch = events.slice(first, cursor);
+    if (batch[0]?.op !== 'start' || batch[0].data !== op || batch.at(-1)?.op !== endOp ||
+        batch.slice(1, -1).some(e => e.op === 'start' || e.op === endOp)) {
+      throw new Error(`Invalid observation window for step ${index + 1} (${op})`);
+    }
+    return batch;
+  });
+  if (cursor !== events.length) throw new Error('Unexpected trailing step observation');
+  return windows;
+}
+
 export function validLaneMask(value) {
   return Number.isInteger(value) && value >= 0 && value < 2 ** 31;
 }

@@ -241,6 +241,12 @@ a later wakeup. Pinned grey-box runs also require the expected commit order,
 class split, and final drained root. Release runs use only host and
 public-facing observations, not internal lane or root records.
 
+Each input owns one consecutive start-to-end block. Before a commit,
+match each recorded reader to its node, provider value and store
+version. A slice reads node 3. Resume reads only node 4. A fresh render
+or preemption reads both in order. A blocked drain must suspend on
+the deferred request ID before either reader runs.
+
 The driver requires a `NeverAccepted` invariant violation at the end of
 the projected word. Each publication must match the frame, attached names
 and callback list. Layout and passive match their respective log additions.
