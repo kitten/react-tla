@@ -90,6 +90,28 @@ test('direct failure allowances require the named configuration even without an 
   }
 });
 
+test('direct queue allowances reject contradictions in supplied R-158 observations', async () => {
+  const { checks } = JSON.parse(readFileSync(
+    new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url)));
+  const queue = checks.find(r => r.id.startsWith('update-queue/generated/'));
+  const malformed = [
+    row => { row.mismatches = 0; },
+    row => { row.observedCalculations = -1; },
+    (_, w) => { w.accepted = true; },
+    (_, w) => { w.finding = 'Another failure'; },
+    (_, w) => { w.publications = ['', '9']; },
+    (_, w) => { w.replays = []; },
+    (_, w) => { delete w.replays; },
+    (_, w) => { w.replays[0].finding = 'Rejected'; },
+    (_, w) => { w.replays[0].observedCalculations++; },
+  ].map(change => {
+    const row = structuredClone(queue);
+    change(row, row.counterexamples[0]);
+    return row;
+  });
+  expect((await evaluateGate(malformed)).unexpected).toEqual(malformed.map(r => r.id));
+});
+
 test('only a declared, actually absent source capability permits a skip', async () => {
   const { gestureEntry, gestureSkipReason } = await import('../replay/capabilities.mjs');
   const { evaluateAllowList } = await import('./allowed.mjs');

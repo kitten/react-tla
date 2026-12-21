@@ -51,6 +51,40 @@ function matchesRepeatedPublication({ sequence, pinned, replays }) {
   return agrees(['', label, identity ? label : '4' + label], 6, 4);
 }
 
+function completeReplays(replays) {
+  if (!Array.isArray(replays) || replays.length !== 8) return false;
+  const keys = new Set();
+  for (const replay of replays) {
+    if (!replay || !observation(replay) || !validVariant.test(variantKey(replay))) return false;
+    keys.add(variantKey(replay));
+  }
+  return keys.size === 8;
+}
+
+function repeatedWitness(row, witness) {
+  return row.source === 'release' && witness.finding === repeatedPublicationFinding &&
+    (witness.sequence.length > bound || matchesRepeatedPublication(witness)) &&
+    isDeepStrictEqual(witness.publications, [...witness.pinned, witness.pinned.at(-1)]) &&
+    witness.replays.every(replay => replay.accepted &&
+      isDeepStrictEqual(replay.publications, replay.source === 'main' ? witness.pinned : witness.publications) &&
+      (variantKey(replay) !== variantKey(row) || replay.observedCalculations === witness.observedCalculations));
+}
+
+// A direct allowance query can supply only the scoped word, position and
+// ruling. If it offers R-158 observations, check the entire witness.
+function directQueueEvidence(row) {
+  if (row.observedCalculations !== undefined && !count(row.observedCalculations)) return false;
+  if (row.mismatches !== undefined && (!count(row.mismatches) || row.mismatches < row.counterexamples.length)) return false;
+  for (const witness of row.counterexamples) {
+    if (witness.ruling !== 'R-158') continue;
+    if (row.mismatches === undefined && !['accepted', 'publications', 'pinned', 'finding', 'replays', 'observedCalculations']
+      .some(field => field in witness)) continue;
+    if (!observation(witness) || witness.accepted || !queuePublications(witness.pinned) ||
+        !Array.isArray(witness.sequence) || !completeReplays(witness.replays) || !repeatedWitness(row, witness)) return false;
+  }
+  return true;
+}
+
 // Measured on the four-operation matrix in LLP 0010. Scheduled runs
 // include this prefix and additional adjustment-producing words.
 const historicalPin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
@@ -166,18 +200,8 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
               ((witness.ruling === 'R-158' || witness.pinned !== undefined) && !queuePublications(witness.pinned))) {
             throw new Error(`Invalid generated witness: ${row.id}`);
           }
-          const keys = replays.map(variantKey);
-          if (keys.length !== 8 || new Set(keys).size !== 8 || ![...keys].every(k => validVariant.test(k)) ||
-              !replays.every(observation)) {
-            throw new Error(`Incomplete generated replay: ${row.id}`);
-          }
-          if (witness.ruling === 'R-158' && (row.source !== 'release' ||
-              witness.finding !== repeatedPublicationFinding ||
-              (witness.sequence.length <= bound && !matchesRepeatedPublication(witness)) ||
-              !isDeepStrictEqual(witness.publications, [...witness.pinned, witness.pinned.at(-1)]) ||
-              replays.some(replay => !replay.accepted ||
-                !isDeepStrictEqual(replay.publications, replay.source === 'main' ? witness.pinned : witness.publications) ||
-                (variantKey(replay) === key && replay.observedCalculations !== witness.observedCalculations)))) {
+          if (!completeReplays(replays)) throw new Error(`Incomplete generated replay: ${row.id}`);
+          if (witness.ruling === 'R-158' && !repeatedWitness(row, witness)) {
             throw new Error(`Inconsistent generated R-158 replay: ${row.id}`);
           }
         }
@@ -359,7 +383,8 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       if (missingGesture(check, hasEntry)) unexpected.push(id);
       continue;
     }
-    if (!matchesFailureIdentity(check) || !validFailureDiagnostics(check)) {
+    if (!matchesFailureIdentity(check) || !validFailureDiagnostics(check) ||
+        (id.startsWith('update-queue/generated/') && !directQueueEvidence(check))) {
       unexpected.push(id);
       unexpectedFailIndices.add(index);
       continue;

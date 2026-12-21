@@ -159,7 +159,11 @@ A ruling must be an own field visible in that summary. The generated
 witness list must contain real entries at every index and count each
 word and position only once per failure row. Replays supply
 neither additional rulings nor nested counterexamples. These checks
-apply to live allowances and partial grades too.
+apply to live allowances and partial grades too. A direct allowance
+query may name only the ruling, word and position for each generated
+witness. Once the row supplies its mismatch count or the R-158 witness
+offers observations, require the complete repeated publication and its
+eight agreeing replays.
 
 A fixture exception ID names the leaf, fixture, build source, build mode,
 and host mode. Even without a report plan, check the generated row's
