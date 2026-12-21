@@ -260,7 +260,13 @@ an object stream exposes a stable handle, not its eventual contents.
 Enqueues extend only the producer-ordinal prefix. The controller closes
 after the last enqueue. Transport end records delivery completion and
 cannot stand in for stream close. Neither bounded fixture can strand work
-before the root, stream and transport are complete.
+before the root, stream and transport are complete. For each fixture
+the check derives stream predecessors, requested dependencies and
+commit eligibility independently from its fixed graph. Every eligible
+receipt, demand, commit and end must advance its own field. Each model
+commit follows receipt and demand. Enqueued length reflects exactly
+the committed stream items. The authored item values are independent of
+the decoder's local fruit and array constructors.
 
 TLA tree/l4/flight-wire/FlightWireDecoder.tla#InitializedPaths
 TLA tree/l4/flight-wire/FlightWireDecoder.tla#OrderedPrefix

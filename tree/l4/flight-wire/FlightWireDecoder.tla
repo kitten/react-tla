@@ -43,12 +43,12 @@ Local(i, values) ==
                      ELSE <<values[LaterRecord].detail.label, NoValue>>
     [] OTHER -> "done"
 
-ExpectedItems == <<Leaf, IF Variant = 1 THEN ItemArray ELSE <<"plum", NoValue>>>>
+ExpectedItems == <<[label |-> "$pear"], <<"plum", [kind |-> "undefined"]>>>>
 Expected == [i \in Ops |->
-  CASE i = Root -> [fruit |-> Leaf, items |-> [stream |-> Open]]
-    [] i = RecordRow -> [detail |-> Leaf]
+  CASE i = Root -> [fruit |-> ExpectedItems[1], items |-> [stream |-> Open]]
+    [] i = RecordRow -> [detail |-> ExpectedItems[1]]
     [] i = LaterRecord -> [detail |-> [label |-> "plum"]]
-    [] i = Outline -> Leaf
+    [] i = Outline -> ExpectedItems[1]
     [] i = Open -> [stream |-> Open]
     [] i = First -> ExpectedItems[1]
     [] i = Second -> ExpectedItems[2]
@@ -84,16 +84,55 @@ Next == \/ \E i \in Ops : Receive(i) \/ Demand(i) \/ Commit(i)
 Spec == Init /\ [][Next]_s
 Done == s.ended /\ {Root, Close} \subseteq s.completed
 
-\* @ref LLP 0093#b11
-InitializedPaths == \A i \in s.completed :
-  /\ Values(i) \subseteq s.completed
-  /\ s.values[i] = Expected[i]
+\* Derive stream precedence and the two fixed demand graphs from the fixture.
+Predecessors(i) == IF i \in {First, Second, Close} THEN Open..(i-1) ELSE {}
+Needed(i) ==
+  CASE i = Root -> {Open, Outline}
+    [] i = Outline -> {RecordRow}
+    [] i = First -> {Outline}
+    [] i = Second /\ Variant = 2 -> {LaterRecord}
+    [] OTHER -> {}
+Selected(i) ==
+  /\ i \in s.received
+  /\ IF i \in {Open, First, Second, Close} THEN Predecessors(i) \subseteq s.completed
+     ELSE i \in s.wanted
+Requested(i) == i = Root \/ \E j \in s.received : Selected(j) /\ i \in Needed(j)
 
 \* @ref LLP 0093#b11
-OrderedPrefix == /\ s.enqueued[Open] = SubSeq(ExpectedItems, 1, Len(s.enqueued[Open]))
-                 /\ Len(s.enqueued[Open]) <= Len(ExpectedItems)
-                 /\ (Close \in s.completed => s.enqueued[Open] = ExpectedItems)
+InitializedPaths ==
+  /\ s.completed \subseteq s.received
+  /\ \A i \in s.completed :
+       /\ Needed(i) \subseteq s.completed
+       /\ i \in Models => i \in s.wanted
+       /\ s.values[i] = Expected[i]
 
 \* @ref LLP 0093#b11
-NoStrandedWork == ~Done => ENABLED Next
+OrderedPrefix ==
+  /\ \A i \in s.received : Predecessors(i) \subseteq s.received
+  /\ \A i \in s.completed : Predecessors(i) \subseteq s.completed
+  /\ s.ended => Ops = s.received
+  /\ Len(s.enqueued[Open]) = (IF Second \in s.completed THEN 2 ELSE IF First \in s.completed THEN 1 ELSE 0)
+  /\ s.enqueued[Open] = SubSeq(ExpectedItems, 1, Len(s.enqueued[Open]))
+  /\ Close \in s.completed => s.enqueued[Open] = ExpectedItems
+
+DecoderStep ==
+  IF s.completed # s'.completed
+  THEN \E i \in Ops \ s.completed :
+         /\ s'.completed = {i} \cup s.completed
+         /\ s' = [s EXCEPT !.completed = s'.completed,
+                          !.values[i] = s'.values[i], !.enqueued = s'.enqueued]
+  ELSE \/ ~s.ended /\ s' = [s EXCEPT !.ended = TRUE]
+       \/ \E i \in Ops \ s.received : s' = [s EXCEPT !.received = {i} \cup s.received]
+       \/ \E i \in (Models \ s.wanted) : Requested(i) /\ s' = [s EXCEPT !.wanted = {i} \cup s.wanted]
+
+\* @ref LLP 0093#b11
+NoStrandedWork ==
+  /\ ~Done => ENABLED Next
+  /\ ~ENABLED (Next /\ ~DecoderStep)
+  /\ \A i \in Ops \ s.received :
+       Predecessors(i) \subseteq s.received => ENABLED (Next /\ i \in s'.received)
+  /\ \A i \in (Models \ s.wanted) : Requested(i) => ENABLED (Next /\ i \in s'.wanted)
+  /\ \A i \in Ops \ s.completed :
+       Selected(i) /\ Needed(i) \subseteq s.completed => ENABLED (Next /\ i \in s'.completed)
+  /\ Ops = s.received /\ ~s.ended => ENABLED (Next /\ s'.ended)
 ====
