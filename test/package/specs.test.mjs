@@ -963,6 +963,10 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   expect(execBin(['explain', 'R-371'])).toMatchObject({
     status: 1, stdout: '', stderr: 'Ruling R-371 is retired.\n',
   });
+  const finalCases = execBin(['explain', 'R-423']);
+  expect(finalCases.status, finalCases.stderr).toBe(0);
+  expect(finalCases.stdout).toContain('Cited  conformance/queue-five-final.tsv');
+  expect(read(join(installedRoot, 'conformance/queue-five-final.tsv'))).toBe(read(join(repoRoot, 'conformance/queue-five-final.tsv')));
   const evidence = execBin(['explain', 'R-407']);
   expect(evidence.status, evidence.stderr).toBe(0);
   expect(evidence.stdout).toContain('Cited  conformance/queue-five.tsv');

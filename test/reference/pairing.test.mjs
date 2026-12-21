@@ -284,6 +284,7 @@ test('inventory totals and linked closures agree with their proofs and replays',
 });
 
 test('proof lookup omits internal draft links even in a source checkout', () => {
+  expect(lookup('R-423')).toContain('Cited  conformance/queue-five-final.tsv');
   expect(lookup('R-407')).toContain('Cited  conformance/queue-five.tsv');
   for (const [key, path] of [['0138#b1', 'docs/support/react-bug-late-pipe-draft.md#evidence'],
     ['0477#b1', 'docs/support/react-docs-r412-draft.md']]) {
