@@ -73,7 +73,8 @@ Admission(k, success) ==
   IN ENABLED (Receive(k, success) /\ Next /\
               inputs' = Append(inputs, Result(id, k, expected)) /\
               log' = (IF native THEN Append(log, Result(id, k, "native")) ELSE log) /\
-              (expected = "sync" => Boundary \in host'.closed))
+              (IF expected = "sync" THEN Hydration!Step(Tree, Commit, Notice, host')
+               ELSE host' = host))
 
 \* @ref LLP 0310#b1
 BlockedDiscrete ==
@@ -85,16 +86,20 @@ BlockedDiscrete ==
 
 \* @ref LLP 0310#b2
 ReplayAfterNotice ==
-  /\ (Boundary \notin host.committed => ENABLED (Hydrate /\ Next /\ Boundary \in host'.committed))
+  /\ (Boundary \notin host.committed => ENABLED (Hydrate /\ Next /\ host' = Commit /\ UNCHANGED <<inputs, slot, log>>))
   /\ (Boundary \in host.committed \ host.closed =>
-       ENABLED (Notify /\ Next /\ Boundary \in host'.closed))
+       ENABLED (Notify /\ Next /\ Hydration!Step(Tree, host, Notice, host') /\
+                slot' = [slot EXCEPT !.waiting = FALSE] /\ UNCHANGED <<inputs, log>>))
   /\ (slot.id > 0 /\ Boundary \in host.closed =>
-       ENABLED (Replay /\ Next /\ slot' = Empty /\
+       ENABLED (Replay /\ Next /\ slot' = Empty /\ UNCHANGED <<host, inputs>> /\
                 log' = Append(log, Result(slot.id, "mouseover", "replay"))))
+  /\ \A i \in DOMAIN log:
+       /\ log[i].id \in DOMAIN inputs
+       /\ log[i].kind = inputs[log[i].id].kind
+       /\ \A j \in 1..(i - 1): log[j].id # log[i].id
   /\ \A i \in DOMAIN log: log[i].stage = "replay" =>
        /\ Boundary \in host.closed
        /\ inputs[log[i].id].stage = "queue"
-       /\ \A j \in 1..(i - 1): log[j].id # log[i].id
 
 \* @ref LLP 0310#b2
 LatestMouse ==

@@ -24,7 +24,9 @@ click for replay.
 disposition was `deliver` or `sync`. This rules out logging a stopped
 click. For each available input, both synchronous outcomes must be
 admissible through `Next`, including the native log append on success
-and no append on a blocked attempt. The check abstracts the synchronous attempt's result as an input.
+and no append on a blocked attempt. A stopped click leaves the host
+unchanged. Only synchronous success combines commitment and the finish
+notification. The check abstracts the synchronous attempt's result as an input.
 The source rechecks the blocker after attempting hydration and can handle
 another blocker outside this profile.
 
@@ -40,7 +42,9 @@ in this single-container profile. A blocked mousemove does not
 occupy the slot.
 
 `ReplayAfterNotice` requires every replay log entry to refer to a queued
-input with no earlier delivery of its ID and a closed boundary. `LatestMouse`
+input and a closed boundary. Every delivery retains its input kind and
+occurs at most once per ID. Commitment alone must preserve the open
+notification window even with no queued input. `LatestMouse`
 checks both directions of slot ownership. A queued mouseover must
 occupy the slot until a later mouseover, mouseout or replay supersedes
 it, and no other input may occupy it. The slot waits until notification.

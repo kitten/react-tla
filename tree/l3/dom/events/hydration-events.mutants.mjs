@@ -1,5 +1,13 @@
 const file = 'DOMHydrationEvents.tla';
 export default [
+  {name: 'dom-hydration-stopped-click-commits', file, property: 'BlockedDiscrete',
+    find: "ELSE host' = host\n", replace: "ELSE host' = IF outcome = \"stop\" THEN Commit ELSE host\n"},
+  {name: 'dom-hydration-commit-closes-before-notice', file, property: 'ReplayAfterNotice',
+    find: "Hydrate == /\\ Boundary \\notin host.committed /\\ host' = Commit",
+    replace: "Hydrate == /\\ Boundary \\notin host.committed /\\ host' = IF slot = Empty THEN [Commit EXCEPT !.closed = {Boundary}] ELSE Commit"},
+  {name: 'dom-hydration-duplicates-native-input', file, property: 'ReplayAfterNotice',
+    find: 'Next == Hydrate \\/ Notify \\/ Replay',
+    replace: 'Next == Hydrate \\/ Notify \\/ Replay \\/ (Len(log) = 1 /\\ log[1].stage = "native" /\\ log\' = Append(log, log[1]) /\\ UNCHANGED <<inputs, slot, host>>)'},
   {name: 'dom-hydration-loses-sync-click', file, property: 'BlockedDiscrete',
     find: 'outcome \\in {"deliver", "sync"}', replace: 'outcome = "deliver"'},
   {name: 'dom-hydration-loses-native-click', file, property: 'BlockedDiscrete',
