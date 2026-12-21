@@ -94,6 +94,11 @@ client outcome. The late selection precedes the early delivery, which
 precedes release, continuation or abort. Early layout can occur on
 either side of that selection. A legal live trace cannot stand in for
 a resumed trace. A valid handoff cannot establish streamed reuse.
+Each snapshot must contain exactly one main element with the early
+button, the waiting template and fallback or the late button, then
+the original footer in that order. Ignore Suspense marker comments
+when checking this order. A duplicate button invalidates the snapshot
+even if the first match retains its identity and handles the click.
 Transport end, a layout callback alone, and an accepted prefix are not
 sufficient evidence.
 
@@ -211,6 +216,9 @@ prepends a publication naming an absent payload to the valid publication
 in the same script. Both instructions in `pairing-duplicate-handoff` reach
 public replay, which rejects the second disposition. Both controls run
 on the pin and the release in development and production.
+`pairing-duplicate-streamed-button` appends a stale copy of the streamed
+button after the footer. The pinned live, resumed and mismatch fixtures
+reject the extra node in both build modes.
 `pairing-published-content-marked-client-only` plants a fault in the
 pinned bundle's browser runtime. It still publishes the same addressed
 content, but marks it client-only. The client wrongly replaces that

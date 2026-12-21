@@ -178,6 +178,7 @@ if (fixture.postponed) {
 }
 ingest(openingBytes);
 const originalEarly = button('early');
+const originalMain = app.querySelector('main');
 const originalFooter = app.querySelector('footer');
 const originalFallback = fallback();
 const publication = new window.MutationObserver(records => recordPublication(records));
@@ -185,7 +186,7 @@ let latePublished = false;
 function recordPublication(records) {
   if (serverLate && records.some(record => [...record.addedNodes].includes(serverLate))) latePublished = true;
 }
-publication.observe(app.querySelector('main'),{childList:true});
+publication.observe(originalMain,{childList:true});
 assert.ok(originalEarly && originalFooter && originalFallback && !button('late'));
 earlier = originalEarly.previousSibling;
 const address = originalFallback.previousSibling;
@@ -201,6 +202,30 @@ const renderer = hydrateRoot(app,h(App,{client:true}),{
 function click(node) { node.dispatchEvent(new window.MouseEvent('click',{bubbles:true,cancelable:true})); }
 function snapshot(label) {
   recordPublication(publication.takeRecords());
+  // Check the entire fixture before reducing each region to its first match.
+  // Suspense comments may disappear during recovery.
+  const waiting = label === 'waiting';
+  assert.equal(app.childNodes.length,1);
+  assert.equal(app.firstChild,originalMain);
+  assert.ok(!originalMain.hidden);
+  const nodes = [...originalMain.childNodes].filter(node => node.nodeType !== window.Node.COMMENT_NODE);
+  assert.deepEqual(nodes.map(node => node.nodeName),waiting
+    ? ['BUTTON','TEMPLATE','I','FOOTER'] : ['BUTTON','BUTTON','FOOTER'],
+    'Unexpected paired region order or count');
+  assert.equal(nodes[0],button('early'));
+  assert.equal(nodes.at(-2),waiting ? originalFallback : button('late'));
+  assert.equal(nodes.at(-1),originalFooter);
+  assert.equal(originalFooter.textContent,'untouched');
+  if (waiting) {
+    assert.equal(nodes[1],address);
+    assert.equal(originalFallback.textContent,'waiting');
+  }
+  for (const node of nodes) {
+    if (node === address) continue;
+    assert.ok(!node.hidden);
+    assert.equal(node.childNodes.length,1);
+    assert.equal(node.firstChild.nodeType,window.Node.TEXT_NODE);
+  }
   snapshots.push({label,latePublished,early:button('early')?.textContent ?? null,late:button('late')?.textContent ?? null,
     earlyRetained:button('early') === originalEarly,footerRetained:app.querySelector('footer') === originalFooter,
     lateRetained:!!serverLate && button('late') === serverLate, fallback:!!fallback(),

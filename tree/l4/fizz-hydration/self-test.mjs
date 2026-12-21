@@ -64,13 +64,20 @@ await withScratch('rtla-pair-mutant-', async scratch => {
       console.log(`PASS pairing-duplicate-handoff (${source}, ${mode})`);
     }
 
-    // Plant a seam fault in the pinned server bundle's emitted browser
-    // runtime. It reveals the right nodes but labels them client-only.
+    // Plant faults in the pinned server bundle's emitted browser runtime.
     const name = `react-dom-server.node.${mode}.js`;
     const original = readFileSync(new URL(`../../../.react/source/build/node_modules/react-dom/cjs/${name}`,import.meta.url),'utf8');
     const find = 'g.data="$";g._reactRetry';
     assert.equal(original.split(find).length,2);
     const changed = join(scratch,name);
+    // Keep the streamed node in place but leave a stale second copy after the footer.
+    writeFileSync(changed,original.replace(find,() => 'f.append(c.previousSibling.cloneNode(true));' + find));
+    for (const id of [fixture,'resumed-selective','streamed-mismatch']) {
+      await assert.rejects(observePair(variant,id,changed),/Unexpected paired region order or count/);
+    }
+    console.log(`PASS pairing-duplicate-streamed-button pinned React build (${mode})`);
+
+    // Reveal the right nodes but label them client-only.
     writeFileSync(changed,original.replace(find,() => 'g.data="$!";g._reactRetry'));
     const broken = await observePair(variant,fixture,changed);
     assert.deepEqual(broken.writers,control.writers,'Pinned server writers must still publish');
