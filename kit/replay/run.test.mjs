@@ -668,3 +668,25 @@ test('single fixtures accept the same queue commit cut as generated batches', as
   expect(cuts(single).filter(e => e.event === 'host:queue-yield')).toHaveLength(1);
   expect(cuts(single)).toEqual(cuts(batch));
 });
+
+test('a release queue cannot silently skip a requested yield or commit', async () => {
+  const capture = captureEvents.getMockImplementation();
+  for (const op of ['yield', 'commit']) {
+    const steps = [{ op, ...(op === 'yield' ? { optional: true } : {}) }];
+    captureEvents.mockImplementationOnce(options => {
+      const channel = capture(options);
+      const attach = channel.attach.bind(channel);
+      channel.attach = child => {
+        const stream = attach(child);
+        return { async collect() {
+          const events = await stream.collect();
+          const index = events.findIndex(e => e._e === 'host:queue-yield');
+          events.splice(index - 1, 2);
+          return events.map((e, seq) => ({ ...e, seq }));
+        } };
+      };
+      return channel;
+    });
+    await expect(run({ ...variant, cases: [{ steps, position: null }] })).rejects.toThrow('Unexpected queue drain');
+  }
+});

@@ -22,7 +22,22 @@ function checkObservations(trace, leaf, fixture, leafCases, cases) {
   let index = 0, open = false, views = [];
   const drain = { op: 'drain' };
   function queueInputs(steps) {
-    return [drain, ...steps.filter(step => step.op === 'update' || step.op === 'drain')];
+    const expected = [drain];
+    let group;
+    for (const step of steps) {
+      if (step.op === 'yield' || step.op === 'commit') expected.push({ op: 'yield' });
+      if (step.op === 'drain') expected.push(step);
+      if (step.op === 'update') {
+        if (step.priority === 'transition') {
+          // The React driver breaks groups with a microtask flush. Other
+          // adapters may implement the group change without yielding.
+          if (group && step.group && group !== step.group) expected.push({ op: 'group-cut' });
+          group = step.group;
+        }
+        expected.push(step);
+      }
+    }
+    return expected;
   }
   let inputs = fixture && !leaf ? queueInputs(fixture.steps) : [];
   let cursor = 0;
@@ -56,7 +71,11 @@ function checkObservations(trace, leaf, fixture, leafCases, cases) {
       case 'host:queue-drain':
         if (inputs[cursor++]?.op !== 'drain') throw new Error('Unexpected queue drain');
         break;
+      case 'host:queue-yield':
+        if (!['yield', 'group-cut'].includes(inputs[cursor++]?.op)) throw new Error('Unexpected queue yield');
+        break;
       case 'host:queue-request': {
+        if (inputs[cursor]?.op === 'group-cut') cursor++;
         const step = inputs[cursor++];
         if (step?.op !== 'update' || step.id !== entry.label || step.priority !== entry.priority ||
             (step.kind ?? 'append') !== entry.kind) throw new Error('Invalid queue request observation');
