@@ -37,6 +37,14 @@ Next ==
   \/ \E included \in SUBSET Classes : Publish(included)
 
 (* @ref LLP 0005#b3 @source DERIVED *)
-ClassInclusionMatches == ~checking \/ acknowledged = expected
+ClassInclusionMatches ==
+  /\ (~checking \/ acknowledged = expected)
+  /\ (Len(requests) < MaxId /\ Len(requests) < MaxCalls =>
+       \A c \in Classes : ENABLED (Next /\ Len(requests') = Len(requests) + 1 /\
+                                   requests'[Len(requests')].classes = {c}))
+  /\ \A included \in SUBSET Classes :
+       /\ ENABLED (Publish(included) /\ Next)
+       /\ ENABLED (Next /\ checking' /\
+                    acknowledged' = IncludedIds(Project(requests), acknowledged, included, Len(requests) + 1))
 
 ====

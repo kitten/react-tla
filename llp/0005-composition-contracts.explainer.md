@@ -43,7 +43,9 @@ publication stays included in a later sync-only selection. Entries at or
 above the boundary are outside the selection. Real lane sets stay in the
 lanes leaf. The class check compares the acknowledged IDs after
 `Publish(includedClasses, boundary, adjustments)` with the set computed from
-the pre-publication queue by `ClassInclusion`.
+the pre-publication queue by `ClassInclusion`. At the explorer's full
+queue boundary, publication must also be enabled for every subset of
+classes, including the empty selection after a prior acknowledgement.
 
 TLA tree/l0/update-queue/QueueClassRefinement.tla#ClassInclusionMatches
 
@@ -185,10 +187,11 @@ react-tla check --only QueueClassRefinement --only LaneSelection --only LaneSele
   Publish take empty adjustment sequences. The check covers selected and
   previously acknowledged IDs at that boundary. Submitting a deferred
   request, publishing its class and then publishing only sync exercises
-  the already-acknowledged case. The invariant checks the result of an
-  enabled publication. If a change disables that publication, the
-  invariant can still pass. Publication enabledness, result values,
-  partial boundaries and nonempty adjustments need their own evidence.
+  the already-acknowledged case. The invariant checks each bounded
+  submission class and each publication selection. It also requires
+  the driver to offer a publication with each expected acknowledgement
+  set. Result values, partial boundaries and nonempty adjustments need
+  their own evidence.
 - `LaneSelection.cfg` has sync and two deferred classes. The alternate
   adds a third deferred class and checks `PendingRootCanBeSelected`.
   Request each deferred class to exercise `LaterDeferredRemainsEligible`
