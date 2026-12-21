@@ -28,6 +28,20 @@ Classification ==
 
 \* @ref LLP 0075#b2 @invariant INV-HOST
 Use ==
+  /\ host.nodes[K].before = (pos < 4)
+  /\ host.nodes[K].outside = (pos \in 5..15)
+  /\ host.acquired = (IF pos \in 4..8 \cup 16..18 THEN {K} ELSE {})
+  /\ host.nodes[K].value = CASE pos \in 4..7 -> "first"
+                             [] pos = 8 -> "second"
+                             [] pos \in 14..15 -> "while disconnected"
+                             [] pos \in 16..18 -> "third"
+                             [] OTHER -> ""
+  /\ host.published.nodes[K].before = (pos < 6)
+  /\ host.published.nodes[K].outside = (pos \in 6..16)
+  /\ host.published.acquired = (IF pos \in 6..10 \cup 17..21 THEN {K} ELSE {})
+  /\ host.published.nodes[K].value = CASE pos \in 6..10 -> "first"
+                                       [] pos \in 17..21 -> "third"
+                                       [] OTHER -> ""
   /\ (pos = 0 => ~Allows(host,E("release")) /\ ~Allows(host,E("update")))
   /\ (pos = 2 => ~Allows(host,E("acquire")) /\ ~Allows(host,Edit("release","head"))
                  /\ ~Allows(host,Edit("update","head")))

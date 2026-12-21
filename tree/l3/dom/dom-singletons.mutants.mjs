@@ -3,6 +3,10 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'DOMSingletonsCaller.tla' };
 
 export default [
+  model('singleton-keeps-seeded-attribute', 'Use',
+    "!.nodes[k].before = FALSE", "!.nodes[k].before = @", caller),
+  model('singleton-skips-reacquired-settle', 'Use',
+    "!.published = Snapshot(s)", "!.published = IF s.acquired # {} /\\ ~s.nodes[\"body\"].outside THEN @ ELSE Snapshot(s)", caller),
   {name: 'dom-singletons-caller-substitutes-during-dispatch', file: 'DOMSingletonsCaller.tla', property: 'CallerIndependent',
     find: "Submit(Word[pos+1])", replace: "Submit(IF pos = 19 THEN E(\"unchanged\") ELSE Word[pos+1])"},
   {name: 'dom-singletons-caller-substitutes-call', file: 'DOMSingletonsCaller.tla', property: 'CallerIndependent',

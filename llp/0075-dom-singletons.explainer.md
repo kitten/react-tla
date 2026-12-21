@@ -60,6 +60,10 @@ replaces children and is not part of the ordinary-child preservation
 claim. CSS, listeners, raw HTML updates and competing writes to the same
 property are outside this projection.
 
+The body starts with an existing attribute. The caller checks the live
+attribute, outside edit, ownership and value separately from the last
+settled snapshot through release and reacquisition.
+
 TLA tree/l3/dom/DOMSingletonsCaller.tla#Use
 
 ### B3: Publish the singleton projection after layout
