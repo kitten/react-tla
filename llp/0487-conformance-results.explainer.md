@@ -135,6 +135,13 @@ reports committed roots.
 A saved DOM event pass must contain that suite's complete success
 message, including the counted cases and its negative control. The
 source and mode prefix alone does not identify the suite.
+
+Strict Mode reports retain the host value and ordered render,
+publication and effect trace for each fixture step. The gate checks
+development replay only for strict mounts, the writer's zero-listener
+window and the store reader's recovery. Ordinary pinned fixtures also
+require the internal render, commit, pending lanes and development
+profile pass. Release and window samples expose only the host trace.
 The empty-root smoke check ensures one empty host commit and verifies the
 build-specific observation stream. Check model invariants on the corresponding model states.
 
