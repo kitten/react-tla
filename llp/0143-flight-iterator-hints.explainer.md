@@ -410,6 +410,12 @@ TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#NoHintStop
 TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#StagedBytes
 TLA tree/l4/flight-wire/FlightIteratorHintsFlush.tla#CutShape
 
+The primary profile deduplicates call 3, the only direct hint.
+The checkout test in `tree/l4/flight-wire/coverage.test.mjs`
+makes call 1 direct in a separate run. It checks the full profile
+and reaches the end of a flush with one regular entry submitted
+and another hint queued, exercising the limit in `CutShape`.
+
 This section checks finite regular-pair profiles related to LLP 0142
 B10. Transfer to the full B1 family remains open.
 

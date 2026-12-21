@@ -438,6 +438,12 @@ TLA tree/l4/flight-wire/FlightOrdinaryHintsFlush.tla#SafeClose
 TLA tree/l4/flight-wire/FlightOrdinaryHintsFlush.tla#HintsFirst
 TLA tree/l4/flight-wire/FlightOrdinaryHintsFlush.tla#Completes
 
+The primary profile deduplicates call 3, the only direct hint.
+The checkout test in `tree/l4/flight-wire/coverage.test.mjs`
+makes call 1 direct in a separate run. It checks the full profile
+and reaches the end of a flush with one regular entry submitted
+and another hint queued, exercising the limit in `CutShape`.
+
 This section refines the queue-level flush of B5 and B7 to the flush
 loops, inside the family of B1 under admission D. It covers no branch
 of B9.
