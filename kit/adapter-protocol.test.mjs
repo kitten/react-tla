@@ -281,6 +281,16 @@ describe('react-tla CLI binary', () => {
     expect(result.stdout).toContain('Replay  Source checkout only · node scripts/check/run.mjs devtools-socket');
   });
 
+  test.each([
+    ['useState', 'API  useState'],
+    ['R-001', 'Ruling  R-001'],
+    ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],
+  ])('explains %s through the installed command', (key, expected) => {
+    const result = spawnSync(binPath, ['explain', key], { encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain(expected);
+  }, 20_000);
+
   test('supports --help, explain, check --list, and rejects unknown commands', () => {
     const help = spawnSync(binPath, ['--help'], { encoding: 'utf8' });
     expect(help.status, help.stderr).toBe(0);
@@ -311,16 +321,6 @@ describe('react-tla CLI binary', () => {
     const explain = spawnSync(binPath, ['explain', '0010#b9'], { encoding: 'utf8' });
     expect(explain.status, explain.stderr).toBe(0);
     expect(explain.stdout).toContain('LLP 0010#b9');
-
-    for (const [key, expected] of [
-      ['useState', 'API  useState'],
-      ['R-001', 'Ruling  R-001'],
-      ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],
-    ]) {
-      const result = spawnSync(binPath, ['explain', key], { encoding: 'utf8' });
-      expect(result.status, result.stderr).toBe(0);
-      expect(result.stdout).toContain(expected);
-    }
 
     const extraArg = spawnSync(binPath, ['explain', '--api', 'useState'], { encoding: 'utf8' });
     expect(extraArg.status).toBe(1);

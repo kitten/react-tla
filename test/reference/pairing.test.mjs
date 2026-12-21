@@ -518,21 +518,24 @@ test.each([
     })));
 });
 
-test('full check IDs show the owning proof and bare fixture IDs still get hints', async () => {
+test.each([
+  ['eager-after-yield', '0010#b4', ''],
+  ['generated', '0010#b5', ' --strict'],
+  ['retain-render-adjustments', '0010#b2', ''],
+])('full update-queue ID for %s shows its owning proof', (token, rule, flags) => {
   const run = key => spawnSync(process.execPath, ['scripts/check/run.mjs', 'explain', key], { encoding: 'utf8' });
   const command = 'react-tla conformance --source release --mode production --host mutation --leaf update-queue';
-  for (const [token, rule, flags] of [
-    ['eager-after-yield', '0010#b4', ''],
-    ['generated', '0010#b5', ' --strict'],
-    ['retain-render-adjustments', '0010#b2', ''],
-  ]) {
-    const check = `update-queue/${token}/release/production/mutation`;
-    const replay = 'Run  ' + (flags ? 'Source checkout only · ' : '') + command + flags;
-    expect(lookup(check)).toContain(replay);
-    expect(run(check)).toMatchObject({
-      status: 0, stderr: '', stdout: [`Conformance  update-queue · ${check}`, replay, ...workspaceLookup(rule), ''].join('\n'),
-    });
-  }
+  const check = `update-queue/${token}/release/production/mutation`;
+  const replay = 'Run  ' + (flags ? 'Source checkout only · ' : '') + command + flags;
+  expect(lookup(check)).toContain(replay);
+  expect(run(check)).toMatchObject({
+    status: 0, stderr: '', stdout: [`Conformance  update-queue · ${check}`, replay, ...workspaceLookup(rule), ''].join('\n'),
+  });
+}, 20_000);
+
+test('full check IDs show the owning proof and bare fixture IDs still get hints', () => {
+  const run = key => spawnSync(process.execPath, ['scripts/check/run.mjs', 'explain', key], { encoding: 'utf8' });
+  const command = 'react-tla conformance --source release --mode production --host mutation --leaf update-queue';
   expect(run('eager-after-yield')).toMatchObject({
     status: 1, stdout: '', stderr: [
       'Unknown proof: eager-after-yield',

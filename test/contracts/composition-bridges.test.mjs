@@ -143,17 +143,15 @@ describe('upward compositions and bridges', () => {
     }
   }, 60_000);
 
-  test('pnpm check explain resolves every new LLP anchor and module property', () => {
-    for (const item of bridges) {
-      for (const key of [item.anchor, item.sampleProp]) {
-        const result = spawnSync(process.execPath, [join(root, 'scripts/check/run.mjs'), 'explain', key], {
-          cwd: root,
-          encoding: 'utf8',
-        });
-        expect(result.status, `${key}: ${result.stderr}`).toBe(0);
-        expect(result.stdout).not.toContain('Unknown proof');
-        expect(result.stdout).toContain(item.name);
-      }
+  test.each(bridges)('pnpm check explain resolves the LLP anchor and property for $name', item => {
+    for (const key of [item.anchor, item.sampleProp]) {
+      const result = spawnSync(process.execPath, [join(root, 'scripts/check/run.mjs'), 'explain', key], {
+        cwd: root,
+        encoding: 'utf8',
+      });
+      expect(result.status, `${key}: ${result.stderr}`).toBe(0);
+      expect(result.stdout).not.toContain('Unknown proof');
+      expect(result.stdout).toContain(item.name);
     }
   }, 30_000);
 });
