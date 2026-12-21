@@ -79,9 +79,6 @@ The functional result applies only to those shapes.
   caller aborts still exclude unconditional progress.
 - **Compiler input.** The [native binding control](0440-plugin-entry.explainer.md#b2)
   checks rejection of an incomplete JSON object before program compilation.
-- **Proof input.** The [Flight proof runner](0176-flight-surplus-client-refinement.explainer.md#replaying-the-flight-proof-modules)
-  checks solver output byte for byte. This control concerns the evidence
-  used to grade a proof and does not extend the Flight payload grammar.
 - **Other limits.** The [inline Date controls](0166-flight-inline-date-composition.explainer.md#inline-date-controls)
   exclude malformed input and security cases. See also the limits on
   [diagnostic mutations](0167-flight-dev-production-noninterference.explainer.md#model), [ordinary iterable examples](0240-flight-sync-iterable-row-bound.explainer.md#rulings)
