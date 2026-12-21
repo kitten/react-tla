@@ -176,20 +176,28 @@ l2/composition-hidden/hidden-view.mutants.mjs:hidden-view-substitute-admitted-ba
 l2/composition-identity/identity.mutants.mjs:CompositionIdentity drops passive service	l2/composition-identity/CompositionIdentity.cfg	ServiceEnabled
 l2/composition-identity/identity.mutants.mjs:CompositionIdentity omits the host	l2/composition-identity/CompositionIdentity.cfg	ServiceEnabled
 l2/composition-identity/identity.mutants.mjs:CompositionIdentity omits wake delivery	l2/composition-identity/CompositionIdentity.cfg	ServiceEnabled
+l2/composition-identity/identity.mutants.mjs:identity abandon the retry while registering a wake	l2/composition-identity/CompositionIdentity.cfg	AtomicFrames
 l2/composition-identity/identity.mutants.mjs:identity accepts input without appending the requested order	l2/composition-identity/CompositionIdentity.cfg	ServiceEnabled
 l2/composition-identity/identity.mutants.mjs:identity allow network delivery to starve	l2/composition-identity/CompositionIdentity.cfg	Drains
 l2/composition-identity/identity.mutants.mjs:identity block the first paint	l2/composition-identity/CompositionIdentity.cfg	ServiceEnabled
 l2/composition-identity/identity.mutants.mjs:identity carry the transition frame into a fresh owner	l2/composition-identity/CompositionIdentity.cfg	ChildrenTransitions
 l2/composition-identity/identity.mutants.mjs:identity credit a stale wake by matching only the key	l2/composition-identity/CompositionIdentity.cfg	ChildrenSuspense
+l2/composition-identity/identity.mutants.mjs:identity credit blocked work before delivery	l2/composition-identity/CompositionIdentity.cfg	AtomicFrames
 l2/composition-identity/identity.mutants.mjs:identity credit retired A for the new A without changing the wake log	l2/composition-identity/CompositionIdentity.cfg	AtomicFrames
 l2/composition-identity/identity.mutants.mjs:identity decode a parent reset as a retained epoch	l2/composition-identity/CompositionIdentity.alt.cfg	ChildrenRoot
 l2/composition-identity/identity.mutants.mjs:identity deny reachability of an obsolete A wake while the new A waits	l2/composition-identity/CompositionIdentity.cfg	ChildrenSuspense
 l2/composition-identity/identity.mutants.mjs:identity discard the retained primary on fallback	l2/composition-identity/CompositionIdentity.cfg	RootSuspense
 l2/composition-identity/identity.mutants.mjs:identity let wake delivery mutate the screen outside a root publication	l2/composition-identity/CompositionIdentity.cfg	AtomicFrames
 l2/composition-identity/identity.mutants.mjs:identity lose selected shell on hide	l2/composition-identity/CompositionIdentity.cfg	ActivityChildren
+l2/composition-identity/identity.mutants.mjs:identity process credited work before paint	l2/composition-identity/CompositionIdentity.cfg	AtomicFrames
 l2/composition-identity/identity.mutants.mjs:identity publish a result from the previous payload	l2/composition-identity/CompositionIdentity.cfg	RootTransitions
 l2/composition-identity/identity.mutants.mjs:identity publish fallback over content during a protected transition	l2/composition-identity/CompositionIdentity.cfg	RootTransitions
+l2/composition-identity/identity.mutants.mjs:identity register the wrong wake key	l2/composition-identity/CompositionIdentity.cfg	AtomicFrames
+l2/composition-identity/identity.mutants.mjs:identity remove the wide reversal	l2/composition-identity/CompositionIdentity.alt.cfg	ServiceEnabled
 l2/composition-identity/identity.mutants.mjs:identity skip cleanup for a retained shell on hide	l2/composition-identity/CompositionIdentity.cfg	ActivityRoot
+l2/composition-identity/identity.mutants.mjs:identity supersede before settlement	l2/composition-identity/CompositionIdentity.cfg	AtomicFrames
+l2/composition-identity/identity.mutants.mjs:identity suppress all blocking fallbacks	l2/composition-identity/CompositionIdentity.cfg	AtomicFrames
+l2/composition-identity/identity.mutants.mjs:identity turn the first blocking request into an immediate success	l2/composition-identity/CompositionIdentity.cfg	ServiceEnabled
 l2/composition-lifetimes/child-paths.mutants.mjs:composition-path-activity-compares-local-tag	l2/composition-lifetimes/CompositionChildPaths.cfg	ActivityPath
 l2/composition-lifetimes/child-paths.mutants.mjs:composition-path-admit-duplicates	l2/composition-lifetimes/CompositionChildPaths.cfg	PathNormalization
 l2/composition-lifetimes/child-paths.mutants.mjs:composition-path-collapse-explicit-empty	l2/composition-lifetimes/CompositionChildPaths.cfg	PathNormalization
@@ -428,23 +436,30 @@ l2/composition-store/store-composition.mutants.mjs:skip-replay-generation	l2/com
 l2/composition-store/store-composition.mutants.mjs:trust-review-at-seal	l2/composition-store/StoreCut.cfg	PublicationFresh
 l2/composition-store/store-composition.mutants.mjs:write-after-seal	l2/composition-store/StoreCut.alt.cfg	PublicationFresh
 l2/composition-work/composition-work.mutants.mjs:composition-acknowledge-late-notice	l2/composition-work/CompositionWork.cfg	NoticeRouting
+l2/composition-work/composition-work.mutants.mjs:composition-block-post-cut-parent	l2/composition-work/CompositionWork.cfg	EnabledTurns
 l2/composition-work/composition-work.mutants.mjs:composition-block-second-publication	l2/composition-work/CompositionWork.cfg	EnabledTurns
 l2/composition-work/composition-work.mutants.mjs:composition-count-all-pending-as-memo-work	l2/composition-work/CompositionWork.cfg	BailoutOffered
 l2/composition-work/composition-work.mutants.mjs:composition-drop-linked-class	l2/composition-work/CompositionWork.alt.cfg	ContextQueueFrame
 l2/composition-work/composition-work.mutants.mjs:composition-drop-queue-memo-work	l2/composition-work/CompositionWork.cfg	QueueMemoCut
+l2/composition-work/composition-work.mutants.mjs:composition-drop-selected-parent	l2/composition-work/CompositionWork.cfg	ContextQueueFrame
 l2/composition-work/composition-work.mutants.mjs:composition-drop-store-memo-work	l2/composition-work/CompositionWork.cfg	StoreMemoCut
 l2/composition-work/composition-work.mutants.mjs:composition-drop-successful-review	l2/composition-work/CompositionWork.cfg	ContextStoreFrame
 l2/composition-work/composition-work.mutants.mjs:composition-extend-sealed-cut	l2/composition-work/CompositionWork.cfg	ContextQueueFrame
+l2/composition-work/composition-work.mutants.mjs:composition-lose-provider-token	l2/composition-work/CompositionWork.cfg	EnabledTurns
 l2/composition-work/composition-work.mutants.mjs:composition-notify-foreign-owner	l2/composition-work/CompositionWork.cfg	NoticeRouting
+l2/composition-work/composition-work.mutants.mjs:composition-omit-foreign-delivery	l2/composition-work/CompositionWork.cfg	EnabledTurns
 l2/composition-work/composition-work.mutants.mjs:composition-omit-provider-root-demand	l2/composition-work/CompositionWork.cfg	EnabledTurns
+l2/composition-work/composition-work.mutants.mjs:composition-omit-queue-input	l2/composition-work/CompositionWork.cfg	EnabledTurns
 l2/composition-work/composition-work.mutants.mjs:composition-publish-failed-review	l2/composition-work/CompositionWork.cfg	ContextStoreFrame
 l2/composition-work/composition-work.mutants.mjs:composition-remove-bailout-route	l2/composition-work/CompositionWork.cfg	BailoutOffered
 l2/composition-work/composition-work.mutants.mjs:composition-remove-reserve-route	l2/composition-work/CompositionWork.cfg	EnabledTurns
 l2/composition-work/composition-work.mutants.mjs:composition-remove-resolve-route	l2/composition-work/CompositionWork.cfg	EnabledTurns
 l2/composition-work/composition-work.mutants.mjs:composition-reticket-late-provider-queue	l2/composition-work/CompositionWork.cfg	ContextQueueFrame
 l2/composition-work/composition-work.mutants.mjs:composition-reticket-late-provider-store	l2/composition-work/CompositionWork.cfg	ContextStoreFrame
+l2/composition-work/composition-work.mutants.mjs:composition-serve-parent-beyond-cut	l2/composition-work/CompositionWork.cfg	ContextQueueFrame
 l2/composition-work/composition-work.mutants.mjs:composition-stale-store-frame	l2/composition-work/CompositionWork.cfg	ContextStoreFrame
 l2/composition-work/composition-work.mutants.mjs:composition-submit-notice-as-hook-call	l2/composition-work/CompositionWork.cfg	NoticeRouting
+l2/composition-work/composition-work.mutants.mjs:composition-write-during-sync	l2/composition-work/CompositionWork.cfg	EnabledTurns
 l2/projection-kernel/first-publication.mutants.mjs:consume the queue without a submission	l2/projection-kernel/FirstPublication.cfg	PublishedQueue
 l2/projection-kernel/first-publication.mutants.mjs:exclude the only submitted class	l2/projection-kernel/FirstPublication.alt.cfg	PublishedQueue
 l2/projection-kernel/first-publication.mutants.mjs:omit commit preparation	l2/projection-kernel/FirstPublication.cfg	CanFinish
