@@ -3,6 +3,18 @@ const fault = (name, property, find, replace, config = 'CompositionReplay.cfg') 
 });
 
 export default [
+  fault('replay-misses-initial-subscription', 'ReplayFramesRoot',
+    'PassiveEvent.id>>), !.watching = TRUE]', 'PassiveEvent.id>>), !.watching = FALSE]'),
+  fault('replay-copies-a-single-sample', 'ReplayFramesRoot',
+    '!.reads = Append(@, run.snapshot),\n             !.stage = IF Len(run.reads) = 0 THEN "sample" ELSE "publish"',
+    '!.reads = <<run.snapshot, run.snapshot>>, !.stage = "publish"'),
+  fault('replay-replaces-a-recorded-slot', 'ReplayFramesRoot',
+    'storeReads |-> run.reads', 'storeReads |-> <<0, 0>>'),
+  fault('replay-queues-during-reconnect', 'ReplayFramesRoot',
+    '!.stage = "recheck", !.watching = TRUE',
+    '!.stage = "offer", !.queued = reader = "store", !.watching = TRUE'),
+  fault('replay-misses-passive-reader-paint', 'ReplayFramesRoot',
+    '/\\ R!Paint', '/\\ IF reader = "effect" THEN UNCHANGED root ELSE R!Paint', 'CompositionReplay.alt.cfg'),
   fault('replay-ref-stays-attached', 'RefReplay',
     '/\\ L!Detach', '/\\ UNCHANGED ref'),
   fault('replay-layout-cleanup-follows-ref-cleanup', 'RefEffectOrder',

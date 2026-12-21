@@ -180,6 +180,8 @@ RefEffectOrder ==
 StrictRoot ==
   /\ visible.id = 0 \/ R!Consistent(visible)
   /\ K!Allows(run.last)
+  /\ (run.stage = "start" => run.snapshot = 0 /\ run.reads = <<>> /\ ~run.watching /\ ~run.queued)
+  /\ (run.stage = "done" => painted = visible.id /\ visible.id = run.round)
   /\ (run.stage \in ReplayStages => visible.id = 1 /\ phase = "settled" /\ attached = {"target-life"})
   /\ (visible.id = 2 =>
        /\ run.mount.replayWindow.outcome = "seen"
@@ -205,7 +207,29 @@ MountWindow ==
 
 \* @ref LLP 0474#b7
 ReplayFramesRoot ==
-  [][run.stage \in ReplayStages => UNCHANGED root]_vars
+  [][ /\ (run.stage \in ReplayStages => UNCHANGED root)
+      /\ IF run.stage = "sample"
+         THEN /\ Len(run.reads) < 2
+              /\ run'.reads = Append(run.reads, run.snapshot)
+              /\ run'.stage = (IF Len(run.reads) = 1 THEN "publish" ELSE "sample")
+         ELSE IF run.stage = "paint" /\ run.queued
+              THEN run'.reads = <<>>
+              ELSE run'.reads = run.reads
+      /\ (run.stage = "publish" =>
+            Len(run.reads) = 2 /\ visible'.storeReads = run.reads /\ visible'.id = run.round)
+      /\ run'.watching = (CASE run.stage \in {"passive", "resubscribe"} -> TRUE
+                             [] run.stage = "replay-passive-clean" -> FALSE
+                             [] OTHER -> run.watching)
+      /\ (run.stage = "replay-passive-clean" => run.watching /\ run'.stage = "write")
+      /\ (run.stage = "write" => ~run.watching /\ run'.stage = "reattach")
+      /\ run'.snapshot = (IF run.stage = "write" /\ reader # "none" THEN Written ELSE run.snapshot)
+      /\ (run.stage = "resubscribe" => ~run.watching /\ run'.stage = "recheck")
+      /\ (run.stage = "recheck" => run.watching /\ run'.stage = "offer")
+      /\ run'.queued = (CASE run.stage = "recheck" -> reader = "store" /\ run.snapshot # visible.storeReads[2]
+                           [] run.stage = "paint" -> FALSE
+                           [] OTHER -> run.queued)
+      /\ (run.stage = "paint" => painted' = visible.id /\ run'.stage = (IF run.queued THEN "body" ELSE "done"))
+    ]_vars
 
 \* @ref LLP 0474#b8
 DriverCanAdvance ==

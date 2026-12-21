@@ -196,7 +196,13 @@ retaining cleanup entries in their phase, and K's ordered trace also
 includes the separately tagged replay effects.
 During mount replay every R field stays fixed, including the ordinary
 callback ledger and visible generation. The commit cut owns visible state
-and the request receipt. The replay cannot create a receipt.
+and the request receipt. The replay cannot create a receipt. `ReplayFramesRoot` also checks
+that each sample grows the recorded word by one, that publication
+carries the exact pair, and that the next walk starts with empty reads.
+It follows the listener bit from initial setup through disconnection
+and reconnection. The source changes only at the disconnected write.
+Only the subsequent recheck may queue a refresh. Paint consumes that
+decision and acknowledges the visible generation on every reader path.
 
 A writer changes the source once after the passive subscription cleanup,
 with zero active modeled listeners. When the actual store hook reconnects,
@@ -388,7 +394,7 @@ pnpm test test/contracts/composition-attempt.test.mjs
 | [CompositionReplay.cfg](../tree/l2/composition-attempt/CompositionReplay.cfg) | Store reader and no-write controls; development and production where no gap write occurs. | 59 / 59 |
 | [CompositionReplay.alt.cfg](../tree/l2/composition-attempt/CompositionReplay.alt.cfg) | Also a missed passive subscriber, with written token two instead of one. | 79 / 79 |
 
-Everystate 0.4.7 rejected all thirty-one controls through the named checks.
+Everystate 0.4.13 rejected all thirty-six controls through the named checks.
 
 - The [attempt controls](../tree/l2/composition-attempt/composition-attempt.mutants.mjs)
   insert a false host body, visit a host descendant after a memo skip, omit
@@ -422,6 +428,9 @@ Everystate 0.4.7 rejected all thirty-one controls through the named checks.
   Advancing past the gap write without changing the snapshot and hiding
   the alternate passive reader's window after a real write both reach
   the mount offer. `MountWindow` rejects both offers.
+- Five further controls omit initial subscription, collapse two reads into
+  a single action, replace the submitted slots, queue during reconnection
+  or bypass paint on the missed-reader path.
 - The remaining replay faults leave the ref attached in the replay gap,
   publish a coherent stale pair on the second frame, write replay into the
   ordinary root ledger, schedule a missed reader, or drop service for the
