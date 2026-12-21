@@ -73,6 +73,8 @@ describe('verdicts', () => {
     expect(passes(output)).toBe(true);
     expect(passes(output.replace('48 distinct', '1014 distinct'))).toBe(true);
     for (const bad of [
+      output.replace('48 distinct states generated', '51 states generated, with 48 of them distinct'),
+      output.replace('1,036 distinct', '48 distinct'),
       output.replace('48 distinct', '1015 distinct'),
       output.replace('48 distinct', '1036 distinct'),
       output.replace('search is 23.', 'search is 1036.'),

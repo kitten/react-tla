@@ -120,6 +120,10 @@ export function searchCountsAgree(output, generated, distinct) {
     if (counts[3] !== undefined && (!canonicalCount.test(counts[3]) || Number(counts[3].replaceAll(',', '')) > unique)) return false;
     if (seen < previousGenerated || unique < previousDistinct || unique > seen ||
         seen > generated || unique > distinct) return false;
+    // Every newly distinct state needs a generation. Duplicate and
+    // filtered generations already counted cannot become distinct later.
+    const discarded = seen - unique;
+    if (discarded < previousGenerated - previousDistinct || discarded > generated - distinct) return false;
     // A path starts at one initial state. Each later level needs a
     // different state outside the entire initial set, even with many roots.
     if (init) {
