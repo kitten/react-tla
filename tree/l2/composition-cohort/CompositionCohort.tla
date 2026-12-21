@@ -227,7 +227,7 @@ HistoryStep ==
   ELSE /\ slot.seal # NoSeal /\ slot' = NoSlot
        /\ Len(history') = Len(history) + 1
        /\ LET row == history'[Len(history')]
-          IN /\ history' = Append(history, row)
+          IN /\ SubSeq(history', 1, Len(history)) = history
              /\ row.work = slot /\ row.walk = recorded
              /\ row.before = view /\ row.after = view'
              /\ row.seen = acknowledged /\ row.ack = acknowledged'

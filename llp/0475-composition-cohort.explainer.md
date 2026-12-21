@@ -295,7 +295,9 @@ frame, and the same change independently fails `AppliedReceiptsAndResult`.
 Recording a planned view in place of the installed one used to hide
 that fault. The seal check now also requires each publication to append
 one row with the actual pre-step and post-step views, ticket, receipts,
-queue word and cohort membership. Other steps preserve the history.
+queue word and cohort membership. Compare the entire previous history
+to the prefix of the new one. This catches a later publication changing
+an earlier pending flag. Other steps preserve the history.
 
 Temporary negated reachability probes exercised the unmodified actions in
 each profile. Probe violations are expected and establish a witness, with

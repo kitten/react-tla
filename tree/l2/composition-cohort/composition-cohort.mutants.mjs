@@ -10,6 +10,9 @@ const publication = `view' = ViewFrame(kind, ready)
                   before |-> view, after |-> view'`;
 
 export default [
+  change('rewrite an earlier pending observation at publication', 'SealUsesReceivedReply',
+    "history' = Append(history,", "history' = Append([i \\in DOMAIN history |-> " +
+      "[history[i] EXCEPT !.before.pending = ~@]],", true),
   change('record a planned cohort view while leaving the old view installed', 'SealUsesReceivedReply',
     publication, publication.replace("view' = ViewFrame(kind, ready)", staleView)
       .replace("after |-> view'", "after |-> ViewFrame(kind, ready)")),
