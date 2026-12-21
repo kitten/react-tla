@@ -207,7 +207,17 @@ function normalize(steps, callLabels, greyBox) {
   });
   const relabel = (value) => value.map((label) => names.get(label) ?? 0);
   const normalized = [];
+  let working = false;
   for (const step of steps) {
+    // Validate the original edges before eliminating adjacent yield/run
+    // pairs. TraceUpdateQueue!Observe cannot check an erased idle yield.
+    if (step.op === 'run') {
+      if (working) throw new Error('Nested queue run');
+      working = true;
+    } else if (step.op === 'yield' || step.op === 'drain') {
+      if (!working) throw new Error('Queue stopped outside a run');
+      working = false;
+    }
     if (!greyBox && step.op === 'run' && normalized.at(-1)?.op === 'yield') {
       normalized.pop();
       continue;

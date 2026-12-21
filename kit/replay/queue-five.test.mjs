@@ -153,3 +153,18 @@ test.each(['main', 'release'])('%s validates mount before projecting the queue t
     expect(() => checkQueue(bad, variant)).toThrow('Invalid initial queue observation');
   }
 });
+
+test('cached release normalization cannot erase a yield while idle', async () => {
+  const variant = { source: 'release', mode: 'production', hostMode: 'mutation' };
+  const [{ events }] = await Array.fromAsync(replay(variant, [{ sequence: ['urgent'], position: null }], 1));
+  const check = makeTraceChecker();
+  expect((await check(events, variant)).accepted).toBe(true);
+  const request = events.findIndex(e => e.event === 'host:queue-request');
+  const run = events.findLastIndex(e => e.event === 'host:queue-run');
+  const insert = index => events.toSpliced(index, 0, { event: 'host:queue-yield' }, events[run])
+    .map((e, seq) => ({ ...e, seq }));
+  for (const [index, expected] of [[request, false], [run + 1, true]]) {
+    expect(checkQueue(insert(index), variant).accepted).toBe(expected);
+    expect((await check(insert(index), variant)).accepted).toBe(expected);
+  }
+});
