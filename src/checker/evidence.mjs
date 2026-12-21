@@ -18,10 +18,18 @@ function normalizedConfig(text) {
     .filter(part => !part.startsWith('\\*')).join(' ');
 }
 
+// The entry module and all transitive imports share the same search path,
+// even when the entry itself is found in a library.
+export function moduleSearch(tla, cwd, libraries) {
+  const dirs = [dirname(resolve(cwd ?? '.', tla)), ...libraries.map(dir => resolve(cwd ?? '.', dir))];
+  return name => dirs.map(dir => join(dir, name + '.tla')).find(path => existsSync(path));
+}
+
 export function checkedFiles(tla, config, cwd, libraries, imports, readInput = readFileSync) {
   try {
-    const root = resolve(cwd ?? '.', tla);
-    const dirs = [dirname(root), ...libraries.map(dir => resolve(cwd ?? '.', dir))];
+    const find = moduleSearch(tla, cwd, libraries);
+    const root = find(basename(tla, '.tla'));
+    if (!root) return null;
     const sources = new Map();
     let joint;
     function visit(path) {
@@ -33,7 +41,7 @@ export function checkedFiles(tla, config, cwd, libraries, imports, readInput = r
         if (binding) joint = {group: binding.group, bound: binding.bound, observations: hash(binding.suffix)};
       }
       for (const dependency of imports(source)) {
-        const file = dirs.map(dir => join(dir, dependency + '.tla')).find(path => existsSync(path));
+        const file = find(dependency);
         if (file) visit(file);
       }
     }

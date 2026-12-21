@@ -390,6 +390,24 @@ Other == ${other}`);
   expect(grade(await checkModuleAsync('M', 'profile.alt', tree())).expected).toContain('same mutant');
 });
 
+test.each(['default', 'wasm'])('checks library entries using the original search order with %s', backend => {
+  const driver = realpathSync(new URL('../../src/models/engine/wasm-cli.mjs', import.meta.url));
+  vi.stubEnv('TLA_CHECKER', backend === 'wasm' ? '"' + driver + '"' : undefined);
+  module('lib/M.tla', "EXTENDS Dep\nVARIABLE x\nInit == x = TRUE\nNext == x' = ~x\nSafe == Prop(x)\nOther == TRUE");
+  module('lib/Dep.tla', 'Prop(x) == TRUE');
+  const run = (body, names) => {
+    module('Dep.tla', 'Prop(x) == ' + body);
+    writeFileSync(join(tree(), 'M.cfg'), 'INIT Init NEXT Next INVARIANTS ' + names);
+    return checkModule('M', 'M', tree(), 1, ['lib']);
+  };
+  const pristine = run('TRUE', 'Safe Other');
+  const target = run('x', 'Safe');
+  const grade = rest => mutantVerdict([pristine, target, rest], 'Safe', 'INVARIANT');
+  expect(target.status, target.output).toBe(12);
+  expect(grade(run('x', 'Other')).pass).toBe(true);
+  expect(grade(run('TRUE', 'Other')).expected).toContain('same mutant');
+});
+
 test('unreadable inputs cannot quietly turn a local check into an external diagnostic', async () => {
   vi.stubEnv('TLA_CHECKER', undefined);
   const file = module('M.tla', "VARIABLE x\nInit == x = TRUE\nNext == x' = ~x\nSafe == x\nOther == TRUE");

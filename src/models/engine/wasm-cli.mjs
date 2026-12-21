@@ -2,8 +2,9 @@
 // The upstream WASM CLI is JSON-only and accepts no library directories.
 import { Worker } from 'node:worker_threads';
 import { once } from 'node:events';
-import { basename, delimiter, dirname, join, resolve } from 'node:path';
-import { existsSync, readFileSync } from 'node:fs';
+import { basename, delimiter, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { moduleSearch } from '../../checker/evidence.mjs';
 import { moduleImports } from '../../checker/specs.mjs';
 
 async function run(args) {
@@ -12,16 +13,16 @@ async function run(args) {
   if (args.length !== 5 || flag !== '-workers' || !/^[1-9]\d*$/.test(count) || configFlag !== '-config') {
     throw new Error('Expected -workers N -config FILE MODULE.tla');
   }
-  const files = [resolve(entry)];
-  const modules = Object.create(null);
-  const paths = [dirname(files[0]), ...libraries];
   const root = basename(entry, '.tla');
+  const find = moduleSearch(entry, process.cwd(), libraries);
+  const files = [find(root) ?? resolve(entry)];
+  const modules = Object.create(null);
   for (const file of files) {
     const name = basename(file, '.tla');
     if (Object.hasOwn(modules, name)) continue;
     modules[name] = readFileSync(file, 'utf8');
     for (const dep of moduleImports(modules[name])) {
-      const path = paths.map(dir => join(dir, dep + '.tla')).find(p => existsSync(p));
+      const path = find(dep);
       if (path) files.push(path);
     }
   }
