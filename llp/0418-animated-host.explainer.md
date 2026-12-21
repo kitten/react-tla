@@ -61,9 +61,11 @@ TLA tree/l3/animated-host/AnimatedHost.tla#GestureCommit
 ## Invariants
 
 B1 and B2 check the target pair and computed opacities at each sample,
-callback order and final display. B2 also checks type equality. B3 checks
-the foreground layout history during preview and after release, direction,
-animation termination and cleanup.
+callback order and final display. After mount the next three driver
+steps must sample 0, 60 and 120 ms in order. Each nonterminal state
+must have a next step, including gesture preview. B2 also checks type
+equality. B3 checks the foreground layout history during preview and
+after release, direction, animation termination and cleanup.
 
 ## Model
 
@@ -97,7 +99,9 @@ The four public runs use development and production at
 ## R-260
 
 Checked bound. The primary exhausts 18 states, the alternate
-eight. All six mutants fail. Chromium 147.0.7727.15 accepts twelve traces
+eight. All nine mutants fail. The controls include an optional jump
+over the midpoint, a missing alias completion and a duplicate inner
+target. Chromium 147.0.7727.15 accepts twelve traces
 including two alias runs. Each has a rejected variant changing midpoint
 opacity, alias identity, gesture publication or release support. The
 two offsets distinguish the tie from a committing release. No cutoff

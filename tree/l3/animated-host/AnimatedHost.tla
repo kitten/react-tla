@@ -23,10 +23,10 @@ Mount ==
   /\ same' = (scenario = "public" \/ Experimental)
   /\ UNCHANGED <<aliasPresent, names, time, opacity, callbacks, running, gesture>>
 
-Sample ==
+Sample(delta) ==
   /\ phase \in {"mount", "sample"} /\ time < 120
   /\ phase' = "sample" /\ text' = "bb" /\ names' = Targets /\ running' = Len(Targets)
-  /\ LET t == IF phase = "mount" THEN 0 ELSE time + 60
+  /\ LET t == IF phase = "mount" THEN 0 ELSE time + delta
          alpha == IF t = 0 THEN "0" ELSE IF t = 60 THEN "0.5" ELSE "1"
      IN /\ time' = t /\ opacity' = <<alpha, alpha>>
   /\ UNCHANGED <<same, aliasPresent, callbacks, gesture>>
@@ -51,13 +51,30 @@ Release ==
 
 Next ==
   /\ UNCHANGED <<scenario, offset>>
-  /\ IF scenario = "gesture" THEN Preview \/ Release ELSE Mount \/ Sample \/ Complete
+  /\ IF scenario = "gesture" THEN Preview \/ Release ELSE Mount \/ Sample(60) \/ Complete
 Spec == Init /\ [][Next]_vars
 
+BothImages == names = <<"::view-transition-new(inner)", "::view-transition-new(outer)">>
+ExpectedStep ==
+  /\ UNCHANGED <<scenario, offset>>
+  /\ IF scenario = "gesture"
+     THEN phase' = (IF phase = "preview" THEN "done"
+                    ELSE IF Experimental THEN "preview" ELSE "absent")
+     ELSE CASE phase = "start" -> phase' = "mount"
+            [] phase = "mount" -> phase' = "sample" /\ time' = 0
+            [] phase = "sample" /\ time = 0 -> phase' = "sample" /\ time' = 60
+            [] phase = "sample" /\ time = 60 -> phase' = "sample" /\ time' = 120
+            [] OTHER -> phase' = "done"
+
+CheckSteps ==
+  /\ (ENABLED Next) = (phase \notin {"done", "absent"})
+  /\ ~ENABLED (Next /\ ~ExpectedStep)
+
 Captured ==
+  /\ CheckSteps
   /\ (phase = "mount" => text = "aa" /\ ~aliasPresent)
   /\ (phase = "sample" =>
-       /\ names = Targets /\ text = "bb"
+       /\ BothImages /\ running = 2 /\ text = "bb"
        /\ opacity = (CASE time = 0 -> <<"0", "0">>
                        [] time = 60 -> <<"0.5", "0.5">>
                        [] time = 120 -> <<"1", "1">>))
@@ -68,14 +85,16 @@ Captured ==
 NestedCapture == scenario = "public" => Captured
 
 \* @ref LLP 0418#b2
-AliasCapture == scenario = "alias" /\ phase # "start" => same /\ Captured
+AliasCapture == scenario = "alias" => Captured /\ (phase # "start" => same)
 
 \* @ref LLP 0418#b3
 GestureCommit ==
-  scenario = "gesture" /\ phase # "start" =>
-    IF ~Experimental THEN phase = "absent" /\ ~supported
-    ELSE /\ supported /\ text = "aa" /\ names = Targets /\ reverse
-         /\ (phase = "preview" => layouts = <<"a">> /\ ~clean /\ ~stopped)
-         /\ (phase = "done" => clean /\ stopped /\
-              layouts = (IF offset = 75 THEN <<"a", "b", "a">> ELSE <<"a">>))
+  scenario = "gesture" =>
+    /\ CheckSteps
+    /\ (phase # "start" =>
+         IF ~Experimental THEN phase = "absent" /\ ~supported
+         ELSE /\ supported /\ text = "aa" /\ BothImages /\ reverse
+              /\ (phase = "preview" => layouts = <<"a">> /\ ~clean /\ ~stopped)
+              /\ (phase = "done" => clean /\ stopped /\
+                   layouts = (IF offset = 75 THEN <<"a", "b", "a">> ELSE <<"a">>)))
 ====

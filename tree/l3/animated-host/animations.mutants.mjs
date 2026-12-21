@@ -1,5 +1,12 @@
 const file = 'AnimatedHost.tla';
 export default [
+  {file, name: 'allow-skipping-animation-midpoint', property: 'NestedCapture',
+    find: 'Sample(60)', replace: 'Sample(60) \\/ (time = 0 /\\ Sample(120))'},
+  {file, name: 'stop-before-alias-completion', property: 'AliasCapture',
+    find: 'time = 120 /\\ phase\' = "done"', replace: 'time = 120 /\\ scenario # "alias" /\\ phase\' = "done"'},
+  {file, name: 'duplicate-inner-animation', property: 'NestedCapture',
+    find: 'Targets == <<"::view-transition-new(inner)", "::view-transition-new(outer)">>',
+    replace: 'Targets == <<"::view-transition-new(inner)", "::view-transition-new(inner)">>'},
   {file, name: 'skip-opacity-midpoint', property: 'NestedCapture',
     find: 't = 60 THEN "0.5"', replace: 't = 60 THEN "1"'},
   {file, name: 'outer-callback-first', property: 'NestedCapture',
