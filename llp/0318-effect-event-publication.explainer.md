@@ -73,7 +73,7 @@ The canceled body must be 2, even though its identity disappears at
 cancellation. Each position checks the proposed and installed bodies,
 the wrapper, the render flag and the sampled result. Returning 0 without
 making the render-time invocation cannot witness rejection.
-Each driver call advances once. The last position has no further call.
+The cursor advances once per call and stops at the last position.
 
 TLA tree/l1/effect-event/EffectEventCaller.tla#CallerProgress
 TLA tree/l1/effect-event/EffectEventCaller.tla#CallerResults

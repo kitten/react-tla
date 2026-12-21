@@ -62,7 +62,7 @@ Both phases must use the prescribed durations and timing, including the
 second start at 1 and completion at 6. Each layout and passive prefix
 checks the whole callback sequence. A pair of unit-cost commits would
 keep the mount and update labels but would not supply these timings.
-Each driver call advances once. The last position has no further call.
+The cursor advances once per call and stops at the last position.
 
 TLA tree/l1/profiler/ProfilerCommitCaller.tla#CallerProgress
 TLA tree/l1/profiler/ProfilerCommitCaller.tla#CallerPhases

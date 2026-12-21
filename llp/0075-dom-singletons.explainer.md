@@ -101,7 +101,7 @@ publish the disconnected node.
 Each nonterminal position must admit the next call. Every driver step
 must apply that call, advance once and preserve the zero explorer budget.
 
-Each driver call records the argument supplied to the imported relation.
+The caller records the argument it supplies to the imported relation.
 Compare this argument to the script as well as comparing the resulting
 surface. Two operations can have the same result on a disconnected node.
 

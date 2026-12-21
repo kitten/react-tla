@@ -81,7 +81,7 @@ Check the type list after each addition. Adding the second type early
 and repeating it would yield the right final list while missing the
 repeated first type. The captured frame, callback and gesture verdicts
 must match their individual steps.
-Each driver call advances once. The last position has no further call.
+The cursor advances once per call and stops at the last position.
 
 The caller also records each type supplied before deduplication. Its
 second addition must append another forward entry to that record, even

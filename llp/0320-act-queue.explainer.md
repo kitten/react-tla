@@ -45,7 +45,7 @@ The first drained job finishes before the third job arrives. Swapping
 those two calls preserves the final FIFO list. The caller checks depth,
 waiting, draining, the issued prefix and the published prefix on every
 step so the swap cannot pass.
-Each driver call advances once. The last position has no further call.
+The cursor advances once per call and stops at the last position.
 
 TLA tree/l1/act-queue/ActQueueCaller.tla#CallerProgress
 TLA tree/l1/act-queue/ActQueueCaller.tla#CallerQueue

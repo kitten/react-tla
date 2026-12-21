@@ -56,7 +56,7 @@ The caller checks both rows, the draft and the copy policy at every
 step. Since the first attempt never mounts, changing the sharing policy
 would leave the final pairs unchanged. The caller must still exercise
 copy-on-write and discard the first draft.
-Each driver call advances once. The last position has no further call.
+The cursor advances once per call and stops at the last position.
 
 TLA tree/l0/compiler-cache/CompilerCacheCaller.tla#CallerProgress
 TLA tree/l0/compiler-cache/CompilerCacheCaller.tla#CallerCache
