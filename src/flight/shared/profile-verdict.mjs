@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readConfig} from '../../checker/parse-config.mjs';
-import {drained, headline, modelVerdict, parseViolation} from '../../checker/check-report.mjs';
+import {headline, modelVerdict, parseViolation} from '../../checker/check-report.mjs';
 
 // Flight runners also check action coverage, liveness and specific initial
 // counts. Those checks supplement the verdict on the whole invocation.
@@ -33,5 +33,4 @@ export function assertFlightProfile(result, output, config, expected, label) {
   const violation = parseViolation(run);
   assert.equal(violation?.property, property, label);
   assert.equal(violation.section, properties.get(property), label);
-  if (violation.kind === 'Temporal property') assert.match(output, drained, label);
 }

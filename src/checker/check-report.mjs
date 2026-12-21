@@ -305,15 +305,21 @@ const stateBinding = /^(?:\/\\ )?\w+ = \S/;
 function traceStateCount(output, banner, temporal) {
   const lines = output.slice(output.indexOf(banner) + banner.length).split(/\r?\n/);
   let count = 0;
-  let stuttering = false;
+  let closed = false;
   let variables;
   for (const [index, line] of lines.entries()) {
+    if (line.startsWith('Back to state ')) {
+      const loop = /^Back to state ([1-9]\d*): <.+>$/.exec(line);
+      if (!temporal || closed || !loop || Number(loop[1]) > count) return 0;
+      closed = true;
+      continue;
+    }
     if (!line.startsWith('State ')) continue;
     const state = /^State ([1-9]\d*): (.+)$/.exec(line);
-    if (!state || Number(state[1]) !== count + 1 || stuttering) return 0;
+    if (!state || Number(state[1]) !== count + 1 || closed) return 0;
     if (state[2] === 'Stuttering') {
       if (!temporal || count === 0 || stateBinding.test(lines[index + 1] ?? '')) return 0;
-      stuttering = true;
+      closed = true;
       continue;
     }
     if ((state[2] === '<Initial predicate>') !== (count === 0)) return 0;
@@ -331,7 +337,7 @@ function traceStateCount(output, banner, temporal) {
     variables = names;
     count++;
   }
-  return count;
+  return temporal && !closed ? 0 : count;
 }
 
 export function parseViolation(run) {

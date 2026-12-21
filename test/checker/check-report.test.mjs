@@ -138,6 +138,10 @@ describe('verdicts', () => {
     const grade = output => mutantVerdict({status: 13, output}, 'Service', 'PROPERTY').pass;
     const good = lines.join('\n');
     expect(grade(good)).toBe(true);
+    expect(grade(good.replace(lines[5], 'Back to state 1: <Advance>'))).toBe(true);
+    for (const closure of ['', 'Back to state 2: <Advance>', 'Back to state 1: <Advance>\nState 2: Stuttering']) {
+      expect(grade(good.replace(lines[5], closure))).toBe(false);
+    }
     for (const bad of [good.replace('current', 'complete'), good.replace('65536', '99999'),
       good.replace(lines[6], ''), good.replace(lines[0], lines[0] + '\n' + lines[6])]) {
       expect(grade(bad)).toBe(false);
@@ -197,7 +201,7 @@ describe('caller-owned mutants', () => {
     }
     const live = { status: 13, output: fault.output.replace('Invariant NotifyOK is', 'Temporal property Live was')
       .replace('The behavior up to this point is', 'The following behavior constitutes a counter-example')
-      .replace('1 states left', '0 states left') };
+      .replace('1 states left', '0 states left').replace('3 states generated', 'State 3: Stuttering\n3 states generated') };
     expect(mutantVerdict([good, live, { ...good }], 'Live', 'PROPERTY').pass).toBe(true);
     const unnamed = { ...live, output: live.output.replace('property Live was', 'properties were') };
     expect(mutantVerdict(unnamed, 'Live', 'PROPERTY').pass).toBe(true);

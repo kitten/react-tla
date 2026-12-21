@@ -41,7 +41,8 @@ test('standalone Flight controls need the configured property, diagnostic and ex
   expect(() => check(action, 13, 'PROPERTY Refines', 'action Other')).toThrow();
   expect(() => check(action, 13, 'PROPERTY Refines', 'Refines')).toThrow();
   const multiple = violation.replace('Invariant Ready is', 'Temporal properties Start and Ready were')
-    .replace('The behavior up to this point is', 'The following behavior constitutes a counter-example');
+    .replace('The behavior up to this point is', 'The following behavior constitutes a counter-example')
+    .replace(drained, 'State 3: Stuttering\n' + drained);
   check(multiple, 13, 'PROPERTIES Start Ready');
   expect(() => check(action.replace('line 1, col 2', 'line foo'), 13, 'PROPERTY Refines', 'action Guard')).toThrow();
   expect(() => check(multiple, 13, 'PROPERTY Ready')).toThrow();
