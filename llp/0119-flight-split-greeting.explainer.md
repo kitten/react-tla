@@ -162,7 +162,11 @@ reference lacks its input at that cut, including when demand is made
 after both ends. Readiness follows data and handler service, and
 observation still takes demand. Finite acyclic recipes, complete
 delivery and normal service give a finite drain, without a fairness
-or timing guarantee for either endpoint or callback.
+or timing guarantee for either endpoint or callback. The check keeps
+each next FIFO milestone and each eligible end independently available
+in the actual driver, including while the other reader is idle. It rejects
+steps skipping milestones or combining readers. Demand must be able
+to change the read flag at every ready prefix, both before and after close.
 
 ### B5: Witness only delivery orders allowed by the source
 

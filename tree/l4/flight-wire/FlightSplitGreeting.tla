@@ -62,7 +62,7 @@ SameEndpointSuffix == binary = (empty /\ side \in {"args", "console", "host", "t
 
 \* @ref LLP 0119#b3 @invariant INV-SPLITGREETING-READY
 Observation == /\ read => Ready
-               /\ Ready /\ ~read => ReadEnabled
+               /\ Ready /\ ~read => ENABLED (Read /\ Next /\ read')
 
 \* @ref LLP 0119#b3 @invariant INV-SPLITGREETING-REPLAY
 ReplayCut == logged = (replay /\ side \in {"console", "host", "tail"})
@@ -73,8 +73,30 @@ CloseCut ==
   /\ "main" \in ends => main = "root"
   /\ "debug" \in ends => side = "tail"
 
+MainEdge == <<main, main'>> \in {<<"start","attach">>, <<"attach","root">>}
+DebugEdge ==
+  <<side, side'>> \in
+    {<<"start","owner">>, <<"owner", IF empty THEN "comma" ELSE "args">>,
+     <<"comma","args">>, <<"args","console">>,
+     <<"console", IF prof THEN "host" ELSE "tail">>, <<"host","tail">>}
+AtEnd(c) == IF c = "debug" THEN side = "tail" ELSE main = "root"
+ReaderEdge ==
+  /\ UNCHANGED <<prof, replay, empty>>
+  /\ \/ MainEdge /\ UNCHANGED <<side, ends, read>>
+     \/ DebugEdge /\ UNCHANGED <<main, ends, read>>
+     \/ /\ UNCHANGED <<main, side, read>>
+        /\ \E c \in {"debug", "main"} \ ends : AtEnd(c) /\ ends' = {c} \cup ends
+     \/ Ready /\ ~read /\ read' /\ UNCHANGED <<main, side, ends>>
+     \/ closed /\ read /\ UNCHANGED vars
+
 \* @ref LLP 0119#b4 @invariant INV-SPLITGREETING-DRAIN
-CanDrain == Done \/ ENABLED Work
+CanDrain ==
+  /\ Done \/ ENABLED (Work /\ Next /\ vars' # vars)
+  /\ main # "root" => ENABLED (NextMain /\ Next /\ MainEdge)
+  /\ side # "tail" => ENABLED (NextSide /\ Next /\ DebugEdge)
+  /\ \A c \in {"debug", "main"} \ ends :
+       AtEnd(c) => ENABLED (End(c) /\ Next /\ c \in ends')
+  /\ ~ENABLED (Next /\ ~ReaderEdge)
 
 \* @ref LLP 0119#b5
 NoDebugFirst == ~(logged /\ main = "start" /\ ends = {"debug"})
