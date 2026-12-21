@@ -120,6 +120,9 @@ roots and the other three unmounted Fibers belong to renderer 2.
 All original commits are default priority without error capture.
 Non-commit rows carry zero priorities and neither capture bit.
 The profile and development flag are fixed throughout each word.
+Before set conversion, reject repeated attachment IDs and root tokens
+or a third root slot. Each captured commit must supply its metadata,
+even when production values match the neutral non-commit record.
 
 <a id="b7"></a>
 ### B7: Attach the real interfaces and connect after mounting

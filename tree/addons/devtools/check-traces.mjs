@@ -9,11 +9,20 @@ import { checkModule } from '../../../src/checker/checker.mjs';
 const moduleName = 'DevToolsHookTrace';
 const config = readFileSync(new URL(`${moduleName}.trace.cfg`, import.meta.url), 'utf8');
 const atom = tla;
-const set = values => `{${values.map(atom).join(', ')}}`;
+function set(values) {
+  assert.equal(new Set(values).size, values.length, 'duplicate hook set member');
+  return `{${values.map(atom).join(', ')}}`;
+}
 const record = entries => `[${Object.entries(entries).map(([key, value]) => `${key} |-> ${value}`).join(', ')}]`;
 const fields = entry => Object.fromEntries(Object.entries(entry).map(([key, value]) => [key, atom(value)]));
 
 function check(rows, roots, scratch, mode, profile) {
+  for (const { input, state, metadata } of rows) {
+    assert.equal(state.roots.length, 2, 'expected exactly two root slots');
+    // A production commit has a real capture observation even when its
+    // projected values coincide with the neutral non-commit record.
+    if (input.kind === 'commit') assert.ok(metadata, 'missing commit metadata');
+  }
   const word = rows.map(({ input, state, dispatch, metadata }) => record({
     dev: atom(mode === 'development'),
     priorityProfile: atom(profile === 'priorities'),
@@ -53,6 +62,19 @@ withScratch('react-tla-devtools-', scratch => {
         assert.ok(modelVerdict(result).pass, result.output);
         assert.deepEqual(stateCounts(result.output), { generated: rows.length + 1, distinct: rows.length + 1 });
         console.log(`PASS DevTools hook ${mode} ${host} ${profile}: ${rows.length} notifications`);
+        if (mode === 'production' && host === 'mutation' && profile === 'original') {
+          for (const [reason, change] of [
+            [/missing commit metadata/, r => delete r[2].metadata],
+            [/duplicate hook set member/, r => r[1].state.attached.push(2)],
+            [/duplicate hook set member/, r => r[2].state.roots[0].push('a')],
+            [/duplicate hook set member/, r => r[3].dispatch.members.push('b')],
+            [/expected exactly two root slots/, r => r[0].state.roots.push([])],
+          ]) {
+            const bad = structuredClone(rows);
+            change(bad);
+            assert.throws(() => check(bad, roots, scratch, mode, profile), reason);
+          }
+        }
         if (profile === 'priorities') priorities ??= { rows, roots };
         else control ??= { rows, roots };
       }
