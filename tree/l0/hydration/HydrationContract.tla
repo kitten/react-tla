@@ -71,6 +71,8 @@ SettledView ==
 
 \* @ref LLP 0076#b4
 Interactive ==
+  /\ steps \in 0..MaxSteps
+  /\ ~ENABLED (Next /\ steps' # steps + 1)
   /\ ~ENABLED (Next /\ view'.delivered # view.delivered
                /\ ~\E r \in view.ready: view' = [view EXCEPT !.delivered = Append(@,r)])
   /\ \A i \in 1..Len(view.delivered) : view.delivered[i] \in view.ready

@@ -51,7 +51,9 @@ Existing content can be visible without being interactive. A request can
 select a region without making it ready, and an attempt that waits can leave
 it unchanged while a sibling becomes interactive. Delivery requires the
 target region to be ready before the delivery step. Settlement alone
-cannot append an event. While the explorer has a request left,
+cannot append an event. Count one request per explorer turn, including
+a repeated selection that leaves the view unchanged. Never exceed the
+configured budget. While the explorer has a request left,
 each unready region can be selected and, when idle, begun independently of
 prior selections. A fresh attempt can pause, and every ready region can
 receive an event. These choices carry no latency or eventual-delivery
@@ -194,7 +196,10 @@ Four jsdom build variants exercise eight fixtures each. The public replay
 runs on all 32 rows and the host-call replay runs on the 16 pinned rows.
 Reports name the pin or release dependencies.
 Run `pnpm check --only HydrationContract --only HydrationContract.alt --only HydrationCaller`
-for the model controls in `hydration.mutants.mjs`. Begin, replace and settle
+for the model controls in `hydration.mutants.mjs`. Charging two
+requests per action formerly passed the explorer checks at just 40
+and 188 distinct states. Interactive now rejects that edit.
+Begin, replace and settle
 one region, then begin, reuse and settle another within six steps. The
 controls reject resetting the replaced sibling on the second settlement
 and blocking the second begin without a selection. Selecting two
