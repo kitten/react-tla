@@ -21,6 +21,13 @@ test('check names and all tracked contents including reports, tests and drafts',
       expect(procedures(file,'{"citation":"'+token+'"}')).toHaveLength(1);
     }
   }
+  const identity = 'tree/l4/flight-wire/FlightOrdinaryIdentity.tla';
+  for (const site of ['q'+1, 'q'+2]) {
+    const field = site + ' |-> "q"';
+    expect(procedures(identity, '['+field+']')).toEqual([]);
+    expect(procedures(identity, '\\* '+field)).toHaveLength(1);
+    expect(procedures(identity, site+' |-> "other"')).toHaveLength(1);
+  }
   for (const marker of ['Work package '+'WP-'+12,'task-'+17,'task_'+9,'LAN-'+123,'plan-'+'B'+4]) {
     expect(procedures('notes/'+marker+'.md',''),marker).toHaveLength(1);
     expect(procedures('README.md','[see](../'+marker+')'),marker).toHaveLength(1);

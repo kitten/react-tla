@@ -39,7 +39,11 @@ function technical(file, line) {
     const end = offset < 0 ? line.length : offset;
     return line.slice(0,end).replace(/\bq[12]\b/g,'') + line.slice(end);
   }
-  if (file.endsWith('/FlightOrdinaryIdentity.tla')) return line.replace(/"q[12]"/g,'');
+  if (file.endsWith('/FlightOrdinaryIdentity.tla')) {
+    const offset = line.indexOf('\\*');
+    const end = offset < 0 ? line.length : offset;
+    return line.slice(0,end).replace(/"q[12]"|\bq[12](?=\s*\|->\s*"q")/g,'') + line.slice(end);
+  }
   if (/^llp\/016[14]-/.test(file)) return line.replace(/(?:holds|with the ID) `q[2]`/g,'');
   if (file.startsWith('llp/0105-')) return line.replace(/(?:state|from) q[0]\b/g,'');
   return line;
