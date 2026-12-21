@@ -10,6 +10,7 @@ import {moduleCode} from '../contracts/module-code.mjs';
 // Metadata lives on the actual invocation. A copied result cannot attest to the files checked.
 const runs = new WeakMap();
 const witnessBases = new WeakMap();
+const configurations = new WeakMap();
 const captures = new WeakMap();
 const replays = new WeakMap();
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -75,6 +76,7 @@ export function checkedFiles(tla, config, cwd, libraries, imports, readInput = r
     const parsed = readConfig(text);
     const files = {...(joint ? {joint} : {}), properties: Object.fromEntries(parsed.properties), model: basename(root, '.tla'), sources: Object.fromEntries([...sources].sort()),
       config: hash(text), bounds: hash(normalizedConfig(parsed.rest.join('\n')))};
+    configurations.set(files, parsed);
     if (witnessBase) witnessBases.set(files, witnessBase);
     return files;
   } catch {
@@ -115,6 +117,16 @@ export function invalidEvidence(result) {
 export function checkedSelection(run) {
   const files = runs.get(run);
   return files && new Map(Object.entries(files.properties));
+}
+
+// @ref LLP 0458#b2
+// Keep the directives private. A supplied config may supplement the
+// recorded configuration but cannot replace the checks actually run.
+export function checkedConfigs(pristine, alternates) {
+  return [pristine, ...alternates].flatMap(run => {
+    const config = configurations.get(runs.get(run));
+    return config ? [structuredClone(config)] : [];
+  });
 }
 
 // @ref LLP 0483#check-your-own-library-model

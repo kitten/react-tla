@@ -81,7 +81,16 @@ closing delimiter. The audit compares this single module against the
 generated binding, including its name and the separator closing the last
 projection. Begin the suffix with a new operator definition. Even a harmless rewrite can forgo
 automatic discharge. Pass only the caller file to the audit. The checker
-loads the canonical dependencies from the installation. Without an independent proof an additional
+loads the canonical dependencies from the installation. For original
+in-process results, `consumerVerdict` checks the pristine caller and
+the sources actually loaded against this binding. It also audits the
+configuration actually checked for the pristine run and each alternate.
+Supplying a full configuration after checking fewer obligations or adding
+a constraint cannot discharge the composition notice. This rule also
+applies to the private products below. For external diagnostics verify the
+files and configuration separately.
+
+Without an independent proof an additional
 interface, a second instance, a different bound or an omitted premise
 keeps `multiContractComposition`. The notice lists missing IDs. Declaring
 the notice itself cannot waive it. The older StoreBoundaryEnvironment

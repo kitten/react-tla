@@ -1,4 +1,4 @@
-import {invalidEvidence, auditedCaller, checkedSelection, correspondence, isolationMismatch, pristineWitness, sameWordProfile} from './evidence.mjs';
+import {invalidEvidence, auditedCaller, checkedConfigs, checkedSelection, correspondence, isolationMismatch, pristineWitness, sameWordProfile} from './evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -498,9 +498,10 @@ function consumerBoundary(options, reasons, effectiveConfig) {
       claim.premises = [...normalizeDeclaredPremises(declaredPremises)].sort();
     } else if ((typeof modelFiles === 'string' && modelFiles.trim()) ||
         (Array.isArray(modelFiles) && modelFiles.length && modelFiles.every(file => typeof file === 'string' && file.trim()))) {
+      const alternates = Array.isArray(options.alternates) ? options.alternates : [];
       const { audit, sources, dependencies } = loadPublicContracts().auditConsumerBoundary(modelFiles, {
-        declaredPremises, configs: [effectiveConfig, ...(Array.isArray(options.alternates)
-          ? options.alternates.map(run => run?.config) : [])],
+        declaredPremises, configs: [effectiveConfig, ...alternates.map(run => run?.config),
+          ...checkedConfigs(options.pristine, alternates)],
       });
       if (!auditedCaller(options.pristine, sources, dependencies)) {
         throw new Error('modelFiles must include the checked pristine caller and match its recorded sources and canonical dependencies');

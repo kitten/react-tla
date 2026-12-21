@@ -194,7 +194,7 @@ test('two demanded handles permit reveal within one response, without assuming s
 test('joint claims bind the actual library search to the shipped closure', () => {
   withScratch('joint-closure-', dir => {
     const p = jointProfile('QueueSearch');
-    const source = p.source.replace('====', 'NeverDone == app.phase # "drained"\n====');
+    const source = p.source.replace('====', 'Include == TRUE\nNeverDone == app.phase # "drained"\n====');
     const run = (text, config) => {
       const cwd = join(dir, String(++serial));
       const file = stageProfile(cwd, p.module, text, p.config);
@@ -206,11 +206,11 @@ test('joint claims bind the actual library search to the shipped closure', () =>
     mkdirSync(library);
     const installed = readFileSync(join(tree,p.path + '.tla'),'utf8');
     const shadow = join(library,'QueueSearch.tla');
-    const grade = () => {
-      const {file, result:pristine} = run(source,p.config);
+    const grade = (config = p.config, extra = '') => {
+      const {file, result:pristine} = run(source,config + extra);
       const fault = run(source.replace('Joint!EveryFrame','app.phase = "idle"'),
-        'SPECIFICATION Spec\nINVARIANT EveryFrame\nCHECK_DEADLOCK FALSE\n').result;
-      const witness = run(source,'SPECIFICATION Spec\nINVARIANT NeverDone\nCHECK_DEADLOCK FALSE\n').result;
+        'SPECIFICATION Spec\nINVARIANT EveryFrame\nCHECK_DEADLOCK FALSE\n' + extra).result;
+      const witness = run(source,'SPECIFICATION Spec\nINVARIANT NeverDone\nCHECK_DEADLOCK FALSE\n' + extra).result;
       expect([pristine.status,fault.status,witness.status]).toEqual([0,12,12]);
       return consumerVerdict({modelFiles:[file], declaredPremises:p.premises, pristine,
         pristineConfig:p.config, properties:['EveryFrame'], faults:[fault], witnesses:[witness]});
@@ -219,6 +219,13 @@ test('joint claims bind the actual library search to the shipped closure', () =>
     const genuine = grade();
     expect(genuine.pass,genuine.expected).toBe(true);
     expect(genuine.claim.joint?.group).toBe('QueueSearch');
+    const reduced = grade('SPECIFICATION Spec\nINVARIANT EveryFrame\nCHECK_DEADLOCK FALSE\n');
+    const constrained = grade(p.config,'CONSTRAINT Include\n');
+    for (const result of [reduced, constrained]) {
+      expect(result.pass,result.expected).toBe(true);
+      expect(result.claim.joint).toBeUndefined();
+      expect(result.claim.notices.map(row => row.id)).toContain(notice);
+    }
     writeFileSync(shadow,installed.replace('EveryFrame ==','EveryFrame == app = app\nOldEveryFrame =='));
     const wrong = grade();
     expect(wrong.pass).toBe(false);
