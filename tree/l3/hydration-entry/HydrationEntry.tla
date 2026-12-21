@@ -63,14 +63,14 @@ Calls(m, priorities) ==
 ContinuousCall ==
   /\ Calls("baseline", {"Discrete"})
   /\ Calls("attemptContinuousHydration", {"Discrete"})
-  /\ (phase # "ready" /\ method \in {"baseline", Continuous} =>
-       IF Boundary THEN At("drained", <<IF method = Continuous THEN 3 ELSE 5, "boundary">>)
+  /\ (phase # "ready" /\ method \in {"baseline", "attemptContinuousHydration"} =>
+       IF Boundary THEN At("drained", <<IF method = "attemptContinuousHydration" THEN 3 ELSE 5, "boundary">>)
        ELSE Untouched)
 
 \* @ref LLP 0414#b2
 CurrentCall ==
   /\ Calls("attemptHydrationAtCurrentPriority", {"Discrete","Continuous","Default","Idle"})
-  /\ (phase # "ready" /\ method = Current =>
+  /\ (phase # "ready" /\ method = "attemptHydrationAtCurrentPriority" =>
        IF ~Boundary THEN Untouched
        ELSE CASE priority = "Discrete" -> At("microtask", <<3, "boundary">>)
               [] priority = "Continuous" -> At("drained", <<2, "boundary">>)
@@ -85,7 +85,7 @@ SynchronousCall ==
                   "attemptSynchronousHydration"}
   /\ phase = "ready" =>
        events = (IF Boundary THEN <<"root">> ELSE IF target = "root" THEN <<>> ELSE <<3, "root">>)
-  /\ phase # "ready" /\ method = Sync =>
+  /\ phase # "ready" /\ method = "attemptSynchronousHydration" =>
        CASE target = "host" -> events = <<>>
          [] target = "root" -> At("returned", <<3, "root">>)
          [] OTHER -> At("returned", <<3, "boundary">>)

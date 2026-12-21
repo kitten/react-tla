@@ -122,7 +122,10 @@ their event logs. The transition check rejects that edit.
 The model checks both marker types independently of the event generator.
 Treating Activity as a host for just the continuous or current-priority
 method also preserved 112 states because the old checks used the same
-classification as the generator.
+classification as the generator. The expected logs use public method
+names directly. Swapping the synchronous and continuous aliases in
+the generator used to exchange their expected logs too, preserving
+all 112 states.
 ReflectionEntry checks the constants, current branch, traversals and
 relative positions. The same build must supply every observation in order
 through removal. Changing builds after the update or replacing removal
@@ -149,7 +152,7 @@ uses reconciler 0.34.0. Both run in development and production.
 Run `react-tla check --only HydrationEntry --only ReflectionEntry` and
 `pnpm exec vitest run tree/l3/hydration-entry/entry.test.mjs`.
 Each source and mode accepts 28 hydration traces and one reflection
-trace and rejects nine alterations. Fourteen mutants violate their named
+trace and rejects nine alterations. Fifteen mutants violate their named
 properties, including deferring the synchronous root and retaining
 the previous branch.
 

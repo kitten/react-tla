@@ -1,6 +1,9 @@
 const hydration = 'HydrationEntry.tla';
 const reflection = 'ReflectionEntry.tla';
 export default [
+  [hydration, 'swap-entry-methods', 'ContinuousCall',
+    'Continuous == "attemptContinuousHydration"\nCurrent == "attemptHydrationAtCurrentPriority"\nSync == "attemptSynchronousHydration"',
+    'Continuous == "attemptSynchronousHydration"\nCurrent == "attemptHydrationAtCurrentPriority"\nSync == "attemptContinuousHydration"'],
   [hydration, 'ignore-current-activity-marker', 'CurrentCall', 'Boundary == target \\in {"suspense", "activity"}',
     'Boundary == target = "suspense" \\/ (target = "activity" /\\ method # Current)'],
   [hydration, 'ignore-continuous-activity-marker', 'ContinuousCall', 'Boundary == target \\in {"suspense", "activity"}',
