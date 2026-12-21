@@ -121,7 +121,7 @@ function bind(dir, row, input, config) {
 function engineDiagnostic(output, first) {
   const diagnostic = 'In evaluation, the identifier microtasks is either undefined or not an operator.';
   const wasm = first === 'Error: error ' + diagnostic;
-  if (!wasm && !(first === 'Error: TLC threw an unexpected exception.' && output.split('\n').includes(': ' + diagnostic))) return false;
+  if (!wasm && first !== 'Error: TLC threw an unexpected exception.') return false;
   const headers = [...output.matchAll(/^(?:TLC2 Version .*everystate |everystate \S+ \(WebAssembly,)/gm)];
   const errors = output.match(/^[ \t]*Error:.*$/gm) ?? [];
   if (errors.length !== (wasm ? 1 : 2) || (!wasm && errors[1] !== 'Error: The behavior up to this point is:')) return false;
@@ -129,10 +129,22 @@ function engineDiagnostic(output, first) {
   const summaries = [...output.matchAll(/^[ \t]*[\d,]+ states generated, .*$/gm)];
   if (frames.length !== 1 || frames[0][0] !== 'State 1: <Initial predicate>' ||
       summaries.length !== 1 || summaries[0][0] !== '1 states generated, 1 distinct states found, 0 states left on queue.') return false;
-  return headers.length === 1 && headers[0].index < output.indexOf(first) && headers[0][0].startsWith('everystate ') === wasm &&
-    checkerFinishes(output)?.length === 1 && !searchResumed(output, output.indexOf(first)) &&
-    output.indexOf(errors.at(-1)) < frames[0].index && frames[0].index < summaries[0].index &&
-    /^\/\\ microtasks = 0$/m.test(output.slice(frames[0].index, summaries[0].index));
+  const start = output.indexOf(first);
+  const finish = checkerFinishes(output);
+  if (headers.length !== 1 || headers[0].index >= start || headers[0][0].startsWith('everystate ') !== wasm ||
+      finish?.length !== 1 || searchResumed(output, start) || output.indexOf(errors.at(-1)) >= frames[0].index ||
+      frames[0].index >= summaries[0].index) return false;
+  if (!wasm && !output.slice(start, output.indexOf(errors[1])).split(/\r?\n/).includes(': ' + diagnostic)) return false;
+
+  // InstancePrime.Init fixes all four variables. Neither engine emits a
+  // loop or additional bindings anywhere else in this diagnostic.
+  const prefix = output.slice(0, frames[0].index);
+  if (/^[ \t]*(?:Back to state\b|Stuttering\b|(?:\/\\ )?\w+ = |The depth of )/m.test(prefix)) return false;
+  const bindings = output.slice(frames[0].index + frames[0][0].length, summaries[0].index).split(/\r?\n/).filter(Boolean);
+  const expected = new Set(['v', 'w', 'microtasks', 'mint'].map(name => '/\\ ' + name + ' = 0'));
+  if (!bindings.every(line => expected.delete(line)) || expected.size) return false;
+  const tail = output.slice(summaries[0].index + summaries[0][0].length, finish[0].index).trim();
+  return tail === (wasm ? '' : 'The depth of the complete state graph search is 1.');
 }
 
 export function gradeModel(result, expected, search) {

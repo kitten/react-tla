@@ -65,6 +65,34 @@ test('the engine diagnostic identifies the actual engine response', async () => 
   if (result.matched) expect(result.output).toContain('identifier microtasks');
 });
 
+test.each(['default', 'wasm'])('InstancePrime requires exactly its initial frame on %s', async engine => {
+  if (engine === 'wasm') vi.stubEnv('TLA_CHECKER', '"' + root + 'src/models/engine/wasm-cli.mjs"');
+  try {
+    const { status, output, expected, matched } = await runModel('InstancePrime.cfg');
+    expect(matched, output).toBe(true);
+    const zero = '/\\ microtasks = 0';
+    const mint = '/\\ mint = 0';
+    const reordered = output.replace(zero, 'TEMP').replace(mint, zero).replace('TEMP', mint);
+    expect(gradeModel({ status, output: reordered }, expected).matched).toBe(true);
+    for (const altered of [
+      output.replace(mint, ''),
+      output.replace(mint, '/\\ mint = 1'),
+      output.replace(mint, '/\\ spare = 0'),
+      output.replace(zero, zero + '\n/\\ microtasks = 1'),
+      output.replace(zero, zero + '\n' + zero),
+      output.replace(zero, 'Back to state 1\n' + zero),
+      output.replace('State 1:', mint + '\nState 1:'),
+      output.replace('Finished in ', 'Stuttering\nFinished in '),
+      output.replace('Finished in ', 'The depth of the complete state graph search is 2.\nFinished in '),
+    ]) {
+      expect(altered).not.toBe(output);
+      expect(gradeModel({ status, output: altered }, expected).matched, altered).toBe(false);
+    }
+  } finally {
+    if (engine === 'wasm') vi.unstubAllEnvs();
+  }
+});
+
 test('keeps both collection transformations independent of actual.cfg', async () => {
   for (const [collection, verdict] of [['actual', 'passed'], ['identity', 'expected-violation'], ['registered', 'passed']]) {
     const result = await runModel('actual.cfg', { collection });

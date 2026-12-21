@@ -471,8 +471,11 @@ cursor values already covered every row. In the public model catalogue,
 and witnesses. External callers can also grade a two-line excerpt consisting
 of the violation and the first state heading. An invoked checker must
 return the full diagnostic. The InstancePrime engine diagnostic
-requires its own first error, exit status, initial frame with zero
-microtasks, one-state summary and finish marker.
+requires its own first error, exit status, initial frame, one-state
+summary and finish marker. The frame must assign zero exactly once to
+each of `microtasks`, `mint`, `w` and `v` in any order, as required by
+`InstancePrime.Init`. Reject extra bindings and loop markers. Only the
+native diagnostic reports graph depth, which must be one.
 
 Neither a native nor a WebAssembly passing search contains a counterexample
 frame or loop marker. A standalone `Stuttering` after the summary also
