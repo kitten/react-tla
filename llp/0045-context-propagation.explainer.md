@@ -43,7 +43,12 @@ the outer provider. A shadowing provider, by contrast, owns the readings
 beneath it. Context publication must agree with the host ticket on the
 mutation step.
 
+Every sealed ticket admits a step that publishes that ticket and opens
+layout. Layout can then finish. The check establishes enabledness.
+Eventual service requires a scheduling premise.
+
 TLA tree/l1/context-propagation/ContextPropagation.tla#ContextHandoff
+TLA tree/l1/context-propagation/ContextPropagation.tla#PublicationEnabled
 TLA tree/l1/context-propagation/ContextPropagation.tla#ChildAgreement
 
 <a id="b3"></a>

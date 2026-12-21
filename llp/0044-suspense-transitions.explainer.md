@@ -29,7 +29,12 @@ requires the resource and Action blockers to be gone. Settling a blocker
 does not itself publish. The grey-box trace distinguishes a root ping
 from the boundary retries installed when fallback actually commits.
 
+Every sealed ticket admits a step that publishes that ticket and opens
+layout. Layout can then finish. The check establishes enabledness.
+Eventual service requires a scheduling premise.
+
 TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#SuspenseHandoff
+TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#PublicationEnabled
 
 ### B2: keep already revealed content for protected work
 

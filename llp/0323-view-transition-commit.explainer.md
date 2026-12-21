@@ -33,7 +33,12 @@ types with the collected sequence. `Mutate` sets the old value from
 the pre-mutation screen. The replay independently samples before and
 after the host's update callback and checks no capture on sync mount.
 
+Every sealed ticket admits a step that publishes that ticket and opens
+layout. Layout can then finish. The check establishes enabledness.
+Eventual service requires a scheduling premise.
+
 TLA tree/l3/view-transition/ViewTransitionCommit.tla#PublishedCapture
+TLA tree/l3/view-transition/ViewTransitionCommit.tla#PublicationEnabled
 
 ### B3: Report enter and exit when the boundary changes presence
 

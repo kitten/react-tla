@@ -22,7 +22,13 @@ post-commit notifications. The disabled mode logs the passive effect
 alone. The pin and release's ordinary production builds exercise that
 disabled observation.
 
+Every sealed ticket admits a step that publishes that ticket and opens
+layout. Layout can then finish. An owed passive step can return to idle.
+The check establishes enabledness. Eventual service requires a
+scheduling premise.
+
 TLA tree/l1/profiler/ProfilerCommit.tla#CallbackOrder
+TLA tree/l1/profiler/ProfilerCommit.tla#PublicationEnabled
 
 ### B2: Label the phase and relate the timing fields
 

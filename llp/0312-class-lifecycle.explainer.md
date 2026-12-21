@@ -75,9 +75,14 @@ unchanged. The mutation publishes the whole selected host projection
 and advances the model's published instance record. The fixed class
 lifetime uses one keyed child in the reconciler's public frame.
 
-TLA tree/l1/class-lifecycle/ClassLifecycle.tla#AtomicHost
+Every sealed ticket admits a step that publishes that ticket and opens
+layout. Layout can then finish. The check establishes enabledness.
+Eventual service requires a scheduling premise.
 
-The predicate relates the host to the commit screen, equates the
+TLA tree/l1/class-lifecycle/ClassLifecycle.tla#AtomicHost
+TLA tree/l1/class-lifecycle/ClassLifecycle.tla#PublicationEnabled
+
+`AtomicHost` relates the host to the commit screen, equates the
 publication IDs, and checks the mounted bit against the presence of
 the visible child. Before mutation it compares the published instance
 record with the previous record. React also writes the live instance

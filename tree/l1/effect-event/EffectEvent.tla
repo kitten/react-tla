@@ -52,6 +52,11 @@ Next ==
   \/ Cancel \/ Seal \/ Publish \/ Finish \/ \E inRender \in BOOLEAN : Invoke(inRender)
 Spec == Init /\ [][Next]_vars
 
+\* @ref LLP 0318#b1
+PublicationEnabled ==
+  /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
+  /\ (window = "layout" => ENABLED (Next /\ window' = "idle"))
+
 \* @ref LLP 0318#b1 @invariant INV-ATOMIC
 InstalledAtPublication ==
   installed = (IF screen.id = 0 THEN 1 ELSE screen.values[1])

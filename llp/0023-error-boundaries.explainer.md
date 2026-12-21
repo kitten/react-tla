@@ -112,7 +112,13 @@ Checked profiles:
 - `ErrorBoundariesReconcilerComposition.cfg` (`MaxDepth = 2`, `MaxEpisodes = 2`, `Values = {1}`): 10,801 generated, 6,589 distinct states.
 - `ErrorBoundariesReconcilerComposition.alt.cfg` (`MaxDepth = 3`, `MaxEpisodes = 2`, `Values = {1, 2}`): 121,237 generated, 67,213 distinct states.
 
+Every sealed ticket admits a step that publishes that ticket and opens
+layout. Layout can then finish. An owed passive step can return to idle.
+The check establishes enabledness. Eventual service requires a
+scheduling premise.
+
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#ErrorBoundaryContractAgrees
+TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#PublicationEnabled
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#BoundaryPublicationAgrees
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#RetryBeforeFailureCommit
 TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#NoEarlyPublicationBeforeCommit

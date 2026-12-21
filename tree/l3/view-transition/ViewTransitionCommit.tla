@@ -65,6 +65,11 @@ Spec == Init /\ [][Next]_vars
 TypeOrder == types = collected
 
 \* @ref LLP 0323#b2
+PublicationEnabled ==
+  /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
+  /\ (window = "layout" => ENABLED (Next /\ window' = "idle"))
+
+\* @ref LLP 0323#b2
 PublishedCapture ==
   /\ (window = "mutation" => capture = Blank)
   /\ (window = "layout" /\ kind = "sync" => capture = Blank)

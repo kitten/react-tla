@@ -178,6 +178,11 @@ EffectOrder ==
   /\ (Count("snapshot") = 1 /\ Count("did-update") = 1 =>
        trace[Where("did-update")].data = trace[Where("snapshot")].data \o host)
 
+\* @ref LLP 0312#b4
+PublicationEnabled ==
+  /\ (window = "mutation" => ENABLED (Tick /\ window' = "layout" /\ screen' = ticket))
+  /\ (window = "layout" => ENABLED (Tick /\ window' = "idle"))
+
 \* @ref LLP 0312#b4 @invariant INV-ATOMIC
 AtomicHost ==
   /\ screen.values = host /\ visible.id = screen.id

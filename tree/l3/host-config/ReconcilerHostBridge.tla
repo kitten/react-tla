@@ -253,6 +253,15 @@ Next ==
 
 Spec == Init /\ [][Next]_vars
 
+\* @ref LLP 0070#b5
+PublicationEnabled ==
+  /\ (window = "mutation" =>
+        IF HostCommitDone THEN ENABLED (Next /\ window' = "layout" /\ screen' = ticket)
+        ELSE IF Mode = "persistence" THEN ENABLED (Next /\ host'.stage = "none")
+        ELSE IF ToRemove # {} THEN ENABLED (Next /\ Cardinality(ToRemove') < Cardinality(ToRemove))
+        ELSE ENABLED (Next /\ insertPos' = insertPos + 1))
+  /\ (window = "layout" => ENABLED (Next /\ window' = "idle"))
+
 \* @ref LLP 0070#b5 @invariant INV-ATOMIC
 WindowAligned ==
   /\ host.open = (window = "mutation")

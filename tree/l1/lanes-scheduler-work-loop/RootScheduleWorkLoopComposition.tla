@@ -157,6 +157,15 @@ SyncPreemptsInFlightYield ==
   [][(microtasks # 0 /\ microtasks' = 0 /\ RS!Flushes(schedule[Root])) => ~yielded']_vars
 
 \* @ref LLP 0013#b9
+PublicationEnabled ==
+  /\ (callback = Root =>
+        ENABLED (Next /\ phase' = "layout" /\ visible'.id = visible.id + 1))
+  /\ (microtasks # 0 /\ callback = "none" /\ ~slicing /\ phase = "settled" =>
+        ENABLED (Next /\ microtasks' = 0 /\
+          (RS!Flushes(schedule[Root]) => visible'.id = visible.id + 1)))
+  /\ (phase = "layout" => ENABLED (Next /\ phase' = "settled"))
+
+\* @ref LLP 0013#b9
 TaskAlignedWithSchedule ==
   /\ (task[RootTask].place = "running") = (callback = Root)
   /\ (S!Live(RootTask) => schedule[Root].node # 0 /\ installedNode = schedule[Root].node)

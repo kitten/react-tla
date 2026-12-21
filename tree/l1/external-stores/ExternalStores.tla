@@ -123,6 +123,12 @@ UntrackedCovered ==
     \A i \in DOMAIN samples : ~samples[i].registered => samples[i].value = version
 
 \* @ref LLP 0043#b3
+PublicationEnabled ==
+  /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
+  /\ (window = "layout" => ENABLED (Next /\ window' \in {"idle", "passive"}))
+  /\ (window = "passive" => ENABLED (Next /\ window' = "idle"))
+
+\* @ref LLP 0043#b3
 PublicationReady ==
   window = "mutation" =>
     /\ cut \in 1..(Len(submitted) + 1)

@@ -99,6 +99,11 @@ FrozenPrefix ==
        /\ SubSeq(payloads', 1, work.cut - 1) = SubSeq(payloads, 1, work.cut - 1))]_vars
 
 \* @ref LLP 0045#b2
+PublicationEnabled ==
+  /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
+  /\ (window = "layout" => ENABLED (Next /\ window' = "idle"))
+
+\* @ref LLP 0045#b2
 ContextHandoff ==
   window = "mutation" =>
     Candidate.providers =

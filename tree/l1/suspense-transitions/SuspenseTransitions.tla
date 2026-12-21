@@ -94,6 +94,11 @@ Spec == Init /\ [][Next]_vars
 Candidate == ticket.values[1]
 
 \* @ref LLP 0044#b1
+PublicationEnabled ==
+  /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
+  /\ (window = "layout" => ENABLED (Next /\ window' = "idle"))
+
+\* @ref LLP 0044#b1
 SuspenseHandoff ==
   window = "mutation" =>
     IF ticketKind = "fallback" THEN S!ShowFallback(

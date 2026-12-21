@@ -77,6 +77,11 @@ RepreparedFrame ==
   /\ CandidateMatches
   /\ (window = "mutation" => ticket.values = ToHost(candidate.result.state))
 
+\* @ref LLP 0314#b3
+PublicationEnabled ==
+  /\ (window = "mutation" => ENABLED (ComposeNext /\ window' = "layout" /\ screen' = ticket))
+  /\ (window = "layout" => ENABLED (ComposeNext /\ window' = "idle"))
+
 \* @ref LLP 0314#b3 @invariant INV-ATOMIC
 WholeFrame ==
   /\ screen.id = visible.id

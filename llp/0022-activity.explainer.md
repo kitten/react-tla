@@ -108,7 +108,13 @@ Checked profiles:
 - `ActivityReconcilerComposition.cfg` (`MaxDepth = 2`, `MaxCommits = 2`, `Changes = {0, 1}`): 1,393 generated, 957 distinct states.
 - `ActivityReconcilerComposition.alt.cfg` (`MaxDepth = 3`, `MaxCommits = 2`, `Changes = {1, 2}`): 6,375 generated, 4,017 distinct states.
 
+Every sealed ticket admits a step that publishes that ticket and opens
+layout. Layout can then finish. An owed passive step can return to idle.
+The check establishes enabledness. Eventual service requires a
+scheduling premise.
+
 TLA tree/l2/reconciler/ActivityReconcilerComposition.tla#ActivityContractAgrees
+TLA tree/l2/reconciler/ActivityReconcilerComposition.tla#PublicationEnabled
 TLA tree/l2/reconciler/ActivityReconcilerComposition.tla#IdentityRetainedAcrossVisibility
 TLA tree/l2/reconciler/ActivityReconcilerComposition.tla#RefinesRenderCommitAndReconciler
 

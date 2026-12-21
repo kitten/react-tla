@@ -56,7 +56,13 @@ consumes the ticket and acknowledges the selected ledger prefix in one step. A
 write after publication but before first subscription can require repair
 without changing what was already committed.
 
+Every sealed ticket admits a step that publishes that ticket and opens
+layout. Layout can then finish. An owed passive step can return to idle.
+The check establishes enabledness. Eventual service requires a
+scheduling premise.
+
 TLA tree/l1/external-stores/ExternalStores.tla#PublicationReady
+TLA tree/l1/external-stores/ExternalStores.tla#PublicationEnabled
 
 ### B4: Within a commit, same-store readers agree
 

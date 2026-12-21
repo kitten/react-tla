@@ -48,7 +48,12 @@ cutoff and is restricted to the idle window before sealing.
 The render/commit and reconciler frames advance together. The
 published host cell contains the class state at the same publication.
 
+Every sealed ticket admits a step that publishes that ticket and opens
+layout. Layout can then finish. The check establishes enabledness.
+Eventual service requires a scheduling premise.
+
 TLA tree/l2/class-reconciler/ClassReconciler.tla#WholeFrame
+TLA tree/l2/class-reconciler/ClassReconciler.tla#PublicationEnabled
 
 `WholeFrame` equates the publication IDs and, after the first
 publication, equates the screen contents with the class state

@@ -42,6 +42,12 @@ Next ==
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0321#b1
+PublicationEnabled ==
+  /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
+  /\ (window = "layout" => ENABLED (Next /\ window' \in {"idle", "passive"}))
+  /\ (window = "passive" => ENABLED (Next /\ window' = "idle"))
+
+\* @ref LLP 0321#b1
 CallbackOrder ==
   /\ (window \in {"mutation", "layout"} => log = <<>>)
   /\ (window = "passive" => [i \in DOMAIN log |-> log[i][1]] =

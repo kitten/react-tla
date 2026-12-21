@@ -591,3 +591,4 @@ tree/l5/library-contracts/check.mjs	source driver or dependency	use the owning s
 tree/l5/library-contracts/libraries.mutants.mjs	negative controls	react-tla check --only with the owning profile
 tree/l5/library-contracts/replay.mjs	source driver or dependency	use the owning source suite or the installed model fixture
 tree/l5/library-contracts/selector-attempts.mjs	source driver or dependency	use the owning source suite or the installed model fixture
+tree/publication.mutants.mjs	negative controls	react-tla check --only with the owning profile

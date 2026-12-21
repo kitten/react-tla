@@ -147,6 +147,12 @@ CommittedPassiveKinds ==
           ELSE <<"setup">>
 
 \* @ref LLP 0022#b7
+PublicationEnabled ==
+  /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
+  /\ (window = "layout" => ENABLED (Next /\ window' \in {"idle", "passive"}))
+  /\ (window = "passive" => ENABLED (Next /\ window' = "idle"))
+
+\* @ref LLP 0022#b7
 ActivityContractAgrees ==
   /\ A!Allows(obs)
   /\ commits > 0 =>

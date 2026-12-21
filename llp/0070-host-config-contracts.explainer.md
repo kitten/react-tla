@@ -137,7 +137,13 @@ Checked profiles:
 - `ReconcilerHostBridge.cfg` (`Mode = "mutation"`, `MaxCommits = 2`): 321 generated, 269 distinct states.
 - `ReconcilerHostBridge.alt.cfg` (`Mode = "persistence"`, `MaxCommits = 2`): 843 generated, 641 distinct states.
 
+An open host commit can remove or insert the next child, replace the
+persistence set, or publish the completed ticket. Layout can then
+finish. The check establishes enabledness. Eventual service requires a
+scheduling premise.
+
 TLA tree/l3/host-config/ReconcilerHostBridge.tla#WindowAligned
+TLA tree/l3/host-config/ReconcilerHostBridge.tla#PublicationEnabled
 TLA tree/l3/host-config/ReconcilerHostBridge.tla#PublishedTreeMatchesReconciler
 TLA tree/l3/host-config/ReconcilerHostBridge.tla#RetiredTokensAgree
 TLA tree/l3/host-config/ReconcilerHostBridge.tla#RefinesReconcilerAndHostContracts

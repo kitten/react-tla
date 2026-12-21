@@ -72,7 +72,13 @@ Checked profiles:
 - `StrictModeReconcilerComposition.cfg` (`MaxOps = 2`, `Values = {1}`, `HasLayout = {TRUE}`, `HasPassive = {TRUE}`): 248 generated, 183 distinct states.
 - `StrictModeReconcilerComposition.alt.cfg` (`MaxOps = 3`, `Values = {1, 2}`, `HasLayout = {FALSE, TRUE}`, `HasPassive = {FALSE, TRUE}`): 11,160 generated, 7,672 distinct states.
 
+Every sealed ticket admits a step that publishes that ticket and opens
+layout. Layout can then finish. An owed passive step can return to idle.
+The check establishes enabledness. Eventual service requires a
+scheduling premise.
+
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#StrictModeContractAgrees
+TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#PublicationEnabled
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#DoubleRenderAndReplayAddNoPublication
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#RefinesRenderCommitAndReconciler
 
