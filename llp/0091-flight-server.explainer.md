@@ -37,6 +37,10 @@ notification. A repeated abort has no additional effect. For a normal
 render, the source can represent multiple cancellations as separate
 references to a shared error row. The contract records one cancelled
 outcome per result slot, not one error record per slot.
+The work driver must retain each eligible attempt, suspension, ping,
+reservation, preparation, abort, write and close under its bounds.
+In particular a sleeping task can reject before it is pinged. Each
+witness must change the intended task, payload or delivery field.
 
 TLA tree/l4/flight-server/FlightServer.tla#Accounting
 TLA tree/l4/flight-server/FlightServerContract.tla#AbortPreservesPrepared
@@ -61,7 +65,10 @@ TLA tree/l4/flight-server/FlightServerContract.tla#OutputAppendOnly
 ### B4: Libraries compose at the delivery boundary
 
 The implementation refines the public response relation after hiding
-attempts, suspension and pings. A caller can instantiate that relation at
+attempts, suspension and pings. Each hidden step changes just one task,
+and each attempt charges that task once. Visible steps preserve attempt
+counts, leave unrelated tasks alone and start fresh children asleep.
+A caller can instantiate that relation at
 its chosen bounds. It can advance its own state on delivery without
 assuming the renderer's attempt schedule. The example library composes
 `Offer` with its own cursor at zero explorer budget. Its fixed word

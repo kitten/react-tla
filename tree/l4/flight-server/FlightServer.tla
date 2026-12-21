@@ -62,13 +62,65 @@ WorkNext ==
        \/ \E k \in {"value", "error"}, v \in Values : Finish(i, k, v)
 WorkSpec == WorkInit /\ [][WorkNext]_<<response, events, tasks, attempts>>
 
+Renderers == {i \in Slots : tasks[i] = "running"}
+
+\* A witness must move the indicated task or public field in the real driver.
+TaskChoices(i) ==
+  /\ tasks[i] = "runnable" /\ Renderers = {} /\ attempts[i] < MaxAttempts =>
+       ENABLED (Attempt(i) /\ WorkNext /\ tasks'[i] = "running" /\ attempts'[i] = 1 + attempts[i])
+  /\ tasks[i] = "running" => ENABLED (Suspend(i) /\ WorkNext /\ tasks'[i] = "sleeping")
+  /\ tasks[i] = "sleeping" => ENABLED (Ping(i) /\ WorkNext /\ tasks'[i] = "runnable")
+  /\ events < MaxEvents =>
+       /\ tasks[i] = "running" =>
+            \A j \in Slots \ response.used :
+              ENABLED (Reserve(i,j) /\ WorkNext /\ j \in response'.used)
+       /\ \A k \in {"error","value"}, v \in Values :
+            (tasks[i] = "running" \/ (k = "error" /\ tasks[i] = "sleeping")) =>
+              ENABLED (Finish(i,k,v) /\ WorkNext /\ response'.outcome[i] = k /\ response'.values[i] = v)
+       /\ i \in response.used \ Sent(response) /\ response.outcome[i] # "pending" =>
+            ENABLED (Publish(i) /\ WorkNext /\ i \in Sent(response'))
+
 \* @ref LLP 0091#b2
 Accounting ==
+  /\ \A i \in Slots :
+       /\ TaskChoices(i)
+       /\ (tasks[i] = "unused") = (i \notin response.used)
+       /\ (tasks[i] = "done") = (response.outcome[i] \in {"value", "error"})
+  /\ events < MaxEvents =>
+       /\ response.phase = "open" => ENABLED (Abort /\ WorkNext /\ response'.phase = "aborted")
+       /\ response.phase # "closed" /\ Sent(response) = response.used =>
+            ENABLED (Close /\ WorkNext /\ response'.phase = "closed")
   /\ Pending(response) = {i \in Slots : tasks[i] \in {"running", "sleeping", "runnable"}}
   /\ {i \in Slots : response.outcome[i] = "cancelled"} = {i \in Slots : tasks[i] = "cancelled"}
   /\ Cardinality({i \in Slots : tasks[i] = "running"}) <= 1
   /\ \A i \in Slots : attempts[i] \in 0..MaxAttempts
 
+\* Hidden steps move one task. A visible step cannot also run a retry.
+TaskEdge ==
+  IF events' = events
+  THEN \E i \in Slots :
+         /\ tasks' = [tasks EXCEPT ![i] = tasks'[i]]
+         /\ CASE tasks[i] = "runnable" ->
+                   /\ Renderers = {} /\ tasks'[i] = "running"
+                   /\ attempts' = [attempts EXCEPT ![i] = 1 + attempts[i]]
+              [] tasks[i] = "running" -> tasks'[i] = "sleeping" /\ UNCHANGED attempts
+              [] tasks[i] = "sleeping" -> tasks'[i] = "runnable" /\ UNCHANGED attempts
+              [] OTHER -> FALSE
+  ELSE /\ UNCHANGED attempts
+       /\ response.used # response'.used => Renderers # {}
+       /\ \A i \in Slots :
+            CASE i \in response'.used \ response.used -> tasks'[i] = "sleeping"
+              [] response'.outcome[i] = response.outcome[i] -> tasks'[i] = tasks[i]
+              [] response'.outcome[i] = "cancelled" -> tasks'[i] = "cancelled"
+              [] OTHER -> /\ tasks'[i] = "done"
+                          /\ tasks[i] = "running"
+                             \/ (tasks[i] = "sleeping" /\ response'.outcome[i] = "error")
+
 \* @ref LLP 0091#b4
-PublicRefinement == Spec
+PublicRefinement ==
+  /\ Spec
+  /\ \A i \in Slots :
+       /\ attempts[i] = 0
+       /\ tasks[i] = (IF i = 0 THEN "runnable" ELSE "unused")
+  /\ [][TaskEdge]_<<response, events, tasks, attempts>>
 ====
