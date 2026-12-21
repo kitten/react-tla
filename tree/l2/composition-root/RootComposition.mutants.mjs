@@ -10,6 +10,12 @@ const omit = (name, find, replace) => ({
 
 const controls = [
   {
+    name: 'replace the rejection ledger on a later discard',
+    property: 'DiscardIsPrivate',
+    find: String.raw`rejected' = rejected \cup {attempt}`,
+    replace: "rejected' = {attempt}",
+  },
+  {
     name: 'replace both configured store samples at capture',
     property: 'FrozenProposal',
     find: 'Env!FrameFor(1..cut, StoreValue)',

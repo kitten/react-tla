@@ -52,7 +52,9 @@ installs its frame and records the supplying attempt. It also keeps only
 surviving attachments and retires removed names. Layout attaches the visible
 names and identifies the attempt that supplied that frame. Paint identifies
 the supplying attempt of the frame it observes. Discard preserves root
-observations and commit and effect state. An abandoned and later successful
+observations and commit and effect state. Unwind or discard of a ready
+offer adds only the current attempt to the complete rejection history.
+No other turn may edit that history. An abandoned and later successful
 attempt may propose the same next publication ID and the same name tokens.
 Only the successful attempt enters the publication ledger.
 

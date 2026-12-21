@@ -193,8 +193,12 @@ AttachmentTiming == \A gen \in DOMAIN Word : F(<<gen, 1>>)!Behavior(RefStep(<<ge
 
 \* @ref LLP 0462#b2 @source DERIVED
 DiscardIsPrivate ==
-  [][rejected' # rejected =>
-       UNCHANGED <<Root, Commit, Effects, owners, layoutOwner, paintOwner>>]_vars
+  /\ rejected = {}
+  /\ [][IF (walkPhase \in {"open", "paused"} /\ walkPhase' = "unwound") \/
+            (ready # B!Empty /\ ready' = B!Empty /\ active' = B!Empty)
+        THEN /\ rejected' = {attempt} \cup rejected
+             /\ UNCHANGED <<Root, Commit, Effects, owners, layoutOwner, paintOwner>>
+        ELSE UNCHANGED rejected]_vars
 
 \* @ref LLP 0462#b2 @source DERIVED
 SharedWindow ==
