@@ -101,23 +101,30 @@ only when the active Flight slot is fulfilled, including after transport `End`
 for an already-delivered row; and an explicit server error row (`"rejected"`) or
 an absent slot at EOF (`"missing"`, R-080) routes to `ErrorBoundariesContract`
 as distinct fault causes (`"server-error"` vs `"missing-at-eof"`) without
-revealing content. Each reveal must retain the fulfilled slot's payload (or the reference
-shell) and the corresponding frame code. A waiting read sets suspension.
+revealing content. Each reveal must retain the fulfilled slot's payload
+(or the reference shell) and the corresponding frame code. A waiting read sets suspension.
 Until a fault, the pending marker tracks background suspension, including
 the interval between delivery and the reveal step.
 The bridge checks Suspense acceptance at every observation,
 including later fallback and content events. A fault step must report the
-caught fallback at handler 1 and preserve the cause. This is a conditional
-safety check. A scheduler may stop before the fault step or recovery.
+caught fallback at handler 1 and preserve the cause.
+
+While step budget remains, each eligible delivery, read mode, close,
+fallback, reveal and fault must have a successor in the bridge driver.
+A newly fulfilled child can reveal even if its payload spells the same
+string as the root shell. The bridge distinguishes slots independently
+of their values. These checks establish availability. A scheduler may
+still stop before the fault step or recovery.
 
 Checked profiles:
 - `FlightSuspenseBridge.cfg` (`MaxSlots = 2`, `ModelValues = {"ok1"}`, `ErrorValue = "err1"`, `MaxSteps = 6`): 322 generated, 195 distinct states.
-- `FlightSuspenseBridge.alt.cfg` (`MaxSlots = 3`, `ModelValues = {"ok1", "ok2"}`, `ErrorValue = "err1"`, `MaxSteps = 6`): 2,979 generated, 1,365 distinct states.
+- `FlightSuspenseBridge.alt.cfg` (`MaxSlots = 3`, `ModelValues = {"ok1", "shell"}`, `ErrorValue = "err1"`, `MaxSteps = 6`): 2,979 generated, 1,365 distinct states.
 
 TLA tree/l4/flight-client/FlightSuspenseBridge.tla#NoRevealWithoutFulfilledRow
 TLA tree/l4/flight-client/FlightSuspenseBridge.tla#TransitionPreservesContentWhileWaiting
 TLA tree/l4/flight-client/FlightSuspenseBridge.tla#RejectionRoutesToErrorBoundary
 TLA tree/l4/flight-client/FlightSuspenseBridge.tla#ClosePreservesDeliveredContent
+TLA tree/l4/flight-client/FlightSuspenseBridge.tla#BridgeAvailability
 TLA tree/l4/flight-client/FlightSuspenseBridge.tla#RefinesFlightAndSuspenseContracts
 
 ## Boundary contract

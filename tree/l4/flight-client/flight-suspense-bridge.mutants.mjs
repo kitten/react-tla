@@ -13,6 +13,31 @@ export default [
   ].map(([name, find, replace]) => ({
     name, file: 'FlightSuspenseBridge.tla', property: 'NoRevealWithoutFulfilledRow', find, replace,
   })),
+  ...[
+    ['drop fault routing', '\\/ FaultOnRejection', '\\/ FALSE'],
+    ['drop content revelation', '\\/ RevealContent', '\\/ FALSE'],
+    ['drop fallback', '\\/ ShowFallback', '\\/ FALSE'],
+    ['drop background child reads', 'kind \\in {"urgent", "background"} : ReadChild',
+      'kind \\in {"urgent"} : ReadChild'],
+    ['drop error delivery', 'slot \\in Slots : DeliverError(slot)', 'slot \\in {} : DeliverError(slot)'],
+    ['drop transport close', '\\/ CloseTransport', '\\/ FALSE'],
+    ['drop root reads', '\\/ ReadRoot', '\\/ FALSE'],
+    ['drop root model', 'v \\in ModelValues : DeliverRootModel(v)', 'v \\in {} : DeliverRootModel(v)'],
+    ['drop root reference', ' : DeliverRootRef(j)', ' : FALSE'],
+    ['drop child model', ' : DeliverChildModel(j, v)', ' : FALSE'],
+  ].flatMap(([name, find, replace]) => ['', '.alt'].map(suffix => ({
+    name: 'Flight bridge ' + name + suffix, file: 'FlightSuspenseBridge.tla',
+    config: 'FlightSuspenseBridge' + suffix + '.cfg', property: 'BridgeAvailability',
+    find, replace,
+  }))),
+  {
+    name: 'Flight bridge suppresses a fulfilled shell-valued child',
+    file: 'FlightSuspenseBridge.tla',
+    config: 'FlightSuspenseBridge.alt.cfg',
+    property: 'BridgeAvailability',
+    find: 'visible.pending \\/ activeSlot # revealedSlot',
+    replace: 'visible.pending \\/ revealedVal # valStr',
+  },
   {
     name: 'later content claims a suspended slot is ready without a ready receipt',
     file: 'FlightSuspenseBridge.tla',

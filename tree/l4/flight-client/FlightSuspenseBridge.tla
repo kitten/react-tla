@@ -147,7 +147,7 @@ RevealContent ==
          before == ScreenOf(visible)
          after == SC!Content(1)
          nextFrame == FrameFor("content", 1, code, FALSE)
-     IN /\ (visible.view # "content" \/ visible.pending \/ revealedVal # valStr)
+     IN /\ (visible.view # "content" \/ visible.pending \/ activeSlot # revealedSlot)
         /\ ST!Publish(nextFrame, updateKind, TRUE)
         /\ scObs' = SC!Event("content", before, after, TRUE, 1)
         /\ suspended' = FALSE
@@ -211,6 +211,28 @@ ClosePreservesDeliveredContent ==
   (client.closed /\ activeSlot \in client.reads /\ client.rows[activeSlot] # FC!Empty /\
    client.rows[activeSlot].kind \in {"model", "reference"}) =>
     client.results[activeSlot].kind = "fulfilled"
+
+\* @ref LLP 0092#b6
+BridgeAvailability ==
+  steps < MaxSteps =>
+    /\ (~client.closed =>
+         /\ ENABLED (CloseTransport /\ Next)
+         /\ \A i \in Slots :
+              client.rows[i] = FC!Empty =>
+                /\ ENABLED (DeliverError(i) /\ Next)
+                /\ IF i = 0 THEN
+                     /\ \A v \in ModelValues : ENABLED (DeliverRootModel(v) /\ Next)
+                     /\ \A j \in Slots \ {0} : ENABLED (DeliverRootRef(j) /\ Next)
+                   ELSE \A v \in ModelValues : ENABLED (DeliverChildModel(i, v) /\ Next))
+    /\ (~faulted =>
+         /\ (0 \notin client.reads => ENABLED (ReadRoot /\ Next))
+         /\ (activeSlot = 0 /\ revealedSlot = 0 /\ client.results[0].ref # 0 =>
+              \A k \in {"urgent", "background"} : ENABLED (ReadChild(client.results[0].ref, k) /\ Next))
+         /\ (SlotWaiting(client, activeSlot) /\ updateKind = "urgent" /\ visible.view # "fallback" =>
+              ENABLED (ShowFallback /\ Next))
+         /\ (SlotFulfilled(client, activeSlot) /\ activeSlot # revealedSlot =>
+              ENABLED (RevealContent /\ Next))
+         /\ (SlotRejected(client, activeSlot) => ENABLED (FaultOnRejection /\ Next)))
 
 \* @ref LLP 0092#b6
 RefinesFlightAndSuspenseContracts ==
