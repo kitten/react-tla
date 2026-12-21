@@ -188,10 +188,15 @@ l2/composition-replay/hidden-batch.mutants.mjs:reveal-turn-blocked	l2/compositio
 l2/composition-replay/hidden-batch.mutants.mjs:unfair-reveal-stutters	l2/composition-replay/HiddenBatchComposition.cfg	Serviced
 l2/composition-replay/replay-batch.mutants.mjs:batch-admission-blocked	l2/composition-replay/ReplayBatchComposition.cfg	EnabledTurn
 l2/composition-replay/replay-batch.mutants.mjs:batch-admits-actions-in-the-wrong-order	l2/composition-replay/ReplayBatchComposition.alt.cfg	ReplayBatch
+l2/composition-replay/replay-batch.mutants.mjs:ordinary-admission-rewrites-receipt	l2/composition-replay/ReplayBatchComposition.alt.cfg	OrdinaryBatch
 l2/composition-replay/replay-batch.mutants.mjs:ordinary-dispatch-cites-wrong-site	l2/composition-replay/ReplayBatchComposition.cfg	OrdinaryBatch
+l2/composition-replay/replay-batch.mutants.mjs:replay-admission-rewrites-receipt	l2/composition-replay/ReplayBatchComposition.alt.cfg	ReplayBatch
 l2/composition-replay/replay-batch.mutants.mjs:replay-cleanup-publishes-twice	l2/composition-replay/ReplayBatchComposition.alt.cfg	RenderCommitBoundary
+l2/composition-replay/replay-batch.mutants.mjs:replay-delays-cleanup-write	l2/composition-replay/ReplayBatchComposition.cfg	ReplayBatch
 l2/composition-replay/replay-batch.mutants.mjs:replay-leaves-ref-detached	l2/composition-replay/ReplayBatchComposition.cfg	RefBoundary
 l2/composition-replay/replay-batch.mutants.mjs:replay-loses-passive-setup	l2/composition-replay/ReplayBatchComposition.alt.cfg	OrdinaryAndReplay
+l2/composition-replay/replay-batch.mutants.mjs:replay-samples-before-passive-setup	l2/composition-replay/ReplayBatchComposition.cfg	ReplayBatch
+l2/composition-replay/replay-batch.mutants.mjs:replay-starts-with-future-sample	l2/composition-replay/ReplayBatchComposition.cfg	ReplayBatch
 l2/composition-replay/replay-batch.mutants.mjs:replay-starts-with-passive-debt	l2/composition-replay/ReplayBatchComposition.cfg	CommitBoundary
 l2/composition-replay/replay-batch.mutants.mjs:seen-write-publishes-stale-value	l2/composition-replay/ReplayBatchComposition.alt.cfg	ReplayBatch
 l2/composition-replay/replay-batch.mutants.mjs:unfair-admission-stutters	l2/composition-replay/ReplayBatchComposition.cfg	Serviced
