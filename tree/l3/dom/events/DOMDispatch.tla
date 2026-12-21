@@ -78,20 +78,42 @@ Leave ==
 Next == UNCHANGED <<topology, stop>> /\ (Enter \/ Invoke \/ Return \/ Leave)
 Spec == Init /\ [][Next]_vars
 
+\* Follow the handler list from the supplied logical path, independently
+\* of the queue constructor. The prefix still needs a legal next step.
+ExpectedHandlers(w) ==
+  IF w.phase = "capture" THEN [j \in 1..Len(w.path) |-> w.path[Len(w.path) + 1 - j]]
+  ELSE IF w.direct THEN <<w.path[1]>> ELSE w.path
+
+DispatchStep ==
+  /\ UNCHANGED <<topology, stop>>
+  /\ IF ~live
+       THEN /\ index < Len(Wrappers) /\ nativeStop = 0 /\ index' = index + 1
+            /\ queue' = ExpectedHandlers(Wrappers[index + 1])
+            /\ live' = (queue' # <<>>) /\ log' = log
+       ELSE /\ index' = index
+            /\ CASE currentTarget # "" -> live' /\ UNCHANGED <<queue, log>>
+                 [] queue = <<>> \/ syntheticStop -> ~live' /\ queue' = <<>> /\ log' = log
+                 [] OTHER -> /\ live' /\ queue' = Tail(queue)
+                             /\ log' = Append(log, [phase |-> Wrappers[index].phase,
+                                                    target |-> Head(queue), wrapper |-> index])
+
 \* @ref LLP 0308#b1
 PhaseOrder ==
-  \A i \in 1..Len(Wrappers):
-    LET actual == SelectSeq(log, LAMBDA item : item.wrapper = i)
-        wrapper == Wrappers[i]
-        path == wrapper.path
-        expected == IF wrapper.phase = "capture"
-                    THEN [j \in 1..Len(path) |-> path[Len(path) + 1 - j]]
-                    ELSE IF wrapper.direct THEN <<path[1]>> ELSE path
-    IN /\ Len(actual) <= Len(expected)
-       /\ \A j \in 1..Len(actual): actual[j].target = expected[j] /\ actual[j].phase = wrapper.phase
+  /\ (ENABLED Next) = (live \/ (nativeStop = 0 /\ index < Len(Wrappers)))
+  /\ ~ENABLED (Next /\ ~DispatchStep)
+  /\ \A i \in 1..Len(Wrappers):
+       LET actual == SelectSeq(log, LAMBDA item : item.wrapper = i)
+           expected == ExpectedHandlers(Wrappers[i])
+       IN /\ Len(actual) <= Len(expected)
+          /\ \A j \in 1..Len(actual):
+               actual[j] = [target |-> expected[j], phase |-> Wrappers[i].phase, wrapper |-> i]
 
 \* @ref LLP 0308#b2
 Stops ==
+  /\ ~ENABLED (Next /\
+       ~(IF currentTarget # "" /\ Len(log) = 1 /\ stop \in {"native","synthetic"}
+         THEN nativeStop' = index /\ syntheticStop' = (stop # "native")
+         ELSE UNCHANGED <<nativeStop, syntheticStop>>))
   /\ (nativeStop > 0 => \A i \in DOMAIN log : log[i].wrapper <= nativeStop)
   /\ (syntheticStop => Len(log) = 1)
   /\ (nativeStop > 0 /\ ~syntheticStop /\ ~live =>

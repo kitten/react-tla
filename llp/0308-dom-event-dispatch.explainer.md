@@ -38,6 +38,13 @@ phase, logical path and direct-delivery flag. Giving the outer wrapper
 of a nested pair the inner target, or reversing the inner path itself,
 previously preserved the phase-prefix check and all 127 states.
 
+Each enabled dispatch advances to the next wrapper, invokes the queue
+head, returns from the current handler or retires the extraction. The
+guard permits a step while the wrapper is active or another wrapper
+remains before a stop. This also rules out an empty log caused by
+disabling an entire route. The log must append the current wrapper
+index even when another handler could have the same target.
+
 The no-stop caller must traverse all four wrappers. While a listener
 is live it must invoke, return or leave in order. The final log has the
 two capture and two bubble calls on wrappers two and three and retains
@@ -60,6 +67,8 @@ to a different logical instance in that list.
 that a synthetic stop leaves one invocation, and that a native-only stop
 permits the full handler count once the live extraction has finished. The
 last check applies to this fixture's stop in its first invoked handler.
+The flags must change on return from that invocation, according to the
+selected stop kind, and remain unchanged elsewhere.
 
 TLA tree/l3/dom/events/DOMDispatch.tla#Stops
 TLA tree/l3/dom/events/DOMDispatchLibrary.tla#PortalOrder
