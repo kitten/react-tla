@@ -72,8 +72,24 @@ Advance ==
 Next == Dispatch \/ Advance
 Spec == Init /\ [][Next]_v /\ WF_v(Next)
 
+\* Reconstruct boundaries from the widths of all dispatched occurrences.
+\* An input slice is available only after every complete row dispatches.
+Bytes(k) ==
+  LET before == {order[i] : i \in 1..k}
+  IN (IF "A" \in before THEN WidthA ELSE 0)
+     + (IF "B" \in before THEN WidthB ELSE 0)
+     + (IF "D" \in before THEN WidthD ELSE 0)
+     + (IF "C" \in before THEN WidthC ELSE 0)
+Due == received < 4 /\ Bytes(received + 1) <= cursor
+MayAdvance(n) == ~Due /\ n > cursor /\ n <= Bytes(4) /\ (Budget = 0 \/ n <= cursor + Budget)
+
 \* @ref LLP 0102#b8
-Framed == received <= CardinalityAt(cursor)
+Framed ==
+  /\ received \in 0..4 /\ cursor \in Bytes(received)..Bytes(4)
+  /\ (ENABLED (Next /\ received' # received)) = Due
+  /\ \A n \in (cursor+1)..Bytes(4): (ENABLED (Next /\ cursor' = n)) = MayAdvance(n)
+  /\ ~ENABLED (Next /\ ~(IF Due THEN received' = received + 1 /\ cursor' = cursor
+                         ELSE MayAdvance(cursor') /\ received' = received))
 
 Dispatched == {order[i] : i \in 1..received}
 FirstReady == "A" \in Dispatched

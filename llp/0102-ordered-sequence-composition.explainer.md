@@ -112,6 +112,12 @@ prefix, the tail after the first writer, and the listener retained when
 D arrives before A. This checks intermediate observations too, including
 loss of a listener before its expected wake.
 
+The framing check sums widths by the set of preceding events. Until
+each complete row is dispatched the byte cursor must stay fixed.
+Afterwards every cut up to the slice cap must remain available.
+Restricting the main profile to one-byte advances or allowing the next
+advance before dispatch violates this check.
+
 The Node fixture in `harness/flight/flight-stream-successor.mjs` captures three
 producer schedules and checks live and retained demand with write, row
 and one-byte partitions. In the A–D–B capture, the direct item overtakes
