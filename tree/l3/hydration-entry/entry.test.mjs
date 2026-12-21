@@ -17,6 +17,7 @@ for (const source of ['main', 'release']) {
       expect(new Set(trace.map(row => key(row.state))).size).toBe(1);
     }
     expect(reflection).toHaveLength(7);
-    expect(rejected).toBe(8);
+    expect(reflection.every(row => row.state.main === (source === 'main'))).toBe(true);
+    expect(rejected).toBe(9);
   });
 }

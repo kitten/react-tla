@@ -121,6 +121,8 @@ const calls = [
 ];
 checkObservations('l3/hydration-entry/HydrationEntry', traces, {rejects: calls});
 const reflection = reflectionTrace(reflect, source, mode);
+assert.deepEqual(reflection.map(row => row.state.phase),
+  ['start', 'constants', 'mounted', 'walk', 'relations', 'updated', 'removed']);
 const rejects = [
   ['constants', {tags: [1, 0]}], ['updated', {original: true}],
   ['walk', {stop: ['portal']}], ['relations', {containing: [true, false]}],
@@ -129,5 +131,8 @@ const rejects = [
   Object.assign(bad.find(({state}) => state.phase === phase).state.result, change);
   return bad;
 });
+const switched = structuredClone(reflection);
+switched.at(-1).state.main = !main;
+rejects.push(switched);
 checkObservations('l3/hydration-entry/ReflectionEntry', [reflection], {rejects});
 console.log(JSON.stringify({source, mode, traces, reflection, rejected: calls.length + rejects.length}));

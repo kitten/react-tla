@@ -26,7 +26,7 @@ export function reflectionTrace(R, source, mode) {
   const {LegacyRoot, ConcurrentRoot, NoEventPriority, DiscreteEventPriority, ContinuousEventPriority,
     DefaultEventPriority, IdleEventPriority} = constants;
   const trace = [{state: {phase: 'start', main: source === 'main'}}];
-  const record = (phase, result) => trace.push({state: {phase, result}});
+  const record = (phase, result) => trace.push({state: {phase, result, main: source === 'main'}});
   record('constants', {tags: [LegacyRoot, ConcurrentRoot],
     levels: [NoEventPriority, DiscreteEventPriority, ContinuousEventPriority, DefaultEventPriority, IdleEventPriority]});
   const raise = e => { throw e; };

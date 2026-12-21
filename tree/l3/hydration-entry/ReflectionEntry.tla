@@ -3,7 +3,8 @@ EXTENDS Naturals, Sequences
 
 VARIABLES main, phase, result
 vars == <<main, phase, result>>
-Init == main \in BOOLEAN /\ phase = "start" /\ result = <<>>
+Start(build, at, value) == build \in BOOLEAN /\ at = "start" /\ value = <<>>
+Init == Start(main, phase, result)
 
 \* One keyed Fragment between before and after. A portal precedes
 \* the local host, whose child is the text inside. Tail is a text sibling.
@@ -42,6 +43,17 @@ Constants ==
 
 \* @ref LLP 0414#b5
 CurrentTree ==
+  /\ \A build \in BOOLEAN : Start(build, "start", <<>>)
+  /\ phase \in {"start","constants","mounted","walk","relations","updated","removed"}
+  /\ (phase = "start" => result = <<>>)
+  /\ (ENABLED Next) = (phase # "removed")
+  /\ ~ENABLED (Next /\ (main' # main \/
+       phase' # (CASE phase = "start" -> "constants"
+                   [] phase = "constants" -> "mounted"
+                   [] phase = "mounted" -> "walk"
+                   [] phase = "walk" -> "relations"
+                   [] phase = "relations" -> "updated"
+                   [] OTHER -> "removed")))
   /\ phase \in {"mounted", "updated"} =>
        /\ result.mounted /\ result.contains /\ ~result.outside
        /\ result.first = "portal" /\ result.skip = "local"

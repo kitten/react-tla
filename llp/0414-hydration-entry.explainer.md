@@ -120,7 +120,9 @@ through return, the microtask checkpoint and the final drain. Swapping
 the Activity and Suspense markers used to preserve all 112 states and
 their event logs. The transition check rejects that edit.
 ReflectionEntry checks the constants, current branch, traversals and
-relative positions. The adapter also checks the marker getters, timeout
+relative positions. The same build must supply every observation in order
+through removal. Changing builds after the update or replacing removal
+with an unrecognized phase previously passed at 14 states. The adapter also checks the marker getters, timeout
 predicate, host identity, callback arguments and container accessors.
 
 ## Model
@@ -143,7 +145,7 @@ uses reconciler 0.34.0. Both run in development and production.
 Run `react-tla check --only HydrationEntry --only ReflectionEntry` and
 `pnpm exec vitest run tree/l3/hydration-entry/entry.test.mjs`.
 Each source and mode accepts 28 hydration traces and one reflection
-trace and rejects eight alterations. Ten mutants violate their named
+trace and rejects nine alterations. Twelve mutants violate their named
 properties, including deferring the synchronous root and retaining
 the previous branch.
 
