@@ -313,7 +313,9 @@ switch (fixture) {
     startTransition(() => renderer.render([sheet('/wait.css'), h('span', { key: 'body' }, 'after')]));
     const preload = () => find('link[rel=preload][href="/wait.css"]');
     const link = () => find('link[rel=stylesheet][href="/wait.css"]');
-    await until(preload);
+    // React can yield between creating the preload and staging the sheet.
+    // The pinned renderer exposes the suspension that this fixture drives.
+    await until(() => preload() && (!main || waiting.has('style:/wait.css')));
     assert.equal(container.textContent, 'before');
     assert.equal(link(), null);
     sample();

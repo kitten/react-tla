@@ -243,3 +243,13 @@ requires the delay to run. The release still observes only the DOM.
 All 28 resource rows agree with their recorded reports. The original
 steps, snapshots and report comparison remain observable and no
 allowance changes.
+
+A second scheduling window precedes cancellation. In the production
+mutation-host gate the fixture reported `Missing host operation stage`.
+Forcing a yield at preload creation and holding the next turn for 35 ms
+reproduced a nine-call word in both builds. The replacement ran after
+lookup and before the suspension began. The pinned wait and cancel
+fixtures now require the specific sheet in the staged set before acting
+on its preload. The forced-yield cancellation test checks the entire
+twelve-call word. Public release observations still use the preload
+because that client does not expose host staging.

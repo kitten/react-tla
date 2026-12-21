@@ -26,3 +26,39 @@ test.each(['development', 'production'])('cancel includes the delayed host turn 
   expect(steps.slice(-3).map(({call}) => call.op)).toEqual(['settle', 'beginWait', 'endWait']);
   expect(snapshots.at(-1).body).toBe('replacement');
 });
+
+// Exhaust the scheduler slice after getResource inserts the preload and
+// let the fixture poll before React can stage the sheet on its next turn.
+const pauseAfterPreload = `const post = globalThis.setImmediate;
+const now = performance.now.bind(performance);
+let yielded = false;
+performance.now = () => {
+  if (!yielded && globalThis.document?.querySelector('link[rel=preload][href="/wait.css"]')) {
+    yielded = true;
+  }
+  return now() + (yielded ? 40 : 0);
+};
+let held = false;
+globalThis.setImmediate = (cb, ...args) => {
+  if (yielded && !held) {
+    held = true;
+    console.error('holding preload turn');
+    return setTimeout(() => post(cb, ...args), 35);
+  }
+  return post(cb, ...args);
+};`;
+
+test.each(['development', 'production'])('cancel waits for staging after a preload yield in %s', mode => {
+  const {status, stdout, stderr} = spawnSync(process.execPath, [
+    '--import', 'data:text/javascript,' + encodeURIComponent(pauseAfterPreload),
+    observer, 'main', mode, 'stylesheet-cancel',
+  ], {env: {...process.env, NODE_ENV: mode}, encoding: 'utf8'});
+  expect(status, stderr).toBe(0);
+  expect(stderr).toContain('holding preload turn');
+  const {steps, snapshots} = JSON.parse(stdout);
+  expect(steps.map(({call}) => call.op)).toEqual([
+    'prepare', 'reset', 'settle', 'lookup', 'beginWait', 'stage', 'endWait',
+    'prepare', 'reset', 'settle', 'beginWait', 'endWait',
+  ]);
+  expect(snapshots.at(-1).body).toBe('replacement');
+});
