@@ -3,7 +3,9 @@ import { copyFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { tlaTraceValue, withScratch } from '../../kit/host-replay.mjs';
 import { deriveTraceTypes } from '../../harness/trace/trace-types.mjs';
-import { completed, headline, modelVerdict, stateCounts } from '../checker/check-report.mjs';
+import { checkerFinishes, searchResumed } from '../../kit/replay-validation.mjs';
+import { checkedSelection, invalidEvidence } from '../checker/evidence.mjs';
+import { completed, headline, modelVerdict, parseViolation, stateCounts } from '../checker/check-report.mjs';
 import { checkModuleAsync } from '../checker/checker.mjs';
 import { read, readConfig } from '../checker/specs.mjs';
 import { acceptsObservations, model, root } from './assets.mjs';
@@ -116,25 +118,41 @@ function bind(dir, row, input, config) {
   return { config, entry };
 }
 
+function engineDiagnostic(output, first) {
+  const diagnostic = 'In evaluation, the identifier microtasks is either undefined or not an operator.';
+  const wasm = first === 'Error: error ' + diagnostic;
+  if (!wasm && !(first === 'Error: TLC threw an unexpected exception.' && output.split('\n').includes(': ' + diagnostic))) return false;
+  const headers = [...output.matchAll(/^(?:TLC2 Version .*everystate |everystate \S+ \(WebAssembly,)/gm)];
+  const errors = output.match(/^[ \t]*Error:.*$/gm) ?? [];
+  if (errors.length !== (wasm ? 1 : 2) || (!wasm && errors[1] !== 'Error: The behavior up to this point is:')) return false;
+  const frames = [...output.matchAll(/^State\b.*$/gm)];
+  const summaries = [...output.matchAll(/^[ \t]*[\d,]+ states generated, .*$/gm)];
+  if (frames.length !== 1 || frames[0][0] !== 'State 1: <Initial predicate>' ||
+      summaries.length !== 1 || summaries[0][0] !== '1 states generated, 1 distinct states found, 0 states left on queue.') return false;
+  return headers.length === 1 && headers[0].index < output.indexOf(first) && headers[0][0].startsWith('everystate ') === wasm &&
+    checkerFinishes(output)?.length === 1 && !searchResumed(output, output.indexOf(first)) &&
+    output.indexOf(errors.at(-1)) < frames[0].index && frames[0].index < summaries[0].index &&
+    /^\/\\ microtasks = 0$/m.test(output.slice(frames[0].index, summaries[0].index));
+}
+
 export function gradeModel(result, expected, search) {
   const { status, output } = result;
-  const counts = [...output.matchAll(/([\d,]+) distinct states found, ([\d,]+) states left on queue/g)].at(-1);
-  const states = counts ? Number(counts[1].replaceAll(',', '')) : undefined;
+  const measured = stateCounts(output);
+  const states = measured.distinct;
   const first = headline(output);
   const failure = first.match(/^Error: (Invariant|Action property|Temporal property) (\w+(?:!\w+)*) (?:is|was) violated(?:\.| by the initial state:)$/);
   const violation = failure?.[2];
-  const failed = !result.error && !result.signal && !completed.test(output);
-  const evidence = states > 0 || /^State 1: /m.test(output) || /is violated by the initial state:\n\/\\ /m.test(output);
-  const diagnostic = 'In evaluation, the identifier microtasks is either undefined or not an operator.';
-  const engine = first === 'Error: error ' + diagnostic ||
-    (first === 'Error: TLC threw an unexpected exception.' && output.split('\n').includes(': ' + diagnostic));
+  const failed = !invalidEvidence(result) && !result.error && !result.signal && !completed.test(output);
+  const abbreviated = output.trim().split(/\r?\n/, 3);
+  const shortTrace = abbreviated.length === 2 && !checkedSelection(result) &&
+    abbreviated[0] === first && /^State 1: <[^>]+>$/.test(abbreviated[1]);
   const kind = expected === 'Drains' ? 'Temporal property' : 'Invariant';
-  const measured = stateCounts(output);
   const coverage = search === undefined ||
     (search?.generated === measured.generated && search?.distinct === measured.distinct);
   const matched = expected === 'pass' ? coverage && modelVerdict(result).pass
-    : expected === 'diagnostic' ? failed && status === 75 && engine
-    : failed && evidence && status === (kind === 'Invariant' ? 12 : 13) && failure?.[1] === kind && violation === expected;
+    : expected === 'diagnostic' ? failed && status === 75 && engineDiagnostic(output, first)
+    : failed && status === (kind === 'Invariant' ? 12 : 13) && failure?.[1] === kind && violation === expected &&
+      (shortTrace || parseViolation(result)?.property === expected);
   const verdict = !matched ? 'unexpected' : expected === 'pass' ? 'passed' : expected === 'diagnostic' ? 'engine-diagnostic'
     : ['WitnessAbsent', 'NeverAccepted'].includes(expected) ? 'witness' : 'expected-violation';
   return { matched, verdict, expected, violation, states, status, output };

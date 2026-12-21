@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { verifyModelCensus } from '../../scripts/check/package/census.mjs';
 import { findModels, gradeModel, modelCatalogue, modelFixture, resolveModel, runModel } from '../../src/models/catalogue.mjs';
 
@@ -129,6 +129,8 @@ test('catalogue violations must match the first diagnostic, kind and checker exi
   expect(gradeModel({ status: 12, output }, 'Fits').matched).toBe(true);
   for (const run of [
     { status: 12, output: 'Error: unrelated\n' + output },
+    { status: 12, output: output + '\nError: unrelated' },
+    { status: 12, output: output.replace('State 1: <Init>', 'text: 4 distinct states found, 0 states left on queue') },
     { status: 12, output: output.replace('Invariant', 'Temporal property') },
     { status: 12, output, signal: 'SIGTERM' },
     { status: 12, output, error: new Error('partial output') },
@@ -152,4 +154,33 @@ test('catalogue replay checks the entire recorded search for every passing trace
   expect(gradeModel(result, 'pass', search).matched).toBe(true);
   for (const shortened of [{ generated: 26, distinct: 26 }, { generated: 28, distinct: 27 }])
     expect(gradeModel(result, 'pass', shortened).matched).toBe(false);
+});
+
+test.each(['TraceLanes.trace.cfg', 'Spec.cfg', 'Fits.cfg', 'FlightR088.swap.cfg', 'QueueRuntimeTrace', 'InstancePrime.cfg'])(
+  '%s requires a complete diagnostic when grading a checker log', async key => {
+    const { status, output, expected, matched } = await runModel(key);
+    expect(matched, output).toBe(true);
+    expect(gradeModel({ status, output }, expected).matched).toBe(true);
+    const edits = [
+      output.slice(0, output.indexOf('Finished in ')),
+      output + '\nError: checker failed\n',
+      output.replace('Finished in ', 'Error: checker failed\nFinished in '),
+      output.replace('Finished in ', '1 states generated, 1 distinct states found, 0 states left on queue.\nFinished in '),
+      output.replace('State 1:', 'State 19:'),
+      output + '\nProgress(1): 42 states generated, 33 distinct states found, 9 states left on queue.\n',
+    ];
+    for (const altered of edits) {
+      expect(altered).not.toBe(output);
+      expect(gradeModel({ status, output: altered }, expected).matched).toBe(false);
+    }
+  });
+
+test('an invoked checker cannot return only the abbreviated diagnostic', async () => {
+  const script = "console.log('Error: Invariant Fits is violated.');console.log('State 1: <Init>');process.exitCode=12";
+  vi.stubEnv('TLA_CHECKER', `"${process.execPath}" -e "${script}" --`);
+  try {
+    expect(await runModel('Fits.cfg')).toMatchObject({ status: 12, violation: 'Fits', matched: false });
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

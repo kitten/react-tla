@@ -466,7 +466,13 @@ witness as a checker error. A raw host witness must number its states
 consecutively and end on the first arrival at the goal. Check the entire
 counterexample in a native or WebAssembly log, including its finish
 marker. A later checker error invalidates that diagnostic even if its
-cursor values already covered every row.
+cursor values already covered every row. In the public model catalogue,
+`gradeModel` applies the same complete-log check to expected violations
+and witnesses. External callers can also grade a two-line excerpt consisting
+of the violation and the first state heading. An invoked checker must
+return the full diagnostic. The InstancePrime engine diagnostic
+requires its own first error, exit status, initial frame with zero
+microtasks, one-state summary and finish marker.
 
 Neither a native nor a WebAssembly passing search contains a counterexample
 frame or loop marker. A standalone `Stuttering` after the summary also
