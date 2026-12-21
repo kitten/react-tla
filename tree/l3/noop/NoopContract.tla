@@ -65,7 +65,8 @@ C(op) == Call(op, "", "", "", "", <<>>)
 \* Allows and Result do not use the explorer domains or its call budget.
 Allows(m, s, a) ==
   LET x == a.x p == a.p b == a.before xs == a.children
-  IN CASE a.op = "create" -> ~s.open /\ x /= "" /\ x \notin Known(s)
+  IN m \in {"mutation","persistence"} /\
+     CASE a.op = "create" -> ~s.open /\ x /= "" /\ x \notin Known(s)
     [] a.op \in {"clone","cloneHidden"} -> m = "persistence" /\ ~s.open
                           /\ (IF a.op = "clone" THEN p \in Protected(s) ELSE p \in Available(s))
                           /\ x /= "" /\ x \notin Known(s)

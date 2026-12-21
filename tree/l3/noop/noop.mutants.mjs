@@ -1,5 +1,11 @@
 export default [
   {
+    name: 'noop-permit-unknown-renderer-mode',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'CallerIndependent',
+    find: 'm \\in {"mutation","persistence"}',
+    replace: 'TRUE',
+  },
+  {
     name: 'noop-ordinary-clone-retains-source',
     file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'RejectInvalid',
     find: 'New(s,x,a.value,a.children,"")',

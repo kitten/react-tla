@@ -75,7 +75,8 @@ TLA tree/l3/noop/NoopContract.tla#WholeReplacement
 ### B4: The contract is not limited by its example alphabet
 
 Import `Start`, `Call`, `Allows`, `Result` or `Offer`. Pass the selected
-mode to `Allows` and `Offer`. Use `Result` only after `Allows` accepts the
+mode to `Allows` and `Offer`. Only `"mutation"` and `"persistence"` are
+valid, including for construction calls common to both modes. Use `Result` only after `Allows` accepts the
 call for that mode and state. Reserve the
 empty string as the container identity and absent anchor. The stable
 view is `published` in the state returned by a call. `Modes`,

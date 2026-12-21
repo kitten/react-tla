@@ -15,6 +15,8 @@ const word = [
   { call: call('reset'), frame: mounted },
 ];
 await replay('mutation', word);
+await replay('persistence', word.slice(0, 1));
+await assert.rejects(replay('unknown', word.slice(0, 1)), /Noop calls or observed tree do not match the contract/);
 for (const [name, mutant] of Object.entries({
   'empty-observation': [],
   'truncate-before-reset': word.slice(0, -1),
