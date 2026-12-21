@@ -389,6 +389,14 @@ a second checker. The bridge reports the actual exit, property, trace
 and search counts. Check errors remain errors. Local shell recipes
 requiring native output are outside this package path.
 
+When a raw or structured checker uses `NeverAccepted` to seek a witness
+for a sequence of observations, verify the cursor against the supplied
+input. It starts at the declared initial position and consumes each row
+in order. A hidden step may preserve the cursor where the model admits
+internal work, as in the update queue and root schedule. Only an empty
+request can finish at the initial state. Treat a short or inconsistent
+witness as a checker error.
+
 A passing search has one completion followed by one standalone summary
 with an empty queue. Earlier progress lines do not supply the final
 counts. For native and WebAssembly logs with a checker header, the

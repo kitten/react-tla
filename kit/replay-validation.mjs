@@ -6,6 +6,29 @@ export const releaseReactVersion = JSON.parse(
 const replayCountsPattern = /([\d,]+) states generated, ([\d,]+) distinct states found(?:, ([\d,]+) states left on queue\.)?/g;
 const canonicalCount = /^(?:0|[1-9]\d{0,2}(?:,\d{3})*|[1-9]\d*)$/;
 
+// A NeverAccepted violation is evidence only for the rows actually consumed.
+// The goal comes from the caller's input, independently of the model.
+export function checkTraceCursor(result, { rows, start = 1, cursor = 'cursor', hidden = false }) {
+  const trace = result?.violation?.trace;
+  if (result?.status !== 'invariant-violation' || result.violation?.name !== 'NeverAccepted' ||
+      !Array.isArray(trace) || !trace.length || !Number.isSafeInteger(rows) || rows < 0 ||
+      !Number.isSafeInteger(start) || !Number.isSafeInteger(start + rows)) {
+    throw new Error('Invalid acceptance trace or cursor goal');
+  }
+  let previous = start;
+  for (const [index, frame] of trace.entries()) {
+    const value = frame?.state?.[cursor];
+    if (index === 0 ? value !== start :
+      previous === start + rows || (value !== previous + 1 && !(hidden && value === previous))) {
+      throw new Error(`Invalid acceptance trace: ${cursor} at state ${index + 1}`);
+    }
+    previous = value;
+  }
+  if (previous !== start + rows) {
+    throw new Error(`Incomplete acceptance trace: ${cursor} ended at ${previous}, expected ${start + rows}`);
+  }
+}
+
 export function finalReplayCounts(output) {
   const last = [...output.matchAll(replayCountsPattern)].at(-1);
   if (!last || last[3] !== '0') return null;
