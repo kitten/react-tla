@@ -300,7 +300,10 @@ arbitrary custom operators, effects, host updates or hydration.
 Two runs get separate raw representatives of the supplied completed
 label and authored slot values, with differing private allocation
 tokens and diagnostic values. The renderer reads the projection and
-one common context. Completion and commit are separate. All reveal
+one common context. The checker requires distinct private tokens and
+diagnostics. At receipt it compares each projection to the supplied
+label and slots. Comparing only the two projections would allow both
+to discard the same label. Completion and commit are separate. All reveal
 permutations are enabled independently, with no synchronization at
 either commit. The model does not simulate a decoder, allocate a graph,
 or compare intermediate fallback trees. The arity is an explicit configuration check
@@ -360,4 +363,6 @@ The model checker runs main and alt and the mutants in
 `tree/l4/flight-wire/quiescent-render.mutants.mjs`. The unfair control
 violates `OwedRender` in alt. The projection control substitutes a
 run-local allocation token for the label and violates `Observations`
-in main, at completed receipt before a commit is required.
+in main, at receipt before a commit is required. Sharing a private
+token or diagnostic fails in the initial state. Reading a constant
+label in both runs fails on receipt of a different label.

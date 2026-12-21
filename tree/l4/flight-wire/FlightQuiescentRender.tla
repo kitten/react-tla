@@ -57,8 +57,12 @@ Next == \E i \in Sides: Publish(i) \/ Complete(i) \/ Render(i)
 Spec == Init /\ [][Next]_vars /\ \A i \in Sides: WF_vars(Render(i))
 
 \* @ref LLP 0111#b1 @invariant INV-QUIESCENTOBSERVATIONS
-Observations == (\A i \in Sides: received[i]) =>
-  Allowed(Decoded(1)) = Allowed(Decoded(2))
+Observations ==
+  /\ Decoded(1).token # Decoded(2).token
+  /\ Decoded(1).diagnostic # Decoded(2).diagnostic
+  /\ \A i \in Sides: received[i] =>
+       Allowed(Decoded(i)) = <<input.label, input.slots>>
+  /\ (\A i \in Sides: received[i]) => Allowed(Decoded(1)) = Allowed(Decoded(2))
 
 \* @ref LLP 0111#b2 @invariant INV-QUIESCENTTREE
 FinalTree == \A i \in Sides: committed[i] =>
