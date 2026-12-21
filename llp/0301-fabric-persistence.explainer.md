@@ -15,6 +15,11 @@ pulls and completed mounts.
 <a id="b1"></a>
 ### B1: A candidate has distinct logical children
 
+Before the first preparation the draft must be inactive. The host,
+coordinator and revision histories must be empty. Starting with an
+active empty draft preserves both graph counts in both profiles because
+the first discard can still reach the empty surface.
+
 A child set lists the root's direct children in order. For every active
 draft, each identity belongs to the configured tag set and occurs at most
 once. The same logical identity may appear again in a later revision,

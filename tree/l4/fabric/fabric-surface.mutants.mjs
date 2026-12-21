@@ -1,6 +1,9 @@
 const file = 'FabricSurface.tla';
 
 export default [
+  {name: 'fabric-starts-with-unrequested-empty-draft', file, property: 'DraftWellFormed',
+    find: 'Init ==\n  /\\ draft = NoDraft',
+    replace: 'Init ==\n  /\\ draft = [active |-> TRUE, children |-> <<>>]'},
   { name: 'fabric-trades-singleton-for-duplicate', file: 'FabricSurfaceContract.tla',
     config: 'FabricSurface.cfg', property: 'DraftWellFormed',
     find: '  /\\ \\A i, j \\in 1..Len(children) : i # j => children[i] # children[j]',

@@ -71,6 +71,11 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0301#b1 @invariant INV-HOST
 DraftWellFormed ==
+  /\ (Init =>
+       /\ draft = [active |-> FALSE, children |-> <<>>]
+       /\ revisions = <<>> /\ submitted = <<>> /\ offers = {}
+       /\ pending = 0 /\ pulled = 0 /\ queue = <<>>
+       /\ mounted = 0 /\ host = <<>> /\ log = <<>>)
   /\ draft = NoDraft \/ (draft.active /\ Snapshot(draft.children))
   /\ (draft # NoDraft => Len(revisions) < MaxRevisions)
   /\ (ENABLED Prepare) = (draft = NoDraft /\ Len(revisions) < MaxRevisions)
