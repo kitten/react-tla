@@ -1,8 +1,10 @@
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from 'vitest';
+import { failedTarget, proofControls } from '../../scripts/check/acceptance/flight-proof-controls.mjs';
 import { proofEnvironment, z3Command } from '../../scripts/check/acceptance/proof-backend.mjs';
 import { withScratch } from '../../kit/host-replay.mjs';
 
@@ -15,7 +17,8 @@ test('a different theorem or imported definition cannot inherit the same proof c
     const cli = join(dir, script);
     mkdirSync(dirname(cli), { recursive: true });
     copyFileSync(join(root, script), cli);
-    copyFileSync(join(dirname(join(root, script)), 'proof-backend.mjs'), join(dirname(cli), 'proof-backend.mjs'));
+    for (const helper of ['proof-backend.mjs', 'flight-proof-controls.mjs'])
+      copyFileSync(join(root, dirname(script), helper), join(dirname(cli), helper));
     mkdirSync(join(dir, wire), { recursive: true });
     for (const name of readdirSync(join(root, wire)).filter(name => name.endsWith('.tla')))
       copyFileSync(join(root, wire, name), join(dir, wire, name));
@@ -75,4 +78,27 @@ test('a native TLAPS library cannot supply an extra axiom to the pinned proof ma
     expect(result.status).toBe(3);
     expect(result.stderr).toContain('Operator "Bad" not found');
   });
+});
+
+test('all Flight control edits still stage once and only a final target failure qualifies', () => {
+  const registry = JSON.parse(readFileSync(join(root, 'scripts/data/flight-proof-controls.json'), 'utf8'));
+  expect(createHash('sha256').update(JSON.stringify(registry)).digest('hex'))
+    .toBe('d0fdd5a9e5cb2f03f9d43f37a65e6dffc884a3d8f25fe4cfafda6a602a05d961');
+  const folder = join(root, wire);
+  const sources = readdirSync(folder).filter(file => file.endsWith('.tla'))
+    .map(file => [file, readFileSync(join(folder, file), 'utf8').replaceAll('\r\n', '\n')]);
+  const modules = sources.map(([file]) => file.slice(0, -4))
+    .filter(name => name.endsWith('Proof') || name === 'FlightSurplusClientLaws');
+  const controls = proofControls(sources, modules);
+  expect(controls).toHaveLength(199);
+  const control = controls.find(edit => edit.name === 'empty-close-is-item');
+  expect(control.staged.get('FlightEmptyItemCore.tla')).toContain('Append(w, ItemRow(s, FALSE))');
+  const stderr = 'File "./FlightEmptyItemProof.tla", line 13, characters 1-2:\n[ERROR]: Could not prove or check:';
+  expect(failedTarget({code: 10, stderr}, control)).toBe(true);
+  for (const error of [
+    {code: 0, stderr}, {code: 11, stderr}, {code: 10, signal: 'SIGTERM', stderr},
+    {code: 10, stderr: stderr.replace('13', '8')},
+    {code: 10, stderr: stderr.replace('Proof', 'Core')},
+    {code: 10, stderr: '@!!status:failed\n@!!status:proved'},
+  ]) expect(failedTarget(error, control)).toBe(false);
 });

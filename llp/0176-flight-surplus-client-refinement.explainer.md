@@ -1065,6 +1065,41 @@ also checked the final diagnostic against the target module and source
 range. These controls establish proof sensitivity to the edits. They
 do not establish runtime reachability of each edited behavior.
 
+### Current proof controls
+
+Run the positive replay and all negative controls in a source checkout.
+
+```sh
+nix shell nixpkgs#z3 -c pnpm exec node scripts/check/acceptance/flight-proofs.mjs --controls
+```
+
+The current tree carries the 199 edits as data in
+`scripts/data/flight-proof-controls.json`. The dependency lists, control
+names, target files, theorem names and literal replacements come from
+the 26 `tree/l4/flight-wire/*.proofs.mjs` registrations at
+`1c5e5190a1803536e91f525b0ebb96a86a0916fa`. The replay reads current
+proofs and dependencies from the same reviewed snapshot as the positive
+checks. It needs neither the old Git objects nor the old proof manager.
+
+Each edit must match exactly once. The runner stages that edit in a
+separate directory with its registered dependencies. It recomputes the
+target theorem's inclusive line range after the edit, ending before the
+next theorem header or at the end of the module. Six checks can run
+concurrently. Each invokes tla-ts 0.0.22 with
+`tlapm --strict --nofp --threads 1 --toolbox START END` and the same
+solver selection as the positive proof. Only exit 10 with a final
+`Could not prove or check` diagnostic in the selected module and range
+counts. Missing proofs, a failed prover attempt followed by a discharge,
+a parse error or a failure in a different theorem give no credit.
+
+On the reviewed snapshot with Z3 5.4.1 for the five external modules,
+the 26 unedited proofs discharged 6,749 obligations. All 199 edits left
+an obligation unproved in the designated theorem. Comparing the archived
+registrations with the retained controls gave identical staged contents
+and target ranges for all 199. This result measures proof sensitivity.
+It establishes neither that each changed theorem is false nor that the
+production system reaches a corresponding state.
+
 ### Source correspondence and earlier runs
 
 At bd1b10d8245d, `pnpm flight surplus-source` checks 120 programs. Omitting a controller call, changing either reentrant write cursor inserting a partial-row dispatch or inventing a pre-demand answer violates `Controller`. These are R-129 observations.

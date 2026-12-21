@@ -1,0 +1,331 @@
+{
+  "FlightEmptyItemProof.tla": {
+    "dependencies": ["FlightEmptyItemCore.tla"],
+    "edits": [
+      {"name":"empty-item-uses-other-id","theorem":"BinaryAppend","file":"FlightEmptyItemCore.tla","find":"Append(w, ItemRow(s, z))","replace":"Append(w, ItemRow(0, z))"},
+      {"name":"empty-close-is-item","theorem":"CloseAppend","file":"FlightEmptyItemCore.tla","find":"Append(w, Rw(\"close\", s))","replace":"Append(w, ItemRow(s, FALSE))"},
+      {"name":"empty-item-close-order-reversed","theorem":"LaterClose","file":"FlightEmptyItemCore.tla","find":"=> p < q","replace":"=> q < p"},
+      {"name":"empty-item-eats-trigger","theorem":"NextByte","file":"FlightEmptyItemCore.tla","find":"IF newline THEN 1 ELSE 0","replace":"IF newline THEN 1 ELSE 1"}
+    ]
+  },
+  "FlightEntryTransportProof.tla": {
+    "dependencies": ["FlightEntryTransport.tla"],
+    "edits": [
+      {"name":"entry-hint-adds-entry","theorem":"ReadOrder","file":"FlightEntryTransport.tla","find":"/\\ UNCHANGED dec\n","replace":"/\\ dec' = Append(dec, 0)\n"},
+      {"name":"entry-row-id-shift","theorem":"ReadOrder","file":"FlightEntryTransport.tla","find":"/\\ rd' = rd + 1 /\\ dec' = Append(dec, wire[rd + 1][2])","replace":"/\\ rd' = rd + 1 /\\ dec' = Append(dec, wire[rd + 1][2] + 1)"},
+      {"name":"entry-content-misframed","theorem":"ReadOrder","file":"FlightEntryTransport.tla","find":"IF wire[rd + 2] = <<\"C\", wire[rd + 1][2]>>","replace":"IF FALSE"},
+      {"name":"entry-pair-swapped","theorem":"AppendEntry","file":"FlightEntryTransport.tla","find":"THEN <<<<\"P\", k>>, <<\"C\", k>>>>","replace":"THEN <<<<\"C\", k>>, <<\"P\", k>>>>"},
+      {"name":"entry-no-id-chain","theorem":"ReadOrder","file":"FlightEntryTransport.tla","find":"    /\\ RegAt(w, p) => Last(w, p - 1, w[p][2] - 1)\n","replace":"    /\\ TRUE\n"},
+      {"name":"entry-hint-inside-pair","theorem":"TransportStep","file":"FlightEntryTransport.tla","find":"/\\ Framed(wire \\o s) /\\ Whole(wire \\o s)","replace":"/\\ Framed(wire \\o s)"},
+      {"name":"entry-skip-id","theorem":"TransportStep","file":"FlightEntryTransport.tla","find":"s2 = s \\o Chunks(n + 1) /\\ n2 = n + 1","replace":"s2 = s \\o Chunks(n + 2) /\\ n2 = n + 2"},
+      {"name":"entry-handover-keeps-sub","theorem":"TransportStep","file":"FlightEntryTransport.tla","find":"wire' = wire \\o s /\\ s2 = <<>>","replace":"wire' = wire \\o s /\\ s2 = s"},
+      {"name":"entry-no-id-bound","theorem":"ReadBound","file":"FlightEntryTransport.tla","find":"/\\ Last(wire \\o s, Len(wire \\o s), n) /\\ Bound(wire \\o s, n)","replace":"/\\ Last(wire \\o s, Len(wire \\o s), n)"}
+    ]
+  },
+  "FlightItemLayoutProof.tla": {
+    "dependencies": ["FlightItemLayout.tla"],
+    "edits": [
+      {"name":"layout-start-shift","theorem":"EStartStep","file":"FlightItemLayout.tla","find":"IF a <= 1 THEN 3 ELSE","replace":"IF a <= 1 THEN 4 ELSE"},
+      {"name":"layout-width-of-self","theorem":"EStartStep","file":"FlightItemLayout.tla","find":"g[a - 1] + Width(a - 1)","replace":"g[a - 1] + Width(a)"},
+      {"name":"layout-domain-short","theorem":"EStartFix","file":"FlightItemLayout.tla","find":"EStartF[a \\in 1 .. N + 1]","replace":"EStartF[a \\in 1 .. N]"},
+      {"name":"layout-last-overlap","theorem":"Before","file":"FlightItemLayout.tla","find":"ELast(a) == EStart(a + 1) - 1","replace":"ELast(a) == EStart(a + 1)"},
+      {"name":"layout-item-past-n","theorem":"ItemOfBlock","file":"FlightItemLayout.tla","find":"CHOOSE a \\in 1 .. N :","replace":"CHOOSE a \\in 1 .. N + 1 :"},
+      {"name":"layout-empty-width","theorem":"MonoStep","file":"FlightItemLayoutProof.tla","find":"Width(a) \\in Nat /\\ Width(a) >= 1","replace":"Width(a) \\in Nat"}
+    ]
+  },
+  "FlightSubmittedBoundProof.tla": {
+    "dependencies": ["FlightIteratorFlushCore.tla","FlightEntryTransport.tla"],
+    "edits": [
+      {"name":"bound-push-past-nreg","theorem":"StepQ","file":"FlightIteratorFlushCore.tla","find":"NRoot <= reg /\\ reg < NReg","replace":"NRoot <= reg"},
+      {"name":"bound-root-past-nroot","theorem":"StepQ","file":"FlightIteratorFlushCore.tla","find":"/\\ rendering /\\ reg < NRoot","replace":"/\\ rendering /\\ reg <= NRoot"},
+      {"name":"bound-skip-id","theorem":"StepQ","file":"FlightIteratorFlushCore.tla","find":"rq' = rq \\o Chunks(reg + 1)","replace":"rq' = rq \\o Chunks(reg + 2)"},
+      {"name":"bound-hint-as-row","theorem":"StepQ","file":"FlightIteratorFlushCore.tla","find":"Entry(<<<<\"H\", Head(hq)>>>>, \"reg\")","replace":"Entry(<<<<\"R\", Head(hq)>>>>, \"reg\")"},
+      {"name":"bound-pair-split","theorem":"StepQ","file":"FlightIteratorFlushCore.tla","find":"Width == IF Head(rq)[1] = \"P\" THEN 2 ELSE 1","replace":"Width == 1"},
+      {"name":"bound-no-root-hypothesis","theorem":"StepQ","file":"FlightSubmittedBoundProof.tla","find":"RegHyp == NReg \\in Nat /\\ NReg >= 1 /\\ NRoot \\in 1 .. NReg","replace":"RegHyp == NReg \\in Nat /\\ NReg >= 1"},
+      {"name":"bound-all-submitted","theorem":"SubmittedBound","file":"FlightSubmittedBoundProof.tla","find":"PROVE n <= reg /\\ reg <= NReg","replace":"PROVE n = reg /\\ reg <= NReg"},
+      {"name":"bound-no-last-id","theorem":"SubmittedBound","file":"FlightEntryTransport.tla","find":"/\\ Last(wire \\o s, Len(wire \\o s), n) /\\ Bound(wire \\o s, n)","replace":"/\\ Bound(wire \\o s, n)"}
+    ]
+  },
+  "FlightSurplusClientLaws.tla": {
+    "dependencies": ["FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNextProof.tla","FlightSurplusNext.tla"],
+    "edits": [
+      {"name":"laws-without-consts","theorem":"ClientLaws","file":"FlightSurplusClientLaws.tla","find":"BY <1>1, SNP!SafetyAlways","replace":"BY SNP!SafetyAlways"},
+      {"name":"laws-without-refinement","theorem":"ClientLaws","file":"FlightSurplusClientLaws.tla","find":"<1>3 CSpec => SN!Spec BY ClientRefines","replace":"<1>3 CSpec => SN!Spec OBVIOUS"},
+      {"name":"laws-other-substitution","theorem":"ClientLaws","file":"FlightSurplusClientLaws.tla","find":"rows <- SRows","replace":"rows <- qcr"},
+      {"name":"laws-stronger-goal","theorem":"ClientLaws","file":"FlightSurplusClientLaws.tla","find":"PROVE CSpec => []SNP!ProvedLaws","replace":"PROVE CSpec => [](SNP!ProvedLaws /\\ qwi = 0)"}
+    ]
+  },
+  "FlightSurplusClientProof.tla": {
+    "dependencies": ["FlightSurplusClient.tla","FlightSurplusNext.tla"],
+    "edits": [
+      {"name":"premise-record-always-reads-definitions","theorem":"WriterRefs","file":"FlightSurplusClientProof.tla","find":"((s[i].refs \\ r.refs # {}) <=> (Ret = \"text\" \\/ (Ret = \"ref\" /\\ RefHasDefs)))","replace":"((s[i].refs \\ r.refs # {}) <=> Ret \\in {\"ref\", \"text\"})"},
+      {"name":"client-fast-path-advances","theorem":"CallR","file":"FlightSurplusClient.tla","find":"/\\ UNCHANGED <<qbuf, qcr>>","replace":"/\\ qcr' = qcr + 1 /\\ UNCHANGED qbuf"},
+      {"name":"client-then-drops-listener","theorem":"ThenR","file":"FlightSurplusClient.tla","find":"/\\ qbuf' = [qbuf EXCEPT ![c + 1].lis = TRUE]","replace":"/\\ qbuf' = [qbuf EXCEPT ![c + 1].lis = FALSE]"},
+      {"name":"client-wake-end-keeps-index","theorem":"EndWakeR","file":"FlightSurplusClient.tla","find":"/\\ qwi' = IF qbump THEN qwi + 1 ELSE qwi","replace":"/\\ qwi' = qwi"},
+      {"name":"client-loop-before-latch","theorem":"LoopR","file":"FlightSurplusClient.tla","find":"/\\ qlatch /\\ qwake = -1 /\\ qwi < Len(qbuf)","replace":"/\\ qwake = -1 /\\ qwi < Len(qbuf)"},
+      {"name":"client-lazy-text","theorem":"FillR","file":"FlightSurplusClient.tla","find":"eager == old.lis \\/ r.k = \"V\"","replace":"eager == old.lis"},
+      {"name":"client-close-without-latch","theorem":"InputR","file":"FlightSurplusClient.tla","find":"/\\ qlatch' = TRUE","replace":"/\\ qlatch' = qlatch"},
+      {"name":"client-start-row-moves-cursor","theorem":"OtherDispatch","file":"FlightSurplusClient.tla","find":"CASE r.k = \"X\" -> UNCHANGED qvars","replace":"CASE r.k = \"X\" -> qcr' = qcr + 1 /\\ UNCHANGED <<qbuf, qwi, qlatch, qsites, qobjs, qwake, qbump, qdefs, qwst, qwrefs, qroot, qbad, qwobj>>"},
+      {"name":"mapping-counts-definitions","theorem":"InputR","file":"FlightSurplusClient.tla","find":"IsItemRow(r) == r.k \\in {\"V\", \"Y\"}","replace":"IsItemRow(r) == r.k \\in {\"V\", \"Y\", \"T\"}"},
+      {"name":"mapping-text-as-record","theorem":"RowFacts","file":"FlightSurplusClient.tla","find":"{<<IF Ret = \"text\" THEN \"tdef\" ELSE \"rdef\", 0>>}","replace":"{<<\"rdef\", 0>>}"},
+      {"name":"premise-items-out-of-order","theorem":"InputR","file":"FlightSurplusClientProof.tla","find":"       /\\ ~HasK(drows, \"C\") /\\ SRows < M /\\ r.job = SRows + 1\n","replace":"       /\\ ~HasK(drows, \"C\") /\\ SRows < M\n"},
+      {"name":"premise-writer-references-free","theorem":"InputR","file":"FlightSurplusClientProof.tla","find":"(Ret # \"none\" => HasK(drows, \"W\"))\n       /\\ (r.refs # {}) = (Ret # \"none\") /\\ WRefsOKIn(drows, r)\n\nInput","replace":"(Ret # \"none\" => HasK(drows, \"W\"))\n       /\\ (r.refs # {}) = (Ret # \"none\")\n\nInput"},
+      {"name":"premise-writer-after-close","theorem":"InputR","file":"FlightSurplusClientProof.tla","find":"/\\ r.k = \"W\" => Ret # \"none\" /\\ ~HasK(drows, \"W\") /\\ ~HasK(drows, \"C\")","replace":"/\\ r.k = \"W\" => Ret # \"none\" /\\ ~HasK(drows, \"W\")"},
+      {"name":"premise-input-in-wake","theorem":"StepR","file":"FlightSurplusClientProof.tla","find":"Input == Idle /\\ ","replace":"Input == "}
+    ]
+  },
+  "FlightSurplusDispatchBridgeProof.tla": {
+    "dependencies": ["FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla","FlightSubmittedBoundProof.tla","FlightIteratorFlushCore.tla"],
+    "edits": [
+      {"name":"bridge-no-submitted-bound","theorem":"Bridge","file":"FlightSurplusDispatchBridgeProof.tla","find":"TR!TOK(s, n), n <= ER!Done","replace":"TR!TOK(s, n)"},
+      {"name":"bridge-no-live-hypotheses","theorem":"Bridge","file":"FlightSurplusDispatchBridgeProof.tla","find":"ASSUME LiveRowConsts, NEW s","replace":"ASSUME NEW s"},
+      {"name":"bridge-read-point-only","theorem":"Bridge","file":"FlightSurplusDispatchBridgeProof.tla","find":"TR!TOK(s, n), n <= ER!Done","replace":"TR!ReadOK, n <= ER!Done"},
+      {"name":"bridge-row-shift","theorem":"Bridge","file":"FlightSurplusDispatchBridgeProof.tla","find":"ER!EntryRow(dec[j])]","replace":"ER!EntryRow(dec[j] + 1)]"},
+      {"name":"bridge-all-read","theorem":"Bridge","file":"FlightSurplusDispatchBridgeProof.tla","find":"PROVE /\\ WriterConsts /\\ Len(dec) <= n","replace":"PROVE /\\ WriterConsts /\\ Len(dec) = n"},
+      {"name":"bridge-prefix-past-end","theorem":"PrefixOf","file":"FlightSurplusDispatchBridgeProof.tla","find":"NEW m \\in 0 .. d","replace":"NEW m \\in Nat"},
+      {"name":"bridge-without-dispatched","theorem":"Bridge","file":"FlightSurplusDispatchBridgeProof.tla","find":"BY TR!Dispatched DEF DRows","replace":"BY DEF DRows"},
+      {"name":"bridge-without-live-word","theorem":"Bridge","file":"FlightSurplusDispatchBridgeProof.tla","find":"BY <1>1, LiveWord DEF LW","replace":"BY <1>1 DEF LW"},
+      {"name":"joined-no-done-bound","theorem":"Joined","file":"FlightSurplusDispatchBridgeProof.tla","find":"ASSUME LiveRowConsts, BP!RegHyp, NReg = ER!Done","replace":"ASSUME LiveRowConsts, BP!RegHyp"},
+      {"name":"joined-nreg-past-done","theorem":"Joined","file":"FlightSurplusDispatchBridgeProof.tla","find":"ASSUME LiveRowConsts, BP!RegHyp, NReg = ER!Done","replace":"ASSUME LiveRowConsts, BP!RegHyp, NReg = ER!Done + 1"},
+      {"name":"joined-without-bound","theorem":"Joined","file":"FlightSurplusDispatchBridgeProof.tla","find":"BY SameTOK, BP!SubmittedBound","replace":"BY SameTOK"}
+    ]
+  },
+  "FlightSurplusLayoutWordProof.tla": {
+    "dependencies": ["FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla"],
+    "edits": [
+      {"name":"layout-word-text-as-record","theorem":"EntryStep","file":"FlightSurplusLayoutWordProof.tla","find":"ELSE IF ItemOf(k) \\notin Recs THEN Row(Stream, \"V\"","replace":"ELSE IF ItemOf(k) \\notin Recs THEN Row(Stream, \"Y\""},
+      {"name":"layout-word-owner-without-definitions","theorem":"EntryStep","file":"FlightSurplusLayoutWordProof.tla","find":"Row(Stream, \"Y\", {DefId(m) : m \\in EStart(ItemOf(k)) .. k - 1}","replace":"Row(Stream, \"Y\", {DefId(m) : m \\in k .. k - 1}"},
+      {"name":"layout-word-text-job-shift","theorem":"EntryStep","file":"FlightSurplusLayoutWordProof.tla","find":"Row(Stream, \"V\", {}, ItemOf(k), Units(k))","replace":"Row(Stream, \"V\", {}, ItemOf(k) + 1, Units(k))"},
+      {"name":"layout-word-writer-close-references","theorem":"EntryStep","file":"FlightSurplusLayoutWordProof.tla","find":"Row(U, \"W\", RetIdSet, RObj, 1)","replace":"Row(U, \"W\", CRefs, RObj, 1)"},
+      {"name":"layout-word-writer-entry-as-definition","theorem":"EntryStep","file":"FlightSurplusLayoutWordProof.tla","find":"IsRetDef(k) == k \\in RetStart .. Writer - 1","replace":"IsRetDef(k) == k \\in RetStart .. Writer"},
+      {"name":"layout-word-no-close-entry","theorem":"Shape","file":"FlightSurplusLayoutWordProof.tla","find":"Done == IF Ret = \"none\" THEN Writer ELSE Writer + 1","replace":"Done == Writer"},
+      {"name":"layout-word-record-width-short","theorem":"EntryStep","file":"FlightSurplusLayoutWordProof.tla","find":"ItemWidth(a) == IF a \\in Recs THEN PW(a) + 1 ELSE 1","replace":"ItemWidth(a) == IF a \\in Recs THEN PW(a) ELSE 1"},
+      {"name":"layout-word-empty-record","theorem":"EntryStep","file":"FlightSurplusLayoutWordProof.tla","find":"PW(a) \\in Nat /\\ PW(a) >= 1\n  /\\ RetP","replace":"PW(a) \\in Nat\n  /\\ RetP"},
+      {"name":"layout-word-plain-return-definitions","theorem":"Consts","file":"FlightSurplusLayoutWordProof.tla","find":"  /\\ RetP \\in Nat /\\ (RetP # 0) = (Ret = \"text\" \\/ (Ret = \"ref\" /\\ RefHasDefs))","replace":"  /\\ RetP \\in Nat /\\ (RetP # 0) = (Ret \\in {\"text\", \"plain\"} \\/ (Ret = \"ref\" /\\ RefHasDefs))"}
+    ]
+  },
+  "FlightSurplusLiveJoinProof.tla": {
+    "dependencies": ["FlightSurplusDispatchBridgeProof.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla","FlightSubmittedBoundProof.tla","FlightIteratorFlushCore.tla","FlightTransportBindingProof.tla"],
+    "edits": [
+      {"name":"live-join-count-shift","theorem":"LiveJoined","file":"FlightSurplusLiveJoinProof.tla","find":"PROVE BP!Spec => [](InvOf(SubSeq(LW, 1, LB!NSub), ItAt(LB!NSub),","replace":"PROVE BP!Spec => [](InvOf(SubSeq(LW, 1, LB!NSub + 1), ItAt(LB!NSub),"},
+      {"name":"live-join-no-done","theorem":"LiveJoined","file":"FlightSurplusLiveJoinProof.tla","find":"ASSUME LiveRowConsts, BP!RegHyp, NReg = ER!Done","replace":"ASSUME LiveRowConsts, BP!RegHyp"},
+      {"name":"live-join-without-binding","theorem":"LiveJoined","file":"FlightSurplusLiveJoinProof.tla","find":"BY SameSpec, LB!LiveBinding","replace":"BY SameSpec"},
+      {"name":"live-join-without-joined","theorem":"LiveJoined","file":"FlightSurplusLiveJoinProof.tla","find":"  BY Joined\n","replace":"  OBVIOUS\n"}
+    ]
+  },
+  "FlightSurplusLiveRowProof.tla": {
+    "dependencies": ["FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla"],
+    "edits": [
+      {"name":"live-row-text-as-record","theorem":"LiveRow","file":"FlightSurplusEntryRows.tla","find":"ELSE IF ItemOf(k) \\notin Recs THEN Row(Stream, \"V\"","replace":"ELSE IF ItemOf(k) \\notin Recs THEN Row(Stream, \"Y\""},
+      {"name":"live-row-owner-own-id","theorem":"LiveRow","file":"FlightSurplusEntryRows.tla","find":"{DefId(m) : m \\in EStart(ItemOf(k)) .. k - 1}","replace":"{DefId(m) : m \\in EStart(ItemOf(k)) .. k}"},
+      {"name":"live-row-writer-close-references","theorem":"LiveRow","file":"FlightSurplusEntryRows.tla","find":"Row(U, \"W\", RetIdSet, RObj, 1)","replace":"Row(U, \"W\", CRefs, RObj, 1)"},
+      {"name":"live-row-return-id-shift","theorem":"LiveRow","file":"FlightSurplusEntryRows.tla","find":"RetId(k) == U + k - RetStart + 1","replace":"RetId(k) == U + k - RetStart"},
+      {"name":"live-row-record-width-short","theorem":"SameLayout","file":"FlightSurplusEntryRows.tla","find":"ItemWidth(a) == IF a \\in Recs THEN PW(a) + 1 ELSE 1","replace":"ItemWidth(a) == IF a \\in Recs THEN PW(a) ELSE 1"},
+      {"name":"live-row-close-always-after-writer","theorem":"SameDone","file":"FlightSurplusEntryRows.tla","find":"Done == IF Ret = \"none\" THEN Writer ELSE Writer + 1","replace":"Done == Writer + 1"},
+      {"name":"live-row-id-below-one","theorem":"DefIdNat","file":"FlightSurplusEntryRows.tla","find":"DefId(k) == 1 + Cardinality({m \\in 3 .. k : IsItemDef(m)})","replace":"DefId(k) == Cardinality({m \\in 3 .. k : IsItemDef(m)}) - 1"},
+      {"name":"live-row-free-definition-ids","theorem":"LiveRow","file":"FlightSurplusLiveRowProof.tla","find":"  /\\ \\A k \\in Nat : DefId(k) = ER!DefId(k)\n","replace":"  /\\ \\A k \\in Nat : DefId(k) \\in Nat\n"}
+    ]
+  },
+  "FlightSurplusNextProof.tla": {
+    "dependencies": ["FlightSurplusNext.tla"],
+    "edits": [
+      {"name":"proof-scalar-record-loses-writer-object","theorem":"CloseJ","file":"FlightSurplusNext.tla","find":"MakesObj == Ret = \"ref\"","replace":"MakesObj == Ret = \"ref\" /\\ RefHasDefs"},
+      {"name":"proof-advance-after-latch","theorem":"CallJ","file":"FlightSurplusNext.tla","find":"/\\ cr' = cr \\* fast path: no cursor advance","replace":"/\\ cr' = cr + 1"},
+      {"name":"proof-append-after-latch","theorem":"CallJ","file":"FlightSurplusNext.tla","find":"IF closed \\* latched","replace":"IF FALSE"},
+      {"name":"proof-terminal-past-reservations","theorem":"CloseJ","file":"FlightSurplusNext.tla","find":"Fill(wi, Term, \"close\")","replace":"Fill(Len(buf), Term, \"close\")"},
+      {"name":"proof-overwrite-terminal","theorem":"LoopJ","file":"FlightSurplusNext.tla","find":"Fill(wi, Undef, \"loop\")","replace":"Fill(wi - 1, Undef, \"loop\")"},
+      {"name":"proof-payload-in-extra","theorem":"LoopJ","file":"FlightSurplusNext.tla","find":"Fill(wi, Undef, \"loop\")","replace":"Fill(wi, Term, \"loop\")"},
+      {"name":"proof-fast-path-reuses-object","theorem":"CallJ","file":"FlightSurplusNext.tla","find":"/\\ objs' = objs + 1 \\* fast path object","replace":"/\\ objs' = objs"},
+      {"name":"proof-record-writer-makes-no-object","theorem":"CloseJ","file":"FlightSurplusNext.tla","find":"MakesObj == Ret = \"ref\"","replace":"MakesObj == FALSE"},
+      {"name":"proof-loop-rewrites","theorem":"LoopJ","file":"FlightSurplusNext.tla","find":"  /\\ wi' = wi + 1\n  /\\ Fill(wi, Undef","replace":"  /\\ wi' = wi\n  /\\ Fill(wi, Undef"},
+      {"name":"proof-wake-unready","theorem":"RowJ","file":"FlightSurplusNext.tla","find":"eager == old.lis \\/ IsText(p)","replace":"eager == IsText(p)"},
+      {"name":"proof-call-between-close-steps","theorem":"CallJ","file":"FlightSurplusNext.tla","find":"/\\ Len(sites) < K /\\ ProgramRuns","replace":"/\\ Len(sites) < K"}
+    ]
+  },
+  "FlightSurplusNoWriterBlocksProof.tla": {
+    "dependencies": ["FlightSurplusNoWriterRowProof.tla","FlightTransportBindingProof.tla","FlightSubmittedBoundProof.tla","FlightYieldJobsProof.tla","FlightYieldJobs.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla","FlightIteratorFlushCore.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla"],
+    "edits": [
+      {"name":"no-writer-blocks-unrestricted-step","theorem":"Projects","file":"FlightSurplusNoWriterBlocksProof.tla","find":"BlocksNext == Next /\\ (InJob => Push \\/ Read)\nBlocksSpec == Init /\\ [][BlocksNext]_vars","replace":"BlocksNext == TRUE\nBlocksSpec == Init /\\ [][BlocksNext]_vars"},
+      {"name":"no-writer-blocks-skip-submitted-id","theorem":"OrderStep","file":"FlightSurplusNoWriterBlocksProof.tla","find":"SubIds == RIds(Out)","replace":"SubIds == Tail(RIds(Out))"},
+      {"name":"no-writer-blocks-dispatch-all-submitted","theorem":"RowsAtState","file":"FlightSurplusNoWriterBlocksProof.tla","find":"DecRows == CRows(dec)","replace":"DecRows == CRows(SubIds)"},
+      {"name":"no-writer-blocks-count-units-as-entries","theorem":"LayoutAndUnits","file":"FlightSurplusNoWriterBlocksProof.tla","find":"        /\\ \\A k \\in 1 .. NReg : NW!CRow(k).u = Len(Chunks(k))","replace":"        /\\ \\A k \\in 1 .. NReg : NW!CRow(k).u = 1"}
+    ]
+  },
+  "FlightSurplusNoWriterRowProof.tla": {
+    "dependencies": ["FlightYieldJobsProof.tla","FlightYieldJobs.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla"],
+    "edits": [
+      {"name":"no-writer-row-terminal-start-shift","theorem":"SameBounds","file":"FlightSurplusNoWriterRowProof.tla","find":"JobNReg == EStart(NItems + 1)","replace":"JobNReg == EStart(NItems + 1) + 1"},
+      {"name":"no-writer-row-definition-id-shift","theorem":"SameDef","file":"FlightSurplusNoWriterRowProof.tla","find":"DefIdOf(k) == 1 + Cardinality","replace":"DefIdOf(k) == 2 + Cardinality"},
+      {"name":"no-writer-row-table-shift","theorem":"NoWriterRows","file":"FlightSurplusNoWriterRowProof.tla","find":"THEN CRowT[k] ELSE","replace":"THEN CRowT[k + 1] ELSE"},
+      {"name":"no-writer-row-bad-fallback","theorem":"NoWriterRows","file":"FlightSurplusNoWriterRowProof.tla","find":"ELSE CRowOf(k)","replace":"ELSE CRowOf(1)"},
+      {"name":"no-writer-row-owner-loses-definitions","theorem":"NoWriterRows","file":"FlightSurplusNoWriterRowProof.tla","find":"Row(Stream, \"Y\", {DefId(m) : m \\in EStart(ItemOf(k)) .. k - 1},","replace":"Row(Stream, \"Y\", {},"},
+      {"name":"no-writer-row-close-has-reference","theorem":"NoWriterRows","file":"FlightSurplusNoWriterRowProof.tla","find":"Row(Stream, \"C\", {}, NItems + 1, 1)","replace":"Row(Stream, \"C\", {U}, NItems + 1, 1)"},
+      {"name":"no-writer-row-feed-shift","theorem":"NoWriterWord","file":"FlightSurplusNoWriterRowProof.tla","find":"CRow(s[j])","replace":"CRow(s[j] + 1)"},
+      {"name":"no-writer-row-without-live-word","theorem":"NoWriterWord","file":"FlightSurplusNoWriterRowProof.tla","find":"BY <1>2, <1>3, LR!LiveWord","replace":"BY <1>2, <1>3"}
+    ]
+  },
+  "FlightSurplusPlainClientProof.tla": {
+    "dependencies": ["FlightSurplusPlainCompositionProof.tla","FlightSurplusPlainRowProof.tla","FlightYieldJobsProof.tla","FlightYieldJobs.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla","FlightTransportBindingProof.tla","FlightIteratorFlushCore.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla","FlightSubmittedBoundProof.tla","FlightSurplusClientLaws.tla","FlightSurplusNextProof.tla"],
+    "edits": [
+      {"name":"plain-client-bypass-certificate","theorem":"PlainDispatchInput","file":"FlightSurplusPlainClientProof.tla","find":"BY <2>1, <2>2, <1>5 DEF PR!LR!Cert, r","replace":"BY <2>2, <1>5 DEF r"},
+      {"name":"plain-client-no-post-prefix","theorem":"PlainDispatchInput","file":"FlightSurplusPlainClientProof.tla","find":"THEOREM PlainDispatchInput == ASSUME PlainInv, PlainInv',","replace":"THEOREM PlainDispatchInput == ASSUME PlainInv,"},
+      {"name":"plain-client-read-during-wake","theorem":"PlainDispatchInput","file":"FlightSurplusPlainCompositionProof.tla","find":" /\\ (rd' # rd => SC!Idle)","replace":""},
+      {"name":"plain-client-no-audited-join","theorem":"PlainClientSpec","file":"FlightSurplusPlainClientProof.tla","find":"BY PlainJoined DEF PlainClientHyp","replace":"BY DEF PlainClientHyp"},
+      {"name":"plain-client-no-b5","theorem":"PlainClientLaws","file":"FlightSurplusPlainClientProof.tla","find":", CP!ClientLaws","replace":""}
+    ]
+  },
+  "FlightSurplusPlainCompositionProof.tla": {
+    "dependencies": ["FlightSurplusPlainRowProof.tla","FlightYieldJobsProof.tla","FlightYieldJobs.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla","FlightTransportBindingProof.tla","FlightIteratorFlushCore.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla","FlightSubmittedBoundProof.tla"],
+    "edits": [
+      {"name":"plain-composition-drop-init","theorem":"PlainInit","file":"FlightSurplusPlainCompositionProof.tla","find":"  /\\ Init\n","replace":"  /\\ TRUE\n"},
+      {"name":"plain-composition-client-unframed","theorem":"PlainStep","file":"FlightSurplusPlainCompositionProof.tla","find":"(SC!ClientNext /\\ UNCHANGED dvars)","replace":"SC!ClientNext"},
+      {"name":"plain-composition-without-binding","theorem":"PlainBinding","file":"FlightSurplusPlainCompositionProof.tla","find":"BY PlainCore, LiveBinding","replace":"BY PlainCore"},
+      {"name":"plain-composition-without-dispatch-order","theorem":"JoinedPrefix","file":"FlightSurplusPlainCompositionProof.tla","find":"BY <1>4, TR!Dispatched DEF d, L, CRows","replace":"BY <1>4 DEF d, L, CRows"},
+      {"name":"plain-composition-without-authored-word","theorem":"JoinedPrefix","file":"FlightSurplusPlainCompositionProof.tla","find":", PR!PlainWord DEF s","replace":" DEF s"},
+      {"name":"plain-composition-without-submitted-bound","theorem":"PlainJoined","file":"FlightSurplusPlainCompositionProof.tla","find":", BP!SubmittedBound\n","replace":"\n"}
+    ]
+  },
+  "FlightSurplusPlainRowProof.tla": {
+    "dependencies": ["FlightYieldJobsProof.tla","FlightYieldJobs.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla"],
+    "edits": [
+      {"name":"plain-row-definition-id-shift","theorem":"SameDef","file":"FlightSurplusPlainRowProof.tla","find":"DefId(k) == 1 + Cardinality","replace":"DefId(k) == 2 + Cardinality"},
+      {"name":"plain-row-owner-loses-definitions","theorem":"PlainRows","file":"FlightSurplusPlainRowProof.tla","find":"Row(Stream, \"Y\", {DefId(m) : m \\in EStart(ItemOf(k)) .. k - 1},","replace":"Row(Stream, \"Y\", {},"},
+      {"name":"plain-row-close-loses-writer","theorem":"PlainRows","file":"FlightSurplusPlainRowProof.tla","find":"Row(Stream, \"C\", {U}, NItems + 1, 1)","replace":"Row(Stream, \"C\", {}, NItems + 1, 1)"},
+      {"name":"plain-row-feed-shift","theorem":"PlainWord","file":"FlightSurplusPlainRowProof.tla","find":"CRow(s[j])","replace":"CRow(s[j] + 1)"},
+      {"name":"plain-row-without-live-word","theorem":"PlainWord","file":"FlightSurplusPlainRowProof.tla","find":"BY <1>2, <1>3, LR!LiveWord","replace":"BY <1>2, <1>3"}
+    ]
+  },
+  "FlightSurplusRecordClientProof.tla": {
+    "dependencies": ["FlightSurplusRecordJoinProof.tla","FlightSurplusTextJoinProof.tla","FlightSurplusLiveJoinProof.tla","FlightSurplusDispatchBridgeProof.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla","FlightSubmittedBoundProof.tla","FlightIteratorFlushCore.tla","FlightTransportBindingProof.tla","FlightSurplusTextProjectionProof.tla","FlightYieldJobs.tla","FlightYieldJobsProof.tla","FlightSurplusClientLaws.tla","FlightSurplusNextProof.tla"],
+    "edits": [
+      {"name":"record-client-bypass-certificate","theorem":"RecordDispatchInput","file":"FlightSurplusRecordClientProof.tla","find":"BY <1>6, J!DispatchNext DEF","replace":"BY <1>6 DEF"},
+      {"name":"record-client-no-post-prefix","theorem":"RecordDispatchInput","file":"FlightSurplusRecordClientProof.tla","find":"THEOREM RecordDispatchInput == ASSUME RecordClientHyp, TextInv, TextInv',","replace":"THEOREM RecordDispatchInput == ASSUME RecordClientHyp, TextInv,"},
+      {"name":"record-client-read-during-wake","theorem":"RecordDispatchInput","file":"FlightSurplusRecordJoinProof.tla","find":" /\\ (rd' # rd => RC!Idle)","replace":""},
+      {"name":"record-client-no-audited-join","theorem":"RecordClientSpec","file":"FlightSurplusRecordClientProof.tla","find":"BY RecordJoined, PTL DEF RecordClientHyp","replace":"BY DEF RecordClientHyp"},
+      {"name":"record-client-zero-width","theorem":"RecordClientSpec","file":"FlightSurplusRecordClientProof.tla","find":"RetP \\in Nat \\ {0}","replace":"RetP \\in Nat"},
+      {"name":"record-client-no-b5","theorem":"RecordClientLaws","file":"FlightSurplusRecordClientProof.tla","find":", CP!ClientLaws","replace":""},
+      {"name":"record-client-writer-as-text","theorem":"SameImage","file":"FlightSurplusRecordClientProof.tla","find":"Ret <- \"ref\"","replace":"Ret <- \"text\""}
+    ]
+  },
+  "FlightSurplusRecordJoinProof.tla": {
+    "dependencies": ["FlightSurplusTextJoinProof.tla","FlightSurplusLiveJoinProof.tla","FlightSurplusDispatchBridgeProof.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla","FlightSubmittedBoundProof.tla","FlightIteratorFlushCore.tla","FlightTransportBindingProof.tla","FlightSurplusTextProjectionProof.tla","FlightYieldJobs.tla","FlightYieldJobsProof.tla"],
+    "edits": [
+      {"name":"scalar-join-without-authored-prefix","theorem":"ScalarJoined","file":"FlightSurplusRecordJoinProof.tla","find":"BY RecordSubmitted, AuthoredPrefix","replace":"BY RecordSubmitted"},
+      {"name":"scalar-join-without-demand-projection","theorem":"ScalarJoined","file":"FlightSurplusRecordJoinProof.tla","find":"BY DemandCore, <1>a, PTL","replace":"BY <1>a, PTL"},
+      {"name":"record-join-unframed-client","theorem":"RecordCore","file":"FlightSurplusRecordJoinProof.tla","find":"(RC!ClientNext /\\ UNCHANGED dvars)","replace":"RC!ClientNext"},
+      {"name":"record-join-without-submitted-order","theorem":"RecordJoined","file":"FlightSurplusRecordJoinProof.tla","find":"BY RecordCore, CoreJoined, LiveSubmittedIds, RecordSubmitted, PTL","replace":"BY RecordCore, CoreJoined, RecordSubmitted, PTL"},
+      {"name":"record-join-zero-width","theorem":"RecordJoined","file":"FlightSurplusRecordJoinProof.tla","find":"ASSUME ~RetText, RetP \\in Nat \\ {0},","replace":"ASSUME ~RetText, RetP \\in Nat,"}
+    ]
+  },
+  "FlightSurplusScalarRecordProof.tla": {
+    "dependencies": ["FlightSurplusRecordClientProof.tla","FlightSurplusRecordJoinProof.tla","FlightSurplusTextJoinProof.tla","FlightSurplusLiveJoinProof.tla","FlightSurplusDispatchBridgeProof.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla","FlightSubmittedBoundProof.tla","FlightIteratorFlushCore.tla","FlightTransportBindingProof.tla","FlightSurplusTextProjectionProof.tla","FlightYieldJobs.tla","FlightYieldJobsProof.tla","FlightSurplusClientLaws.tla","FlightSurplusNextProof.tla"],
+    "edits": [
+      {"name":"scalar-record-wrong-word","theorem":"ScalarDispatchInput","file":"FlightSurplusScalarRecordProof.tla","find":"r == s[Len(d) + 1]","replace":"r == s[Len(d) + 2]"},
+      {"name":"scalar-record-input-during-wake","theorem":"ScalarDispatchInput","file":"FlightSurplusScalarRecordProof.tla","find":" /\\ (rd' # rd => SCP!Idle) /\\ SCP!DispatchStep","replace":" /\\ SCP!DispatchStep"},
+      {"name":"scalar-record-as-plain","theorem":"ScalarClientLaws","file":"FlightSurplusScalarRecordProof.tla","find":"Ret <- \"ref\"","replace":"Ret <- \"plain\""},
+      {"name":"scalar-record-zero-width-definitions","theorem":"ScalarClientLaws","file":"FlightSurplusScalarRecordProof.tla","find":"RefHasDefs <- FALSE","replace":"RefHasDefs <- TRUE"}
+    ]
+  },
+  "FlightSurplusTextClientProof.tla": {
+    "dependencies": ["FlightSurplusTextJoinProof.tla","FlightSurplusLiveJoinProof.tla","FlightSurplusDispatchBridgeProof.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla","FlightSubmittedBoundProof.tla","FlightIteratorFlushCore.tla","FlightTransportBindingProof.tla","FlightSurplusTextProjectionProof.tla","FlightYieldJobs.tla","FlightYieldJobsProof.tla","FlightSurplusClientLaws.tla","FlightSurplusNextProof.tla"],
+    "edits": [
+      {"name":"text-client-bypass-certificate","theorem":"TextDispatchInput","file":"FlightSurplusTextClientProof.tla","find":"BY <1>6, J!DispatchNext DEF","replace":"BY <1>6 DEF"},
+      {"name":"text-client-no-post-prefix","theorem":"TextDispatchInput","file":"FlightSurplusTextClientProof.tla","find":"THEOREM TextDispatchInput == ASSUME TextClientHyp, TextInv, TextInv',","replace":"THEOREM TextDispatchInput == ASSUME TextClientHyp, TextInv,"},
+      {"name":"text-client-read-during-wake","theorem":"TextDispatchInput","file":"FlightSurplusTextProjectionProof.tla","find":" /\\ (rd' # rd => SC!Idle)","replace":""},
+      {"name":"text-client-no-audited-join","theorem":"TextClientSpec","file":"FlightSurplusTextClientProof.tla","find":"BY TextJoined DEF TextClientHyp","replace":"BY DEF TextClientHyp"},
+      {"name":"text-client-no-b5","theorem":"TextClientLaws","file":"FlightSurplusTextClientProof.tla","find":", CP!ClientLaws","replace":""}
+    ]
+  },
+  "FlightSurplusTextJoinProof.tla": {
+    "dependencies": ["FlightSurplusLiveJoinProof.tla","FlightSurplusDispatchBridgeProof.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla","FlightSubmittedBoundProof.tla","FlightIteratorFlushCore.tla","FlightTransportBindingProof.tla","FlightSurplusTextProjectionProof.tla","FlightYieldJobs.tla","FlightYieldJobsProof.tla"],
+    "edits": [
+      {"name":"producer-join-ref-always-reads-definitions","theorem":"ProducerJoined","file":"FlightSurplusTextJoinProof.tla","find":"RefHasDefs <- (RetP # 0)","replace":"RefHasDefs <- TRUE"},
+      {"name":"text-join-no-count-identity","theorem":"ProducerJoined","file":"FlightSurplusTextJoinProof.tla","find":"NReg = QNReg /\\ RPair = QRPair, NRoot = 2\n  PROVE J!WriterConsts /\\ (Spec => [](/\\ TextInv /\\ Done \\in Nat /\\ reg","replace":"NRoot = 2\n  PROVE J!WriterConsts /\\ (Spec => [](/\\ TextInv /\\ Done \\in Nat /\\ reg"},
+      {"name":"text-join-wrong-root-count","theorem":"ProducerJoined","file":"FlightSurplusTextJoinProof.tla","find":"NRoot = 2\n  PROVE J!WriterConsts /\\ (Spec => [](/\\ TextInv /\\ Done \\in Nat /\\ reg","replace":"NRoot = 0\n  PROVE J!WriterConsts /\\ (Spec => [](/\\ TextInv /\\ Done \\in Nat /\\ reg"},
+      {"name":"text-join-no-call-bound","theorem":"TextJoined","file":"FlightSurplusTextJoinProof.tla","find":"RetText /\\ RetP = 1, Calls \\in Nat,","replace":"RetText /\\ RetP = 1,"},
+      {"name":"text-join-without-live-units","theorem":"ProducerJoined","file":"FlightSurplusTextJoinProof.tla","find":", LiveUnits DEF J!LiveRowConsts","replace":" DEF J!LiveRowConsts"},
+      {"name":"text-join-without-projection","theorem":"TextJoined","file":"FlightSurplusTextJoinProof.tla","find":"BY CoreJoined, TextCore","replace":"BY CoreJoined"},
+      {"name":"text-join-without-live-join","theorem":"ProducerJoined","file":"FlightSurplusTextJoinProof.tla","find":", J!LiveJoined\n","replace":"\n"},
+      {"name":"text-join-prefix-shift","theorem":"ProducerJoined","file":"FlightSurplusTextJoinProof.tla","find":"TextInv == J!InvOf(SubSeq(CRowF, 1, NSub),","replace":"TextInv == J!InvOf(SubSeq(CRowF, 1, NSub + 1),"}
+    ]
+  },
+  "FlightSurplusTextProjectionProof.tla": {
+    "dependencies": ["FlightTransportBindingProof.tla","FlightIteratorFlushCore.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla","FlightYieldJobs.tla","FlightSurplusEntryRows.tla","FlightItemLayout.tla","FlightSurplusClient.tla","FlightSurplusNext.tla"],
+    "edits": [
+      {"name":"text-projection-no-init","theorem":"DemandInit","file":"FlightSurplusTextProjectionProof.tla","find":"  /\\ Init\n","replace":"  /\\ TRUE\n"},
+      {"name":"text-projection-no-job-next","theorem":"DemandStep","file":"FlightSurplusTextProjectionProof.tla","find":"JobNext == Next /\\","replace":"JobNext == TRUE /\\"},
+      {"name":"text-projection-consume-unframed","theorem":"DemandStep","file":"FlightSurplusTextProjectionProof.tla","find":"(Consume /\\ UNCHANGED vars)","replace":"Consume"},
+      {"name":"text-projection-surplus-unframed","theorem":"TextStep","file":"FlightSurplusTextProjectionProof.tla","find":"(SC!ClientNext /\\ UNCHANGED dvars)","replace":"SC!ClientNext"},
+      {"name":"text-projection-stutter-unframed","theorem":"TextCore","file":"FlightSurplusTextProjectionProof.tla","find":"zvars == <<dvars, qvars>>","replace":"zvars == qvars"},
+      {"name":"text-projection-without-binding","theorem":"TextBinding","file":"FlightSurplusTextProjectionProof.tla","find":"BY TextCore, LiveBinding","replace":"BY TextCore"},
+      {"name":"text-projection-wrong-count","theorem":"LiveDone","file":"FlightSurplusTextProjectionProof.tla","find":"QNReg == Done","replace":"QNReg == Done + 1"},
+      {"name":"text-projection-wrong-units","theorem":"LiveUnits","file":"FlightSurplusTextProjectionProof.tla","find":"Len(Chunks(k)) \\in Nat\n<1> SUFFICES","replace":"Len(Chunks(k)) = 1\n<1> SUFFICES"}
+    ]
+  },
+  "FlightSurplusWordProof.tla": {
+    "dependencies": ["FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla"],
+    "edits": [
+      {"name":"producer-item-skips-ordinal","theorem":"ItemR","file":"FlightSurplusWordProof.tla","find":"/\\ r.k \\in {\"V\", \"Y\"} /\\ r.job = pit\n","replace":"/\\ r.k \\in {\"V\", \"Y\"} /\\ r.job = pit + 1\n"},
+      {"name":"producer-record-as-text","theorem":"ItemR","file":"FlightSurplusWordProof.tla","find":"/\\ (r.k = \"Y\") = (pit \\in Recs)","replace":"/\\ (r.k = \"Y\") => (pit \\in Recs)"},
+      {"name":"producer-yield-without-definitions","theorem":"ItemR","file":"FlightSurplusWordProof.tla","find":"       /\\ (r.k = \"Y\" => r.refs # {})\n       /\\ pw' = Append(pw, r)\n","replace":"       /\\ pw' = Append(pw, r)\n"},
+      {"name":"producer-item-past-m","theorem":"ItemR","file":"FlightSurplusWordProof.tla","find":"PItem ==\n  /\\ pit <= M\n","replace":"PItem ==\n  /\\ TRUE\n"},
+      {"name":"producer-free-item","theorem":"FreeStep","file":"FlightSurplusWordProof.tla","find":"FreeRow(r) == r.k \\notin {\"V\", \"Y\", \"W\", \"C\"}","replace":"FreeRow(r) == r.k \\notin {\"W\", \"C\"}"},
+      {"name":"producer-writer-free-references","theorem":"WriterR","file":"FlightSurplusWordProof.tla","find":"r.k = \"W\" /\\ r.refs = WR /\\ pw'","replace":"r.k = \"W\" /\\ pw'"},
+      {"name":"producer-writer-twice","theorem":"WriterR","file":"FlightSurplusWordProof.tla","find":"/\\ Ret # \"none\" /\\ pit = M + 1 /\\ ~pwd","replace":"/\\ Ret # \"none\" /\\ pit = M + 1"},
+      {"name":"producer-writer-before-items","theorem":"WriterR","file":"FlightSurplusWordProof.tla","find":"/\\ Ret # \"none\" /\\ pit = M + 1 /\\ ~pwd","replace":"/\\ Ret # \"none\" /\\ ~pwd"},
+      {"name":"producer-writer-without-kind","theorem":"WriterR","file":"FlightSurplusWordProof.tla","find":"/\\ Ret # \"none\" /\\ pit = M + 1 /\\ ~pwd","replace":"/\\ pit = M + 1 /\\ ~pwd"},
+      {"name":"producer-close-before-writer","theorem":"CloseR","file":"FlightSurplusWordProof.tla","find":"/\\ pit = M + 1 /\\ ~pdone /\\ (Ret # \"none\" => pwd)","replace":"/\\ pit = M + 1 /\\ ~pdone"},
+      {"name":"producer-close-before-items","theorem":"CloseR","file":"FlightSurplusWordProof.tla","find":"/\\ pit = M + 1 /\\ ~pdone /\\ (Ret # \"none\" => pwd)","replace":"/\\ ~pdone /\\ (Ret # \"none\" => pwd)"},
+      {"name":"producer-close-twice","theorem":"CloseR","file":"FlightSurplusWordProof.tla","find":"/\\ pit = M + 1 /\\ ~pdone /\\ (Ret # \"none\" => pwd)","replace":"/\\ pit = M + 1 /\\ (Ret # \"none\" => pwd)"},
+      {"name":"writer-close-references-free","theorem":"CloseStep","file":"FlightSurplusWordProof.tla","find":"  /\\ (CR # {}) = (Ret # \"none\")\n","replace":""},
+      {"name":"writer-references-free","theorem":"CloseStep","file":"FlightSurplusWordProof.tla","find":"  /\\ Ret # \"none\" => ((WR \\ CR # {}) = (Ret = \"text\" \\/ (Ret = \"ref\" /\\ RefHasDefs)))\n","replace":""},
+      {"name":"dispatch-out-of-order","theorem":"DispatchR","file":"FlightSurplusWordProof.tla","find":"/\\ drows' = Append(drows, pw[Len(drows) + 1])","replace":"/\\ drows' = Append(drows, pw[Len(pw)])"},
+      {"name":"dispatch-in-wake","theorem":"DispatchR","file":"FlightSurplusWordProof.tla","find":"/\\ Idle /\\ Len(drows) < Len(pw)","replace":"/\\ Len(drows) < Len(pw)"}
+    ]
+  },
+  "FlightSurplusYieldClientProof.tla": {
+    "dependencies": ["FlightSurplusNoWriterBlocksProof.tla","FlightSurplusClientLaws.tla","FlightSurplusNoWriterRowProof.tla","FlightTransportBindingProof.tla","FlightSubmittedBoundProof.tla","FlightYieldJobsProof.tla","FlightYieldJobs.tla","FlightSurplusLiveRowProof.tla","FlightSurplusEntryRows.tla","FlightSurplusLayoutWordProof.tla","FlightSurplusWordProof.tla","FlightSurplusClientProof.tla","FlightSurplusClient.tla","FlightSurplusNext.tla","FlightItemLayoutProof.tla","FlightItemLayout.tla","FlightIteratorFlushCore.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla","FlightSurplusNextProof.tla"],
+    "edits": [
+      {"name":"yield-client-no-word-certificate","theorem":"YieldDispatchInput","file":"FlightSurplusYieldClientProof.tla","find":"BY <1>5, <2>1, <2>2 DEF NW!LR!Cert","replace":"BY <1>5, <2>1 DEF NW!LR!Cert"},
+      {"name":"yield-client-no-post-prefix","theorem":"YieldDispatchInput","file":"FlightSurplusYieldClientProof.tla","find":"THEOREM YieldDispatchInput == ASSUME RowSafety, RowSafety',","replace":"THEOREM YieldDispatchInput == ASSUME RowSafety,"},
+      {"name":"yield-client-no-idle-gate","theorem":"YieldDispatchInput","file":"FlightSurplusYieldClientProof.tla","find":"Lift(Act) == Act /\\ (rd' # rd => SC!Idle) /\\ SC!DispatchStep","replace":"Lift(Act) == Act /\\ SC!DispatchStep"},
+      {"name":"yield-client-no-transport","theorem":"YieldClientSpec","file":"FlightSurplusYieldClientProof.tla","find":"BY TransportAlways","replace":"OBVIOUS"},
+      {"name":"yield-client-no-publication-proof","theorem":"YieldClientSpec","file":"FlightSurplusYieldClientProof.tla","find":"BY PublicationProjection, LiveRows, PTL","replace":"BY PublicationProjection, PTL"},
+      {"name":"yield-client-no-b5","theorem":"YieldClientLaws","file":"FlightSurplusYieldClientProof.tla","find":", CP!ClientLaws","replace":""}
+    ]
+  },
+  "FlightTransportBindingProof.tla": {
+    "dependencies": ["FlightIteratorFlushCore.tla","FlightEntryTransportProof.tla","FlightEntryTransport.tla"],
+    "edits": [
+      {"name":"binding-skip-id","theorem":"QueueB","file":"FlightIteratorFlushCore.tla","find":"rq' = rq \\o Chunks(reg + 1)","replace":"rq' = rq \\o Chunks(reg + 2)"},
+      {"name":"binding-push-twice","theorem":"QueueB","file":"FlightIteratorFlushCore.tla","find":"reg' = reg + 1 /\\ ids' = ids + 1","replace":"reg' = reg + 2 /\\ ids' = ids + 1"},
+      {"name":"binding-pair-split","theorem":"StepB","file":"FlightIteratorFlushCore.tla","find":"Width == IF Head(rq)[1] = \"P\" THEN 2 ELSE 1","replace":"Width == 1"},
+      {"name":"binding-hint-as-row","theorem":"StepB","file":"FlightIteratorFlushCore.tla","find":"Entry(<<<<\"H\", Head(hq)>>>>, \"reg\")","replace":"Entry(<<<<\"R\", Head(hq)>>>>, \"reg\")"},
+      {"name":"binding-row-read-dropped","theorem":"StepB","file":"FlightIteratorFlushCore.tla","find":"/\\ rd' = rd + 1 /\\ dec' = Append(dec, wire[rd + 1][2])","replace":"/\\ rd' = rd + 1 /\\ dec' = dec"},
+      {"name":"binding-handover-keeps-sub","theorem":"StepB","file":"FlightIteratorFlushCore.tla","find":"/\\ wire' = wire \\o sub /\\ acc' = acc + st /\\ st' = 0 /\\ sub' = <<>>","replace":"/\\ wire' = wire \\o sub /\\ acc' = acc + st /\\ st' = 0 /\\ sub' = sub"},
+      {"name":"binding-count-queue","theorem":"QueueB","file":"FlightTransportBindingProof.tla","find":"NSub == Len(RIds(wire \\o sub))","replace":"NSub == Len(RIds(wire \\o sub \\o rq))"},
+      {"name":"binding-count-plus-one","theorem":"InitB","file":"FlightTransportBindingProof.tla","find":"NSub == Len(RIds(wire \\o sub))","replace":"NSub == Len(RIds(wire \\o sub)) + 1"},
+      {"name":"binding-index-shift","theorem":"SubmittedIndex","file":"FlightTransportBindingProof.tla","find":"PROVE n = NSub","replace":"PROVE n = NSub + 1"},
+      {"name":"binding-queue-from-one","theorem":"StepB","file":"FlightTransportBindingProof.tla","find":"  /\\ RqOK(rq, NSub, reg)\n","replace":"  /\\ RqOK(rq, 0, reg)\n"},
+      {"name":"binding-no-idle-empty","theorem":"StepB","file":"FlightTransportBindingProof.tla","find":"  /\\ Idle => sub = <<>>\n","replace":""},
+      {"name":"binding-without-transport-step","theorem":"KeepB","file":"FlightTransportBindingProof.tla","find":"<1>3 TR!TOK(sub, NSub)' BY <1>1, <1>2, TR!TransportStep DEF BInv\n<1> QED BY <1>1, <1>2, <1>3 DEF BInv\n","replace":"<1>3 TR!TOK(sub, NSub)' BY <1>1, <1>2 DEF BInv\n<1> QED BY <1>1, <1>2, <1>3 DEF BInv\n"},
+      {"name":"binding-without-count-append","theorem":"StepB","file":"FlightTransportBindingProof.tla","find":"  <2>5 NSub' = NSub BY <1>0, <2>2, <2>4, RCountAppend DEF NSub","replace":"  <2>5 NSub' = NSub BY <1>0, <2>2, <2>4 DEF NSub"}
+    ]
+  },
+  "FlightYieldJobsProof.tla": {
+    "dependencies": ["FlightYieldJobs.tla"],
+    "edits": [
+      {"name":"yield-jobs-no-clamp","theorem":"PBeforeAt","file":"FlightYieldJobs.tla","find":"PBeforeF[IF i <= NItems + 1 THEN i ELSE NItems + 1]","replace":"PBeforeF[i]"},
+      {"name":"yield-jobs-clamp-short","theorem":"PBeforeAt","file":"FlightYieldJobs.tla","find":"PBeforeF[IF i <= NItems + 1 THEN i ELSE NItems + 1]","replace":"PBeforeF[IF i <= NItems + 1 THEN i ELSE NItems]"},
+      {"name":"yield-jobs-domain-short","theorem":"PBeforeFix","file":"FlightYieldJobs.tla","find":"PBeforeF[i \\in 1 .. NItems + 1]","replace":"PBeforeF[i \\in 1 .. NItems]"},
+      {"name":"yield-jobs-own-field","theorem":"PBeforeFix","file":"FlightYieldJobs.tla","find":"PBeforeF[i - 1] + P(i - 1)","replace":"PBeforeF[i - 1] + P(i)"},
+      {"name":"yield-jobs-plain-field","theorem":"PPast","file":"FlightYieldJobs.tla","find":"% 100 ELSE 0","replace":"% 100 ELSE 1"},
+      {"name":"yield-jobs-live-empty-record","theorem":"JobsHold","file":"FlightYieldJobs.tla","find":"x % 100 >= 1","replace":"x % 100 >= 0"},
+      {"name":"yield-jobs-hyp-empty-record","theorem":"PNat","file":"FlightYieldJobsProof.tla","find":"  /\\ \\A x \\in Recs : x \\div 100 \\in 1 .. NItems /\\ x % 100 >= 1\n","replace":"  /\\ \\A x \\in Recs : x \\div 100 \\in 1 .. NItems /\\ x % 100 >= 0\n"},
+      {"name":"yield-jobs-hyp-no-range","theorem":"PPast","file":"FlightYieldJobsProof.tla","find":"  /\\ \\A x \\in Recs : x \\div 100 \\in 1 .. NItems /\\ x % 100 >= 1\n","replace":"  /\\ \\A x \\in Recs : x % 100 >= 1\n"},
+      {"name":"yield-jobs-two-fields","theorem":"YieldJobs","file":"FlightYieldJobsProof.tla","find":"  /\\ \\A a \\in RecItems : P(a) \\in Nat /\\ P(a) >= 1\n","replace":"  /\\ \\A a \\in RecItems : P(a) \\in Nat /\\ P(a) >= 2\n"},
+      {"name":"yield-jobs-u-three","theorem":"YieldJobs","file":"FlightYieldJobsProof.tla","find":"  /\\ U \\in Nat /\\ U >= 2\n","replace":"  /\\ U \\in Nat /\\ U >= 3\n"},
+      {"name":"yield-jobs-without-pnat","theorem":"YieldJobs","file":"FlightYieldJobsProof.tla","find":"P(a) >= 1 BY PNat DEF RecItems","replace":"P(a) >= 1 BY DEF RecItems"}
+    ]
+  }
+}
