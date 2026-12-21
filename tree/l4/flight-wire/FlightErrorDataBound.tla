@@ -4,7 +4,7 @@ CONSTANT Fault
 VARIABLES p, fifo, piped, pos, installed, eof, demanded, published, read
 vars == <<p, fifo, piped, pos, installed, eof, demanded, published, read>>
 
-Profiles == <<>> * replaced by the standalone checker
+Profiles == <<>> \* replaced by the standalone checker
 P == Profiles[p]
 Total == 2 * Len(P.rows)
 Frontier(s, n) == SubSeq(s, 1, n \div 2)
