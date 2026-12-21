@@ -29,17 +29,20 @@ export function unresolvedLocations(cwd) {
 // bytes too, allowing at most one final newline.
 export const z3Command = `(
   raw="solver-$$.out"
-  trap 'if [ $? -ne 0 ]; then : >solver-failed; fi; command -p rm -f "$raw"' EXIT
+  trap 'if [ $? -ne 0 ]; then : >solver-failed; fi; command -p rm -f "$raw" "$raw.reason"' EXIT
   location=$(command -p grep '^;; Generated from file ' "$file") || exit 1
-  "$REACT_TLA_Z3" -T:5 "$file" >"$raw" 2>&1 || exit 1
+  "$REACT_TLA_Z3" rlimit=1000000 -T:4 "$file" >"$raw" 2>&1 || exit 1
   answer=$(command -p cat "$raw") || exit 1
   case "$answer" in
-    unsat|sat|unknown|timeout)
+    unsat|sat|unknown)
       printf '%s\\n' "$answer" | command -p cmp -s "$raw" - ||
         printf '%s' "$answer" | command -p cmp -s "$raw" - || exit 1
-      if [ "$answer" = timeout ] || [ "$answer" = unknown ]; then
-        printf '%s\\n' "$location" >>solver-unresolved || exit 1
-        answer=unknown
+      if [ "$answer" = unknown ]; then
+        command -p sed 's/^(exit)$/(get-info :reason-unknown)/' "$file" |
+          "$REACT_TLA_Z3" -in rlimit=1000000 -T:4 >"$raw.reason" 2>&1 || exit 1
+        printf '%s\\n' unknown '(:reason-unknown "max. resource limit exceeded")' |
+          command -p cmp -s "$raw.reason" - ||
+          printf '%s\\n' "$location" >>solver-unresolved || exit 1
       fi
       printf '%s\\n' "$answer" ;;
     *) exit 1 ;;

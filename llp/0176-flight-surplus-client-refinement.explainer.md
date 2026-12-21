@@ -1037,8 +1037,14 @@ and turn it into `unsat`. A conflicting result or additional diagnostic
 invalidates the entire staged check, as does a nonzero solver exit.
 The stage retains a failure marker across later successful calls.
 Otherwise a broken solver can leave an unedited obligation unproved
-and give a negative control false credit. A clean Z3 `timeout` response
-becomes `unknown`, allowing another method to discharge the obligation.
+and give a negative control false credit. A wall-clock timeout disqualifies the stage.
+The external runs use a fixed Z3 work limit of 1,000,000 units on
+both original and edited inputs. An `unknown` still permits fallback.
+Only an independent repeat of the query giving the exact Z3 reason
+`max. resource limit exceeded` identifies budget exhaustion. The
+positive proof must discharge every obligation at that same budget.
+The control measures loss of provability under these settings and
+does not establish that the edited statement is false.
 The other 21 use the bundled solver. The replay leaves
 the hypotheses and theorem statements intact. A solver exception, a
 successful parse or a summary alone cannot supply a positive result.
@@ -1096,8 +1102,8 @@ concurrently. Each invokes tla-ts 0.0.22 on one thread with
 `tlapm --strict --nofp --toolbox START END` and the same
 solver selection as the positive proof. Only exit 10 with a final
 `Could not prove or check` diagnostic in the selected module and range
-counts. Exclude final diagnostics at the source locations of external
-`unknown` or `timeout` answers. In the unedited ProducerJoined example,
+counts. Exclude final diagnostics at external `unknown` locations
+without the confirmed work-limit result. In the unedited ProducerJoined example,
 returning `timeout` on each call left line 55 unproved. The registered
 reference edit with Z3 instead failed at line 45. Missing proofs, a failed prover attempt followed by a discharge,
 a parse error or a failure in a different theorem give no credit.

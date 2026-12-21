@@ -52,15 +52,16 @@ test('the external prover forwards only an unambiguous answer from a successful 
         cwd: dir, env: proofEnvironment({PATH: dir}), encoding: 'utf8',
       });
     };
+    expect(run(`echo unknown; if [ "$1" = -in ]; then echo '(:reason-unknown "max. resource limit exceeded")'; fi`).status).toBe(0);
+    expect(unresolvedLocations(dir)).toEqual(new Set());
     for (const answer of ['sat', 'unsat', 'unknown']) {
       expect(run('echo ' + answer).status).toBe(0);
       expect(readFileSync(join(dir, 'result'), 'utf8')).toBe(answer + '\n');
     }
-    expect(run('echo timeout').status).toBe(0);
     expect(readFileSync(join(dir, 'result'), 'utf8')).toBe('unknown\n');
     expect(() => checkBackend(dir)).not.toThrow();
     expect(unresolvedLocations(dir)).toEqual(new Set([location]));
-    for (const command of ['exit 1', 'echo unsat; exit 1', 'echo unsatisfactory', 'echo sat; echo unsat',
+    for (const command of ['echo timeout', 'exit 1', 'echo unsat; exit 1', 'echo unsatisfactory', 'echo sat; echo unsat',
       'echo unsat; echo error >&2', 'echo unknown; echo unsat', "printf 'un\\000sat'", 'echo unsat; echo']) {
       expect(run(command).status).toBe(1);
       expect(readFileSync(join(dir, 'result'), 'utf8')).toBe('');
