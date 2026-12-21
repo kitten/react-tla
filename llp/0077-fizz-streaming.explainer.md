@@ -53,6 +53,11 @@ and uses it to start a second server stream. It neither evaluates content
 instructions nor calls hydration.
 
 TLA tree/l4/fizz/FizzStreamContract.tla#SavedWork
+Each of the nine calls is enabled at its own position with no budget
+charge. The stream must pause, continue and expose readiness and content
+for `b` before `a`. Each prefix records the chunks already sent.
+A truncated word cannot redefine which position counts as completion.
+
 TLA tree/l4/fizz/FizzStreamCaller.tla#Continuation
 
 ### B4: Aborting a live render is not postponing it

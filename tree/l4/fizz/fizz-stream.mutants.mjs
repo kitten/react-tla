@@ -2,6 +2,10 @@ const model = (name, property, find, replace, target = {}) =>
   ({name, file:'FizzStreamContract.tla', property, find, replace, ...target});
 
 export default [
+  {name: 'fizz-caller-truncates-before-end', file: 'FizzStreamCaller.tla', property: 'CallerProgress',
+    find: ", Signal(\"end\")>>", replace: ">>"},
+  {name: 'fizz-caller-can-skip-a-turn', file: 'FizzStreamCaller.tla', property: 'CallerProgress',
+    find: "pos' = pos+1", replace: "pos' \\in {pos+1, pos+2}"},
   {name: 'fizz-library-count-close-as-success', file: 'FizzStreamLibrary.tla', property: 'StreamOutcome',
     find: 'Fizz!Successful(state)', replace: 'Fizz!Terminal(state)'},
   model('fizz-repeat-boundary-content', 'Addressed',
