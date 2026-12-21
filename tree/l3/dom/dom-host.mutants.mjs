@@ -3,6 +3,10 @@ const model = (name, property, find, replace, target = {}) =>
 const caller = { module: 'DOMHostCaller.tla' };
 
 export default [
+  {name: 'dom-host-caller-substitutes-call', file: 'DOMHostCaller.tla', property: 'CallerIndependent',
+    find: "TextWrite, ShowText, ShowElement", replace: "HideText, ShowText, ShowElement"},
+  {name: 'dom-host-caller-charges-budget', file: 'DOMHostCaller.tla', property: 'CallerIndependent',
+    find: "UNCHANGED calls", replace: "calls' = calls + 1"},
   {name: 'dom-library-skip-hide', file: 'DOMHostLibrary.tla', property: 'ResetOutput',
     find: 'Host!Write("hide","box","element","")', replace: 'Host!Write("show","box","element","")'},
   model('dom-move-duplicates-node', 'WellFormed',

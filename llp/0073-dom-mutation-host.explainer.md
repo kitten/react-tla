@@ -68,6 +68,12 @@ and reveal, matching React's style assignment and reveal. It reads
 `node.style.display` independently and without normalization for the
 observed frame. Replay still compares the two sides exactly.
 
+The 20-call word must update the hidden text before showing it. Checking
+the reveal alone would miss a second hide followed by a show that writes
+the expected text. The last reset publishes the empty container.
+Each nonterminal position must admit the next call. Every driver step
+must apply that call, advance once and preserve the zero explorer budget.
+
 TLA tree/l3/dom/DOMHostCaller.tla#CallerIndependent
 
 ### B5: Replay the complete projected call sequence
