@@ -30,6 +30,7 @@ export function unresolvedLocations(cwd) {
 export const z3Command = `(
   raw="solver-$$.out"
   trap 'if [ $? -ne 0 ]; then : >solver-failed; fi; command -p rm -f "$raw"' EXIT
+  location=$(command -p grep '^;; Generated from file ' "$file") || exit 1
   "$REACT_TLA_Z3" -T:5 "$file" >"$raw" 2>&1 || exit 1
   answer=$(command -p cat "$raw") || exit 1
   case "$answer" in
@@ -37,7 +38,7 @@ export const z3Command = `(
       printf '%s\\n' "$answer" | command -p cmp -s "$raw" - ||
         printf '%s' "$answer" | command -p cmp -s "$raw" - || exit 1
       if [ "$answer" = timeout ] || [ "$answer" = unknown ]; then
-        command -p grep '^;; Generated from file ' "$file" >>solver-unresolved || exit 1
+        printf '%s\\n' "$location" >>solver-unresolved || exit 1
         answer=unknown
       fi
       printf '%s\\n' "$answer" ;;
