@@ -64,8 +64,11 @@ Later replay of 2 after 1 respects submission order.
 Use `UpdateQueueClassSelection!ReserveAny`, `Abort` and `Publish`.
 Publish all pending sync requests together, with the boundary after
 their IDs. Reserved classes must still have outstanding work.
-`Resumable` checks that the next necessary move is enabled. It does
-not require an adversarial caller to stop aborting attempts.
+`Resumable` checks the submission, reservation, interrupt and each
+necessary service move through `Next`. The driver has to admit the same
+step as the required action. Removing the interrupt alone used to leave
+a passing three-state prefix. After arrival, abort cannot stand in for a
+required publication. An adversarial caller can still abort repeatedly.
 
 [LLP 0010 B9](0010-update-queue.explainer.md#b9) distinguishes this
 extra work-loop premise from the original reservation refinement.

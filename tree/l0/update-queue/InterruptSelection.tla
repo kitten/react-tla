@@ -33,8 +33,12 @@ SyncFirst ==
 
 \* @ref LLP 0445#b2
 Resumable ==
-  phase = "service" /\ ~S!Quiescent =>
-    IF reserved = {} THEN ENABLED S!ReserveAny
-    ELSE IF reserved = {"work"} /\ S!Sync \in S!OutstandingClasses THEN ENABLED S!Abort
-    ELSE ENABLED S!Publish(3, <<>>)
+  /\ (phase = "submit" => ENABLED (Submit /\ Next))
+  /\ (phase = "reserve" => ENABLED (Yield /\ Next))
+  /\ (phase = "yield" => ENABLED (Interrupt /\ Next))
+  /\ (phase = "service" /\ ~S!Quiescent =>
+       IF reserved = {} THEN ENABLED (S!ReserveAny /\ Next)
+       ELSE IF reserved = {"work"} /\ S!Sync \in S!OutstandingClasses
+            THEN ENABLED (S!Abort /\ Next)
+            ELSE ENABLED (S!Publish(3, <<>>) /\ Next))
 ====
