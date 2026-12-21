@@ -13,11 +13,16 @@ TraceSpec == TraceInit /\ [][TraceNext]_traceVars
 
 \* @ref LLP 0328#b5 @invariant INV-DEVTOOLSREPLAY
 Replay ==
-  /\ Routing
-  /\ (cursor < Len(Word) => ENABLED TraceNext)
-  /\ (cursor > 0 =>
-       /\ Word[cursor].state = state
-       /\ Word[cursor].dispatch = dispatch)
+  /\ left = 0 /\ Registration /\ Membership /\ Routing
+  /\ cursor \in 0..Len(Word)
+  /\ IF cursor = 0 THEN InitialRecord
+     ELSE /\ input = Word[cursor].input
+          /\ state = Word[cursor].state
+          /\ dispatch = Word[cursor].dispatch
+  /\ IF cursor = Len(Word) THEN ~ENABLED TraceNext
+     ELSE /\ ENABLED TraceNext
+          /\ ~ENABLED (TraceNext /\ (cursor' # cursor + 1 \/ left' # 0 \/ prior' # state \/
+                                    input' # Word[cursor + 1].input))
 
 \* The expected priority word comes from the scheduled updates. Each entry
 \* gives callback kind, payload identity, scheduler priority and mount flag.

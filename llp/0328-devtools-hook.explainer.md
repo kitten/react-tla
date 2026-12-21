@@ -85,7 +85,10 @@ TLA tree/addons/devtools/DevToolsHookCaller.tla#CallerAvailability
 Every proper prefix of the supplied word enables the next recorded
 receive. At every positive cursor, the computed renderer count,
 attachment set, unsupported flag, indexed root sets and dispatch equal
-the row's observations. The final row still checks state and dispatch.
+the row's observations. Each possible step advances the cursor once,
+preserves the zero exploration budget, records the actual pre-state
+and receives exactly the supplied input. The final row still checks
+input, state and dispatch and permits no further driver call.
 
 TLA tree/addons/devtools/DevToolsHookTrace.tla#Replay
 
@@ -573,7 +576,10 @@ on successful attachment (primary, B1), retaining a removed root
 requiring positive exploration budget in the caller (caller, B4).
 The expected replay counterexamples remove an observed dispatch or
 change the first injection to ID 2 (B5). The latter fails availability
-at cursor zero.
+at cursor zero. Four additional controls keep the captured input fixed
+and alter the staged receiver or driver. They forge a prior root set,
+change a received commit token, change the budget or add a possible
+cursor stall. Each must violate `Replay`.
 
 To inspect a raw observation word, run
 `pnpm exec node tree/addons/devtools/replay.mjs development mutation`.

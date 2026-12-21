@@ -59,6 +59,29 @@ withScratch('react-tla-devtools-', scratch => {
     }
   }
 
+  // Corrupt the staged driver, preserving the observed word. These faults can
+  // leave all reported roots and dispatches unchanged.
+  for (const [name, module, find, replace] of [
+    ['forged prior', 'DevToolsHook', "prior' = state\n",
+      "prior' = IF e.kind = \"commit\" /\\ e.flag THEN [state EXCEPT !.roots[e.id] = @ \\cup {e.item}] ELSE state\n"],
+    ['changed received token', 'DevToolsHook', "input' = e\n",
+      "input' = IF e.kind = \"commit\" /\\ e.id = 1 THEN [e EXCEPT !.item = \"unobserved\"] ELSE e\n"],
+    ['replay consumes budget', moduleName, 'UNCHANGED left', "left' = 1"],
+    ['replay can stall', moduleName, "cursor' = cursor + 1", "cursor' \\in {cursor, cursor + 1}"],
+  ]) {
+    const file = join(scratch, module + '.tla');
+    const source = readFileSync(file, 'utf8');
+    assert.equal(source.split(find).length, 2, name);
+    try {
+      writeFileSync(file, source.replace(find, replace));
+      const result = check(control.rows, control.roots, scratch, 'development', 'original');
+      assert.ok(mutantVerdict(result, 'Replay', 'INVARIANT').pass, result.output);
+      console.log('PASS trace control: ' + name + ' rejected by Replay');
+    } finally {
+      writeFileSync(file, source);
+    }
+  }
+
   const missingDispatch = structuredClone(control.rows);
   delete missingDispatch.find(row => row.dispatch).dispatch;
   const invalidInput = structuredClone(control.rows);
