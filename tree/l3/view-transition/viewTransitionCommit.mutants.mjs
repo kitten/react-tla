@@ -1,6 +1,12 @@
 const file = 'ViewTransitionCommit.tla';
 const caller = 'ViewTransitionCommitCaller.tla';
 export default [
+  {name: 'view-swaps-supported-gesture-outcomes', file, property: 'GestureAdmission',
+    find: 'IF valid THEN "noop" ELSE "reject"', replace: 'IF valid THEN "reject" ELSE "noop"'},
+  {name: 'view-accepts-null-timeline-during-transition', file, property: 'GestureAdmission',
+    find: 'IF valid THEN "noop"', replace: 'IF valid \\/ kind = "transition" THEN "noop"'},
+  {name: 'view-alt-stutters-on-missing-gesture', file, config: 'ViewTransitionCommit.alt.cfg', property: 'GestureAdmission',
+    find: 'IF ~GestureSupport THEN "missing"', replace: 'IF ~GestureSupport THEN gesture'},
   {name: 'ViewTransitionCommit-drop-exit', file, property: 'CallbackPhase',
     find: 'THEN "exit" ELSE',
     replace: 'THEN "none" ELSE'},

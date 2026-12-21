@@ -96,5 +96,10 @@ CallbackPhase ==
        /\ (callback # "none" => capture.after = Current))
 
 \* @ref LLP 0323#b4
-GestureAdmission == IF GestureSupport THEN gesture # "missing" ELSE gesture \in {"none", "missing"}
+GestureAdmission ==
+  /\ gesture \in (IF GestureSupport THEN {"none", "reject", "noop"} ELSE {"none", "missing"})
+  /\ \A valid \in BOOLEAN :
+       LET result == IF GestureSupport THEN (IF ~valid THEN "reject" ELSE "noop") ELSE "missing"
+       IN ENABLED (GestureNoWork(valid) /\ Next /\ gesture' = result /\
+                   UNCHANGED <<remaining, kind, destination, types, collected, capture, callback, cycleVars>>)
 ====

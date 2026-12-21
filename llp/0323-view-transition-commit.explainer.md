@@ -58,9 +58,11 @@ TLA tree/l3/view-transition/ViewTransitionCommit.tla#CallbackPhase
 
 ### B4: Reject a missing gesture timeline and permit a no-work scope
 
-`GestureAdmission` permits only `none` and `missing` when support is
-off and excludes `missing` when support is on. The caller checks
-the valid and invalid outcomes separately. The live pin rejects null
+`GestureAdmission` checks each timeline input through the driver, including
+while a transition is active. With support, a missing timeline rejects and
+a valid no-work scope returns a no-op. Without support either input reports
+a missing entry. These calls preserve the transition and commit state.
+The caller also checks the two supported outcomes in sequence. The live pin rejects null
 before invoking the scope and invokes a valid no-work scope once.
 Calling the returned cancellation callback leaves the capture count
 unchanged at the observed boundary. React 19.3.1 lacks the gesture entry.
