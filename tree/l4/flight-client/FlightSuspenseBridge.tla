@@ -212,32 +212,57 @@ ClosePreservesDeliveredContent ==
    client.rows[activeSlot].kind \in {"model", "reference"}) =>
     client.results[activeSlot].kind = "fulfilled"
 
+ReadOutcome(i, k) ==
+  LET wait == client.rows[i] = FC!Empty /\ ~client.closed
+      before == ScreenOf(visible)
+  IN /\ client'.reads = client.reads \cup {i}
+     /\ activeSlot' = i /\ updateKind' = k /\ suspended' = wait
+     /\ scObs' = (IF wait THEN SC!Event("suspend", before, before, FALSE, 0) ELSE scObs)
+     /\ visible' = (IF wait /\ k = "background" THEN [visible EXCEPT !.pending = TRUE] ELSE visible)
+
+FallbackOutcome ==
+  /\ visible' = FrameFor("fallback", visible.identity, visible.value, FALSE)
+  /\ scObs' = SC!Event("fallback", ScreenOf(visible), ScreenOf(visible'), FALSE, 0)
+
+RevealOutcome ==
+  /\ revealedSlot' = activeSlot /\ ~suspended'
+  /\ visible'.view = "content" /\ visible'.identity = 1 /\ ~visible'.pending
+  /\ scObs' = SC!Event("content", ScreenOf(visible), ScreenOf(visible'), TRUE, 1)
+
 \* @ref LLP 0092#b6
 BridgeAvailability ==
   steps < MaxSteps =>
     /\ (~client.closed =>
-         /\ ENABLED (CloseTransport /\ Next)
+         /\ ENABLED (CloseTransport /\ Next /\ client'.closed)
          /\ \A i \in Slots :
               client.rows[i] = FC!Empty =>
-                /\ ENABLED (DeliverError(i) /\ Next)
+                /\ ENABLED (DeliverError(i) /\ Next /\ client'.rows[i] = FC!Row("error", i, ErrorValue, 0))
                 /\ IF i = 0 THEN
-                     /\ \A v \in ModelValues : ENABLED (DeliverRootModel(v) /\ Next)
-                     /\ \A j \in Slots \ {0} : ENABLED (DeliverRootRef(j) /\ Next)
-                   ELSE \A v \in ModelValues : ENABLED (DeliverChildModel(i, v) /\ Next))
+                     /\ \A value \in ModelValues :
+                          ENABLED (DeliverRootModel(value) /\ Next /\ client'.rows[0] = FC!Row("model", 0, value, 0))
+                     /\ \A slot \in Slots \ {0} :
+                          ENABLED (DeliverRootRef(slot) /\ Next /\ client'.rows[0] = FC!Row("reference", 0, "", slot))
+                   ELSE \A value \in ModelValues :
+                          ENABLED (DeliverChildModel(i, value) /\ Next /\ client'.rows[i] = FC!Row("model", i, value, 0)))
     /\ (~faulted =>
-         /\ (0 \notin client.reads => ENABLED (ReadRoot /\ Next))
+         /\ (0 \notin client.reads => ENABLED (ReadRoot /\ Next /\ ReadOutcome(0, "urgent")))
          /\ (activeSlot = 0 /\ revealedSlot = 0 /\ client.results[0].ref # 0 =>
-              \A k \in {"urgent", "background"} : ENABLED (ReadChild(client.results[0].ref, k) /\ Next))
+              LET child == client.results[0].ref IN
+                \A k \in {"urgent", "background"} :
+                  ENABLED (ReadChild(child, k) /\ Next /\ ReadOutcome(child, k)))
          /\ (SlotWaiting(client, activeSlot) /\ updateKind = "urgent" /\ visible.view # "fallback" =>
-              ENABLED (ShowFallback /\ Next))
+              ENABLED (ShowFallback /\ Next /\ FallbackOutcome))
          /\ (SlotFulfilled(client, activeSlot) /\ activeSlot # revealedSlot =>
-              ENABLED (RevealContent /\ Next))
-         /\ (SlotRejected(client, activeSlot) => ENABLED (FaultOnRejection /\ Next)))
+              ENABLED (RevealContent /\ Next /\ RevealOutcome))
+         /\ (SlotRejected(client, activeSlot) => ENABLED (FaultOnRejection /\ Next /\ faulted')))
 
 \* @ref LLP 0092#b6
 RefinesFlightAndSuspenseContracts ==
   /\ SC!Allows(scObs)
   /\ [][ /\ SC!Allows(scObs')
+         /\ (client'.reads # client.reads => ReadOutcome(activeSlot', updateKind'))
+         /\ (visible'.view = "fallback" /\ visible.view # "fallback" => FallbackOutcome)
+         /\ (revealedSlot' # revealedSlot => RevealOutcome)
          /\ ((\E e \in FC!Alphabet : FC!Offer(client, e, client')) \/ UNCHANGED client)
          /\ (visible' = visible \/
                \E comp \in BOOLEAN : ST!Publish(visible', updateKind', comp))
