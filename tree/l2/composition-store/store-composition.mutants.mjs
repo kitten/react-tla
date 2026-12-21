@@ -3,7 +3,12 @@ const fault = (model, name, property, find, replace, alternate = false) => ({
   ...(alternate ? { config: model + '.alt.cfg' } : {}),
 });
 
+const update = `Update == K!Event(TRUE, TRUE, "update", batch.values[1], <<>>,
+                   <<Cleanup(Left), Setup(Replacement)>>, trace, K!NoWindow)`;
+
 export default [
+  fault('StoreReplay', 'replay-report-one-nonstrict-render', 'ReplayBatch', update,
+    update.replace('TRUE, TRUE', 'TRUE, FALSE').replace(', trace,', ', Tail(trace),')),
   fault('StoreCut', 'cut-rewind-source-during-review', 'SampledAndReviewed',
     'UNCHANGED <<version, samples, requests, commit>>',
     "version' = 0 /\\ UNCHANGED <<samples, requests, commit>>"),

@@ -149,6 +149,8 @@ ReplayObservations == [][
 ReplayBatch ==
   step = "done" =>
     /\ batch.id = 2
+    /\ Update.dev = mount.dev /\ Update.strict = mount.strict
+    /\ Update.trace = trace /\ Update.value = batch.values[1]
     /\ K!Allows(Update) /\ K!Follows(mount, Update)
     /\ K!TwoReaders(version, IF KeepRight THEN 1 ELSE 0, Cardinality(atWrite), batch.values)
 

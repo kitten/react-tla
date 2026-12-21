@@ -120,7 +120,8 @@ uses those actual render results and forms the update's publication
 entry from its left value. Replacement supplies the update's ordinary
 passive cleanup and setup log. K's expected update, including the
 required value from the previous seen mount, is checked against this
-history. O's rule checks both publication edges independently. Each
+history. The update must preserve both mode flags and report the full
+trace and left value. O's rule checks both publication edges independently. Each
 publication must carry the exact ordered pair sampled during that read,
 including the initial mount. The installed cache comes from its left slot. The K
 successor's value constrains the other slot only through the shared
@@ -471,7 +472,7 @@ publication. R-397 continues to rule on acceptance by literal R.
 
 The focused test ([source checkout](0485-reading-evidence.guide.md#reading-source-evidence) `test/contracts/composition-store.test.mjs`) checks both
 configurations of each model, including the existing hydration witness.
-It checks 36 negative controls. Suppressing submission service or the
+It checks 37 negative controls. Suppressing submission service or the
 mount publication fails at the initial state. The two wrong-width root
 offers and both stale pairs still satisfy O. For the replay pair the test
 isolates the direct O rule and separately confirms that the stronger
