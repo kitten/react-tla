@@ -22,11 +22,16 @@ at its start time, then user-blocking, normal, low, and idle. The ready heap
 orders tasks by that expiration, and breaks ties by scheduling order.
 It does not order them by a separate priority key. The earliest ready
 task is the one that starts. A callback may schedule the other task.
+Direct scheduling and cancellation use ids in `Ids`. A scheduling call
+chooses one of the five named priorities. A change of the host yield
+request takes a Boolean. These domains apply even when the caller
+supplies its own action instead of using the contract's enumeration.
 
 TLA tree/l0/scheduler/Scheduler.tla#TimeoutOrder
 TLA tree/l0/scheduler/Scheduler.tla#EarliestRuns
 TLA tree/l0/scheduler/SchedulerGeneratedCases.tla#TieOrder
 TLA tree/l0/scheduler/SchedulerContractChecked.tla#StartsInTieOrder
+TLA tree/l0/scheduler/SchedulerContractChecked.tla#CallerInputDomain
 TLA tree/l0/scheduler/SchedulerLibrary.tla#AssumesEarliestExpiration
 TLA tree/l0/scheduler/SchedulerContractRefinement.tla#Refines
 TLA tree/l0/scheduler/SchedulerContractChecked.tla#WithinClockBound

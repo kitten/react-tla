@@ -44,6 +44,8 @@ Init ==
   /\ rememberedExpiration = 0
 
 Schedule(id, priority, delay) ==
+  /\ id \in Ids
+  /\ priority \in Priorities
   /\ task[id].place = "free"
   /\ delay \in Nat
   /\ LET startTime == now + delay
@@ -61,6 +63,7 @@ Schedule(id, priority, delay) ==
   /\ UNCHANGED <<now, hostYield, rememberedId, rememberedExpiration>>
 
 Cancel(id) ==
+  /\ id \in Ids
   /\ task[id].callback
   /\ task[id].place \in {"ready", "delayed"}
   /\ task' = [task EXCEPT ![id] = Blank]
@@ -78,6 +81,7 @@ Tick ==
   /\ UNCHANGED <<hostYield, rememberedId, rememberedExpiration>>
 
 SetHostYield(flag) ==
+  /\ flag \in BOOLEAN
   /\ hostYield # flag
   /\ hostYield' = flag
   /\ checking' = FALSE

@@ -23,6 +23,19 @@ ScheduledDelayWithinBound ==
        (task[id].place = "free" /\ task'[id].place # "free") =>
          task'[id].start - now \in 0..MaxDelay]_vars
 
+(* @ref LLP 0012#b1 @source DERIVED *)
+CallerInputDomain ==
+  \* Both input-domain profiles use model-value ids, disjoint from
+  \* strings and Booleans. Keep the invalid arguments comparable in TLC.
+  /\ ~ENABLED SetHostYield(rememberedId)
+  /\ ~ENABLED Schedule("unknown", "normal", 0)
+  /\ ~ENABLED Cancel("unknown")
+  /\ ENABLED SetHostYield(~hostYield)
+  /\ \A id \in Ids :
+       /\ ~ENABLED Schedule(id, "unknown", 0)
+       /\ (task[id].place = "free" =>
+            \A p \in Priorities : ENABLED Schedule(id, p, 0))
+
 (* @ref LLP 0012#b2 @source DERIVED *)
 CallerDelayDomain ==
   \A id \in Ids :

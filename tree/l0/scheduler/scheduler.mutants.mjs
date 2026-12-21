@@ -1,5 +1,21 @@
 export default [
   {
+    name: 'allow a direct Scheduler call to treat an unknown priority as idle',
+    file: 'SchedulerContract.tla',
+    module: 'SchedulerContractChecked.tla',
+    find: 'priority \\in Priorities\n',
+    replace: 'TRUE\n',
+    property: 'CallerInputDomain',
+  },
+  {
+    name: 'allow a direct Scheduler call to store a non-Boolean yield flag',
+    file: 'SchedulerContract.tla',
+    module: 'SchedulerContractChecked.tla',
+    find: 'flag \\in BOOLEAN\n',
+    replace: 'TRUE\n',
+    property: 'CallerInputDomain',
+  },
+  {
     name: 'end the last scheduler fixture before the callback it enqueued',
     file: 'TraceScheduler.tla',
     module: 'TraceScheduler.tla',
