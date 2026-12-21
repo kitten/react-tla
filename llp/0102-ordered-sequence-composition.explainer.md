@@ -128,7 +128,12 @@ the second model under live demand on both builds and under retained
 demand in production. Retained development demand keeps the authored
 order. The other two captures keep the authored order in both modes.
 Every replay checks the two Blob types and payloads, the direct text
-and terminal completion. The runtime captures put C after both
+and terminal completion. Each live replay also checks the observed
+prefix after the root, both queued model rows, each of the three
+producer events and C. A–D–B reveals the first model, D and then the
+second. B–D–A reveals nothing until A, then both models and D together.
+A–B–D reveals each value in authored order. Only C adds done. Retained
+demand starts after end. The runtime captures put C after both
 writers. The abstract profiles do not establish a concrete dispatch
 correspondence, general arrival-order agreement or a cutoff.
 

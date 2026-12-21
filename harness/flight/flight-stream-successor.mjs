@@ -1,4 +1,4 @@
-// @ref LLP 0102#b2
+// @ref LLP 0102#b8
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
@@ -149,6 +149,16 @@ if (order) {
       offset = row.end;
     }
     assert(offset <= s.close.start);
+    // Check each prefix before the next write can hide an early or late effect.
+    const prefixes = {
+      first: [['first'], ['first', direct], ['first', direct, 'second']],
+      second: [[], [], ['first', 'second', direct]],
+      paid: [['first'], ['first', 'second'], ['first', 'second', direct]],
+    }[label];
+    const liveCuts = [s.root, ...s.items,
+      ...steps.map(step => step === 'direct' ? s.direct : s.writers[step]), s.close];
+    const expected = [[], [], [], ...prefixes, [...prefixes[2], 'done']]
+      .map((seen, index) => ({ cut: liveCuts[index].end, seen }));
     const replays = [];
     for (const partition of ['writes', 'bytes', 'rows']) {
       for (const demand of ['live', 'retained']) {
@@ -182,6 +192,8 @@ if (order) {
             observations.push({ cut, seen: [...seen] });
           }
         }
+        assert.deepEqual(observations, demand === 'live' ? expected : [],
+          `${target}/${process.env.NODE_ENV}/${label}/${partition}/${demand}/checkpoints`);
         input.end();
         await ended;
         if (demand === 'retained') start((await root).sequence);
