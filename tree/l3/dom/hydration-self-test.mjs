@@ -97,6 +97,17 @@ for (const mode of ['development','production']) {
   await rejectHost('hydration-completes-after-delivery ' + mode,'selective',lateBoundary);
 
   const missingRoot = await observeHydration(variant,'match');
+  for (const [fixture,run,op,arg] of [
+    ['match',missingRoot,'hydrateInstance','section'],
+    ['match',missingRoot,'hydrateTextInstance','hello'],
+    ['selective',observed,'hydrateInstance','footer'],
+    ['document',await observeHydration(variant,'document'),'hydrateInstance','head'],
+  ]) {
+    const omitted = structuredClone(run);
+    omitted.calls = omitted.calls.filter(a => a.op !== op || a.arg !== arg);
+    assert.equal(omitted.calls.length,run.calls.length-1);
+    await rejectHost('hydration-omits-container-binding ' + arg + ' ' + mode,fixture,omitted);
+  }
   const rootAt = missingRoot.calls.findIndex(a => a.op === 'commitHydratedContainer');
   assert.ok(rootAt >= 0);
   missingRoot.calls.splice(rootAt,1);

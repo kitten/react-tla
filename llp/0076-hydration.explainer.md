@@ -90,6 +90,13 @@ the child lookup. A nested boundary may defer its interior only if this
 attempt matches and binds its marker and observes the skip past its paired
 end. Closing markers and ordinary comments do not require bindings.
 
+Container completion also requires the current attempt to cover the
+nodes outside deferred ranges. This includes the footer and the document
+singletons, whose own traversal calls replace ordinary child and sibling
+lookups. The fixtures skip the injected hidden input and the hoisted
+meta element. The matching b element and the footers bind their text
+directly, so their text nodes need no separate binding.
+
 Reset discards unfinished traversal evidence. Binding does not itself
 make a region interactive. Container completion runs inside the mutation
 window and boundary completion follows reset. A successful reset records
@@ -217,7 +224,8 @@ losing a selection during replacement, and
 inventing a delivery when settling without a selection. The replay self-test rejects
 `hydration-skip-stops-at-inner-end`, `hydration-recovery-omits-boundary-clear`, `hydration-unblocks-before-mutation`
 and `hydration-replay-publishes-stale-frame`. In both modes it also rejects
-deleting the second boundary's child traversal, deleting container or
+deleting a section, text, footer or head binding from the container
+attempt, deleting the second boundary's child traversal, deleting container or
 boundary completion, re-entering the first selective boundary immediately
 after reset and before completion, replaying its full attempt after an
 intervening empty commit, moving boundary completion after delivery, and

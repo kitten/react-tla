@@ -59,18 +59,30 @@ Attempt(k) == [target |-> k, bound |-> {}, children |-> {}, advanced |-> {}, def
 
 InRange(tree,i,k) == i > Index(tree,k) /\ i < EndOf(tree,k)
 
+\* The fixture's b and footer use direct text content. Their text has
+\* no separate fiber. The hidden input and hoisted meta are skipped.
+ContainerSkip(tree,n) ==
+  \/ n.hidden \/ n.kind = "meta"
+  \/ n.kind = "#" /\ n.parent # "root" /\ tree[Index(tree,n.parent)].kind \in {"b","footer"}
+
 Covered(tree,attempt,k) ==
-  LET nested == {j \in attempt.deferred \cap attempt.bound :
-                   InRange(tree,Index(tree,j),k) /\ EndOf(tree,j) \in 1..(EndOf(tree,k)-1)}
-  IN /\ EndOf(tree,k) > 0
+  LET container == k = "root"
+      start == IF container THEN 0 ELSE Index(tree,k)
+      stop == IF container THEN Len(tree)+1 ELSE EndOf(tree,k)
+      nested == {j \in attempt.deferred \cap attempt.bound :
+                   Index(tree,j) > start /\ EndOf(tree,j) \in (Index(tree,j)+1)..(stop-1)}
+  IN /\ stop > start
      /\ \A i \in Indices(tree) :
           LET n == tree[i] IN
-          (InRange(tree,i,k) /\ Eligible(n) /\ ~End(n)) =>
+          (i > start /\ i < stop /\ Eligible(n) /\ ~End(n)) =>
             \/ \E j \in nested : InRange(tree,i,j)
             \/ n.id \in nested
+            \/ container /\ ContainerSkip(tree,n)
             \/ /\ ~Start(n)
-               /\ n.id \in attempt.bound \cap attempt.advanced
-               /\ (IsElement(n) => n.id \in attempt.children)
+               /\ n.id \in attempt.bound
+               /\ (~container \/ n.kind \notin Singletons) =>
+                    /\ n.id \in attempt.advanced
+                    /\ (IsElement(n) => n.id \in attempt.children)
 
 Initial(tree) ==
   [phase |-> "search", live |-> Ids(tree) \cup {"root"}, claims |-> {},
@@ -150,7 +162,8 @@ Step(tree,s,a,t) ==
                            !.traversed = {}, !.claims = {}, !.attempt = Attempt(""),
                            !.recovered = @ \cup s.cleared, !.cleared = {}]
        [] a.op = "commitHydratedContainer" ->
-          writing /\ k = "root" /\ ~s.rootDone /\ ~s.mismatch /\ t = [s EXCEPT !.rootDone = TRUE]
+          writing /\ k = "root" /\ ~s.rootDone /\ ~s.mismatch
+          /\ Covered(tree,s.attempt,k) /\ t = [s EXCEPT !.rootDone = TRUE]
        [] a.op \in FinishOps ->
           searching /\ exists /\ k \in s.committed \ s.closed /\ Start(n)
           /\ (n.text = "&") = (a.op = "commitHydratedActivityInstance")
