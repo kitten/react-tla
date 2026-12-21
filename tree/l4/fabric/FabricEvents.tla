@@ -66,7 +66,7 @@ DispatchOrder == [][
        /\ UNCHANGED <<active, last, binding, update>>
        /\ Len(queue') = Len(queue) + 1
        /\ SubSeq(queue', 1, Len(queue)) = queue
-       /\ queue'[Len(queue')] \in Requests
+       /\ queue'[Len(queue')] \in [category : Categories, payload : Payloads, target : BOOLEAN, override : Overrides]
 ]_vars
 
 \* @ref LLP 0305#b1

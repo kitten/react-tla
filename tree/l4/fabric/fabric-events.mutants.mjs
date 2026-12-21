@@ -1,6 +1,8 @@
 const file = 'FabricEvents.tla';
 
 export default [
+  {name: 'fabric-event-extra-category', file, config: 'FabricEvents.alt.cfg', property: 'DispatchOrder',
+    find: 'Requests == [category : Categories,', replace: 'Requests == [category : Categories \\cup {"unexpected"},'},
   {name: 'fabric-event-inverts-request-target', file, property: 'EventAvailability',
     find: "queue' = Append(queue, event)", replace: "queue' = Append(queue, [event EXCEPT !.target = ~@])"},
   {name: 'fabric-event-withholds-last-service', file, config: 'FabricEvents.alt.cfg', property: 'EventAvailability',

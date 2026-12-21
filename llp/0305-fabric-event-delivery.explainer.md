@@ -24,7 +24,8 @@ gesture state, binding and the result of the previous service.
 The two-event bound counts all accepted events.
 
 While a slot remains, every configured category, payload, target bit
-and override combination must be available. Inverting a target in
+and override combination must be available. An event outside that
+alphabet must never enter the queue. Inverting a target in
 the admission action preserves the reachable graph but changes the
 caller’s event. Check that action for the supplied event separately
 from the set of possible successor queues. Service must be available
