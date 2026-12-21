@@ -21,6 +21,12 @@ for (const mode of ['development','production']) {
   console.log(`PASS fizz-misaddress-continuation replay and wire controls (${mode})`);
 
   for (const source of ['main','release']) {
+    const blocked = 'blocked-abort-ready';
+    const runBlocked = await observeFizz({source,mode},blocked);
+    const {word: beforeShell} = await verifyFizz(source,blocked,runBlocked);
+    assert.deepEqual(beforeShell.map(e => [e.kind,...e.regions]),[['available','a'],['abort'],['failure']]);
+    const announced = beforeShell.map(e => e.kind === 'abort' ? {...e,regions:['a']} : e);
+    assert.equal(await replayFizz(blocked,announced),false);
     const late = source === 'main' ? word
       : (await verifyFizz(source,fixture,await observeFizz({source,mode},fixture))).word;
     assert.deepEqual(late.map(e => [e.kind,...e.regions]),[

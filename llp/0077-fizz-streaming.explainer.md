@@ -190,7 +190,10 @@ announced addresses, `content` and `handoff` each identify one region,
 saved regions newly available since the pause. The model retains the saved obligations
 and earlier availability. `available` names one newly available region.
 
-At a stop, supply `Event("abort", pending)` or `Event("pause", pending)`.
+For a live abort with the opening still blocked, use `Signal("abort")`
+even if some inputs have resolved. No addresses have been announced
+and only failure can follow. For abort after opening or for a pause,
+supply `Event("abort", pending)` or `Event("pause", pending)`.
 Include exactly the available regions whose tasks remain abortable.
 An empty `Signal` assumes all available retries have completed. If the
 caller only observes promise settlement, explore every possible pending

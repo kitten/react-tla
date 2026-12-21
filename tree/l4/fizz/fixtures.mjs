@@ -11,6 +11,7 @@ export const fixtures = {
 // Additional timing controls run in self-test alongside the graded fixtures.
 export const scenarios = {
   ...fixtures,
+  'blocked-abort-ready': {regions:['a'], blocked:true, pending:true, steps:[['available','a'], ['abort']]},
   'abort-before-retry': {regions:['a','b'], pending:true, errors:2, steps:[['available','b'], ['abort','b']]},
   'pause-before-retry': {regions:['a','b'], ready:['a'], prelude:true, pending:true,
     steps:[['available','b'], ['pause','b'], ['continue']]},
