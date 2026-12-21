@@ -1,6 +1,10 @@
 const file = 'ClassReconciler.tla';
 const caller = 'ClassReconcilerCaller.tla';
 export default [
+  {name: 'classReconciler-caller-replaces-functional-append', file: 'ClassReconcilerCaller.tla', property: 'CallerFrames',
+    find: "\"append\", \"x\", 0, \"defer\", TRUE", replace: "\"merge\", \"x\", Props, \"defer\", TRUE"},
+  {name: 'classReconciler-caller-can-skip-a-turn', file: 'ClassReconcilerCaller.tla', property: 'CallerProgress',
+    find: "position' = position + 1", replace: "position' \\in {position+1, position+2}"},
   {name: 'class-frame-admits-recursive-write-after-seal', file, property: 'RepreparedFrame',
     find: 'OfferDuringScan(arg, class, callback) ==\n  /\\ window = "idle"',
     replace: 'OfferDuringScan(arg, class, callback) =='},

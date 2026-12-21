@@ -95,6 +95,12 @@ deferred work. It checks the applied ID set, class host cell and
 delivered sequence at positions 8 and 12. `CallerProgress`
 checks that each next explicit action is enabled.
 
+The driver advances exactly one position per call. Both submissions,
+the discarded sync selection, its replacement and the final combined
+selection are checked before and after publication. A fixed merge of the
+current props produces the same final value as the functional append,
+so the caller also checks the request records themselves.
+
 TLA tree/l2/class-reconciler/ClassReconcilerCaller.tla#CallerProgress
 TLA tree/l2/class-reconciler/ClassReconcilerCaller.tla#CallerFrames
 
