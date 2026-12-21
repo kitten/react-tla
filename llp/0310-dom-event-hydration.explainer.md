@@ -177,8 +177,10 @@ and click profile for one committed Suspense target and one container.
 The alternate checks two events and omits mousemove. The fixed
 caller uses zero event budget and checks both availability and every
 enabled successor, including the replay log and slot. The handoff uses
-the hydration host finish action. The checks rejected seventeen primary,
-one alternate and four caller mutants.
+the hydration host finish action. The explorer and caller start with a blocked boundary and no
+event history. Starting the caller at the final cursor used to pass in one
+state. The checks rejected eighteen primary, one alternate and five
+caller mutants.
 
 Pinned and release development and production each replay four
 cases: replacing the mouse slot, clearing it, a blocked click

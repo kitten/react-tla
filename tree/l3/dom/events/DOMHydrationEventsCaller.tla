@@ -28,6 +28,8 @@ ExpectedStep ==
 
 \* @ref LLP 0310#b3
 CallerAvailable ==
+  /\ (CallerInit => position = 0 /\ host = Hydration!Initial(Tree) /\ host.committed = {}
+                    /\ host.closed = {} /\ inputs = <<>> /\ slot = Empty /\ log = <<>>)
   /\ (ENABLED Advance) = (position < 4)
   /\ ~ENABLED (Advance /\ ~ExpectedStep)
 ====

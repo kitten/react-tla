@@ -1,5 +1,9 @@
 const file = 'DOMHydrationEvents.tla';
 export default [
+  {name: 'dom-hydration-precommitted-boundary', file, property: 'ReplayAfterNotice',
+    find: 'host = Hydration!Initial(Tree)\n', replace: 'host = [Hydration!Initial(Tree) EXCEPT !.committed = {Boundary}]\n'},
+  {name: 'dom-hydration-start-at-end', file: 'DOMHydrationEventsCaller.tla', property: 'CallerAvailable',
+    find: 'CallerInit == Init /\\ position = 0', replace: 'CallerInit == Init /\\ position = 4'},
   {name: 'dom-hydration-contract-confuses-commit-and-notification', file: 'DOMHydrationEventContract.tla',
     config: 'DOMHydrationEvents.cfg', property: 'ReplayAfterNotice',
     find: 'boundary \\in host.closed', replace: 'boundary \\in host.committed'},
