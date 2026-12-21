@@ -184,7 +184,11 @@ mismatches must agree wherever supplied. The same arithmetic applies
 when one of those totals or the declared word count identifies the
 population. A word contributes one to ten positions. A comparison
 cannot report more differing positions than maximal-length witnesses
-when all witnesses have that length. A calculation total must cover
+when all witnesses have that length. Even without a declared bound,
+equal-length witnesses cannot account for other positions of the same
+words. Each additional word can minimize onto at most one witness per
+reported allocator position when all the positions are non-null.
+A calculation total must cover
 at least the calculations recorded on the distinct R-158 witnesses.
 The scheduled release comparison requires its measured calculations,
 sample histories and longer failures. The four-operation witnesses
@@ -489,7 +493,11 @@ A search that ends at depth one has only its initial states. Progress
 levels must fit the graph seen so far and the final depth. Generated
 and distinct counts are cumulative, as is their difference. Duplicate
 and filtered generations cannot later become newly distinct states.
-The queue may shrink as work completes.
+The queue may shrink as work completes. The count outside it cannot
+decrease because a duplicate visit never requeues the state. Reaching
+level N requires at least N−1 dequeued predecessors. The native snapshot
+immediately before the complete temporal check records the drained
+graph, with the same counts and depth as the final summary.
 
 If a native search announces temporal branches, it must finish
 the complete graph check with the corresponding total before declaring
@@ -525,6 +533,9 @@ distinct and queued counts. Its search may stop with work queued.
 A failed action can close an edge to a visited state. For example,
 the trace 0 → 1 → 0 has three frames at depth two with two distinct
 states. A first failing invariant instead ends at a fresh state.
+That state fails before enqueueing. The pending queue must therefore
+exclude all trace states for an invariant and at least the preceding
+states for an action.
 Numbered states and loop markers must fall between the diagnostic
 banner and the end of that trace. Reject incomplete markers such as a
 bare `State` or `Back to state` even after a valid trace. A temporal counterexample closes
