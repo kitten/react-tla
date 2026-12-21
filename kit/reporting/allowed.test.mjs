@@ -428,7 +428,7 @@ test('a release gesture without its entry cannot become a saved pass or conceal 
 test('complete grading accounts for every root schedule fixture even without drift comparison', async () => {
   const file = new URL('../../conformance/reports/black-box-19.3.1-development.json', import.meta.url);
   const { build, grading, checks } = JSON.parse(readFileSync(file));
-  const rows = checks.filter(r => r.hostMode === 'mutation' && r.id.startsWith('root-schedule/'));
+  const rows = checks.filter(r => r.hostMode === 'mutation');
   const index = rows.findIndex(r => r.status === 'SKIP');
   const selected = rows[index];
   const { source, mode, hostMode } = selected;
@@ -440,7 +440,31 @@ test('complete grading accounts for every root schedule fixture even without dri
   const without = rows.filter(r => r !== selected);
   expect(await assess(without)).toEqual(['missing/' + selected.id]);
   expect(await assess(without, false)).toEqual([]);
-  expect(await assess([...without, rows[0]])).toEqual(['invalid/' + rows[0].id, 'missing/' + selected.id]);
+  const ordinary = rows.find(row => row.id.startsWith('root-schedule/') && row.status === 'PASS');
+  expect(await assess([...without, ordinary])).toEqual(['invalid/' + ordinary.id, 'missing/' + selected.id]);
   expect(await assess([...without, { ...selected, status: 'PASS', source: 'main' }])).toEqual(['invalid/' + selected.id]);
-  expect(await assess(rows.slice(1))).toEqual(['missing/' + rows[0].id]);
+  expect(await assess(rows.filter(row => row !== ordinary))).toEqual(['missing/' + ordinary.id]);
+});
+
+test('complete reports validate their own inventory and generated counts without a saved plan', async () => {
+  const file = new URL('../../conformance/reports/black-box-19.3.1-development.json', import.meta.url);
+  const { build, grading, checks } = JSON.parse(readFileSync(file));
+  const rows = checks.filter(row => row.hostMode === 'mutation');
+  const { source, mode, hostMode } = rows[0];
+  const assess = async checks => (await evaluateGate(checks, {
+    reports: [{ build, grading, checks }], variants: [{ source, mode, hostMode }], complete: true,
+  })).unexpected;
+  const empty = rows.find(row => row.id.startsWith('empty-root/'));
+  const index = rows.findIndex(row => row.id.startsWith('update-queue/') && row.status === 'PASS');
+  const generated = rows.findIndex(row => row.id.startsWith('update-queue/generated/'));
+  expect(await assess(rows)).toEqual([]);
+  for (const changed of [
+    rows.filter(row => row !== empty),
+    rows.filter(row => row !== rows[index]),
+    rows.with(index, empty),
+    rows.with(index, { ...rows[index], status: 'succeeded' }),
+    rows.with(generated, { ...rows[generated], runs: 1 }),
+  ]) {
+    expect(await assess(changed)).toContainEqual(expect.stringMatching(/^invalid-report\//));
+  }
 });

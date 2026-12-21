@@ -1,3 +1,4 @@
+import { fixtures as queueFixtures } from '../../tree/l0/update-queue/drive.mjs';
 import { fixtures, claimedOrdinaryFixtures } from '../../tree/l0/root-schedule/drive.mjs';
 import { missingGesture, permitsSkip } from '../replay/capabilities.mjs';
 import { readFile } from 'node:fs/promises';
@@ -93,7 +94,8 @@ function checkInventory(checks, { reports, variants, complete }, expected) {
     throw new Error('Report coverage does not match selection');
   }
   for (const key of active) {
-    if (complete && (!seen.has('empty-root/' + key) || !seen.has('update-queue/generated/' + key))) {
+    if (complete && (!seen.has('empty-root/' + key) || !seen.has('update-queue/generated/' + key) ||
+        queueFixtures.some(({ id }) => !seen.has(`update-queue/${id}/${key}`)))) {
       throw new Error(`Incomplete strict report: ${key}`);
     }
   }
@@ -200,7 +202,19 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
   }
 
   const unexpected = [...malformed];
-  if (complete && active && reports) unexpected.push(...scheduleInventoryErrors(checks, active));
+  if (complete && active && reports) {
+    const scheduleErrors = scheduleInventoryErrors(checks, active);
+    unexpected.push(...scheduleErrors);
+    // Scheduled runs and report refreshes have no saved plan to compare.
+    // Check their own structure and generated witness arithmetic as well.
+    if (!scheduleErrors.length) {
+      try {
+        checkInventory(checks, { reports, variants, complete }, reports);
+      } catch (error) {
+        unexpected.push('invalid-report/' + error.message);
+      }
+    }
+  }
   const unused = [];
   const allowedFailIndices = new Set();
   const unexpectedFailIndices = new Set();

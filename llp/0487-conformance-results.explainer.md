@@ -53,6 +53,10 @@ or consume an allow-list entry. Each complete report must contain one
 root-schedule check per registered fixture and one generated check per
 selected build, mode and host. This includes ordinary inputs on the
 gesture host and applies even when no saved report is compared.
+Scheduled runs and report writes also validate the selected variants,
+unique row IDs, check status, empty-root coverage, each declared queue
+fixture and the generated queue totals and witness replays. A saved
+report is unnecessary for these structural checks.
 A full run reports malformed
 fixture exception IDs even if no check used them.
 
