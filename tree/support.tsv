@@ -143,6 +143,7 @@ tree/l0/root-schedule/claimed-ordinary-fixtures.json	fixture or index	read data,
 tree/l0/root-schedule/drive.mjs	installed example	LLP 0483 only, with its inputs
 tree/l0/root-schedule/fixture-words.mjs	implementation	use the owning model or conformance command
 tree/l0/root-schedule/fixtures.json	fixture or index	read data, preserve schema and provenance
+tree/l0/root-schedule/gesture-expectations.mjs	implementation	use the owning model or conformance command
 tree/l0/root-schedule/gesture-host.mjs	implementation	use the owning model or conformance command
 tree/l0/root-schedule/gesture-replay.development.json	fixture or index	read data, preserve schema and provenance
 tree/l0/root-schedule/gesture-replay.mjs	implementation	use the owning model or conformance command
