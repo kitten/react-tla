@@ -55,7 +55,7 @@ test('the external prover forwards only an unambiguous answer from a successful 
       expect(readFileSync(join(dir, 'result'), 'utf8')).toBe(answer + '\n');
     }
     for (const command of ['echo unsat; exit 1', 'echo unsatisfactory', 'echo sat; echo unsat',
-      'echo unsat; echo error >&2', 'echo unknown; echo unsat']) {
+      'echo unsat; echo error >&2', 'echo unknown; echo unsat', "printf 'un\\000sat'", 'echo unsat; echo']) {
       expect(run(command).status).toBe(1);
       expect(readFileSync(join(dir, 'result'), 'utf8')).toBe('');
     }

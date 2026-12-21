@@ -1031,7 +1031,10 @@ yield client proofs. For those five modules the command selects external
 Z3 for SMT work. The 0.0.22 external solver interface accepts an
 output line beginning with `unsat` even after a nonzero exit. The replay
 forwards only an exact solver response from a successful process.
-A conflicting result or additional diagnostic invalidates that attempt.
+The raw bytes must match the answer with at most one trailing LF.
+Shell command substitution alone can erase a NUL in a malformed answer
+and turn it into `unsat`. A conflicting result or additional diagnostic
+invalidates that attempt.
 The other 21 use the bundled solver. The replay leaves
 the hypotheses and theorem statements intact. A solver exception, a
 successful parse or a summary alone cannot supply a positive result.
