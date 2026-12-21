@@ -104,11 +104,15 @@ export function searchCountsAgree(output, generated, distinct) {
   const reports = /^(?:Finished computing initial states:|Progress\()[^\r\n]*/gm;
   let previousGenerated = 0;
   let previousDistinct = 0;
+  let previousLevel = 0;
+  let expanded = 0;
+  const native = /^TLC2 Version .*everystate /m.test(output);
   let started = false;
   let initial;
   const depth = /^The depth of the complete state graph search is (\d+)\.$/m.exec(output);
   const level = depth && Number(depth[1]);
-  for (const [line] of output.matchAll(reports)) {
+  for (const report of output.matchAll(reports)) {
+    const [line] = report;
     const init = line.startsWith('Finished');
     if (init && started) return false;
     const counts = init
@@ -117,7 +121,7 @@ export function searchCountsAgree(output, generated, distinct) {
     if (!counts || !canonicalCount.test(counts[1]) || !canonicalCount.test(counts[2] ?? counts[1])) return false;
     const seen = Number(counts[1].replaceAll(',', ''));
     const unique = Number((counts[2] ?? counts[1]).replaceAll(',', ''));
-    if (counts[3] !== undefined && (!canonicalCount.test(counts[3]) || Number(counts[3].replaceAll(',', '')) > unique)) return false;
+    if (counts[3] !== undefined && !canonicalCount.test(counts[3])) return false;
     if (seen < previousGenerated || unique < previousDistinct || unique > seen ||
         seen > generated || unique > distinct) return false;
     // Every newly distinct state needs a generation. Duplicate and
@@ -132,7 +136,22 @@ export function searchCountsAgree(output, generated, distinct) {
           (level === 1 && distinct > initial)))) return false;
     } else {
       const progress = Number(/^Progress\((\d+)\)/.exec(line)[1]);
-      if (progress < 1 || progress > (level ?? distinct) || progress - 1 > unique - (initial ?? 1)) return false;
+      if (progress < 1 || progress < previousLevel || progress > (level ?? distinct) ||
+          progress - 1 > unique - (initial ?? 1)) return false;
+      previousLevel = progress;
+      // Each edge on a path requires removing its predecessor from the
+      // queue. A state cannot return to that queue on a duplicate visit.
+      const queued = counts[3] === undefined ? undefined : Number(counts[3].replaceAll(',', ''));
+      if (queued !== undefined) {
+        const minimum = Math.max(expanded, progress - 1, unique > initial ? 1 : 0);
+        expanded = unique - queued;
+        if (expanded < minimum) return false;
+      }
+      // Everystate snapshots the drained graph immediately before its
+      // complete liveness pass. Partial liveness checks can still grow.
+      if (native && /^\s*Checking .*temporal properties for the complete state space /.test(
+        output.slice(report.index + line.length)) &&
+        (queued !== 0 || seen !== generated || unique !== distinct || (depth && progress !== level))) return false;
     }
     previousGenerated = seen;
     previousDistinct = unique;

@@ -79,9 +79,31 @@ describe('verdicts', () => {
       output.replace('48 distinct', '1036 distinct'),
       output.replace('search is 23.', 'search is 1036.'),
       output.replace('Progress(23)', 'Progress(24)'),
+      output.replace('0 states left', '1015 states left'),
       output.replace('Progress(23)', 'Progress(0)'),
       output.replace('Progress(23)', 'Progress(1)').replace('search is 23.', 'search is 1.'),
     ]) expect(passes(bad)).toBe(false);
+  });
+
+  test('the complete native temporal snapshot is the drained final graph', () => {
+    const output = [
+      'TLC2 Version 2.19 (everystate 0.4.13)',
+      'Finished computing initial states: 48 distinct states generated at time.',
+      'Progress(23): 1,036 states generated, 1,036 distinct states found, 0 states left on queue.',
+      'Checking 3 branches of temporal properties for the complete state space with 3108 total distinct states at (t)',
+      'Finished checking temporal properties in 00s',
+      'Model checking completed. No error has been found.',
+      '1036 states generated, 1036 distinct states found, 0 states left on queue.',
+      'The depth of the complete state graph search is 23.',
+      'Finished in 00s',
+    ].join('\n');
+    expect(modelVerdict({ status: 0, output }).pass).toBe(true);
+    for (const bad of [
+      output.replace('0 states left', '1 states left'),
+      output.replaceAll('1,036', '1,035'),
+      output.replace('Progress(23)', 'Progress(22)'),
+      output.replace('search is 23.', 'search is 24.'),
+    ]) expect(modelVerdict({ status: 0, output: bad }).pass).toBe(false);
   });
 
   test('a mutant passes only on a nonzero exit naming its property', () => {
