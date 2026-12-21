@@ -166,7 +166,7 @@ function overlap(premises, assertion, variables, section) {
     if (value.classKey === undefined) value.classKey = key;
     return value;
   }
-  function visit(node, env = new Map(), next = false, asserted = false) {
+  function visit(node, env = new Map(), next = false, asserted = false, domainOnly = false) {
     if (!node || typeof node !== 'object') return fresh();
     const child = x => visit(x, env, next);
     // Only the selected field is asserted, never its siblings.
@@ -174,7 +174,7 @@ function overlap(premises, assertion, variables, section) {
       if (asserted) equalities.push([value, truth]);
       return value;
     }
-    if (node.kind === 'Prime') return visit(node.expression, env, true, asserted);
+    if (node.kind === 'Prime') return visit(node.expression, env, true, asserted, domainOnly);
     if (node.kind === 'Unchanged') {
       const args = [child(node.expression), visit(node.expression, env, true)];
       equalities.push(args);
@@ -196,11 +196,11 @@ function overlap(premises, assertion, variables, section) {
     if (node.kind === 'Let') {
       const scope = new Map(env);
       for (const def of node.definitions) scope.set(def.name, { def, scope: new Map(scope) });
-      return visit(node.body, scope, next, asserted);
+      return visit(node.body, scope, next, asserted, domainOnly);
     }
     if (node.kind === 'Identifier' || node.kind === 'Apply') {
       const binding = env.get(node.name ?? node.operator);
-      if (binding?.value) return binding.value(next, asserted);
+      if (binding?.value) return binding.value(next, asserted, domainOnly);
       if (binding?.def) {
         const { def, scope } = binding;
         const local = new Map(scope);
@@ -215,20 +215,21 @@ function overlap(premises, assertion, variables, section) {
           }
           const values = new Map();
           local.set(name, {
-            value(time, positive) {
-              const key = `${time}/${positive}`;
-              if (!values.has(key)) values.set(key, visit(node.args?.[i], env, time, positive));
+            value(time, positive, domain) {
+              const key = `${time}/${positive}/${domain}`;
+              if (!values.has(key))
+                values.set(key, visit(node.args?.[i], env, time, positive, domain));
               return values.get(key);
             },
           });
         });
-        return visit(def.body, local, next, asserted);
+        return visit(def.body, local, next, asserted, domainOnly);
       }
       const name = binding?.operator ?? node.name ?? node.operator;
       if (node.kind === 'Identifier')
         return predicate(term(node.kind, next && variables.has(name) ? name + "'" : name));
       const args = node.args.map((x, i) =>
-        visit(x, env, next, asserted && name === '=>' && i === 1),
+        visit(x, env, next, asserted && name === '=>' && i === 1, name === 'DOMAIN'),
       );
       if (name === '-.' && typeof args[0].key === 'number') return literal('Number', -args[0].key);
       // Preserve a comparison through LET expansion so that negating
@@ -287,7 +288,13 @@ function overlap(premises, assertion, variables, section) {
       const { pattern, set } = node.bounds[0];
       // Resolve the domain through the same lexical scope as an index.
       // Only a literal enumeration carries elements, including an empty one.
-      const keys = child(set).elements;
+      const domain = child(set);
+      // DOMAIN [x \in S |-> e] is S, even when S is a state variable.
+      // Record that fact for caller aliases. A direct DOMAIN use needs
+      // no body, so its comparisons cannot become additional premises.
+      unify(domain, application('Apply', 'DOMAIN', [value]));
+      if (domainOnly) return value;
+      const keys = domain.elements;
       if (!keys || keys.some(k => k.key === undefined)) {
         child(node.body);
         return value;

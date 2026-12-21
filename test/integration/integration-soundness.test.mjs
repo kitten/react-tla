@@ -549,6 +549,9 @@ test.each([
   String.raw`A_pending' \in {B_pending', {}}`,
   String.raw`[ok |-> TRUE, other |-> A_pending' \in {B_pending'}].ok`,
   String.raw`(A_pending' \in {B_pending'}) = (B_pending' \in {A_pending'})`,
+  String.raw`LET Keys(f) == DOMAIN f IN Keys([x \in A_pending' |-> A_pending' = B_pending']) = A_pending'`,
+  String.raw`DOMAIN [i \in {1} |-> A_pending'] = DOMAIN [j \in {1} |-> B_pending']`,
+  String.raw`DOMAIN [x \in A_pending', y \in {} |-> y] = DOMAIN [x \in B_pending', y \in {} |-> y]`,
   String.raw`A_pending' \subseteq B_pending'`,
 ])('a weaker premise does not assume argument equality (%s)', async where => {
   const x = paired();
@@ -581,6 +584,32 @@ test.each([
   expect(await checkIntegration(x)).toMatchObject({
     pass: false,
     result: { status: 'invariant', name: 'Agree' },
+  });
+});
+
+test.each([
+  ["A_pending' = B_pending'", String.raw`DOMAIN [x \in A_pending |-> x] = DOMAIN [x \in B_pending |-> x]`],
+  ["A_pending' = B_pending'", String.raw`DOMAIN [x \in A_pending |-> TRUE] = B_pending`],
+  [String.raw`DOMAIN [x \in A_pending' |-> x] = DOMAIN [y \in B_pending' |-> FALSE]`, 'A_pending = B_pending'],
+  [String.raw`LET F(s) == [x \in s |-> 1] IN A_pending' = DOMAIN F(B_pending')`, 'A_pending = B_pending'],
+  ["DOMAIN bag' = B_pending'", 'A_pending = B_pending'],
+])('a single function binder has the domain of its input set (%s)', async (where, claim) => {
+  const x = paired();
+  x.state.bag = '[x \\in A_pending |-> x]';
+  x.steps.Pair.set.bag = "[x \\in A_pending' |-> x]";
+  x.steps.Pair.where = where;
+  x.invariants.Agree = claim;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    missing: [],
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  delete x.steps.Pair.where;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Agree' },
+    claims: [{ assumedBy: [] }],
   });
 });
 

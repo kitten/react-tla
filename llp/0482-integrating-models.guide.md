@@ -205,6 +205,11 @@ numbers (including negative integers) or strings has one field per distinct key,
 local `LET` name or parameter supplies the enumeration. Such a function can
 agree with a tuple or record of the same domain. An empty domain imposes
 no equality between the bodies.
+For a single named index, `DOMAIN [x \in S |-> e]` is `S` even when
+`S` comes from a participant's state. A filter comparing these domains
+therefore assumes equality of the input sets regardless of the index
+names or function bodies. Multiple indices can give a product domain
+and do not support this inference.
 For explicit sets, order and repeated members do not matter. An equality
 with a singleton fixes each enumerated member to its sole value. A filter
 such as `x \in {y}` also assumes `x = y`. Two larger equal sets imply
