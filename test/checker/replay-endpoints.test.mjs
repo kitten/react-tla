@@ -33,11 +33,18 @@ test.each([
 });
 
 test('Effect Event rejects a missing render guard on the updated wrapper', () => {
-  const run = alterReplay('l1/effect-event/conformance', 'const event = useEffectEvent(() => value);',
-    'const real = useEffectEvent(() => value); const event = original ? () => value : real;',
+  const run = alterReplay('l1/effect-event/conformance', 'const event = useEffectEvent(body);',
+    'const real = useEffectEvent(body); const event = original ? () => value : real;',
     'await observeEffectEvent(' + variant + ');');
   expect(run.status).toBe(1);
   expect(run.stderr).toContain("useEffectEvent can't be called during rendering");
+});
+
+test('Effect Event must reject before calling the body during render', () => {
+  const run = alterReplay('l1/effect-event/conformance', 'invoke();', 'body(); invoke();',
+    'await observeEffectEvent(' + variant + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Effect Event body ran during render');
 });
 
 test.each([

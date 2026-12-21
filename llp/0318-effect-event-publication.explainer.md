@@ -45,8 +45,9 @@ an ordinary call to return and record the implementation installed
 before the call. The last result must agree with the sampled body
 or the render rejection sentinel.
 The replay invokes the retained wrappers and the current wrapper during
-each update render. It checks every diagnostic, including retries, and normalizes
-development text and production error 440.
+each update render. Every invocation must reject before entering the
+body. The replay counts body calls around each attempt, including retries,
+and checks the development diagnostic or production error 440.
 
 TLA tree/l1/effect-event/EffectEvent.tla#Invocation
 
@@ -135,6 +136,8 @@ promise holds the update so the fixture sees 1 before commit and 2
 during insertion and after commit. The replay completes that update.
 Cancellation is exercised by the model and caller word. The replay also
 requires a fresh wrapper and rejects a control with a premature body 2.
+Another control runs the body before throwing the expected render error.
+The body count distinguishes this from a rejected invocation.
 
 <!-- Ruling records -->
 

@@ -52,21 +52,25 @@ export async function observeEffectEvent(variant) {
   let original, latest;
   const insertions = [];
   const renderCalls = [];
+  let bodyCalls = 0;
   const observed = [];
   function HostChild({value}) {
     if (value === 2) use(blocker);
     return h('event-value', {value});
   }
   function Subject({value}) {
-    const event = useEffectEvent(() => value);
+    const body = () => { bodyCalls++; return value; };
+    const event = useEffectEvent(body);
     if (original) {
       for (const invoke of new Set([original, latest, event])) {
+        const before = bodyCalls;
+        let error;
         try {
           invoke();
-          renderCalls.push(null);
-        } catch (error) {
-          renderCalls.push(error);
+        } catch (caught) {
+          error = caught;
         }
+        renderCalls.push({error, calls: bodyCalls - before});
       }
     }
     useInsertionEffect(() => {
@@ -104,7 +108,8 @@ export async function observeEffectEvent(variant) {
   const previous = latest;
   render(3);
   flush();
-  for (const error of renderCalls) {
+  for (const {error, calls} of renderCalls) {
+    assert.equal(calls, 0, 'Effect Event body ran during render');
     assert.match(error?.message ?? '', /useEffectEvent can't be called during rendering|Minified React error #440\b/);
   }
   assert.deepEqual(insertions, [[1, 1], [2, 2], [3, 3]]);
