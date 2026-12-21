@@ -83,6 +83,11 @@ repeated first type. The captured frame, callback and gesture verdicts
 must match their individual steps.
 Each driver call advances once. The last position has no further call.
 
+The caller also records each type supplied before deduplication. Its
+second addition must append another forward entry to that record, even
+though the captured types stay the same. Neither subsequent gesture may
+change the published frame, ticket or any other commit state.
+
 TLA tree/l3/view-transition/ViewTransitionCommitCaller.tla#CallerProgress
 TLA tree/l3/view-transition/ViewTransitionCommitCaller.tla#CallerOutcome
 

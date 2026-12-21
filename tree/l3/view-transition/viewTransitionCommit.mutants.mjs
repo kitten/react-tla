@@ -1,8 +1,12 @@
 const file = 'ViewTransitionCommit.tla';
 const caller = 'ViewTransitionCommitCaller.tla';
 export default [
+  {name: 'view-caller-skips-duplicate-add', file: 'ViewTransitionCommitCaller.tla', property: 'CallerOutcome',
+    find: "pos \\in {1, 2} -> RecordType(\"forward\")", replace: "pos = 1 -> RecordType(\"forward\")\n    [] pos = 2 -> UNCHANGED <<vars, added>>"},
+  {name: 'view-caller-gesture-republishes', file: 'ViewTransitionCommitCaller.tla', property: 'CallerOutcome',
+    find: "pos = 8 -> GestureNoWork(TRUE)", replace: "pos = 8 -> gesture' = \"noop\" /\\ screen' = [screen EXCEPT !.id = 42]\n       /\\ UNCHANGED <<remaining, kind, destination, types, collected, capture, callback, ticket, window, events, painted>>"},
   {name: 'viewTransitionCommit-caller-substitutes-input', file: 'ViewTransitionCommitCaller.tla', property: 'CallerOutcome',
-    find: "pos \\in {1, 2} -> Add(\"forward\")", replace: "pos = 1 -> Add(\"forward\")\n    [] pos = 2 -> Add(\"selected\")"},
+    find: "pos \\in {1, 2} -> RecordType(\"forward\")", replace: "pos = 1 -> RecordType(\"forward\")\n    [] pos = 2 -> RecordType(\"selected\")"},
   {name: 'viewTransitionCommit-caller-can-skip-a-turn', file: 'ViewTransitionCommitCaller.tla', property: 'CallerProgress',
     find: "pos' = pos + 1", replace: "pos' \\in {pos+1, pos+2}"},
   {name: 'view-swaps-supported-gesture-outcomes', file, property: 'GestureAdmission',
