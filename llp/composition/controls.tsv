@@ -114,7 +114,9 @@ l2/composition-context/compositionContext.mutants.mjs:CompositionContext stalls 
 l2/composition-context/compositionContext.mutants.mjs:a late offer disarms the captured ticket	l2/composition-context/CompositionContext.alt.cfg	TicketPublication
 l2/composition-context/compositionContext.mutants.mjs:acknowledge no root requests even when the spine value changes	l2/composition-context/CompositionContext.cfg	RootProtocol
 l2/composition-context/compositionContext.mutants.mjs:bail out a retained reader with selected context work	l2/composition-context/CompositionContext.cfg	SelectedMemoWork
+l2/composition-context/compositionContext.mutants.mjs:change the retained context dependency on abort	l2/composition-context/CompositionContext.cfg	SelectedMemoWork
 l2/composition-context/compositionContext.mutants.mjs:classify any pending spine replacement as selected work	l2/composition-context/CompositionContext.alt.cfg	SelectedMemoWork
+l2/composition-context/compositionContext.mutants.mjs:erase the pilot bailout on every retained no-work update	l2/composition-context/CompositionContext.cfg	SelectedMemoWork
 l2/composition-context/compositionContext.mutants.mjs:label both shadow readers as outer-owned	l2/composition-context/CompositionContext.cfg	NearestProjection
 l2/composition-context/compositionContext.mutants.mjs:omit a root receipt when the context token is unchanged	l2/composition-context/CompositionContext.cfg	RootReads
 l2/composition-context/compositionContext.mutants.mjs:omit arm from the context pilot	l2/composition-context/CompositionContext.cfg	ArmedCanPublish
@@ -123,7 +125,9 @@ l2/composition-context/compositionContext.mutants.mjs:omit layout from the conte
 l2/composition-context/compositionContext.mutants.mjs:omit mutation from the context pilot	l2/composition-context/CompositionContext.cfg	ArmedCanPublish
 l2/composition-context/compositionContext.mutants.mjs:omit the second provider from the context pilot	l2/composition-context/CompositionContext.cfg	ArmedCanPublish
 l2/composition-context/compositionContext.mutants.mjs:publish a coherent stale root context with old receipts	l2/composition-context/CompositionContext.cfg	RootReads
+l2/composition-context/compositionContext.mutants.mjs:report selected replacement work at memo mount	l2/composition-context/CompositionContext.cfg	SelectedMemoWork
 l2/composition-context/compositionContext.mutants.mjs:skip a render ticket generation	l2/composition-context/CompositionContext.cfg	TicketPublication
+l2/composition-context/compositionContext.mutants.mjs:skip the initial memo body at the default token	l2/composition-context/CompositionContext.cfg	SelectedMemoWork
 l2/composition-context/compositionContext.mutants.mjs:strand an armed ticket after a late offer	l2/composition-context/CompositionContext.alt.cfg	ArmedCanPublish
 l2/composition-edges/hook-followup-commit.mutants.mjs:hook-blocks-service-before-paint	l2/composition-edges/HookFollowupCommit.cfg	HookTurnEnabled
 l2/composition-edges/hook-followup-commit.mutants.mjs:hook-bypass-service-after-paint	l2/composition-edges/HookFollowupCommit.cfg	TicketHookBatch
