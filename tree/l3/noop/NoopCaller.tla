@@ -30,6 +30,43 @@ Advance ==
   /\ UNCHANGED <<mode,calls>>
 CallerSpec == Begin /\ [][Advance]_<<vars,position>>
 
+\* Expected public image at each reset, including the intervening calls.
+ExpectedRoots(n) ==
+  IF mode = "mutation" THEN
+    IF n < 8 THEN <<>> ELSE
+    IF n < 11 THEN <<"first","second","third">> ELSE <<"first","third">>
+  ELSE CASE n < 7 -> <<>>
+         [] n < 14 -> <<"first">>
+         [] n < 20 -> <<"second">>
+         [] n < 27 -> <<"first">>
+         [] n < 32 -> <<"third">>
+         [] OTHER -> <<>>
+
+\* Replacement precedes reset by one call. Neither sealing nor preparing
+\* may write the live roots or consume the candidate.
+WorkingState ==
+  IF mode = "mutation" THEN
+    host.roots = (CASE position < 5 -> <<>>
+                    [] position = 5 -> <<"first">>
+                    [] position = 6 -> <<"first","second">>
+                    [] position < 10 -> <<"first","second","third">>
+                    [] OTHER -> <<"first","third">>)
+  ELSE
+    /\ host.roots = ExpectedRoots(position + 1)
+    /\ host.stage = (CASE position \in {2,3,9,10,15,16,22,23,28} -> "building"
+                       [] position \in {4,5,11,12,17,18,24,25,29,30} -> "sealed"
+                       [] OTHER -> "none")
+    /\ host.pending = (CASE position \in (3..5) \cup (16..18) -> <<"first">>
+                         [] position \in 10..12 -> <<"second">>
+                         [] position \in 23..25 -> <<"third">>
+                         [] OTHER -> <<>>)
+
+ExpectedImage ==
+  [roots |-> ExpectedRoots(position),
+   nodes |-> [x \in Items(ExpectedRoots(position)) |->
+       [value |-> IF mode = "persistence" /\ x /= "first" THEN "hidden" ELSE "value outside explorer",
+        children |-> <<>>]]]
+
 \* @ref LLP 0071#b4
 CallerIndependent ==
   /\ Len(Word) = (IF mode = "mutation" THEN 11 ELSE 32)
@@ -37,11 +74,15 @@ CallerIndependent ==
   /\ (ENABLED Advance) = (position < Len(Word))
   /\ ~ENABLED (Advance /\ ~(position' = 1 + position /\ UNCHANGED mode /\
                              Offer(mode, host, Word[position+1], host')))
-  /\ (mode = "mutation" /\ position = 8 => host.published.roots = <<"first", "second", "third">>)
-  /\ (mode = "persistence" /\ position = 27 => host.published.roots = <<"third">>)
-  /\ (position = Len(Word) =>
-       /\ ~host.open
-       /\ host.published.roots = (IF mode = "mutation" THEN <<"first","third">> ELSE <<>>))
+  /\ WorkingState
+  /\ host.published = ExpectedImage
+  /\ host.open = (IF mode = "mutation" THEN position \in (4..7) \cup (9..10)
+                  ELSE position \in {5,6,12,13,18,19,25,26,30,31})
+
+HiddenCopy(x) ==
+  /\ host.nodes[x].hiddenSource = "first"
+  /\ Available(host) = {"first",x}
+  /\ ~Allows(mode,host,Create("first"))
 
 \* @ref LLP 0071#b2 @invariant INV-HOST
 RejectInvalid == IF mode = "mutation" THEN
@@ -53,13 +94,10 @@ RejectInvalid == IF mode = "mutation" THEN
        /\ ~Allows(mode,host,Update("second")))
   /\ (position = 11 => ~Allows(mode,host,Create("second")))
   ELSE
-  /\ (position = Len(Hidden) =>
-       /\ host.published.roots = <<"second">>
-       /\ "first" \in Available(host)
-       /\ ~Allows(mode,host,Create("first")))
-  /\ (position = Len(Revealed) =>
-       /\ host.published.roots = <<"first">>
-       /\ "second" \in host.retired)
+  /\ host.retired = (IF position < 19 THEN {} ELSE
+                      IF position < 31 THEN {"second"} ELSE {"first","second","third"})
+  /\ (position \in 8..18 => HiddenCopy("second"))
+  /\ (position \in 21..30 => HiddenCopy("third"))
   /\ (position = Len(PersistenceWord) =>
        /\ host.retired = {"first","second","third"}
        /\ LET building == Result(host,C("set")) IN

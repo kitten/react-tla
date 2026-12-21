@@ -1,11 +1,47 @@
 export default [
+  {
+    name: 'leave-empty-replacement-sealed',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'CallerIndependent',
+    find: '!.roots = s.pending, !.pending = <<>>, !.stage = "none"',
+    replace: '!.roots = s.pending, !.pending = <<>>, !.stage = IF s.pending = <<>> THEN "sealed" ELSE "none"',
+  },
+  {
+    name: 'publish-second-hide-during-seal',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'CallerIndependent',
+    find: '[s EXCEPT !.stage = "sealed"]',
+    replace: '[s EXCEPT !.stage = "sealed", !.roots = IF "third" \\in Items(s.pending) THEN s.pending ELSE @]',
+  },
+  {
+    name: 'retire-source-while-building-empty-replacement',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'RejectInvalid',
+    find: '[s EXCEPT !.stage = "building"]',
+    replace: '[s EXCEPT !.stage = "building", !.retired = IF "third" \\in Live(s) THEN @ \\cup {"first"} ELSE @]',
+  },
+  {
+    name: 'forget-hidden-source-after-reveal',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'RejectInvalid',
+    find: 'New(s,x,a.value,a.children,p)',
+    replace: 'New(s,x,a.value,a.children,IF s.retired # {} THEN "" ELSE p)',
+  },
+  {
+    name: 'ordinary-clone-instead-of-second-hide',
+    file: 'NoopCaller.tla', property: 'RejectInvalid',
+    find: 'Hide("third","first")',
+    replace: 'Call("clone","third","first","","hidden",<<>>)',
+  },
+  {
+    name: 'wrong-hidden-value',
+    file: 'NoopCaller.tla', property: 'CallerIndependent',
+    find: 'Call("cloneHidden",x,p,"","hidden",<<>>)',
+    replace: 'Call("cloneHidden",x,p,"","visible",<<>>)',
+  },
   {name: 'noop-caller-wrong-initial-order', file: 'NoopCaller.tla', property: 'CallerIndependent',
     find: "PutRoot(\"second\"), PutRoot(\"third\")", replace: "PutRoot(\"third\"), PutRoot(\"second\")"},
   {name: 'noop-caller-charges-budget', file: 'NoopCaller.tla', property: 'CallerIndependent',
     find: "UNCHANGED <<mode,calls>>", replace: "UNCHANGED mode /\\ calls' = 1"},
   {
     name: 'retire-original-when-hidden-clone-is-published',
-    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'CallerIndependent',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'RejectInvalid',
     find: 'Retire(next, Protected(s) \\ Protected(next))',
     replace: 'Retire(next, Live(s) \\ Live(next))',
   },
