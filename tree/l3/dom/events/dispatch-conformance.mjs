@@ -116,6 +116,7 @@ NeverAccepted == ~(Done /\\ Observed)
       ({phase, target, wrapper: wrapper(identity)})))), 'Wrong dispatch log');
     assert.deepEqual(state.retained, parseValue(tla(retained.map(event =>
       ({...event, identity: wrapper(event.identity)})))), 'Wrong retained event');
+    assert.ok(remaining.delete(topology + '/' + stop), 'Unexpected dispatch case');
     return true;
   }
   const remaining = new Set(Object.keys(wrapperCounts).flatMap(topology =>
@@ -124,7 +125,6 @@ NeverAccepted == ~(Done /\\ Observed)
     for (const stop of ['none', 'native', 'synthetic']) {
       const trace = observe(topology, stop);
       assert.ok(await accepts(trace), JSON.stringify(trace));
-      assert.ok(remaining.delete(trace.topology + '/' + trace.stop), 'Unexpected dispatch case');
     }
   }
   assert.equal(remaining.size, 0, 'Missing dispatch case');

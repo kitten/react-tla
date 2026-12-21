@@ -111,6 +111,12 @@ test.each([
 }, 20000);
 
 test.each([
+  ['dispatch', 'await accepts(trace)', 'await accepts(observe(topology, stop === "native" ? "none" : stop))', 'Unexpected dispatch case'],
+  ['plugin', 'await accepts(trace)', 'await accepts(trace.input.button === 2 ? traces[0] : trace)', 'Wrong plugin cases'],
+  ['dispatch', 'await accepts(trace)', 'true', 'Missing dispatch case'],
+  ['plugin', 'for (const trace of traces)', 'for (const trace of traces.slice(1))', 'Wrong plugin cases'],
+  ['priority', 'for (const observation of observations)', 'for (const observation of observations.slice(1))', 'Wrong priority cases'],
+  ['hydration-events', 'for (const trace of traces)', 'for (const trace of traces.slice(1))', 'Wrong hydration cases'],
   ['dispatch', "'sibling', 'scroll'", "'sibling', 'plain'", 'Unexpected dispatch case'],
   ['dispatch', "'none', 'native', 'synthetic'", "'none', 'native', 'native'", 'Unexpected dispatch case'],
   ['plugin', "fire('click', 'bubble', {button: 2})", "fire('unknown', 'bubble')", 'Wrong plugin native event'],

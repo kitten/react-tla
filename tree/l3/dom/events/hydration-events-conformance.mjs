@@ -89,6 +89,7 @@ if (!source) {
     flushSync(() => root.unmount());
     return {operations, log, kinds, synchronous: canHydrateSynchronously};
   }
+  const accepted = [];
   async function accepts({operations, log, kinds, synchronous}) {
     const config = read('DOMHydrationEvents.cfg').replace('SPECIFICATION Spec', 'SPECIFICATION TraceSpec')
       .replace(/^INVARIANTS .*$/m, 'INVARIANT NeverAccepted');
@@ -139,16 +140,17 @@ NeverAccepted == ~(cursor = ${operations.length} /\\ log = ${tla(log)})
     }
     assert.equal(cursor, trace.length, 'Wrong hydration program length');
     assert.deepEqual(trace.at(-1).state.log, parseValue(tla(log)), 'Wrong hydration deliveries');
+    accepted.push([synchronous, ...kinds]);
     return true;
   }
   const replay = await observe(['mouseover', 'mouseover']);
   const traces = [replay, await observe(['mouseover', 'mouseout']), await observe(['click', 'mousemove']),
     await observe(['click'], true)];
-  assert.deepEqual(traces.map(({kinds, synchronous}) => [synchronous, ...kinds]), [
+  for (const trace of traces) assert.ok(await accepts(trace), JSON.stringify(trace));
+  assert.deepEqual(accepted, [
     [false, 'mouseover', 'mouseover'], [false, 'mouseover', 'mouseout'],
     [false, 'click', 'mousemove'], [true, 'click'],
   ], 'Wrong hydration cases');
-  for (const trace of traces) assert.ok(await accepts(trace), JSON.stringify(trace));
   const [first, ...rest] = replay.log;
   assert.equal(first.stage, 'replay');
   assert.equal(await accepts({...replay, log: [{...first, id: 1}, ...rest]}), false);

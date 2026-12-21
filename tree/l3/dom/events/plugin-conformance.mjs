@@ -57,6 +57,7 @@ if (source === undefined) {
   observe(new window.Event('input', {bubbles: true}), [fire('input', 'bubble', {changeListener: true})]);
   assert.equal(changeCapture.length, 1);
 
+  const accepted = [];
   async function accepts({input, output}) {
     const config = read('DOMPlugins.cfg').replace('SPECIFICATION Spec', 'SPECIFICATION TraceSpec')
       .replace(/^INVARIANTS .*$/m, 'INVARIANT NeverAccepted');
@@ -81,9 +82,13 @@ NeverAccepted == ~done
     const {state} = result.violation.trace[1];
     assert.deepEqual(state.event, parseValue(tla(input)), 'Wrong plugin input');
     assert.deepEqual(state.emitted, parseValue(tla(output)), 'Wrong plugin output');
+    accepted.push(input);
     return true;
   }
-  const cases = traces.map(({input}) => {
+  for (const trace of traces) {
+    assert.ok(await accepts(trace), `Plugin trace rejected ${JSON.stringify(trace)}`);
+  }
+  const cases = accepted.map(input => {
     const {kind, phase, button, changed, simpleListener, changeListener} = input;
     assert.ok(simpleListener);
     assert.equal(changeListener, kind === 'input');
@@ -94,9 +99,6 @@ NeverAccepted == ~done
     ['focusin', 'bubble', 0, false], ['scroll', 'bubble', 0, false],
     ['input', 'capture', 0, true], ['input', 'bubble', 0, true], ['input', 'bubble', 0, false],
   ], 'Wrong plugin cases');
-  for (const trace of traces) {
-    assert.ok(await accepts(trace), `Plugin trace rejected ${JSON.stringify(trace)}`);
-  }
   const change = traces.find(trace => trace.output.includes('change'));
   assert.ok(change, 'Missing change extraction');
   assert.equal(await accepts({...change, output: [...change.output].reverse()}), false);

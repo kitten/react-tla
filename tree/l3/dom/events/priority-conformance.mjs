@@ -73,6 +73,7 @@ if (!source) {
     observations.push({kind, immediate, checkpoint, lane});
   }
 
+  const accepted = [];
   async function accepts({kind, immediate, checkpoint, lane}) {
     // Replay one isolated ordinary request and observe its first commit boundary.
     const flush = immediate ? 'ControlledExit' : checkpoint ? 'Checkpoint' : 'Schedule';
@@ -105,14 +106,15 @@ NeverAccepted == cursor < 2
     assert.deepEqual(admitted.state.history, parseValue('<<>>'), 'Premature priority flush');
     const reason = immediate ? 'restore' : checkpoint ? 'checkpoint' : 'task';
     assert.deepEqual(flushed.state.history, parseValue(tla([{reason, class: priority}])), 'Wrong priority flush');
+    accepted.push(kind);
     return true;
   }
 
-  assert.deepEqual(observations.map(item => item.kind).sort(), Object.keys(classes).sort(), 'Wrong priority cases');
   for (const observation of observations) {
     assert.equal(observation.immediate, observation.kind === 'input');
     assert.ok(await accepts(observation), JSON.stringify(observation));
   }
+  assert.deepEqual(accepted.sort(), Object.keys(classes).sort(), 'Wrong priority cases');
   assert.equal(await accepts({...observations[1], immediate: true, checkpoint: true}), false);
   console.log(`PASS ${source}/${mode}: four priority and flush traces and early-flush control`);
 }

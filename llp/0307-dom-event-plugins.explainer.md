@@ -68,6 +68,8 @@ Check each modeled kind and button against the dispatched native event.
 Require one ordinary click, one right click, focus, scroll, both phases
 of the changed input and the unchanged bubble. The seven deliveries
 must include the simple listener and the input cases' change listener.
+Count each case only after checking the complete everystate trace
+for that input. Capturing a case without replaying it gives no coverage.
 
 Check the delivered input record and the emitted list together. Right-click
 filtering and an unknown event both produce an empty list. The capture and
