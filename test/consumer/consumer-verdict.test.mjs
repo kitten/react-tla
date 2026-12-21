@@ -30,6 +30,17 @@ function makeViolation(property, {
   stutter = false,
   extraError = '',
 } = {}) {
+  if (states === 1 && kind === 'Invariant' && !stutter) {
+    return {
+      status,
+      output: [
+        'Error: Invariant ' + property + ' is violated by the initial state:',
+        'x = 0',
+        extraError,
+        'Finished in 00s',
+      ].filter(Boolean).join('\n'),
+    };
+  }
   const verb = kind === 'Temporal property' ? 'was' : 'is';
   const banner = kind === 'Temporal property'
     ? 'Error: The following behavior constitutes a counter-example:'
