@@ -1,3 +1,4 @@
+import { fixtureSteps } from './proof.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { release } from '../../harness/adapter/load-react.mjs';
 import { fixtures as queue } from '../../tree/l0/update-queue/drive.mjs';
@@ -57,14 +58,51 @@ const receiptFields = new Map([
     .map(area => [area, ['snapshots']]),
 ]);
 
-function driverEvidence(area, observed) {
+function receiptItem(area, field, item) {
+  switch (field) {
+    case 'word': return record(item) && typeof item.kind === 'string' && Array.isArray(item.regions);
+    case 'steps': return record(item) && typeof (item.op ?? item.kind) === 'string';
+    case 'snapshots':
+      if (area === 'dom-host') return typeof item === 'string';
+      if (area === 'test-renderer') return record(item) || Array.isArray(item);
+      if (area === 'dom-resources') return typeof item?.body === 'string' && Array.isArray(item.head);
+      return record(item) && typeof item.label === 'string';
+    case 'timeline':
+    case 'milestones': return typeof item === 'string';
+    case 'calls': return area === 'noop' ? typeof item === 'string' : Array.isArray(item);
+    case 'publications': return area === 'reconciler' ? record(item) && Number.isInteger(item.step) :
+      Array.isArray(item);
+    default: return Array.isArray(item);
+  }
+}
+
+function driverEvidence(area, id, observed) {
   const fields = stepFields.get(area);
-  if (fields) return populated(observed) && observed.every(item =>
-    record(item) && fields.every(field => Object.hasOwn(item, field)));
+  if (fields) {
+    const steps = fixtureSteps(area, id);
+    return populated(observed) && observed.length === steps.length && observed.every((item, index) => {
+      const step = steps[index];
+      return record(item) && fields.every(field => {
+        if (field === 'op' || field === 'step') return item[field] === step.op;
+        if (field === 'requested') return isDeepStrictEqual(item.requested, step.requested);
+        if (field === 'pending' || field === 'more') return typeof item[field] === 'boolean';
+        if (area === 'activity' && field === 'view') return record(item.view) && typeof item.view.shown === 'boolean';
+        return Array.isArray(item[field]);
+      });
+    });
+  }
   const required = receiptFields.get(area);
-  if (required) return record(observed) && required.every(field => Array.isArray(observed[field])) &&
-    populated(observed[required[0]]);
-  return record(observed) || (populated(observed) && observed.every(record));
+  if (required) return record(observed) && required.every(field => {
+    const items = observed[field];
+    if (!Array.isArray(items) || (field === required[0] && !items.length)) return false;
+    return items.every((item, i) => receiptItem(area, field, item) ||
+      (area === 'test-renderer' && item === null && i > 0 && i === items.length - 1));
+  });
+  if (area !== 'core-api') return false;
+  if (id === 'children') return ['traversal', 'mapping'].every(key =>
+    populated(observed?.[key]) && observed[key].every(item => typeof item?.name === 'string'));
+  if (record(observed)) return Number.isSafeInteger(observed.cells) && observed.cells > 0;
+  return populated(observed) && observed.every(item => record(item) && Object.values(item).some(value => value != null));
 }
 
 // Recheck the fixed class programs at the report boundary. Only the pin
@@ -137,7 +175,7 @@ function validEvidence(row, versions) {
     case 'dom-events': return domSummaries.has(id) &&
       row.observed === `PASS ${row.source}/${row.mode}: ${domSummaries.get(id)}`;
     case 'strict-mode': return strictModeEvidence(row, id);
-    default: return driverEvidence(area, row.observed);
+    default: return driverEvidence(area, id, row.observed);
   }
 }
 

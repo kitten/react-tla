@@ -59,3 +59,25 @@ test('complete grades need the driver evidence and MUST level of each passing fi
     expect(() => checkStrictEvidence(checks.with(index, row))).toThrow('Invalid strict evidence: ' + row.id);
   }
 });
+
+test('a passing receipt must retain the actual steps and concrete observations', () => {
+  const { checks } = JSON.parse(readFileSync(new URL('../../conformance/reports/black-box-19.3.1-development.json',
+    import.meta.url)));
+  for (const area of ['effects-refs', 'concurrent-updates', 'core-api', 'dom-resources', 'dom-singletons',
+    'dom-host', 'fizz-hydration', 'fizz', 'external-store', 'external-stores', 'render-commit',
+    'suspense-transitions', 'noop', 'context-propagation', 'reconciler', 'test-renderer']) {
+    const row = checks.find(item => item.id.startsWith(area + '/') && item.status === 'PASS');
+    checkStrictEvidence([row]);
+    reject(row, copy => {
+      const { observed } = copy;
+      if (Array.isArray(observed)) {
+        copy.observed = observed.map(step => Object.fromEntries(Object.keys(step).map(key => [key, null])));
+      } else {
+        for (const key in observed) observed[key] = [null];
+      }
+    });
+  }
+  const updates = checks.find(item => item.id.startsWith('concurrent-updates/'));
+  reject(updates, row => { row.observed.pop(); });
+  reject(updates, row => { row.observed[0].op = 'other'; });
+});

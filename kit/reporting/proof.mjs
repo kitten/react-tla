@@ -58,6 +58,10 @@ const fixtures = {
   reconciler: Object.keys(reconciler).map(id => ({ id })),
 };
 
+export function fixtureSteps(area, id) {
+  return fixtures[area]?.find(fixture => fixture.id === id)?.steps;
+}
+
 const fixtureIds = new Map(Object.entries(fixtures).map(([area, list]) =>
   [area, new Set(list.map(({ id }) => id))]));
 // The empty-root check has no fixture segment. "empty" is only a bare hint.
