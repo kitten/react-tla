@@ -11,6 +11,6 @@ export default [
   ['warn-before-global', 'UncaughtReport', '<<"global">> \\o extra', 'extra \\o <<"global">>'],
   ['skip-first-portal', 'HostLookup', 'first == IF remote THEN "remote" ELSE native', 'first == native'],
   ['descend-into-portal', 'SkipPortals', 'excluded |-> native', 'excluded |-> first'],
-  ['repeat-strict-diagnostic', 'StrictWarning', 'strict /\\ ~warned', 'strict'],
+  ['repeat-strict-diagnostic', 'StrictWarning', 'strict /\\ ~warningIssued', 'strict'],
   ['unwrap-class-root', 'PublicRoot', 'root |-> "class"', 'root |-> first'],
 ].map(([name, property, find, replace]) => ({file, name, property, find, replace}));

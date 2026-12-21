@@ -119,7 +119,9 @@ Two calls to `findHostInstanceWithWarning` per mounted view return
 the ordinary lookup result. In strict development the first pair
 logs one deprecation error naming the lookup method and class. Later
 pairs log nothing. The other profiles stay silent. Removal makes the
-warning variant throw the unmounted error too.
+warning variant throw the unmounted error too. The `warningIssued` bit
+tracks whether the diagnostic ran. The `warned` result field separately
+records what the lookup returned.
 
 TLA tree/l3/reconciler-entry/ReconcilerEntry.tla#StrictWarning
 

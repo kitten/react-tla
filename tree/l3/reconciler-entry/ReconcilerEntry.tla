@@ -1,8 +1,8 @@
 ---- MODULE ReconcilerEntry ----
 EXTENDS Naturals, Sequences
 
-VARIABLES dev, strict, kind, phase, warned, result
-vars == <<dev, strict, kind, phase, warned, result>>
+VARIABLES dev, strict, kind, phase, warningIssued, result
+vars == <<dev, strict, kind, phase, warningIssued, result>>
 Roots == {"client", "matching", "different", "mismatch", "minimal"}
 Failures == {"caught", "server", "uncaught"}
 Views == {"both", "remote", "local", "blank"}
@@ -10,11 +10,11 @@ Init ==
   /\ dev \in BOOLEAN
   /\ kind \in Roots \cup Failures \cup {"factory", "lookup"}
   /\ strict \in (IF kind \in Failures \cup {"factory", "minimal"} THEN {FALSE} ELSE BOOLEAN)
-  /\ phase = "initial" /\ result = <<>> /\ warned = FALSE
+  /\ phase = "initial" /\ result = <<>> /\ warningIssued = FALSE
 
 Step(from, to, observation) ==
   /\ phase = from /\ phase' = to /\ result' = observation
-  /\ UNCHANGED warned
+  /\ UNCHANGED warningIssued
 
 \* The factory binds the host operations when invoked. Portal key
 \* coercion is independent of container validation.
@@ -65,9 +65,9 @@ Report ==
 View(from, to, remote, local) ==
   LET native == IF local THEN "local" ELSE "none"
       first == IF remote THEN "remote" ELSE native
-      notify == first # "none" /\ dev /\ strict /\ ~warned
+      notify == first # "none" /\ dev /\ strict /\ ~warningIssued
   IN /\ phase = from /\ phase' = to
-     /\ warned' = (warned \/ notify)
+     /\ warningIssued' = (warningIssued \/ notify)
      /\ result' = [root |-> "class", ordinary |-> first, excluded |-> native,
                    warned |-> <<first, first>>, diagnostics |-> IF notify THEN <<"error">> ELSE <<>>]
 Lookup ==
