@@ -1027,7 +1027,14 @@ Z3 for SMT work. The other 21 use the bundled solver. The replay leaves
 the hypotheses and theorem statements intact. A solver exception, a
 successful parse or a summary alone cannot supply a positive result.
 
-The recorded runner and registrations at `1c5e5190` belong together.
+Running `node scripts/check-proofs.mjs --jobs 3` with the scripts and
+tree at `1c5e5190a1803536e91f525b0ebb96a86a0916fa` and its pinned
+tla-ts 0.0.20 reproduced all 225 registered checks. The 26 positive
+runs discharged 6,749 obligations with no missing or omitted proofs.
+Each of the 199 edits failed in its registered theorem. This run uses
+the original runner and its own registrations, including its checks
+on the exact text of imported definitions.
+
 At `4096a65c` the archived runner rejected a changed comment in
 `FlightPublicationBlocks` before proving anything. The executable block
 definitions were unchanged. Replaying the current proofs checks their
