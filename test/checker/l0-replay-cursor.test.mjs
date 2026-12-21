@@ -73,3 +73,23 @@ test.each([
   expect(run.status).toBe(1);
   expect(run.stderr).toContain('Invalid one-step replay');
 });
+
+test.each(['main', 'release'])('class queue preserves an enclosing %s commit probe', source => {
+  const run = runAltered('class-queue/conformance', 'lanes.length = 0;',
+    "if (globalThis.failMount) throw new Error('mount probe'); lanes.length = 0;", `
+      const variant = {...${host}, source: '${source}'};
+      const enclosing = () => {};
+      globalThis.__rtlaProbe = enclosing;
+      globalThis.failMount = true;
+      await assert.rejects(observeQueue(variant), /mount probe/);
+      assert.equal(globalThis.__rtlaProbe, enclosing);
+      globalThis.failMount = false;
+      await observeQueue(variant);
+      assert.equal(globalThis.__rtlaProbe, enclosing);
+      delete globalThis.__rtlaProbe;
+      globalThis.failMount = true;
+      await assert.rejects(observeQueue(variant), /mount probe/);
+      assert.equal(Object.hasOwn(globalThis, '__rtlaProbe'), false);
+    `);
+  expect(run.status, run.stderr).toBe(0);
+}, 20000);

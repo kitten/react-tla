@@ -208,9 +208,17 @@ export async function observeQueue(variant) {
   ];
   const observed = [];
   for (const [name, run] of cases) {
-    const unit = fixture(variant);
-    try {run(unit);}
-    finally {delete globalThis.__rtlaProbe;}
+    const previous = Object.getOwnPropertyDescriptor(globalThis, '__rtlaProbe');
+    let unit;
+    try {
+      unit = fixture(variant);
+      run(unit);
+    } finally {
+      if (variant.source === 'main') {
+        if (previous) Object.defineProperty(globalThis, '__rtlaProbe', previous);
+        else delete globalThis.__rtlaProbe;
+      }
+    }
     assert.ok(await replay(unit.actions), `${name}: class trace rejected`);
     assert.ok(await replay(forComposition(unit.actions), true), `${name}: reconciler trace rejected`);
     if (name === 'rebase') {
