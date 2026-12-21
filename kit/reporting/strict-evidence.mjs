@@ -149,8 +149,21 @@ function classEvidence(row, id) {
     ({ name, observations })));
 }
 
+function liveDiagnostics(row, area, id) {
+  if ('wallMs' in row && (area !== 'update-queue' || id !== 'generated' ||
+    !Number.isFinite(row.wallMs) || row.wallMs < 0)) return false;
+  if (!('expectedDrained' in row || 'observedDrained' in row || 'drainedMatched' in row)) return true;
+  const fixture = area === 'update-queue' && queue.find(f => f.id === id);
+  if (!fixture || !Array.isArray(row.publications)) return false;
+  const expected = fixture.expected.at(-1) ?? null;
+  const observed = row.publications.at(-1) ?? null;
+  return row.expectedDrained === expected && row.observedDrained === observed &&
+    row.drainedMatched === (expected !== null && observed !== null && expected === observed);
+}
+
 function validEvidence(row, versions) {
   const [area, id] = row.id.split('/');
+  if (!liveDiagnostics(row, area, id)) return false;
   if (row.level !== 'MUST' || row.status === 'INFO') return false;
   if (id !== 'generated' && (row.mismatches !== undefined || row.counterexamples !== undefined)) return false;
   if (area === 'update-queue' && id === 'retain-render-adjustments') {

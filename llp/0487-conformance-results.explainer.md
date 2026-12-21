@@ -96,7 +96,10 @@ The complete gate checks each fixed row against a reviewed reference
 for its area, source, mode and host. This includes source metadata,
 phase order, walks, slices, flushes and all other fields saved by the
 report writer. As in a saved report, wall time and the optional
-drained-comparison diagnostics are excluded. The reference preserves the check ID,
+drained-comparison diagnostics are excluded from the digest. When present, the live
+drain fields must agree with the fixture and last publication as a group.
+Only generated queue runs can supply finite, nonnegative wall time.
+The reference preserves the check ID,
 array order and empty steps. It ignores object key order. It detects
 lost steps, including those which leave the final result unchanged.
 Generated rows have separate grammar and witness checks.

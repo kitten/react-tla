@@ -81,3 +81,24 @@ test('a passing receipt must retain the actual steps and concrete observations',
   reject(updates, row => { row.observed.pop(); });
   reject(updates, row => { row.observed[0].op = 'other'; });
 });
+
+test('live diagnostics must agree with the queue fixture and its last publication', () => {
+  const roots = saved('empty-root');
+  const rows = saved('update-queue');
+  const row = rows.find(check => check.id.startsWith('update-queue/rebase/'));
+  const last = row.publications.at(-1);
+  const live = { ...row, expectedDrained: last, observedDrained: last, drainedMatched: true };
+  checkStrictEvidence([...roots, live]);
+  for (const patch of [
+    { observedDrained: 'wrong', drainedMatched: false }, { expectedDrained: null },
+    { drainedMatched: false }, { wallMs: 0 },
+  ]) {
+    expect(() => checkStrictEvidence([...roots, { ...live, ...patch }])).toThrow(row.id);
+  }
+  delete live.expectedDrained;
+  expect(() => checkStrictEvidence([...roots, live])).toThrow(row.id);
+  reject(roots[0], copy => { copy.drainedMatched = true; });
+  const generated = rows.find(check => check.id.startsWith('update-queue/generated/'));
+  checkStrictEvidence([{ ...generated, wallMs: 0 }]);
+  for (const wallMs of [-1, Infinity, null]) reject(generated, copy => { copy.wallMs = wallMs; });
+});
