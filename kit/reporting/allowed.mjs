@@ -34,12 +34,11 @@ function checkGeneratedLeaf(row) {
   const leaf = row.id.split('/')[0];
   const coverage = generatedCoverage(leaf);
   const { ran, invalid, outside, stutter = 0, unwindSuffix = 0, counterexamples } = row;
-  if (Object.entries(coverage).some(([field, value]) => row[field] !== value) ||
+  if (Object.entries(coverage).some(([field, value]) => !isDeepStrictEqual(row[field], value)) ||
       row.level !== 'MUST' || row.sourceTag !== 'DERIVED' ||
       ![ran, invalid, outside, stutter, unwindSuffix].every(count) || ran === 0 ||
       (leaf !== 'render-phase' && unwindSuffix !== 0) ||
       (!['lanes', 'effects', 'commit-phase', 'render-phase'].includes(leaf) && stutter !== 0) ||
-      (outside && (!row.outsideBound?.constant || !count(row.outsideBound.value))) ||
       ran + invalid + outside + stutter + unwindSuffix !== coverage.words ||
       !Array.isArray(counterexamples) || row.mismatches !== counterexamples.length ||
       row.status !== (row.mismatches === 0 ? 'PASS' : 'FAIL')) {

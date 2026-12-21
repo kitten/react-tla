@@ -68,7 +68,8 @@ observed calculation count.
 
 For every other generated leaf the categories of executed, invalid,
 outside-bound, stuttering and unwind-suffix words must partition its
-declared word space. Check invalid and inactive counts against the
+declared word space. The named outside bound and its value must agree
+with the corresponding checker. Check invalid and inactive counts against the
 input grammars and require the corresponding disabled-word checks.
 A pass has no mismatches or counterexamples. These checks also apply
 without a saved report.

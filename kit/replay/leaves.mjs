@@ -39,9 +39,9 @@ import { checkScheduleTrace, onGestureHost } from '../../tree/l0/root-schedule/h
 import { fixtures as contextFixtures } from '../../tree/l0/context/drive.mjs';
 import { fixtures as schedulerFixtures, replay as replayScheduler } from '../../tree/l0/scheduler/drive.mjs';
 import { gradeSchedulerWords, schedulerGrammar, schedulerAlphabet, schedulerBound } from '../../tree/l0/scheduler/generated.mjs';
-import { checkRenderTrace, renderViews } from '../../tree/l0/render-phase/host-trace.mjs';
+import { checkRenderTrace, renderOutsideBound, renderViews } from '../../tree/l0/render-phase/host-trace.mjs';
 import { commitAlphabet, commitWord, commitWordBound } from '../../tree/l0/commit-phase/generated.mjs';
-import { checkCommitScript } from '../../tree/l0/commit-phase/host-trace.mjs';
+import { checkCommitScript, commitOutsideBound } from '../../tree/l0/commit-phase/host-trace.mjs';
 import { fixtures as effectFixtures } from '../../tree/l0/effects/drive.mjs';
 import { effectsAlphabet, prepareEffectsReplay, checkEffectsReplay } from '../../tree/l0/effects/generated.mjs';
 import { checkFixture as checkEffects } from '../../tree/l0/effects/checks.mjs';
@@ -513,6 +513,13 @@ export function generatedCoverage(leaf) {
     coverage.inactiveChecked = coverage.stutter;
   }
   if (leaf === 'lanes' || leaf === 'render-phase' || leaf === 'commit-phase') delete coverage.outside;
+  coverage.outsideBound = {
+    lanes: { constant: 'DeferredClassCount', value: deferredClassCount },
+    refs: { constant: 'Limit', value: refRegistrationBound },
+    'render-phase': renderOutsideBound,
+    'commit-phase': commitOutsideBound,
+  }[leaf];
+  if (coverage.outsideBound) coverage.outsideBound = Object.freeze({ ...coverage.outsideBound });
   coverageByLeaf.set(leaf, Object.freeze(coverage));
   return coverage;
 }

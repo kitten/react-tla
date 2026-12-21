@@ -465,8 +465,10 @@ test('complete reports validate their own inventory and generated counts without
   const generated = rows.findIndex(row => row.id.startsWith('update-queue/generated/'));
   const schedule = rows.findIndex(row => row.id.startsWith('root-schedule/generated/'));
   const rs = rows[schedule];
+  const render = rows.findIndex(row => row.id.startsWith('render-phase/generated/'));
   expect(await assess(rows)).toEqual([]);
   for (const changed of [
+    rows.with(render, { ...rows[render], outsideBound: { constant: 'Limit', value: 42 } }),
     rows.with(schedule, { ...rs, mismatches: 1 }),
     rows.with(schedule, { ...rs, ran: 0, invalid: 0, invalidChecked: 0, words: 0 }),
     rows.with(schedule, { ...rs, invalidChecked: 0 }),
