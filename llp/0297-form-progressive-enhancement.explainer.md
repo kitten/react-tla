@@ -27,7 +27,9 @@ TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#Invocati
 
 A stateful form with a permalink submits there. In this program the
 other forms submit to the current URL. The response renders at the
-recorded destination.
+recorded destination. Both forms retain their authored dispatch mode
+and permalink flag across every step. Comparing the URL to the current
+flags alone would allow the submission to change its own premise.
 TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#DestinationPreserved.
 
 ### B3: Only a stateful submission carries a reusable result
@@ -117,7 +119,9 @@ workspace dependencies installed. The baseline passed with 3,600 distinct states
 The current profile also checks a lost input choice and a rewrite of the
 recorded data together with the invocation. Both changes used to pass
 the argument comparison alone. A separate control removes all three
-mismatches from the driver. All fifteen named faults produce their
+mismatches from the driver. Two further controls flip an authored flag and compute
+the URL from the flipped value. Each used to preserve all 3,600 states.
+All seventeen named faults produce their
 expected property violations.
 They cover argument and payload loss, submission and render URLs,
 result association, postback arity, plain-action postback, result loss,

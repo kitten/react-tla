@@ -1,6 +1,14 @@
 const file = 'FormProgressiveEnhancement.tla';
 
+const rewriteForm = (field, condition) => ({
+  name: 'form-rewrites-authored-' + field, file, property: 'DestinationPreserved',
+  find: '!.url = Destination(f)]]\n  /\\ UNCHANGED authored',
+  replace: `!.url = IF ${condition} THEN Permalink(f) ELSE DefaultURL]]\n  /\\ authored' = [authored EXCEPT ![f].${field} = ~@]`,
+});
+
 export default [
+  rewriteForm('permalink', 'authored[f].stateful /\\ ~authored[f].permalink'),
+  rewriteForm('stateful', '~authored[f].stateful /\\ authored[f].permalink'),
   { name: 'form-silently-rewrites-submission', file, property: 'Invocation',
     find: 'Invoke(f) ==\n  LET req == requests[f]',
     replace: 'Invoke(f) ==\n  LET req == [requests[f] EXCEPT !.data = IF @ = "first entry" THEN "second entry" ELSE "first entry"]' },

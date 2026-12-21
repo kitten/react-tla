@@ -114,11 +114,12 @@ Invocation ==
 
 (* @ref LLP 0297#b2 @invariant INV-FORMDESTINATION *)
 DestinationPreserved ==
-  \A f \in Forms :
-    LET req == requests[f]
-        expected == IF authored[f].stateful /\ authored[f].permalink THEN Permalink(f) ELSE DefaultURL
-    IN /\ req.phase # "idle" => req.url = expected
-       /\ req.phase = "rendered" => req.renderedAt = expected
+  /\ ~ENABLED (Next /\ authored' # authored)
+  /\ \A f \in Forms :
+       LET req == requests[f]
+           expected == IF authored[f].stateful /\ authored[f].permalink THEN Permalink(f) ELSE DefaultURL
+       IN /\ req.phase # "idle" => req.url = expected
+          /\ req.phase = "rendered" => req.renderedAt = expected
 
 (* @ref LLP 0297#b3 @invariant INV-FORMPOSTBACK *)
 PostbackState ==
