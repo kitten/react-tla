@@ -24,6 +24,14 @@ export function moduleCode(source) {
     code.push(clean);
   }
   const definitions = code.join('\n');
-  const start = definitions.search(/^[ \t]*-{4,}\s*MODULE\b/m);
+  const header = /^[ \t]*-{4,}\s*MODULE\b/m;
+  const start = definitions.search(header);
+  // A reader can ignore arbitrary preamble prose before the module.
+  // An unmatched quote or comment there must not swallow the imports.
+  // Prefer the visible header when an example module is commented out.
+  if (start < 0) {
+    const raw = source.search(header);
+    if (raw > 0) return moduleCode(source.slice(raw));
+  }
   return definitions.slice(Math.max(0, start)).split(/^[ \t]*={4,}[ \t]*$/m, 1)[0];
 }

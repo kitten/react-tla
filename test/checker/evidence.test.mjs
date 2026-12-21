@@ -1,6 +1,6 @@
 import {expect, test} from 'vitest';
 import {join} from 'node:path';
-import {readFileSync} from 'node:fs';
+import {readFileSync, writeFileSync} from 'node:fs';
 import {captureReleaseTrace, replayStoreTrace, readConfig, mutantVerdict, consumerVerdict, withScratch, stageProfile, checkModule} from '@0no-co/react-tla';
 import {correspondence, rememberReplay} from '../../src/checker/evidence.mjs';
 import {consumerTable} from '../../scripts/data/consumer-table.mjs';
@@ -255,3 +255,22 @@ Safe == TRUE
     expect(report.warnings).toEqual(['Duplicate profile bounds 2 and 1']);
   });
 });
+
+test('unmatched preamble punctuation cannot hide different mutant dependencies', () =>
+  withScratch('imported-predicate-', dir => {
+    for (const prefix of ['"', '(*', '====']) {
+      const model = prefix + '\n---- MODULE Probe ----\nEXTENDS Dependency\nVARIABLE x\n' +
+        "Init == x = TRUE\nNext == x' = ~x\nSafe == Prop(x)\nOther == Prop(x)\n====";
+      const run = (body, properties) => {
+        writeFileSync(join(dir, 'Probe.tla'), model);
+        writeFileSync(join(dir, 'Probe.cfg'), 'INIT Init NEXT Next INVARIANTS ' + properties + '\n');
+        writeFileSync(join(dir, 'Dependency.tla'), '---- MODULE Dependency ----\nProp(x) == ' + body + '\n====');
+        return checkModule('Probe.tla', 'Probe.cfg', dir);
+      };
+      const pristine = run('TRUE', 'Safe Other');
+      const target = run('x', 'Safe');
+      const unrelated = run('TRUE', 'Other');
+      expect([pristine.status, target.status, unrelated.status, run('x', 'Other').status]).toEqual([0, 12, 0, 12]);
+      expect(mutantVerdict([pristine, target, unrelated], 'Safe', 'INVARIANT').pass).toBe(false);
+    }
+  }));
