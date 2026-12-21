@@ -619,7 +619,8 @@ test('selected passes cannot carry failure diagnostics or unearned rulings', asy
       }, [{ build, grading, checks: [row] }]);
     };
     expect(await assess({})).toEqual({ unexpected: [], unused: [] });
-    for (const change of [{ ruling: 'R-158' }, { finding: 'adapter failed' }, { counterexample: {} }, { wallMs: -1 }]) {
+    for (const change of [{ ruling: 'R-158' }, { finding: 'adapter failed' }, { counterexample: {} },
+      { failedRule: '0040#b4' }, { reason: 'unavailable' }, { capability: 'missing' }, { wallMs: -1 }]) {
       await expect(assess(change)).rejects.toThrow('Invalid pass diagnostics');
     }
     if (!id.includes('/generated/')) {
@@ -767,7 +768,8 @@ test('a release gesture without its entry cannot become a saved pass or conceal 
   }
   expect(await assess(pass, true)).toEqual([]);
   await expect(assess({ ...pass, walks: undefined }, true)).rejects.toThrow('Invalid strict evidence');
-  for (const row of [pass, { ...pass, capability, reason }, { ...skipped, walks: [] },
+  await expect(assess({ ...pass, capability, reason }, true)).rejects.toThrow('Invalid pass diagnostics');
+  for (const row of [pass, { ...skipped, walks: [] },
     { ...skipped, finding: 'adapter failed' }, { ...skipped, ruling: 'R-002' }]) {
     expect(await assess(row, false)).toEqual([skipped.id]);
   }

@@ -190,7 +190,8 @@ export function validFailureDiagnostics(row) {
 export function validPassDiagnostics(row) {
   const [area, id] = row.id.split('/');
   const expectedRuling = area === 'external-store' && id === 'silent-between-readers-r001' ? 'R-001' : undefined;
-  return row.finding === undefined && row.ruling === expectedRuling && row.counterexample === undefined &&
+  return row.failedRule === undefined && row.capability === undefined && row.reason === undefined &&
+    row.finding === undefined && row.ruling === expectedRuling && row.counterexample === undefined &&
     (id === 'generated' ? row.mismatches === 0 && Array.isArray(row.counterexamples) && !row.counterexamples.length
       : row.mismatches === undefined && row.counterexamples === undefined) &&
     liveDiagnostics(row, area, id);
