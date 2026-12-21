@@ -93,6 +93,15 @@ HiddenCopy(x) ==
   /\ Available(host) = {"first",x}
   /\ ~Allows(mode,host,Create("first"))
 
+OrdinaryClone ==
+  LET clone == Call("clone","copy","first","","updated",<<>>)
+      nodes == [x \in {"first","copy"} |->
+                  IF x = "first" THEN host.nodes[x]
+                  ELSE [value |-> "updated", children |-> <<>>, hiddenSource |-> ""]]
+  IN /\ Allows(mode,host,clone)
+     /\ Result(host,clone) = [host EXCEPT !.nodes = nodes]
+     /\ ~Allows(mode,host,[clone EXCEPT !.x = "first"])
+
 \* @ref LLP 0071#b2 @invariant INV-HOST
 RejectInvalid == IF mode = "mutation" THEN
   /\ (position = 1 => ~Allows(mode,host,Create("first")))
@@ -103,6 +112,10 @@ RejectInvalid == IF mode = "mutation" THEN
        /\ ~Allows(mode,host,Update("second")))
   /\ (position = 11 => ~Allows(mode,host,Create("second")))
   ELSE
+  /\ (position = 7 => OrdinaryClone)
+  /\ (~host.open /\ host.stage # "none" =>
+       /\ Allows(mode,host,C("discard"))
+       /\ Result(host,C("discard")) = [host EXCEPT !.stage = "none", !.pending = <<>>])
   /\ host.retired = (IF position < 19 THEN {} ELSE
                       IF position < 31 THEN {"second"} ELSE {"first","second","third"})
   /\ (position \in 8..18 => HiddenCopy("second"))

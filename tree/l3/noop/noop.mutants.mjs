@@ -1,5 +1,17 @@
 export default [
   {
+    name: 'noop-ordinary-clone-retains-source',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'RejectInvalid',
+    find: 'New(s,x,a.value,a.children,"")',
+    replace: 'New(s,x,a.value,a.children,p)',
+  },
+  {
+    name: 'noop-discard-leaves-candidate',
+    file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'RejectInvalid',
+    find: 'a.op = "discard" -> [s EXCEPT !.stage = "none", !.pending = <<>>]',
+    replace: 'a.op = "discard" -> s',
+  },
+  {
     name: 'noop-ignore-insert-before-anchor',
     file: 'NoopContract.tla', module: 'NoopCaller.tla', property: 'CallerIndependent',
     find: 'i == IF before = "" THEN Len(ys)+1',

@@ -51,6 +51,12 @@ available while building and sealing the next candidate. Only the first
 copy retires on reveal, and the original retires with the second copy
 when the empty candidate replaces the live tree.
 
+At the first reset the caller also probes an ordinary clone. It must
+allocate a fresh record with the requested value, no hidden-source link
+and no change to the original. At every closed building or sealed prefix
+a discard must clear only the pending set and stage, leaving all lifetimes,
+hidden links and published records intact.
+
 TLA tree/l3/noop/NoopContract.tla#Lifetime
 TLA tree/l3/noop/NoopCaller.tla#RejectInvalid
 
