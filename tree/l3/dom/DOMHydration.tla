@@ -55,7 +55,7 @@ Candidate(tree,id,a) ==
        IF MatchKind(n,a) THEN id
        ELSE IF MaySkip(n,a) THEN Candidate(tree,Sibling(tree,id),a) ELSE ""
 
-Attempt(k) == [target |-> k, singletons |-> <<>>, bound |-> {}, children |-> {}, advanced |-> {}, deferred |-> {}]
+Attempt(k) == [target |-> k, reached |-> {}, singletons |-> <<>>, bound |-> {}, children |-> {}, advanced |-> {}, deferred |-> {}]
 
 InRange(tree,i,k) == i > Index(tree,k) /\ i < EndOf(tree,k)
 
@@ -116,15 +116,17 @@ Step(tree,s,a,t) ==
       ending == IF exists THEN EndOf(tree,k) ELSE 0
       mutation == a.op \in {"appendChildToContainer","appendChild"}
   IN /\ CASE a.op = "getFirstHydratableChildWithinContainer" ->
-          searching /\ k = "root" /\ ~s.rootDone /\ a.result = Child(tree,Body(tree)) /\ t = s
+          searching /\ k = "root" /\ ~s.rootDone /\ a.result = Child(tree,Body(tree))
+          /\ t = [s EXCEPT !.attempt.reached = @ \cup {a.result}]
        [] a.op = "getFirstHydratableChild" ->
           searching /\ exists /\ k \in s.claims /\ a.result = Child(tree,k)
-          /\ t = [s EXCEPT !.attempt.children = @ \cup {k}]
+          /\ t = [s EXCEPT !.attempt.children = @ \cup {k}, !.attempt.reached = @ \cup {a.result}]
        [] a.op = "getNextHydratableSibling" ->
           searching /\ exists /\ n.kind \notin Singletons /\ a.result = Sibling(tree,k)
-          /\ t = [s EXCEPT !.attempt.advanced = @ \cup {k}]
+          /\ t = [s EXCEPT !.attempt.advanced = @ \cup {k}, !.attempt.reached = @ \cup {a.result}]
        [] a.op \in CanOps ->
-          searching /\ exists /\ a.result = Candidate(tree,k,a)
+          searching /\ exists /\ k \in s.attempt.reached /\ a.result = Candidate(tree,k,a)
+          /\ (a.result # "" => a.result \in s.attempt.reached)
           /\ t = IF a.result = "" THEN [s EXCEPT !.mismatch = TRUE]
                   ELSE [s EXCEPT !.claims = @ \cup {a.result}]
        [] a.op = "getFirstHydratableChildWithinSingleton" ->
@@ -132,7 +134,7 @@ Step(tree,s,a,t) ==
           /\ k \notin s.claims /\ n.parent = (IF stack = <<>> THEN "root" ELSE Head(stack))
           /\ a.result = (IF IsScope(a.arg) THEN Child(tree,k) ELSE a.resume)
           /\ t = [s EXCEPT !.claims = @ \cup {k},
-                    !.attempt.singletons = <<k>> \o stack,
+                    !.attempt.reached = @ \cup {a.result}, !.attempt.singletons = <<k>> \o stack,
                     !.inHead = IsScope(a.arg), !.saved = IF IsScope(a.arg) THEN a.resume ELSE ""]
        [] a.op = "getNextHydratableSiblingAfterSingleton" ->
           searching /\ a.arg \in Singletons /\ s.inHead = IsScope(a.arg)
@@ -146,10 +148,11 @@ Step(tree,s,a,t) ==
           /\ s.attempt.target = ""
           /\ (n.text = "&") = (a.op = "getFirstHydratableChildWithinActivityInstance")
           /\ a.result = Sibling(tree,k)
-          /\ t = [s EXCEPT !.attempt = Attempt(k), !.claims = {}]
+          /\ t = [s EXCEPT !.attempt = [Attempt(k) EXCEPT !.reached = {a.result}], !.claims = {}]
        [] a.op \in AfterOps ->
           searching /\ exists /\ (k \in s.claims \/ k = s.attempt.target) /\ Start(n)
           /\ (n.text = "&") = (a.op = "getNextHydratableInstanceAfterActivityInstance")
+          /\ (ending # 0 => tree[ending].id \in s.attempt.advanced)
           /\ a.result = (IF ending = 0 THEN "" ELSE Sibling(tree,tree[ending].id))
           /\ IF k = s.attempt.target
              THEN /\ ~s.mismatch /\ Covered(tree,s.attempt,k)
@@ -158,7 +161,7 @@ Step(tree,s,a,t) ==
              ELSE t = [s EXCEPT !.attempt.deferred = @ \cup {k}]
        [] a.op \in {"hydrateInstance","hydrateTextInstance","hydrateSuspenseInstance","hydrateActivityInstance"} ->
           searching /\ exists /\ k \in s.claims /\ a.bound /\ BindKind(n,a)
-          /\ (n.kind \in Singletons => k \in s.attempt.advanced)
+          /\ (IF Start(n) THEN k \in s.attempt.deferred ELSE k \in s.attempt.advanced)
           /\ (a.op = "hydrateTextInstance" => a.result = (IF n.text = a.arg THEN "" ELSE "false"))
           /\ t = [s EXCEPT !.attempt.bound = @ \cup {k}, !.mismatch = @ \/ a.result = "false"]
        [] a.op = "prepareForCommit" -> searching /\ t = [s EXCEPT !.phase = "write"]

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
-import { gradeHydration, observeHydration, publicWord, replayDOM, replayPublic, verifyHydration } from './hydration-conformance.mjs';
+import { fixtures, gradeHydration, observeHydration, publicWord, replayDOM, replayPublic, verifyHydration } from './hydration-conformance.mjs';
 
 const development = {source:'main',mode:'development',hostMode:'mutation'};
 const selective = await observeHydration(development,'selective');
@@ -130,6 +130,17 @@ for (const mode of ['development','production']) {
     incomplete.calls = incomplete.calls.filter(a => a.op !== 'getNextHydratableSiblingAfterSingleton' || a.arg !== tag);
     await rejectHost('hydration-omits-singleton-exit ' + tag + ' ' + mode,'document',incomplete);
   }
+  for (const fixture of fixtures) {
+    const run = await observeHydration(variant,fixture);
+    await verifyHydration('main',fixture,run);
+    for (const [index,call] of run.calls.entries()) {
+      if (!call.op.startsWith('get')) continue;
+      const calls = run.calls.filter((_,i) => i !== index);
+      await assert.rejects(verifyHydration('main',fixture,{...run,calls}),/completion evidence|getFirstHydratableChildWithinContainer/,
+        `Missing ${fixture} lookup ${index} (${call.op}) was accepted`);
+    }
+  }
+  console.log('PASS hydration-requires-every-fixture-lookup ' + mode);
   const missingRoot = await observeHydration(variant,'match');
   for (const [fixture,run,op,arg] of [
     ['match',missingRoot,'hydrateInstance','section'],

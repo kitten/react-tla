@@ -88,7 +88,11 @@ eligible element or text in its range must be matched and bound in the
 current attempt, with the corresponding sibling lookup and, for elements,
 the child lookup. A nested boundary may defer its interior only if this
 attempt matches and binds its marker and observes the skip past its paired
-end. Closing markers and ordinary comments do not require bindings.
+end. A match must start at a previously reached position and the returned
+node must have been reached too, including when a hidden or hoisted node
+was skipped. A binding follows advancement, even when text fails to match.
+Leaving a boundary requires the sibling search from its paired end.
+Closing markers and ordinary comments do not require bindings.
 
 Container completion also requires the current attempt to cover the
 nodes outside deferred ranges. This includes the footer and the document
