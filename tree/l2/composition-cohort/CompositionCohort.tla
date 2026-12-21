@@ -222,12 +222,26 @@ WorkClassAndPreemption ==
        ELSE /\ dropped = NoReply /\ history[2].work.root \in Deferred
             /\ history[2].work.cut = Urgent)
 
+HistoryStep ==
+  IF visible' = visible THEN UNCHANGED <<history, view, completed, acknowledged, queueWord>>
+  ELSE /\ slot.seal # NoSeal /\ slot' = NoSlot
+       /\ Len(history') = Len(history) + 1
+       /\ LET row == history'[Len(history')]
+          IN /\ history' = Append(history, row)
+             /\ row.work = slot /\ row.walk = recorded
+             /\ row.before = view /\ row.after = view'
+             /\ row.seen = acknowledged /\ row.ack = acknowledged'
+             /\ row.word = queueWord' /\ row.applied = visible'.applied
+             /\ row.started = started /\ row.prior = completed
+             /\ row.finished = completed' \cap started
+
 \* @ref LLP 0475#b2 @ref LLP 0475#b3 @ref LLP 0475#b4 @invariant INV-COHORTSEAL
 SealUsesReceivedReply ==
-  [][ IF recorded' # recorded
-      THEN /\ slot'.owner = slot.owner /\ slot'.seal # NoSeal
-           /\ slot'.seal.evidence = slot.reply
-      ELSE (slot'.seal # NoSeal => /\ slot'.owner = slot.owner /\ slot'.seal = slot.seal)
+  [][ /\ HistoryStep
+      /\ IF recorded' # recorded
+         THEN /\ slot'.owner = slot.owner /\ slot'.seal # NoSeal
+              /\ slot'.seal.evidence = slot.reply
+         ELSE (slot'.seal # NoSeal => /\ slot'.owner = slot.owner /\ slot'.seal = slot.seal)
     ]_vars
 
 OwnedReply(work, packet) ==

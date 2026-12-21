@@ -292,8 +292,10 @@ the second control. `SealUsesReceivedReply` fails at seal even though
 the packet fields match. The third preserves the old live view on the
 last ready publication. `SelectedViewAndOwner` fails on the installed
 frame, and the same change independently fails `AppliedReceiptsAndResult`.
-The faulty histories pass when the corresponding action property is
-omitted or the history records the planned view for the final control.
+Recording a planned view in place of the installed one used to hide
+that fault. The seal check now also requires each publication to append
+one row with the actual pre-step and post-step views, ticket, receipts,
+queue word and cohort membership. Other steps preserve the history.
 
 Temporary negated reachability probes exercised the unmodified actions in
 each profile. Probe violations are expected and establish a witness, with

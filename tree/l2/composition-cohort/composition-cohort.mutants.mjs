@@ -4,7 +4,15 @@ const change = (name, property, find, replace, alternate = false) => ({
   config: alternate ? 'CompositionCohort.alt.cfg' : 'CompositionCohort.cfg',
 });
 
+const staleView = "view' = IF Len(queue) = Urgent /\\ completed' = DOMAIN queue THEN view ELSE ViewFrame(kind, ready)";
+const publication = `view' = ViewFrame(kind, ready)
+        /\\ history' = Append(history, [work |-> slot, walk |-> recorded, kind |-> kind,
+                  before |-> view, after |-> view'`;
+
 export default [
+  change('record a planned cohort view while leaving the old view installed', 'SealUsesReceivedReply',
+    publication, publication.replace("view' = ViewFrame(kind, ready)", staleView)
+      .replace("after |-> view'", "after |-> ViewFrame(kind, ready)")),
   change('use the smallest selected ID as the cohort result', 'SelectedViewAndOwner',
     'j <= i]', 'j >= i]', true),
   {
@@ -62,7 +70,7 @@ export default [
     'ELSE IF slot.root = Sync THEN "fallback" ELSE view.view', 'ELSE "fallback"'),
   change('keep the old live view on the last ready publication', 'SelectedViewAndOwner',
     "view' = ViewFrame(kind, ready)",
-    "view' = IF Len(queue) = Urgent /\\ completed' = DOMAIN queue THEN view ELSE ViewFrame(kind, ready)"),
+    staleView),
   change('seal an invented reply for a ticket that received none', 'SealUsesReceivedReply',
     'LET received == slot.reply', 'LET received == IF slot.reply = NoReply THEN ReplyFor(slot) ELSE slot.reply'),
   change('report submitted IDs as applied instead of the selected receipts', 'AppliedReceiptsAndResult',
