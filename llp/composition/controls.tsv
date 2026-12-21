@@ -258,6 +258,10 @@ l2/composition-resource/composition-resource.mutants.mjs:resource settlement per
 l2/composition-resource/composition-resource.mutants.mjs:resource settlement permits another handler path at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource settlement permits promoting work to an Action	l2/composition-resource/CompositionResource.cfg	WakeOwnership
 l2/composition-resource/composition-resource.mutants.mjs:resource settlement permits promoting work to an Action at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	WakeOwnership
+l2/composition-resource/composition-resource.mutants.mjs:resource shows a new waiting view after fulfillment	l2/composition-resource/CompositionResource.cfg	ReadyView
+l2/composition-resource/composition-resource.mutants.mjs:resource shows a new waiting view after fulfillment at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	ReadyView
+l2/composition-resource/composition-resource.mutants.mjs:resource shows a new waiting view after rejection	l2/composition-resource/CompositionResource.cfg	ReadyView
+l2/composition-resource/composition-resource.mutants.mjs:resource shows a new waiting view after rejection at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	ReadyView
 l2/composition-resource/composition-resource.mutants.mjs:resource starts a successor Action after failure	l2/composition-resource/CompositionResource.cfg	RejectedAction
 l2/composition-resource/composition-resource.mutants.mjs:resource starts a successor Action after failure at alternate bound	l2/composition-resource/CompositionResource.alt.cfg	RejectedAction
 l2/composition-resource/composition-resource.mutants.mjs:resource write rewrites earlier samples	l2/composition-resource/CompositionResource.cfg	StoreUrgency
