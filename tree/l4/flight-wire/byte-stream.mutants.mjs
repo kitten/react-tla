@@ -1,4 +1,7 @@
 export default [
+  { name: 'byte-stream-fragment-invents-demand', file: 'FlightByteStream.tla',
+    find: "UNCHANGED <<seen, request, ending,",
+    replace: "request' = IF offset' = offset + 2 /\\ request = <<0,0>> THEN <<CHOOSE c \\in Capacities : c > 1, 1>> ELSE request\n  /\\ UNCHANGED <<seen, ending,", property: 'BytePrefix' },
   { name: 'byte-stream-whole-rows-only', file: 'FlightByteStream.tla',
     find: '(offset + 1)..RowEnd', replace: 'RowEnd..RowEnd', property: 'BytePrefix' },
   { name: 'byte-stream-crosses-row', file: 'FlightByteStream.tla',

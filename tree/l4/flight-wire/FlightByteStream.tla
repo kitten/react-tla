@@ -97,7 +97,11 @@ MayReceive(n) ==
 
 TransportStep ==
   /\ ending' = ending
-  /\ (offset' # offset => MayReceive(offset'))
+  /\ (offset' # offset =>
+       MayReceive(offset') /\ UNCHANGED <<request, seen, terminal, result>>)
+  /\ (terminal' # terminal => UNCHANGED <<request, seen, offset, result>>)
+  /\ (request = Idle /\ request' # Idle =>
+       UNCHANGED <<offset, cuts, queued, seen, terminal, result, ended>>)
   /\ (terminal' # terminal => terminal = "none" /\ terminal' = ending)
   /\ (ended' # ended =>
        ~ended /\ terminal # "none" /\

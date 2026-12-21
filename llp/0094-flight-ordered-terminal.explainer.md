@@ -329,7 +329,12 @@ cancellation, or aliased transport storage.
 
 The byte configs erase headers, test all partitions within the
 configured rows, and serialize fills when a pending request can meet its
-minimum. They project pending descriptor bytes into the queue, abstract
+minimum. Only a call can install a descriptor. Receipt of a fragment or
+terminal cannot also issue or settle a read. A control makes a two-byte
+fragment create demand on an idle reader. It preserves the state counts
+in both profiles but removes the idle continuation for that cut.
+
+The profiles project pending descriptor bytes into the queue, abstract
 the native transfer mechanics, and model successful close without a
 pending BYOB call. An error may discard an unsatisfied pending read.
 The finite model checks value and fill safety, not EOF or read liveness.
