@@ -58,6 +58,7 @@ test('only a declared, actually absent source capability permits a skip', async 
   const assess = (check, hasEntry) => evaluateAllowList([check], [], new Set(), { hasEntry });
   expect(assess(skipped, () => false).unexpected).toEqual([]);
   expect(assess(skipped, () => true).unexpected).toEqual([skipped.id]);
+  expect(assess(skipped, capability => capability === gestureEntry).unexpected).toEqual([skipped.id]);
   expect(assess({ ...skipped, capability: undefined }, () => false).unexpected).toEqual([skipped.id]);
   const main = { ...skipped, source: 'main', id: skipped.id.replace('/release/', '/main/') };
   expect(assess(main, () => true).unexpected).toEqual([main.id]);

@@ -41,7 +41,10 @@ gesture entry in the selected mode. Probe the same React module that the
 adapter resolves, including its harness dependency when present. The
 package and runtime versions must match the declared release. A broken
 load, malformed export or failed probe is a check error. An available
-gesture entry requires a replay. Each declared gesture fixture must
+gesture entry requires a replay. When an evaluator supplies a
+`hasEntry` callback, it receives the declared capability name
+`react.unstable_startGestureTransition` and must explicitly return
+`false` to confirm absence. Each declared gesture fixture must
 contain a gesture update. Merely using the gesture host does not qualify.
 Without that entry, a gesture observation cannot pass, including when
 grading saved results. A skip retains only the check identity, status,

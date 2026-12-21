@@ -34,13 +34,14 @@ export function hasGestureEntry({ mode }) {
   return observed.get(mode);
 }
 
-export function missingGesture(check, hasEntry = hasGestureEntry) {
+export function missingGesture(check, hasEntry) {
   const { id, source, mode, hostMode } = check;
   const [leaf, fixture] = id.split('/');
   return leaf === 'root-schedule' && gestureFixtures.has(fixture) &&
     id === `${leaf}/${fixture}/${source}/${mode}/${hostMode}` &&
     source === 'release' && ['development', 'production'].includes(mode) &&
-    ['mutation', 'persistence'].includes(hostMode) && hasEntry(check) === false;
+    ['mutation', 'persistence'].includes(hostMode) &&
+    (hasEntry === undefined ? hasGestureEntry(check) : hasEntry(gestureEntry)) === false;
 }
 
 const skipFields = new Set(['id', 'sourceTag', 'level', 'source', 'mode', 'hostMode', 'status', 'capability', 'reason']);
