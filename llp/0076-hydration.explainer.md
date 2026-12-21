@@ -114,7 +114,12 @@ marker borrow its original callback to justify settlement or event delivery. A
 replacement requires the corresponding recovery clear and reset. A layout
 callback can run before its boundary's completion and is not itself proof
 that the boundary has unblocked. Release rows check public order and
-settled identities without private completion evidence. A rejected
+settled identities without private completion evidence. The eight fixtures
+also check each recorded frame in traversal order, including node identity,
+parent, kind and text. The selective fixture checks both buttons at their
+own layout positions and the callback prefix at all four checkpoints.
+Recovery replaces the affected subtree with fresh identities and preserves
+the footer outside the failed boundary. A rejected
 observation must not be mistaken for a completed trace.
 TLA tree/l0/hydration/TraceHydration.tla#NeverAccepted
 

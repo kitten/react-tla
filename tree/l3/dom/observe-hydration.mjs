@@ -119,7 +119,7 @@ let open = false, releaseFirst;
 const pending = new Promise(resolve => { releaseFirst = resolve; });
 function Button({name}) {
   if (name === 'first' && !open) throw pending;
-  return h('button', {onClick: () => { clicks.push(name); recordEvent('click', name); }}, name, mark(name, 'button'));
+  return h('button', {onClick: () => { clicks.push(name); recordEvent('click', name); }}, name, mark(name, name === 'second' ? 'button:nth-of-type(2)' : 'button:first-of-type'));
 }
 const fixtures = {
   match: () => h('section', null, 'hello', ' world', h('b', null, 'tail'), mark('shell','section')),

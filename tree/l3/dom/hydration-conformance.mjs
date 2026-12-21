@@ -114,6 +114,40 @@ export const replayPublic = (definitions, mutate) => {
   return replay(dir + 'TraceHydration', dir + 'HydrationContract.tla', 'HydrationObservation', definitions, mutate);
 };
 
+// The public model permits many valid schedules and either settlement.
+// These fixtures additionally promise concrete frames and click checkpoints.
+function checkSnapshots(fixture, {initial,snapshots}) {
+  const selective = fixture === 'selective';
+  const labels = selective ? ['shell','blocked','selected','settled'] : ['settled'];
+  assert.deepEqual(snapshots.map(s => s.label),labels,'Missing or reordered hydration checkpoint');
+  const original = initial.map(({id,parent,kind,text}) => [id,parent,kind,text]);
+  const recovery = ['root','text','boundary'].includes(fixture);
+  for (const {label,events,errors,frame} of snapshots) {
+    assert.equal(errors,Number(recovery),'Incorrect hydration recovery count');
+    if (selective) {
+      const callbacks = ['layout:shell','layout:second','click:second','layout:first','click:first'];
+      const count = {shell:1,blocked:1,selected:3,settled:5}[label];
+      assert.deepEqual(events.map(e => e.op + ':' + e.name),callbacks.slice(0,count),
+        'Incorrect selective hydration callbacks');
+    }
+    if (!recovery) {
+      assert.deepEqual(frame,original,'Retained hydration frame changed');
+      continue;
+    }
+    const [outer,inner,last] = frame.map(([id]) => id);
+    const fresh = fixture === 'boundary' ? [outer,inner] : [outer,inner,last];
+    const existing = new Set(['root', ...initial.map(n => n.id)]);
+    assert.ok(new Set(fresh).size === fresh.length && fresh.every(id =>
+      typeof id === 'string' && id.length && !existing.has(id)), 'Expected fresh recovery identities');
+    const expected = fixture === 'boundary'
+      ? [[outer,'root','b',''],[inner,outer,'#','client'],...original.slice(-2)]
+      : [[outer,'root','section',''],...(fixture === 'text'
+        ? [[inner,outer,'#','client'],[last,outer,'#',' tail']]
+        : [[inner,outer,'b',''],[last,inner,'#','client']])];
+    assert.deepEqual(frame,expected,'Incorrect hydration recovery frame');
+  }
+}
+
 export async function verifyHydration(source, fixture, observation) {
   const {calls,snapshots} = observation;
   if (source === 'main') {
@@ -129,6 +163,7 @@ export async function verifyHydration(source, fixture, observation) {
     assert.ok(await replayDOM(fixture,observation), 'DOM host word, completion evidence or retained identities rejected');
   } else assert.equal(calls.length,0);
   assert.ok(await replayPublic(publicWord(fixture,observation)), 'Settled public observation rejected');
+  checkSnapshots(fixture,observation);
 }
 
 export async function gradeHydration(variant, selected = fixtures, mutant = '') {

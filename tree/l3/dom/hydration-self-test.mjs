@@ -102,6 +102,18 @@ for (const mode of ['development','production']) {
   missingRoot.calls.splice(rootAt,1);
   await rejectHost('hydration-omits-container-completion ' + mode,'match',missingRoot);
 
+  for (const source of ['main','release']) {
+    const run = await observeHydration({source,mode},'match');
+    const frame = run.snapshots[0].frame;
+    frame.push(...frame.splice(2,1));
+    await assert.rejects(verifyHydration(source,'match',run),/Retained hydration frame changed/);
+    const stale = await observeHydration({source,mode},'text');
+    stale.snapshots[0].frame.at(-1)[3] = ' stale';
+    await assert.rejects(verifyHydration(source,'text',stale),/Incorrect hydration recovery frame/);
+    const late = await observeHydration({source,mode},'selective');
+    late.snapshots[2].frame[8][3] = 'wrong second';
+    await assert.rejects(verifyHydration(source,'selective',late),/Retained hydration frame changed/);
+  }
   const reversed = await observeHydration({...variant,source:'release'},'selective');
   for (const {events} of reversed.snapshots) {
     const i = events.findIndex(e => e.op === 'layout' && e.name === 'second');
