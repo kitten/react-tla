@@ -79,6 +79,15 @@ await withScratch('rtla-pair-mutant-', async scratch => {
     const find = 'g.data="$";g._reactRetry';
     assert.equal(original.split(find).length,2);
     const changed = join(scratch,name);
+    const prefix = 'idPrefix + "B:"';
+    assert.equal(original.split(prefix).length,2);
+    writeFileSync(changed,original.replace(prefix,'idPrefix + "B:a"'));
+    const renamed = await observePair(variant,fixture,changed);
+    assert.deepEqual(renamed.writers,control.writers);
+    assert.equal(await replayPair(fixture,renamed.word),true);
+    await assert.rejects(verifyPair('main',fixture,renamed),/Paired boundary disagrees with the pinned writer/);
+    console.log(`PASS pairing-renamed-writer-address pinned React build (${mode})`);
+
     // Keep the streamed node in place but leave a stale second copy after the footer.
     writeFileSync(changed,original.replace(find,() => 'f.append(c.previousSibling.cloneNode(true));' + find));
     for (const id of [fixture,'resumed-selective','streamed-mismatch']) {

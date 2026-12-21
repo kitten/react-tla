@@ -205,8 +205,10 @@ A waiting snapshot shows the inline sibling responding while the late
 region remains pending. The settled snapshots compare streamed node
 identity, sibling and footer retention, recovery diagnostics and layout
 readiness. A subsequent click must change the visible count. Pinned
-observations also check the server writer and the original boundary's
-host completion or recovery clear in the appropriate commit window.
+observations also compare the opening's hexadecimal address with the
+server writer's numeric ID. Renaming both the opening and its instruction
+preserves public replay but breaks this writer check. The original boundary's
+host completion or recovery clear must occur in the appropriate commit window.
 The 16 report rows cover the pin and published React in both modes.
 R-129 credits these words as witnesses for the observed cases. To
 establish rewrite equivalence beyond them, check both that implementation

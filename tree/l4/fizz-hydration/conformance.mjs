@@ -58,7 +58,7 @@ export async function verifyPair(source, id, {word,writers,host,snapshots}) {
     ['commitHydratedSuspenseInstance','early'],
     [recovered ? 'clearSuspenseBoundary' : 'commitHydratedSuspenseInstance','late'],
   ] : []);
-  const projected = projectPair(word);
+  const projected = projectPair(word,writers[0]?.[1]);
   assert.ok(await replayProjected(id,projected),'Joint stream and hydration word rejected by the public contract');
   // Replaying the public relation alone accepts many valid schedules. The
   // fixture must actually take its recorded branch and select while waiting.

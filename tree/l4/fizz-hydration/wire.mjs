@@ -6,7 +6,7 @@ const payload = /^<div hidden id="S:([\da-f]+)"><button data-region="late">late:
 const script = /^<script>([\s\S]*?)<\/script>/;
 const disposition = kind => ({side:'server',kind,regions:['late']});
 
-export function projectPair(word) {
+export function projectPair(word, writerAddress) {
   let boundary, pending;
   let writable = true;
   const usedPayloads = new Set();
@@ -30,6 +30,9 @@ export function projectPair(word) {
       const m = opening.exec(bytes);
       assert.ok(m,'Unrecognized paired opening');
       boundary = m[1];
+      if (writerAddress !== undefined) {
+        assert.equal(boundary,writerAddress.toString(16),'Paired boundary disagrees with the pinned writer');
+      }
       projected.push(disposition('opening'));
       bytes = bytes.slice(m[0].length);
     }
