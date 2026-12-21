@@ -129,15 +129,24 @@ function directQueueEvidence(row) {
   const positions = total ?? coverage?.runs;
   const failures = mismatches ?? (positions !== undefined && matched !== undefined ? positions - matched : undefined);
   const maximal = limit !== undefined && counterexamples.every(w => w.sequence.length === limit);
+  // Minimizing deletes operations. Equal-length witnesses cannot absorb
+  // another position of a witnessed word. A non-null allocator position
+  // must also survive every deletion (LLP 0010 B5).
+  let capacity = maximal ? counterexamples.length : Infinity;
+  if (words !== undefined && counterexamples.every(w => w.position !== null &&
+      Array.isArray(w.sequence) && w.sequence.length === counterexamples[0].sequence.length)) {
+    const perWord = new Set(counterexamples.map(w => w.position)).size;
+    capacity = Math.min(capacity, counterexamples.length + (words - witnessedWords) * perWord);
+  }
   if (positions !== undefined && positions < counterexamples.length) return false;
   if (failures !== undefined) {
     if (failures < counterexamples.length || (positions !== undefined && failures > positions)) return false;
-    if (maximal && failures !== counterexamples.length) return false;
+    if (failures > capacity) return false;
   }
   if (differential !== undefined && (row.source !== 'release' || !count(differential?.compared) ||
       !count(differential.different) || differential.compared !== positions ||
       differential.different < counterexamples.filter(w => w.pinned !== undefined || w.ruling === 'R-158').length ||
-      (maximal && differential.different > counterexamples.length) ||
+      differential.different > capacity ||
       differential.different > differential.compared || (failures !== undefined && differential.different > failures))) return false;
   let witnessedCalculations = 0;
   for (const witness of counterexamples) {

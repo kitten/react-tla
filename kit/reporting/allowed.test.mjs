@@ -169,6 +169,21 @@ test('direct queue allowances reject contradictions in supplied R-158 observatio
   expect((await evaluateGate(malformed)).unexpected).toEqual(malformed.map(r => r.id));
 });
 
+test('partial comparisons can only minimize onto reported words at the same position', async () => {
+  const { checks } = JSON.parse(readFileSync(
+    new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url)));
+  const { id, source, mode, hostMode, status, counterexamples } = checks.find(r => r.id.startsWith('update-queue/generated/'));
+  const scoped = { id, source, mode, hostMode, status, counterexamples: [counterexamples[0]] };
+  expect((await evaluateGate([{ ...scoped, words: 1, runs: 1, mismatches: 1 }])).unexpected).toEqual([]);
+  for (const fields of [
+    { words: 1, runs: 10, mismatches: 10, matched: 0 },
+    { words: 1, mismatches: 2 },
+    { words: 1, runs: 2, differential: { compared: 2, different: 2 } },
+    { words: 2, mismatches: 3 },
+    { words: 2, runs: 4, matched: 1 },
+  ]) expect((await evaluateGate([{ ...scoped, ...fields }])).unexpected).toEqual([id]);
+});
+
 test('a direct five-operation comparison cannot substitute only the allowed four-operation differences', async () => {
   const { checks } = JSON.parse(readFileSync(
     new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url)));
