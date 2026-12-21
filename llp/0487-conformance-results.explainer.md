@@ -69,8 +69,8 @@ totals follow the requested depth (four, or five for scheduled runs).
 Each word with a deferred operation visits every transition position,
 and each other word runs once. An R-158 witness must repeat the last
 pinned publication exactly once. Each replay must accept its source's
-publication sequence, and the originating replay must agree on the
-observed calculation count.
+publication sequence without a failure diagnostic. The originating
+replay must agree on the observed calculation count.
 
 For every other generated leaf the categories of executed, invalid,
 outside-bound, stuttering and unwind-suffix words must partition its

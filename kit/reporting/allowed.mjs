@@ -29,7 +29,7 @@ const validVariant = /^(main|release)\/(development|production)\/(mutation|persi
 const fixtureId = /^[a-z0-9-]+\/[a-z0-9-]+\/((?:main|release)\/(?:development|production)\/(?:mutation|persistence))$/;
 
 const count = value => Number.isSafeInteger(value) && value >= 0;
-const observation = result => typeof result.accepted === 'boolean' &&
+const observation = result => typeof result.accepted === 'boolean' && (!result.accepted || result.finding === undefined) &&
   queuePublications(result.publications) && count(result.observedCalculations);
 
 // LLP 0010 R-158 records the four-operation observations. The allow-list

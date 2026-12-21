@@ -508,6 +508,7 @@ test('saved queue grades need consistent counts and observations behind every re
     (_, w) => { w.replays[0].publications = [false]; },
     (_, w) => { delete w.replays[0].accepted; },
     (_, w) => { w.replays[0].accepted = false; },
+    (_, w) => { w.replays[0].finding = 'No matching queue behavior'; },
     (_, w) => { w.replays[0].publications = ['wrong']; },
     (_, w) => { w.pinned = ['forged']; },
     (_, w) => { w.publications = w.pinned; },
