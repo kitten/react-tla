@@ -83,6 +83,15 @@ a scheduling scan marks the lane expired. The next fair service cannot
 yield that render. Mutation consumes the frozen prefix. Pending is
 exactly the set of kinds with missing receipts, so clearing a lane
 implies that all its previously pending identities were acknowledged.
+Inside the offer bound the driver must preserve each admissible request
+and cancellation choice. The host can toggle yield, a relevant deadline
+can advance, and each eligible callback, yield, capture, mutation and
+layout must be possible through both service and the driver. This checks
+the fairness premises even if a missing turn would exclude every stalled
+suffix.
+
+TLA tree/l1/lanes-scheduler-work-loop/LanesSchedulerWorkLoop.tla#LanesSchedulerWorkLoopEnabled
+
 
 TLA tree/l1/lanes-scheduler-work-loop/LanesSchedulerWorkLoop.tla#Starve
 

@@ -1,5 +1,40 @@
 const file = 'LanesSchedulerWorkLoop.tla';
 export default [
+  {
+    name: "LanesSchedulerWorkLoop omits tick",
+    file: "LanesSchedulerWorkLoop.tla",
+    property: "LanesSchedulerWorkLoopEnabled",
+    find: "\\/ Schedule \\/ Tick \\/ Start \\/ Yield \\/ Arm \\/ Publish \\/ Layout",
+    replace: "\\/ Schedule \\/ FALSE \\/ Start \\/ Yield \\/ Arm \\/ Publish \\/ Layout",
+  },
+  {
+    name: "LanesSchedulerWorkLoop omits start",
+    file: "LanesSchedulerWorkLoop.tla",
+    property: "LanesSchedulerWorkLoopEnabled",
+    find: "\\/ Schedule \\/ Tick \\/ Start \\/ Yield \\/ Arm \\/ Publish \\/ Layout",
+    replace: "\\/ Schedule \\/ Tick \\/ FALSE \\/ Yield \\/ Arm \\/ Publish \\/ Layout",
+  },
+  {
+    name: "LanesSchedulerWorkLoop omits arm",
+    file: "LanesSchedulerWorkLoop.tla",
+    property: "LanesSchedulerWorkLoopEnabled",
+    find: "\\/ Schedule \\/ Tick \\/ Start \\/ Yield \\/ Arm \\/ Publish \\/ Layout",
+    replace: "\\/ Schedule \\/ Tick \\/ Start \\/ Yield \\/ FALSE \\/ Publish \\/ Layout",
+  },
+  {
+    name: "LanesSchedulerWorkLoop omits publish",
+    file: "LanesSchedulerWorkLoop.tla",
+    property: "LanesSchedulerWorkLoopEnabled",
+    find: "\\/ Schedule \\/ Tick \\/ Start \\/ Yield \\/ Arm \\/ Publish \\/ Layout",
+    replace: "\\/ Schedule \\/ Tick \\/ Start \\/ Yield \\/ Arm \\/ FALSE \\/ Layout",
+  },
+  {
+    name: "LanesSchedulerWorkLoop omits layout",
+    file: "LanesSchedulerWorkLoop.tla",
+    property: "LanesSchedulerWorkLoopEnabled",
+    find: "\\/ Schedule \\/ Tick \\/ Start \\/ Yield \\/ Arm \\/ Publish \\/ Layout",
+    replace: "\\/ Schedule \\/ Tick \\/ Start \\/ Yield \\/ Arm \\/ Publish \\/ FALSE",
+  },
   { file, name: 'journal a request without marking its lane pending', property: 'Handoff',
     find: 'L!Request(lane) /\\ U!Dispatch(lane)', replace: 'UNCHANGED lv /\\ U!Dispatch(lane)' },
   { file: 'StarvationBoundary.tla', module: file, name: 'assign a deadline to idle work', property: 'Expiry',

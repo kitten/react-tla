@@ -131,4 +131,25 @@ Starve == FiniteOffers => \A l \in Expiring : P!Progress(l)
 
 \* @ref LLP 0046#b6
 IdleProgress == (FiniteOffers /\ <>[](~hostYield)) => P!Progress(Idle)
+\* @ref LLP 0046#b5
+LanesSchedulerWorkLoopEnabled ==
+  /\ Quiescent /\ Len(submitted) < MaxOffers =>
+       \A lane \in Classes, cancel \in BOOLEAN :
+         LET mayCancel == Ready /\ (lane = Sync \/ (lane = Transition /\ Highest = Idle))
+             mustCancel == Ready /\ lane = Transition /\ Highest = Idle
+         IN (cancel => mayCancel) /\ (mustCancel => cancel) =>
+              ENABLED (Offer(lane, cancel) /\ Next)
+  /\ ENABLED (Host(~hostYield) /\ Next)
+  /\ DeadlineRelevant => ENABLED (Tick /\ Next)
+  /\ Quiescent /\ pending # {} /\ Highest # Sync /\ task[RootTask].place = "free" =>
+       ENABLED (Schedule /\ Service /\ Next)
+  /\ Quiescent /\ Highest # Sync /\ Ready /\ (~hostYield \/ now >= task[RootTask].expiration) =>
+       ENABLED (Start /\ Service /\ Next)
+  /\ Running /\ hostYield /\ batch = B!Empty /\ B!TimeSlice(Highest, Sync) =>
+       ENABLED (Yield /\ Service /\ Next)
+  /\ pending # {} /\ batch = B!Empty /\ window = "idle" /\ (Running = (Highest # Sync)) =>
+       ENABLED (Arm /\ Service /\ Next)
+  /\ window = "mutation" => ENABLED (Publish /\ Service /\ Next)
+  /\ window = "layout" => ENABLED (Layout /\ Service /\ Next)
+
 ====
