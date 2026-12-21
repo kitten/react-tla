@@ -50,6 +50,12 @@ exploration budget. `CallerUsesOwnPaths` then checks prefix `caller`
 and a two-element, unequal ID sequence produced for the two hook
 occurrences at one position.
 
+The single step must record both occurrences at the same left position
+in server, hydration and update tokens. A second path can produce a
+distinct ID without exercising the second hook. The client pair uses its
+own family and serials. The zero budget stays unchanged and the caller
+cannot offer another observation.
+
 TLA tree/l4/use-id/UseIdCaller.tla#CallerProgress
 TLA tree/l4/use-id/UseIdCaller.tla#CallerUsesOwnPaths
 
@@ -161,7 +167,7 @@ NODE_ENV=development pnpm exec node kit/replay/core-api.mjs use-id main developm
 NODE_ENV=production pnpm exec node kit/replay/core-api.mjs use-id main production mutation
 ```
 
-The selectors include six model mutants for family, prefix and occurrence
+The selectors include eight model mutants for family, prefix and occurrence
 changes, update instability and caller faults. With the
 [pinned build](0485-reading-evidence.guide.md#build-provenance), replay Fizz Node into DOM
 in `main` and `release`, `development` and `production` (matching
@@ -179,7 +185,7 @@ correspondence, finite verification. USEID HYDRATION. Everystate exhausted 37 pr
 distinct path/occurrence pairs per observation, drawn from three
 pairs and two prefixes in the primary, or two pairs and one prefix
 in the alternate. The caller independently provides one prefix and
-one path with two hook occurrences. Six mutants were rejected.
+one path with two hook occurrences. Eight mutants were rejected.
 Two profiles replay Fizz Node output into DOM hydration and a fresh
 client root at the pin and React 19.3.1 in both modes. Snapshot the update's
 mutable layout log before mounting the client root so later client layout

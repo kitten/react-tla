@@ -1,6 +1,10 @@
 const file = 'UseId.tla';
 const caller = 'UseIdCaller.tla';
 export default [
+  {name: 'id-caller-changes-path', file: 'UseIdCaller.tla', property: 'CallerUsesOwnPaths',
+    find: "<<\"left\", 1>>", replace: "<<\"right\", 0>>"},
+  {name: 'id-caller-can-ignore-observation', file: 'UseIdCaller.tla', property: 'CallerProgress',
+    find: "used' = TRUE", replace: "used' \\in BOOLEAN"},
   {name: 'id-infer-agreement-from-reuse', file: 'UseIdHydration.tla', property: 'RetainedIds',
     find: "hooks' = Tokens(client)", replace: "hooks' = attributes"},
   {name: 'id-recover-on-attribute-mismatch', file: 'UseIdHydration.tla', property: 'RetainedIds',

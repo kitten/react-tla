@@ -9,8 +9,15 @@ Advance ==
 CallerSpec == CallerInit /\ [][Advance]_<<vars,used>>
 
 \* @ref LLP 0319#b4
-CallerProgress == ~used => ENABLED Advance
+CallerProgress ==
+  /\ (ENABLED Advance) = ~used
+  /\ ~ENABLED (Advance /\ used' = FALSE)
+  /\ remaining = 0
 
 \* @ref LLP 0319#b4
-CallerUsesOwnPaths == used => Len(ids) = 2 /\ prefix = "caller" /\ ids[1] # ids[2]
+CallerUsesOwnPaths == used =>
+  /\ prefix = "caller"
+  /\ ids = <<<<"server", "caller", "left", 0>>, <<"server", "caller", "left", 1>>>>
+  /\ hydrated = ids /\ updated = ids
+  /\ clients = <<<<"client", "caller", 1, 0>>, <<"client", "caller", 2, 0>>>>
 ====
