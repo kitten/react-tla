@@ -568,6 +568,10 @@ for (const mode of modes) for (const hostMode of hosts) {
         assert.equal(final.task1, false);
         assert.equal(final.lanes1, 0);
         assert.equal((await checkScheduleTrace(fixture, trace, source)).accepted, true);
+        for (const lanes1 of [2 ** 32, -(2 ** 32)]) {
+          const overflow = trace.map(view => view === final ? { ...view, lanes1 } : view);
+          assert.equal(scheduleScript(fixture, overflow).invalid, true);
+        }
         if (split) {
           assert.equal(views[0].task1, true);
           // The final mock pending bit remains 1 either way. The callback node must not.

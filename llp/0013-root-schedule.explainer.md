@@ -839,6 +839,8 @@ r1 flushes the combined lanes, leaving mask 0 and no root callback. With
 a drain between the updates, the mock still reports pending on the
 final drain, but the prior r1 callback has been cancelled. HostSchedule
 checks the observed root callback nodes separately from mock pending.
+Check that each projected lane mask fits React’s 31 lanes before using
+bitwise operations. Higher bits would disappear during conversion.
 
 When r1 gets default or continuous and a transition in one event, the
 pin logs `r1:parent|r1:default` or `r1:parent|r1:blocking` in the drain and

@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs';
 
+export function validLaneMask(value) {
+  return Number.isInteger(value) && value >= 0 && value < 2 ** 31;
+}
+
 export const releaseReactVersion = JSON.parse(
   readFileSync(new URL('../harness/package.json', import.meta.url), 'utf8'),
 ).peerDependencies.react;

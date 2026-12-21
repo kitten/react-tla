@@ -1,4 +1,4 @@
-import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
+import { checkTraceCursor, validLaneMask } from '../../../kit/replay-validation.mjs';
 import { isEntry } from '../../../kit/entry.mjs';
 import { readFileSync } from 'node:fs';
 import { hostTraceAccepted } from '../../../kit/host-replay.mjs';
@@ -119,6 +119,7 @@ function laneClass(lane, classes) {
 }
 
 function bits(mask) {
+  if (!validLaneMask(mask)) throw new Error('Invalid lane mask');
   const values = [];
   let rest = mask;
   while (rest) {

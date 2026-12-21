@@ -218,7 +218,10 @@ traces. Each non-invariant
 property has a mutant in `lanes.mutants.mjs`.
 
 Host conformance reads
-lane masks on the fiber root. That is grey-box only, on the pinned
+lane masks on the fiber root. A mask must be an integer from zero
+through `2^31 - 1` before bit extraction, matching `TotalLanes` in
+`Source packages/react-reconciler/src/ReactFiberLane.js:38@f732f2ad70f3`.
+That is grey-box only, on the pinned
 build, in development and production, on both hosts. A lane mask is not
 a public API, so React 19.3.1 is not checked.
 

@@ -1,4 +1,4 @@
-import { checkTraceCursor } from '../../../kit/replay-validation.mjs';
+import { checkTraceCursor, validLaneMask } from '../../../kit/replay-validation.mjs';
 import { readFileSync } from 'node:fs';
 import { hostTraceAccepted, hostTraceConfig } from '../../../kit/host-replay.mjs';
 import { check } from '../../../src/models/engine/model-check.mjs';
@@ -169,7 +169,7 @@ export function scheduleScript(fixture, trace) {
     if (raw && step.op === 'microtask' && Array.isArray(seen.walks) && !seen.walks.length) {
       // React dropped every update of the event: no walk ran.
       if (seen.log !== '' || seen.gesture !== 0 || typeof seen.task1 !== 'boolean' ||
-          typeof seen.task2 !== 'boolean' || ![seen.lanes1, seen.lanes2].every(Number.isInteger)) return invalid;
+          typeof seen.task2 !== 'boolean' || ![seen.lanes1, seen.lanes2].every(validLaneMask)) return invalid;
       steps.push({
         op: 'microtask', pending: seen.pending === 1, ordered: true, empty: true,
         task1: seen.task1, task2: seen.task2, ...laneMask(seen.lanes1, seen.lanes2),
@@ -205,7 +205,7 @@ export function scheduleScript(fixture, trace) {
       const inspectTasks = typeof seen.task1 === 'boolean' && typeof seen.task2 === 'boolean';
       const inspectOrdinary = Boolean(fixture.observeTasks || lanes1 !== undefined || lanes2 !== undefined);
       if (inspectOrdinary && (!inspectTasks ||
-          !Number.isInteger(lanes1) || !Number.isInteger(lanes2))) return invalid;
+          !validLaneMask(lanes1) || !validLaneMask(lanes2))) return invalid;
       steps.push({
         op: 'microtask', eagerBailout, pending: seen.pending === 1, ordered: raw,
         rendered1: renders.rendered1, rendered2: renders.rendered2,
@@ -224,7 +224,7 @@ export function scheduleScript(fixture, trace) {
       eagerBailout = false;
     } else if (raw && ['flush', 'slice'].includes(step.op)) {
       const { lanes1, lanes2, task1, task2, schedulerLog, drainLog, schedulerGesture } = seen;
-      if (![lanes1, lanes2].every(Number.isInteger) ||
+      if (![lanes1, lanes2].every(validLaneMask) ||
           typeof task1 !== 'boolean' || typeof task2 !== 'boolean' ||
           !Number.isInteger(seen.gesture) || seen.gesture < 0 ||
           !Number.isInteger(schedulerGesture) || schedulerGesture < 0 ||
