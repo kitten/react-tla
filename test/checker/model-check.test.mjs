@@ -55,3 +55,11 @@ test('an inconsistent initial predicate cannot satisfy every invariant vacuously
   expect(result.status).toBe('error');
   expect(result.failure.message).toContain('nonempty');
 });
+
+test('a counterexample preserves control characters and literal escape sequences separately', async () => {
+  const value = 'a\nb\tc\rd\fe\\n"';
+  const source = model('Counter').replace('log = <<>>', 'log = <<' + JSON.stringify(value) + '>>');
+  const result = await check({ ...options, source });
+  expect(result.status).toBe('invariant-violation');
+  expect(result.violation.trace[0].state.log.range).toEqual([value]);
+});

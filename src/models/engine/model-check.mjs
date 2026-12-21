@@ -181,8 +181,12 @@ export function parseValue(text) {
       let string = '';
       while (text[end] !== '"') {
         if (end >= text.length) throw new Error(`Unclosed string in TLA+ value: ${text}`);
-        if (text[end] === '\\') end++;
-        string += text[end++];
+        if (text[end] === '\\') {
+          const escaped = text[++end];
+          if (escaped === undefined) throw new Error(`Unclosed string in TLA+ value: ${text}`);
+          string += ({ n: '\n', t: '\t', r: '\r', f: '\f' })[escaped] ?? escaped;
+          end++;
+        } else string += text[end++];
       }
       at = end + 1;
       return string;
