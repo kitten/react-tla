@@ -32,6 +32,14 @@ test.each([
   expect(run.stderr).toContain(message);
 });
 
+test('Effect Event rejects a missing render guard on the updated wrapper', () => {
+  const run = alterReplay('l1/effect-event/conformance', 'const event = useEffectEvent(() => value);',
+    'const real = useEffectEvent(() => value); const event = original ? () => value : real;',
+    'await observeEffectEvent(' + variant + ');');
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain("useEffectEvent can't be called during rendering");
+});
+
 test('Effect Event rejects duplicate update insertions', () => {
   const call = 'insertions.push([value, original()]);';
   const run = alterReplay('l1/effect-event/conformance', call, call + ' if (value === 2) ' + call,

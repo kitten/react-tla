@@ -60,11 +60,13 @@ export async function observeEffectEvent(variant) {
   function Subject({value}) {
     const event = useEffectEvent(() => value);
     if (original) {
-      try {
-        original();
-        renderCalls.push(null);
-      } catch (error) {
-        renderCalls.push(error);
+      for (const invoke of [original, event]) {
+        try {
+          invoke();
+          renderCalls.push(null);
+        } catch (error) {
+          renderCalls.push(error);
+        }
       }
     }
     useInsertionEffect(() => {
@@ -87,6 +89,7 @@ export async function observeEffectEvent(variant) {
   assert.ok(renderCalls.length > 0, 'Expected an invocation during the suspended render');
   assert.deepEqual(insertions, [[1, 1]]);
   const beforeCommit = original();
+  assert.equal(beforeCommit, 1, 'Expected the retained body before publication');
   release();
   await new Promise(resolve => setImmediate(resolve));
   flush();
@@ -97,7 +100,9 @@ export async function observeEffectEvent(variant) {
   assert.equal(typeof latest, 'function', 'Expected a callable updated Effect Event');
   assert.equal(latest(), 2, 'Updated Effect Event must call the published body');
   const insertion = insertions[1][1];
-  observed.push({duringRender: 'throw', beforeCommit, insertion, afterCommit: original(), freshWrapper: latest !== original});
+  const afterCommit = original();
+  assert.equal(afterCommit, 2, 'Expected the retained wrapper to call the published body');
+  observed.push({duringRender: 'throw', beforeCommit, insertion, afterCommit, freshWrapper: latest !== original});
   for (const entry of observed) {
     assert.ok(await accepts(entry), `EffectEvent trace rejected ${JSON.stringify(entry)}`);
     assert.equal(await accepts({...entry, beforeCommit: 2}), false);

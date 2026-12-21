@@ -44,8 +44,8 @@ the rejection sentinel 0. `Invoke(FALSE)` records the installed body.
 an ordinary call to return and record the implementation installed
 before the call. The last result must agree with the sampled body
 or the render rejection sentinel.
-The replay checks the diagnostic on
-every recorded render-time call, including retries, and normalizes
+The replay invokes both the retained and the current wrapper during
+each update render. It checks every diagnostic, including retries, and normalizes
 development text and production error 440.
 
 TLA tree/l1/effect-event/EffectEvent.tla#Invocation
