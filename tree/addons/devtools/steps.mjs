@@ -102,6 +102,12 @@ for (const mode of ['development', 'production']) {
     }
   const unmount = (node) => node.steps.find(({ event }) => event.kind === 'unmount' && event.item === 'a');
   for (const [name, change] of [
+    ['HookInputs', (r) => r.push(r[1])],
+    ['HookInputs', (r) => r[0].state.roots.push(['a'])],
+    ['HookInputs', (r) => r[1].state.attached.push(1)],
+    ['HookInputs', (r) => r.find(n => n.state.roots[0].includes('a')).state.roots[0].push('a')],
+    ['HookStep', (r) => (r[0].steps[0].target = 0)],
+    ['HookStep', (r) => r[1].steps[3].outputs[0].members.push('a')],
     ['HookInputs', (r) => r[1].steps.pop()],
     ['HookInputs', (r) => (r[2].steps[0] = r[2].steps[1])],
     ['HookStep', (r) => (r[0].steps[1].target = r[0].steps[0].target)],
@@ -124,6 +130,6 @@ for (const mode of ['development', 'production']) {
     states.length,
     'hook projections,',
     pairs,
-    'two-call continuations and seven controls'
+    'two-call continuations and thirteen controls'
   );
 }

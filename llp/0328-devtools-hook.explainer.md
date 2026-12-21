@@ -401,7 +401,10 @@ the 73 distinct projections and all 1,106 outgoing calls. For each
 projection check the input set and cardinality against
 `DevToolsHook!Inputs`. Check observed target and in-handler dispatch
 including the membership visible to the receiver against `Apply`
-and `Forward`. Compare sets without iteration order. Budget is
+and `Forward`. Compare sets without iteration order. The two root
+slots must be present exactly once. No renderer interface ID or root
+token may repeat in its list, including the dispatch snapshot. A target
+must index a retained projection. Budget is
 unused by these three operators. B19 does not use the budgeted Next
 relation to prune the input words.
 
@@ -681,7 +684,9 @@ In development and production separately, B19 checks 73 states,
 1,106 transitions and 17,300 continuations. Seven controls drop or
 duplicate an input, change an attachment, lose a membership update,
 hide a member during dispatch, lose an attached unmount or forward
-an unsupported one. Each violates `HookInputs` or `HookStep`. This
+an unsupported one. Six further controls add a redundant projection
+or root slot, repeat an interface ID, root or dispatched member, or
+supply target zero. Each violates `HookInputs` or `HookStep`. This
 is a finite R-129 comparison.
 
 ## Open proof obligations
