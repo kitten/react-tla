@@ -1085,8 +1085,8 @@ Each edit must match exactly once. The runner stages that edit in a
 separate directory with its registered dependencies. It recomputes the
 target theorem's inclusive line range after the edit, ending before the
 next theorem header or at the end of the module. Six checks can run
-concurrently. Each invokes tla-ts 0.0.22 with
-`tlapm --strict --nofp --threads 1 --toolbox START END` and the same
+concurrently. Each invokes tla-ts 0.0.22 on one thread with
+`tlapm --strict --nofp --toolbox START END` and the same
 solver selection as the positive proof. Only exit 10 with a final
 `Could not prove or check` diagnostic in the selected module and range
 counts. Missing proofs, a failed prover attempt followed by a discharge,
