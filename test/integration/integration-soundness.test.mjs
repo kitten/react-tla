@@ -63,6 +63,10 @@ test.each(['<<history>>', '[a |-> history]'])(
 );
 
 test.each([
+  "LET Apply(F(_), x) == F(x) Box(v) == <<v>> IN Apply(Box, A_pending') = Apply(Box, B_pending')",
+  "LET Apply(F(_), x) == F(x) Relay(G(_), y) == Apply(G, y) Box(v) == v' IN Relay(Box, A_pending) = Relay(Box, B_pending)",
+  "LET Apply(F(_), x) == F(x) IN Apply(LAMBDA v: <<v>>, A_pending') = <<B_pending'>>",
+  "LET Apply(F(_,_), x, y) == F(x, y) IN Apply(=, A_pending', B_pending')",
   "left' = right'",
   "LET X == <<A_pending', B_pending'>> I == 1 J == 2 IN X[I] = X[J]",
   'LET X == [a |-> A_pending\', b |-> B_pending\'] I == "a" J == "b" IN X[I] = X[J]',
@@ -118,6 +122,7 @@ test('an aliased projection can occur in a claim or in an unrelated premise', as
 });
 
 test.each([
+  'LET Apply(F(_), x) == F(x) Box(v) == <<v>> IN Apply(Box, A_pending) = Apply(Box, B_pending)',
   '<<A_pending>> = <<B_pending>>',
   'LET Pack(x) == [a |-> <<x>>, b |-> done] IN Pack(A_pending) = [b |-> done, a |-> <<B_pending>>]',
   'left = right',
@@ -535,6 +540,8 @@ test.each([
 });
 
 test.each([
+  "LET Apply(F(_), x) == F(x) Box(v) == <<v>> IN Apply(Box, A_pending') = Apply(Box, A_pending')",
+  "LET Apply(F(_), x) == F(x) Ignore(v) == <<done>> IN Apply(Ignore, A_pending') = Apply(Ignore, B_pending')",
   String.raw`(A_Sync \in A_pending') = (A_Sync \in B_pending')`,
   String.raw`A_pending' \subseteq B_pending'`,
 ])('a weaker premise does not assume argument equality (%s)', async where => {
@@ -545,6 +552,9 @@ test.each([
 });
 
 test.each([
+  ["[i \\in {-1} |-> A_pending'] = [i \\in {-1} |-> B_pending']", 'A_pending = B_pending'],
+  ["LET M == -1 IN [i \\in {M,2} |-> A_pending'][M] = B_pending'", 'A_pending = B_pending'],
+  ["A_pending' = B_pending'", '[i \\in {-1} |-> A_pending] = [i \\in {-1} |-> B_pending]'],
   [String.raw`LET D == {1} IN [i \in D |-> A_pending'] = [i \in D |-> B_pending']`, 'A_pending = B_pending'],
   [String.raw`LET Singleton(x) == {x} IN [i \in Singleton("key") |-> A_pending'] = [key |-> B_pending']`, 'A_pending = B_pending'],
   ["A_pending' = B_pending'", String.raw`LET D == {1} IN [i \in D |-> A_pending] = <<B_pending>>`],
@@ -565,6 +575,16 @@ test.each([
   expect(await checkIntegration(x)).toMatchObject({
     pass: false,
     result: { status: 'invariant', name: 'Agree' },
+  });
+});
+
+test('a negative index is distinct from its positive counterpart', async () => {
+  const x = paired();
+  x.steps.Pair.where = "LET Values == [i \\in {-1,1} |-> IF i = -1 THEN A_pending' ELSE B_pending'] IN Values[1] = B_pending'";
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Agree' },
+    claims: [{ assumedBy: [] }],
   });
 });
 

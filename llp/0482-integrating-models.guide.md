@@ -184,7 +184,12 @@ The report lists coupling expressions under `premises`. Each entry in
 `assumedBy` locations. A detected overlap prevents a pass even when all
 witnesses exist. The check follows equality through nested record and
 tuple fields, caller assignments, literal projections and local `LET`
-aliases. A literal index may come from a local name, an operator parameter
+aliases. When a local operator takes another operator as an argument,
+the check follows calls through that parameter, including forwarding to
+another local operator. For example, with `Apply(F(_), x) == F(x)` and
+`Box(v) == <<v>>`, equating `Apply(Box, a)` and `Apply(Box, b)` assumes
+`a = b`. A body that ignores its argument imposes no such equality.
+A literal index may come from a local name, an operator parameter
 or a caller assignment in the same premise group (initialization or one step).
 The check compares state invariants with both the input and the output
 of a step. Within a binding it keeps these states distinct. For example,
@@ -196,7 +201,7 @@ assuming equality for every field of two explicit records or tuples of
 the same shape also assumes equality of the whole values, including
 through caller assignments. Matching only some fields is insufficient.
 A function with one index over an explicit enumeration of literal
-numbers or strings has one field per distinct key, including when a
+numbers (including negative integers) or strings has one field per distinct key, including when a
 local `LET` name or parameter supplies the enumeration. Such a function can
 agree with a tuple or record of the same domain. An empty domain imposes
 no equality between the bodies.

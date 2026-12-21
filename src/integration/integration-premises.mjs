@@ -114,6 +114,22 @@ function overlap(premises, assertion, variables, section) {
     ['\\in', '\\notin'],
     ['\\notin', '\\in'],
   ]);
+  function operatorArgument(arg, env) {
+    if (arg.kind === 'Lambda') {
+      const params = arg.params.map(name => ({ name }));
+      return { def: { params, body: arg.body }, scope: env };
+    }
+    const name = arg.name ?? arg.operator;
+    if (arg.kind !== 'OperatorReference' && arg.kind !== 'Identifier')
+      throw Error('Unsupported integration operator argument: ' + arg.kind);
+    return env.get(name) ?? { operator: name };
+  }
+  function literal(kind, key) {
+    const value = term(kind, key);
+    value.key = key;
+    if (value.classKey === undefined) value.classKey = key;
+    return value;
+  }
   function visit(node, env = new Map(), next = false, asserted = false) {
     if (!node || typeof node !== 'object') return fresh();
     const child = x => visit(x, env, next);
@@ -142,14 +158,20 @@ function overlap(premises, assertion, variables, section) {
       return visit(node.body, scope, next, asserted);
     }
     if (node.kind === 'Identifier' || node.kind === 'Apply') {
-      const name = node.name ?? node.operator;
-      if (env.has(name)) {
-        const { value, def, scope } = env.get(name);
-        if (value) return value(next, asserted);
+      const binding = env.get(node.name ?? node.operator);
+      if (binding?.value) return binding.value(next, asserted);
+      if (binding?.def) {
+        const { def, scope } = binding;
         const local = new Map(scope);
         // A local operator may prime its argument. Expand at the use
         // site, sharing repeated references within each context.
-        def.params.forEach(({ name }, i) => {
+        def.params.forEach(({ name, arity }, i) => {
+          // Pass operator definitions with their lexical scope. Their
+          // arguments are supplied later at the call to the parameter.
+          if (arity) {
+            local.set(name, operatorArgument(node.args[i], env));
+            return;
+          }
           const values = new Map();
           local.set(name, {
             value(time, positive) {
@@ -161,11 +183,13 @@ function overlap(premises, assertion, variables, section) {
         });
         return visit(def.body, local, next, asserted);
       }
+      const name = binding?.operator ?? node.name ?? node.operator;
       if (node.kind === 'Identifier')
         return term(node.kind, next && variables.has(name) ? name + "'" : name);
       const args = node.args.map((x, i) =>
-        visit(x, env, next, asserted && node.operator === '=>' && i === 1),
+        visit(x, env, next, asserted && name === '=>' && i === 1),
       );
+      if (name === '-.' && typeof args[0].key === 'number') return literal('Number', -args[0].key);
       // Preserve a comparison through LET expansion so that negating
       // inequality has the same force as a direct equality filter.
       const opposite = name === '~' && args[0].opposite;
@@ -180,12 +204,7 @@ function overlap(premises, assertion, variables, section) {
       if (asserted && op !== '=') equalities.push([result, term('Identifier', 'TRUE')]);
       return result;
     }
-    if (node.kind === 'Number' || node.kind === 'String') {
-      const literal = term(node.kind, node.value);
-      literal.key = node.value;
-      if (literal.classKey === undefined) literal.classKey = node.value;
-      return literal;
-    }
+    if (node.kind === 'Number' || node.kind === 'String') return literal(node.kind, node.value);
     if (node.kind === 'SetEnumeration') {
       const value = fresh();
       value.elements = node.elements.map(child);
