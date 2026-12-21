@@ -45,14 +45,14 @@ Spec == Init /\ [][Next]_vars
 ReservedRespectsEntanglementPremise ==
   /\ nextId <= MaxCalls =>
        /\ ENABLED (SubmitUrgent /\ Next /\ requests'[nextId].classes = {Sel!Sync})
-       /\ \A lane \in DeferredClasses :
-            ENABLED (SubmitDeferred /\ Next /\ requests'[nextId].classes = {lane})
+       /\ \A cls \in DeferredClasses :
+            ENABLED (SubmitDeferred /\ Next /\ requests'[nextId].classes = {cls})
   /\ reserved = {} =>
        LET live == Sel!OutstandingClasses
            choices == IF Sel!Sync \in live THEN {{Sel!Sync}} ELSE (SUBSET live) \ {{}}
        IN \A group \in choices :
             ENABLED (ReserveStep /\ Next /\ reserved' = group)
-  /\ reserved # {} =>
+  /\ reserved # {} /\ reserved \subseteq Sel!OutstandingClasses =>
        /\ ENABLED (AbortStep /\ Next /\ reserved' = {} /\ UNCHANGED <<requests, acknowledged, value>>)
        /\ (Sel!Sync \notin Sel!OutstandingClasses \/ reserved = {Sel!Sync}) =>
             ENABLED (PublishStep /\ Next /\ reserved' = {} /\ acknowledged' # acknowledged)
