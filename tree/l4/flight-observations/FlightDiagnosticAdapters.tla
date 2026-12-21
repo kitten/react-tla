@@ -4,8 +4,11 @@ EXTENDS Naturals, Sequences
 VARIABLES pin, dev, browser, restricted, badgeKind, diagnostic, step, sideBytes, attached, checked, warnings, methods, result
 vars == <<pin, dev, browser, restricted, badgeKind, diagnostic, step, sideBytes, attached, checked, warnings, methods, result>>
 
+Inputs(b, p, d, r) ==
+  /\ b \in BOOLEAN /\ p \in BOOLEAN /\ d \in BOOLEAN /\ r \in BOOLEAN
+
 Init ==
-  /\ browser \in BOOLEAN /\ pin \in BOOLEAN /\ dev \in BOOLEAN /\ restricted \in BOOLEAN
+  /\ Inputs(browser, pin, dev, restricted)
   /\ diagnostic = "none" /\ badgeKind = "none"
   /\ step = 0 /\ sideBytes = dev /\ attached = FALSE /\ checked = FALSE
   /\ warnings = 0 /\ methods = <<>> /\ result = "pending"
@@ -32,6 +35,13 @@ ConsoleDelivery ==
 
 \* @ref LLP 0411#b5
 DebugAdapter ==
+  /\ \A b, p, d, r \in BOOLEAN : Inputs(b, p, d, r)
+  /\ step \in 0..4
+  /\ (ENABLED Next) = (step < 4)
+  /\ ~ENABLED (Next /\ (step' # step + 1 \/
+       <<browser',pin',dev',restricted'>> # <<browser,pin,dev,restricted>>))
+  /\ checked = (step > 0 /\ dev)
+  /\ (step = 0 => ~attached /\ result = "pending")
   /\ sideBytes = dev
   /\ (step > 0 => attached = dev)
   /\ diagnostic = (IF warnings = 0 THEN "none" ELSE IF browser THEN "browser" ELSE "node")

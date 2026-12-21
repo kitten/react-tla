@@ -173,6 +173,11 @@ in this case. The turn count alone would establish only a finite stall.
 ## R-243
 
 Checked bound. FlightDiagnosticAdapters reached 80 distinct states.
+The adapter checks all 16 source, mode, client and restriction choices.
+Each must permit four successive deliveries with the same inputs, then
+stop. Omitting the second debug delivery previously left 64 states and
+never reached the console replay. The availability check rejects that
+edit and a separate control removes the browser choice.
 Four mutants expose replay while disabled, a wrong browser badge, repeated warning
 and early main delivery. Each source and mode accepts four traces
 and rejects two controls per trace. The evidence covers the Node and
