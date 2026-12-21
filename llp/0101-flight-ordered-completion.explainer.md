@@ -215,6 +215,13 @@ prove React's writer allocation by model checking. Slot assignments
 project receipt and readiness rather than concrete promise microtasks.
 Weak fairness drains the bounded projection because input advancement,
 commit, effect, call, settlement and end are finite and one-way.
+The framing check computes each role’s boundary directly from the two
+plan choices and the direct width. It checks every available slice,
+preserves the plan and admits EOF only at the final boundary. A receipt
+cannot also reserve a call, and each settlement changes one slot.
+Controls reverse the Blob placement, lengthen the direct frame, omit
+wide slices, end early and manufacture demand during receipt.
+
 The explicit configuration main profile uses direct width 1 and slice cap 1. Alt uses
 width 3 and cap 4. The standalone zero profile sets both to 0,
 exercising empty completion and uncapped partitions. A slice can stop

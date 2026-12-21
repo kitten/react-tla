@@ -96,9 +96,51 @@ End ==
 Next == (Receive \/ Commit \/ Publish \/ Call \/ Settle \/ End) /\ UNCHANGED plan
 Spec == Init /\ [][Next]_all /\ WF_all(Next)
 
+\* Derive the producer cuts by role, independently of the parser's
+\* Frames, Length and Offset. The empty direct item borrows one token
+\* of lookahead without shifting any later boundary.
+LastByte == Width + (IF plan[1] THEN 11 ELSE 8)
+Boundary(r) ==
+  LET direct == Width + (IF plan[2] THEN 7 ELSE 5)
+      close == direct + (IF plan[1] THEN 2 ELSE 1)
+      blob == IF plan[2] THEN 5 ELSE close + 1
+  IN CASE r = "start" -> 1
+       [] r = "handle" -> 2
+       [] r = "inlineBytes" -> 3
+       [] r = "itemBody" -> 4
+       [] r = "blobBytes" -> blob
+       [] r = "blobInput" -> blob + 1
+       [] r = "following" -> direct + (IF Width = 0 THEN 1 ELSE 0)
+       [] r = "close" -> close
+       [] ~plan[1] -> LastByte + 1
+       [] r = "returnBody" -> direct + 1
+       [] r = "returnBytes" -> LastByte - 1
+       [] OTHER -> LastByte
+
+MayCut(n) == cursor < n /\ n <= LastByte /\ (Budget = 0 \/ n <= cursor + Budget)
+
+\* Receipt, commit, publication, reservation, settlement and EOF each
+\* stand for a separate step even when the resulting snapshots coincide.
+SingleStep ==
+  /\ UNCHANGED plan
+  /\ (cursor' # cursor => MayCut(cursor') /\ UNCHANGED <<view, effects, calls, observed, ended>>)
+  /\ (cursor' = cursor => UNCHANGED complete)
+  /\ (view' # view => UNCHANGED <<effects, calls, observed, ended>>)
+  /\ Cardinality(view'.ready \ view.ready) <= 1
+  /\ (effects' # effects => UNCHANGED <<calls, observed, ended>>)
+  /\ (calls' # calls => UNCHANGED <<observed, ended>>)
+  /\ Cardinality({i \in 1..5 : observed'[i] # observed[i]}) <= 1
+  /\ (observed' # observed => UNCHANGED ended)
+  /\ (ended => ended')
+
 (* @ref LLP 0101#b1 @invariant INV-ORDEREDFRAME *)
-Framed == complete = {Frames[i] : i \in {j \in 1..Len(Frames):
-  Offset(j) + (IF Frames[j] = "following" /\ Width = 0 THEN 1 ELSE 0) <= cursor}}
+Framed ==
+  /\ cursor \in 0..LastByte
+  /\ complete = {r \in Sites : Boundary(r) <= cursor}
+  /\ (ended => cursor = LastByte)
+  /\ ~ENABLED (Next /\ ~SingleStep)
+  /\ (ENABLED (Next /\ ended' # ended)) = (~ended /\ cursor = LastByte)
+  /\ \A n \in (cursor+1)..LastByte: MayCut(n) => ENABLED (Next /\ cursor' = n)
 
 (* @ref LLP 0101#b1 @invariant INV-ORDEREDPLACEMENT *)
 ProducerOrder ==
