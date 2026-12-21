@@ -59,6 +59,23 @@ test('an Effect Event update wrapper cannot freeze its own callback', () => {
   expect(run.stderr).toContain('The retained update wrapper must follow the next publication');
 });
 
+test('a failing useState probe cleans its instrumented bundle and restores the caller', () => {
+  const run = alterReplay('l0/hook-dispatch/conformance', 'const errors = [];', `
+    globalThis.probeFile = process.env.RTLA_MUTATED_BUNDLE;
+    globalThis.__rtlaEagerBailout = 7;
+    console.error = () => {};
+    throw Error('probe interrupted');`, `
+    const error = console.error;
+    process.env.RTLA_MUTATED_BUNDLE = 'previous';
+    await assert.rejects(observeUseStateBailout({source:'main', mode:'development', hostMode:'mutation'}),
+      /probe interrupted/);
+    assert.equal(process.env.RTLA_MUTATED_BUNDLE, 'previous');
+    assert.equal(console.error, error);
+    assert.equal(Object.hasOwn(globalThis, '__rtlaEagerBailout'), false);
+    assert.throws(() => readFileSync(globalThis.probeFile), {code:'ENOENT'});`);
+  expect(run.status, run.stderr).toBe(0);
+});
+
 test('Effect Event rejects duplicate update insertions', () => {
   const call = 'insertions.push([value, original()]);';
   const run = alterReplay('l1/effect-event/conformance', call, call + ' if (value === 2) ' + call,

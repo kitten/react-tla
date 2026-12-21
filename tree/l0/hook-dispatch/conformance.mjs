@@ -1,7 +1,7 @@
 import { isEntry } from '../../../kit/entry.mjs';
 import assert from 'node:assert/strict';
-import {mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
+import {readFileSync, writeFileSync} from 'node:fs';
+import {withScratch} from '../../../kit/host-replay.mjs';
 import {join} from 'node:path';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
 
@@ -57,12 +57,12 @@ function token(value) {
   throw new Error(`Unexpected state ${String(value)}`);
 }
 
-function installProbe(mode) {
+function installProbe(mode, scratch) {
   const bundle = `.react/source/build/node_modules/react-reconciler/cjs/react-reconciler.${mode}.js`;
   const needle = 'if (objectIs(eagerState, currentState)) {';
   const text = readFileSync(bundle, 'utf8');
   assert.equal(text.split(needle).length, 2, `eager probe missing from ${mode}`);
-  const dest = join(mkdtempSync(join(tmpdir(), 'rtla-eager-')), 'reconciler.js');
+  const dest = join(scratch, 'reconciler.js');
   writeFileSync(dest, text.replace(needle,
     'if (objectIs(eagerState, currentState)) { globalThis.__rtlaEagerBailout = (globalThis.__rtlaEagerBailout|0) + 1;'));
   process.env.RTLA_MUTATED_BUNDLE = dest;
@@ -301,8 +301,28 @@ export {observeUseReducerBailout, observeDeferredObjectIs, observeOptimisticPass
 
 export async function observeUseStateBailout(variant) {
   assert.ok(variant.hostMode === 'mutation' || variant.hostMode === 'persistence');
-  if (variant.source === 'main') installProbe(variant.mode);
-  else delete process.env.RTLA_MUTATED_BUNDLE;
+  const previous = process.env.RTLA_MUTATED_BUNDLE;
+  const counter = Object.getOwnPropertyDescriptor(globalThis, '__rtlaEagerBailout');
+  const error = console.error;
+  try {
+    if (variant.source === 'main') {
+      return withScratch('rtla-eager-', scratch => {
+        installProbe(variant.mode, scratch);
+        return observeDispatch(variant);
+      });
+    }
+    delete process.env.RTLA_MUTATED_BUNDLE;
+    return observeDispatch(variant);
+  } finally {
+    console.error = error;
+    if (previous === undefined) delete process.env.RTLA_MUTATED_BUNDLE;
+    else process.env.RTLA_MUTATED_BUNDLE = previous;
+    if (counter) Object.defineProperty(globalThis, '__rtlaEagerBailout', counter);
+    else delete globalThis.__rtlaEagerBailout;
+  }
+}
+
+function observeDispatch(variant) {
   const controls = {};
   for (const site of ['passive', 'layout', 'render']) {
     controls[site] = measure(variant, site, 'eqNum', classes.eqNum, 'control');
