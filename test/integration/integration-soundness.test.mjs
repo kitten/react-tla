@@ -488,6 +488,9 @@ test('separately reached outcomes do not establish one history', async () => {
 
 test.each([
   ["{A_pending'} = {B_pending'}", 'A_pending = B_pending'],
+  [String.raw`A_pending' \in {B_pending'}`, 'A_pending = B_pending'],
+  [String.raw`~(A_pending' \notin {B_pending', B_pending'})`, 'A_pending = B_pending'],
+  [String.raw`[ok |-> A_pending' \in {B_pending'}].ok`, 'A_pending = B_pending'],
   ["{A_pending', B_pending'} = {A_pending'}", 'A_pending = B_pending'],
   ["{<<A_pending'>>, <<A_pending'>>} = {<<B_pending'>>}", 'A_pending = B_pending'],
   ["A_pending' = B_pending'", '{A_pending, {}, A_pending} = {{}, B_pending}'],
@@ -543,6 +546,9 @@ test.each([
   "LET Apply(F(_), x) == F(x) Box(v) == <<v>> IN Apply(Box, A_pending') = Apply(Box, A_pending')",
   "LET Apply(F(_), x) == F(x) Ignore(v) == <<done>> IN Apply(Ignore, A_pending') = Apply(Ignore, B_pending')",
   String.raw`(A_Sync \in A_pending') = (A_Sync \in B_pending')`,
+  String.raw`A_pending' \in {B_pending', {}}`,
+  String.raw`[ok |-> TRUE, other |-> A_pending' \in {B_pending'}].ok`,
+  String.raw`(A_pending' \in {B_pending'}) = (B_pending' \in {A_pending'})`,
   String.raw`A_pending' \subseteq B_pending'`,
 ])('a weaker premise does not assume argument equality (%s)', async where => {
   const x = paired();
@@ -642,6 +648,10 @@ test.each([
   ["A_pending' \\subseteq B_pending'", 'A_pending \\subseteq B_pending'],
   ["LET Has(x) == A_Sync \\in x IN Has(A_pending')", 'done => A_Sync \\in A_pending'],
   ["A_Sync \\notin A_pending'", 'A_Sync \\notin A_pending'],
+  [String.raw`[ok |-> A_Sync \notin A_pending'].ok`, 'A_Sync \\notin A_pending'],
+  [String.raw`<<A_Sync \notin A_pending'>>[1]`, 'A_Sync \\notin A_pending'],
+  [String.raw`[i \in {1} |-> A_Sync \in A_pending'][1]`, 'done => A_Sync \\in A_pending'],
+  [String.raw`<<A_pending' \subseteq B_pending'>>[1]`, 'A_pending \\subseteq B_pending'],
   ["A_pending' = B_pending'", '(IF done THEN A_pending ELSE {}) = (IF done THEN B_pending ELSE {})'],
 ])('a step filter assumes the corresponding state predicate %s', async (where, claim) => {
   const x = paired();
@@ -657,6 +667,32 @@ test.each([
   expect(await checkIntegration(x)).toMatchObject({
     pass: false,
     result: { status: 'invariant', name: 'Agree' },
+  });
+});
+
+test.each([
+  [String.raw`A_Sync \in A_pending'`, 'A_Sync \\notin A_pending'],
+  [String.raw`A_Sync \notin A_pending'`, 'done => A_Sync \\in A_pending'],
+  ["A_pending' # B_pending'", 'A_pending = B_pending'],
+])('negating an assigned predicate through a projected key (%s)', async (expr, claim) => {
+  const x = paired();
+  x.state.key = '"ok"';
+  x.state.flags = '[ok |-> FALSE]';
+  x.steps.Pair.set.key = '"ok"';
+  x.steps.Pair.set.flags = `[ok |-> ${expr}]`;
+  x.steps.Pair.where = "~flags'[key']";
+  x.invariants.Agree = claim;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    missing: [],
+    result: { status: 'ok' },
+    claims: [{ assumedBy: ['Pair.where'] }],
+  });
+  delete x.steps.Pair.where;
+  expect(await checkIntegration(x)).toMatchObject({
+    pass: false,
+    result: { status: 'invariant', name: 'Agree' },
+    claims: [{ assumedBy: [] }],
   });
 });
 

@@ -46,6 +46,11 @@ function overlap(premises, assertion, variables, section) {
   const constructors = [];
   const sets = [];
   const projections = [];
+  const memberships = [];
+  const inequalities = [];
+  const negations = [];
+  const truth = term('Identifier', 'TRUE');
+  const falsity = term('Identifier', 'FALSE');
   // Equal inputs imply equal results. The converse does not hold for
   // membership, arithmetic or an arbitrary caller-supplied operator.
   function application(kind, name, args) {
@@ -103,6 +108,37 @@ function overlap(premises, assertion, variables, section) {
           changed = true;
         }
       }
+      // An alias or projection can supply the predicate after it was
+      // negated. Propagate only known truth values across that negation.
+      for (const [value, opposite] of negations) {
+        for (const [from, to] of [
+          [truth, falsity],
+          [falsity, truth],
+        ]) {
+          if (root(value) === root(from) && root(opposite) !== root(to)) {
+            unify(opposite, to);
+            changed = true;
+          }
+          if (root(opposite) === root(from) && root(value) !== root(to)) {
+            unify(value, to);
+            changed = true;
+          }
+        }
+      }
+      for (const [predicate, item, set] of memberships) {
+        if (root(predicate) !== root(truth)) continue;
+        const member = singles.get(root(set));
+        if (member && root(item) !== root(member)) {
+          unify(item, member);
+          changed = true;
+        }
+      }
+      for (const [predicate, left, right] of inequalities) {
+        if (root(predicate) === root(falsity) && root(left) !== root(right)) {
+          unify(left, right);
+          changed = true;
+        }
+      }
     } while (changed);
   }
   const matches = [];
@@ -133,6 +169,11 @@ function overlap(premises, assertion, variables, section) {
   function visit(node, env = new Map(), next = false, asserted = false) {
     if (!node || typeof node !== 'object') return fresh();
     const child = x => visit(x, env, next);
+    // Only the selected field is asserted, never its siblings.
+    function predicate(value) {
+      if (asserted) equalities.push([value, truth]);
+      return value;
+    }
     if (node.kind === 'Prime') return visit(node.expression, env, true, asserted);
     if (node.kind === 'Unchanged') {
       const args = [child(node.expression), visit(node.expression, env, true)];
@@ -185,7 +226,7 @@ function overlap(premises, assertion, variables, section) {
       }
       const name = binding?.operator ?? node.name ?? node.operator;
       if (node.kind === 'Identifier')
-        return term(node.kind, next && variables.has(name) ? name + "'" : name);
+        return predicate(term(node.kind, next && variables.has(name) ? name + "'" : name));
       const args = node.args.map((x, i) =>
         visit(x, env, next, asserted && name === '=>' && i === 1),
       );
@@ -201,8 +242,15 @@ function overlap(premises, assertion, variables, section) {
       if (op === '\\subseteq') subsets.push(operands);
       // A predicate used as a filter is true. Comparing two predicate
       // results does not assert either of them or equate their arguments.
-      if (asserted && op !== '=') equalities.push([result, term('Identifier', 'TRUE')]);
-      return result;
+      if (op === '\\in') memberships.push([result, ...operands]);
+      if (op === '#') inequalities.push([result, ...operands]);
+      if (op === '~') negations.push([result, operands[0]]);
+      if (op === '\\notin') {
+        const positive = application(node.kind, '\\in', operands);
+        memberships.push([positive, ...operands]);
+        negations.push([result, positive]);
+      }
+      return op === '=' ? result : predicate(result);
     }
     if (node.kind === 'Number' || node.kind === 'String') return literal(node.kind, node.value);
     if (node.kind === 'SetEnumeration') {
@@ -211,18 +259,18 @@ function overlap(premises, assertion, variables, section) {
       sets.push({ value, elements: value.elements });
       return value;
     }
-    if (node.kind === 'FieldAccess') return project(child(node.record), node.field);
+    if (node.kind === 'FieldAccess') return predicate(project(child(node.record), node.field));
     if (node.kind === 'FunctionApplication') {
       if (node.args.length !== 1)
-        return application(node.kind, null, [node.function, ...node.args].map(child));
+        return predicate(application(node.kind, null, [node.function, ...node.args].map(child)));
       const object = child(node.function);
       // Resolve LET names and parameters first. An unknown index must not
       // collapse two unrelated projections onto the same field.
       const index = child(node.args[0]);
-      if (index.key !== undefined) return project(object, index.key);
+      if (index.key !== undefined) return predicate(project(object, index.key));
       const value = application(node.kind, null, [object, index]);
       projections.push({ value, object, index });
-      return value;
+      return predicate(value);
     }
     const value = fresh();
     if (node.kind === 'Record') {

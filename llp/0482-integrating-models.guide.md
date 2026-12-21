@@ -206,11 +206,15 @@ local `LET` name or parameter supplies the enumeration. Such a function can
 agree with a tuple or record of the same domain. An empty domain imposes
 no equality between the bodies.
 For explicit sets, order and repeated members do not matter. An equality
-with a singleton fixes each enumerated member to its sole value. Two
-larger equal sets imply no correspondence by position.
+with a singleton fixes each enumerated member to its sole value. A filter
+such as `x \in {y}` also assumes `x = y`. Two larger equal sets imply
+no correspondence by position.
 Equal inputs assume equal results of the same operator, including
 membership tests. A membership or subset filter assumes the matching
-predicate. Negated inequality and negated membership also match
+predicate, including when a record, tuple or literal function projects
+it. For example, `[ok |-> lane \notin pending'].ok` selects exactly the
+same outputs as `lane \notin pending'`. Only the selected predicate must
+hold. Negated inequality and negated membership also match
 equality and nonmembership, respectively, through local aliases.
 Equality also suffices for a subset claim. Neither a matching
 membership result nor a subset premise forces equal inputs.
