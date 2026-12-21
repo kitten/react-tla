@@ -354,19 +354,18 @@ a `Y` row only to test that they are nonempty.
 
 **Hand steps that remain.**
 
-- `LiveRowConsts` under the live substitution is by hand. `ClientConsts`
-  and the writer references `WR` and `CR` are constants of the abstract
-  word, free for the instance. `K` is free. The other parts need these
-  facts:
+- `LiveRow` assumes `LiveRowConsts`. In the separate proof projection,
+  `ProducerJoined` of `FlightSurplusTextJoinProof` derives
+  `J!LiveRowConsts` at step 2. It sets `K` to `Calls`, `WR` to
+  `RetIdSet` and `CR` to `ER!CRefs`. The premises include these facts:
   - `P(a)` is natural and `P(a) >= 1` for each record, and
     `U = 2 + PTotal` is natural. The archived B10 derivation targeted both facts
     for symbolic `NItems` and `Recs`;
   - `Len(Chunks(k))` is natural;
-  - `RetP >= 1`, because `Ret` is `"ref"` or `"text"`. With `RetText`,
-    `RetP = 1` by assumption. The live module also admits a record
-    writer with `RetP = 0`. `LiveRowConsts` is false for that profile,
-    so B6 does not cover it (LLP 0155 B12). The `scalar` and
-    `split-relation-scalar` checks exercise that excluded profile.
+  - `RetP` is natural and positive for a text writer. The projection
+    uses `RefHasDefs <- (RetP # 0)`. A record writer with `RetP = 0`
+    therefore satisfies the width clause of `LiveRowConsts` too.
+    The positive-width argument of LLP 0155 B12 has a stronger premise.
 - `RECURSIVE PBefore` kept `FlightYieldJobs` out of the prover. B10
   replaces it by a function with the same values and names the three
   assumptions.
@@ -732,10 +731,9 @@ the use of `LiveBinding`, shift the count, or require singleton units.
 **What remains.**
 
 - Identifying the slice with the live definitions is by text and by
-  hand, not by loading the recursive live modules. To transfer
-  `LiveJoined`, the remaining live substitutions for `LiveRowConsts`
-  and `RegHyp` and the join application still need to be checked.
-  The row premises are false for the record writer with `RetP = 0`.
+  hand. In the projection, `ProducerJoined` derives `J!LiveRowConsts`
+  and `J!BP!RegHyp` and applies the join. It does not load the
+  recursive live modules.
 - `TextBinding` does not check the record surplus client's `CSpec`.
 - The core covers `Spec`, not `FairSpec`. B9 gives no liveness.
 - No source transfer, no pass for all arrival orders and no cutoff. The two
@@ -840,10 +838,11 @@ selection. Their models are checked above, and the agreement of
 **What remains.**
 
 - The historical B9 check targeted natural `Len(Chunks(k))` and the consequence
-  `NReg = ER!Done` of the live count assumption. The live `DefId` and
-  remaining row hypotheses, including `RetP >= 1`, still need checking
-  under the live substitution. The record writer with `RetP = 0` stays
-  excluded.
+  `NReg = ER!Done` of the live count assumption. In the projected
+  product, `ProducerJoined` also derives the `DefId` equality for all
+  natural indices. The separate scalar case uses `ScalarJoined` with
+  `RetP = 0` and `~RetText`. These results depend on the projection
+  matching the live definitions.
 - `FlightReturnDemand`, `FlightReturnCertificate` and
   `FlightRecordReturnCertificate` also define `U == 2 + PTotal`. Only
   the definition in `FlightRecordReturnDemand` was pinned.

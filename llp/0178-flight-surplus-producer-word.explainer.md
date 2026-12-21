@@ -159,11 +159,14 @@ The writer reference constants of each family:
 | `FlightSurplusYield` (LLP 0151) | `"none"` | no `W` | `{}` |
 | `FlightSurplusReturn` (LLP 0152) | `"plain"` | `{}` | `{U}` |
 | `FlightSurplusRecordReturn` (LLP 0153, `RetP ≥ 1`) | `"ref"` | `RetIdSet` | `{U}` |
+| `FlightSurplusRecordReturn` and `FlightSurplusScalarRecordReturn` (`RetP = 0`) | `"ref"` | `{}` | `{U}` |
 | `FlightSurplusTextReturn` (LLP 0154) | `"text"` | `{U + 1}` | `{U}` |
 
-Each pair meets `WriterConsts`: `U` is not in `RetIdSet`, and
-`RetIdSet` is nonempty because `RetP ≥ 1`. Each composition makes a
-Read wait for `Idle` (`Lift` or `CLift`), as `DispatchPushedRow` does.
+For a record writer, `U` is outside `RetIdSet`, and `RetIdSet` is
+nonempty exactly when `RetP > 0`. This agrees with `RefHasDefs` in
+both record products and satisfies the writer reference condition
+of `WriterConsts`. Each composition makes a Read wait for `Idle`
+(`Lift`, `CLift` or `ScalarLift`), as `DispatchPushedRow` does.
 
 The map needs two facts that are not checked for every size:
 

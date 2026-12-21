@@ -620,14 +620,18 @@ composition supplies the sequence as the certificate rows of `dec`:
 - `FlightSurplusReturn` extends `FlightReturnDemand` (LLP 0152, the
   plain writer row);
 - `FlightSurplusRecordReturn` extends `FlightRecordReturnDemand`
-  through `FlightSurplusRecordRelation` (LLP 0153 with `RetText` false
-  and `RetP ≥ 1`, the writer row with return definitions). B12 gives
-  the text writer of LLP 0154.
+  through `FlightSurplusRecordRelation` (LLP 0153 with `RetText` false).
+  The ordinary profile has one return definition. At `RetP = 0`, the
+  writer has no return definitions (B18). B12 gives the text writer
+  of LLP 0154.
 
 The producer, transport and decoder steps are those of the extended
-model. Its own bounded client and consumer do not step: they stay at
-their initial state, with `Want = 0` where the model has one. The
-program makes at most `Want` or `Calls` calls, past `M + 1` in every
+model. In `FlightSurplusReturn` and `FlightSurplusRecordReturn` the
+original bounded client and consumer stay at their initial state with
+`Want = 0`. In `FlightSurplusYield`, `Want` bounds the surplus calls.
+The separate `FlightSurplusScalarRecordReturn` profile uses `DNext`.
+Its consumer also has `Want = 0`, but the original client absorbs
+decoded rows alongside the surplus client. The surplus program makes at most `Want` or `Calls` calls, past `M + 1` in every
 profile. So the row word of P1 is not assumed here. The producer
 pushes it, the flushes write it and the decoder reads it, and the
 refinement to `FlightSurplusNext` checks it: `Row` needs the next item
@@ -768,10 +772,11 @@ reads it after the latch, with the text chunk recorded, the writer
 references recorded and chunk `U` initialized.
 
 **Proposed induction.** The cases below use a symbolic profile of
-`FlightSurplusRecordReturn` or `FlightSurplusTextReturn`: constants
-that meet every `ASSUME` of the module and of the modules that it
-extends. So `NItems ≥ 1`, `Want = 0`, `Calls` is any natural number,
-and `RetP ≥ 1` without `RetText`, or `RetText` with `RetP = 1`. Let `Z` be `ZRel` of `FlightSurplusRecordRelation`. The proposed extension needs these two obligations:
+`FlightSurplusRecordReturn` or `FlightSurplusTextReturn`. The
+constants must meet every `ASSUME` of the module and its dependencies.
+The argument additionally requires `RetP ≥ 1` for a record writer.
+With `RetText`, the module already requires `RetP = 1`. In both cases
+`NItems ≥ 1`, `Want = 0` and `Calls` is any natural number. Let `Z` be `ZRel` of `FlightSurplusRecordRelation`. The proposed extension needs these two obligations:
 
 1. Show that `CInit` establishes `Z` and that `CNext` preserves it.
 2. Under `SC!SN`, map `CInit` to the `Init` state of
@@ -909,12 +914,12 @@ claim. B13 describes the proposed transfer of that clause.
 and the refinement. Their every-size transfer remains open. B12
 concerns the compositions over `FlightRecordReturnDemand`, and B16
 explains the distinct yield and plain-writer cases. Record returns
-with `p = 0` are outside the composition's `RetP ≥ 1` assumption:
-their terminal would read only `U`, while the record kind of B10 reads
-`{U, rdef}`. B2–B7 explain that source case.
+with `p = 0` are outside this positive-width argument. They use
+`RefHasDefs = FALSE` in B10, so the terminal reads only `U` and
+the writer still makes its object. B2–B7 explain that source case.
 
-**Substitution, not refinement of the older clients.** The compositions
-of B11 and B12 replace the client and consumer of
+**Substitution of the older clients.** `FlightSurplusRecordReturn`
+and `FlightSurplusTextReturn` replace the client and consumer of
 `FlightRecordReturnDemand` once: `Want = 0`, the old client variables
 never change, and the client of `FlightSurplusClient` reads the same
 `dec`. They do not refine the older clients to `FlightSurplusNext`, and
@@ -1176,8 +1181,8 @@ following properties:
 
 **What it does not carry.** `ExcludeWitness` is not a law, and the
 witnesses stay finite checks. B16 explains the proposed transfer of the laws to
-`FlightSurplusYield` and `FlightSurplusReturn`. A record return with `p = 0` is not an
-admitted profile of the record composition. The bounded clients of
+`FlightSurplusYield` and `FlightSurplusReturn`. B12's proposed transfer
+excludes the zero-field record profiles of B11 and B18. The bounded clients of
 `FlightYieldDemand` and of the demand and split models of LLPs 0151
 and 0153 are not linked to `FlightSurplusNext`. The results are about
 models. The link to the pinned client is the prose of B2–B7. There is
