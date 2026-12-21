@@ -44,7 +44,9 @@ occupy the slot.
 `ReplayAfterNotice` requires every replay log entry to refer to a queued
 input and a closed boundary. Every delivery retains its input kind and
 occurs at most once per ID. Commitment alone must preserve the open
-notification window even with no queued input. `LatestMouse`
+notification window even with no queued input. The contract's
+`Notified` predicate must agree with the closed set at every step,
+including when the slot's waiting flag alone prevents replay. `LatestMouse`
 checks both directions of slot ownership. A queued mouseover must
 occupy the slot until a later mouseover, mouseout or replay supersedes
 it, and no other input may occupy it. The slot waits until notification.
@@ -175,7 +177,7 @@ and click profile for one committed Suspense target and one container.
 The alternate checks two events and omits mousemove. The fixed
 caller uses zero event budget and checks both availability and every
 enabled successor, including the replay log and slot. The handoff uses
-the hydration host finish action. The checks rejected sixteen primary,
+the hydration host finish action. The checks rejected seventeen primary,
 one alternate and four caller mutants.
 
 Pinned and release development and production each replay four

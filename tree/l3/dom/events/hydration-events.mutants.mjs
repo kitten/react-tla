@@ -1,5 +1,8 @@
 const file = 'DOMHydrationEvents.tla';
 export default [
+  {name: 'dom-hydration-contract-confuses-commit-and-notification', file: 'DOMHydrationEventContract.tla',
+    config: 'DOMHydrationEvents.cfg', property: 'ReplayAfterNotice',
+    find: 'boundary \\in host.closed', replace: 'boundary \\in host.committed'},
   {name: 'dom-hydration-refuses-unblocked-move-with-unused-flag', file, property: 'LatestMouse',
     find: "IN /\\ inputs' = Append(inputs, Result",
     replace: "IN /\\ ~(kind = \"mousemove\" /\\ syncSucceeds /\\ ~blocked)\n     /\\ inputs' = Append(inputs, Result"},

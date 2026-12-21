@@ -105,6 +105,7 @@ BlockedDiscrete ==
 
 \* @ref LLP 0310#b2
 ReplayAfterNotice ==
+  /\ Notified(host, Boundary) = (Boundary \in host.closed)
   /\ ~ENABLED (Next /\ ~Handoff)
   /\ (Boundary \notin host.committed => ENABLED (Hydrate /\ Next /\ host' = Commit /\ UNCHANGED <<inputs, slot, log>>))
   /\ (Boundary \in host.committed \ host.closed =>
