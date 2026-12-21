@@ -174,9 +174,9 @@ test.each(envelopes)('retains the original caller envelope in %s', (tla, binding
 }, 120_000);
 
 const jointControls = [
-  [joint[0][0], queueSearchMutants[0]],
-  [joint[1][0], queueCompositionMutants[0]],
-  [joint[2][0], cohortMutants[2]],
+  [joint[0][0], queueSearchMutants.find(m => m.name === 'let the preempted ticket publish before the sync cut')],
+  [joint[1][0], queueCompositionMutants.find(m => m.name === 'link deferred work to sync')],
+  [joint[2][0], cohortMutants.find(m => m.name === 'drop the second deferred class from the capture')],
 ];
 
 test.each(jointControls)('rejects changed lane behavior in %s', (tla, mutant) => {
