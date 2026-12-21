@@ -68,4 +68,5 @@ export function evaluateAllowList(
 export function failAdjudicationFor(
   unexpected: readonly string[],
   checks: readonly CheckRow[],
+  unused?: readonly string[],
 ): FailAdjudication | null;

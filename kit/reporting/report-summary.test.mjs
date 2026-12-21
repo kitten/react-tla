@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { evaluateAllowList, evaluateGate } from './allowed.mjs';
+import { evaluateAllowList, evaluateGate, failAdjudicationFor } from './allowed.mjs';
 import { loadLLPs } from '../../src/reference/verification/llps.mjs';
 import { checkProofIndex, conformanceHints } from './proof.mjs';
 import { adapterAreas, formatReportSummary, summarizeReport } from './report.mjs';
@@ -176,6 +176,28 @@ describe('exported result summaries and model-check markers', () => {
     expect(drained.projection).toBe('drained');
     expect(drained.verdict).toBe('checked at bounds');
     expect(formatReportSummary(drained)).toContain('projection: drained');
+  });
+
+  test('a live grade cannot be transferred to changed observations or mutated through its index sets', async () => {
+    const id = 'update-queue/retain-render-adjustments/main/production/mutation';
+    const checks = [{ id, status: 'FAIL', ruling: 'R-002', publications: ['1'] }];
+    const result = await evaluateGate(checks);
+    const summary = () => summarizeReport({ checks, ...result });
+    const indices = failAdjudicationFor(result.unexpected, checks);
+    indices.allowedFailIndices.clear();
+    indices.unexpectedFailIndices.add(0);
+    expect(summary()).toMatchObject({ allowedFails: 1, unexpectedFails: 0 });
+    checks[0].publications.push('2');
+    expect(summary).toThrow(/changed after grading/);
+    checks[0].publications.pop();
+    checks[0].ruling = 'R-999';
+    expect(summary).toThrow(/changed after grading/);
+    checks[0].ruling = 'R-002';
+    result.unused.push('other');
+    expect(summary).toThrow(/changed after grading/);
+    result.unused.pop();
+    result.unexpected.push(id);
+    expect(summary).toThrow(/changed after grading/);
   });
 
   test('attributes allowed FAIL rulings only from actually allowed rows on duplicate IDs', async () => {

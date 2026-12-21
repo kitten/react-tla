@@ -192,21 +192,25 @@ function witnessKey(witness) {
   return wordKey(witness);
 }
 
-export function failAdjudicationFor(unexpected, checks) {
+// Proof links are annotations added by the CLI after adjudication.
+function gradingRows(checks) {
+  return checks.map(({ proof: _proof, ...row }) => row);
+}
+
+export function failAdjudicationFor(unexpected, checks, unused) {
   if (!Array.isArray(unexpected) || !Array.isArray(checks)) return null;
   const record = failAdjudications.get(unexpected);
-  if (!record || record.checks.length !== checks.length || record.unexpected.length !== unexpected.length) {
-    return null;
-  }
-  for (let i = 0; i < checks.length; i++) {
-    if (record.checks[i] !== checks[i]) return null;
-  }
-  for (let i = 0; i < unexpected.length; i++) {
-    if (record.unexpected[i] !== unexpected[i]) return null;
+  if (!record) return null;
+  // An in-process result that has changed cannot fall back to the
+  // ID-only interpretation used for externally assembled summaries.
+  if (!isDeepStrictEqual(record.checks, gradingRows(checks)) ||
+      !isDeepStrictEqual(record.unexpected, unexpected) ||
+      (unused !== undefined && !isDeepStrictEqual(record.unused, unused))) {
+    throw new Error('Conformance evidence changed after grading');
   }
   return {
-    allowedFailIndices: record.allowedFailIndices,
-    unexpectedFailIndices: record.unexpectedFailIndices,
+    allowedFailIndices: new Set(record.allowedFailIndices),
+    unexpectedFailIndices: new Set(record.unexpectedFailIndices),
   };
 }
 
@@ -330,7 +334,8 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
     }
   }
   failAdjudications.set(unexpected, {
-    checks: [...checks],
+    checks: structuredClone(gradingRows(checks)),
+    unused: [...unused],
     unexpected: [...unexpected],
     allowedFailIndices,
     unexpectedFailIndices,

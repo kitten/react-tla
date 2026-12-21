@@ -309,7 +309,7 @@ function failureEvidence(check) {
 }
 
 export function summarizeReport({ checks = [], unexpected = [], unused = [], drift = null, projection } = {}) {
-  const adjudication = failAdjudicationFor(unexpected, checks);
+  const adjudication = failAdjudicationFor(unexpected, checks, unused);
   let passed = 0, failed = 0, skipped = 0, info = 0;
   let allowedFails = 0, unexpectedFails = 0;
   const rulingCounts = new Map();
