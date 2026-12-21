@@ -162,7 +162,11 @@ Check(method, invalid, insert, kind, dest, cors, attrs) ==
 
 \* @ref LLP 0401#b1
 Preconnect ==
-  Domain("preconnect") =>
+  /\ (step = 0 => prior = Empty /\ node = Empty)
+  /\ (step < 2 => \A c \in Calls : ENABLED (Next /\ call' = c))
+  /\ ~ENABLED (Next /\ ~(step < 2 /\ step' = step + 1 /\ dev' = dev
+                          /\ call' \in Calls /\ prior' = node))
+  /\ Domain("preconnect") =>
     Check("C", call.cors = "number",
           ~SameURL \/ prior.kind # "preconnect" \/ (ExpectedCors # "-" /\ prior.cors # ExpectedCors),
           "preconnect", "-", ExpectedCors, Blank)

@@ -1,5 +1,11 @@
 const file = 'DOMHints.tla';
 export default [
+  {file, name: 'hint-omit-second-call', property: 'Preconnect',
+    find: "/\\ step < 2\n", replace: "/\\ step < 1\n"},
+  {file, name: 'hint-forge-prior', property: 'Preconnect',
+    find: "prior' = node /\\ node'", replace: "prior' \\in {node, Empty} /\\ node'"},
+  {file, name: 'hint-change-mode', property: 'Preconnect',
+    find: "UNCHANGED dev", replace: "dev' \\in BOOLEAN"},
   {file, name: 'merge-credentialed-preconnect', property: 'Preconnect',
     find: '(n.cors = "-" \\/ p.cors = n.cors)', replace: 'TRUE'},
   {file, name: 'forward-dns-options', property: 'PrefetchDNS',
