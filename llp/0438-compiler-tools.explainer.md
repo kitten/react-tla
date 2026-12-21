@@ -18,7 +18,9 @@ The language server advertises full synchronization and lens resolution.
 For an exported App function starting at column 15 of the first line,
 the lens covers a point at zero-based line 0 and character 15. Its title
 is Optimized by React Compiler and the command is todo. Resolving the
-lens echoes it and logs compiled code. The code renders a span containing
+lens echoes it and logs compiled code. Require one such output during the
+resolution request. An earlier log from opening the document or asking
+for lenses cannot satisfy the request. The code renders a span containing
 7 at x equal to 7. A watched file change clears the lens.
 
 TLA tree/l3/compiler-tools/CompilerTools.tla#EditorLens

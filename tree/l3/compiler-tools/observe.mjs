@@ -1,4 +1,4 @@
-import {compileText} from './responses.mjs';
+import {compileText, resolveLens} from './responses.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
@@ -18,10 +18,6 @@ async function lenses() {
   const child = spawn(process.execPath, [join(packages, 'react-forgive/dist/server.js'), '--stdio'], {stdio: ['pipe', 'pipe', 'inherit']});
   const rpc = lsp.createMessageConnection(new lsp.StreamMessageReader(child.stdout),
     new lsp.StreamMessageWriter(child.stdin));
-  let compiled;
-  rpc.onNotification('window/logMessage', ({message}) => {
-    if (message.includes('react/compiler-runtime')) compiled = message;
-  });
   rpc.listen();
   try {
     const {capabilities} = await rpc.sendRequest('initialize', {processId: process.pid, rootUri: null, capabilities: {}});
@@ -38,8 +34,7 @@ async function lenses() {
       await pause(20);
     }
     assert(lens?.command);
-    const resolved = await rpc.sendRequest('codeLens/resolve', lens);
-    assert.deepEqual(lens, resolved);
+    const compiled = await resolveLens(rpc, lens);
     const html = render(compiled, {x: 7});
     await rpc.sendNotification('workspace/didChangeWatchedFiles', {changes: [{uri, type: 2}]});
     const cleared = await request();
