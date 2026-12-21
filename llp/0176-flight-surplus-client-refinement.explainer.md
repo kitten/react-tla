@@ -174,6 +174,9 @@ Prose-only.
 4. The two instances have equivalent specifications by definition.
    In the current source, `SN!Spec <=> SNP!Spec` expresses the equivalence
    at temporal level. Value equality does not admit temporal arguments.
+   The live and plain joins, the text join and the yield, plain, record
+   and text client image lemmas use the same temporal equivalence for
+   their instantiated specifications.
 
 An earlier record said that the prover port does not import a theorem
 through an `INSTANCE` with substitution. The cause was the missing

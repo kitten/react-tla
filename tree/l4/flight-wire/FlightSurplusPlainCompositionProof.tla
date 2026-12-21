@@ -100,7 +100,7 @@ BY PlainCore, LiveSubmittedIds
 PR == INSTANCE FlightSurplusPlainRowProof WITH K <- Calls
 BP == INSTANCE FlightSubmittedBoundProof
 
-LEMMA SameSpec == BP!Spec = Spec
+LEMMA SameSpec == BP!Spec <=> Spec
 BY DEF BP!Spec, Spec, BP!Init, Init, BP!Next, Next, BP!vars, vars,
   BP!StartRender, StartRender, BP!Call, Call, BP!RootRow, RootRow,
   BP!Push, Push, BP!Pipe, Pipe, BP!Begin, Begin,

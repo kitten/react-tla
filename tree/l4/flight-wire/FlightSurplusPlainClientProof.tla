@@ -125,7 +125,7 @@ MappedLaws ==
   /\ SC!SN!WriteOnce
   /\ SC!SN!WakeReady /\ SC!SN!CloseMicrostep
 
-LEMMA SameImage == SC!SN!Spec = CP!SN!Spec
+LEMMA SameImage == SC!SN!Spec <=> CP!SN!Spec
   BY DEF SC!SN!vars, CP!SN!vars, SC!SN!None, CP!SN!None, SC!SN!Term, CP!SN!Term, SC!SN!Undef, CP!SN!Undef,
          SC!SN!Item, CP!SN!Item, SC!SN!UChunk, CP!SN!UChunk, SC!SN!Min, CP!SN!Min, SC!SN!Max, CP!SN!Max,
          SC!SN!Expected, CP!SN!Expected, SC!SN!Reads, CP!SN!Reads, SC!SN!IsText, CP!SN!IsText,

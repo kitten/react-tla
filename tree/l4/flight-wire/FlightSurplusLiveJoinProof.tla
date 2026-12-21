@@ -9,7 +9,7 @@ EXTENDS FlightSurplusDispatchBridgeProof
 LB == INSTANCE FlightTransportBindingProof
 
 \* The binding and the bound instance the same live core.
-LEMMA SameSpec == BP!Spec = LB!Spec
+LEMMA SameSpec == BP!Spec <=> LB!Spec
 BY DEF BP!Spec, LB!Spec, BP!Init, LB!Init, BP!Next, LB!Next, BP!vars, LB!vars,
   BP!StartRender, LB!StartRender, BP!Call, LB!Call, BP!RootRow, LB!RootRow,
   BP!Push, LB!Push, BP!Pipe, LB!Pipe, BP!Begin, LB!Begin,

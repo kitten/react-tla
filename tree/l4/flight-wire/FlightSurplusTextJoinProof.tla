@@ -53,7 +53,7 @@ THEOREM ProducerJoined == ASSUME RetP \in Nat, RetText => RetP # 0, Calls \in Na
   <2>1 J!Done \in Nat /\ J!Done >= 3 BY <1>2, J!LiveConsts, J!Shape
   <2>2 J!ER!Done = J!Done BY J!SameDone
   <2> QED BY <1>3, <1>4, <2>1, <2>2 DEF J!BP!RegHyp
-<1>6 J!LB!Spec = Spec
+<1>6 J!LB!Spec <=> Spec
   BY DEF J!LB!Spec, Spec, J!LB!Init, Init, J!LB!Next, Next, J!LB!vars, vars,
     J!LB!StartRender, StartRender, J!LB!Call, Call, J!LB!RootRow, RootRow,
     J!LB!Push, Push, J!LB!Pipe, Pipe, J!LB!Begin, Begin,
