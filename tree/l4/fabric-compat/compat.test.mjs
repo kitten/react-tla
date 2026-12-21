@@ -49,3 +49,8 @@ test('a matching numeric tag cannot stand in for the mounted command target', ()
   rejectsChange('ReactNativePublicCompat.js', 'dispatchCommand(node, command, args);',
     'dispatchCommand({tag: node.tag}, command, args);', 'command must target the mounted child');
 }, 35000);
+
+test('the unmount alias must tear down the surface beyond deregistering its root', () => {
+  rejectsChange('ReactFabric.js', 'this.stopSurface(containerTag);', 'roots.delete(containerTag);',
+    'unmount alias must publish an empty child set');
+}, 35000);

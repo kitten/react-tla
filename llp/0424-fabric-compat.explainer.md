@@ -66,7 +66,8 @@ TLA tree/l4/fabric-compat/FabricCompat.tla#CommandTargets
 After a synchronous `stopSurface` the latest child set is empty,
 both refs are null and the root tag resolves to null. A second mount
 at tag 11 creates a fresh root with initial value 1 and new tags 6
-and 8. The deprecated unmount alias also removes the root.
+and 8. The deprecated unmount alias must likewise publish an empty child set,
+detach both refs and remove the root.
 
 TLA tree/l4/fabric-compat/FabricCompat.tla#SurfaceRestart
 
@@ -102,7 +103,10 @@ The driver records R-287 and R-288.
 Run `react-tla check --only FabricCompat` and
 `pnpm exec vitest run tree/l4/fabric-compat/compat.test.mjs`.
 Three mutants replace a ref, redirect focus and reuse tags. Each fails
-its named property. Each process accepts one trace and rejects three changes.
+its named property. Each process accepts one trace and rejects three changes. Separate
+source controls redirect the public root tag, change the cloned node tag,
+substitute a matching command tag without its node and delete the root
+registration without unmounting its children.
 
 ## R-287
 

@@ -145,6 +145,10 @@ record('restarted', {fresh: root() === roots[1] && roots[1] !== roots[0], value:
   tags: [api.findNodeHandle(parent.current), api.findNodeHandle(child.current)]});
 api.flushSync(() => api.unmountComponentAtNode(tag));
 assert.equal(root(), null);
+assert.equal(commits.length, 5, 'unmount alias must publish an empty child set');
+assert.deepEqual(commits.at(-1), []);
+assert.equal(parent.current, null);
+assert.equal(child.current, null);
 
 const rejects = [
   [3, {same: false}], [2, {commands: []}], [5, {tags: [4, 2]}],
