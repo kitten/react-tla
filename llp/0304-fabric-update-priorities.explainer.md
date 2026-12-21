@@ -132,7 +132,7 @@ fixtures passed.
 ## R-113
 
 Fabric, finite verification. FINITE FABRIC EVENT DELIVERY AND PRIORITY. Credit
-`PriorityUpdate`, `GestureScope`, `DispatchOrder` and `DispatchWindow`
+`PriorityUpdate`, `GestureScope`, `DispatchOrder`, `DispatchWindow` and `EventAvailability`
 in [FabricEvents.cfg](../tree/l4/fabric/FabricEvents.cfg) and
 its [alternate](../tree/l4/fabric/FabricEvents.alt.cfg).
 Everystate 0.4.7 exhausted 10,633 states for the fixed mapping with all

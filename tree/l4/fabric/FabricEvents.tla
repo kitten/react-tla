@@ -59,7 +59,25 @@ GestureScope == [][IsService => active' =
 ]_vars
 
 \* @ref LLP 0305#b1
-DispatchOrder == [][IsService => last' = queue[1] /\ queue' = Tail(queue)]_vars
+DispatchOrder == [][
+  IF IsService
+  THEN last' = queue[1] /\ queue' = Tail(queue) /\ UNCHANGED accepted
+  ELSE /\ accepted < MaxEvents /\ accepted' = accepted + 1
+       /\ UNCHANGED <<active, last, binding, update>>
+       /\ Len(queue') = Len(queue) + 1
+       /\ SubSeq(queue', 1, Len(queue)) = queue
+       /\ queue'[Len(queue')] \in Requests
+]_vars
+
+\* @ref LLP 0305#b1
+EventAvailability ==
+  /\ accepted \in 0..MaxEvents /\ Len(queue) <= accepted
+  /\ (accepted = 0 => ~active /\ last = Empty /\ binding = "default" /\ update = "none")
+  /\ (ENABLED (Next /\ IsService)) = (Len(queue) > 0)
+  /\ (accepted < MaxEvents =>
+       \A e \in [category : Categories, payload : Payloads, target : BOOLEAN, override : Overrides] :
+         /\ ENABLED (Next /\ queue' = Append(queue, e))
+         /\ ~ENABLED (Enqueue(e) /\ queue' # Append(queue, e)))
 
 \* @ref LLP 0305#b2
 DispatchWindow == [][IsService =>

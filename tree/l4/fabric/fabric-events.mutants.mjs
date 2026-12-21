@@ -1,6 +1,17 @@
 const file = 'FabricEvents.tla';
 
 export default [
+  {name: 'fabric-event-inverts-request-target', file, property: 'EventAvailability',
+    find: "queue' = Append(queue, event)", replace: "queue' = Append(queue, [event EXCEPT !.target = ~@])"},
+  {name: 'fabric-event-withholds-last-service', file, config: 'FabricEvents.alt.cfg', property: 'EventAvailability',
+    find: 'Service ==\n  /\\ Len(queue) > 0', replace: 'Service ==\n  /\\ Len(queue) > 1'},
+  {name: 'fabric-event-driver-omits-canceled', file, property: 'EventAvailability',
+    find: 'Requests : Enqueue(event)', replace: 'Requests : event.payload # "canceled" /\\ Enqueue(event)'},
+  {name: 'fabric-event-double-charge', file, property: 'DispatchOrder',
+    find: "EnqueueInput(event) ==\n  /\\ accepted' = accepted + 1", replace: "EnqueueInput(event) ==\n  /\\ accepted' = accepted + 2"},
+  {name: 'fabric-event-activate-on-admission', file, config: 'FabricEvents.alt.cfg', property: 'DispatchOrder',
+    find: 'UNCHANGED <<active, last, binding, update>>\n\n',
+    replace: "active' = TRUE /\\ UNCHANGED <<last, binding, update>>\n\n"},
   {name: 'fabric-lane-caller-no-target', file: 'FabricEventLaneCaller.tla', property: 'ServiceAvailable',
     find: "target |-> TRUE, override |-> \"none\"]\n\nAdvance", replace: "target |-> FALSE, override |-> \"none\"]\n\nAdvance"},
   {name: 'fabric-lane-caller-repeats-category', file: 'FabricEventLaneCaller.tla', property: 'ServiceAvailable',

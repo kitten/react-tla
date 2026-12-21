@@ -18,9 +18,20 @@ The profile is one surface and one ordinary listener per event.
 Whenever the ordinary-event queue shrinks, `DispatchOrder` checks
 that the serviced input was its head and that the remainder is its
 tail. Service includes inputs that will be dropped before the view
-callback. The two-event bound counts all accepted events.
+callback. Service leaves the acceptance count unchanged. Each admission
+appends the offered record once, charges one acceptance, and preserves
+gesture state, binding and the result of the previous service.
+The two-event bound counts all accepted events.
+
+While a slot remains, every configured category, payload, target bit
+and override combination must be available. Inverting a target in
+the admission action preserves the reachable graph but changes the
+caller’s event. Check that action for the supplied event separately
+from the set of possible successor queues. Service must be available
+whenever the queue is nonempty, including after the last admission.
 
 TLA tree/l4/fabric/FabricEvents.tla#DispatchOrder
+TLA tree/l4/fabric/FabricEvents.tla#EventAvailability
 
 <a id="b2"></a>
 ### B2: Scope the synchronous callback to a live target

@@ -568,6 +568,7 @@ tree/l4/fabric/FabricEventQueueCaller.tla#CallerDelivery	0305#b4	tree/l4/fabric/
 tree/l4/fabric/FabricEvents.tla#PriorityUpdate	0304#b1	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg		R-127	PROPERTY
 tree/l4/fabric/FabricEvents.tla#GestureScope	0304#b2	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg		R-127	PROPERTY
 tree/l4/fabric/FabricEvents.tla#DispatchOrder	0305#b1	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg		R-127	PROPERTY
+tree/l4/fabric/FabricEvents.tla#EventAvailability	0305#b1	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg		R-127	INVARIANT
 tree/l4/fabric/FabricEvents.tla#DispatchWindow	0305#b2	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg		R-127	PROPERTY
 tree/l4/fabric/FabricProp.tla#Ownership	0303#b1	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg		R-127	PROPERTY
 tree/l4/fabric/FabricProp.tla#CandidateValues	0303#b2	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg	tree/l4/fabric/FabricProp.alt.cfg, tree/l4/fabric/FabricProp.cfg		R-127	PROPERTY
