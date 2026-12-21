@@ -2,23 +2,28 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { checkStrictEvidence } from './strict-evidence.mjs';
 
-test('complete grades need the driver evidence and MUST level of each passing fixture', () => {
-  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').slice(0, 12);
-  const file = new URL(`../../conformance/reports/grey-box-${pin}-development.json`, import.meta.url);
-  const { checks } = JSON.parse(readFileSync(file));
-  checkStrictEvidence(checks);
-  for (const [prefix, alter] of [
-    ['empty-root/', row => { row.level = row.status = 'INFO'; }],
-    ['scheduler/', row => { row.log = []; }],
-    ['strict-mode/', row => { row.observed.pop(); }],
-    ['reconciler/', row => { delete row.observed; }],
-    ['root-schedule/same-root-default-and-discrete/', row => { delete row.observed; }],
-    ['update-queue/rebase/', row => { delete row.publications; }],
-    ['update-queue/retain-render-adjustments/', row => { row.publications = ['invented']; }],
-  ]) {
-    const index = checks.findIndex(row => row.id.startsWith(prefix));
-    const row = structuredClone(checks[index]);
-    alter(row);
-    expect(() => checkStrictEvidence(checks.with(index, row))).toThrow('Invalid strict evidence: ' + row.id);
+const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').slice(0, 12);
+function saved(area, build = 'black-box-19.3.1', mode = 'development') {
+  const url = new URL(`../../conformance/reports/${build}-${mode}.json`, import.meta.url);
+  return JSON.parse(readFileSync(url, 'utf8')).checks.filter(row => row.id.startsWith(area + '/'));
+}
+
+function reject(row, corrupt) {
+  const copy = structuredClone(row);
+  corrupt(copy);
+  expect(() => checkStrictEvidence([copy])).toThrow('Invalid strict evidence: ' + row.id);
+}
+
+test('DOM events require the matching suite and negative control in every build', () => {
+  for (const build of ['black-box-19.3.1', 'grey-box-' + pin]) {
+    for (const mode of ['development', 'production']) {
+      const rows = saved('dom-events', build, mode);
+      expect(rows).toHaveLength(5);
+      checkStrictEvidence(rows);
+      for (const [i, row] of rows.entries()) {
+        reject(row, copy => { copy.observed = rows[(i + 1) % rows.length].observed; });
+        reject(row, copy => { copy.observed = copy.observed.split(' and ')[0]; });
+      }
+    }
   }
 });

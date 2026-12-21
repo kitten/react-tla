@@ -132,6 +132,9 @@ reports committed roots.
 
 ## Invariants
 
+A saved DOM event pass must contain that suite's complete success
+message, including the counted cases and its negative control. The
+source and mode prefix alone does not identify the suite.
 The empty-root smoke check ensures one empty host commit and verifies the
 build-specific observation stream. Check model invariants on the corresponding model states.
 

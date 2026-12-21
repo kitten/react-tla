@@ -9,6 +9,16 @@ import { onGestureHost } from '../../tree/l0/root-schedule/host-trace.mjs';
 const schedules = new Map([...fixtures, ...claimedOrdinaryFixtures].map(f => [f.id, f]));
 const traceOnly = new Set(['lanes', 'context', 'render-phase', 'commit-phase', 'effects', 'refs']);
 
+// The five suite summaries have the same prefix. Keep each receipt bound
+// to its own positive cases and negative control.
+const domSummaries = new Map([
+  ['listeners', '21 registrations and duplicate control'],
+  ['plugins', '7 plugin deliveries and reversed extraction control'],
+  ['dispatch', '15 dispatch traces and reversed portal control'],
+  ['priority', 'four priority and flush traces and early-flush control'],
+  ['hydration', 'four hydration traces and stale replay control'],
+]);
+
 function scheduleEvidence(row, fixture) {
   const length = op => fixture.steps.filter(step => step.op === op).length;
   const count = (rows, op) => Array.isArray(rows) && rows.length === length(op);
@@ -40,7 +50,8 @@ function validEvidence(row, versions) {
     }
     case 'scheduler': return isDeepStrictEqual(row.log, scheduler.find(f => f.id === id).expected);
     case 'root-schedule': return scheduleEvidence(row, schedules.get(id));
-    case 'dom-events': return typeof row.observed === 'string' && row.observed.startsWith(`PASS ${row.source}/${row.mode}:`);
+    case 'dom-events': return domSummaries.has(id) &&
+      row.observed === `PASS ${row.source}/${row.mode}: ${domSummaries.get(id)}`;
     case 'strict-mode':
       return Array.isArray(row.observed) && isDeepStrictEqual(row.observed.map(item => item.step),
         strict.find(f => f.id === id).steps.map(step => step.op));
