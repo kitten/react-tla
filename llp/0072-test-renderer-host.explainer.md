@@ -66,7 +66,10 @@ and `MaxCalls` limit only the example explorer, not callers. The direct
 caller constructs, mounts, hides, updates, reveals and removes using
 empty explorer domains and zero call budget.
 
-The 16-call test renderer word updates text while it is still hidden.
+The 16-call test renderer word must start at position zero with the
+untouched receipt host and zero calls. Starting after the first create
+used to pass through 16 states without ever exercising that call.
+The word updates text while it is still hidden.
 Removal retires the branch, then the last reset must publish an empty
 container. The retirement step alone cannot close this word.
 Each nonterminal position must admit the next call. Every driver step

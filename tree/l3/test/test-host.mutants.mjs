@@ -4,6 +4,12 @@ const caller = { module: 'TestHostCaller.tla' };
 
 export default [
   {
+    name: 'test-caller-starts-after-first-create',
+    file: 'TestHostCaller.tla', property: 'CallerIndependent',
+    find: 'Begin == position = 0 /\\ host = ReceivingStart',
+    replace: 'Begin == position = 1 /\\ host = Result(ReceivingStart,Element)',
+  },
+  {
     name: 'test-ignore-insert-before-anchor',
     file: 'TestHostContract.tla', module: 'TestHostCaller.tla', property: 'CallerIndependent',
     find: 'i == IF before = "" THEN Len(ys)+1',

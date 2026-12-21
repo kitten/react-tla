@@ -42,6 +42,8 @@ AnchorOrder ==
 
 \* @ref LLP 0072#b4
 CallerIndependent ==
+  /\ (Begin => position = 0 /\ host = ReceivingStart /\ calls = 0)
+  /\ ENABLED (position' = 0 /\ host' = ReceivingStart /\ calls' = 0 /\ Begin')
   /\ (position = 3 => AnchorOrder)
   /\ (position > 0 => host.received = Word[position])
   /\ Len(Word) = 16 /\ position \in 0..16 /\ calls = 0
