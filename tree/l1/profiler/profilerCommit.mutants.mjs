@@ -1,6 +1,10 @@
 const file = 'ProfilerCommit.tla';
 const caller = 'ProfilerCommitCaller.tla';
 export default [
+  {name: 'profilerCommit-caller-substitutes-input', file: 'ProfilerCommitCaller.tla', property: 'CallerPhases',
+    find: "Prepare(TRUE, pos + 1)", replace: "Prepare(TRUE, 1)"},
+  {name: 'profilerCommit-caller-can-skip-a-turn', file: 'ProfilerCommitCaller.tla', property: 'CallerProgress',
+    find: "pos' = pos + 1", replace: "pos' \\in {pos+1, pos+2}"},
   {name: 'ProfilerCommit-mislabel-third-commit', file, config: 'ProfilerCommit.alt.cfg', property: 'PhaseAndTiming',
     find: 'IF screen.id = 1 THEN',
     replace: 'IF screen.id # 2 THEN'},

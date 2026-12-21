@@ -53,6 +53,12 @@ The zero-budget caller drives profiled commits of durations 1 and 5.
 `CallerPhases` checks the first log entry at positions 4 and 8 for
 mount and update respectively.
 
+Both phases must use the prescribed durations and timing, including the
+second start at 1 and completion at 6. Each layout and passive prefix
+checks the whole callback sequence. A pair of unit-cost commits would
+keep the mount and update labels but would not supply these timings.
+Each driver call advances once. The last position has no further call.
+
 TLA tree/l1/profiler/ProfilerCommitCaller.tla#CallerProgress
 TLA tree/l1/profiler/ProfilerCommitCaller.tla#CallerPhases
 
@@ -115,7 +121,7 @@ correspondence, finite verification. PROFILER COMMIT. Everystate exhausted 49 pr
 13 alternate and 9 zero-budget caller states. The primary admits two
 commits with profiling on or off and two bounded durations, the
 alternate three profiled commits at another duration. The caller
-supplies one mount and one update. Five isolated mutants were
+supplies one mount and one update. The named mutants were
 rejected. Two commits replay in each pin/release, mode and host
 variant. Development reports render, commit, passive work and
 post-commit order. Ordinary production only observes the passive

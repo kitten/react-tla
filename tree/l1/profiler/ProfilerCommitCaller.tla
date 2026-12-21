@@ -12,10 +12,20 @@ Advance ==
 CallerSpec == CallerInit /\ [][Advance]_<<vars,pos>>
 
 \* @ref LLP 0321#b3
-CallerProgress == pos < 8 => ENABLED Advance
+CallerProgress ==
+  /\ pos \in 0..8
+  /\ (ENABLED Advance) = (pos < 8)
+  /\ ~ENABLED (Advance /\ pos' # 1 + pos)
 
 \* @ref LLP 0321#b3
 CallerPhases ==
+  /\ left = 0 /\ CallbackOrder /\ PhaseAndTiming
+  /\ enabled = (pos > 0)
+  /\ cost = (IF pos = 0 THEN 0 ELSE IF pos <= 4 THEN 1 ELSE 5)
+  /\ start = (IF pos <= 4 THEN 0 ELSE 1)
+  /\ window = <<"idle", "mutation", "layout", "passive">>[1 + (pos % 4)]
+  /\ screen.id = (IF pos < 2 THEN 0 ELSE IF pos < 6 THEN 1 ELSE 2)
+  /\ (pos > 0 => IF window = "mutation" THEN ticket.values = <<cost>> ELSE screen.values = <<cost>>)
   /\ (pos = 4 => log[1][2] = "mount")
   /\ (pos = 8 => log[1][2] = "update")
 ====
