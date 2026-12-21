@@ -1,6 +1,10 @@
 const file = 'FabricEventQueue.tla';
 
 export default [
+  {name: 'fabric-queue-caller-changes-kind', file: 'FabricEventQueueCaller.tla', property: 'CallerDelivery',
+    find: "Event(\"b\", \"up\")", replace: "Event(\"b\", \"move\")"},
+  {name: 'fabric-queue-caller-can-skip-a-turn', file: 'FabricEventQueueCaller.tla', property: 'CallerIndependent',
+    find: "position' = position + 1", replace: "position' \\in {position+1, position+2}"},
   {name: 'fabric-queue-caller-needs-explorer-budget', file: 'FabricEventQueueCaller.tla',
     property: 'CallerIndependent', find: '-> AcceptInput(Event("a", "move"))',
     replace: '-> Accept(Event("a", "move"))'},

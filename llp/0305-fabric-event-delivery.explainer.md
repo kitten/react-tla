@@ -66,6 +66,11 @@ remain queued. Every prescribed nonterminal step is enabled at zero
 explorer budget with empty target and kind alphabets.
 
 TLA tree/l4/fabric/FabricEventQueue.tla#DrainDetachedBatch
+Each step advances by one through position seven. The pending queue,
+detached batch and delivery prefix must agree at every position, including
+the target, kind and uniqueness of each input. Changing the second kind
+keeps the delivered IDs but violates this input check.
+
 TLA tree/l4/fabric/FabricEventQueueCaller.tla#CallerIndependent
 TLA tree/l4/fabric/FabricEventQueueCaller.tla#CallerDelivery
 
