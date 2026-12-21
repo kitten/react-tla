@@ -187,7 +187,8 @@ most four native wrappers and at most two handlers per wrapper.
 The alternate uses the ordinary and portal routes. The caller
 runs the portal route with an empty explorer alphabet. It checks progress,
 the enabled wrapper or handler action, phase order, root isolation, event
-lifetime and the final listener sequence. The checks rejected twelve
+lifetime and the final listener sequence. The explorer rejects a second portal start after the empty capture
+wrapper, even alongside the correct start. The checks rejected thirteen
 primary, one alternate and four caller mutants. The caller must start
 before the outer capture wrapper, even though skipping that empty
 wrapper leaves the final handler sequence unchanged.

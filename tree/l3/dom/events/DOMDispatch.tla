@@ -99,6 +99,9 @@ DispatchStep ==
 
 \* @ref LLP 0308#b1
 PhaseOrder ==
+  /\ (Init => topology \in Cases /\ stop \in {"none","native","synthetic"}
+              /\ index = 0 /\ queue = <<>> /\ log = <<>> /\ ~live /\ currentTarget = ""
+              /\ retained = <<>> /\ nativeStop = 0 /\ ~syntheticStop)
   /\ \A t \in Cases, s \in {"none","native","synthetic"} :
        ENABLED (topology' = t /\ stop' = s /\ index' = 0 /\ queue' = <<>>
                 /\ log' = <<>> /\ live' = FALSE /\ currentTarget' = "" /\ retained' = <<>>

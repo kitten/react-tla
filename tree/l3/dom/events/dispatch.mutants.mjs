@@ -1,6 +1,8 @@
 const file = 'DOMDispatch.tla';
 const contract = 'DOMDispatchContract.tla';
 export default [
+  {name: 'dom-portal-second-start', file: 'DOMDispatch.tla', property: 'PhaseOrder',
+    find: 'index = 0\n  /\\ queue = <<>>', replace: 'index \\in (IF topology = "portal" THEN {0,1} ELSE {0})\n  /\\ queue = <<>>'},
   {name: 'dom-dispatch-caller-skips-outer-capture', file: 'DOMDispatchCaller.tla', property: 'CallerProgress',
     find: 'stop = "none" /\\ Start', replace: 'stop = "none" /\\ index = 1 /\\ queue = <<>> /\\ log = <<>> /\\ live = FALSE /\\ currentTarget = "" /\\ retained = <<>> /\\ nativeStop = 0 /\\ syntheticStop = FALSE'},
   {name: 'dom-dispatch-no-native-stop', file, property: 'PhaseOrder',
