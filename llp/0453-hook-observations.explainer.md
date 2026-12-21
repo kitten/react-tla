@@ -111,6 +111,8 @@ existing dispatch probes before applying the public relations. Only
 the pin's state probe instruments the eager branch. Release replay
 uses the resulting value, frame count and body entries. Cache controls
 use the published host props and a separate uncommitted render marker.
+Each observation table uses a cursor as its only variable. A passing
+scan must visit one distinct state per supplied row.
 
 ## Rulings
 

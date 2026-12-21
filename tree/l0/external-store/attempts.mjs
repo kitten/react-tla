@@ -54,7 +54,10 @@ Agrees ==
     config: 'INIT Init\nNEXT Next\nINVARIANT Agrees\nCHECK_DEADLOCK FALSE',
     loadModule: name => modules[name],
   });
-  if (result.status === 'success') return true;
+  if (result.status === 'success') {
+    assert.equal(result.distinctStates, rows.length + word.length, 'Incomplete observation scan');
+    return true;
+  }
   assert.equal(result.status, 'invariant-violation', result.failure?.message ?? JSON.stringify(result));
   assert.equal(result.violation.name, 'Agrees');
   return false;

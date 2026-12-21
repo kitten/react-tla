@@ -124,6 +124,8 @@ The independent application oracle checks all inputs, including quiet
 steps, reader debt, commit IDs, callback identities, cache reuse,
 conditional removal and final unmount. The TLA+ replay checks the
 committed sample history and the listener and delivery projections.
+Its only variable is the row cursor. A passing scan must visit one
+distinct state per committed sample and per drain.
 These choices belong to this application. Other libraries must supply
 their own equality, cancellation, batching and service premises.
 

@@ -32,3 +32,12 @@ test.each([
   expect(run.status).toBe(1);
   expect(run.stderr).toContain('Incomplete acceptance trace:');
 }, 20000);
+
+test.each([
+  ['hook-dispatch/hook-observations', 'cursor < Len(Word)', 'cursor + 1 < Len(Word)'],
+  ['external-store/attempts', "cursor' = cursor + 1", "cursor' = cursor + (IF cursor = 1 THEN 2 ELSE 1)"],
+])('%s must check every row of a successful scan', (file, before, after) => {
+  const run = runAltered(file, before, after);
+  expect(run.status).toBe(1);
+  expect(run.stderr).toContain('Incomplete observation scan');
+}, 20000);

@@ -150,7 +150,10 @@ Valid == ${predicate}(Word[cursor])
     config: 'INIT Init\nNEXT Next\nINVARIANT Valid\nCHECK_DEADLOCK FALSE',
     loadModule: name => modules[name],
   });
-  if (result.status === 'success') return true;
+  if (result.status === 'success') {
+    assert.equal(result.distinctStates, rows.length, 'Incomplete observation scan');
+    return true;
+  }
   assert.equal(result.status, 'invariant-violation', result.failure?.message ?? JSON.stringify(result));
   assert.equal(result.violation.name, 'Valid');
   return false;
