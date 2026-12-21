@@ -94,8 +94,12 @@ Schedules == {<<"A","B","D","C">>, <<"A","D","B","C">>,
 \* @ref LLP 0102#b8
 Framed ==
   /\ order \in Schedules
-  /\ (cursor = 0 =>
-       \A word \in Schedules : Start(word, 0, 0, EmptyView(Sites), TRUE, <<>>, <<>>))
+  /\ (Init =>
+       /\ cursor = 0 /\ received = 0 /\ view.ready = {}
+       /\ tail /\ listeners = <<>> /\ effects = <<>>
+       /\ \A word \in Schedules :
+            ENABLED (order' = word /\ cursor' = 0 /\ received' = 0 /\ view' = EmptyView(Sites)
+                     /\ tail' = TRUE /\ listeners' = <<>> /\ effects' = <<>> /\ Init'))
   /\ ~ENABLED (Next /\ order' # order)
   /\ received \in 0..4 /\ cursor \in Bytes(received)..Bytes(4)
   /\ (ENABLED (Next /\ received' # received)) = Due

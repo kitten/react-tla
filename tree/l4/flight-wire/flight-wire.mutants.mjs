@@ -137,6 +137,8 @@ export default [
   { name: 'reservation-stuck-ping', file: 'FlightWireReservation.tla', property: 'ReservationProgress',
     find: "Ping ==\n  /\\ s.address # None",
     replace: "Ping ==\n  /\\ FALSE" },
+  { name: 'stream-successor-preconsumes-byte', file: 'FlightStreamSuccessor.tla',
+    find: 'pos = 0', replace: 'pos = 1', property: 'Framed' },
   { name: 'stream-successor-omits-bypass', file: 'FlightStreamSuccessor.tla',
     find: 's[4] = "C"', replace: 's[4] = "C" /\\ s # <<"A","D","B","C">>', property: 'Framed' },
   { name: 'stream-successor-no-direct-first', file: 'FlightStreamSuccessor.tla',

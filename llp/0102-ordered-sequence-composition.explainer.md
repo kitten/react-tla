@@ -91,7 +91,9 @@ The first waits for writer A, and the second waits for the first and
 writer B. The model enumerates the six permutations of A, B and a
 direct item D, each followed by terminal C. The framing check lists
 all six schedules independently and requires the start predicate to
-admit each one with an empty view and no bytes consumed. Removing
+admit each one with an empty view and no bytes consumed. The check
+also verifies the actual initial cursor. Starting at byte one used
+to bypass the schedule check as well as losing the initial cut. Removing
 A–D–B–C from the generator previously eliminated the only bypass
 while every remaining run passed. Another control blocks both
 direct-first schedules at admission. A run keeps its chosen
