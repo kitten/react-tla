@@ -56,3 +56,16 @@ test.each([
   expect(run.status, run.stderr).toBe(1);
   expect(run.stderr).toContain('Incomplete acceptance trace:');
 }, 20000);
+
+test.each([
+  ['listener', 'cursor < 4', 'cursor < 3'],
+  ['priority', 'cursor < 2', 'cursor < 1'],
+  ['hydration-events', '~(cursor =', 'cursor # 1 /\\\\ ~(cursor ='],
+  ['plugin', '~done', 'done'],
+  ['dispatch', '~(Done', 'index # 1 /\\\\ ~(Done'],
+])('DOM %s cannot stop at an earlier state', (area, before, after) => {
+  const run = earlierEndpoint('l3/dom/events/' + area + '-conformance', 'NeverAccepted == ' + before,
+    'NeverAccepted == ' + after, '');
+  expect(run.status, run.stderr).toBe(1);
+  expect(run.stderr).toContain('Incomplete acceptance trace:');
+}, 20000);

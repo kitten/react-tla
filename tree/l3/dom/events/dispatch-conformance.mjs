@@ -88,7 +88,23 @@ NeverAccepted == ~(Done /\\ Observed)
       .replace(/^INVARIANTS .*$/m, 'INVARIANT NeverAccepted');
     const result = await check({source, config, loadModule: name =>
       ['DOMDispatch', 'DOMDispatchContract'].includes(name) ? read(name + '.tla') : undefined});
-    return modelTraceAccepted(result);
+    if (!modelTraceAccepted(result)) return false;
+    // Empty portal wrappers still advance the native index. Each active
+    // wrapper adds an invoke/return pair per handler and a final leave.
+    const portal = topology === 'portal';
+    const wrappers = portal || topology === 'nested' ? 4 : 2;
+    const last = stop === 'none' ? wrappers : portal ? 2 : 1;
+    const positions = [0];
+    for (let index = 1; index <= last; index++) {
+      positions.push(index);
+      if (portal && (index === 1 || index === 4)) continue;
+      const identity = portal ? index - 1 : index;
+      const deliveries = log.filter(event => event.identity === identity).length;
+      positions.push(...Array(2 * deliveries + 1).fill(index));
+    }
+    assert.deepEqual(result.violation.trace.map(({state}) => state.index), positions,
+      'Incomplete acceptance trace: dispatch wrappers');
+    return true;
   }
   for (const topology of ['plain', 'portal', 'nested', 'sibling', 'scroll']) {
     for (const stop of ['none', 'native', 'synthetic']) {

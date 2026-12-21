@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -30,7 +31,9 @@ NeverAccepted == cursor < 4
 `;
   const result = await check({source, config, loadModule: name =>
     ['DOMListeners', 'DOMListenerContract'].includes(name) ? read(name + '.tla') : undefined});
-  return modelTraceAccepted(result);
+  if (!modelTraceAccepted(result)) return false;
+  checkTraceCursor(result, {rows: 4, start: 0});
+  return true;
 }
 
 const [build, variant] = process.argv.slice(2);

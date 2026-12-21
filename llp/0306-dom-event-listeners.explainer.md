@@ -91,6 +91,9 @@ targets.
 
 ## Verification and completion
 
+Replay must advance from zero through all four setup actions. The
+registration set and its multiplicity are checked on the fourth action.
+
 Run `react-tla check --only DOMListeners --only DOMListeners.alt --only DOMListenersCaller`.
 The primary has three containers over two documents, one direct target,
 `click` and `mousemove` delegated, `scroll` and `load` direct, and a budget

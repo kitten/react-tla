@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setTimeout} from 'node:timers/promises';
@@ -107,7 +108,9 @@ NeverAccepted == ~(cursor = ${operations.length} /\\ log = ${tla(log)})
     const result = await check({source: trace, config, loadModule: name =>
       ['DOMHydrationEvents', 'DOMHydrationEventContract'].includes(name) ? read(name + '.tla')
         : name === 'DOMHydration' ? read('../DOMHydration.tla') : undefined});
-    return modelTraceAccepted(result);
+    if (!modelTraceAccepted(result)) return false;
+    checkTraceCursor(result, {rows: operations.length, start: 0});
+    return true;
   }
   const replay = await observe(['mouseover', 'mouseover']);
   const traces = [replay, await observe(['mouseover', 'mouseout']), await observe(['click', 'mousemove']),

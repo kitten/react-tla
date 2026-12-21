@@ -114,6 +114,11 @@ reentrant dispatch also remain outside this profile.
 
 ## Verification and completion
 
+The accepted path enters each native wrapper in order. Invocation and
+return retain its index, as does leave after the last delivered handler.
+Portal delivery includes the skipped outer wrappers. A propagation stop
+ends the path at the first wrapper that invoked a handler.
+
 Run `react-tla check --only DOMDispatch --only DOMDispatch.alt --only DOMDispatchCaller`.
 The primary varies `plain`, `portal`, `nested`, `sibling` and `scroll`.
 The alternate keeps plain and portal. Both select no stop, native stop or

@@ -73,7 +73,10 @@ NeverAccepted == ~done
 `;
     const result = await check({source: trace, config, loadModule: name =>
       ['DOMPlugins', 'DOMPluginContract'].includes(name) ? read(name + '.tla') : undefined});
-    return modelTraceAccepted(result);
+    if (!modelTraceAccepted(result)) return false;
+    assert.deepEqual(result.violation.trace.map(({state}) => state.done), [false, true],
+      'Incomplete acceptance trace: plugin delivery');
+    return true;
   }
   for (const trace of traces) {
     assert.ok(await accepts(trace), `Plugin trace rejected ${JSON.stringify(trace)}`);

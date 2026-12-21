@@ -64,6 +64,9 @@ represents direct target delivery, which the fixture sees at the native target.
 
 ## Verification and completion
 
+A plugin replay must move from an unfinished initial state to a finished
+delivery in one step. An initial-state violation cannot witness extraction.
+
 Run `react-tla check --only DOMPlugins --only DOMPlugins.alt`. The primary explores
 up to two deliveries over `click`, `focusin`, `scroll`, `input` and `unknown`.
 The alternate uses one delivery over `click` and `input`. Both independently

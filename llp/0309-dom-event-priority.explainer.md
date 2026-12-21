@@ -109,6 +109,9 @@ outside this abstraction.
 
 ## Verification and completion
 
+Each accepted path must contain both admission and the flush decision,
+with consecutive cursor positions from zero through two.
+
 Run `react-tla check --only DOMEventPriority --only DOMEventPriority.alt --only DOMEventPriorityCaller`.
 The primary has a budget of three admissions and kinds `click`, `mousemove`
 and `load`. The alternate has two admissions and kinds `input`, `scroll` and

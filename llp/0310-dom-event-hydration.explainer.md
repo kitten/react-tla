@@ -110,6 +110,9 @@ encounter a second blocker are outside the profile.
 
 ## Verification and completion
 
+The accepted path must advance from zero through every recorded operation
+in order, even when the last operation leaves the callback log unchanged.
+
 Run `react-tla check --only DOMHydrationEvents --only DOMHydrationEvents.alt --only DOMHydrationEventsCaller`.
 The primary allows three inputs over `click`, `mouseover`, `mouseout` and
 `mousemove`. The alternate allows two inputs and omits `mousemove`. Both

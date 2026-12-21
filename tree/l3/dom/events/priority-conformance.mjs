@@ -1,3 +1,4 @@
+import { checkTraceCursor } from '../../../../kit/replay-validation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -93,7 +94,9 @@ NeverAccepted == cursor < 2
     const result = await check({source: trace, config, loadModule: name =>
       ['DOMEventPriority', 'DOMEventPriorityContract'].includes(name) ? read(name + '.tla')
         : name === 'LaneSelection' ? read('../../../l0/lanes/LaneSelection.tla') : undefined});
-    return modelTraceAccepted(result);
+    if (!modelTraceAccepted(result)) return false;
+    checkTraceCursor(result, {rows: 2, start: 0});
+    return true;
   }
 
   for (const observation of observations) {
