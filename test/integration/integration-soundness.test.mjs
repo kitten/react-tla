@@ -103,13 +103,14 @@ test('warm discovery cannot supply stale constant values, properties or a stale 
   let reads = 0;
   await withSource(
     {
+      'LaneSelection.tla': s => s.replace('\n====', '\nWarmProperty == PendingRootCanBeSelected\n===='),
       'LaneSelection.cfg': s => {
         reads++;
         return (
           s
             .replace('{d1, d2}', '{d1, d2, d3}')
             .replace('DeferredClassCount = 2', 'DeferredClassCount = 3') +
-          '\nINVARIANT PendingRootCanBeSelected\n'
+          '\nINVARIANT WarmProperty\n'
         );
       },
     },
@@ -118,9 +119,9 @@ test('warm discovery cannot supply stale constant values, properties or a stale 
       expect(current.pass).toBe(true);
       expect(reads).toBe(1);
       expect(current.profiles.A.bounds).toContain('CONSTANT DeferredClassCount = 3');
-      expect(current.profiles.B.sections.PendingRootCanBeSelected).toBe('INVARIANT');
+      expect(current.profiles.B.sections.WarmProperty).toBe('INVARIANT');
       expect(current.evidence.config).toContain('CONSTANT A_DeferredClassCount = 3');
-      expect(current.evidence.config).toContain('INVARIANT B_PendingRootCanBeSelected');
+      expect(current.evidence.config).toContain('INVARIANT B_WarmProperty');
       expect(current.evidence.selected).not.toEqual(prior.evidence.selected);
     },
   );
