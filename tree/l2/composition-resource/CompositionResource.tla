@@ -142,7 +142,8 @@ Completion == job.phase = "active" /\ job'.phase = "done"
 Rejection == job.phase = "active" /\ job'.phase = "failed"
 
 FreshAttempt(generation) ==
-  /\ job'.phase = "active" /\ job'.ticket = Ticket(generation)
+  /\ job'.phase = "active"
+  /\ job'.ticket = [cache |-> "resource", generation |-> generation, owner |-> 1, attempt |-> generation]
   /\ job'.waiting = Blockers /\ job'.waitedAs = "none"
   /\ job'.status = "pending" /\ job'.payload = "absent"
   /\ listening' /\ samples' = <<>>
@@ -268,12 +269,18 @@ Finished == {p \in Participants : p[2] # 1 /\ p[2] \notin job.waiting}
 
 \* @ref LLP 0464#b8
 PendingFlags ==
-  [][ /\ (WaitStep /\ job'.waitedAs = "urgent" =>
+  [][ /\ (job.phase = "active" =>
+            /\ Participants = (IF job.origin = "transition" THEN {job.ticket} \X (1..Width) ELSE {})
+            /\ Finished = (IF job.origin = "transition" /\ Width = 2 /\ 2 \notin job.waiting
+                           THEN {<<job.ticket, 2>>} ELSE {}))
+      /\ (WaitStep /\ job'.waitedAs = "urgent" =>
            visible' = [visible EXCEPT !.view = "fallback"])
       /\ (Completion \/ (WaitStep /\ job'.waitedAs = "transition") =>
            LET finished == IF Completion THEN Participants ELSE Finished
                shown == IF visible'.pending THEN Participants ELSE {}
-           IN /\ R!Cohort(Participants, finished, Participants \ finished, shown)
+           IN /\ Participants \ finished =
+                    (IF Completion THEN {} ELSE {job.ticket} \X (job.waiting \cup {1}))
+              /\ R!Cohort(Participants, finished, Participants \ finished, shown)
               /\ IF job.action
                  THEN T!ActionView(~Completion, visible.value, job.payload,
                                    visible'.actionPending, visible'.value)
@@ -284,6 +291,9 @@ PendingFlags ==
 Progress == (job.phase = "active") ~> (job.phase \in {"done", "failed"})
 \* @ref LLP 0464#b9
 CompositionResourceEnabled ==
+  /\ Blockers = 1..Width
+  /\ Paths = (IF RouteDepth = 1 THEN {<<>>, <<"handles">>}
+              ELSE {<<>>, <<"handles">>, <<"throws", "handles">>})
   /\ (job.phase = "idle" =>
        \A path \in Paths, kind \in {"urgent", "transition"} :
          \A action \in (IF kind = "transition" THEN BOOLEAN ELSE {FALSE}) :

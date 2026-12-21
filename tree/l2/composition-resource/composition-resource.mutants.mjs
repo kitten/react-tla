@@ -2,6 +2,18 @@ const change = (name, property, find, replace) =>
   ({ file: 'CompositionResource.tla', name, property, find, replace });
 
 const mutants = [
+  change('resource relabels each attempt with the next id', 'WakeOwnership',
+    'R!Ticket("resource", generation, 1, generation)', 'R!Ticket("resource", generation, 1, generation + 1)'),
+  change('resource reuses retired cohort tickets', 'PendingFlags',
+    '{<<job.ticket, b>> : b', '{<<Ticket(1), b>> : b'),
+  change('resource drops the last cohort marker', 'PendingFlags',
+    String.raw`b \in Blockers} ELSE {}`, String.raw`b \in 1..(Width - 1)} ELSE {}`),
+  change('resource discharges the first cohort marker on wake', 'PendingFlags',
+    String.raw`p[2] # 1 /\ p[2] \notin job.waiting`, String.raw`p[2] \notin job.waiting`),
+  { initial: true, ...change('resource silently reduces configured width', 'CompositionResourceEnabled',
+    'Blockers == 1..Width', 'Blockers == 1..(Width - 1)') },
+  { initial: true, ...change('resource omits direct handling from the supplied paths', 'CompositionResourceEnabled',
+    'Paths == {<<>>, <<"handles">>}', 'Paths == {<<>>}') },
   change('resource can enter urgent retry without reviewing a stale pair', 'StoreUrgency',
     String.raw`\/ Write \/ Notify \/ Host`,
     String.raw`\/ Write \/ Notify \/ Host
@@ -169,7 +181,13 @@ const mutants = [
     'Spec /\\ WF_vars(Host) /\\ WF_vars(Resolve)', 'Spec /\\ WF_vars(Host)'),
 ];
 
-export default mutants.flatMap(mutant => [
-  mutant,
-  { ...mutant, name: mutant.name + ' at alternate bound', config: 'CompositionResource.alt.cfg' },
-]);
+export default [
+  change('resource never finishes the second cohort marker', 'PendingFlags',
+    String.raw`Finished == {p \in Participants : p[2] # 1 /\ p[2] \notin job.waiting}`, 'Finished == {}'),
+  change('resource preview forgets the finished second marker', 'PendingFlags',
+    'finished == IF Completion THEN Participants ELSE Finished', 'finished == IF Completion THEN Participants ELSE {}'),
+  ...mutants.flatMap(mutant => [
+    mutant,
+    { ...mutant, name: mutant.name + ' at alternate bound', config: 'CompositionResource.alt.cfg' },
+  ]),
+];

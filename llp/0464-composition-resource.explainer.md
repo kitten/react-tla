@@ -33,6 +33,8 @@ under the bindings and service premises below.
 ### B1: Attribute wakes to the ticket that registered them
 
 A superseding attempt retains the owner and replaces the cache generation.
+The check compares the ticket fields to the supplied resource, owner 1 and
+the expected generation and attempt numbers independently of the constructor.
 Save its predecessor's outstanding registrations, clear the old sample
 slots and open the new blocker set. Every replacement starts pending with
 no payload or waiting view. The origin, Action flag and supplied handler
@@ -139,7 +141,11 @@ TLA tree/l2/composition-resource/CompositionResource.tla#ReadyView
 ### B8: Bind the pending flags to their owners
 
 The transition cohort contains one marker per registered part, labelled by
-ticket. Marker one stays outstanding through successful publication. In
+the active ticket. Its exact membership must match the configured width,
+including after replacement. Before completion, the finished subset
+contains marker two exactly when that part exists and has woken. At a
+transition preview the outstanding set is the waiting parts plus marker
+one, all paired with the active ticket. Marker one stays outstanding through successful publication. In
 the two-part case marker two can finish first. The content preview's
 `pending` flag denotes the entire cohort while any part is unfinished.
 The optional singleton Action supplies `actionPending` and holds the prior
@@ -167,7 +173,9 @@ service relation. The start, optional notification and stale wake have no
 delivery guarantee.
 
 Check the actual driver separately from the fairness assumptions. At
-idle it must admit each configured input. Active work permits each
+idle it must admit each configured input. Check the blocker and handler
+domains independently against the supplied width and route depth so a
+smaller shared generator cannot also shrink the required choices. Active work permits each
 eligible write, notification, replacement, current wake and old wake.
 After the last blocker both fulfillment payloads and rejection must
 be possible. The host must admit reads, waiting views, retry, commit
@@ -409,21 +417,27 @@ stamp against the selected pin.
 Run `react-tla check --only CompositionResource --only CompositionResource.alt --workers 1 --timings`
 and `pnpm exec vitest run test/contracts/composition-resource.test.mjs`.
 Use `--timings-json` with a temporary output path to capture the solver
-counts. Everystate 0.4.7 completed both profiles with an empty state queue.
+counts. Everystate 0.4.13 completed both profiles with an empty state queue.
 
 | Config | Generated | Distinct | Expected counterexamples |
 |---|---:|---:|---:|
-| [CompositionResource.cfg](../tree/l2/composition-resource/CompositionResource.cfg) | 43,147 | 15,133 | 15 |
-| [CompositionResource.alt.cfg](../tree/l2/composition-resource/CompositionResource.alt.cfg) | 10,245 | 4,801 | 15 |
+| [CompositionResource.cfg](../tree/l2/composition-resource/CompositionResource.cfg) | 43,147 | 15,133 | 47 |
+| [CompositionResource.alt.cfg](../tree/l2/composition-resource/CompositionResource.alt.cfg) | 10,245 | 4,801 | 45 |
 
-R-398 covers both passing configurations for the nine paired properties
-B1 to B9. The same fifteen source mutations fail in each profile, including
+R-398 covers both passing configurations for the nine behaviors B1 to B9.
+The ten paired properties include the separate service and enabledness
+checks. Both profiles reject 45 shared edits. These include collapsed
+input domains, a shifted attempt number, a retired or missing cohort
+marker, early discharge of marker one, omitted choices or stuttering
+service turns, a changed origin, Action, path or payload, sample rewrites,
 a stale wake that removes a current blocker, an invented handler, a fault
 write into the primary frame, a dropped store interruption, retention of a
 coherent pair on same-version replacement, a coherent stale pair, a
 fabricated third reader, a leaked failed Action result, an Action restarting
 on the same ticket after failure, unready completion, a protected fallback,
-each dropped pending flag, and omission of each fairness premise.
+each dropped pending flag, and omission of each fairness premise. Two
+additional edits on the wider profile suppress the second marker's
+completion or omit that completion from the actual preview.
 
 The focused tests reach a pending source after all wakes, a falsy success
 after an obsolete wake, caught and uncaught Action rejections, urgent

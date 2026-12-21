@@ -31,10 +31,10 @@ function passed(result) {
   expect(result.output).toMatch(drained);
 }
 
-function violated(result, property, kinds, status) {
+function violated(result, property, kinds, status, initial = false) {
   expect(result.status, result.output).toBe(status);
   expect(result.output).toMatch(namedViolation(property, kinds));
-  expect(result.output).toMatch(/^State 2:/m);
+  expect(result.output).toMatch(initial ? /violated by the initial state/ : /^State 2:/m);
 }
 
 function patch({ find, replace }) {
@@ -88,7 +88,7 @@ Witness == [][~(job.phase = "active" /\ ~SameTicket /\ Store!Values = <<"v0", "v
     test(config + ' rejects ' + mutant.name, () => {
       const result = check(patch(mutant), properties.get(mutant.property) + ' ' + mutant.property);
       if (properties.get(mutant.property) === 'INVARIANT') {
-        violated(result, mutant.property, 'Invariant', 12);
+        violated(result, mutant.property, 'Invariant', 12, mutant.initial);
       } else {
         violated(result, mutant.property, 'Action property|Temporal property', 13);
       }
