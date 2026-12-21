@@ -55,6 +55,15 @@ for (const mode of ['development','production']) {
   const interrupted = observed.calls.findLastIndex((a,i) =>
     i < blocked && a.op === 'getFirstHydratableChildWithinSuspenseInstance' && a.a === 'n2');
   assert.ok(interrupted >= 0);
+  const outer = observed.calls.find(a => a.op === 'getFirstHydratableChildWithinSuspenseInstance').a;
+  const skipOuter = observed.calls.findIndex((a,i) => i > 0 && i < interrupted &&
+    observed.calls[i-1].op === 'hydrateSuspenseInstance' && observed.calls[i-1].a === 'n2');
+  assert.ok(skipOuter > 0);
+  const missingOuter = structuredClone(observed);
+  missingOuter.calls = missingOuter.calls.filter(a => !(a.op === 'commitHydratedSuspenseInstance' && a.a === outer));
+  await rejectHost('hydration-missing-outer-completion ' + mode,'selective',missingOuter);
+  missingOuter.calls.splice(skipOuter,2);
+  await rejectHost('hydration-borrows-uncommitted-inner-binding ' + mode,'selective',missingOuter);
   const missingAttempt = structuredClone(observed);
   missingAttempt.calls.splice(interrupted,1);
   await rejectHost('hydration-omits-blocked-attempt ' + mode,'selective',missingAttempt);

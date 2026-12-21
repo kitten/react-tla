@@ -97,6 +97,10 @@ lookups. The fixtures skip the injected hidden input and the hoisted
 meta element. The matching b element and the footers bind their text
 directly, so their text nodes need no separate binding.
 
+Container completion admits its deferred markers. A nested marker becomes
+eligible for entry only when its enclosing traversal commits and the
+enclosing boundary's completion callback runs. Merely binding the nested
+marker during an interrupted attempt cannot authorize a later entry.
 Reset discards unfinished traversal evidence. Binding does not itself
 make a region interactive. Container completion runs inside the mutation
 window and boundary completion follows reset. A successful reset records

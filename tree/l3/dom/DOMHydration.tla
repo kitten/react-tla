@@ -86,7 +86,7 @@ Covered(tree,attempt,k) ==
 
 Initial(tree) ==
   [phase |-> "search", live |-> Ids(tree) \cup {"root"}, claims |-> {},
-   bound |-> {}, attempt |-> Attempt(""), traversed |-> {}, committed |-> {},
+   bound |-> {}, nested |-> [k \in Ids(tree) |-> {}], attempt |-> Attempt(""), traversed |-> {}, committed |-> {},
    closed |-> {}, cleared |-> {}, recovered |-> {}, saved |-> "", inHead |-> FALSE,
    rootDone |-> FALSE, mismatch |-> FALSE]
 
@@ -149,12 +149,13 @@ Step(tree,s,a,t) ==
           /\ a.result = (IF ending = 0 THEN "" ELSE Sibling(tree,tree[ending].id))
           /\ IF k = s.attempt.target
              THEN /\ ~s.mismatch /\ Covered(tree,s.attempt,k)
-                  /\ t = [s EXCEPT !.traversed = @ \cup {k}, !.attempt = Attempt("")]
+                  /\ t = [s EXCEPT !.traversed = @ \cup {k}, !.attempt = Attempt(""),
+                                   !.nested[k] = s.attempt.deferred \cap s.attempt.bound]
              ELSE t = [s EXCEPT !.attempt.deferred = @ \cup {k}]
        [] a.op \in {"hydrateInstance","hydrateTextInstance","hydrateSuspenseInstance","hydrateActivityInstance"} ->
           searching /\ exists /\ k \in s.claims /\ a.bound /\ BindKind(n,a)
           /\ (a.op = "hydrateTextInstance" => a.result = (IF n.text = a.arg THEN "" ELSE "false"))
-          /\ t = [s EXCEPT !.bound = @ \cup {k}, !.attempt.bound = @ \cup {k}, !.mismatch = @ \/ a.result = "false"]
+          /\ t = [s EXCEPT !.attempt.bound = @ \cup {k}, !.mismatch = @ \/ a.result = "false"]
        [] a.op = "prepareForCommit" -> searching /\ t = [s EXCEPT !.phase = "write"]
        [] a.op = "resetAfterCommit" ->
           writing /\ t = [s EXCEPT !.phase = "search", !.mismatch = FALSE,
@@ -163,11 +164,12 @@ Step(tree,s,a,t) ==
                            !.recovered = @ \cup s.cleared, !.cleared = {}]
        [] a.op = "commitHydratedContainer" ->
           writing /\ k = "root" /\ ~s.rootDone /\ ~s.mismatch
-          /\ Covered(tree,s.attempt,k) /\ t = [s EXCEPT !.rootDone = TRUE]
+          /\ Covered(tree,s.attempt,k) /\ t = [s EXCEPT !.rootDone = TRUE,
+                                          !.bound = s.attempt.deferred \cap s.attempt.bound]
        [] a.op \in FinishOps ->
           searching /\ exists /\ k \in s.committed \ s.closed /\ Start(n)
           /\ (n.text = "&") = (a.op = "commitHydratedActivityInstance")
-          /\ t = [s EXCEPT !.closed = @ \cup {k}]
+          /\ t = [s EXCEPT !.closed = @ \cup {k}, !.bound = @ \cup s.nested[k]]
        [] a.op = "clearContainer" ->
           writing /\ s.mismatch /\ k = "root"
           /\ t = [s EXCEPT !.live = {"root"}, !.claims = {}, !.bound = {}, !.cleared = @ \cup {"root"}]
