@@ -199,6 +199,8 @@ PublicationEnabled ==
   /\ (window = "mutation" => ENABLED (Next /\ window' = "layout" /\ screen' = ticket))
   /\ (window = "layout" => ENABLED (Next /\ window' \in {"idle", "passive"}))
   /\ (window = "passive" => ENABLED (Next /\ window' = "idle"))
+  /\ (window \in {"idle", "passive"} /\ visible.id > painted =>
+       ENABLED (Paint /\ Next /\ painted' = visible.id /\ UNCHANGED sv))
 
 \* @ref LLP 0024#b4
 StrictModeContractAgrees == SM!Allows(smObs)
@@ -238,6 +240,7 @@ OperationTurn ==
        [] pc = "render-2" -> pc' = "begin-commit"
        [] pc = "begin-commit" ->
             /\ pc' = "publish" /\ window' = "mutation"
+            /\ ticket'.id = visible.id + 1
             /\ ticket'.values = <<[op |-> op, val |-> val,
                                     mutClean |-> MutClean(op, hasLayout),
                                     laySetup |-> LaySetup(op, hasLayout),

@@ -78,6 +78,10 @@ commit, each selected replay step and completion.
 
 Every sealed ticket admits a step that publishes that ticket and opens
 layout. Layout can then finish. An owed passive step can return to idle.
+The ticket must use the next root publication ID. Otherwise the host
+and root could require different IDs for their shared paint step.
+Both while passive work is owed and at idle, an unpainted frame must
+admit joint paint of its visible ID without advancing the local operation.
 The check establishes enabledness. Eventual service requires a
 scheduling premise.
 

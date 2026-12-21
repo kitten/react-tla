@@ -1,5 +1,16 @@
 export default [
   {
+    name: 'Strict Mode skips the next root publication ID',
+    file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
+    find: 'C!Begin([id |-> screen.id + 1', replace: 'C!Begin([id |-> screen.id + 2',
+  },
+  {
+    name: 'Strict Mode omits joint paint while passive work is owed',
+    file: 'StrictModeReconcilerComposition.tla', property: 'PublicationEnabled',
+    find: 'StrictReplay \\/ Complete \\/ Paint',
+    replace: 'StrictReplay \\/ Complete \\/ (window = "idle" /\\ Paint)',
+  },
+  {
     name: "Strict Mode permits reusing the previous event at completion",
     file: 'StrictModeReconcilerComposition.tla', property: 'RefinesRenderCommitAndReconciler',
     find: "smObs' = SM!Event(dev, strict, op, val,\n                       LayoutList(op, prevVal, val, hasLayout),\n                       PassiveList(op, prevVal, val, hasPassive),\n                       trace, SM!NoWindow)",
