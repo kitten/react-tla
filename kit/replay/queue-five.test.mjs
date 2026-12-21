@@ -221,6 +221,30 @@ test.each(['mutation', 'persistence'])('each queue commit owns its profiler mark
   }
 });
 
+test('each queue root reports valid pending work and every drain is idle', async () => {
+  const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
+  const [{ events }] = await Array.fromAsync(replay(variant, [{
+    sequence: ['transition-a', 'urgent', 'flush', 'urgent'], position: 0,
+  }], 1));
+  const check = makeTraceChecker();
+  expect((await check(events, variant)).accepted).toBe(true);
+  expect(checkQueue(events, variant).accepted).toBe(true);
+  const roots = events.filter(e => e.event === 'react:root');
+  expect(roots).toHaveLength(4);
+  expect(roots[1].pendingLanes).toBeGreaterThan(0);
+  for (const [root, edit, reason] of [
+    [roots[1], { pendingLanes: 2 ** 32 }, /render lanes/],
+    [roots[1], { pendingLanes: 32 }, /render lanes/],
+    [roots[1], { suspendedLanes: 256 }, /root suspension/],
+    [roots[1], { pingedLanes: 256 }, /root suspension/],
+    [roots[2], { pendingLanes: 256 }, /root at drain/],
+  ]) {
+    const bad = events.with(events.indexOf(root), { ...root, ...edit });
+    expect(() => checkQueue(bad, variant)).toThrow(reason);
+    expect(await check(bad, variant)).toMatchObject({ accepted: false, finding: expect.stringMatching(reason) });
+  }
+});
+
 test('queue hook reads belong to one root entry before commit', async () => {
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
   const [{ events }] = await Array.fromAsync(replay(variant, [{

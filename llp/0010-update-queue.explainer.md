@@ -180,7 +180,13 @@ the previous hook result. A drain cannot leave an entry open.
 In development a commit-started profiler marker with those
 lanes immediately precedes the commit. Its DevTools root observation
 follows the commit and any publication before the next render, commit,
-yield or drain. Release rows have no private counts.
+yield or drain. In these nonsuspending queue fixtures
+`markRootFinished` clears suspended and pinged lanes at each commit
+(ReactFiberLane.js:910–914). After mount the pending mask may contain
+only sync and transition work. Check each DevTools observation before
+reusing a normalized result. The most recent root must have no pending
+lanes at each drain, including a flush inside a generated word.
+Release rows have no private counts.
 On the release the matcher searches
 over hidden attempts and priorities within the scheduler windows opened by
 the driver, using the host publications and the fixture's inputs. Call IDs

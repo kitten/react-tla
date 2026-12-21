@@ -99,6 +99,10 @@ function project(trace, greyBox, development) {
     if (event === 'react:root') {
       if (commitLanes === undefined) throw new Error('Unexpected queue root observation');
       if (!mounted && !initialPublication) throw new Error('Invalid initial queue observation');
+      if (mounted) {
+        if (data.pendingLanes !== 0) checkRenderMask(data.pendingLanes);
+        if (data.suspendedLanes !== 0 || data.pingedLanes !== 0) throw new Error('Unexpected queue root suspension');
+      }
       observations.roots++;
       rootState = data;
       renderLanes = undefined;
@@ -203,6 +207,7 @@ function project(trace, greyBox, development) {
         break;
       case 'host:queue-drain':
         if (renderLanes !== undefined) throw new Error('Unfinished queue render at drain');
+        if (greyBox && rootState.pendingLanes !== 0) throw new Error('Unfinished queue root at drain');
         running = false;
         steps.push({ op: 'drain', value: valueOf(data.value) });
         break;
@@ -210,7 +215,6 @@ function project(trace, greyBox, development) {
   }
   if (!mounted || steps.at(-1)?.op !== 'drain') throw new Error('Missing required queue drains');
   if (greyBox && (observations.roots < 1 || observations.roots !== observations.commits ||
-      rootState.pendingLanes !== 0 || rootState.suspendedLanes !== 0 || rootState.pingedLanes !== 0 ||
       (development && observations.profilerCommits !== observations.commits))) {
     throw new Error('Missing queue, DevTools or profiler observations');
   }
