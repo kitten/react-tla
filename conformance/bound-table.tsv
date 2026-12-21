@@ -563,6 +563,7 @@ tree/l4/fabric/FabricEventLaneCaller.tla#RequestAdmission	0304#b3	tree/l4/fabric
 tree/l4/fabric/FabricEventLaneCaller.tla#ServiceAvailable	0304#b3	tree/l4/fabric/FabricEventLaneCaller.cfg	tree/l4/fabric/FabricEventLaneCaller.cfg		R-127	INVARIANT
 tree/l4/fabric/FabricEventQueue.tla#CoalesceAtNewestTarget	0305#b3	tree/l4/fabric/FabricEventQueue.alt.cfg, tree/l4/fabric/FabricEventQueue.cfg	tree/l4/fabric/FabricEventQueue.alt.cfg, tree/l4/fabric/FabricEventQueue.cfg		R-127	PROPERTY
 tree/l4/fabric/FabricEventQueue.tla#DrainDetachedBatch	0305#b4	tree/l4/fabric/FabricEventQueue.alt.cfg, tree/l4/fabric/FabricEventQueue.cfg	tree/l4/fabric/FabricEventQueue.alt.cfg, tree/l4/fabric/FabricEventQueue.cfg		R-127	PROPERTY
+tree/l4/fabric/FabricEventQueue.tla#QueueAvailability	0305#b4	tree/l4/fabric/FabricEventQueue.alt.cfg, tree/l4/fabric/FabricEventQueue.cfg	tree/l4/fabric/FabricEventQueue.alt.cfg, tree/l4/fabric/FabricEventQueue.cfg		R-127	INVARIANT
 tree/l4/fabric/FabricEventQueueCaller.tla#CallerIndependent	0305#b4	tree/l4/fabric/FabricEventQueueCaller.cfg	tree/l4/fabric/FabricEventQueueCaller.cfg		R-127	INVARIANT
 tree/l4/fabric/FabricEventQueueCaller.tla#CallerDelivery	0305#b4	tree/l4/fabric/FabricEventQueueCaller.cfg	tree/l4/fabric/FabricEventQueueCaller.cfg		R-127	INVARIANT
 tree/l4/fabric/FabricEvents.tla#PriorityUpdate	0304#b1	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg	tree/l4/fabric/FabricEvents.alt.cfg, tree/l4/fabric/FabricEvents.cfg		R-127	PROPERTY

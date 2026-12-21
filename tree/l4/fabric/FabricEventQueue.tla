@@ -53,9 +53,31 @@ CoalesceAtNewestTarget == [][(admitted' > admitted) =>
 
 \* @ref LLP 0305#b4
 DrainDetachedBatch == [][
-  /\ (admitted' > admitted => UNCHANGED <<batch, delivered>>)
-  /\ (Len(batch') > Len(batch) => batch' = queue /\ queue' = <<>>)
-  /\ (Len(batch') < Len(batch) => batch' = Tail(batch) /\ delivered' = Append(delivered, Head(batch).id))
+  IF admitted' > admitted
+  THEN /\ admitted < MaxInputs /\ admitted' = admitted + 1
+       /\ lastInput'.id = admitted'
+       /\ lastInput'.target \in Targets /\ lastInput'.kind \in Kinds /\ lastInput'.unique \in BOOLEAN
+       /\ UNCHANGED <<batch, delivered>>
+  ELSE /\ UNCHANGED <<admitted, lastInput>>
+       /\ IF batch = <<>>
+          THEN /\ Len(queue) > 0 /\ batch' = queue /\ queue' = <<>> /\ UNCHANGED delivered
+          ELSE /\ batch' = Tail(batch) /\ delivered' = Append(delivered, Head(batch).id)
+               /\ UNCHANGED queue
 ]_vars
 
+\* @ref LLP 0305#b4
+QueueAvailability ==
+  /\ admitted \in 0..MaxInputs
+  /\ (admitted = 0 =>
+       /\ queue = <<>> /\ batch = <<>> /\ delivered = <<>>
+       /\ lastInput = [id |-> 0, target |-> "", kind |-> "", unique |-> FALSE])
+  /\ (admitted < MaxInputs =>
+       \A e \in [target : Targets, kind : Kinds, unique : BOOLEAN] :
+         LET expected == [id |-> admitted + 1, target |-> e.target, kind |-> e.kind, unique |-> e.unique]
+         IN /\ ENABLED (Next /\ lastInput' = expected)
+            /\ ~ENABLED (Accept(e) /\ lastInput' # expected))
+  /\ (batch = <<>> /\ Len(queue) > 0 =>
+       ENABLED (Next /\ admitted' = admitted /\ Len(batch') > 0))
+  /\ (Len(batch) > 0 =>
+       ENABLED (Next /\ admitted' = admitted /\ Len(batch') < Len(batch)))
 ====

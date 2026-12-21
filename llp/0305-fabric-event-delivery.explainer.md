@@ -67,7 +67,17 @@ one batch at a time. `DrainDetachedBatch` checks that admission
 preserves the batch and delivery history, growth takes the queue and
 clears it, and shrinkage takes the tail and records the prior head ID.
 Inputs accepted during a drain enter the fresh queue and cannot
-replace the detached entries.
+replace the detached entries. Delivery must preserve that fresh queue.
+Taking the next batch keeps the completed delivery prefix. Neither
+operation changes the admission count or last admitted event.
+
+Each input receives the next consecutive ID and keeps its offered
+target, kind and uniqueness bit. Permuting the two possible uniqueness
+bits can leave every reachable queue in the graph while changing the
+event a caller supplies. Check the supplied input separately. Every
+configured input must remain available within the bound. A waiting
+queue with no detached batch admits a take, and every nonempty batch
+admits a delivery, even when no further inputs fit.
 
 The fixed caller accepts three unique inputs, `a/move`, `b/up`,
 and `a/move`, with successive IDs 1–3. It detaches, delivers ID 3,
@@ -77,6 +87,8 @@ remain queued. Every prescribed nonterminal step is enabled at zero
 explorer budget with empty target and kind alphabets.
 
 TLA tree/l4/fabric/FabricEventQueue.tla#DrainDetachedBatch
+TLA tree/l4/fabric/FabricEventQueue.tla#QueueAvailability
+
 Each step advances by one through position seven. The pending queue,
 detached batch and delivery prefix must agree at every position, including
 the target, kind and uniqueness of each input. Changing the second kind
@@ -153,7 +165,7 @@ drain to the model.
 ## R-114
 
 Fabric, finite verification. FINITE FABRIC UNIQUE EVENT QUEUE. Credit
-`CoalesceAtNewestTarget` and `DrainDetachedBatch` in
+`CoalesceAtNewestTarget`, `DrainDetachedBatch` and `QueueAvailability` in
 [FabricEventQueue.cfg](../tree/l4/fabric/FabricEventQueue.cfg) and
 its [alternate](../tree/l4/fabric/FabricEventQueue.alt.cfg).
 Everystate 0.4.7 exhausted 2,561 and 75 distinct states. The primary

@@ -1,6 +1,18 @@
 const file = 'FabricEventQueue.tla';
 
 export default [
+  {name: 'fabric-queue-invert-uniqueness', file, property: 'QueueAvailability',
+    find: 'unique |-> input.unique', replace: 'unique |-> ~input.unique'},
+  {name: 'fabric-queue-reuse-id', file, property: 'QueueAvailability',
+    find: "id |-> admitted'", replace: 'id |-> 0'},
+  {name: 'fabric-queue-no-take', file, config: 'FabricEventQueue.alt.cfg', property: 'QueueAvailability',
+    find: 'Len(queue) > 0\n', replace: 'Len(queue) > 1\n'},
+  {name: 'fabric-queue-no-last-delivery', file, property: 'QueueAvailability',
+    find: 'Len(batch) > 0\n', replace: 'Len(batch) > 1\n'},
+  {name: 'fabric-queue-clear-fresh-queue', file, property: 'DrainDetachedBatch',
+    find: 'UNCHANGED <<queue, admitted, lastInput>>', replace: "queue' = <<>> /\\ UNCHANGED <<admitted, lastInput>>"},
+  {name: 'fabric-queue-clear-delivered-on-take', file, config: 'FabricEventQueue.alt.cfg', property: 'DrainDetachedBatch',
+    find: 'UNCHANGED <<admitted, delivered, lastInput>>', replace: "delivered' = <<>> /\\ UNCHANGED <<admitted, lastInput>>"},
   {name: 'fabric-queue-caller-changes-kind', file: 'FabricEventQueueCaller.tla', property: 'CallerDelivery',
     find: "Event(\"b\", \"up\")", replace: "Event(\"b\", \"move\")"},
   {name: 'fabric-queue-caller-can-skip-a-turn', file: 'FabricEventQueueCaller.tla', property: 'CallerIndependent',
