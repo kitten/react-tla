@@ -1,0 +1,57 @@
+import { isDeepStrictEqual } from 'node:util';
+import { release } from '../../harness/adapter/load-react.mjs';
+import { fixtures as queue } from '../../tree/l0/update-queue/drive.mjs';
+import { fixtures as scheduler } from '../../tree/l0/scheduler/drive.mjs';
+import { fixtures as strict } from '../../tree/l0/strict-mode/drive.mjs';
+import { fixtures, claimedOrdinaryFixtures } from '../../tree/l0/root-schedule/drive.mjs';
+import { onGestureHost } from '../../tree/l0/root-schedule/host-trace.mjs';
+
+const schedules = new Map([...fixtures, ...claimedOrdinaryFixtures].map(f => [f.id, f]));
+const traceOnly = new Set(['lanes', 'context', 'render-phase', 'commit-phase', 'effects', 'refs']);
+
+function scheduleEvidence(row, fixture) {
+  const length = op => fixture.steps.filter(step => step.op === op).length;
+  const count = (rows, op) => Array.isArray(rows) && rows.length === length(op);
+  if (fixture.observeTasks || claimedOrdinaryFixtures.includes(fixture)) {
+    if (!count(row.observed, 'microtask') || !row.observed.every(view => view.op === 'microtask')) return false;
+  }
+  if (!onGestureHost(fixture)) return true;
+  return count(row.walks, 'microtask') && row.walks.every(Array.isArray) &&
+    (!length('flush') || count(row.flushes, 'flush')) && (!length('slice') || count(row.slices, 'slice'));
+}
+
+function validEvidence(row, versions) {
+  const [area, id] = row.id.split('/');
+  if (row.level !== 'MUST' || row.status === 'INFO') return false;
+  if (area === 'update-queue' && id === 'retain-render-adjustments') {
+    return isDeepStrictEqual(row.publications, queue.find(f => f.id === 'isolated-adjustment-retention').expected);
+  }
+  if (row.status !== 'PASS' || id === 'generated') return true;
+  if (row.finding !== undefined || row.counterexamples !== undefined) return false;
+  if (traceOnly.has(area)) return true;
+  switch (area) {
+    case 'empty-root':
+      return typeof row.version === 'string' && row.version.length > 0 &&
+        (row.source !== 'release' || row.version === release.react);
+    case 'update-queue': {
+      const fixture = queue.find(f => f.id === id);
+      return row.version === versions.get(row.id.split('/').slice(2).join('/')) &&
+        row.sourceTag === fixture.sourceTag && isDeepStrictEqual(row.publications, fixture.expected);
+    }
+    case 'scheduler': return isDeepStrictEqual(row.log, scheduler.find(f => f.id === id).expected);
+    case 'root-schedule': return scheduleEvidence(row, schedules.get(id));
+    case 'dom-events': return typeof row.observed === 'string' && row.observed.startsWith(`PASS ${row.source}/${row.mode}:`);
+    case 'strict-mode':
+      return Array.isArray(row.observed) && isDeepStrictEqual(row.observed.map(item => item.step),
+        strict.find(f => f.id === id).steps.map(step => step.op));
+    default: return row.observed !== null && typeof row.observed === 'object' && Object.keys(row.observed).length > 0;
+  }
+}
+
+export function checkStrictEvidence(checks) {
+  const versions = new Map(checks.filter(row => row.id.startsWith('empty-root/'))
+    .map(row => [row.id.slice('empty-root/'.length), row.version]));
+  for (const row of checks) {
+    if (!validEvidence(row, versions)) throw new Error(`Invalid strict evidence: ${row.id}`);
+  }
+}

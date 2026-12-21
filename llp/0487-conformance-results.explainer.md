@@ -76,6 +76,12 @@ without a saved report.
 A full run reports malformed
 fixture exception IDs even if no check used them.
 
+A complete strict check retains its MUST grade. Fixed queue and scheduler
+successes must carry the fixture's expected publications and task log.
+The retention ruling uses the isolated adjustment fixture's publications.
+Require observations from the drivers that report them, including every
+Strict Mode step and each requested schedule walk, flush or slice.
+
 Generated queue rulings belong to individual counterexamples only.
 Ordinary failure rulings belong to the check itself. Reject misplaced
 rulings or extra counterexamples and exclude them from the summary.

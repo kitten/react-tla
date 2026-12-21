@@ -1,3 +1,4 @@
+import { checkStrictEvidence } from './strict-evidence.mjs';
 import { completeCheckIds } from './proof.mjs';
 import { readFileSync } from 'node:fs';
 import { release } from '../../harness/adapter/load-react.mjs';
@@ -134,6 +135,7 @@ function checkInventory(checks, { reports, variants, complete, scheduled }, expe
     }
   }
   if (seen.size) throw new Error(`Unknown strict check: ${seen.values().next().value}`);
+  checkStrictEvidence(checks);
   for (const { build } of reports) {
     const { source, mode } = build;
     const identity = source === 'main'
